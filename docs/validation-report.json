@@ -1,5 +1,5 @@
 [
-  {"name":"output_len","type":"exact","rows":330,"error_rows":57,"x_rows":164,"worst":0.000e0},
+  {"name":"output_len","type":"exact","rows":331,"error_rows":57,"x_rows":164,"worst":0.000e0},
   {"name":"fft_len","type":"exact","rows":110,"error_rows":6,"x_rows":0,"worst":0.000e0},
   {"name":"fft_scratch_len","type":"exact","rows":110,"error_rows":8,"x_rows":0,"worst":0.000e0},
   {"name":"oa_block_len","type":"exact","rows":110,"error_rows":6,"x_rows":0,"worst":0.000e0},
