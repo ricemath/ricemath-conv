@@ -1,9 +1,7 @@
 # PLAN: ricemath-conv
 
-Status: seeded. The seed holds the shared API (float trait, complex type, sample trait, error type,
-modes, methods and length helpers, the private radix-2 FFT), the modules `direct` and `fftconv`, the
-oracle fixtures of every planned function, the specs, the stubs and the gate. The SkyBuild factory
-writes the other modules row by row (section "Rows"). Nothing is published; the crate has
+Status: all rows of release 0.1 are done. The owner decides and then publishes (decision D-6: 0.1.0
+or a 0.0.x seed number); see `docs/release-checklist-0.1.md`. Nothing is published; the crate has
 `publish = false`.
 
 Plan row: SPEC-P03 (`ricemathplan/projects/P03-conv.md`), the spectral shelf seed (file 27 section 5):
@@ -130,7 +128,33 @@ The reader and the replay helper are in `tests/common/mod.rs` (trait `Run`, `Cas
 
 ## Accuracy table
 
-ACCURACY: the release row fills this table from `docs/validation-report.json`.
+The largest route O error of each function and type, from `docs/validation-report.json`, in units of
+`eps * scale + tiny` (`exact` for the exact functions):
+
+| Function or type | Largest route O error f64 / f32 (units of eps * scale + tiny) |
+|---|---|
+| `convolve` | 3.01e0 / 4.05e0 |
+| `correlate` | 1.01e0 / 1.20e0 |
+| `fftconvolve` | 6.11e-1 / 6.20e-1 |
+| `fftcorrelate` | 2.39e-1 / 2.09e-1 |
+| `circular_convolve` | 9.42e-1 / 6.48e-1 |
+| `circular_correlate` | 7.21e-1 / 7.83e-1 |
+| `oaconvolve` | 2.12e-1 / 2.38e-1 |
+| `oacorrelate` | 2.39e-1 / 2.17e-1 |
+| `overlap_save` | 1.95e-1 / 3.48e-1 |
+| `convolve_auto` | 3.01e0 / 4.05e0 |
+| `correlate_auto` | 1.01e0 / 1.20e0 |
+| `method_cost` | exact |
+| `choose_method` | exact |
+| `wiener_deconvolve` | 1.11e-1 / 1.96e-1 |
+| `output_len` | exact |
+| `fft_len` | exact |
+| `fft_scratch_len` | exact |
+| `oa_block_len` | exact |
+| `oa_scratch_len` | exact |
+| `stream_scratch_len` | exact |
+| `wiener_scratch_len` | exact |
+| `OverlapSave` | 1.95e-1 / 3.48e-1 |
 
 ## Fixture rule for the rows
 
