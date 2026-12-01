@@ -49,7 +49,8 @@ fn stream(x: &[f64], k: &[f64], block: usize, splits: &[usize]) -> Vec<f64> {
     let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), block).unwrap()];
     let mut history = vec![0.0; k.len() - 1];
     let mut s = OverlapSave::new(k, block, &mut scratch, &mut history).unwrap();
-    run_stream(&mut s, x, splits, k.len())
+    let clamped: Vec<usize> = splits.iter().map(|m| (*m).min(block)).collect();
+    run_stream(&mut s, x, &clamped, k.len())
 }
 
 fn run_stream(s: &mut OverlapSave<'_, f64>, x: &[f64], splits: &[usize], nk: usize) -> Vec<f64> {
