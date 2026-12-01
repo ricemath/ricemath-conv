@@ -16,6 +16,7 @@ let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
 let mut est = [0.0; 4];
 let n = wiener_deconvolve(&y, &k, 1.0e8, &mut est, &mut scratch)?;
 assert_eq!(n, 4);
+println!("Recovered signal: {est:?} (signal unit)");
 assert!(est.iter().zip(x).all(|(a, b)| (a - b).abs() < 1e-6));
 assert!(wiener_deconvolve(&y[..3], &k, 1.0e8, &mut est, &mut scratch).is_err());
 ```

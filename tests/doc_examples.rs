@@ -155,9 +155,6 @@ fn guide_stream_convolution_with_overlap_save_block_1() -> Result<(), Box<dyn Er
     assert_eq!(all.len(), expected.len());
     assert!(all.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-12));
     println!("Filtered signal: {all:?} (signal unit times kernel unit)");
-    println!("Filtered signal: {all:?} (signal unit times kernel unit)");
-    println!("Filtered signal: {all:?} (signal unit times kernel unit)");
-    println!("Filtered signal: {all:?} (signal unit times kernel unit)");
     Ok(())
 }
 
@@ -172,6 +169,7 @@ fn guide_recover_signal_with_wiener_deconvolution_block_1() -> Result<(), Box<dy
     let mut est = [0.0; 4];
     let n = wiener_deconvolve(&y, &k, 1.0e8, &mut est, &mut scratch)?;
     assert_eq!(n, 4);
+    println!("Recovered signal: {est:?} (signal unit)");
     assert!(est.iter().zip(x).all(|(a, b)| (a - b).abs() < 1e-6));
     assert!(wiener_deconvolve(&y[..3], &k, 1.0e8, &mut est, &mut scratch).is_err());
     Ok(())
