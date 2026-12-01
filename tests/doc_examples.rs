@@ -18,6 +18,45 @@ fn readme_quick_start_block_1() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+#[test]
+fn readme_streaming_block() {
+    use ricemath_conv::{Complex, OverlapSave, stream_scratch_len};
+
+    let k = [0.5_f64, 0.5];
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
+    let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), 4).unwrap()];
+    let mut history = [0.0_f64; 1];
+    let mut os = OverlapSave::new(&k, 4, &mut scratch, &mut history).unwrap();
+    let mut y = [0.0_f64; 9];
+    let mut n = 0;
+    for block in x.chunks(4) {
+        n += os.process(block, &mut y[n..]).unwrap();
+    }
+    n += os.flush(&mut y[n..]).unwrap();
+    assert_eq!(n, 9);
+    let want = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 4.0];
+    assert!(y.iter().zip(&want).all(|(a, b)| (a - b).abs() < 1e-14));
+}
+
+#[test]
+fn readme_convolve_auto_block() {
+    use ricemath_conv::{Complex, Mode, convolve_auto, fft_scratch_len};
+
+    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+    let k = [0.25, 0.5, 0.25];
+    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len()).unwrap()];
+    let mut y = [0.0; 6];
+    assert_eq!(
+        convolve_auto(&x, &k, Mode::Same, &mut y, &mut scratch),
+        Ok(6)
+    );
+    assert!(
+        y.iter()
+            .zip(&[1.5, 2.75, 4.0, 5.75, 6.25, 4.75])
+            .all(|(a, b)| (a - b).abs() < 1e-14)
+    );
+}
+
 // Given root exports, when reading the README, then every function has an index row.
 #[test]
 fn readme_indexes_root_functions_and_runs_each_rust_block() {
@@ -36,12 +75,14 @@ fn readme_indexes_root_functions_and_runs_each_rust_block() {
     for block in readme.split("```rust\n").skip(1) {
         blocks += 1;
         let body = block.split("```").next().unwrap_or_default();
-        assert_eq!(body.lines().count(), 10);
-        let indented: String = body.lines().flat_map(|line| ["    ", line, "\n"]).collect();
+        let indented: String = body
+            .lines()
+            .flat_map(|line| [if line.is_empty() { "" } else { "    " }, line, "\n"])
+            .collect();
         assert!(tests.contains(&indented));
         assert!(body.contains("ricemath_conv::{"));
     }
-    assert_eq!(blocks, 1);
+    assert_eq!(blocks, 3);
     let mut end = 0;
     for heading in [
         "## What you can compute",
