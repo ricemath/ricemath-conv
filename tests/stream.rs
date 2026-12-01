@@ -11,11 +11,7 @@ struct Runner;
 impl common::Run for Runner {
     fn run<S: Sample>(&self, c: &common::Case<S>) -> Result<Vec<S>, Error> {
         let (nk, block) = (c.k.len(), c.block());
-        let n = if nk == 0 || block == 0 {
-            1
-        } else {
-            stream_scratch_len(nk, block).unwrap()
-        };
+        let n = stream_scratch_len(nk, block).unwrap_or(1);
         let mut scratch = vec![Complex::ZERO; n];
         let mut history = vec![S::ZERO; nk.saturating_sub(1)];
         let mut out = vec![S::ZERO; c.out];
@@ -78,6 +74,14 @@ fn one_shot(x: &[f64], k: &[f64], block: usize) -> Vec<f64> {
     out
 }
 
+fn dist(a: &[f64], b: &[f64]) -> f64 {
+    a.iter()
+        .zip(b)
+        .map(|(p, q)| (p - q) * (p - q))
+        .sum::<f64>()
+        .sqrt()
+}
+
 fn bits(v: &[f64]) -> Vec<u64> {
     v.iter().map(|y| y.to_bits()).collect()
 }
@@ -95,12 +99,8 @@ fn block_splits_equal_the_one_shot_bit_for_bit() {
         );
         // A different split gives different windows, so only the norm bound holds.
         let other = stream(&x, &k, block, &[1, block, 2]);
-        let e: f64 = other
-            .iter()
-            .zip(&one_shot(&x, &k, block))
-            .map(|(a, b)| (a - b) * (a - b))
-            .sum();
-        assert!(e.sqrt() <= 1e-13, "uneven {block}");
+        let e = dist(&other, &one_shot(&x, &k, block));
+        assert!(e <= 1e-13, "uneven {block}");
     }
 }
 
@@ -115,11 +115,10 @@ fn equals_fftconvolve_within_the_norm_bound() {
     let nk: f64 = k.iter().map(|v| v * v).sum::<f64>().sqrt();
     for block in [1, 2, 3, 7, 16, 64] {
         let got = one_shot(&x, &k, block);
-        let e: f64 = got.iter().zip(&want).map(|(a, b)| (a - b) * (a - b)).sum();
         let n = (block + 8).next_power_of_two();
         let lg = f64::from(n.ilog2()).max(1.0);
         assert!(
-            e.sqrt() <= 8.0 * f64::EPSILON * lg * nx * nk,
+            dist(&got, &want) <= 8.0 * f64::EPSILON * lg * nx * nk,
             "block {block}"
         );
     }
@@ -143,9 +142,7 @@ fn a_kernel_longer_than_the_block_works() {
     let k = signal(20, 0.8);
     let got = stream(&x, &k, 3, &[3]);
     let mut want = vec![0.0; 59];
-    let mut direct = vec![0.0; 59];
-    ricemath_conv::direct::convolve(&x, &k, Mode::Full, &mut direct).unwrap();
-    want.copy_from_slice(&direct);
+    ricemath_conv::direct::convolve(&x, &k, Mode::Full, &mut want).unwrap();
     for (a, b) in got.iter().zip(&want) {
         assert!((a - b).abs() < 1e-12);
     }
