@@ -71,14 +71,20 @@ pub use float::Float;
 pub use mode::{Method, Mode};
 pub use sample::Sample;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the complete function API.
+pub use auto::{convolve_auto, correlate_auto};
+pub use circular::{circular_convolve, circular_correlate};
 pub use direct::{convolve, correlate};
 pub use fftconv::{fftconvolve, fftcorrelate};
+pub use method::{choose_method, method_cost};
 pub use mode::{
     fft_len, fft_scratch_len, oa_block_len, oa_scratch_len, output_len, stream_scratch_len,
     wiener_scratch_len,
 };
+
+pub use overlap_add::{oaconvolve, oacorrelate};
+pub use stream::{OverlapSave, overlap_save};
+pub use wiener::wiener_deconvolve;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
