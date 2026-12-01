@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: overlap_add
 module: overlap_add
-status: planned
+status: implemented
 row: OVERLAP-ADD
 functions: [oaconvolve, oacorrelate]
 signatures: |
