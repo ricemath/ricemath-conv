@@ -1,6 +1,7 @@
 //! README examples and documentation acceptance checks.
 
-use std::{error::Error, fs};
+use core::error::Error;
+use std::fs;
 
 #[test]
 fn readme_quick_start_block_1() -> Result<(), Box<dyn Error>> {
@@ -36,7 +37,7 @@ fn readme_indexes_root_functions_and_runs_each_rust_block() {
         blocks += 1;
         let body = block.split("```").next().unwrap_or_default();
         assert_eq!(body.lines().count(), 10);
-        let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+        let indented: String = body.lines().flat_map(|line| ["    ", line, "\n"]).collect();
         assert!(tests.contains(&indented));
         assert!(body.contains("ricemath_conv::{"));
     }
