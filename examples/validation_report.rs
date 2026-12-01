@@ -1,5 +1,13 @@
 //! Replay all public functions and write a deterministic JSON validation report.
 
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::panic,
+        clippy::indexing_slicing,
+        reason = "The shared fixture validator deliberately panics on failures and indexes decoded rows."
+    )
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -230,4 +238,50 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     report(&mut bytes)?;
     std::fs::write(path, bytes)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::report;
+
+    #[test]
+    fn report_has_33_unique_entries_and_matches_committed_bytes() {
+        // Given the fixture runners, when replayed twice, then both reports match the artifact.
+        let mut first = Vec::new();
+        report(&mut first).unwrap();
+        let mut second = Vec::new();
+        report(&mut second).unwrap();
+        assert_eq!(first, second);
+        assert_eq!(first, include_bytes!("../docs/validation-report.json"));
+        let text = String::from_utf8(first).unwrap();
+        let entries: Vec<_> = text
+            .lines()
+            .filter(|line| line.starts_with("  {"))
+            .collect();
+        assert_eq!(entries.len(), 33);
+        for (kind, count) in [("exact", 9), ("f64", 12), ("f32", 12)] {
+            let marker = format!("\"type\":\"{kind}\"");
+            assert_eq!(
+                entries.iter().filter(|line| line.contains(&marker)).count(),
+                count
+            );
+        }
+        let keys: std::collections::BTreeSet<_> = entries
+            .iter()
+            .map(|line| line.split_once(",\"rows\":").unwrap().0)
+            .collect();
+        assert_eq!(keys.len(), 33);
+        // Every float function has exactly one adjacent f64/f32 pair.
+        let floats: Vec<_> = keys
+            .iter()
+            .filter(|key| !key.contains("\"exact\""))
+            .collect();
+        for pair in floats.chunks_exact(2) {
+            let (name64, _) = pair[1].split_once(",\"type\":").unwrap();
+            let (name32, _) = pair[0].split_once(",\"type\":").unwrap();
+            assert_eq!(name64, name32);
+            assert!(pair[0].ends_with("\"f32\""));
+            assert!(pair[1].ends_with("\"f64\""));
+        }
+    }
 }
