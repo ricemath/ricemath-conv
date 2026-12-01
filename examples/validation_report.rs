@@ -272,16 +272,17 @@ mod tests {
             .collect();
         assert_eq!(keys.len(), 33);
         // Every float function has exactly one adjacent f64/f32 pair.
-        let floats: Vec<_> = keys
+        let floats: Vec<_> = entries
             .iter()
-            .filter(|key| !key.contains("\"exact\""))
+            .filter(|line| !line.contains("\"exact\""))
+            .map(|line| line.split_once(",\"rows\":").unwrap().0)
             .collect();
         for pair in floats.chunks_exact(2) {
-            let (name64, _) = pair[1].split_once(",\"type\":").unwrap();
-            let (name32, _) = pair[0].split_once(",\"type\":").unwrap();
+            let (name64, _) = pair[0].split_once(",\"type\":").unwrap();
+            let (name32, _) = pair[1].split_once(",\"type\":").unwrap();
             assert_eq!(name64, name32);
-            assert!(pair[0].ends_with("\"f32\""));
-            assert!(pair[1].ends_with("\"f64\""));
+            assert!(pair[0].ends_with("\"f64\""));
+            assert!(pair[1].ends_with("\"f32\""));
         }
     }
 }
