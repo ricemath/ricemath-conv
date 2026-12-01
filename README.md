@@ -17,7 +17,7 @@ publish (`docs/release-checklist-0.1.md`). Nothing is on crates.io yet; the crat
 - [Recover a signal with Wiener deconvolution](docs/guide/recover-signal-with-wiener-deconvolution.md): circular blur with a constant signal-to-noise ratio.
 - [Choose a convolution method and size buffers](docs/guide/choose-convolution-method-and-size-buffers.md): deterministic costs and checked length helpers.
 
-These guide paths are reserved for the following documentation rows; the pages are not present yet.
+See the [guide index](docs/guide/index.md) for a "Which function do I need?" map.
 The function index below covers the implemented API. Scope is 1-D; see [PLAN.md](PLAN.md) for decisions and later work.
 
 ## Install and convolve a signal
