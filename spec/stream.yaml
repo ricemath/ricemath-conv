@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: stream
+module: stream
+status: planned
+row: STREAM-OVERLAP-SAVE
+functions: [overlap_save]
+signatures: |
+  pub struct OverlapSave<'a, S: Sample>
+  pub fn new(k: &[S], block: usize, scratch: &'a mut [Complex<S::Real>], history: &'a mut [S]) -> Result<Self, Error>
+  pub fn process(&mut self, input: &[S], output: &mut [S]) -> Result<usize, Error>
+  pub fn flush(&mut self, output: &mut [S]) -> Result<usize, Error>
+  pub fn overlap_save<S: Sample>(x: &[S], k: &[S], block: usize, out: &mut [S], scratch: &mut [Complex<S::Real>], history: &mut [S]) -> Result<usize, Error>
+summary: "a streaming overlap-save object over caller buffers (blocks of at most block samples, FFT length N = next power of two >= block + nk - 1) and its one-shot form; the outputs of all blocks and the flush are the full linear convolution"
+fixture: values.tsv overlap_save
+formula: "window = history (nk - 1 samples) followed by the block, zero padded to N; FFT, product with the kernel spectrum, inverse FFT, times 1/N; outputs = window outputs nk - 1 .. nk - 1 + m; history = the last nk - 1 samples"
+range_note: "k not empty; block >= 1; scratch.len() >= stream_scratch_len(nk, block); history.len() = nk - 1; one-shot: x not empty, out.len() >= nx + nk - 1; fixtures: block 1 to 64, kernel longer than the block and the signal, complex, dynamic range"
+citations:
+  - source: "Discrete linear and circular convolution and correlation (textbook digital signal processing, for example Oppenheim and Schafer, Discrete-Time Signal Processing); written from the definitions; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The output modes full, same and valid as documented by scipy.signal.convolve (SciPy, BSD-3-Clause); the rule was taken from the observed outputs of the installed package, not from its source code"
+    locator: "missing"
+    read: none
+  - source: "The radix-2 decimation-in-time FFT (Cooley and Tukey, 1965) and convolution by zero padding (textbook digital signal processing); written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Rounding error of FFT-based convolution in norm, about eps log2(L) ||x|| ||k|| (textbook numerical analysis, for example Higham, Accuracy and Stability of Numerical Algorithms); the factor K is measured by the float mirror of the generator; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (exact full convolution), values.tsv and its _f32 twin; norm bound with scale max(1, log2 N) ||x||_2 ||k||_2, K measured by the float mirror of the streaming method; the error rows"
+    test: tests/stream.rs
+  - route: X
+    what: "the xr column: scipy.signal.convolve (full, direct) of the whole signal, in the type, kept where it agrees within 4 bounds"
+    test: tests/stream.rs
+  - route: P
+    what: "the object equals the one-shot result bit for bit for every block size and every split of the input into calls; process then flush equals fftconvolve full within the norm bound; a second stream after flush gives the same outputs as the first"
+    test: tests/stream.rs
+types: [f32, f64, complex32, complex64]

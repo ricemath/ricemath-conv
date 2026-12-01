@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: mode
+module: mode
+status: implemented
+row: seed
+functions: [output_len, fft_len, fft_scratch_len, oa_block_len, oa_scratch_len, stream_scratch_len, wiener_scratch_len]
+signatures: |
+  pub fn output_len(nx: usize, nk: usize, mode: Mode) -> Result<usize, Error>
+  pub fn fft_len(nx: usize, nk: usize) -> Result<usize, Error>
+  pub fn fft_scratch_len(nx: usize, nk: usize) -> Result<usize, Error>
+  pub fn oa_block_len(nx: usize, nk: usize) -> Result<usize, Error>
+  pub fn oa_scratch_len(nx: usize, nk: usize) -> Result<usize, Error>
+  pub fn stream_scratch_len(nk: usize, block: usize) -> Result<usize, Error>
+  pub fn wiener_scratch_len(ny: usize) -> Result<usize, Error>
+summary: "the output length of a mode and the FFT and scratch lengths of every method (checked usize arithmetic)"
+fixture: exact.tsv output_len
+formula: "full nx + nk - 1, same nx, valid nx - nk + 1; L = next power of two >= nx + nk - 1; N = min(L, next power of two >= 8 nk); stream N = next power of two >= block + nk - 1; scratch 2 n + n / 2"
+range_note: "nx, nk, block >= 1; valid needs nk <= nx; ny a power of two; a length beyond usize is NoValue; fixtures: sizes 1 to 65537, 0, and lengths near usize::MAX (64-bit)"
+citations:
+  - source: "The lengths of linear convolution and of FFT convolution by zero padding (textbook digital signal processing); written from the definitions; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the exact.tsv header (Python integers); route S (loops: doubling, explicit windows) agrees on the sizes up to 65537; every value row compared as exact text; the error rows"
+    test: tests/mode.rs
+  - route: X
+    what: "the x column: the length of scipy.signal.convolve on arrays of ones (output_len, sizes up to 1000); no independent package gives the other lengths (x = -)"
+    test: tests/mode.rs
+  - route: P
+    what: "full = nx + nk - 1, same = nx; L is a power of two with full <= L < 2 full; N is a power of two with nk <= N <= L; scratch = 2 n + n / 2"
+    test: tests/mode.rs
+types: [exact]

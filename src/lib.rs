@@ -1,0 +1,85 @@
+//! One-dimensional convolution and correlation for Rust: direct sums, one FFT, overlap-add, a
+//! streaming overlap-save object and an automatic method choice with a stated cost model, the
+//! output modes `full`, `same` and `valid`, circular convolution, and Wiener deconvolution with a
+//! given signal-to-noise ratio. The samples are `f32`, `f64`, `Complex<f32>` or `Complex<f64>`
+//! (the sealed trait [`Sample`]).
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it. Today
+//! the modules [`mode`] (modes, methods and length helpers), [`direct`] and [`fftconv`] are
+//! written. Each other function module holds the description of the functions that a row
+//! writes; functions are called by their module path, for example
+//! `ricemath_conv::direct::convolve`.
+//!
+//! Every function writes into a caller slice `out` and, for an FFT method, uses a caller slice
+//! `scratch`; the length helpers of [`mode`] give the lengths. The crate is `no_std` without
+//! the default feature `std` and allocates nothing. All float math that is not plain IEEE
+//! arithmetic goes through `libm`, and every sum has a fixed order, so the results are the same
+//! bits on every platform.
+//!
+//! ```
+//! use ricemath_conv::direct::convolve;
+//! use ricemath_conv::fftconv::fftconvolve;
+//! use ricemath_conv::mode::{Mode, fft_scratch_len, output_len};
+//! use ricemath_conv::Complex;
+//!
+//! // Test numbers: a 3-tap smoothing kernel on a short signal.
+//! let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+//! let k = [0.25, 0.5, 0.25];
+//! let n = output_len(x.len(), k.len(), Mode::Same).unwrap();
+//! let mut direct = [0.0; 6];
+//! assert_eq!(convolve(&x, &k, Mode::Same, &mut direct), Ok(n));
+//! assert_eq!(direct, [1.5, 2.75, 4.0, 5.75, 6.25, 4.75]);
+//!
+//! let mut scratch = [Complex::ZERO; 20];
+//! assert_eq!(fft_scratch_len(x.len(), k.len()), Ok(20));
+//! let mut fast = [0.0; 6];
+//! fftconvolve(&x, &k, Mode::Same, &mut fast, &mut scratch).unwrap();
+//! for (a, b) in fast.iter().zip(direct.iter()) {
+//!     assert!((a - b).abs() < 1e-14);
+//! }
+//! ```
+#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "std"), no_std)]
+
+mod error;
+mod fft;
+mod float;
+mod sample;
+
+pub mod complex;
+pub mod mode;
+
+pub mod auto;
+pub mod circular;
+pub mod direct;
+pub mod fftconv;
+pub mod method;
+pub mod overlap_add;
+pub mod stream;
+pub mod wiener;
+
+pub use complex::Complex;
+pub use error::Error;
+pub use float::Float;
+pub use mode::{Method, Mode};
+pub use sample::Sample;
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use direct::{convolve, correlate};
+pub use fftconv::{fftconvolve, fftcorrelate};
+pub use mode::{
+    fft_len, fft_scratch_len, oa_block_len, oa_scratch_len, output_len, stream_scratch_len,
+    wiener_scratch_len,
+};
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_ne!(super::VERSION, "");
+    }
+}

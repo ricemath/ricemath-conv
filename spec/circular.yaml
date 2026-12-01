@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: circular
+module: circular
+status: planned
+row: CIRCULAR
+functions: [circular_convolve, circular_correlate]
+signatures: |
+  pub fn circular_convolve<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<usize, Error>
+  pub fn circular_correlate<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<usize, Error>
+summary: "circular convolution and correlation of length n = x.len() by direct sums (kernel zero padded)"
+fixture: values.tsv circular_convolve
+formula: "convolve: out[t] = sum_j k[j] x[(t - j) mod n]; correlate: out[t] = sum_j conj(k[j]) x[(t + j) mod n]; j ascending from 0"
+range_note: "x not empty; k not empty and k.len() <= x.len(); out.len() >= n; fixtures: n 1 to 33, k = n, zero and delta kernels, complex, dynamic range, NaN and inf (local)"
+citations:
+  - source: "Discrete linear and circular convolution and correlation (textbook digital signal processing, for example Oppenheim and Schafer, Discrete-Time Signal Processing); written from the definitions; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The output modes full, same and valid as documented by scipy.signal.convolve (SciPy, BSD-3-Clause); the rule was taken from the observed outputs of the installed package, not from its source code"
+    locator: "missing"
+    read: none
+  - source: "Rounding error of a recursive sum of products, gamma_n sum |a_i b_i| (textbook numerical analysis, for example Higham, Accuracy and Stability of Numerical Algorithms); no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (mpmath gather sums; route S, exact Fraction scatter sums with the circular kernel, agrees), values.tsv and its _f32 twin; elementwise bound; non-finite outputs by IEEE class; the error rows"
+    test: tests/circular.rs
+  - route: X
+    what: "the xr column: numpy.fft (ifft of fft(x) fft(k padded), conjugated for the correlation), in the type, kept where it agrees within 4 bounds"
+    test: tests/circular.rs
+  - route: P
+    what: "a delta kernel is the identity; a shift kernel rotates; with k.len() = n, circular_convolve(x, k) = circular_convolve(k, x) within the bound; the sum of the outputs is sum(x) sum(k); the linear full output folded modulo n equals the circular output"
+    test: tests/circular.rs
+types: [f32, f64, complex32, complex64]

@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: method
+module: method
+status: planned
+row: CHOOSE-METHOD
+functions: [method_cost, choose_method]
+signatures: |
+  pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Result<usize, Error>
+  pub fn choose_method(nx: usize, nk: usize, complex: bool, finite: bool) -> Result<Method, Error>
+summary: "the stated cost model of the direct, FFT and overlap-add methods, and the deterministic choice of the least cost (direct when an input is not finite)"
+fixture: exact.tsv method_cost
+formula: "direct d nx nk (d 2 real, 8 complex); fft 30 (L/2) log2 L + 6 L; overlap-add (1 + 2 b) 10 (N/2) log2 N + 6 b N, b = ceil(nx / (N - nk + 1)); saturating usize; least cost, ties to the first of direct, fft, overlap_add"
+range_note: "nx, nk >= 1; a cost beyond usize is usize::MAX; a method whose length is NoValue is skipped by the choice; fixtures: sizes 1 to 65537 and lengths near usize::MAX (64-bit)"
+citations:
+  - source: "Operation counts of the radix-2 FFT and of direct convolution (textbook digital signal processing); the weights are a stated model of this crate, not a measurement; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the exact.tsv header (Python integers); route S (explicit sums over butterflies and blocks) agrees on the sizes up to 65537; every value row compared as exact text; the error rows"
+    test: tests/method.rs
+  - route: X
+    what: "no independent package gives this model (scipy.signal.choose_conv_method uses its own model or a time measurement): the rows have x = -; the test states it"
+    test: tests/method.rs
+  - route: P
+    what: "the cost rises with nx and with nk; a non-finite input gives Direct; the chosen method has the least cost of the three; the choice does not change between two calls"
+    test: tests/method.rs
+types: [exact]

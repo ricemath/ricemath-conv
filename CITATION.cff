@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-conv"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "One-dimensional convolution and correlation for Rust: direct sums, FFT, overlap-add, a streaming overlap-save object and an automatic method choice with a stated cost model, modes full, same and valid, circular convolution and Wiener deconvolution, for f32, f64 and complex samples. no_std and no allocation."

@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: overlap_add
+module: overlap_add
+status: planned
+row: OVERLAP-ADD
+functions: [oaconvolve, oacorrelate]
+signatures: |
+  pub fn oaconvolve<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S], scratch: &mut [Complex<S::Real>]) -> Result<usize, Error>
+  pub fn oacorrelate<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S], scratch: &mut [Complex<S::Real>]) -> Result<usize, Error>
+summary: "linear convolution and correlation by overlap-add: blocks of N - nk + 1 signal samples, FFT length N = oa_block_len(nx, nk)"
+fixture: values.tsv oaconvolve
+formula: "kernel spectrum once; each block zero padded to N, FFT, product, inverse FFT, times 1/N, added into the outputs of the mode in increasing block order; correlate with the kernel conj(k[nk - 1 - j])"
+range_note: "as fftconvolve; scratch.len() >= oa_scratch_len(nx, nk); fixtures as fftconvolve (with the large case 1500 x 100, 2 blocks of N = 1024)"
+citations:
+  - source: "Discrete linear and circular convolution and correlation (textbook digital signal processing, for example Oppenheim and Schafer, Discrete-Time Signal Processing); written from the definitions; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The output modes full, same and valid as documented by scipy.signal.convolve (SciPy, BSD-3-Clause); the rule was taken from the observed outputs of the installed package, not from its source code"
+    locator: "missing"
+    read: none
+  - source: "The radix-2 decimation-in-time FFT (Cooley and Tukey, 1965) and convolution by zero padding (textbook digital signal processing); written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Rounding error of FFT-based convolution in norm, about eps log2(L) ||x|| ||k|| (textbook numerical analysis, for example Higham, Accuracy and Stability of Numerical Algorithms); the factor K is measured by the float mirror of the generator; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (exact sums), values.tsv and its _f32 twin; norm bound with scale max(1, log2 N) ||x||_2 ||k||_2, K measured by the float mirror of the method of the module doc; every output NaN for a non-finite input; the error rows"
+    test: tests/overlap_add.rs
+  - route: X
+    what: "the xr column: scipy.signal.oaconvolve (for the correlation on the reversed conjugate kernel), in the type, kept where it agrees within 4 bounds"
+    test: tests/overlap_add.rs
+  - route: P
+    what: "equals fftconvolve within the norm bound for signals of 1 to 5 blocks; equals direct convolve within the norm bound; the scratch rule"
+    test: tests/overlap_add.rs
+types: [f32, f64, complex32, complex64]
