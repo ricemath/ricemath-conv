@@ -216,6 +216,62 @@ fn guide_recover_signal_with_wiener_deconvolution_block_1() -> Result<(), Box<dy
     Ok(())
 }
 
+#[test]
+fn guide_choose_convolution_method_and_size_buffers_block_1() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{
+        Method, Mode, choose_method, fft_len, fft_scratch_len, method_cost, output_len,
+    };
+    let (nx, nk) = (10, 7);
+    let method = choose_method(nx, nk, false, true)?;
+    assert_eq!(method, Method::Direct);
+    let direct = method_cost(Method::Direct, nx, nk, false)?;
+    let fft = method_cost(Method::Fft, nx, nk, false)?;
+    assert!(direct < fft);
+    assert_eq!(fft_len(nx, nk)?, 16);
+    assert_eq!(fft_scratch_len(nx, nk)?, 40);
+    assert_eq!(output_len(nx, nk, Mode::Full)?, 16);
+    println!("Method {method:?}: direct cost {direct}, FFT cost {fft} (real operations)");
+    assert!(choose_method(0, nk, false, true).is_err());
+    Ok(())
+}
+
+// Given README.md and the guide pages, when following each link, then the target file exists.
+#[test]
+fn readme_and_guide_links_resolve_and_index_lists_every_page() -> Result<(), Box<dyn Error>> {
+    use std::path::Path;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = vec![root.join("README.md")];
+    let mut pages = Vec::new();
+    for entry in fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|e| e == "md") {
+            pages.push(path.clone());
+            files.push(path);
+        }
+    }
+    let index = fs::read_to_string(root.join("docs/guide/index.md"))?;
+    for file in &files {
+        let text = fs::read_to_string(file)?;
+        let dir = file.parent().unwrap_or(root);
+        for part in text.split("](").skip(1) {
+            let target = part.split(')').next().unwrap_or_default();
+            if target.starts_with("http") || target.starts_with('#') {
+                continue;
+            }
+            let path = target.split('#').next().unwrap_or_default();
+            assert!(dir.join(path).exists(), "{} -> {target}", file.display());
+        }
+    }
+    for page in pages {
+        let name = page
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or_default();
+        assert!(name == "index.md" || index.contains(name), "{name}");
+    }
+    Ok(())
+}
+
 // Given the guide pages, when reading them, then every Rust block is a test body and no page is long.
 #[test]
 fn guide_pages_have_sections_and_runnable_blocks() {
@@ -225,6 +281,7 @@ fn guide_pages_have_sections_and_runnable_blocks() {
         include_str!("../docs/guide/convolve-and-correlate-periodic-signals.md"),
         include_str!("../docs/guide/stream-convolution-with-overlap-save.md"),
         include_str!("../docs/guide/recover-signal-with-wiener-deconvolution.md"),
+        include_str!("../docs/guide/choose-convolution-method-and-size-buffers.md"),
     ];
     for page in pages {
         assert!(page.lines().count() <= 75);
