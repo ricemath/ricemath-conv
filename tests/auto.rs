@@ -86,7 +86,10 @@ fn check_dispatch<S: Sample>(x: &[S], k: &[S], expected: Method) {
     }
 }
 
-fn dispatch_types<T: Float>() {
+fn dispatch_types<T: Float + Sample>()
+where
+    Complex<T>: Sample,
+{
     for (nx, nk, method) in [(9, 3, Method::Direct), (1024, 256, Method::Fft), (1500, 100, Method::OverlapAdd)] {
         let x: Vec<T> = (0..nx).map(|i| T::from_f64(libm::sin(f64::from(i) * 0.37))).collect();
         let k: Vec<T> = (0..nk).map(|i| T::from_f64(libm::cos(f64::from(i) * 0.21))).collect();
@@ -114,8 +117,8 @@ fn nonfinite_inputs_use_direct_and_stay_local() {
             let mut out = vec![0.0; 1279];
             let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len()).unwrap()];
             convolve_auto(&x, &k, Mode::Full, &mut out, &mut scratch).unwrap();
-            assert!(out[0].is_finite());
-            assert!(out.iter().any(|v| !v.is_finite()));
+            assert!(f64::is_finite(out[0]));
+            assert!(out.iter().any(|v| !f64::is_finite(*v)));
         }
     }
 }
