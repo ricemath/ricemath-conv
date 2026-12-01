@@ -1,0 +1,25 @@
+description = "Rust library for one-dimensional discrete convolution, correlation and Wiener deconvolution. Direct sums, radix-2 FFT, overlap-add, streaming overlap-save and deterministic method choice for f32, f64 and complex samples. Supports no_std with caller-owned buffers and no allocation."
+topics = [
+  "rust", "convolution", "correlation", "deconvolution", "wiener-filter",
+  "fft", "radix-2", "cooley-tukey", "overlap-add", "overlap-save",
+  "signal-processing", "digital-signal-processing", "scientific-computing",
+  "circular-convolution", "cross-correlation", "no-std", "embedded",
+  "complex-numbers", "allocation-free", "streaming",
+]
+search_phrases = [
+  "Rust one dimensional convolution",
+  "Rust discrete signal correlation",
+  "Rust convolution full same valid",
+  "Rust radix 2 FFT convolution",
+  "Cooley Tukey convolution Rust",
+  "Rust overlap add convolution",
+  "Rust streaming overlap save",
+  "Rust circular convolution",
+  "Rust complex cross correlation",
+  "Rust Wiener deconvolution",
+  "Rust Wiener filter signal to noise ratio",
+  "no_std convolution caller buffers",
+  "allocation free convolution Rust",
+  "Rust f32 f64 convolution",
+  "Rust automatic convolution method choice",
+]
