@@ -24,14 +24,9 @@ impl common::Run for Runner {
 
 #[test]
 fn overlap_save_replays_its_rows() {
-    assert_eq!(
-        common::replay::<f64, _>("overlap_save", &Runner).counts(),
-        (20, 4, 16)
-    );
-    assert_eq!(
-        common::replay::<f32, _>("overlap_save", &Runner).counts(),
-        (20, 4, 16)
-    );
+    let a = common::replay::<f64, _>("overlap_save", &Runner).counts();
+    let b = common::replay::<f32, _>("overlap_save", &Runner).counts();
+    assert_eq!((a, b), ((20, 4, 16), (20, 4, 16)));
 }
 
 /// Test numbers: a smooth signal.
@@ -92,11 +87,8 @@ fn block_splits_equal_the_one_shot_bit_for_bit() {
     let k = signal(9, 1.1);
     for block in [1, 2, 3, 7, 16, 64] {
         let want = bits(&one_shot(&x, &k, block));
-        assert_eq!(
-            bits(&stream(&x, &k, block, &[block])),
-            want,
-            "block {block}"
-        );
+        let got = bits(&stream(&x, &k, block, &[block]));
+        assert_eq!(got, want, "block {block}");
         // A different split gives different windows, so only the norm bound holds.
         let other = stream(&x, &k, block, &[1, block, 2]);
         let e = dist(&other, &one_shot(&x, &k, block));
@@ -117,10 +109,8 @@ fn equals_fftconvolve_within_the_norm_bound() {
         let got = one_shot(&x, &k, block);
         let n = (block + 8).next_power_of_two();
         let lg = f64::from(n.ilog2()).max(1.0);
-        assert!(
-            dist(&got, &want) <= 8.0 * f64::EPSILON * lg * nx * nk,
-            "block {block}"
-        );
+        let e = dist(&got, &want);
+        assert!(e <= 8.0 * f64::EPSILON * lg * nx * nk, "block {block}");
     }
 }
 
@@ -163,10 +153,8 @@ fn input_rules() {
     assert_eq!(name(&OverlapSave::new(&[], 4, &mut sc, &mut h)), "k");
     assert_eq!(name(&OverlapSave::new(&k, 0, &mut sc, &mut h)), "block");
     let mut short = vec![Complex::ZERO; 3];
-    assert_eq!(
-        name(&OverlapSave::new(&k, 4, &mut short, &mut h)),
-        "scratch"
-    );
+    let r = OverlapSave::new(&k, 4, &mut short, &mut h);
+    assert_eq!(name(&r), "scratch");
     let mut bad = [0.0; 3];
     assert_eq!(name(&OverlapSave::new(&k, 4, &mut sc, &mut bad)), "history");
     let mut s = OverlapSave::new(&k, 4, &mut sc, &mut h).unwrap();
