@@ -7,7 +7,9 @@ Use `choose_method` and `method_cost` to pick direct sums, FFT or overlap-add co
 The numbers are test values. Put the body in a function returning `Result<(), Box<dyn std::error::Error>>`.
 
 ```rust
-use ricemath_conv::{Method, Mode, choose_method, fft_len, fft_scratch_len, method_cost, output_len};
+use ricemath_conv::{
+    Method, Mode, choose_method, fft_len, fft_scratch_len, method_cost, output_len,
+};
 let (nx, nk) = (10, 7);
 let method = choose_method(nx, nk, false, true)?;
 assert_eq!(method, Method::Direct);

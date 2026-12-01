@@ -1,0 +1,8 @@
+CONV-DOCS-HOW-TO-GUIDES-PART-2-AND-INDEX: guide page, index and link check
+
+Add the method and buffer-size page, docs/guide/index.md with the
+"Which function do I need?" map, a README link fix, and doc tests that
+run the new block and check every README and guide link.
+No pages remain to write.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
