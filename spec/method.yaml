@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: method
 module: method
-status: planned
+status: implemented
 row: CHOOSE-METHOD
 functions: [method_cost, choose_method]
 signatures: |
