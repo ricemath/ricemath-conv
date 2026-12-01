@@ -4,11 +4,18 @@
 //! given signal-to-noise ratio. The samples are `f32`, `f64`, `Complex<f32>` or `Complex<f64>`
 //! (the sealed trait [`Sample`]).
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it. Today
-//! the modules [`mode`] (modes, methods and length helpers), [`direct`] and [`fftconv`] are
-//! written. Each other function module holds the description of the functions that a row
-//! writes; functions are called by their module path, for example
-//! `ricemath_conv::direct::convolve`.
+//! All public functions and [`OverlapSave`] are available at the crate root and through
+//! their modules. The following imports cover the complete function API:
+//!
+//! ```
+//! use ricemath_conv::{
+//!     convolve, correlate, fftconvolve, fftcorrelate, circular_convolve,
+//!     circular_correlate, oaconvolve, oacorrelate, OverlapSave, overlap_save,
+//!     method_cost, choose_method, wiener_deconvolve, convolve_auto, correlate_auto,
+//!     output_len, fft_len, fft_scratch_len, oa_block_len, oa_scratch_len,
+//!     stream_scratch_len, wiener_scratch_len,
+//! };
+//! ```
 //!
 //! Every function writes into a caller slice `out` and, for an FFT method, uses a caller slice
 //! `scratch`; the length helpers of [`mode`] give the lengths. The crate is `no_std` without
