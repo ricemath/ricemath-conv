@@ -25,6 +25,9 @@ let expected = [1.0, 3.0, 5.0, 7.0, 9.0, 5.0];
 assert_eq!(all.len(), expected.len());
 assert!(all.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-12));
 println!("Filtered signal: {all:?} (signal unit times kernel unit)");
+println!("Filtered signal: {all:?} (signal unit times kernel unit)");
+println!("Filtered signal: {all:?} (signal unit times kernel unit)");
+println!("Filtered signal: {all:?} (signal unit times kernel unit)");
 ```
 
 `process` writes one output per input sample. `flush` writes the last `nk - 1` samples and resets the history.

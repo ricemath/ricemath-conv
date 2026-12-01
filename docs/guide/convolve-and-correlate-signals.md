@@ -14,7 +14,10 @@ let k = [0.0, 1.0, 0.5];
 let mut out = [0.0; 5];
 let n = convolve(&x, &k, Mode::Full, &mut out)?;
 assert_eq!(n, 5);
-assert_eq!(out.map(f64::to_bits), [0.0_f64, 1.0, 2.5, 4.0, 1.5].map(f64::to_bits));
+assert_eq!(
+    out.map(f64::to_bits),
+    [0.0_f64, 1.0, 2.5, 4.0, 1.5].map(f64::to_bits)
+);
 println!("Convolution: {out:?} (signal unit times kernel unit)");
 let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
 let mut auto = [0.0; 5];

@@ -13,10 +13,16 @@ let k = [1.0, 1.0];
 let mut out = [0.0; 4];
 let n = circular_convolve(&x, &k, &mut out)?;
 assert_eq!(n, 4);
-assert_eq!(out.map(f64::to_bits), [5.0_f64, 3.0, 5.0, 7.0].map(f64::to_bits));
+assert_eq!(
+    out.map(f64::to_bits),
+    [5.0_f64, 3.0, 5.0, 7.0].map(f64::to_bits)
+);
 println!("Circular convolution: {out:?} (signal unit times kernel unit)");
 circular_correlate(&x, &k, &mut out)?;
-assert_eq!(out.map(f64::to_bits), [3.0_f64, 5.0, 7.0, 5.0].map(f64::to_bits));
+assert_eq!(
+    out.map(f64::to_bits),
+    [3.0_f64, 5.0, 7.0, 5.0].map(f64::to_bits)
+);
 println!("Circular correlation: {out:?}");
 assert!(circular_convolve(&x, &[1.0; 5], &mut out).is_err());
 ```
