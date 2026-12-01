@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: auto
 module: auto
-status: planned
+status: implemented
 row: AUTO-METHOD
 functions: [convolve_auto, correlate_auto]
 signatures: |
