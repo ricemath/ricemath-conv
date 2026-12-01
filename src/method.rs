@@ -51,6 +51,11 @@ use crate::mode::{Method, fft_len, oa_block_len};
 /// with `N = oa_block_len(nx, nk)` and `b = ceil(nx / (N - nk + 1))`.
 /// Operations saturate at `usize::MAX`; these costs are a model, not measured timings.
 ///
+/// Direct and FFT costs do not decrease as either length increases. Overlap-add has
+/// this property only while `N` stays the same; its cost can decrease when `N` changes.
+/// For example, with `nx = 59`, increasing `nk` from 4 to 5 changes `N` from 32 to 64
+/// and the block count from 3 to 1, reducing the cost from 6176 to 6144.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `nx` or `nk` is zero, checked in that order.
