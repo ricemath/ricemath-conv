@@ -3,7 +3,7 @@ mod common;
 
 use ricemath_conv::Error;
 use ricemath_conv::method::{choose_method, method_cost};
-use ricemath_conv::mode::Method;
+use ricemath_conv::mode::{Method, oa_block_len};
 
 const METHODS: [Method; 3] = [Method::Direct, Method::Fft, Method::OverlapAdd];
 
@@ -51,23 +51,43 @@ fn choose_method_replays_all_rows() {
 }
 
 #[test]
-fn costs_do_not_fall_as_either_length_rises() {
+fn costs_do_not_fall_as_either_length_rises_with_fixed_oa_length() {
     for complex in [false, true] {
         for method in METHODS {
             for nx in 1..=300 {
                 for nk in 1..=300 {
                     let cost = method_cost(method, nx, nk, complex).unwrap();
-                    assert!(
-                        cost <= method_cost(method, nx + 1, nk, complex).unwrap(),
-                        "{method:?}, nx={nx}, nk={nk}, complex={complex}"
-                    );
-                    assert!(
-                        cost <= method_cost(method, nx, nk + 1, complex).unwrap(),
-                        "{method:?}, nx={nx}, nk={nk}, complex={complex}"
-                    );
+                    for (next_nx, next_nk) in [(nx + 1, nk), (nx, nk + 1)] {
+                        // Overlap-add can become cheaper when its FFT block length changes.
+                        if method != Method::OverlapAdd
+                            || oa_block_len(nx, nk) == oa_block_len(next_nx, next_nk)
+                        {
+                            assert!(
+                                cost <= method_cost(method, next_nx, next_nk, complex).unwrap(),
+                                "{method:?}, ({nx}, {nk}) -> ({next_nx}, {next_nk}), complex={complex}"
+                            );
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+#[test]
+fn overlap_add_cost_can_fall_when_the_fft_block_length_changes() {
+    // Given nx = 59, increasing nk from 4 to 5 doubles N and reduces three blocks to one.
+    for complex in [false, true] {
+        let nx: usize = 59;
+        for (nk, n, blocks, cost) in [(4, 32, 3, 6176), (5, 64, 1, 6144)] {
+            assert_eq!(oa_block_len(nx, nk), Ok(n));
+            assert_eq!(nx.div_ceil(n - nk + 1), blocks);
+            assert_eq!(method_cost(Method::OverlapAdd, nx, nk, complex), Ok(cost));
+        }
+        assert!(
+            method_cost(Method::OverlapAdd, nx, 5, complex).unwrap()
+                < method_cost(Method::OverlapAdd, nx, 4, complex).unwrap()
+        );
     }
 }
 

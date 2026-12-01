@@ -23,6 +23,6 @@ validation:
     what: "no independent package gives this model (scipy.signal.choose_conv_method uses its own model or a time measurement): the rows have x = -; the test states it"
     test: tests/method.rs
   - route: P
-    what: "the cost rises with nx and with nk; a non-finite input gives Direct; the chosen method has the least cost of the three; the choice does not change between two calls"
+    what: "direct and FFT costs do not decrease with nx or nk; overlap-add costs do not decrease while N stays the same, but can decrease when N changes (nx = 59: nk = 4, N = 32, 3 blocks, cost 6176; nk = 5, N = 64, 1 block, cost 6144); a non-finite input gives Direct; the chosen method has the least cost of the three; the choice does not change between two calls"
     test: tests/method.rs
 types: [exact]
