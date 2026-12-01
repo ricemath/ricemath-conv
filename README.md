@@ -77,8 +77,15 @@ let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25, 0.5, 0.25];
 let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len()).unwrap()];
 let mut y = [0.0; 6];
-assert_eq!(convolve_auto(&x, &k, Mode::Same, &mut y, &mut scratch), Ok(6));
-assert!(y.iter().zip(&[1.5, 2.75, 4.0, 5.75, 6.25, 4.75]).all(|(a, b)| (a - b).abs() < 1e-14));
+assert_eq!(
+    convolve_auto(&x, &k, Mode::Same, &mut y, &mut scratch),
+    Ok(6)
+);
+assert!(
+    y.iter()
+        .zip(&[1.5, 2.75, 4.0, 5.75, 6.25, 4.75])
+        .all(|(a, b)| (a - b).abs() < 1e-14)
+);
 ```
 
 Scope of release 0.1: 1-D only. N-d convolution, batches, the exact integer (NTT) path, Tikhonov and
