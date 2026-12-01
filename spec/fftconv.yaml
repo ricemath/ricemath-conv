@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fftconv
+module: fftconv
+status: implemented
+row: seed
+functions: [fftconvolve, fftcorrelate]
+signatures: |
+  pub fn fftconvolve<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S], scratch: &mut [Complex<S::Real>]) -> Result<usize, Error>
+  pub fn fftcorrelate<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S], scratch: &mut [Complex<S::Real>]) -> Result<usize, Error>
+summary: "linear convolution and correlation by one complex radix-2 FFT of length L = next power of two >= nx + nk - 1 (zero padding, no wrap-around)"
+fixture: values.tsv fftconvolve
+formula: "y = IFFT(FFT(x padded) FFT(k padded)) / L, window of the mode; correlate with the kernel conj(k[nk - 1 - j]); a non-finite input sample makes every output NaN"
+range_note: "as direct; scratch.len() >= fft_scratch_len(nx, nk) = 2 L + L / 2; fixtures as direct without the overflow row, plus two large cases (1500 x 100, 1024 x 256)"
+citations:
+  - source: "Discrete linear and circular convolution and correlation (textbook digital signal processing, for example Oppenheim and Schafer, Discrete-Time Signal Processing); written from the definitions; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The output modes full, same and valid as documented by scipy.signal.convolve (SciPy, BSD-3-Clause); the rule was taken from the observed outputs of the installed package, not from its source code"
+    locator: "missing"
+    read: none
+  - source: "The radix-2 decimation-in-time FFT (Cooley and Tukey, 1965) and convolution by zero padding (textbook digital signal processing); written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Rounding error of FFT-based convolution in norm, about eps log2(L) ||x|| ||k|| (textbook numerical analysis, for example Higham, Accuracy and Stability of Numerical Algorithms); the factor K is measured by the float mirror of the generator; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (exact sums), values.tsv and its _f32 twin; norm bound ||y - o||_2 <= K (eps scale + tiny), scale = max(1, log2 L) ||x||_2 ||k||_2, K measured by the float mirror of this method; every output NaN for a non-finite input; the error rows"
+    test: tests/fftconv.rs
+  - route: X
+    what: "the xr column: scipy.signal.fftconvolve and scipy.signal.correlate with method fft, in the type, kept where they agree with o within 4 bounds"
+    test: tests/fftconv.rs
+  - route: P
+    what: "equals the direct method within the norm bound for lengths 2^k - 1, 2^k, 2^k + 1; NaN and inf spread to every output; the scratch rule"
+    test: tests/fftconv.rs
+types: [f32, f64, complex32, complex64]

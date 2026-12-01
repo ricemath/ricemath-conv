@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: auto
+module: auto
+status: planned
+row: AUTO-METHOD
+functions: [convolve_auto, correlate_auto]
+signatures: |
+  pub fn convolve_auto<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S], scratch: &mut [Complex<S::Real>]) -> Result<usize, Error>
+  pub fn correlate_auto<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S], scratch: &mut [Complex<S::Real>]) -> Result<usize, Error>
+summary: "linear convolution and correlation with the method of the cost model (choose_method); direct when an input is not finite"
+fixture: values.tsv convolve_auto
+formula: "m = choose_method(nx, nk, S::IS_COMPLEX, all inputs finite); the result of direct, fftconv or overlap_add for m"
+range_note: "as fftconvolve (scratch.len() >= fft_scratch_len(nx, nk) for every choice); fixtures: the rows of convolve plus the large cases where the model picks overlap-add (1500 x 100) and one FFT (1024 x 256); non-finite rows take the direct method"
+citations:
+  - source: "Discrete linear and circular convolution and correlation (textbook digital signal processing, for example Oppenheim and Schafer, Discrete-Time Signal Processing); written from the definitions; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The output modes full, same and valid as documented by scipy.signal.convolve (SciPy, BSD-3-Clause); the rule was taken from the observed outputs of the installed package, not from its source code"
+    locator: "missing"
+    read: none
+  - source: "The radix-2 decimation-in-time FFT (Cooley and Tukey, 1965) and convolution by zero padding (textbook digital signal processing); written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Rounding error of FFT-based convolution in norm, about eps log2(L) ||x|| ||k|| (textbook numerical analysis, for example Higham, Accuracy and Stability of Numerical Algorithms); the factor K is measured by the float mirror of the generator; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (exact sums), values.tsv and its _f32 twin; the bound of the method that the oracle's cost model picks (elem for direct, norm for fft and overlap-add); NaN local for a non-finite input; the error rows"
+    test: tests/auto.rs
+  - route: X
+    what: "the xr column: scipy.signal.convolve and scipy.signal.correlate with method auto, in the type, kept where they agree within 4 bounds"
+    test: tests/auto.rs
+  - route: P
+    what: "the output equals the output of the chosen method bit for bit; a non-finite input gives the direct result; the scratch rule holds also when the choice is direct"
+    test: tests/auto.rs
+types: [f32, f64, complex32, complex64]

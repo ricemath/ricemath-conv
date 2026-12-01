@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: wiener
+module: wiener
+status: planned
+row: WIENER-DECONVOLUTION
+functions: [wiener_deconvolve]
+signatures: |
+  pub fn wiener_deconvolve<S: Sample>(y: &[S], k: &[S], snr: S::Real, out: &mut [S], scratch: &mut [Complex<S::Real>]) -> Result<usize, Error>
+summary: "Wiener deconvolution with a given constant signal-to-noise ratio: X = Y conj(K) / (|K|^2 + 1/snr) with DFTs of length n = y.len() (a power of two)"
+fixture: values.tsv wiener_deconvolve
+formula: "out = IDFT(Y H) / n, H = conj(K) / (|K|^2 + lambda), lambda = 1 / snr; the solution of (K* K + lambda) x = K* y for circular convolution; a real sample type returns the real part"
+range_note: "y not empty, y.len() a power of two; k not empty, k.len() <= y.len(); snr finite > 0; out.len() >= n; scratch.len() >= wiener_scratch_len(n); fixtures: n 1 to 64, snr 0.01 to 1e8, a zero kernel, complex, every input rule"
+citations:
+  - source: "Wiener deconvolution with a constant noise-to-signal ratio (textbook signal and image processing, for example Gonzalez and Woods, Digital Image Processing); written from the formula; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The radix-2 decimation-in-time FFT (Cooley and Tukey, 1965) and convolution by zero padding (textbook digital signal processing); written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Rounding error of FFT-based convolution in norm, about eps log2(L) ||x|| ||k|| (textbook numerical analysis, for example Higham, Accuracy and Stability of Numerical Algorithms); the factor K is measured by the float mirror of the generator; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (mpmath DFT sums at 60 digits); route S: the normal equation (K* K + lambda) x = K* y holds in the time domain (circular sums); values.tsv and its _f32 twin; norm bound with scale max(1, log2 n) ||y||_2 Hmax (1 + Hmax ||k||_1); the error rows"
+    test: tests/wiener.rs
+  - route: X
+    what: "the xr column: numpy.fft with the same formula, in the type, kept where it agrees within 4 bounds"
+    test: tests/wiener.rs
+  - route: P
+    what: "a known signal x is recovered from y = circular_convolve(x, k) (computed in the test) within a stated error for a well-conditioned k and a large snr; a zero kernel gives zero outputs; a larger snr never moves the estimate farther from the noise-free inverse; the input rules in order"
+    test: tests/wiener.rs
+types: [f32, f64, complex32, complex64]

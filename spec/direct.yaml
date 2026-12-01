@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: direct
+module: direct
+status: implemented
+row: seed
+functions: [convolve, correlate]
+signatures: |
+  pub fn convolve<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S]) -> Result<usize, Error>
+  pub fn correlate<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S]) -> Result<usize, Error>
+summary: "linear convolution and correlation by direct sums, modes full, same and valid"
+fixture: values.tsv convolve
+formula: "full output t = sum_j k[j] x[t - j], j ascending from 0; correlate uses conj(k[nk - 1 - j]); mode window: full from 0, same from (nk - 1) / 2 (nx outputs), valid from nk - 1 (nx - nk + 1 outputs)"
+range_note: "x, k not empty; valid needs k.len() <= x.len() (InvalidInput k, no swap); out.len() >= n; samples f32, f64, Complex<f32>, Complex<f64>; fixtures: lengths 1, 2^k - 1, 2^k, 2^k + 1, kernel longer than signal, zero and delta kernels, dynamic range 1e300 and 1e-300 (f32 1e30 and 1e-30), NaN and inf (local), an overflow (inf), Gauss and ex-Gaussian grids, complex"
+citations:
+  - source: "Discrete linear and circular convolution and correlation (textbook digital signal processing, for example Oppenheim and Schafer, Discrete-Time Signal Processing); written from the definitions; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The output modes full, same and valid as documented by scipy.signal.convolve (SciPy, BSD-3-Clause); the rule was taken from the observed outputs of the installed package, not from its source code"
+    locator: "missing"
+    read: none
+  - source: "Rounding error of a recursive sum of products, gamma_n sum |a_i b_i| (textbook numerical analysis, for example Higham, Accuracy and Stability of Numerical Algorithms); no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (mpmath at 50 digits of the gather sums; route S, exact Fraction scatter sums, agrees), values.tsv and its _f32 twin; elementwise bound K (eps scale_i + tiny), scale_i = sum |k_j| |x_i-j|; non-finite outputs by IEEE class; the error rows"
+    test: tests/direct.rs
+  - route: X
+    what: "the xr column: scipy.signal.convolve and scipy.signal.correlate with method direct, in the type, kept where they agree with o within 4 bounds"
+    test: tests/direct.rs
+  - route: P
+    what: "a delta kernel is the identity (and a shift); commutativity and linearity bit for bit on dyadic test numbers; sum of outputs = sum(x) sum(k); correlate(x, k) = convolve(x, reverse(conj(k))) bit for bit; NaN stays local; the input rules in order; tests/replay_guard.rs: the FFT method fails the elementwise rows"
+    test: tests/direct.rs
+types: [f32, f64, complex32, complex64]
