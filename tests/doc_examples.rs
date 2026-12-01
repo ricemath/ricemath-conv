@@ -87,3 +87,98 @@ fn package_and_repository_metadata_have_search_fields() -> Result<(), Box<dyn Er
     }
     Ok(())
 }
+
+#[test]
+fn guide_convolve_and_correlate_signals_block_1() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Mode, convolve, convolve_auto, correlate, fft_scratch_len};
+    let x = [1.0_f64, 2.0, 3.0];
+    let k = [0.0, 1.0, 0.5];
+    let mut out = [0.0; 5];
+    let n = convolve(&x, &k, Mode::Full, &mut out)?;
+    assert_eq!(n, 5);
+    assert_eq!(out, [0.0, 1.0, 2.5, 4.0, 1.5]);
+    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+    let mut auto = [0.0; 5];
+    convolve_auto(&x, &k, Mode::Full, &mut auto, &mut scratch)?;
+    assert!(auto.iter().zip(out).all(|(a, b)| (a - b).abs() < 1e-12));
+    let mut lag = [0.0; 2];
+    correlate(&x, &[1.0, 1.0], Mode::Valid, &mut lag)?;
+    assert_eq!(lag, [3.0, 5.0]);
+    Ok(())
+}
+
+#[test]
+fn guide_convolve_and_correlate_periodic_signals_block_1() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{circular_convolve, circular_correlate};
+    let x = [1.0_f64, 2.0, 3.0, 4.0];
+    let k = [1.0, 1.0];
+    let mut out = [0.0; 4];
+    let n = circular_convolve(&x, &k, &mut out)?;
+    assert_eq!(n, 4);
+    assert_eq!(out, [5.0, 3.0, 5.0, 7.0]);
+    circular_correlate(&x, &k, &mut out)?;
+    assert_eq!(out, [3.0, 5.0, 7.0, 5.0]);
+    assert!(circular_convolve(&x, &[1.0; 5], &mut out).is_err());
+    Ok(())
+}
+
+#[test]
+fn guide_stream_convolution_with_overlap_save_block_1() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, OverlapSave, stream_scratch_len};
+    let k = [1.0_f64, 1.0];
+    let block = 3;
+    let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), block)?];
+    let mut history = [0.0_f64; 1];
+    let mut stream = OverlapSave::new(&k, block, &mut scratch, &mut history)?;
+    let mut out = [0.0_f64; 3];
+    let mut all = Vec::new();
+    for chunk in [[1.0, 2.0, 3.0].as_slice(), [4.0, 5.0].as_slice()] {
+        let n = stream.process(chunk, &mut out)?;
+        all.extend_from_slice(&out[..n]);
+    }
+    let n = stream.flush(&mut out)?;
+    all.extend_from_slice(&out[..n]);
+    let expected = [1.0, 3.0, 5.0, 7.0, 9.0, 5.0];
+    assert_eq!(all.len(), expected.len());
+    assert!(all.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-12));
+    Ok(())
+}
+
+#[test]
+fn guide_recover_signal_with_wiener_deconvolution_block_1() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, circular_convolve, wiener_deconvolve, wiener_scratch_len};
+    let x = [1.0_f64, 0.0, 0.0, 0.0];
+    let k = [1.0, 0.5];
+    let mut y = [0.0; 4];
+    circular_convolve(&x, &k, &mut y)?;
+    let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
+    let mut est = [0.0; 4];
+    let n = wiener_deconvolve(&y, &k, 1.0e8, &mut est, &mut scratch)?;
+    assert_eq!(n, 4);
+    assert!(est.iter().zip(x).all(|(a, b)| (a - b).abs() < 1e-6));
+    assert!(wiener_deconvolve(&y[..3], &k, 1.0e8, &mut est, &mut scratch).is_err());
+    Ok(())
+}
+
+// Given the guide pages, when reading them, then every Rust block is a test body and no page is long.
+#[test]
+fn guide_pages_have_sections_and_runnable_blocks() {
+    let tests = include_str!("doc_examples.rs");
+    let pages = [
+        include_str!("../docs/guide/convolve-and-correlate-signals.md"),
+        include_str!("../docs/guide/convolve-and-correlate-periodic-signals.md"),
+        include_str!("../docs/guide/stream-convolution-with-overlap-save.md"),
+        include_str!("../docs/guide/recover-signal-with-wiener-deconvolution.md"),
+    ];
+    for page in pages {
+        assert!(page.lines().count() <= 75);
+        for heading in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(page.contains(heading), "{heading}");
+        }
+        for block in page.split("```rust\n").skip(1) {
+            let body = block.split("```").next().unwrap_or_default();
+            let indented: String = body.lines().flat_map(|line| ["    ", line, "\n"]).collect();
+            assert!(tests.contains(&indented));
+        }
+    }
+}
