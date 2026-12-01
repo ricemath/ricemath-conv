@@ -198,8 +198,10 @@ fn guide_pages_have_sections_and_runnable_blocks() {
         ] {
             assert!(page.contains(heading), "{heading}");
         }
+        assert_eq!(page.matches("```rust\n").count(), 1);
         for block in page.split("```rust\n").skip(1) {
             let body = block.split("```").next().unwrap_or_default();
+            assert!(body.contains("println!"));
             let indented: String = body.lines().flat_map(|line| ["    ", line, "\n"]).collect();
             assert!(tests.contains(&indented));
         }
