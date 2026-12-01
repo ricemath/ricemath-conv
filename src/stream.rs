@@ -127,9 +127,18 @@ impl<'a, S: Sample> OverlapSave<'a, S> {
     }
 
     /// Filters the window `history ++ input` and returns the number of outputs `m`.
-    fn transform<I: Iterator<Item = S>>(&mut self, input: I, output: &mut [S]) -> Result<(), Error> {
+    fn transform<I: Iterator<Item = S>>(
+        &mut self,
+        input: I,
+        output: &mut [S],
+    ) -> Result<(), Error> {
         let zeros = core::iter::repeat(Complex::ZERO);
-        let window = self.history.iter().copied().chain(input).map(Sample::to_complex);
+        let window = self
+            .history
+            .iter()
+            .copied()
+            .chain(input)
+            .map(Sample::to_complex);
         for (d, v) in self.work.iter_mut().zip(window.chain(zeros)) {
             *d = v;
         }
@@ -266,10 +275,7 @@ pub fn overlap_save<S: Sample>(
 ) -> Result<usize, Error> {
     not_empty("x", x.len())?;
     let mut s = OverlapSave::new(k, block, scratch, history)?;
-    let total = x
-        .len()
-        .checked_add(k.len() - 1)
-        .ok_or_else(too_large)?;
+    let total = x.len().checked_add(k.len() - 1).ok_or_else(too_large)?;
     at_least("out", out.len(), total)?;
     let mut rest = out;
     for chunk in x.chunks(block) {
