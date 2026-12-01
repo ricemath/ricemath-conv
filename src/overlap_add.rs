@@ -1,8 +1,7 @@
 //! Linear convolution and correlation by overlap-add: blocks of the signal, one FFT length `N`.
 //!
-//! Status: planned. Row `OVERLAP-ADD` writes this module and its test file
-//! `tests/overlap_add.rs`, and sets `status: implemented` in `spec/overlap_add.yaml`. Nothing
-//! else is in this file yet.
+//! Status: implemented. Row `OVERLAP-ADD`; tests in `tests/overlap_add.rs`,
+//! specification in `spec/overlap_add.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -38,3 +37,119 @@
 //!
 //! Blocks are added in increasing `s`. Accuracy: the norm bound of the fixtures
 //! (`norm:K`, scale `max(1, log2 N) ||x||_2 ||k||_2`).
+
+use crate::complex::Complex;
+use crate::error::Error;
+use crate::fft::fft;
+use crate::fftconv::{load, split_scratch};
+use crate::float::{Float, index_f64};
+use crate::mode::{Mode, check_linear, oa_block_len};
+use crate::sample::{Sample, all_finite};
+
+fn run<S: Sample>(
+    x: &[S],
+    k: &[S],
+    mode: Mode,
+    out: &mut [S],
+    scratch: &mut [Complex<S::Real>],
+    correlate: bool,
+) -> Result<usize, Error> {
+    let (start, n) = check_linear(x.len(), k.len(), mode, out.len())?;
+    let block_len = oa_block_len(x.len(), k.len())?;
+    let (a, b, w) = split_scratch(scratch, block_len)?;
+    let out = out.get_mut(..n).unwrap_or(&mut []);
+    if !(all_finite(x) && all_finite(k)) {
+        out.fill(S::NAN);
+        return Ok(n);
+    }
+    load(b, k, correlate);
+    fft(b, w, false)?;
+    out.fill(S::ZERO);
+    let p = block_len - k.len() + 1;
+    let inv = S::Real::from_f64(1.0 / index_f64(block_len));
+    for (block_index, block) in x.chunks(p).enumerate() {
+        let s = block_index * p;
+        load(a, block, false);
+        fft(a, w, false)?;
+        for (v, kernel) in a.iter_mut().zip(b.iter()) {
+            *v = *v * *kernel;
+        }
+        fft(a, w, true)?;
+        for (i, v) in a.iter().take(block.len() + k.len() - 1).enumerate() {
+            let t = s + i;
+            if t >= start {
+                if let Some(o) = out.get_mut(t - start) {
+                    *o = *o + S::from_complex(v.scale(inv));
+                }
+            }
+        }
+    }
+    Ok(n)
+}
+
+/// Linear convolution: full output `t` is `sum_j k[j] x[t - j]`, evaluated by overlap-add.
+/// Writes the mode window into `out[..n]` and returns `n`; see the module's norm bound.
+///
+/// Inputs must be nonempty; [`Mode::Valid`] requires `k.len() <= x.len()`.
+/// `out` holds at least `crate::mode::output_len` values and `scratch` at least
+/// `crate::mode::oa_scratch_len(x.len(), k.len())` complex values. Scratch contents on
+/// return are unspecified. Any non-finite input makes every output NaN.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], checked in order: empty `x`, empty `k`, longer `k` in valid
+/// mode, short `out`, short `scratch`. [`Error::NoValue`] if a length does not fit in `usize`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::overlap_add::oaconvolve;
+/// use ricemath_conv::{Complex, Mode};
+/// let mut out = [0.0_f64; 4];
+/// let mut scratch = [Complex::ZERO; 10];
+/// assert_eq!(oaconvolve(&[1.0, 2.0, 3.0], &[1.0, 0.5], Mode::Full,
+///     &mut out, &mut scratch), Ok(4));
+/// for (y, expected) in out.iter().zip([1.0, 2.5, 4.0, 1.5]) {
+///     assert!((y - expected).abs() < 1e-14);
+/// }
+/// ```
+pub fn oaconvolve<S: Sample>(
+    x: &[S],
+    k: &[S],
+    mode: Mode,
+    out: &mut [S],
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error> {
+    run(x, k, mode, out, scratch, false)
+}
+
+/// Linear correlation by overlap-add: `oaconvolve(x, reverse(conj(k)))` bit for bit.
+/// Full output `t` is `sum_j conj(k[k.len() - 1 - j]) x[t - j]`.
+/// Writes the mode window into `out[..n]` and returns `n`.
+///
+/// The input and buffer rules, non-finite rule and norm bound are as for [`oaconvolve`].
+///
+/// # Errors
+///
+/// As [`oaconvolve`], in the same order.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::overlap_add::oacorrelate;
+/// use ricemath_conv::{Complex, Mode};
+/// let mut out = [0.0_f32; 2];
+/// let mut scratch = [Complex::ZERO; 10];
+/// assert_eq!(oacorrelate(&[1.0, 2.0, 3.0], &[1.0, 1.0], Mode::Valid,
+///     &mut out, &mut scratch), Ok(2));
+/// assert!((out[0] - 3.0).abs() < 1e-6 && (out[1] - 5.0).abs() < 1e-6);
+/// ```
+pub fn oacorrelate<S: Sample>(
+    x: &[S],
+    k: &[S],
+    mode: Mode,
+    out: &mut [S],
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error> {
+    run(x, k, mode, out, scratch, true)
+}
