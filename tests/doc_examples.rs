@@ -60,7 +60,8 @@ fn readme_indexes_root_functions_and_runs_each_rust_block() {
 #[test]
 fn package_and_repository_metadata_have_search_fields() -> Result<(), Box<dyn Error>> {
     let cargo = include_str!("../Cargo.toml");
-    let repository = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"))?;
+    let repository =
+        fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"))?;
     for (text, limit) in [(cargo, 200), (repository.as_str(), 350)] {
         let description = text.lines().find(|line| line.starts_with("description = "));
         assert!(description.is_some_and(|line| {
@@ -75,7 +76,11 @@ fn package_and_repository_metadata_have_search_fields() -> Result<(), Box<dyn Er
     ] {
         let field = text.split_once(&format!("{key} = [")).map(|(_, rest)| rest);
         assert!(field.is_some(), "{key}");
-        let values = field.unwrap_or_default().split(']').next().unwrap_or_default();
+        let values = field
+            .unwrap_or_default()
+            .split(']')
+            .next()
+            .unwrap_or_default();
         let count = values.matches('"').count() / 2;
         assert!((minimum..=maximum).contains(&count), "{key}: {count}");
     }
