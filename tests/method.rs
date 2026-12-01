@@ -36,12 +36,18 @@ impl common::Run for Choice {
 #[test]
 fn method_cost_replays_all_rows() {
     // No independent package gives this stated model, so there are no route X rows.
-    assert_eq!(common::replay::<f64, _>("method_cost", &Cost).counts(), (660, 30, 0));
+    assert_eq!(
+        common::replay::<f64, _>("method_cost", &Cost).counts(),
+        (660, 30, 0)
+    );
 }
 
 #[test]
 fn choose_method_replays_all_rows() {
-    assert_eq!(common::replay::<f64, _>("choose_method", &Choice).counts(), (440, 12, 0));
+    assert_eq!(
+        common::replay::<f64, _>("choose_method", &Choice).counts(),
+        (440, 12, 0)
+    );
 }
 
 #[test]
@@ -51,10 +57,14 @@ fn costs_do_not_fall_as_either_length_rises() {
             for nx in 1..=300 {
                 for nk in 1..=300 {
                     let cost = method_cost(method, nx, nk, complex).unwrap();
-                    assert!(cost <= method_cost(method, nx + 1, nk, complex).unwrap(),
-                        "{method:?}, nx={nx}, nk={nk}, complex={complex}");
-                    assert!(cost <= method_cost(method, nx, nk + 1, complex).unwrap(),
-                        "{method:?}, nx={nx}, nk={nk}, complex={complex}");
+                    assert!(
+                        cost <= method_cost(method, nx + 1, nk, complex).unwrap(),
+                        "{method:?}, nx={nx}, nk={nk}, complex={complex}"
+                    );
+                    assert!(
+                        cost <= method_cost(method, nx, nk + 1, complex).unwrap(),
+                        "{method:?}, nx={nx}, nk={nk}, complex={complex}"
+                    );
                 }
             }
         }
@@ -69,7 +79,10 @@ fn non_finite_inputs_always_choose_direct() {
                 assert_eq!(choose_method(nx, nk, complex, false), Ok(Method::Direct));
             }
         }
-        assert_eq!(choose_method(usize::MAX, usize::MAX, complex, false), Ok(Method::Direct));
+        assert_eq!(
+            choose_method(usize::MAX, usize::MAX, complex, false),
+            Ok(Method::Direct)
+        );
     }
 }
 
@@ -93,17 +106,32 @@ fn choice_has_least_cost_and_is_deterministic() {
 fn saturated_ties_keep_direct_and_unavailable_lengths_are_skipped() {
     for complex in [false, true] {
         for nk in [1, 2, usize::MAX] {
-            assert_eq!(method_cost(Method::Direct, usize::MAX, nk, complex), Ok(usize::MAX));
+            assert_eq!(
+                method_cost(Method::Direct, usize::MAX, nk, complex),
+                Ok(usize::MAX)
+            );
             for method in [Method::Fft, Method::OverlapAdd] {
-                assert!(matches!(method_cost(method, usize::MAX, nk, complex), Err(Error::NoValue { .. })));
+                assert!(matches!(
+                    method_cost(method, usize::MAX, nk, complex),
+                    Err(Error::NoValue { .. })
+                ));
             }
-            assert_eq!(choose_method(usize::MAX, nk, complex, true), Ok(Method::Direct));
+            assert_eq!(
+                choose_method(usize::MAX, nk, complex, true),
+                Ok(Method::Direct)
+            );
         }
         let half_range = 1_usize << (usize::BITS - 2);
         for method in METHODS {
-            assert_eq!(method_cost(method, half_range, half_range, complex), Ok(usize::MAX));
+            assert_eq!(
+                method_cost(method, half_range, half_range, complex),
+                Ok(usize::MAX)
+            );
         }
-        assert_eq!(choose_method(half_range, half_range, complex, true), Ok(Method::Direct));
+        assert_eq!(
+            choose_method(half_range, half_range, complex, true),
+            Ok(Method::Direct)
+        );
     }
 }
 

@@ -1,8 +1,7 @@
 //! The cost model of the linear methods and the deterministic method choice.
 //!
-//! Status: planned. Row `CHOOSE-METHOD` writes this module and its test file
-//! `tests/method.rs`, and sets `status: implemented` in `spec/method.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented. Row `CHOOSE-METHOD` supplies this module and its test file
+//! `tests/method.rs`, with `status: implemented` in `spec/method.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -40,3 +39,99 @@
 //! `OverlapAdd` in this order, a later method only when its cost is strictly less, and a method
 //! whose cost is an error is skipped. The choice is deterministic: it depends only on the
 //! arguments, never on a time measurement. `Method` is `crate::mode::Method`.
+
+use crate::error::{Error, invalid};
+use crate::mode::{Method, fft_len, oa_block_len};
+
+/// The stated real-operation cost of `method` for `nx >= 1` and `nk >= 1`.
+///
+/// Direct costs `d * nx * nk`, with `d = 2` for real samples and `8` when `complex`.
+/// FFT costs `30 * (L / 2) * log2(L) + 6 * L`, with `L = fft_len(nx, nk)`.
+/// Overlap-add costs `(1 + 2 * b) * 10 * (N / 2) * log2(N) + b * 6 * N`,
+/// with `N = oa_block_len(nx, nk)` and `b = ceil(nx / (N - nk + 1))`.
+/// Operations saturate at `usize::MAX`; these costs are a model, not measured timings.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `nx` or `nk` is zero, checked in that order.
+/// [`Error::NoValue`] for FFT or overlap-add when its length helper fails.
+/// An overflowing cost is `Ok(usize::MAX)`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::method::method_cost;
+/// use ricemath_conv::mode::Method;
+/// assert_eq!(method_cost(Method::Direct, 3, 5, false), Ok(30));
+/// assert_eq!(method_cost(Method::Direct, 3, 5, true), Ok(120));
+/// ```
+pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Result<usize, Error> {
+    if nx == 0 {
+        return Err(invalid("nx", "must not be 0"));
+    }
+    if nk == 0 {
+        return Err(invalid("nk", "must not be 0"));
+    }
+    match method {
+        Method::Direct => {
+            let d: usize = if complex { 8 } else { 2 };
+            Ok(d.saturating_mul(nx).saturating_mul(nk))
+        }
+        Method::Fft => {
+            let l = fft_len(nx, nk)?;
+            Ok(30_usize
+                .saturating_mul(l / 2)
+                .saturating_mul(l.trailing_zeros() as usize)
+                .saturating_add(6_usize.saturating_mul(l)))
+        }
+        Method::OverlapAdd => {
+            let n = oa_block_len(nx, nk)?;
+            // n >= nk, so the capacity is positive; div_ceil avoids nx + capacity overflow.
+            let blocks = nx.div_ceil(n - nk + 1);
+            Ok(1_usize
+                .saturating_add(2_usize.saturating_mul(blocks))
+                .saturating_mul(10)
+                .saturating_mul(n / 2)
+                .saturating_mul(n.trailing_zeros() as usize)
+                .saturating_add(blocks.saturating_mul(6).saturating_mul(n)))
+        }
+    }
+}
+
+/// Chooses the least [`method_cost`] for `nx >= 1` and `nk >= 1`.
+///
+/// Direct costs `d * nx * nk` (`d = 2` real, `8` complex); the FFT and overlap-add
+/// formulas are stated in [`method_cost`]. Ties prefer `Direct`, then `Fft`, then
+/// `OverlapAdd`. A method with an unavailable length is skipped. If `finite` is false,
+/// returns `Direct` after checking the lengths, keeping non-finite samples local.
+/// The choice depends only on the arguments and uses no timing measurements.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `nx` or `nk` is zero, checked in that order.
+/// Saturated costs and unavailable FFT lengths still permit the direct method.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::method::choose_method;
+/// use ricemath_conv::mode::Method;
+/// assert_eq!(choose_method(3, 5, false, true), Ok(Method::Direct));
+/// assert_eq!(choose_method(1024, 256, true, false), Ok(Method::Direct));
+/// ```
+pub fn choose_method(nx: usize, nk: usize, complex: bool, finite: bool) -> Result<Method, Error> {
+    let mut best_cost = method_cost(Method::Direct, nx, nk, complex)?;
+    let mut best = Method::Direct;
+    if finite {
+        for method in [Method::Fft, Method::OverlapAdd] {
+            match method_cost(method, nx, nk, complex) {
+                Ok(cost) if cost < best_cost => {
+                    best = method;
+                    best_cost = cost;
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(best)
+}
