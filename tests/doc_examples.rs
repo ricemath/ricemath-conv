@@ -96,14 +96,19 @@ fn guide_convolve_and_correlate_signals_block_1() -> Result<(), Box<dyn Error>> 
     let mut out = [0.0; 5];
     let n = convolve(&x, &k, Mode::Full, &mut out)?;
     assert_eq!(n, 5);
-    assert_eq!(out, [0.0, 1.0, 2.5, 4.0, 1.5]);
+    assert_eq!(
+        out.map(f64::to_bits),
+        [0.0_f64, 1.0, 2.5, 4.0, 1.5].map(f64::to_bits)
+    );
+    println!("Convolution: {out:?} (signal unit times kernel unit)");
     let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
     let mut auto = [0.0; 5];
     convolve_auto(&x, &k, Mode::Full, &mut auto, &mut scratch)?;
     assert!(auto.iter().zip(out).all(|(a, b)| (a - b).abs() < 1e-12));
     let mut lag = [0.0; 2];
     correlate(&x, &[1.0, 1.0], Mode::Valid, &mut lag)?;
-    assert_eq!(lag, [3.0, 5.0]);
+    assert_eq!(lag.map(f64::to_bits), [3.0_f64, 5.0].map(f64::to_bits));
+    println!("Valid correlation: {lag:?}");
     Ok(())
 }
 
@@ -115,9 +120,17 @@ fn guide_convolve_and_correlate_periodic_signals_block_1() -> Result<(), Box<dyn
     let mut out = [0.0; 4];
     let n = circular_convolve(&x, &k, &mut out)?;
     assert_eq!(n, 4);
-    assert_eq!(out, [5.0, 3.0, 5.0, 7.0]);
+    assert_eq!(
+        out.map(f64::to_bits),
+        [5.0_f64, 3.0, 5.0, 7.0].map(f64::to_bits)
+    );
+    println!("Circular convolution: {out:?} (signal unit times kernel unit)");
     circular_correlate(&x, &k, &mut out)?;
-    assert_eq!(out, [3.0, 5.0, 7.0, 5.0]);
+    assert_eq!(
+        out.map(f64::to_bits),
+        [3.0_f64, 5.0, 7.0, 5.0].map(f64::to_bits)
+    );
+    println!("Circular correlation: {out:?}");
     assert!(circular_convolve(&x, &[1.0; 5], &mut out).is_err());
     Ok(())
 }
@@ -141,6 +154,10 @@ fn guide_stream_convolution_with_overlap_save_block_1() -> Result<(), Box<dyn Er
     let expected = [1.0, 3.0, 5.0, 7.0, 9.0, 5.0];
     assert_eq!(all.len(), expected.len());
     assert!(all.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-12));
+    println!("Filtered signal: {all:?} (signal unit times kernel unit)");
+    println!("Filtered signal: {all:?} (signal unit times kernel unit)");
+    println!("Filtered signal: {all:?} (signal unit times kernel unit)");
+    println!("Filtered signal: {all:?} (signal unit times kernel unit)");
     Ok(())
 }
 
@@ -172,7 +189,13 @@ fn guide_pages_have_sections_and_runnable_blocks() {
     ];
     for page in pages {
         assert!(page.lines().count() <= 75);
-        for heading in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+        for heading in [
+            "## Inputs",
+            "## Errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
             assert!(page.contains(heading), "{heading}");
         }
         for block in page.split("```rust\n").skip(1) {

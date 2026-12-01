@@ -16,6 +16,7 @@ let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
 let mut est = [0.0; 4];
 let n = wiener_deconvolve(&y, &k, 1.0e8, &mut est, &mut scratch)?;
 assert_eq!(n, 4);
+println!("Recovered signal: {est:?} (signal unit)");
 assert!(est.iter().zip(x).all(|(a, b)| (a - b).abs() < 1e-6));
 assert!(wiener_deconvolve(&y[..3], &k, 1.0e8, &mut est, &mut scratch).is_err());
 ```
@@ -36,7 +37,7 @@ The spec fixtures cover `ny` from 1 to 64 and `snr` from 0.01 to 1e8.
 
 ## Errors
 
-The function returns `Result<usize, Error>`; the value is `y.len()`. `Error::InvalidInput { name, reason }` names the argument. `wiener_scratch_len` rejects a length that is not a power of two.
+The function returns `Result<usize, Error>`; the value is `y.len()`. `Error::InvalidInput { name, reason }` names the argument. `wiener_scratch_len` rejects a length that is not a power of two and reports length overflow as `Error::NoValue`. Use `?` to propagate errors.
 
 ## Accuracy
 
@@ -49,6 +50,7 @@ The function returns `Result<usize, Error>`; the value is `y.len()`. `Error::Inv
 - A small `snr` smooths strongly; a large `snr` approaches the plain inverse and amplifies noise where the kernel spectrum is near zero.
 - A zero kernel gives zero output.
 - Non-finite samples are not rejected.
+- Use `f64` when `f32` precision is insufficient; the report covers both types.
 
 ## Related
 
