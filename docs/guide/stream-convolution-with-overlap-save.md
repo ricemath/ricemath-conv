@@ -24,6 +24,7 @@ all.extend_from_slice(&out[..n]);
 let expected = [1.0, 3.0, 5.0, 7.0, 9.0, 5.0];
 assert_eq!(all.len(), expected.len());
 assert!(all.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-12));
+println!("Filtered signal: {all:?} (signal unit times kernel unit)");
 ```
 
 `process` writes one output per input sample. `flush` writes the last `nk - 1` samples and resets the history.
@@ -37,6 +38,7 @@ assert!(all.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-12));
 | `scratch` | `Complex` elements | at least `stream_scratch_len(nk, block)` | `Error::InvalidInput` for `scratch` |
 | `history` | samples | length exactly `nk - 1` | `Error::InvalidInput` for `history` |
 | `process` input | samples | 1 to `block` | `Error::InvalidInput` |
+| `process` output | samples (`U·V`) | at least the input chunk length | `Error::InvalidInput` |
 | `flush` output | samples | at least `nk - 1` | `Error::InvalidInput` |
 
 ## Errors
@@ -53,7 +55,7 @@ assert!(all.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-12));
 - Scratch counts `Complex` elements, not bytes.
 - Overlap-save does not reject NaN or infinity.
 - Call `flush` once at the end or the tail is lost.
-- Use one sample type for kernel, signal and output.
+- Use one sample type for kernel, signal and output; `f32` has lower precision than `f64`.
 
 ## Related
 
