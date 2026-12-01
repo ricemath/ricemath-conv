@@ -93,8 +93,9 @@ fn zero_kernel_gives_zero_and_preserves_output_tail() {
 
 #[test]
 fn input_rules_are_checked_in_order_before_writing() {
+    type Rule<'a> = (&'a [f64], &'a [f64], f64, usize, usize, &'a str);
     let valid = [1.0_f64; 4];
-    let cases: &[(&[f64], &[f64], f64, usize, usize, &str)] = &[
+    let cases: &[Rule<'_>] = &[
         (&[], &[], 0.0, 0, 0, "y"),
         (&valid[..3], &[], 0.0, 0, 0, "y"),
         (&valid, &[], 0.0, 0, 0, "k"),

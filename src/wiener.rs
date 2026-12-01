@@ -1,8 +1,7 @@
 //! Wiener deconvolution with a given constant signal-to-noise ratio.
 //!
-//! Status: implemented. Row `WIENER-DECONVOLUTION` writes this module and its test file
-//! `tests/wiener.rs`, and sets `status: implemented` in `spec/wiener.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `WIENER-DECONVOLUTION` provides this module and its test file
+//! `tests/wiener.rs`, with `status: implemented` in `spec/wiener.yaml`.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
