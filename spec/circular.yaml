@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: circular
 module: circular
-status: planned
+status: implemented
 row: CIRCULAR
 functions: [circular_convolve, circular_correlate]
 signatures: |
