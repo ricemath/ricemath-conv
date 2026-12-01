@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-conv"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "1-D convolution and correlation for f32, f64 and complex samples: direct, FFT, overlap-add, streaming overlap-save and an automatic method choice with a stated cost model, modes full, same and valid, circular convolution and Wiener deconvolution. no_std, no allocation (caller output and scratch slices), bit-identical on every platform through libm."
