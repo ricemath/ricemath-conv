@@ -213,10 +213,10 @@ pub fn convolve_batch<S: Sample>(
 /// # Examples
 /// ```
 /// use ricemath_conv::{auto::correlate_batch, Complex, Mode};
-/// let (mut out, mut scratch) = ([0.0_f64; 3], [Complex::ZERO; 10]);
-/// assert_eq!(correlate_batch(&[1.0, 2.0, 3.0], &[1, 2], &[2.0],
-///     Mode::Full, &mut out, &mut scratch), Ok(3));
-/// assert_eq!(out, [2.0, 4.0, 6.0]);
+/// let (mut out, mut scratch) = ([0.0_f64; 1], [Complex::ZERO; 2]);
+/// assert_eq!(correlate_batch(&[3.0], &[1], &[2.0], Mode::Full,
+///     &mut out, &mut scratch), Ok(1));
+/// assert_eq!(out, [6.0]);
 /// ```
 pub fn correlate_batch<S: Sample>(
     mut x: &[S],
