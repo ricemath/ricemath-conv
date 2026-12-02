@@ -5,3 +5,4 @@ Inspected the existing row: 470 code/spec/generator lines; focus on shared valid
 Focused tests pass before reduction. Reused common oracle layout and power-of-two helpers; consolidating validation cases while retaining every edge case and full-precision reference comparisons.
 Consolidated edge cases into generated error rows: all 41 rows per type pass in 0.04 s; sentinel handling now passes exactly the requested output length. Replaced duplicate loader setup with standard runpy.
 Full gate passed, including no_std and microcontroller checks. Keeping headroom below 400 lines and checking generator reproducibility after helper reuse.
+Finished: 386 code/spec/generator lines (below 400); 41 generated rows per type and route P pass; generator reproduces its data byte-for-byte; final gate ends GATE GREEN.
