@@ -4,17 +4,16 @@ import datetime as dt
 import pathlib
 import platform
 from fractions import Fraction
+from importlib.metadata import version
 
-import mpmath
 import numpy as np
-import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 def packed(values: object) -> str:
     """Encode real or interleaved complex values without losing binary input precision."""
     flat = np.asarray(values).ravel()
     if np.iscomplexobj(flat):
-        flat = np.stack((flat.real, flat.imag), axis=-1).ravel()
+        flat = np.stack((np.real(flat), np.imag(flat)), axis=-1).ravel()
     return ",".join(repr(float(v)) for v in flat) if flat.size else "empty"
 def exact(x: np.ndarray, k: np.ndarray, direction: int) -> tuple[list[complex], list[float]]:
     """Evaluate exact Fraction products and sums, with a modulus scale per output."""
@@ -33,8 +32,8 @@ def exact(x: np.ndarray, k: np.ndarray, direction: int) -> tuple[list[complex], 
 def cases(dtype: type) -> list[tuple[str, np.ndarray, np.ndarray]]:
     """Build deterministic grids, complex inputs, zero, delta and dynamic-range cases."""
     result = []
-    shapes = [(1, 5, 1, 3), (3, 1, 2, 1), (4, 4, 2, 3), (3, 5, 3, 5), (8, 8, 3, 3)]
-    for rows, cols, kr, kc in [*shapes, (3, 4, 2, 2)]:
+    shapes = ((1, 5, 1, 3), (3, 1, 2, 1), (4, 4, 2, 3), (3, 5, 3, 5), (8, 8, 3, 3))
+    for rows, cols, kr, kc in (*shapes, (3, 4, 2, 2)):
         x = ((np.arange(rows * cols) * 7 % 19 - 9) / 7).astype(dtype).reshape(rows, cols)
         k = ((np.arange(kr * kc) * 3 % 11 - 5) / 9).astype(dtype).reshape(kr, kc)
         if (rows, cols) == (3, 4):
@@ -60,8 +59,8 @@ def rows_for(dtype: type, function: str) -> list[str]:
         spectrum = np.fft.fft2(padded)
         xr = np.fft.ifft2(np.fft.fft2(x) * (spectrum.conj() if direction == 1 else spectrum))
         complex_kind = np.iscomplexobj(x)
-        xr = xr.astype(x.dtype) if complex_kind else xr.real.astype(x.dtype)
-        target = np.asarray(oracle) if complex_kind else np.asarray(oracle).real
+        xr = xr.astype(x.dtype) if complex_kind else np.real(xr).astype(x.dtype)
+        target = np.asarray(oracle) if complex_kind else np.real(np.asarray(oracle))
         factor = 1 << (2 * (k.size + 2) - 1).bit_length()
         bound = factor * (np.finfo(dtype).eps * np.asarray(scale) + np.finfo(dtype).tiny)
         route_x = packed(xr) if np.all(np.abs(xr.ravel() - target) <= 4 * bound) else "-"
@@ -76,24 +75,21 @@ def rows_for(dtype: type, function: str) -> list[str]:
         fields = [function, f"error{index}", "r", r, kr, packed(x), packed(k), 0, error]
         lines.append("\t".join(map(str, [*fields, "-", "-", "-"])))
     return lines
-def main() -> None:
-    """Write both reproducible data files; the caller supplies their recorded date."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
     header = (
         f"# gen_circular_2d.py v1; Python {platform.python_version()}; "
-        f"mpmath {mpmath.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+        f"mpmath {version('mpmath')}; numpy {np.__version__}; scipy {version('scipy')}; "
         f"{args.date}\n"
         "# O: exact Fraction sums rounded to f64; X: numpy FFT in type, retained within 4 bounds. "
         "# bound: K*(eps*scale_i+tiny), "
         "K=next_power_of_two(2*(terms+2)); scale_i=sum abs(k)*abs(x). "
         "# function case kind rows k_rows x k out error o scale xr (tab separated)\n"
     )
-    for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         rows = rows_for(dtype, "circular_convolve_2d") + rows_for(dtype, "circular_correlate_2d")
         path = ROOT / "tests" / "data" / f"circular_2d{suffix}.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
-if __name__ == "__main__":
-    main()
