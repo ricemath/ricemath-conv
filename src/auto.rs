@@ -148,7 +148,10 @@ fn check_batch(
     }
     not_empty("k", nk)?;
     if mode == Mode::Valid && lens.iter().any(|&n| n < nk) {
-        return Err(invalid("k", "mode valid needs k no longer than every signal"));
+        return Err(invalid(
+            "k",
+            "mode valid needs k no longer than every signal",
+        ));
     }
     let total = lens.iter().try_fold(0_usize, |sum, &n| {
         sum.checked_add(output_len(n, nk, mode)?)

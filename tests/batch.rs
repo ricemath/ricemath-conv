@@ -33,29 +33,33 @@ fn bound<S: Sample>(y: &[S], oracle: &[Complex<f64>], tol: &str, scale: &str, mu
     let (kind, factor) = tol.split_once(':').unwrap();
     let factor: f64 = factor.parse().unwrap();
     let scales = numbers(scale);
-    let mut norm = 0.0_f64;
-    for (i, (y, o)) in y.iter().zip(oracle).enumerate() {
-        let z = y.to_complex();
-        let z = Complex::new(z.re.to_f64(), z.im.to_f64());
-        if o.re.is_nan() {
-            assert!(z.re.is_nan());
-            continue;
-        }
-        assert!(z.re.is_finite() && z.im.is_finite());
-        let error = (z - *o).abs();
-        if kind == "elem" {
-            assert!(
-                error
-                    <= multiple
-                        * factor
-                        * (S::Real::EPSILON.to_f64() * scales[i] + S::Real::MIN_POSITIVE.to_f64()),
-                "{error}, {tol}, {i}"
-            );
-        } else {
-            norm = norm.hypot(error);
-        }
-    }
+    let errors: Vec<_> = y
+        .iter()
+        .zip(oracle)
+        .enumerate()
+        .map(|(i, (y, o))| {
+            let z = y.to_complex();
+            let z = Complex::new(z.re.to_f64(), z.im.to_f64());
+            if o.re.is_nan() {
+                assert!(z.re.is_nan());
+                return 0.0;
+            }
+            assert!(z.re.is_finite() && z.im.is_finite());
+            let error = (z - *o).abs();
+            if kind == "elem" {
+                assert!(
+                    error
+                        <= multiple
+                            * factor
+                            * (S::Real::EPSILON.to_f64() * scales[i]
+                                + S::Real::MIN_POSITIVE.to_f64())
+                );
+            }
+            error
+        })
+        .collect();
     if kind == "norm" {
+        let norm = errors.iter().fold(0.0_f64, |n, &e| n.hypot(e));
         assert!(
             norm <= multiple
                 * factor
@@ -69,11 +73,11 @@ where
 {
     let x = samples::<S>(f[5], S::IS_COMPLEX);
     let k = samples::<S>(f[6], S::IS_COMPLEX);
-    let lens: Vec<usize> = if f[13] == "empty" {
-        vec![]
-    } else {
-        f[13].split(',').map(|v| v.parse().unwrap()).collect()
-    };
+    let lens: Vec<usize> = f[13]
+        .split(',')
+        .filter(|v| *v != "empty")
+        .map(|v| v.parse().unwrap())
+        .collect();
     let mode = match f[3] {
         "full" => Mode::Full,
         "same" => Mode::Same,
@@ -84,11 +88,8 @@ where
     let sentinel = S::from_complex(Complex::new(S::Real::ONE, S::Real::ZERO));
     let n: usize = f[7].parse().unwrap();
     let mut out = vec![sentinel; n + 1];
-    let need = fft_scratch_len(
-        lens.iter().copied().max().unwrap_or(1).max(1),
-        k.len().max(1),
-    )
-    .unwrap();
+    let max = lens.iter().copied().max().unwrap_or(1).max(1);
+    let need = fft_scratch_len(max, k.len().max(1)).unwrap();
     let mut scratch =
         vec![Complex::new(S::Real::ONE, S::Real::ZERO); if f[4] == "0" { 0 } else { need }];
     let before = scratch.clone();
@@ -104,32 +105,20 @@ where
     assert_eq!(result, Ok(n));
     bits(&out[n..], &[sentinel]);
     check_blocks(f, &x, &lens, &k, mode, &out[..n]);
-    let mut split = vec![sentinel; n];
-    let (mut xi, mut yi) = (0, 0);
-    for part in [&lens[..1], &lens[1..]] {
-        if part.is_empty() {
-            continue;
+    if lens.len() > 1 {
+        let cut = output_len(lens[0], k.len(), mode).unwrap();
+        for (input, lengths, expected) in [
+            (&x[..lens[0]], &lens[..1], &out[..cut]),
+            (&x[lens[0]..], &lens[1..], &out[cut..n]),
+        ] {
+            let mut split = vec![sentinel; expected.len()];
+            assert_eq!(
+                call(input, lengths, &k, mode, &mut split, &mut scratch),
+                Ok(expected.len())
+            );
+            bits(expected, &split);
         }
-        let m: usize = part
-            .iter()
-            .map(|&n| output_len(n, k.len(), mode).unwrap())
-            .sum();
-        let len: usize = part.iter().sum();
-        assert_eq!(
-            call(
-                &x[xi..xi + len],
-                part,
-                &k,
-                mode,
-                &mut split[yi..yi + m],
-                &mut scratch
-            ),
-            Ok(m)
-        );
-        xi += len;
-        yi += m;
     }
-    bits(&out[..n], &split);
 }
 fn check_blocks<S: Sample>(f: &[&str], x: &[S], lens: &[usize], k: &[S], mode: Mode, out: &[S]) {
     let oracle = samples::<Complex<f64>>(f[9], S::IS_COMPLEX);
