@@ -108,3 +108,82 @@ pub fn circular_convolve<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<u
 pub fn circular_correlate<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<usize, Error> {
     run(x, k, out, true)
 }
+fn wrap(pos: usize, offset: usize, len: usize, forward: bool) -> usize {
+    let shift = if forward { len - offset } else { offset };
+    pos.checked_sub(shift)
+        .unwrap_or_else(|| len - (shift - pos))
+}
+fn run_2d<S: Sample>(
+    x: &[S],
+    rows: usize,
+    k: &[S],
+    k_rows: usize,
+    out: &mut [S],
+    correlate: bool,
+) -> Result<usize, Error> {
+    not_empty("x", x.len())?;
+    if rows == 0 || x.len() % rows != 0 {
+        return Err(invalid("rows", "must be positive and divide x.len()"));
+    }
+    not_empty("k", k.len())?;
+    if k_rows == 0 || k.len() % k_rows != 0 {
+        return Err(invalid("k_rows", "must be positive and divide k.len()"));
+    }
+    let cols = x.len() / rows;
+    let k_cols = k.len() / k_rows;
+    if k_rows > rows || k_cols > cols {
+        return Err(invalid("k", "kernel exceeds signal shape"));
+    }
+    at_least("out", out.len(), x.len())?;
+    for (t, o) in out.iter_mut().take(x.len()).enumerate() {
+        *o = S::ZERO;
+        for (j, a) in k.iter().enumerate() {
+            let r = wrap(t / cols, j / k_cols, rows, correlate);
+            let c = wrap(t % cols, j % k_cols, cols, correlate);
+            if let Some(b) = x.get(r * cols + c) {
+                *o = *o + (if correlate { a.conj() } else { *a }) * *b;
+            }
+        }
+    }
+    Ok(x.len())
+}
+/// Row-major circular convolution: `sum_i sum_j k[i,j] x[(r-i) mod rows,(c-j) mod cols]`.
+/// `cols = x.len()/rows`; `i`, then `j`, ascend from zero in one sum.
+/// Returns `x.len()`, preserves the output tail and keeps non-finite effects local.
+/// # Errors
+/// Returns [`Error::InvalidInput`] without writes, checking in order: nonempty `x`;
+/// positive `rows` dividing `x.len()`; nonempty `k`; positive `k_rows` dividing
+/// `k.len()`; kernel dimensions <= signal dimensions (`k`); sufficient `out`.
+/// # Examples
+/// ```
+/// use ricemath_conv::circular::circular_convolve_2d;
+/// assert_eq!(circular_convolve_2d(&[1.0_f64; 4], 2, &[2.0], 1, &mut [0.0; 4]), Ok(4));
+/// ```
+pub fn circular_convolve_2d<S: Sample>(
+    x: &[S],
+    rows: usize,
+    k: &[S],
+    k_rows: usize,
+    out: &mut [S],
+) -> Result<usize, Error> {
+    run_2d(x, rows, k, k_rows, out, false)
+}
+/// Row-major circular correlation: `sum_i sum_j conj(k[i,j]) x[(r+i) mod rows,(c+j) mod cols]`.
+/// Uses the order, dimensions, return value and locality of [`circular_convolve_2d`].
+/// # Errors
+/// The ordered checks of [`circular_convolve_2d`]: `x`, `rows`, `k`, `k_rows`,
+/// kernel dimensions (`k`), `out`; no output is written on error.
+/// # Examples
+/// ```
+/// use ricemath_conv::circular::circular_correlate_2d;
+/// assert_eq!(circular_correlate_2d(&[1.0_f32; 4], 2, &[2.0], 1, &mut [0.0; 4]), Ok(4));
+/// ```
+pub fn circular_correlate_2d<S: Sample>(
+    x: &[S],
+    rows: usize,
+    k: &[S],
+    k_rows: usize,
+    out: &mut [S],
+) -> Result<usize, Error> {
+    run_2d(x, rows, k, k_rows, out, true)
+}
