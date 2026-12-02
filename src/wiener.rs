@@ -139,10 +139,7 @@ pub fn wiener_deconvolve_nsr<S: Sample>(
 ) -> Result<usize, Error> {
     let n = check_inputs(y, k)?;
     if nsr.len() != n || nsr.iter().any(|v| !v.is_finite() || *v <= S::Real::ZERO) {
-        return Err(invalid(
-            "nsr",
-            "must have length n and finite positive entries",
-        ));
+        return Err(invalid("nsr", "requires n finite positive values"));
     }
     at_least("out", out.len(), n)?;
     at_least("scratch", scratch.len(), wiener_scratch_len(n)?)?;

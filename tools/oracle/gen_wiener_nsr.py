@@ -3,22 +3,17 @@
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import math
 import pathlib
 import platform
+import runpy
+from types import SimpleNamespace
 
 import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MP_DIGITS = 60
-loader = importlib.util.spec_from_file_location(
-    "gen_fixtures", pathlib.Path(__file__).with_name("gen_fixtures.py")
-)
-assert loader is not None
-assert loader.loader is not None
-generator = importlib.util.module_from_spec(loader)
-loader.loader.exec_module(generator)
+generator = SimpleNamespace(**runpy.run_path(str(ROOT / "tools/oracle/gen_fixtures.py")))
 mp, mi, fo = generator.mpmath, generator.mi, generator.fo
 encode = generator.lst
 

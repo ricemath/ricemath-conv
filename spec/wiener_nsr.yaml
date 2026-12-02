@@ -11,7 +11,7 @@ fixture: ../data/wiener_nsr.tsv wiener_deconvolve_nsr
 formula: "NSR: IDFT(Y conj(K)/(|K|^2+nsr[f]))/n, real samples retain the real part. GCV: ascending f, r=lambda/(|K|^2+lambda), num+=|Y|^2*r*r, tr+=r; num/(tr*tr) = n ||(I-A)y||^2/trace(I-A)^2 for A=C(C*C+lambda I)^-1 C*."
 range_note: "Checks y nonzero power of two, k nonempty no longer than y, nsr length n and finite positive entries / lambda finite positive, out length n for NSR, scratch at least wiener_scratch_len(n). Samples and overflow unchecked. DFT indices are unshifted; no symmetry required of nsr."
 citations:
-  - source: "Textbook spectral Wiener filtering and generalized cross-validation; formulas supplied by the task, no source text read"
+  - source: "Textbook Wiener filtering and GCV; task formulas, no source text read"
     locator: missing
     read: none
 validation:
