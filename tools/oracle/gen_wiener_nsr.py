@@ -8,33 +8,20 @@ import math
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MP_DIGITS = 60
-mp.mp.dps = MP_DIGITS
 loader = importlib.util.spec_from_file_location(
-    "mirror", pathlib.Path(__file__).with_name("mirror.py")
+    "gen_fixtures", pathlib.Path(__file__).with_name("gen_fixtures.py")
 )
 assert loader is not None
 assert loader.loader is not None
-mi = importlib.util.module_from_spec(loader)
-loader.loader.exec_module(mi)
+generator = importlib.util.module_from_spec(loader)
+loader.loader.exec_module(generator)
+mp, mi, fo = generator.mpmath, generator.mi, generator.fo
+encode = generator.lst
 
-
-def dft(v: list, sign: int = -1) -> list:
-    """Sum a DFT independently at 60 digits."""
-    n = len(v)
-    return [
-        sum(z * mp.exp(sign * 2j * mp.pi * f * j / n) for j, z in enumerate(v)) for f in range(n)
-    ]
-
-
-def encode(v: list | np.ndarray) -> str:
-    """Encode scalars, including exact float32 inputs, as decimal doubles."""
-    return ",".join(repr(float(z)) for z in v) if len(v) else "empty"
 
 
 def flatten(v: list | np.ndarray, kind: str) -> list:
@@ -47,13 +34,13 @@ def evaluate(y: np.ndarray, k: np.ndarray, nsr: np.ndarray, function: str) -> tu
     n, t = len(y), nsr.dtype.type
     ym = [mp.mpc(float(z.real), float(z.imag)) for z in y]
     km = [mp.mpc(float(z.real), float(z.imag)) for z in k]
-    Y, K = dft(ym), dft(km)
-    yr, yi = mi.fft(y.real, y.imag, inverse=False)
-    kr, ki = mi.fft(k.real, k.imag, inverse=False)
+    Y, K = fo.dft_mp(ym, -1), fo.dft_mp(km, -1)
+    yr, yi = mi.fft(np.real(y), np.imag(y), inverse=False)
+    kr, ki = mi.fft(np.real(k), np.imag(k), inverse=False)
     d = kr * kr + ki * ki + nsr
     if function == "wiener_deconvolve_nsr":
         H = [mp.conj(z) / (abs(z) ** 2 + float(lam)) for z, lam in zip(K, nsr, strict=True)]
-        oracle = [z / n for z in dft([a * b for a, b in zip(Y, H, strict=True)], 1)]
+        oracle = [z / n for z in fo.dft_mp([a * b for a, b in zip(Y, H, strict=True)], 1)]
         re, im = mi.fft(*mi.cmul((yr, yi), (kr / d, -ki / d)), inverse=True)
         mirror = re * t(1 / n) + 1j * (im * t(1 / n))
         xf = np.fft.fft(k)
@@ -134,13 +121,13 @@ def rows(t: type) -> list[str]:
             )
     for function in ("wiener_deconvolve_nsr", "tikhonov_gcv"):
         param = "1,1,1,1" if function == "wiener_deconvolve_nsr" else "1"
-        for y, k, p, error in [
+        for y, k, p, error in (
             ("empty", "empty", "0", "y"),
             ("1,1,1,1", "empty", "0", "k"),
             ("1,1,1,1", "1", "nan,nan,nan,nan" if function.endswith("nsr") else "nan",
              "nsr" if function.endswith("nsr") else "lambda"),
             ("1,1,1,1", "1", param, "scratch"),
-        ]:
+        ):
             result.append(
                 f"{function}\t{error}\tr\t{p}\t{y}\t{k}\t4\t0\t{error}\tempty\t4\t1\tempty"
             )
@@ -154,10 +141,10 @@ def main() -> None:
     args = parser.parse_args()
     dest = ROOT / "tests" / "data"
     dest.mkdir(exist_ok=True)
-    for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    for t, suffix in ((np.float64, ""), (np.float32, "_f32")):
         header = (
             f"# gen_wiener_nsr.py v1; {args.date}; Python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
+            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {generator.scipy.__version__}\n"
             "# O: DFT sums, 60 digits; X: numpy FFT / dense circulant GCV in type.\n"
             "# Bound: K*(eps*scale+tiny); K=least power of two >= max(4,4*mirror error units).\n"
             "# function case kind param y k out scratch error o K scale xr (tab separated)\n"
@@ -168,4 +155,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(MP_DIGITS):
+        main()
