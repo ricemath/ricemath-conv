@@ -1,0 +1,29 @@
+name: richardson_lucy
+module: wiener
+status: implemented
+row: CONV-RICHARDSON-LUCY-DECONVOLUTION
+functions: [richardson_lucy]
+signatures: |
+  pub fn richardson_lucy<S: Sample<Real = S>>(y: &[S], k: &[S], iterations: usize, out: &mut [S], scratch: &mut [S]) -> Result<usize, Error>
+summary: "Richardson-Lucy deconvolution of a circular model by direct sums, real samples"
+fixture: ../data/richardson_lucy.tsv richardson_lucy
+formula: "u = y; each iteration c = circular_convolve(u, k); c = y/c where c > 0 else 0; s = circular_correlate(c, k); u *= s. Kernel zero padded to n = y.len()."
+range_note: "Checks y nonempty finite >= 0; k nonempty, no longer than y, finite >= 0, sum > 0; iterations >= 1; out >= n; scratch >= 2n (overflow is NoValue). Errors leave out unchanged."
+citations:
+  - source: "Richardson (1972)"
+    locator: missing
+    read: none
+  - source: "Lucy (1974)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "50-digit mpmath iteration; bound K eps max|o|, K least power of two >= max(4, 4 mirror error units)"
+    test: tests/richardson_lucy.rs
+  - route: X
+    what: "numpy dense circulant C, u *= C^T (y / (C u)) in the type, within four bounds"
+    test: tests/richardson_lucy.rs
+  - route: P
+    what: "k = [1] returns y by bits; outputs >= 0; flux identity for y > 0 and k[0] > 0; errors leave out unchanged"
+    test: tests/richardson_lucy.rs
+types: [f32, f64]
