@@ -165,13 +165,12 @@ fn check_batch(
     Ok(total)
 }
 
-/// Convolve consecutive jagged signals with one kernel using [`convolve_auto`].
+/// Convolve consecutive signals partitioned by `lens` with one kernel.
 ///
-/// `lens` partitions `x`. Output blocks follow signal order, each with its own
-/// mode window. Returns their total length and preserves the remaining output.
-/// Each block equals a separate automatic call bit for bit. Non-finite samples
-/// affect only their own block. Scratch needs `fft_scratch_len(max(lens), k.len())`
-/// values for every method; its contents on return are unspecified.
+/// Concatenates their mode windows and returns the total length, preserving the
+/// output tail. Each block equals [`convolve_auto`] bit for bit; NaN stays local.
+/// Scratch needs `fft_scratch_len(max(lens), k.len())` values for every method.
+/// Scratch contents on return are unspecified. Results are not checked for overflow.
 ///
 /// # Errors
 ///

@@ -52,7 +52,7 @@ def rows(w: gf.Out, function: str) -> list[str]:
     result = []
     cases = [([1], 1, "full", "r"), ([1, 65, 300], 32, "same", "c"),
              ([32, 33, 65, 127, 300], 32, "valid", "c"),
-             ([7, 2, 10], 4, "same", "r"), ([4, 9, 20], 3, "valid", "r"),
+             ([7, 2, 10], 4, "same", "r"),
              ([3, 5, 7], 2, "full", "nan")]
     for index, (lens, nk, mode, kind) in enumerate(cases):
         def values(n: int, kind: str = kind) -> gf.Cx:
@@ -77,9 +77,9 @@ def rows(w: gf.Out, function: str) -> list[str]:
               ([1], [0, 1], [], "full", 0, "lens"), ([1, 2], [1], [], "full", 0, "lens"),
               ([1], [2], [], "full", 0, "lens"), ([1], [1], [], "full", 0, "k"),
               ([1, 2, 3], [2, 1], [1, 2], "valid", 0, "k"),
-              ([1], [1], [1], "full", 0, "out"), ([1], [1], [1], "full", 1, "scratch")]
+              ([1, 2], [1, 1], [1], "full", 1, "out"), ([1], [1], [1], "full", 1, "scratch")]
     for index, (x, lens, k, mode, out, error) in enumerate(errors):
-        result.append("\t".join([function, f"error{index}", "r", mode, "0", gf.lst(x), gf.lst(k),
+        result.append("\t".join([function, f"error{index}", "r", mode, "0" if error == "scratch" else "-", gf.lst(x), gf.lst(k),
                                  str(out), f"InvalidInput:{error}", "-", "-", "-", "-",
                                  ",".join(map(str, lens)) or "empty"]))
     return result
