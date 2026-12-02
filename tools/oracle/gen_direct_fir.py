@@ -14,11 +14,12 @@ def rows(w: gf.Out) -> list[str]:
     result = []
     for kind in ("r", "c"):
         for nx, nk in ((1, 1), (5, 2), (40, 7), (5, 7)):
-            def values(n: int, kind: str = kind) -> gf.Cx:
+            signals = []
+            for n in (nx, nk):
                 re = [float(w.dtype(((i * 7 + 3) % 19 - 9) / 11)) for i in range(n)]
                 im = [float(w.dtype(v / 3 + 0.2)) for v in re] if kind == "c" else None
-                return re, im
-            c = gf.Case(f"{kind}-{nx}-{nk}", values(nx), values(nk))
+                signals.append((re, im))
+            c = gf.Case(f"{kind}-{nx}-{nk}", *signals)
             oracle, scales, ratio = gf.direct_values(c, gf.pairs(c.k), "linear", w)
             factor = gf.direct_k("direct_fir", c, min(nx, nk), ratio)
             x, k = gf.as_np(c.x, w.dtype), gf.as_np(c.k, w.dtype)
