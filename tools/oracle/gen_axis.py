@@ -34,10 +34,8 @@ def rows(w: gf.Out) -> list[str]:
             blocks.append(gb.block(w, function.replace("axis", "batch"),
                                    gf.Case(str(index), part, k), mode))
         o, tol, scale, _ = zip(*blocks, strict=True)
-        re, im = gf.to_np(x, w.dtype)
-        xx = (re if kind != "c" else re + 1j * im).reshape(nr, nc)
-        kk = gf.to_np(k, w.dtype)
-        kernel = kk[0] if kind != "c" else kk[0] + 1j * kk[1]
+        xx = gf.as_np(x, w.dtype).reshape(nr, nc)
+        kernel = gf.as_np(k, w.dtype)
         call = gf.signal.correlate if index % 2 else gf.signal.convolve
         xr = call(xx, kernel.reshape((nk, 1) if axis == 0 else (1, nk)), mode, method="direct")
         oracle = [s.split(",") for s in o]
@@ -46,8 +44,7 @@ def rows(w: gf.Out) -> list[str]:
         fields = [function, str(index), "c" if kind == "c" else "r", mode, "-",
                   gf.lst(gf.flat(x)), gf.lst(gf.flat(k)), str(m * other), "-",
                   ",".join(ordered) if axis == 0 else ",".join(o), ";".join(tol),
-                  ";".join(scale), gf.lst(gf.expected_values(
-                      [(float(v.real), float(v.imag)) for v in xr.flat], kind == "c")),
+                  ";".join(scale), gf.lst(gf.x_list(gf.cx_np(xr.ravel(), w.dtype), kind == "c")),
                   str(nr), str(nc), str(axis)]
         result.append("\t".join(fields))
     errors = [(0, 1, 0, [], [], "full", 0, "x"), (0, 1, 2, [1], [], "full", 0, "shape"),
