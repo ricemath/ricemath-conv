@@ -78,9 +78,11 @@ def rows(w: gf.Out, function: str) -> list[str]:
               ([1], [0, 1], [], "full", 0, "lens"), ([1, 2], [1], [], "full", 0, "lens"),
               ([1], [2], [], "full", 0, "lens"), ([1], [1], [], "full", 0, "k"),
               ([1, 2, 3], [2, 1], [1, 2], "valid", 0, "k"),
-              ([1, 2], [1, 1], [1], "full", 1, "out"), ([1], [1], [1], "full", 1, "scratch")]
+              ([1, 2], [1, 1], [1], "full", 1, "out"), ([1], [1], [1], "full", 1, "scratch"),
+              ([1], [2**64 - 1, 1], [1], "full", 1, "lens")]
+
     for index, (x, lens, k, mode, out, error) in enumerate(errors):
-        param = "0" if error == "scratch" else "-"
+        param = "short" if error == "scratch" else "-"
         result.append("\t".join([function, f"error{index}", "r", mode, param,
                                  gf.lst(x), gf.lst(k),
                                  str(out), f"InvalidInput:{error}", "-", "-", "-", "-",
