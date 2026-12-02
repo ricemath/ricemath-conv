@@ -1,3 +1,4 @@
+// Package conv uses float wrappers matching the Rust Float trait.
 // abs and finite classification are exact; fromF64 rounds to nearest, ties to even.
 // sqrt is correctly rounded for float64; float32 is computed in float64 then rounded.
 // hypot uses Go's algorithm rather than libm (also in float64 for float32).
