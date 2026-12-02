@@ -137,7 +137,8 @@ def rows(t: type) -> list[str]:
         for y, k, p, error in [
             ("empty", "empty", "0", "y"),
             ("1,1,1,1", "empty", "0", "k"),
-            ("1,1,1,1", "1", "nan", "nsr" if function.endswith("nsr") else "lambda"),
+            ("1,1,1,1", "1", "nan,nan,nan,nan" if function.endswith("nsr") else "nan",
+             "nsr" if function.endswith("nsr") else "lambda"),
             ("1,1,1,1", "1", param, "scratch"),
         ]:
             result.append(
