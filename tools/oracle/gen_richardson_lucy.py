@@ -41,19 +41,12 @@ ERRORS = [
 ]
 
 
-def signal(n: int, shape: str) -> list[float]:
-    """Return a ramp or a spiky signal with zeros (exact binary fractions)."""
-    if shape == "ramp":
-        return [(j + 1) / 4 for j in range(n)]
-    return [(3.0, 0.0, 0.5, 0.0)[j % 4] for j in range(n)]
-
-
 def oracle(y: list[float], k: list[float], iters: int) -> list:
     """Return the iteration in 50-digit mpmath arithmetic."""
     n = len(y)
     kk = [mp.mpf(v) for v in k] + [mp.mpf(0)] * (n - len(k))
     ym = [mp.mpf(v) for v in y]
-    u = list(ym)
+    u = ym.copy()
     for _ in range(iters):
         c = [mp.fsum(kk[j] * u[(t - j) % n] for j in range(n)) for t in range(n)]
         c = [a / b if b > 0 else mp.mpf(0) for a, b in zip(ym, c, strict=True)]
@@ -97,17 +90,14 @@ def dense(y: np.ndarray, k: np.ndarray, iters: int) -> np.ndarray:
     return u
 
 
-def enc(v: list) -> str:
-    """Encode a list as comma separated numbers."""
-    return ",".join(repr(float(a)) for a in v) if len(v) else "empty"
-
-
 def rows(t: type) -> list[str]:
     """Build the value rows and the error rows of one type."""
     result = []
     eps = float(np.finfo(t).eps)
     for n, kname, shape, iters in CASES:
-        y = np.array(signal(n, shape), dtype=t)
+        ramp = [(j + 1) / 4 for j in range(n)]
+        spikes = [(3.0, 0.0, 0.5, 0.0)[j % 4] for j in range(n)]
+        y = np.array(ramp if shape == "ramp" else spikes, dtype=t)
         k = np.array(KERNELS[kname], dtype=t)
         o = oracle([float(v) for v in y], [float(v) for v in k], iters)
         of = np.array([float(v) for v in o])
@@ -117,9 +107,9 @@ def rows(t: type) -> list[str]:
         factor = generator.pow2_at_least(max(4, 4 * float(np.max(np.abs(m - of))) / unit))
         assert float(np.max(np.abs(x - of))) <= 4 * factor * unit
         result.append("\t".join([
-            "richardson_lucy", f"n{n}-{kname}-{shape}-i{iters}", str(iters), enc(list(y)),
-            enc(list(k)), str(n), str(2 * n), "-", enc(of.tolist()), str(factor), repr(unit),
-            enc(x.tolist())]))
+            "richardson_lucy", f"n{n}-{kname}-{shape}-i{iters}", str(iters), generator.lst(y.tolist()),
+            generator.lst(k.tolist()), str(n), str(2 * n), "-", generator.lst(of.tolist()), str(factor), repr(unit),
+            generator.lst(x.tolist())]))
     for y, k, iters, out, scratch, name in ERRORS:
         result.append("\t".join(["richardson_lucy", f"err-{name}", str(iters), y, k, str(out),
                                  str(scratch), name, "empty", "4", "1", "empty"]))
@@ -130,20 +120,18 @@ def main() -> None:
     """Write this row's two data files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    args = parser.parse_args()
-    dest = ROOT / "tests" / "data"
-    dest.mkdir(exist_ok=True)
-    for t, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        header = (
-            f"# gen_richardson_lucy.py v1; {args.date}; Python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; "
-            f"scipy {generator.scipy.__version__}\n"
-            "# O: mpmath 50 digits; X: numpy dense circulant in the type.\n"
-            "# Bound: K*eps*max|o|; K=least power of two >= max(4,4*mirror error units).\n"
-            "# function case iterations y k out scratch error o K unit xr (tab separated)\n"
-        )
-        (dest / f"richardson_lucy{suffix}.tsv").write_text(
-            header + "\n".join(rows(t)) + "\n", encoding="utf-8")
+    stamp = parser.parse_args().date
+    versions = f"Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}"
+    notes = (
+        "# O: mpmath 50 digits; X: numpy dense circulant in the type.\n"
+        "# Bound: K*eps*max|o|; K=least power of two >= max(4,4*mirror error units).\n"
+        "# function case iterations y k out scratch error o K unit xr (tab separated)\n"
+    )
+    (ROOT / "tests" / "data").mkdir(exist_ok=True)
+    for t, tail in ((np.float64, ""), (np.float32, "_f32")):
+        text = f"# gen_richardson_lucy.py v1; {stamp}; {versions}\n{notes}" + "\n".join(rows(t))
+        (ROOT / "tests" / "data" / f"richardson_lucy{tail}.tsv").write_text(
+            text + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
