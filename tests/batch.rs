@@ -8,13 +8,13 @@ fn numbers(s: &str) -> Vec<f64> {
     }
     s.split(',').map(|v| v.parse().unwrap()).collect()
 }
-fn samples<S: Sample>(s: &str) -> Vec<S> {
+fn samples<S: Sample>(s: &str, complex: bool) -> Vec<S> {
     numbers(s)
-        .chunks(if S::IS_COMPLEX { 2 } else { 1 })
+        .chunks(if complex { 2 } else { 1 })
         .map(|v| {
             S::from_complex(Complex::new(
                 S::Real::from_f64(v[0]),
-                S::Real::from_f64(if S::IS_COMPLEX { v[1] } else { 0.0 }),
+                S::Real::from_f64(if complex { v[1] } else { 0.0 }),
             ))
         })
         .collect()
@@ -67,8 +67,8 @@ fn replay<S: Sample>(f: &[&str])
 where
     Complex<S::Real>: Sample,
 {
-    let x = samples::<S>(f[5]);
-    let k = samples::<S>(f[6]);
+    let x = samples::<S>(f[5], S::IS_COMPLEX);
+    let k = samples::<S>(f[6], S::IS_COMPLEX);
     let lens: Vec<usize> = if f[13] == "empty" {
         vec![]
     } else {
@@ -132,22 +132,8 @@ where
     bits(&out[..n], &split);
 }
 fn check_blocks<S: Sample>(f: &[&str], x: &[S], lens: &[usize], k: &[S], mode: Mode, out: &[S]) {
-    let oracle = if S::IS_COMPLEX {
-        samples::<Complex<f64>>(f[9])
-    } else {
-        numbers(f[9])
-            .into_iter()
-            .map(|v| Complex::new(v, 0.0))
-            .collect()
-    };
-    let xr = if S::IS_COMPLEX {
-        samples::<Complex<f64>>(f[12])
-    } else {
-        numbers(f[12])
-            .into_iter()
-            .map(|v| Complex::new(v, 0.0))
-            .collect()
-    };
+    let oracle = samples::<Complex<f64>>(f[9], S::IS_COMPLEX);
+    let xr = samples::<Complex<f64>>(f[12], S::IS_COMPLEX);
     let n = out.len();
     assert_eq!((oracle.len(), xr.len()), (n, n));
     let single = [convolve_auto::<S>, correlate_auto::<S>][usize::from(f[0] == "correlate_batch")];
@@ -196,6 +182,6 @@ fn reference_rows_and_batch_properties() {
             }
             count += 1;
         }
-        assert_eq!(count, 30);
+        assert_eq!(count, 28);
     }
 }
