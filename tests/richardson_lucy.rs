@@ -12,9 +12,9 @@ fn numbers<S: Float>(text: &str) -> Vec<S> {
     }
 }
 
-fn run<S: Sample<Real = S>>(y: &[S], k: &[S], it: usize) -> Vec<S> {
-    let mut out = vec![S::ZERO; y.len()];
-    let mut scratch = vec![S::ZERO; 2 * y.len()];
+fn run<S: Float + Sample<Real = S>>(y: &[S], k: &[S], it: usize) -> Vec<S> {
+    let mut out = vec![<S as Float>::ZERO; y.len()];
+    let mut scratch = vec![<S as Float>::ZERO; 2 * y.len()];
     assert_eq!(
         richardson_lucy(y, k, it, &mut out, &mut scratch),
         Ok(y.len())
@@ -22,10 +22,10 @@ fn run<S: Sample<Real = S>>(y: &[S], k: &[S], it: usize) -> Vec<S> {
     out
 }
 
-fn properties<S: Sample<Real = S>>(y: &[S], k: &[S], it: usize, out: &[S]) {
+fn properties<S: Float + Sample<Real = S>>(y: &[S], k: &[S], it: usize, out: &[S]) {
     let n = y.len();
     assert!(out.iter().all(|v| v.to_f64() >= 0.0));
-    let one = [S::ONE];
+    let one = [<S as Float>::ONE];
     let same = run(y, &one, it);
     assert!(
         same.iter()
@@ -36,12 +36,12 @@ fn properties<S: Sample<Real = S>>(y: &[S], k: &[S], it: usize, out: &[S]) {
     if ky {
         let sum_y: f64 = y.iter().map(|v| v.to_f64()).sum();
         let sum_o: f64 = out.iter().map(|v| v.to_f64()).sum();
-        let bound = 64.0 * n as f64 * S::EPSILON.to_f64() * sum_y;
+        let bound = 64.0 * f64::from(u32::try_from(n).unwrap()) * S::EPSILON.to_f64() * sum_y;
         assert!((sum_o - sum_y).abs() <= bound, "flux {sum_o} vs {sum_y}");
     }
 }
 
-fn replay<S: Sample<Real = S>>(c: &[&str]) {
+fn replay<S: Float + Sample<Real = S>>(c: &[&str]) {
     let (y, k) = (numbers::<S>(c[3]), numbers::<S>(c[4]));
     let it: usize = c[2].parse().unwrap();
     let (no, ns): (usize, usize) = (c[5].parse().unwrap(), c[6].parse().unwrap());
@@ -85,9 +85,9 @@ fn both_data_files_pass_bounds_errors_and_properties() {
             let c: Vec<_> = line.split('\t').collect();
             assert_eq!(c.len(), 12);
             if narrow {
-                replay::<f32>(&c)
+                replay::<f32>(&c);
             } else {
-                replay::<f64>(&c)
+                replay::<f64>(&c);
             }
             count += 1;
         }
@@ -96,7 +96,7 @@ fn both_data_files_pass_bounds_errors_and_properties() {
 }
 
 #[test]
-fn scratch_overflow_is_no_value() {
+fn single_sample_runs() {
     let y = [1.0_f64];
     let (mut out, mut scratch) = ([0.0_f64], [0.0_f64; 2]);
     assert_eq!(richardson_lucy(&y, &y, 1, &mut out, &mut scratch), Ok(1));
