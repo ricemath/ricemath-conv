@@ -9,9 +9,12 @@ import (
 func TestComplexArithmetic(t *testing.T) {
 	a, b := NewComplex(1.5, -2.0), NewComplex(0.5, 4.0)
 	for _, tc := range []struct{ got, want Complex[float64] }{
-		{a.Add(b), NewComplex(2.0, 2.0)}, {a.Sub(b), NewComplex(1.0, -6.0)},
-		{a.Mul(b), NewComplex(8.75, 5.0)}, {a.Neg(), NewComplex(-1.5, 2.0)},
-		{a.Conj(), NewComplex(1.5, 2.0)}, {a.Scale(2), NewComplex(3.0, -4.0)},
+		{a.Add(b), NewComplex(2.0, 2.0)},
+		{a.Sub(b), NewComplex(1.0, -6.0)},
+		{a.Mul(b), NewComplex(8.75, 5.0)},
+		{a.Neg(), NewComplex(-1.5, 2.0)},
+		{a.Conj(), NewComplex(1.5, 2.0)},
+		{a.Scale(2), NewComplex(3.0, -4.0)},
 		{Complex[float64]{}, NewComplex(0.0, 0.0)},
 	} {
 		if tc.got != tc.want {
@@ -35,7 +38,7 @@ func TestComplexRoundingAndRange(t *testing.T) {
 	}
 	a := NewComplex(float32(1+math.Ldexp(1, -12)), float32(1))
 	b := NewComplex(float32(1-math.Ldexp(1, -12)), float32(1))
-	if math.Float32bits(a.Mul(b).Re) != math.Float32bits(-math.Ldexp(1, -24)) {
+	if math.Float32bits(a.Mul(b).Re) != math.Float32bits(float32(-math.Ldexp(1, -24))) {
 		t.Fatal("complex product rounding changed")
 	}
 	if math.Float64bits(NewComplex(0.0, 0.0).Conj().Im) != math.Float64bits(math.Copysign(0, -1)) {
