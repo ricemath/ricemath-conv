@@ -2,3 +2,4 @@ Implement the Go module foundation, typed errors, fixture reader, and strict lin
 Write the requested Go tests first and confirm the missing implementation fails.
 Append all Go checks to the gate and add the Go quality rule without changing existing steps.
 Run focused tests and the full project gate; record Go gate timing for the launcher commit.
+Tests failed before implementation: no Go module. Added foundations and reader; next run race tests and all configured linters.
