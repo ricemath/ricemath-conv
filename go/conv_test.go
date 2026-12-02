@@ -115,6 +115,9 @@ func TestFixtureFloats(t *testing.T) {
 			t.Fatalf("wrong value for %q", field)
 		}
 	}
+}
+
+func TestFixtureFloatLists(t *testing.T) {
 	values, err := fixture.Floats("1.25;inf;-inf;nan", ";")
 	if err != nil || len(values) != 4 || math.Float64bits(values[0]) != math.Float64bits(1.25) ||
 		!math.IsInf(values[1], 1) || !math.IsInf(values[2], -1) || !math.IsNaN(values[3]) {
