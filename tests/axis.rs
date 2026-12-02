@@ -55,6 +55,16 @@ fn bound<S: Sample>(y: &[S], oracle: &[Complex<f64>], tol: &str, scale: &str, mu
         assert!(norm <= budget(scales[0]));
     }
 }
+fn lanes<S: Copy>(x: &[S], shape: [usize; 2], axis: usize) -> Vec<Vec<S>> {
+    let c = shape[1];
+    (0..shape[1 - axis])
+        .map(|j| {
+            (0..shape[axis])
+                .map(|i| x[if axis == 0 { i * c + j } else { j * c + i }])
+                .collect()
+        })
+        .collect()
+}
 fn replay<S: Sample>(f: &[&str]) {
     let (x, k) = (
         samples::<S>(f[5], S::IS_COMPLEX),
@@ -67,18 +77,14 @@ fn replay<S: Sample>(f: &[&str]) {
         "same" => Mode::Same,
         _ => Mode::Valid,
     };
-    let call = if f[0] == "convolve_axis" {
-        convolve_axis::<S>
-    } else {
-        correlate_axis::<S>
-    };
+    let call = [convolve_axis::<S>, correlate_axis::<S>][usize::from(f[0] == "correlate_axis")];
     let one = S::from_complex(Complex::new(S::Real::ONE, S::Real::ZERO));
     let total = f[7].parse::<usize>().unwrap();
     let mut out = vec![one; total + 1];
     let need = fft_scratch_len(shape[axis.min(1)].clamp(1, 40), k.len().max(1)).unwrap();
-    let mut scratch = vec![Complex::ZERO; if f[4] == "scratch" { 0 } else { need }];
+    let mut s = vec![Complex::ZERO; if f[4] == "scratch" { 0 } else { need }];
     let mut lane = vec![one; if f[4] == "lane" { 0 } else { 128 }];
-    let before = (out.clone(), scratch.clone(), lane.clone());
+    let before = (out.clone(), s.clone(), lane.clone());
     let result = call(
         &x,
         shape,
@@ -86,79 +92,68 @@ fn replay<S: Sample>(f: &[&str]) {
         &k,
         mode,
         &mut out[..total],
-        &mut scratch,
+        &mut s,
         &mut lane,
     );
     if let Some(expected) = f[8].strip_prefix("InvalidInput:") {
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
         bits(&out, &before.0);
-        assert_eq!(scratch, before.1);
+        assert_eq!(s, before.1);
         bits(&lane, &before.2);
         return;
     }
     assert_eq!(result, Ok(total));
     bits(&out[total..], &[one]);
+    properties(f, &x, &k, shape, axis, mode, &out[..total]);
+}
+fn properties<S: Sample>(
+    f: &[&str],
+    x: &[S],
+    k: &[S],
+    shape: [usize; 2],
+    axis: usize,
+    mode: Mode,
+    out: &[S],
+) {
+    let total = out.len();
+    let mut s = vec![Complex::ZERO; fft_scratch_len(shape[axis], k.len()).unwrap()];
+    let call = [convolve_axis::<S>, correlate_axis::<S>][usize::from(f[0] == "correlate_axis")];
     let (n, other) = (shape[axis], shape[1 - axis]);
     let m = output_len(n, k.len(), mode).unwrap();
     let oracle = samples::<Complex<f64>>(f[9], S::IS_COMPLEX);
     let xr = samples::<S>(f[12], S::IS_COMPLEX);
-    let mut transposed = Vec::new();
-    for j in 0..other {
-        let ids: Vec<_> = (0..m)
-            .map(|i| if axis == 0 { i * other + j } else { j * m + i })
-            .collect();
-        let y: Vec<_> = ids.iter().map(|&i| out[i]).collect();
-        let o: Vec<_> = ids.iter().map(|&i| oracle[i]).collect();
-        let external: Vec<_> = ids.iter().map(|&i| xr[i]).collect();
+    let xt = lanes(&x, shape, axis).concat();
+    let outputs = lanes(
+        &out[..total],
+        if axis == 0 { [m, other] } else { [other, m] },
+        axis,
+    );
+    let expected = lanes(
+        &oracle,
+        if axis == 0 { [m, other] } else { [other, m] },
+        axis,
+    );
+    let external = lanes(&xr, if axis == 0 { [m, other] } else { [other, m] }, axis);
+    for (j, ((values, o), xr)) in outputs.iter().zip(expected).zip(external).enumerate() {
         let tol = f[10].split(';').nth(j).unwrap();
         let scale = f[11].split(';').nth(j).unwrap();
-        bound(&y, &o, tol, scale, 1.0);
-        bound(&external, &o, tol, scale, 4.0);
-        transposed.extend((0..n).map(|i| x[if axis == 0 { i * other + j } else { j * n + i }]));
+        bound(values, &o, tol, scale, 1.0);
+        bound(&xr, &o, tol, scale, 4.0);
     }
-    let mut reference = vec![S::ZERO; total];
-    let batch = if f[0] == "convolve_axis" {
-        convolve_batch::<S>
-    } else {
-        correlate_batch::<S>
-    };
+    let mut y = vec![S::ZERO; total];
+    let batch = [convolve_batch::<S>, correlate_batch::<S>][usize::from(f[0] == "correlate_axis")];
+    let lens = vec![n; other];
+    assert_eq!(batch(&xt, &lens, &k, mode, &mut y, &mut s), Ok(total));
+    let mut t = vec![S::ZERO; total];
     assert_eq!(
-        batch(
-            &transposed,
-            &vec![n; other],
-            &k,
-            mode,
-            &mut reference,
-            &mut scratch
-        ),
+        call(&xt, [other, n], 1, &k, mode, &mut t, &mut s, &mut []),
         Ok(total)
     );
-    let mut horizontal = vec![S::ZERO; total];
-    assert_eq!(
-        call(
-            &transposed,
-            [other, n],
-            1,
-            &k,
-            mode,
-            &mut horizontal,
-            &mut scratch,
-            &mut []
-        ),
-        Ok(total)
-    );
-    bits(&horizontal, &reference);
-    for j in 0..other {
-        for i in 0..m {
-            bits(
-                &out[if axis == 0 { i * other + j } else { j * m + i }..][..1],
-                &reference[j * m + i..][..1],
-            );
-        }
-    }
+    bits(&t, &y);
+    bits(&outputs.concat(), &y);
 }
 #[test]
-fn reference_rows_and_axis_properties() {
+fn y_rows_and_axis_properties() {
     for (text, small) in [
         (include_str!("data/axis.tsv"), false),
         (include_str!("data/axis_f32.tsv"), true),

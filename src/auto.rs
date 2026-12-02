@@ -248,10 +248,7 @@ fn axis_run<S: Sample>(
     not_empty("x", x.len())?;
     let [rows, cols] = shape;
     if rows == 0 || cols == 0 || rows.checked_mul(cols) != Some(x.len()) {
-        return Err(invalid(
-            "shape",
-            "positive dimensions must multiply to x.len()",
-        ));
+        return Err(invalid("shape", "dimensions must multiply to x.len()"));
     }
     if axis > 1 {
         return Err(invalid("axis", "must be 0 or 1"));
@@ -286,13 +283,8 @@ fn axis_run<S: Sample>(
                 *a = *b;
             }
             run(input, k, mode, output, scratch)?;
-            for (a, b) in out
-                .iter_mut()
-                .take(total)
-                .skip(j)
-                .step_by(cols)
-                .zip(output.iter())
-            {
+            let column = out.iter_mut().take(total).skip(j).step_by(cols);
+            for (a, b) in column.zip(output.iter()) {
                 *a = *b;
             }
         }
@@ -310,7 +302,6 @@ fn axis_run<S: Sample>(
 /// Scratch needs `fft_scratch_len(shape[axis], k.len())` complex values.
 /// Axis 0 also needs `shape[0] + m` samples in `lane`; axis 1 needs none.
 /// Each lane has the chosen method's accuracy and non-finite locality.
-/// Buffer workspace contents on return are unspecified; arithmetic overflow is unchecked.
 ///
 /// # Errors
 /// Before writes, checks: nonempty `x`; positive `shape` with checked product equal
@@ -340,7 +331,6 @@ pub fn convolve_axis<S: Sample>(
 }
 
 /// Correlate each lane using [`correlate_auto`] and the layout of [`convolve_axis`].
-/// The kernel is reversed and conjugated independently for each lane.
 ///
 /// # Errors
 /// As [`convolve_axis`], in the same order, before any buffer write.
