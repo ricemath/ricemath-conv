@@ -76,15 +76,13 @@ where
     let n: usize = f[7].parse().unwrap();
     let mut out = vec![sentinel; n + 1];
     let max = lens.iter().copied().max().unwrap_or(1).max(1);
-    let need = fft_scratch_len(max, k.len().max(1)).unwrap();
-    let size = if f[4] == "0" { 0 } else { need };
+    let need = fft_scratch_len(max, k.len().max(1)).unwrap_or(2);
+    let size = if f[4] == "short" { need - 1 } else { need };
     let mut scratch = vec![Complex::new(S::Real::ONE, S::Real::ZERO); size];
     let before = scratch.clone();
     let result = call(&x, &lens, &k, mode, &mut out[..n], &mut scratch);
-    if f[8] != "-" {
-        assert!(
-            matches!(result, Err(Error::InvalidInput { name, .. }) if Some(name) == f[8].strip_prefix("InvalidInput:"))
-        );
+    if let Some(expected) = f[8].strip_prefix("InvalidInput:") {
+        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
         bits(&out, &vec![sentinel; n + 1]);
         bits(&scratch, &before);
         return;
@@ -143,33 +141,6 @@ fn reference_rows_and_batch_properties() {
             }
             count += 1;
         }
-        assert_eq!(count, 28);
-    }
-}
-
-#[test]
-fn overflowing_lengths_and_one_short_scratch_preserve_buffers() {
-    for call in [convolve_batch::<f64>, correlate_batch::<f64>] {
-        let mut out = [7.0; 4];
-        let n = fft_scratch_len(2, 2).unwrap();
-        let mut scratch = vec![Complex::new(7.0, 0.0); n];
-        for (lens, size, name) in [
-            (&[usize::MAX, 1][..], n, "lens"),
-            (&[1, 2][..], n - 1, "scratch"),
-        ] {
-            let result = call(
-                &[1.0, 2.0, 3.0],
-                lens,
-                &[1.0, 2.0],
-                Mode::Same,
-                &mut out,
-                &mut scratch[..size],
-            );
-            assert!(
-                matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name)
-            );
-            bits(&out, &[7.0; 4]);
-            bits(&scratch, &vec![Complex::new(7.0, 0.0); n]);
-        }
+        assert_eq!(count, 30);
     }
 }
