@@ -117,16 +117,12 @@ pub fn wiener_deconvolve<S: Sample>(
 /// Estimates a circularly blurred signal using positive noise-to-signal ratios at DFT indices.
 /// Computes `IDFT(Y conj(K) / (|K|² + nsr[f])) / n`; real samples return the real part.
 /// Non-finite samples are unchecked. Writes `out[..n]`; scratch contents are unspecified.
-///
 /// # Errors
-///
 /// Checks, in order: nonzero power-of-two `y` length; nonempty `k` no longer than `y`;
 /// `nsr.len() == n` with every entry finite and positive; `out.len() >= n`;
 /// `scratch.len() >= wiener_scratch_len(n)`. Returns [`Error::InvalidInput`] naming
 /// the first invalid argument, or [`Error::NoValue`] for scratch length overflow.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_conv::{Complex, wiener::wiener_deconvolve_nsr};
 /// let mut out = [0.0_f64];
@@ -172,16 +168,12 @@ pub fn wiener_deconvolve_nsr<S: Sample>(
 /// Sums in ascending DFT order: `r = lambda / (|K|² + lambda)`,
 /// `num += |Y|² r r`, `tr += r`; returns `num / (tr tr)`.
 /// Non-finite samples and arithmetic overflow are unchecked; scratch contents are unspecified.
-///
 /// # Errors
-///
 /// Checks, in order: nonzero power-of-two `y` length; nonempty `k` no longer than `y`;
 /// finite positive `lambda`; `scratch.len() >= wiener_scratch_len(n)`.
 /// Returns [`Error::InvalidInput`] naming the first invalid argument, or [`Error::NoValue`]
 /// for scratch length overflow.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_conv::{Complex, wiener::tikhonov_gcv};
 /// let g = tikhonov_gcv(&[4.0_f64], &[1.0], 1.0, &mut [Complex::ZERO; 2])?;
