@@ -82,8 +82,8 @@ fn replay<S: Sample>(f: &[&str]) {
     let len = f[7].parse::<usize>().unwrap();
     let mut out = vec![one; len + 1];
     let need = fft_scratch_len(d[a.min(1)].clamp(1, 40), k.len().max(1)).unwrap();
-    let mut s = vec![Complex::ZERO; if f[4] == "scratch" { 0 } else { need }];
-    let mut lane = vec![one; if f[4] == "lane" { 0 } else { 128 }];
+    let mut s = vec![Complex::ZERO; if f[4] == "scratch" { need - 1 } else { need }];
+    let mut lane = vec![one; if f[4] == "lane" { 1 } else { 128 }];
     let before = (out.clone(), s.clone(), lane.clone());
     let result = call(&x, d, a, &k, mode, &mut out[..len], &mut s, &mut lane);
     if let Some(expected) = f[8].strip_prefix("InvalidInput:") {

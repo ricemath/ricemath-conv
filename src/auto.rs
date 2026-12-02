@@ -294,9 +294,7 @@ fn axis_run<S: Sample>(
 }
 /// Convolve row-major `[rows, cols]` lanes using [`convolve_auto`], with its accuracy.
 /// Returns total length of `[m, cols]` (axis 0) or `[rows, m]` (axis 1), preserving
-/// the output tail; `m = output_len(shape[axis], k.len(), mode)`.
-/// Needs `fft_scratch_len(shape[axis], k.len())` scratch and axis-0 `lane` of `shape[0]+m`.
-/// Non-finite effects stay in their lane; axis 1 needs no lane buffer.
+/// the tail; `m = output_len(shape[axis], k.len(), mode)`. Needs `fft_scratch_len(shape[axis], k.len())` scratch and axis-0 `lane` of `shape[0]+m`.
 /// # Errors
 /// Before writes: nonempty `x`; positive `shape` with checked product `x.len()`;
 /// axis 0 or 1; nonempty `k`, no longer than the axis in valid mode; sufficient
