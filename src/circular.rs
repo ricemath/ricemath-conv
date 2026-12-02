@@ -126,12 +126,12 @@ fn run_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]
     at_least("out", out.len(), x.len())?;
     for (t, o) in out.iter_mut().take(x.len()).enumerate() {
         let (r, c) = (t / cols, t % cols);
-        let split = if correlate { r * cols } else { (r + 1) * cols };
-        let (before, after) = x.split_at(split);
-        let forward = after.chunks_exact(cols).chain(before.chunks_exact(cols));
-        let backward = before.chunks_exact(cols).rev().chain(after.chunks_exact(cols).rev());
         *o = S::ZERO;
-        for (kernel, signal) in k.chunks_exact(k_cols).zip(if correlate { forward } else { backward.rev().rev() }) {
+        for (i, kernel) in k.chunks_exact(k_cols).enumerate() {
+            let row = if correlate {
+                if r >= rows - i { r - (rows - i) } else { r + i }
+            } else if r >= i { r - i } else { rows - (i - r) };
+            let Some(signal) = x.get(row * cols..(row + 1) * cols) else { continue };
             let (left, right) = signal.split_at(if correlate { c } else { c + 1 });
             if correlate {
                 for (a, b) in kernel.iter().zip(right.iter().chain(left)) { *o = *o + a.conj() * *b; }
