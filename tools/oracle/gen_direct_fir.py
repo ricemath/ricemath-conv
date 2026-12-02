@@ -8,7 +8,6 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import gen_fixtures as gf
 
-
 def rows(w: gf.Out) -> list[str]:
     """Cover real and complex lengths, then six named input errors."""
     result = []
@@ -37,7 +36,6 @@ def rows(w: gf.Out) -> list[str]:
             "1" if error == "out" else "2", f"InvalidInput:{error}", "-", "-", "-", "-"])
                   for error in ("x", "k", "history", "out", "input", "output"))
     return result
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

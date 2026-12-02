@@ -287,7 +287,6 @@ pub fn overlap_save<S: Sample>(
 
 /// Zero-latency FIR with caller-owned history, newest sample first.
 /// Sums use ascending kernel indices, exactly as [`crate::direct::convolve`].
-/// Only actual input samples participate, preserving IEEE non-finite locality.
 #[derive(Debug)]
 pub struct DirectFir<'a, S: Sample> {
     k: &'a [S],
@@ -347,7 +346,6 @@ impl<'a, S: Sample> DirectFir<'a, S> {
         Ok(input.len())
     }
     /// Writes the last `nk - 1` outputs, returns that length and resets the history.
-    /// An unused or already flushed stream produces zeros.
     /// # Errors
     /// Returns [`Error::InvalidInput`] for short `output`, without changing state.
     pub fn flush(&mut self, output: &mut [S]) -> Result<usize, Error> {
@@ -368,7 +366,6 @@ impl<'a, S: Sample> DirectFir<'a, S> {
 }
 /// Full direct FIR convolution, bit-identical to [`crate::direct::convolve`].
 /// Writes and returns `x.len() + k.len() - 1`; resets history after the tail.
-/// Accuracy is the elementwise bound of the direct sums.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for empty `x`, empty `k`, wrong length `history`,
 /// then short `out`, in that order. [`Error::NoValue`] means length overflow.
