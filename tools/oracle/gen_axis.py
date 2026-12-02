@@ -34,10 +34,8 @@ def rows(w: gf.Out) -> list[str]:
             blocks.append(gb.block(w, function.replace("axis", "batch"),
                                    gf.Case(str(index), part, k), mode))
         o, tol, scale, _ = zip(*blocks, strict=True)
-        xx = gf.np.asarray(gf.x_list(gf.to_np(x, w.dtype), kind == "c")).reshape(
-            (-1, 2) if kind == "c" else (nr, nc))
-        if kind == "c":
-            xx = (xx[:, 0] + 1j * xx[:, 1]).reshape(nr, nc)
+        re, im = gf.to_np(x, w.dtype)
+        xx = (re if kind != "c" else re + 1j * im).reshape(nr, nc)
         kk = gf.to_np(k, w.dtype)
         kernel = kk[0] if kind != "c" else kk[0] + 1j * kk[1]
         call = gf.signal.correlate if index % 2 else gf.signal.convolve
