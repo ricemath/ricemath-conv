@@ -113,3 +113,113 @@ pub fn wiener_deconvolve<S: Sample>(
     }
     Ok(n)
 }
+
+/// Estimates a circularly blurred signal using positive noise-to-signal ratios at DFT indices.
+/// Computes `IDFT(Y conj(K) / (|K|² + nsr[f])) / n`; real samples return the real part.
+/// Non-finite samples are unchecked. Writes `out[..n]`; scratch contents are unspecified.
+///
+/// # Errors
+///
+/// Checks, in order: nonzero power-of-two `y` length; nonempty `k` no longer than `y`;
+/// `nsr.len() == n` with every entry finite and positive; `out.len() >= n`;
+/// `scratch.len() >= wiener_scratch_len(n)`. Returns [`Error::InvalidInput`] naming
+/// the first invalid argument, or [`Error::NoValue`] for scratch length overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::{Complex, wiener::wiener_deconvolve_nsr};
+/// let mut out = [0.0_f64];
+/// wiener_deconvolve_nsr(&[4.0], &[1.0], &[1.0], &mut out, &mut [Complex::ZERO; 2])?;
+/// assert!((out[0] - 2.0).abs() < 1e-14);
+/// # Ok::<(), ricemath_conv::Error>(())
+/// ```
+pub fn wiener_deconvolve_nsr<S: Sample>(
+    y: &[S],
+    k: &[S],
+    nsr: &[S::Real],
+    out: &mut [S],
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error> {
+    let n = check_inputs(y, k)?;
+    if nsr.len() != n || nsr.iter().any(|v| !v.is_finite() || *v <= S::Real::ZERO) {
+        return Err(invalid(
+            "nsr",
+            "must have length n and finite positive entries",
+        ));
+    }
+    at_least("out", out.len(), n)?;
+    at_least("scratch", scratch.len(), wiener_scratch_len(n)?)?;
+    let (a, b, w) = split_scratch(scratch, n)?;
+    load(a, y, false);
+    load(b, k, false);
+    fft(a, w, false)?;
+    fft(b, w, false)?;
+    for ((p, q), lambda) in a.iter_mut().zip(b.iter()).zip(nsr) {
+        let d = q.re * q.re + q.im * q.im + *lambda;
+        *p = *p * Complex::new(q.re / d, -q.im / d);
+    }
+    fft(a, w, true)?;
+    let inv = S::Real::from_f64(1.0 / index_f64(n));
+    for (o, v) in out.iter_mut().take(n).zip(a.iter()) {
+        *o = S::from_complex(v.scale(inv));
+    }
+    Ok(n)
+}
+
+/// Returns the GCV score `n ||(I-A)y||² / trace(I-A)²` for circular Tikhonov smoothing.
+/// Here `A = C (C* C + lambda I)^-1 C*`, with `C` the circulant of the padded kernel.
+/// Sums in ascending DFT order: `r = lambda / (|K|² + lambda)`,
+/// `num += |Y|² r r`, `tr += r`; returns `num / (tr tr)`.
+/// Non-finite samples and arithmetic overflow are unchecked; scratch contents are unspecified.
+///
+/// # Errors
+///
+/// Checks, in order: nonzero power-of-two `y` length; nonempty `k` no longer than `y`;
+/// finite positive `lambda`; `scratch.len() >= wiener_scratch_len(n)`.
+/// Returns [`Error::InvalidInput`] naming the first invalid argument, or [`Error::NoValue`]
+/// for scratch length overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::{Complex, wiener::tikhonov_gcv};
+/// let g = tikhonov_gcv(&[4.0_f64], &[1.0], 1.0, &mut [Complex::ZERO; 2])?;
+/// assert!((g - 16.0).abs() < 1e-14);
+/// # Ok::<(), ricemath_conv::Error>(())
+/// ```
+pub fn tikhonov_gcv<S: Sample>(
+    y: &[S],
+    k: &[S],
+    lambda: S::Real,
+    scratch: &mut [Complex<S::Real>],
+) -> Result<S::Real, Error> {
+    let n = check_inputs(y, k)?;
+    if !lambda.is_finite() || lambda <= S::Real::ZERO {
+        return Err(invalid("lambda", "must be finite and greater than zero"));
+    }
+    at_least("scratch", scratch.len(), wiener_scratch_len(n)?)?;
+    let (a, b, w) = split_scratch(scratch, n)?;
+    load(a, y, false);
+    load(b, k, false);
+    fft(a, w, false)?;
+    fft(b, w, false)?;
+    let (mut num, mut tr) = (S::Real::ZERO, S::Real::ZERO);
+    for (p, q) in a.iter().zip(b.iter()) {
+        let d = q.re * q.re + q.im * q.im + lambda;
+        let r = lambda / d;
+        num = num + (p.re * p.re + p.im * p.im) * r * r;
+        tr = tr + r;
+    }
+    Ok(num / (tr * tr))
+}
+
+fn check_inputs<S: Sample>(y: &[S], k: &[S]) -> Result<usize, Error> {
+    if !y.len().is_power_of_two() {
+        return Err(invalid("y", "length must be a nonzero power of two"));
+    }
+    if k.is_empty() || k.len() > y.len() {
+        return Err(invalid("k", "must be nonempty and no longer than y"));
+    }
+    Ok(y.len())
+}
