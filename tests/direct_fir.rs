@@ -2,14 +2,11 @@
 use ricemath_conv::direct::convolve;
 use ricemath_conv::stream::{DirectFir, direct_fir};
 use ricemath_conv::{Complex, Error, Float, Mode, Sample};
-fn numbers(s: &str) -> Vec<f64> {
+fn samples<S: Sample>(s: &str, complex: bool) -> Vec<S> {
     s.split(',')
         .filter(|v| !["empty", "-"].contains(v))
-        .map(|v| v.parse().unwrap())
-        .collect()
-}
-fn samples<S: Sample>(s: &str, complex: bool) -> Vec<S> {
-    numbers(s)
+        .map(|v| v.parse::<f64>().unwrap())
+        .collect::<Vec<_>>()
         .chunks(if complex { 2 } else { 1 })
         .map(|v| Complex::new(v[0], if complex { v[1] } else { 0.0 }))
         .map(|v| {
@@ -28,9 +25,6 @@ fn bits<S: Sample>(a: &[S], b: &[S]) {
             assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
         }
     }
-}
-fn invalid(result: Result<usize, Error>, expected: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
 }
 fn check<S: Sample>(x: &[S], k: &[S]) -> Vec<S> {
     let n = x.len() + k.len() - 1;
@@ -84,7 +78,7 @@ fn replay<S: Sample>(f: &[&str]) {
         direct_fir(&x, &k, &mut out[..n], &mut h)
     };
     if let Some(expected) = f[8].strip_prefix("InvalidInput:") {
-        invalid(result, expected);
+        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
         bits(&out, &vec![sentinel; n + 1]);
         if !["input", "output"].contains(&f[4]) {
             bits(&h, &before);
@@ -96,7 +90,7 @@ fn replay<S: Sample>(f: &[&str]) {
     bits(&out[..n], &check(&x, &k));
     let oracle = samples::<Complex<f64>>(f[9], S::IS_COMPLEX);
     let factor: f64 = f[10].strip_prefix("elem:").unwrap().parse().unwrap();
-    let scales = numbers(f[11]);
+    let scales = samples::<f64>(f[11], false);
     let xr = samples::<S>(f[12], S::IS_COMPLEX);
     assert_eq!((oracle.len(), xr.len(), scales.len()), (n, n, n));
     for (values, multiple) in [(&out[..n], 1.0), (xr.as_slice(), 4.0)] {
@@ -144,9 +138,13 @@ fn edges<S: Sample>() {
     let mut out = [one; 7];
     let mut fir = DirectFir::new(&k, &mut h).unwrap();
     fir.process(&[one], &mut out).unwrap();
-    invalid(fir.process(&[], &mut out), "input");
-    invalid(fir.process(&[one], &mut []), "output");
-    invalid(fir.flush(&mut out[..1]), "output");
+    for (result, expected) in [
+        (fir.process(&[], &mut out), "input"),
+        (fir.process(&[one], &mut []), "output"),
+        (fir.flush(&mut out[..1]), "output"),
+    ] {
+        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+    }
     bits(&out, &[one; 7]);
     fir.flush(&mut out).unwrap();
     bits(&out[..2], &[one; 2]);
