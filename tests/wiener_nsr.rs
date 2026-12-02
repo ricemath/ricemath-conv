@@ -49,11 +49,12 @@ fn replay<S: Sample>(c: &[&str]) {
     let (y, k) = (samples::<S>(c[4]), samples::<S>(c[5]));
     let param: Vec<_> = numbers(c[3]).into_iter().map(S::Real::from_f64).collect();
     let sentinel = S::from_complex(Complex::new(S::Real::from_f64(7.0), S::Real::ZERO));
-    let mut out = vec![sentinel; c[6].parse::<usize>().unwrap() + 1];
+    let no = c[6].parse::<usize>().unwrap();
+    let mut out = vec![sentinel; no + 1];
     let mut scratch = vec![Complex::ZERO; c[7].parse().unwrap()];
     let nsr = c[0] == "wiener_deconvolve_nsr";
     let result = if nsr {
-        wiener_deconvolve_nsr(&y, &k, &param, &mut out, &mut scratch).map(|n| {
+        wiener_deconvolve_nsr(&y, &k, &param, &mut out[..no], &mut scratch).map(|n| {
             assert_eq!(n, y.len());
             out[..n]
                 .iter()
@@ -117,52 +118,6 @@ fn both_data_files_pass_bounds_errors_and_properties() {
             }
             count += 1;
         }
-        assert_eq!(count, 24);
+        assert_eq!(count, 41);
     }
-}
-
-#[test]
-fn invalid_arguments_are_ordered_and_leave_buffers_untouched() {
-    let y = [1.0_f64; 4];
-    let mut out = [7.0; 4];
-    let mut scratch = [Complex::new(9.0, -2.0); 10];
-    let flat = [1.0; 5];
-    let bad = [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
-    let mut check = |signal: &[f64], kernel: &[f64], nsr: &[f64], no, ns, expected| {
-        let result = wiener_deconvolve_nsr(signal, kernel, nsr, &mut out[..no], &mut scratch[..ns]);
-        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
-    };
-    for nsr in [
-        &flat[..0],
-        &flat[..3],
-        &flat[..5],
-        &bad[..4],
-        &[1.0, 1.0, 1.0, -1.0],
-    ] {
-        check(&y, &y, nsr, 0, 0, "nsr");
-    }
-    for value in bad {
-        check(&y, &y, &[value; 4], 0, 0, "nsr");
-    }
-    for (ny, nk, no, ns, expected) in [
-        (3, 4, 4, 10, "y"),
-        (1, 4, 4, 10, "k"),
-        (4, 4, 3, 0, "out"),
-        (4, 4, 4, 9, "scratch"),
-    ] {
-        check(&y[..ny], &y[..nk], &flat[..4], no, ns, expected);
-    }
-    for (signal, kernel, lambda, ns, expected) in [
-        (&y[..3], &y[..], 0.0, 0, "y"),
-        (&y[..1], &y[..], 0.0, 0, "k"),
-        (&y[..], &y[..], 1.0, 9, "scratch"),
-    ]
-    .into_iter()
-    .chain(bad.map(|v| (&y[..], &y[..], v, 0, "lambda")))
-    {
-        let result = tikhonov_gcv(signal, kernel, lambda, &mut scratch[..ns]);
-        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
-    }
-    assert!(out.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()));
-    assert!(scratch.iter().all(|v| *v == Complex::new(9.0, -2.0)));
 }
