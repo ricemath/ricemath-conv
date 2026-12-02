@@ -1,0 +1,24 @@
+name: axis
+module: auto
+status: implemented
+row: CONV-CONVOLVE-ALONG-AXIS
+functions: [convolve_axis, correlate_axis]
+signatures: |
+  pub fn convolve_axis<S: Sample>(x: &[S], shape: [usize; 2], axis: usize, k: &[S], mode: Mode, out: &mut [S], scratch: &mut [Complex<S::Real>], lane: &mut [S]) -> Result<usize, Error>
+  pub fn correlate_axis<S: Sample>(x: &[S], shape: [usize; 2], axis: usize, k: &[S], mode: Mode, out: &mut [S], scratch: &mut [Complex<S::Real>], lane: &mut [S]) -> Result<usize, Error>
+summary: "Row-major 2-D lanes along axis 0 or 1, with automatic method choice."
+fixture: ../data/axis.tsv convolve_axis
+formula: "Apply convolve_auto or correlate_auto per lane; preserve row-major layout with selected dimension replaced by output_len."
+range_note: "Before writes: nonempty x; positive shape, checked product equals x.len(); axis 0 or 1; nonempty k, valid requires nk <= axis length; sufficient out, FFT scratch, and axis-0 lane (n+m). Shape overflow is InvalidInput:shape; buffer length overflow is NoValue. Output tail preserved."
+citations:
+  - source: "Discrete convolution and correlation definitions"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    test: tests/axis.rs
+  - route: X
+    test: tests/axis.rs
+  - route: P
+    test: tests/axis.rs
+types: [f32, f64, complex32, complex64]
