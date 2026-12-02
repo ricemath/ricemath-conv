@@ -324,7 +324,8 @@ impl<'a, S: Sample> DirectFir<'a, S> {
     /// Writes one output per input sample and returns `input.len()`.
     /// # Errors
     /// Returns [`Error::InvalidInput`] for empty `input`, then short `output`.
-    /// Errors change neither output nor stream state.
+    /// # Examples
+    /// See [`Self::new`] for processing and flushing a stream.
     pub fn process(&mut self, input: &[S], output: &mut [S]) -> Result<usize, Error> {
         not_empty("input", input.len())?;
         at_least("output", output.len(), input.len())?;
@@ -348,6 +349,8 @@ impl<'a, S: Sample> DirectFir<'a, S> {
     /// Writes the last `nk - 1` outputs, returns that length and resets the history.
     /// # Errors
     /// Returns [`Error::InvalidInput`] for short `output`, without changing state.
+    /// # Examples
+    /// See [`Self::new`] for processing and flushing a stream.
     pub fn flush(&mut self, output: &mut [S]) -> Result<usize, Error> {
         let n = self.history.len();
         at_least("output", output.len(), n)?;
