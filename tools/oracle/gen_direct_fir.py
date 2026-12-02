@@ -14,7 +14,7 @@ def rows(w: gf.Out) -> list[str]:
     result = []
     for kind in ("r", "c"):
         for nx, nk in ((1, 1), (5, 2), (40, 7), (5, 7)):
-            def values(n: int) -> gf.Cx:
+            def values(n: int, kind: str = kind) -> gf.Cx:
                 re = [float(w.dtype(((i * 7 + 3) % 19 - 9) / 11)) for i in range(n)]
                 im = [float(w.dtype(v / 3 + 0.2)) for v in re] if kind == "c" else None
                 return re, im
@@ -31,11 +31,11 @@ def rows(w: gf.Out) -> list[str]:
                 gf.lst(gf.flat(c.k)), str(nx + nk - 1), "-",
                 gf.lst(gf.expected_values(oracle, c.is_complex)), f"elem:{factor}",
                 gf.lst(scales), gf.lst(gf.x_list(xr, c.is_complex))]))
-    for error in ("x", "k", "history", "out", "input", "output"):
-        result.append("\t".join([
+    result.extend("\t".join([
             "direct_fir", f"error-{error}", "r", "full", error,
             "empty" if error == "x" else "1", "empty" if error == "k" else "1,2",
-            "1" if error == "out" else "2", f"InvalidInput:{error}", "-", "-", "-", "-"]))
+            "1" if error == "out" else "2", f"InvalidInput:{error}", "-", "-", "-", "-"])
+                  for error in ("x", "k", "history", "out", "input", "output"))
     return result
 
 
