@@ -79,7 +79,8 @@ def rows(w: gf.Out, function: str) -> list[str]:
               ([1, 2, 3], [2, 1], [1, 2], "valid", 0, "k"),
               ([1, 2], [1, 1], [1], "full", 1, "out"), ([1], [1], [1], "full", 1, "scratch")]
     for index, (x, lens, k, mode, out, error) in enumerate(errors):
-        result.append("\t".join([function, f"error{index}", "r", mode, "0" if error == "scratch" else "-", gf.lst(x), gf.lst(k),
+        result.append("\t".join([function, f"error{index}", "r", mode, "0" if error == "scratch" else "-",
+                                 gf.lst(x), gf.lst(k),
                                  str(out), f"InvalidInput:{error}", "-", "-", "-", "-",
                                  ",".join(map(str, lens)) or "empty"]))
     return result
