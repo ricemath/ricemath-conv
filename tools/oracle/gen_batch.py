@@ -44,7 +44,8 @@ def block(w: gf.Out, function: str, c: gf.Case, mode: str) -> tuple[str, ...]:
         tol, scale = "norm:4", gf.fmt(norm_scale)
         keep = gf.x_norm(xr, oracle, norm_scale, 4, w)
     assert keep, (function, c.name, "route X exceeds four bounds")
-    return gf.lst(gf.expected_values(oracle, c.is_complex)), tol, scale, gf.lst(gf.x_list(xr, c.is_complex))
+    return (gf.lst(gf.expected_values(oracle, c.is_complex)), tol, scale,
+            gf.lst(gf.x_list(xr, c.is_complex)))
 
 
 def rows(w: gf.Out, function: str) -> list[str]:
