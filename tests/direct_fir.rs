@@ -104,7 +104,7 @@ fn replay<S: Sample>(f: &[&str]) {
     }
 }
 #[test]
-fn reference_rows_and_split_equality() {
+fn reference_rows_splits_and_edge_cases() {
     for (text, small) in [
         (include_str!("data/direct_fir.tsv"), false),
         (include_str!("data/direct_fir_f32.tsv"), true),
@@ -123,6 +123,10 @@ fn reference_rows_and_split_equality() {
         }
         assert_eq!(count, 14);
     }
+    edges::<f32>();
+    edges::<f64>();
+    edges::<Complex<f32>>();
+    edges::<Complex<f64>>();
 }
 fn edges<S: Sample>() {
     let one = S::from_complex(Complex::new(S::Real::ONE, S::Real::ZERO));
@@ -149,11 +153,4 @@ fn edges<S: Sample>() {
     fir.flush(&mut out).unwrap();
     bits(&out[..2], &[one; 2]);
     bits(&out[2..], &[one; 5]);
-}
-#[test]
-fn nonfinite_locality_and_atomic_errors() {
-    edges::<f32>();
-    edges::<f64>();
-    edges::<Complex<f32>>();
-    edges::<Complex<f64>>();
 }
