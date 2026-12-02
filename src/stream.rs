@@ -321,7 +321,11 @@ impl<'a, S: Sample> DirectFir<'a, S> {
     pub fn new(k: &'a [S], history: &'a mut [S]) -> Result<Self, Error> {
         Self::check(k, history)?;
         history.fill(S::ZERO);
-        Ok(Self { k, history, seen: 0 })
+        Ok(Self {
+            k,
+            history,
+            seen: 0,
+        })
     }
 
     /// Writes one output per input sample and returns `input.len()`.
@@ -341,9 +345,14 @@ impl<'a, S: Sample> DirectFir<'a, S> {
         not_empty("input", input.len())?;
         at_least("output", output.len(), input.len())?;
         for (&x, y) in input.iter().zip(output.iter_mut()) {
-            *y = self.k.iter().zip(core::iter::once(&x).chain(self.history.iter().take(self.seen)))
+            *y = self
+                .k
+                .iter()
+                .zip(core::iter::once(&x).chain(self.history.iter().take(self.seen)))
                 .fold(S::ZERO, |sum, (k, x)| sum + *k * *x);
-            self.history.rotate_right(1);
+            if !self.history.is_empty() {
+                self.history.rotate_right(1);
+            }
             if let Some(first) = self.history.first_mut() {
                 *first = x;
             }
@@ -372,7 +381,11 @@ impl<'a, S: Sample> DirectFir<'a, S> {
         let n = self.history.len();
         at_least("output", output.len(), n)?;
         for (q, y) in output.iter_mut().take(n).enumerate() {
-            *y = self.k.iter().skip(q + 1).zip(self.history.iter().take(self.seen))
+            *y = self
+                .k
+                .iter()
+                .skip(q + 1)
+                .zip(self.history.iter().take(self.seen))
                 .fold(S::ZERO, |sum, (k, x)| sum + *k * *x);
         }
         self.history.fill(S::ZERO);
@@ -397,7 +410,12 @@ impl<'a, S: Sample> DirectFir<'a, S> {
 /// assert_eq!(direct_fir(&[1.0, 2.0], &[1.0, 2.0], &mut out, &mut [0.0]), Ok(3));
 /// assert_eq!(out[1].to_bits(), 4.0_f64.to_bits());
 /// ```
-pub fn direct_fir<S: Sample>(x: &[S], k: &[S], out: &mut [S], history: &mut [S]) -> Result<usize, Error> {
+pub fn direct_fir<S: Sample>(
+    x: &[S],
+    k: &[S],
+    out: &mut [S],
+    history: &mut [S],
+) -> Result<usize, Error> {
     not_empty("x", x.len())?;
     DirectFir::check(k, history)?;
     let n = x.len().checked_add(k.len() - 1).ok_or_else(too_large)?;
