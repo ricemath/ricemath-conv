@@ -106,16 +106,16 @@ def rows(t: type) -> list[str]:
                         function,
                         f"n{n}-{kind}",
                         kind,
-                        encode(param),
+                        encode(param.tolist()),
                         encode(flatten(y, kind)),
                         encode(flatten(k, kind)),
                         str(n),
                         str(2 * n + n // 2),
                         "-",
-                        encode(o),
+                        encode(o.tolist()),
                         str(factor),
                         repr(scale),
-                        encode(x),
+                        encode(x.tolist()),
                     ]
                 )
             )
@@ -144,7 +144,8 @@ def main() -> None:
     for t, suffix in ((np.float64, ""), (np.float32, "_f32")):
         header = (
             f"# gen_wiener_nsr.py v1; {args.date}; Python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {generator.scipy.__version__}\n"
+            f"mpmath {mp.__version__}; numpy {np.__version__}; "
+            f"scipy {generator.scipy.__version__}\n"
             "# O: DFT sums, 60 digits; X: numpy FFT / dense circulant GCV in type.\n"
             "# Bound: K*(eps*scale+tiny); K=least power of two >= max(4,4*mirror error units).\n"
             "# function case kind param y k out scratch error o K scale xr (tab separated)\n"
