@@ -109,7 +109,14 @@ pub fn circular_correlate<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<
     run(x, k, out, true)
 }
 
-fn run_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S], correlate: bool) -> Result<usize, Error> {
+fn run_2d<S: Sample>(
+    x: &[S],
+    rows: usize,
+    k: &[S],
+    k_rows: usize,
+    out: &mut [S],
+    correlate: bool,
+) -> Result<usize, Error> {
     not_empty("x", x.len())?;
     if rows == 0 || x.len() % rows != 0 {
         return Err(invalid("rows", "must be positive and divide x.len()"));
@@ -121,7 +128,10 @@ fn run_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]
     let cols = x.len() / rows;
     let k_cols = k.len() / k_rows;
     if k_rows > rows || k_cols > cols {
-        return Err(invalid("k", "kernel dimensions must not exceed x dimensions"));
+        return Err(invalid(
+            "k",
+            "kernel dimensions must not exceed x dimensions",
+        ));
     }
     at_least("out", out.len(), x.len())?;
     for (t, o) in out.iter_mut().take(x.len()).enumerate() {
@@ -130,13 +140,26 @@ fn run_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]
         for (i, kernel) in k.chunks_exact(k_cols).enumerate() {
             let row = if correlate {
                 if r >= rows - i { r - (rows - i) } else { r + i }
-            } else if r >= i { r - i } else { rows - (i - r) };
-            let Some(signal) = x.get(row * cols..(row + 1) * cols) else { continue };
+            } else if r >= i {
+                r - i
+            } else {
+                rows - (i - r)
+            };
+            let Some(signal) = x.get(row * cols..(row + 1) * cols) else {
+                continue;
+            };
             let (left, right) = signal.split_at(if correlate { c } else { c + 1 });
             if correlate {
-                for (a, b) in kernel.iter().zip(right.iter().chain(left)) { *o = *o + a.conj() * *b; }
+                for (a, b) in kernel.iter().zip(right.iter().chain(left)) {
+                    *o = *o + a.conj() * *b;
+                }
             } else {
-                for (a, b) in kernel.iter().zip(left.iter().rev().chain(right.iter().rev())) { *o = *o + *a * *b; }
+                for (a, b) in kernel
+                    .iter()
+                    .zip(left.iter().rev().chain(right.iter().rev()))
+                {
+                    *o = *o + *a * *b;
+                }
             }
         }
     }
@@ -164,7 +187,13 @@ fn run_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]
 /// assert_eq!(circular_convolve_2d(&[1.0, 2.0, 3.0, 4.0], 2, &[1.0], 1, &mut out), Ok(4));
 /// assert_eq!(out.map(f64::to_bits), [1.0_f64, 2.0, 3.0, 4.0].map(f64::to_bits));
 /// ```
-pub fn circular_convolve_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]) -> Result<usize, Error> {
+pub fn circular_convolve_2d<S: Sample>(
+    x: &[S],
+    rows: usize,
+    k: &[S],
+    k_rows: usize,
+    out: &mut [S],
+) -> Result<usize, Error> {
     run_2d(x, rows, k, k_rows, out, false)
 }
 
@@ -187,6 +216,12 @@ pub fn circular_convolve_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: us
 /// assert_eq!(circular_correlate_2d(&[1.0, 2.0, 3.0, 4.0], 2, &[1.0], 1, &mut out), Ok(4));
 /// assert_eq!(out.map(f32::to_bits), [1.0_f32, 2.0, 3.0, 4.0].map(f32::to_bits));
 /// ```
-pub fn circular_correlate_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]) -> Result<usize, Error> {
+pub fn circular_correlate_2d<S: Sample>(
+    x: &[S],
+    rows: usize,
+    k: &[S],
+    k_rows: usize,
+    out: &mut [S],
+) -> Result<usize, Error> {
     run_2d(x, rows, k, k_rows, out, true)
 }
