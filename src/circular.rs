@@ -122,7 +122,6 @@ fn wrap(pos: usize, offset: usize, len: usize, forward: bool) -> usize {
         len - (offset - pos)
     }
 }
-
 fn run_2d<S: Sample>(
     x: &[S],
     rows: usize,
@@ -157,16 +156,13 @@ fn run_2d<S: Sample>(
     }
     Ok(x.len())
 }
-
 /// Row-major circular convolution: `sum_i sum_j k[i,j] x[(r-i) mod rows,(c-j) mod cols]`.
 /// Here `cols = x.len()/rows`; `i`, then `j`, ascend from zero in one sum.
 /// Writes and returns `x.len()`, preserving the tail; non-finite effects stay local.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] without writes, checking in order: nonempty `x`;
 /// positive `rows` dividing `x.len()`; nonempty `k`; positive `k_rows` dividing
 /// `k.len()`; kernel dimensions <= signal dimensions (`k`); sufficient `out`.
-///
 /// # Examples
 /// ```
 /// use ricemath_conv::circular::circular_convolve_2d;
@@ -183,14 +179,11 @@ pub fn circular_convolve_2d<S: Sample>(
 ) -> Result<usize, Error> {
     run_2d(x, rows, k, k_rows, out, false)
 }
-
 /// Row-major circular correlation: `sum_i sum_j conj(k[i,j]) x[(r+i) mod rows,(c+j) mod cols]`.
 /// Uses the order, dimensions, return value and locality of [`circular_convolve_2d`].
-///
 /// # Errors
 /// The ordered checks of [`circular_convolve_2d`]: `x`, `rows`, `k`, `k_rows`,
 /// kernel dimensions (`k`), `out`; no output is written on error.
-///
 /// # Examples
 /// ```
 /// use ricemath_conv::circular::circular_correlate_2d;

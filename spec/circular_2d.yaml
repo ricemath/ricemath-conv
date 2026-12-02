@@ -2,7 +2,6 @@ name: circular_2d
 module: circular
 status: implemented
 types: [f32, f64, Complex<f32>, Complex<f64>]
-row: TWO-D-CIRCULAR-CONVOLUTION
 functions: [circular_convolve_2d, circular_correlate_2d]
 signatures: |
   pub fn circular_convolve_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]) -> Result<usize, Error>
