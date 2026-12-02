@@ -23,10 +23,9 @@ mp, mi, fo = generator.mpmath, generator.mi, generator.fo
 encode = generator.lst
 
 
-
 def flatten(v: list | np.ndarray, kind: str) -> list:
-    """Interleave complex parts or retain real parts."""
-    return [p for z in v for p in ((z.real, z.imag) if kind == "c" else (z.real,))]
+    """Use the common fixture layout for real or interleaved complex values."""
+    return generator.flat((np.real(v), np.imag(v) if kind == "c" else None))
 
 
 def evaluate(y: np.ndarray, k: np.ndarray, nsr: np.ndarray, function: str) -> tuple:
@@ -97,28 +96,14 @@ def rows(t: type) -> list[str]:
                 for v in (oracle, mirror, external)
             )
             unit = np.finfo(t).eps * scale + np.finfo(t).tiny
-            factor = 2 ** math.ceil(math.log2(max(4, 4 * np.linalg.norm(m - o) / unit)))
+            factor = generator.pow2_at_least(max(4, 4 * np.linalg.norm(m - o) / unit))
             assert np.linalg.norm(x - o) <= 4 * factor * unit
             param = nsr if function == "wiener_deconvolve_nsr" else nsr[:1]
-            result.append(
-                "\t".join(
-                    [
-                        function,
-                        f"n{n}-{kind}",
-                        kind,
-                        encode(param.tolist()),
-                        encode(flatten(y, kind)),
-                        encode(flatten(k, kind)),
-                        str(n),
-                        str(2 * n + n // 2),
-                        "-",
-                        encode(o.tolist()),
-                        str(factor),
-                        repr(scale),
-                        encode(x.tolist()),
-                    ]
-                )
-            )
+            fields = [function, f"n{n}-{kind}", kind, encode(param.tolist()),
+                      encode(flatten(y, kind)), encode(flatten(k, kind)), str(n),
+                      str(2 * n + n // 2), "-", encode(o.tolist()), str(factor),
+                      repr(scale), encode(x.tolist())]
+            result.append("\t".join(fields))
     for function in ("wiener_deconvolve_nsr", "tikhonov_gcv"):
         param = "1,1,1,1" if function == "wiener_deconvolve_nsr" else "1"
         for y, k, p, error in (
