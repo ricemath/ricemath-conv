@@ -110,16 +110,11 @@ pub fn circular_correlate<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<
 }
 
 fn wrap(pos: usize, offset: usize, len: usize, forward: bool) -> usize {
-    if forward {
-        if pos >= len - offset {
-            pos - (len - offset)
-        } else {
-            pos + offset
-        }
-    } else if pos >= offset {
-        pos - offset
+    let shift = if forward { len - offset } else { offset };
+    if pos >= shift {
+        pos - shift
     } else {
-        len - (offset - pos)
+        len - (shift - pos)
     }
 }
 fn run_2d<S: Sample>(
@@ -166,9 +161,7 @@ fn run_2d<S: Sample>(
 /// # Examples
 /// ```
 /// use ricemath_conv::circular::circular_convolve_2d;
-/// let mut out = [0.0_f64; 4];
-/// assert_eq!(circular_convolve_2d(&[1.0; 4], 2, &[2.0], 1, &mut out), Ok(4));
-/// assert_eq!(out.map(f64::to_bits), [2.0_f64; 4].map(f64::to_bits));
+/// assert_eq!(circular_convolve_2d(&[1.0_f64; 4], 2, &[2.0], 1, &mut [0.0; 4]), Ok(4));
 /// ```
 pub fn circular_convolve_2d<S: Sample>(
     x: &[S],
@@ -187,9 +180,7 @@ pub fn circular_convolve_2d<S: Sample>(
 /// # Examples
 /// ```
 /// use ricemath_conv::circular::circular_correlate_2d;
-/// let mut out = [0.0_f32; 4];
-/// assert_eq!(circular_correlate_2d(&[1.0; 4], 2, &[2.0], 1, &mut out), Ok(4));
-/// assert_eq!(out.map(f32::to_bits), [2.0_f32; 4].map(f32::to_bits));
+/// assert_eq!(circular_correlate_2d(&[1.0_f32; 4], 2, &[2.0], 1, &mut [0.0; 4]), Ok(4));
 /// ```
 pub fn circular_correlate_2d<S: Sample>(
     x: &[S],

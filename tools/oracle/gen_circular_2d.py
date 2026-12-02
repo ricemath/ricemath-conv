@@ -5,9 +5,11 @@ import math
 import pathlib
 import platform
 from fractions import Fraction
+
 import mpmath
 import numpy as np
 import scipy
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 VERSION = "1"
 def packed(values: object) -> str:

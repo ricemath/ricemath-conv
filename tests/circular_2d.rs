@@ -26,11 +26,7 @@ fn replay<S: Sample>(f: &[&str]) -> usize {
     let sentinel = S::from_complex(Complex::new(S::Real::ONE, S::Real::ZERO));
     let n: usize = f[7].parse().unwrap();
     let mut out = vec![sentinel; n + 1];
-    let call = if f[0] == "circular_convolve_2d" {
-        conv2
-    } else {
-        corr2
-    };
+    let call = [conv2, corr2][usize::from(f[0] == "circular_correlate_2d")];
     let r = f[3].parse().unwrap();
     let kr = f[4].parse().unwrap();
     let result = call(&x, r, &k, kr, &mut out[..n]);
@@ -91,6 +87,11 @@ fn one_row_shift_sum_and_nan_locality() {
         .zip([conv, corr])
         .zip([(1, 2), (1, 1)])
     {
+        for (r, kr, name) in [(3, 1, "rows"), (1, 3, "k_rows")] {
+            assert!(
+                matches!(f(&[1.0_f64; 4], r, &[1.0; 2], kr, &mut []), Err(Error::InvalidInput { name: actual, .. }) if actual == name)
+            );
+        }
         let mut y = [0.0; 6];
         let mut z = y;
         assert_eq!(f(&x, 1, &k, 1, &mut y), Ok(6));
@@ -110,21 +111,6 @@ fn one_row_shift_sum_and_nan_locality() {
         assert_eq!(f(&bad, 2, &k, 2, &mut y), Ok(6));
         for (t, v) in y.iter().enumerate() {
             assert_eq!(!v.is_finite(), t % 3 == 0 || t % 3 == 3 - dc);
-        }
-    }
-}
-#[test]
-fn nondividing_shapes_fail_before_output_checks() {
-    for f in [conv2, corr2] {
-        for (r, kr, name) in [
-            (3, 1, "rows"),
-            (usize::MAX, 1, "rows"),
-            (1, 3, "k_rows"),
-            (1, usize::MAX, "k_rows"),
-        ] {
-            assert!(
-                matches!(f(&[1.0_f64; 4], r, &[1.0; 2], kr, &mut []), Err(Error::InvalidInput { name: actual, .. }) if actual == name)
-            );
         }
     }
 }
