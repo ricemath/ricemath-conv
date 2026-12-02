@@ -43,7 +43,8 @@
 //! `max(1, log2 n) ||y||_2 Hmax (1 + Hmax ||k||_1)`, `Hmax = max |H|`).
 
 use crate::complex::Complex;
-use crate::error::{Error, at_least, invalid};
+use crate::circular::{circular_convolve, circular_correlate};
+use crate::error::{Error, at_least, invalid, not_empty, too_large};
 use crate::fft::fft;
 use crate::fftconv::{load, split_scratch};
 use crate::float::{Float, index_f64};
@@ -211,4 +212,69 @@ fn check_inputs<S: Sample>(y: &[S], k: &[S]) -> Result<usize, Error> {
         return Err(invalid("k", "must be nonempty and no longer than y"));
     }
     Ok(y.len())
+}
+
+/// Richardson-Lucy deconvolution of a circular model by direct sums, for real samples.
+/// With `n = y.len()` and `k` zero padded to `n`, starts at `u = y` and repeats `iterations`
+/// times: `c = y / (k ⊛ u)` (0 where the denominator is not positive), then
+/// `u[i] *= (k ⋆ c)[i]`. Writes `u` to `out[..n]` and returns `n`.
+///
+/// `scratch` holds `c` and the correlation in two halves of `n` samples. No allocation.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], checked in this order and before any write: `y` empty or with a
+/// non-finite or negative sample (name `y`); `k` empty, longer than `y`, with a non-finite or
+/// negative sample, or with sum not above 0 (name `k`); `iterations` 0 (name `iterations`);
+/// short `out` (name `out`); `scratch` shorter than `2n` (name `scratch`).
+/// [`Error::NoValue`] when `2n` does not fit in `usize`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::wiener::richardson_lucy;
+/// let mut out = [0.0_f64; 2];
+/// let mut scratch = [0.0_f64; 4];
+/// assert_eq!(richardson_lucy(&[1.0, 2.0], &[1.0], 3, &mut out, &mut scratch), Ok(2));
+/// assert_eq!(out.map(f64::to_bits), [1.0_f64, 2.0].map(f64::to_bits));
+/// ```
+pub fn richardson_lucy<S: Sample<Real = S>>(
+    y: &[S],
+    k: &[S],
+    iterations: usize,
+    out: &mut [S],
+    scratch: &mut [S],
+) -> Result<usize, Error> {
+    let nonneg = |v: &[S]| v.iter().all(|s| s.is_finite() && *s >= S::ZERO);
+    not_empty("y", y.len())?;
+    if !nonneg(y) {
+        return Err(invalid("y", "samples must be finite and not negative"));
+    }
+    if k.is_empty() || k.len() > y.len() || !nonneg(k) {
+        return Err(invalid("k", "must be nonempty, no longer than y, finite, not negative"));
+    }
+    if k.iter().fold(S::ZERO, |a, b| a + *b) <= S::ZERO {
+        return Err(invalid("k", "sum must be greater than zero"));
+    }
+    if iterations == 0 {
+        return Err(invalid("iterations", "must be at least 1"));
+    }
+    let n = y.len();
+    at_least("out", out.len(), n)?;
+    at_least("scratch", scratch.len(), n.checked_mul(2).ok_or_else(too_large)?)?;
+    let (c, rest) = scratch.split_at_mut(n);
+    let s = rest.split_at_mut(n).0;
+    let u = out.split_at_mut(n).0;
+    u.copy_from_slice(y);
+    for _ in 0..iterations {
+        circular_convolve(u, k, c)?;
+        for (v, t) in c.iter_mut().zip(y) {
+            *v = if *v > S::ZERO { *t / *v } else { S::ZERO };
+        }
+        circular_correlate(c, k, s)?;
+        for (v, f) in u.iter_mut().zip(s.iter()) {
+            *v = *v * *f;
+        }
+    }
+    Ok(n)
 }
