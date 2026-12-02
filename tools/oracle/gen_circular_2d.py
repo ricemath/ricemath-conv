@@ -1,26 +1,21 @@
 """Generate independent exact rational and NumPy FFT references for 2-D circular sums."""
-
 import argparse
 import datetime as dt
 import math
 import pathlib
 import platform
 from fractions import Fraction
-
 import mpmath
 import numpy as np
 import scipy
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 VERSION = "1"
-
 def packed(values: object) -> str:
     """Encode real or interleaved complex values without losing binary input precision."""
     flat = np.asarray(values).ravel()
     if np.iscomplexobj(flat):
         flat = np.stack((flat.real, flat.imag), axis=-1).ravel()
     return ",".join(repr(float(v)) for v in flat) if flat.size else "empty"
-
 def exact(x: np.ndarray, k: np.ndarray, direction: int) -> tuple[list[complex], list[float]]:
     """Evaluate exact Fraction products and sums, with a modulus scale per output."""
     oracle, scales = [], []
@@ -36,7 +31,6 @@ def exact(x: np.ndarray, k: np.ndarray, direction: int) -> tuple[list[complex], 
         oracle.append(complex(float(re), float(im)))
         scales.append(scale)
     return oracle, scales
-
 def cases(dtype: type) -> list[tuple[str, np.ndarray, np.ndarray]]:
     """Build deterministic grids, complex inputs, zero, delta and dynamic-range cases."""
     result = []
@@ -56,7 +50,6 @@ def cases(dtype: type) -> list[tuple[str, np.ndarray, np.ndarray]]:
     x = np.asarray([[large, small], [-large, small]], dtype=dtype)
     result.append(("range", x, np.ones((1, 1), dtype=dtype)))
     return result
-
 def rows_for(dtype: type, function: str) -> list[str]:
     """Produce ten successful and seven ordered error rows for one function and type."""
     lines = []
@@ -88,7 +81,6 @@ def rows_for(dtype: type, function: str) -> list[str]:
         fields = [function, name, "r", r, kr, packed(x), packed(k), out, error, "-", "-", "-"]
         lines.append("\t".join(map(str, fields)))
     return lines
-
 def main() -> None:
     """Write both reproducible data files; the caller supplies their recorded date."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -98,9 +90,9 @@ def main() -> None:
         f"# gen_circular_2d.py v{VERSION}; Python {platform.python_version()}; "
         f"mpmath {mpmath.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
         f"{args.date}\n"
-        "# O: exact Fraction sums rounded to f64; X: numpy FFT in type, retained within 4 bounds.\n"
+        "# O: exact Fraction sums rounded to f64; X: numpy FFT in type, retained within 4 bounds. "
         "# bound: K*(eps*scale_i+tiny), "
-        "K=next_power_of_two(2*(terms+2)); scale_i=sum abs(k)*abs(x).\n"
+        "K=next_power_of_two(2*(terms+2)); scale_i=sum abs(k)*abs(x). "
         "# function case kind rows k_rows x k out error o scale xr (tab separated)\n"
     )
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
@@ -108,6 +100,5 @@ def main() -> None:
         path = ROOT / "tests" / "data" / f"circular_2d{suffix}.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
-
 if __name__ == "__main__":
     main()
