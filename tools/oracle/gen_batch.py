@@ -44,8 +44,7 @@ def block(w: gf.Out, function: str, c: gf.Case, mode: str) -> tuple[str, ...]:
         tol, scale = "norm:4", gf.fmt(norm_scale)
         keep = gf.x_norm(xr, oracle, norm_scale, 4, w)
     assert keep, (function, c.name, "route X exceeds four bounds")
-    encoded = gf.lst(gf.expected_values(oracle, c.is_complex))
-    return encoded, tol, scale, gf.lst(gf.x_list(xr, c.is_complex))
+    return gf.lst(gf.expected_values(oracle, c.is_complex)), tol, scale, gf.lst(gf.x_list(xr, c.is_complex))
 
 
 def rows(w: gf.Out, function: str) -> list[str]:
@@ -80,7 +79,6 @@ def rows(w: gf.Out, function: str) -> list[str]:
               ([1, 2, 3], [2, 1], [1, 2], "valid", 0, "k"),
               ([1, 2], [1, 1], [1], "full", 1, "out"), ([1], [1], [1], "full", 1, "scratch"),
               ([1], [2**64 - 1, 1], [1], "full", 1, "lens")]
-
     for index, (x, lens, k, mode, out, error) in enumerate(errors):
         param = "short" if error == "scratch" else "-"
         result.append("\t".join([function, f"error{index}", "r", mode, param,
