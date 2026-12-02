@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import gen_fixtures as gf
 
+
 def rows(w: gf.Out) -> list[str]:
     """Cover real and complex lengths, then six named input errors."""
     result = []

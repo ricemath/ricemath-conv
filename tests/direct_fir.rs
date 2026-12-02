@@ -29,6 +29,9 @@ fn bits<S: Sample>(a: &[S], b: &[S]) {
         }
     }
 }
+fn invalid(result: Result<usize, Error>, expected: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+}
 fn check<S: Sample>(x: &[S], k: &[S]) -> Vec<S> {
     let n = x.len() + k.len() - 1;
     let mut expected = vec![S::ZERO; n];
@@ -81,7 +84,7 @@ fn replay<S: Sample>(f: &[&str]) {
         direct_fir(&x, &k, &mut out[..n], &mut h)
     };
     if let Some(expected) = f[8].strip_prefix("InvalidInput:") {
-        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+        invalid(result, expected);
         bits(&out, &vec![sentinel; n + 1]);
         if !["input", "output"].contains(&f[4]) {
             bits(&h, &before);
@@ -141,18 +144,9 @@ fn edges<S: Sample>() {
     let mut out = [one; 7];
     let mut fir = DirectFir::new(&k, &mut h).unwrap();
     fir.process(&[one], &mut out).unwrap();
-    assert!(matches!(
-        fir.process(&[], &mut out),
-        Err(Error::InvalidInput { name: "input", .. })
-    ));
-    assert!(matches!(
-        fir.process(&[one], &mut []),
-        Err(Error::InvalidInput { name: "output", .. })
-    ));
-    assert!(matches!(
-        fir.flush(&mut out[..1]),
-        Err(Error::InvalidInput { name: "output", .. })
-    ));
+    invalid(fir.process(&[], &mut out), "input");
+    invalid(fir.process(&[one], &mut []), "output");
+    invalid(fir.flush(&mut out[..1]), "output");
     bits(&out, &[one; 7]);
     fir.flush(&mut out).unwrap();
     bits(&out[..2], &[one; 2]);
