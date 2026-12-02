@@ -65,7 +65,7 @@ def evaluate(y: np.ndarray, k: np.ndarray, nsr: np.ndarray, function: str) -> tu
 
 
 def rows(t: type) -> list[str]:
-    """Cover lengths, sample kinds, spectrum shapes, regularizers, and eight error rows."""
+    """Cover lengths, sample kinds, spectrum shapes, regularizers, and argument error precedence."""
     result = []
     for index, (n, kind) in enumerate((n, c) for n in (1, 4, 16, 64) for c in ("r", "c")):
         y = np.array(
@@ -105,17 +105,22 @@ def rows(t: type) -> list[str]:
                       repr(scale), encode(x.tolist())]
             result.append("\t".join(fields))
     for function in ("wiener_deconvolve_nsr", "tikhonov_gcv"):
-        param = "1,1,1,1" if function == "wiener_deconvolve_nsr" else "1"
-        for y, k, p, error in (
-            ("empty", "empty", "0", "y"),
-            ("1,1,1,1", "empty", "0", "k"),
-            ("1,1,1,1", "1", "nan,nan,nan,nan" if function.endswith("nsr") else "nan",
-             "nsr" if function.endswith("nsr") else "lambda"),
-            ("1,1,1,1", "1", param, "scratch"),
-        ):
-            result.append(
-                f"{function}\t{error}\tr\t{p}\t{y}\t{k}\t4\t0\t{error}\tempty\t4\t1\tempty"
-            )
+        nsr = function.endswith("nsr")
+        param, name = ("1,1,1,1", "nsr") if nsr else ("1", "lambda")
+        cases = [("empty", "empty", "0", 0, 0, "y"),
+                 ("1,1,1", "1,1,1,1", "0", 4, 10, "y"),
+                 ("1", "1,1", "0", 1, 10, "k"),
+                 ("1,1,1,1", "empty", "0", 0, 0, "k"),
+                 ("1,1,1,1", "1", param, 4, 9, "scratch")]
+        invalid = ["0", "-1", "nan", "inf", "-inf"]
+        invalid = [",".join([p] * 4) for p in invalid] if nsr else invalid
+        if nsr:
+            invalid += ["empty", "1,1,1", "1,1,1,1,1", "1,1,1,-1"]
+            cases.append(("1,1,1,1", "1", param, 3, 0, "out"))
+        cases.extend(("1,1,1,1", "1", p, 0, 0, name) for p in invalid)
+        for y, k, p, out, scratch, error in cases:
+            result.append(f"{function}\t{error}\tr\t{p}\t{y}\t{k}\t{out}\t{scratch}"
+                          f"\t{error}\tempty\t4\t1\tempty")
     return result
 
 
