@@ -108,7 +108,6 @@ pub fn circular_convolve<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<u
 pub fn circular_correlate<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<usize, Error> {
     run(x, k, out, true)
 }
-
 fn wrap(pos: usize, offset: usize, len: usize, forward: bool) -> usize {
     let shift = if forward { len - offset } else { offset };
     pos.checked_sub(shift)
