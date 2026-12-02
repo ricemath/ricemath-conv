@@ -1,0 +1,30 @@
+name: direct_fir
+module: stream
+status: implemented
+row: CONV-DIRECT-STREAM-FIR
+functions: [direct_fir]
+signatures: |
+  pub struct DirectFir<'a, S: Sample>
+  pub fn new(k: &'a [S], history: &'a mut [S]) -> Result<Self, Error>
+  pub fn process(&mut self, input: &[S], output: &mut [S]) -> Result<usize, Error>
+  pub fn flush(&mut self, output: &mut [S]) -> Result<usize, Error>
+  pub fn direct_fir<S: Sample>(x: &[S], k: &[S], out: &mut [S], history: &mut [S]) -> Result<usize, Error>
+summary: Zero-latency streaming direct FIR and its full one-shot form over caller buffers.
+fixture: ../data/direct_fir.tsv direct_fir
+formula: "Full output t sums k[j]*x[t-j] from ZERO in ascending j, max(0,t-nx+1)..=min(t,nk-1); history stores newest samples first; seen caps valid history at nk-1."
+range_note: "new checks nonempty k then history length nk-1; process checks nonempty input then output length; flush needs nk-1 outputs and resets; one-shot checks x, k, history, out before writes. Non-finite products remain local."
+citations:
+  - source: "Discrete convolution and direct-sum rounding bounds recalled from mathematics; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Generated exact sums checked against mpmath and the float mirror; elementwise bound K=pow2(2*(terms+2)), scale=sum |k| |x|; six errors."
+    test: tests/direct_fir.rs
+  - route: X
+    what: "scipy.signal.lfilter(k,[1],x padded with nk-1 zeros), in type, within four bounds."
+    test: tests/direct_fir.rs
+  - route: P
+    what: "Every two-way split and varied chunks equal direct_fir and direct Full by bits; NaN locality, reset, buffer sentinels and atomic errors for all four types."
+    test: tests/direct_fir.rs
+types: [f32, f64, complex32, complex64]
