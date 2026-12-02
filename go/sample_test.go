@@ -42,3 +42,26 @@ func testComplexSamples[T Float](t *testing.T) {
 		t.Fatal("wrong complex finite check")
 	}
 }
+
+// Given signed zero and nonfinite parts, when samples convert, then only real samples discard Im.
+func TestSampleConversionEdges(t *testing.T) {
+	testSampleConversionEdges[float32](t)
+	testSampleConversionEdges[float64](t)
+}
+
+func testSampleConversionEdges[T Float](t *testing.T) {
+	t.Helper()
+	negativeZero := fromF64[T](math.Copysign(0, -1))
+	r := Real[T]{Value: negativeZero}
+	if math.Float64bits(float64(r.Conj().Value)) != math.Float64bits(math.Copysign(0, -1)) ||
+		math.Float64bits(float64(r.ToComplex().Im)) != 0 || math.Float64bits(float64(r.Modulus())) != 0 {
+		t.Fatal("real sample lost signed-zero semantics")
+	}
+	z := NewComplex(T(1), nan[T]())
+	if z.IsFinite() || allFinite([]Complex[T]{NewComplex(T(0), T(0)), z}) || !r.FromComplex(z).IsFinite() {
+		t.Fatal("nonfinite imaginary component handled incorrectly")
+	}
+	if !math.IsNaN(float64(z.FromComplex(z).Im)) {
+		t.Fatal("complex conversion discarded imaginary NaN")
+	}
+}

@@ -1,12 +1,12 @@
-package conv
-
-import "math"
-
 // abs and finite classification are exact; fromF64 rounds to nearest, ties to even.
 // sqrt is correctly rounded for float64; float32 is computed in float64 then rounded.
 // hypot uses Go's algorithm rather than libm (also in float64 for float32).
 // These wrappers target agreement with Rust within the fixture tolerances, not
 // identical libm bits for every input. Constants match the Rust Float trait.
+package conv
+
+import "math"
+
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func epsilon[T Float]() T {
