@@ -235,3 +235,133 @@ pub fn correlate_batch<S: Sample>(
     }
     Ok(total)
 }
+
+fn axis_run<S: Sample>(
+    x: &[S],
+    (shape, axis, mode): ([usize; 2], usize, Mode),
+    k: &[S],
+    out: &mut [S],
+    scratch: &mut [Complex<S::Real>],
+    lane: &mut [S],
+    correlation: bool,
+) -> Result<usize, Error> {
+    not_empty("x", x.len())?;
+    let [rows, cols] = shape;
+    if rows == 0 || cols == 0 || rows.checked_mul(cols) != Some(x.len()) {
+        return Err(invalid(
+            "shape",
+            "positive dimensions must multiply to x.len()",
+        ));
+    }
+    if axis > 1 {
+        return Err(invalid("axis", "must be 0 or 1"));
+    }
+    let (n, other) = if axis == 0 {
+        (rows, cols)
+    } else {
+        (cols, rows)
+    };
+    not_empty("k", k.len())?;
+    if mode == Mode::Valid && k.len() > n {
+        return Err(invalid("k", "mode valid needs k no longer than the axis"));
+    }
+    let m = output_len(n, k.len(), mode)?;
+    let overflow = Error::NoValue {
+        reason: "axis buffer length does not fit in usize",
+    };
+    let total = m.checked_mul(other).ok_or(overflow)?;
+    at_least("out", out.len(), total)?;
+    at_least("scratch", scratch.len(), fft_scratch_len(n, k.len())?)?;
+    let run = if correlation {
+        correlate_auto
+    } else {
+        convolve_auto
+    };
+    if axis == 0 {
+        at_least("lane", lane.len(), n.checked_add(m).ok_or(overflow)?)?;
+        let (input, output) = lane.split_at_mut(n);
+        let output = output.split_at_mut(m).0;
+        for j in 0..cols {
+            for (a, b) in input.iter_mut().zip(x.iter().skip(j).step_by(cols)) {
+                *a = *b;
+            }
+            run(input, k, mode, output, scratch)?;
+            for (a, b) in out
+                .iter_mut()
+                .take(total)
+                .skip(j)
+                .step_by(cols)
+                .zip(output.iter())
+            {
+                *a = *b;
+            }
+        }
+    } else {
+        for (input, output) in x.chunks_exact(n).zip(out.chunks_exact_mut(m)) {
+            run(input, k, mode, output, scratch)?;
+        }
+    }
+    Ok(total)
+}
+
+/// Convolve each lane of a row-major `[rows, cols]` array using [`convolve_auto`].
+/// Axis 0 produces `[m, cols]`; axis 1 produces `[rows, m]`, where `m` is
+/// [`output_len`]. Returns the total length and preserves the output tail.
+/// Scratch needs `fft_scratch_len(shape[axis], k.len())` complex values.
+/// Axis 0 also needs `shape[0] + m` samples in `lane`; axis 1 needs none.
+/// Each lane has the chosen method's accuracy and non-finite locality.
+/// Buffer workspace contents on return are unspecified; arithmetic overflow is unchecked.
+///
+/// # Errors
+/// Before writes, checks: nonempty `x`; positive `shape` with checked product equal
+/// to `x.len()`; `axis` in 0..=1; nonempty `k`, no longer than the axis in valid mode;
+/// sufficient `out`, `scratch`, and (axis 0 only) `lane`. These give
+/// [`Error::InvalidInput`] with the argument name; buffer length overflow gives [`Error::NoValue`].
+///
+/// # Examples
+/// ```
+/// use ricemath_conv::{auto::convolve_axis, Complex, Mode};
+/// let (mut out, mut scratch) = ([0.0_f64; 2], [Complex::ZERO; 5]);
+/// assert_eq!(convolve_axis(&[2.0, 3.0], [1, 2], 1, &[1.0], Mode::Same,
+///     &mut out, &mut scratch, &mut []), Ok(2));
+/// assert_eq!(out, [2.0, 3.0]);
+/// ```
+pub fn convolve_axis<S: Sample>(
+    x: &[S],
+    shape: [usize; 2],
+    axis: usize,
+    k: &[S],
+    mode: Mode,
+    out: &mut [S],
+    scratch: &mut [Complex<S::Real>],
+    lane: &mut [S],
+) -> Result<usize, Error> {
+    axis_run(x, (shape, axis, mode), k, out, scratch, lane, false)
+}
+
+/// Correlate each lane using [`correlate_auto`] and the layout of [`convolve_axis`].
+/// The kernel is reversed and conjugated independently for each lane.
+///
+/// # Errors
+/// As [`convolve_axis`], in the same order, before any buffer write.
+///
+/// # Examples
+/// ```
+/// use ricemath_conv::{auto::correlate_axis, Complex, Mode};
+/// let (mut out, mut scratch, mut lane) = ([0.0_f64; 1], [Complex::ZERO; 2], [0.0; 2]);
+/// assert_eq!(correlate_axis(&[3.0], [1, 1], 0, &[2.0], Mode::Full,
+///     &mut out, &mut scratch, &mut lane), Ok(1));
+/// assert_eq!(out, [6.0]);
+/// ```
+pub fn correlate_axis<S: Sample>(
+    x: &[S],
+    shape: [usize; 2],
+    axis: usize,
+    k: &[S],
+    mode: Mode,
+    out: &mut [S],
+    scratch: &mut [Complex<S::Real>],
+    lane: &mut [S],
+) -> Result<usize, Error> {
+    axis_run(x, (shape, axis, mode), k, out, scratch, lane, true)
+}
