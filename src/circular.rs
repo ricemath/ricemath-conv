@@ -108,3 +108,85 @@ pub fn circular_convolve<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<u
 pub fn circular_correlate<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<usize, Error> {
     run(x, k, out, true)
 }
+
+fn run_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S], correlate: bool) -> Result<usize, Error> {
+    not_empty("x", x.len())?;
+    if rows == 0 || x.len() % rows != 0 {
+        return Err(invalid("rows", "must be positive and divide x.len()"));
+    }
+    not_empty("k", k.len())?;
+    if k_rows == 0 || k.len() % k_rows != 0 {
+        return Err(invalid("k_rows", "must be positive and divide k.len()"));
+    }
+    let cols = x.len() / rows;
+    let k_cols = k.len() / k_rows;
+    if k_rows > rows || k_cols > cols {
+        return Err(invalid("k", "kernel dimensions must not exceed x dimensions"));
+    }
+    at_least("out", out.len(), x.len())?;
+    for (t, o) in out.iter_mut().take(x.len()).enumerate() {
+        let (r, c) = (t / cols, t % cols);
+        let split = if correlate { r * cols } else { (r + 1) * cols };
+        let (before, after) = x.split_at(split);
+        let forward = after.chunks_exact(cols).chain(before.chunks_exact(cols));
+        let backward = before.chunks_exact(cols).rev().chain(after.chunks_exact(cols).rev());
+        *o = S::ZERO;
+        for (kernel, signal) in k.chunks_exact(k_cols).zip(if correlate { forward } else { backward.rev().rev() }) {
+            let (left, right) = signal.split_at(if correlate { c } else { c + 1 });
+            if correlate {
+                for (a, b) in kernel.iter().zip(right.iter().chain(left)) { *o = *o + a.conj() * *b; }
+            } else {
+                for (a, b) in kernel.iter().zip(left.iter().rev().chain(right.iter().rev())) { *o = *o + *a * *b; }
+            }
+        }
+    }
+    Ok(x.len())
+}
+
+/// Row-major 2-D circular convolution, wrapping both axes.
+/// Writes and returns `x.len()` samples, leaving the output tail unchanged.
+/// With `cols = x.len()/rows`, output `(r,c)` is
+/// `sum_i sum_j k[i,j] x[(r-i) mod rows,(c-j) mod cols]`.
+/// Terms run in ascending `i`, then `j`, from zero; non-finite effects stay local.
+///
+/// # Errors
+///
+/// Checks in order: nonempty `x`; positive `rows` dividing `x.len()`;
+/// nonempty `k`; positive `k_rows` dividing `k.len()`; kernel dimensions no
+/// larger than the signal (name `k`); sufficient `out`. Returns
+/// [`Error::InvalidInput`] with that argument's name, without writing outputs.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::circular::circular_convolve_2d;
+/// let mut out = [0.0_f64; 4];
+/// assert_eq!(circular_convolve_2d(&[1.0, 2.0, 3.0, 4.0], 2, &[1.0], 1, &mut out), Ok(4));
+/// assert_eq!(out.map(f64::to_bits), [1.0_f64, 2.0, 3.0, 4.0].map(f64::to_bits));
+/// ```
+pub fn circular_convolve_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]) -> Result<usize, Error> {
+    run_2d(x, rows, k, k_rows, out, false)
+}
+
+/// Row-major 2-D circular correlation, wrapping both axes.
+/// Like [`circular_convolve_2d`], with output `(r,c)` equal to
+/// `sum_i sum_j conj(k[i,j]) x[(r+i) mod rows,(c+j) mod cols]`.
+/// Terms run in ascending `i`, then `j`, from zero; returns `x.len()`.
+/// Leaves the output tail unchanged and keeps non-finite effects local.
+///
+/// # Errors
+///
+/// Uses the same ordered input checks as [`circular_convolve_2d`], writing
+/// nothing on error: `x`, `rows`, `k`, `k_rows`, kernel dimensions (`k`), `out`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::circular::circular_correlate_2d;
+/// let mut out = [0.0_f32; 4];
+/// assert_eq!(circular_correlate_2d(&[1.0, 2.0, 3.0, 4.0], 2, &[1.0], 1, &mut out), Ok(4));
+/// assert_eq!(out.map(f32::to_bits), [1.0_f32, 2.0, 3.0, 4.0].map(f32::to_bits));
+/// ```
+pub fn circular_correlate_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]) -> Result<usize, Error> {
+    run_2d(x, rows, k, k_rows, out, true)
+}
