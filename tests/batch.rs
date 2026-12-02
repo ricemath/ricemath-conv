@@ -3,18 +3,19 @@ use ricemath_conv::auto::{convolve_auto, convolve_batch, correlate_auto, correla
 use ricemath_conv::mode::{fft_scratch_len, output_len};
 use ricemath_conv::{Complex, Error, Float, Mode, Sample};
 fn numbers(s: &str) -> Vec<f64> {
-    if s == "empty" || s == "-" {
-        return Vec::new();
-    }
-    s.split(',').map(|v| v.parse().unwrap()).collect()
+    s.split(',')
+        .filter(|v| !["empty", "-"].contains(v))
+        .map(|v| v.parse().unwrap())
+        .collect()
 }
 fn samples<S: Sample>(s: &str, complex: bool) -> Vec<S> {
     numbers(s)
         .chunks(if complex { 2 } else { 1 })
+        .map(|v| Complex::new(v[0], if complex { v[1] } else { 0.0 }))
         .map(|v| {
             S::from_complex(Complex::new(
-                S::Real::from_f64(v[0]),
-                S::Real::from_f64(if complex { v[1] } else { 0.0 }),
+                S::Real::from_f64(v.re),
+                S::Real::from_f64(v.im),
             ))
         })
         .collect()
@@ -30,12 +31,12 @@ fn bits<S: Sample>(a: &[S], b: &[S]) {
 }
 fn bound<S: Sample>(y: &[S], oracle: &[Complex<f64>], tol: &str, scale: &str, multiple: f64) {
     assert_eq!(y.len(), oracle.len());
-    let (kind, factor) = tol.split_once(':').unwrap();
-    let factor: f64 = factor.parse().unwrap();
+    let (kind, k) = tol.split_once(':').unwrap();
+    let k: f64 = k.parse().unwrap();
     let scales = numbers(scale);
     let mut norm = 0.0_f64;
     let budget =
-        |s| multiple * factor * (S::Real::EPSILON.to_f64() * s + S::Real::MIN_POSITIVE.to_f64());
+        |s| multiple * k * (S::Real::EPSILON.to_f64() * s + S::Real::MIN_POSITIVE.to_f64());
     for (i, (y, o)) in y.iter().zip(oracle).enumerate() {
         let z = y.to_complex();
         let z = Complex::new(z.re.to_f64(), z.im.to_f64());
@@ -65,11 +66,10 @@ where
         .filter(|v| *v != "empty")
         .map(|v| v.parse().unwrap())
         .collect();
-    let mode = match f[3] {
-        "full" => Mode::Full,
-        "same" => Mode::Same,
-        _ => Mode::Valid,
-    };
+    let mode = [Mode::Full, Mode::Same, Mode::Valid][["full", "same", "valid"]
+        .iter()
+        .position(|m| *m == f[3])
+        .unwrap()];
     let index = usize::from(f[0] == "correlate_batch");
     let call = [convolve_batch::<S>, correlate_batch::<S>][index];
     let sentinel = S::ZERO;
@@ -151,17 +151,25 @@ fn reference_rows_and_batch_properties() {
 fn overflowing_lengths_and_one_short_scratch_preserve_buffers() {
     for call in [convolve_batch::<f64>, correlate_batch::<f64>] {
         let mut out = [7.0; 4];
-        let need = fft_scratch_len(2, 2).unwrap();
-        let mut scratch = vec![Complex::new(7.0, 0.0); need];
-        for (lens, mode, supplied, name) in [
-            (&[usize::MAX, 1][..], Mode::Full, need, "lens"),
-            (&[1, 2][..], Mode::Same, need - 1, "scratch"),
+        let n = fft_scratch_len(2, 2).unwrap();
+        let mut scratch = vec![Complex::new(7.0, 0.0); n];
+        for (lens, size, name) in [
+            (&[usize::MAX, 1][..], n, "lens"),
+            (&[1, 2][..], n - 1, "scratch"),
         ] {
-            assert!(matches!(call(&[1.0, 2.0, 3.0], lens, &[1.0, 2.0], mode,
-                &mut out, &mut scratch[..supplied]),
-                Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+            let result = call(
+                &[1.0, 2.0, 3.0],
+                lens,
+                &[1.0, 2.0],
+                Mode::Same,
+                &mut out,
+                &mut scratch[..size],
+            );
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name)
+            );
             bits(&out, &[7.0; 4]);
-            bits(&scratch, &vec![Complex::new(7.0, 0.0); need]);
+            bits(&scratch, &vec![Complex::new(7.0, 0.0); n]);
         }
     }
 }

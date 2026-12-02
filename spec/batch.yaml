@@ -11,9 +11,17 @@ fixture: ../data/batch.tsv convolve_batch
 formula: "Partition x by lens; concatenate each convolve_auto or correlate_auto mode window. Return sum of output_len."
 range_note: "Before writes: x nonempty; lens nonempty, positive, checked sum equals x.len(); k nonempty; valid requires k no longer than every signal; out holds total; scratch holds fft_scratch_len(max(lens), nk). Length overflow gives NoValue except lens sum overflow gives InvalidInput:lens. Output tail preserved; NaN stays in its signal block."
 citations:
-  - {source: "Discrete convolution and correlation definitions", locator: "missing", read: none}
+  - source: "Discrete convolution and correlation definitions"
+    locator: "missing"
+    read: none
 validation:
-  - {route: O, what: "Per-signal high precision sums with method-specific bounds; both types, complex inputs, ordered errors.", test: tests/batch.rs}
-  - {route: X, what: "Per-signal scipy auto in type within four bounds.", test: tests/batch.rs}
-  - {route: P, what: "Single-signal and split-batch bit equality; NaN locality; unchanged buffers on error.", test: tests/batch.rs}
+  - route: O
+    test: tests/batch.rs
+    what: "Per-signal high precision sums with method-specific bounds; ordered errors."
+  - route: X
+    test: tests/batch.rs
+    what: "Scipy auto in type within four bounds."
+  - route: P
+    test: tests/batch.rs
+    what: "Single-signal and split-batch bit equality; NaN locality; atomic errors."
 types: [f32, f64, complex32, complex64]
