@@ -148,10 +148,7 @@ fn check_batch(
     }
     not_empty("k", nk)?;
     if mode == Mode::Valid && lens.iter().any(|&n| n < nk) {
-        return Err(invalid(
-            "k",
-            "mode valid needs k no longer than every signal",
-        ));
+        return Err(invalid("k", "mode valid needs k no longer than every signal"));
     }
     let total = lens.iter().try_fold(0_usize, |sum, &n| {
         sum.checked_add(output_len(n, nk, mode)?)
@@ -165,28 +162,22 @@ fn check_batch(
     Ok(total)
 }
 
-/// Convolve consecutive signals partitioned by `lens` with one kernel.
-///
-/// Concatenates their mode windows and returns the total length, preserving the
-/// output tail. Each block equals [`convolve_auto`] bit for bit; NaN stays local.
-/// Scratch needs `fft_scratch_len(max(lens), k.len())` values for every method.
-/// Scratch contents on return are unspecified. Results are not checked for overflow.
+/// Convolve signals partitioned by `lens`, concatenating their mode windows.
+/// Each block equals [`convolve_auto`] bit for bit; NaN stays local. Returns the
+/// total length and preserves the output tail. Scratch needs
+/// `fft_scratch_len(max(lens), k.len())` values; its final contents are unspecified.
+/// Results are not checked for overflow.
 ///
 /// # Errors
-///
-/// Checks before any write, in order: nonempty `x`; nonempty `lens` with positive
-/// lengths and checked sum equal to `x.len()`; nonempty `k`; `k` no longer than
-/// any signal for valid mode; sufficient `out`; sufficient `scratch`.
-/// Invalid arguments give [`Error::InvalidInput`], named `x`, `lens`, `k`, `out`
-/// or `scratch`. Unrepresentable output or scratch lengths give [`Error::NoValue`].
+/// Checks before writes, in order: nonempty `x`; nonempty positive `lens` with
+/// checked sum equal to `x.len()`; nonempty `k`; valid mode requires `k` no longer
+/// than every signal; sufficient `out`; sufficient `scratch`. Invalid arguments
+/// give [`Error::InvalidInput`] with that name; length overflow gives [`Error::NoValue`].
 ///
 /// # Examples
-///
 /// ```
-/// use ricemath_conv::{Complex, Mode};
-/// use ricemath_conv::auto::convolve_batch;
-/// let mut out = [0.0_f64; 5];
-/// let mut scratch = [Complex::ZERO; 10];
+/// use ricemath_conv::{auto::convolve_batch, Complex, Mode};
+/// let (mut out, mut scratch) = ([0.0_f64; 5], [Complex::ZERO; 10]);
 /// assert_eq!(convolve_batch(&[1.0, 2.0, 3.0], &[1, 2], &[1.0, 1.0],
 ///     Mode::Full, &mut out, &mut scratch), Ok(5));
 /// assert_eq!(out, [1.0, 1.0, 2.0, 5.0, 3.0]);
@@ -210,22 +201,16 @@ pub fn convolve_batch<S: Sample>(
     Ok(total)
 }
 
-/// Correlate consecutive jagged signals with one kernel using [`correlate_auto`].
-///
-/// Layout, scratch requirement, return value and non-finite locality are as for
-/// [`convolve_batch`]. Each block equals its separate automatic correlation.
+/// Correlate jagged signals using [`correlate_auto`] for each block.
+/// Layout, scratch, return value and non-finite locality follow [`convolve_batch`].
 ///
 /// # Errors
-///
 /// As [`convolve_batch`], in the same order, before any write.
 ///
 /// # Examples
-///
 /// ```
-/// use ricemath_conv::{Complex, Mode};
-/// use ricemath_conv::auto::correlate_batch;
-/// let mut out = [0.0_f64; 3];
-/// let mut scratch = [Complex::ZERO; 10];
+/// use ricemath_conv::{auto::correlate_batch, Complex, Mode};
+/// let (mut out, mut scratch) = ([0.0_f64; 3], [Complex::ZERO; 10]);
 /// assert_eq!(correlate_batch(&[1.0, 2.0, 3.0], &[1, 2], &[2.0],
 ///     Mode::Full, &mut out, &mut scratch), Ok(3));
 /// assert_eq!(out, [2.0, 4.0, 6.0]);
