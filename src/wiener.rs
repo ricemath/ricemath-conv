@@ -245,6 +245,16 @@ pub fn richardson_lucy<S: Sample<Real = S>>(
     out: &mut [S],
     scratch: &mut [S],
 ) -> Result<usize, Error> {
+    richardson_lucy_impl(y, k, iterations, out, scratch)
+}
+
+fn richardson_lucy_impl<S: Sample>(
+    y: &[S],
+    k: &[S],
+    iterations: usize,
+    out: &mut [S],
+    scratch: &mut [S],
+) -> Result<usize, Error> {
     let nonneg = |v: &[S]| {
         v.iter()
             .all(|s| s.is_finite() && s.to_complex().re >= S::Real::ZERO)
