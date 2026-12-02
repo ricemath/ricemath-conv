@@ -154,3 +154,19 @@ fn one_row_shift_sum_and_nan_locality() {
         }
     }
 }
+
+#[test]
+fn nondividing_shapes_fail_before_output_checks() {
+    for f in [circular_convolve_2d, circular_correlate_2d] {
+        for (rows, kr, name) in [
+            (3, 1, "rows"),
+            (usize::MAX, 1, "rows"),
+            (1, 3, "k_rows"),
+            (1, usize::MAX, "k_rows"),
+        ] {
+            assert!(
+                matches!(f(&[1.0_f64; 4], rows, &[1.0; 2], kr, &mut []), Err(Error::InvalidInput { name: actual, .. }) if actual == name)
+            );
+        }
+    }
+}
