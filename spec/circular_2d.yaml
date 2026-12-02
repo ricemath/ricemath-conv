@@ -1,6 +1,7 @@
 name: circular_2d
 module: circular
 status: implemented
+row: TWO-D-CIRCULAR-CONVOLUTION
 types: [f32, f64, Complex<f32>, Complex<f64>]
 functions: [circular_convolve_2d, circular_correlate_2d]
 signatures: |
