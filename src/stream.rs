@@ -309,8 +309,7 @@ impl<'a, S: Sample> DirectFir<'a, S> {
     /// ```
     /// use ricemath_conv::stream::DirectFir;
     /// let mut history = [9.0_f64];
-    /// let fir = DirectFir::new(&[1.0, 2.0], &mut history).unwrap();
-    /// let mut fir = fir;
+    /// let mut fir = DirectFir::new(&[1.0, 2.0], &mut history).unwrap();
     /// fir.process(&[3.0], &mut [0.0]).unwrap();
     /// assert_eq!(fir.flush(&mut [0.0]), Ok(1));
     /// ```
@@ -331,10 +330,11 @@ impl<'a, S: Sample> DirectFir<'a, S> {
         not_empty("input", input.len())?;
         at_least("output", output.len(), input.len())?;
         for (&x, y) in input.iter().zip(output.iter_mut()) {
+            let window = core::iter::once(&x).chain(self.history.iter().take(self.seen));
             *y = self
                 .k
                 .iter()
-                .zip(core::iter::once(&x).chain(self.history.iter().take(self.seen)))
+                .zip(window)
                 .fold(S::ZERO, |sum, (k, x)| sum + *k * *x);
             if !self.history.is_empty() {
                 self.history.rotate_right(1);

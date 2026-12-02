@@ -67,14 +67,12 @@ fn replay<S: Sample>(f: &[&str]) {
     let n: usize = f[7].parse().unwrap();
     let sentinel = S::from_complex(Complex::new(S::Real::ONE, S::Real::ZERO));
     let mut out = vec![sentinel; n + 1];
-    let mut h = vec![
-        sentinel;
-        if f[4] == "history" {
-            0
-        } else {
-            k.len().saturating_sub(1)
-        }
-    ];
+    let nh = if f[4] == "history" {
+        0
+    } else {
+        k.len().saturating_sub(1)
+    };
+    let mut h = vec![sentinel; nh];
     let before = h.clone();
     let result = if ["input", "output"].contains(&f[4]) {
         let mut fir = DirectFir::new(&k, &mut h).unwrap();
@@ -102,12 +100,9 @@ fn replay<S: Sample>(f: &[&str]) {
         for ((y, o), scale) in values.iter().zip(&oracle).zip(&scales) {
             let y = y.to_complex();
             let error = (Complex::new(y.re.to_f64(), y.im.to_f64()) - *o).abs();
-            assert!(
-                error
-                    <= multiple
-                        * factor
-                        * (S::Real::EPSILON.to_f64() * scale + S::Real::MIN_POSITIVE.to_f64())
-            );
+            let bound =
+                factor * (S::Real::EPSILON.to_f64() * scale + S::Real::MIN_POSITIVE.to_f64());
+            assert!(error <= multiple * bound);
         }
     }
 }
