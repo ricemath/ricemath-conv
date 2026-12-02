@@ -166,10 +166,9 @@ fn check_batch(
 }
 
 /// Convolve signals partitioned by `lens`, concatenating their mode windows.
-/// Each block equals [`convolve_auto`] bit for bit; NaN stays local. Returns the
-/// total length and preserves the output tail. Scratch needs
+/// Each block equals [`convolve_auto`] bit for bit; NaN stays local.
+/// Returns total length; preserves the output tail. Overflow is unchecked. Scratch needs
 /// `fft_scratch_len(max(lens), k.len())` values; its final contents are unspecified.
-/// Results are not checked for overflow.
 ///
 /// # Errors
 /// Checks before writes, in order: nonempty `x`; nonempty positive `lens` with
