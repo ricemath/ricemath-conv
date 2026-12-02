@@ -20,7 +20,7 @@ validation:
     what: "Per-signal high precision sums with method-specific bounds; ordered errors."
   - route: X
     test: tests/axis.rs
-    what: "Scipy auto in type within four bounds."
+    what: "Scipy N-D convolution/correlation in type within four lane bounds."
   - route: P
     test: tests/axis.rs
     what: "Axis-1 equals batch and axis-0 equals transposed axis-1 by bits; NaN locality; atomic errors."

@@ -95,42 +95,29 @@ fn replay<S: Sample>(f: &[&str]) {
     }
     assert_eq!(result, Ok(len));
     bits(&out[len..], &[one]);
-    properties(f, &x, &k, d, (a, mode), &out[..len]);
-}
-fn properties<S: Sample>(
-    f: &[&str],
-    x: &[S],
-    k: &[S],
-    dims: [usize; 2],
-    (axis, mode): (usize, Mode),
-    out: &[S],
-) {
-    let total = out.len();
-    let mut s = vec![Complex::ZERO; fft_scratch_len(dims[axis], k.len()).unwrap()];
-    let call = [convolve_axis::<S>, correlate_axis::<S>][usize::from(f[0] == "correlate_axis")];
-    let (n, other) = (dims[axis], dims[1 - axis]);
+    let (n, other) = (d[a], d[1 - a]);
     let m = output_len(n, k.len(), mode).unwrap();
     let oracle = samples::<Complex<f64>>(f[9], S::IS_COMPLEX);
     let xr = samples::<S>(f[12], S::IS_COMPLEX);
-    let xt = lanes(x, dims, axis).concat();
-    let output_dims = if axis == 0 { [m, other] } else { [other, m] };
-    let outputs = lanes(out, output_dims, axis);
-    let expected = lanes(&oracle, output_dims, axis);
-    let external = lanes(&xr, output_dims, axis);
+    let xt = lanes(&x, d, a).concat();
+    let output_d = if a == 0 { [m, other] } else { [other, m] };
+    let outputs = lanes(&out[..len], output_d, a);
+    let expected = lanes(&oracle, output_d, a);
+    let external = lanes(&xr, output_d, a);
     for (j, ((values, o), xr)) in outputs.iter().zip(expected).zip(external).enumerate() {
         let tol = f[10].split(';').nth(j).unwrap();
         let scale = f[11].split(';').nth(j).unwrap();
         bound(values, &o, tol, scale, 1.0);
         bound(&xr, &o, tol, scale, 4.0);
     }
-    let mut y = vec![S::ZERO; total];
+    let mut y = vec![S::ZERO; len];
     let batch = [convolve_batch::<S>, correlate_batch::<S>][usize::from(f[0] == "correlate_axis")];
     let lens = vec![n; other];
-    assert_eq!(batch(&xt, &lens, k, mode, &mut y, &mut s), Ok(total));
-    let mut t = vec![S::ZERO; total];
+    assert_eq!(batch(&xt, &lens, &k, mode, &mut y, &mut s), Ok(len));
+    let mut t = vec![S::ZERO; len];
     assert_eq!(
-        call(&xt, [other, n], 1, k, mode, &mut t, &mut s, &mut []),
-        Ok(total)
+        call(&xt, [other, n], 1, &k, mode, &mut t, &mut s, &mut []),
+        Ok(len)
     );
     bits(&t, &y);
     bits(&outputs.concat(), &y);
