@@ -24,6 +24,8 @@ def block(w: gf.Out, function: str, c: gf.Case, mode: str) -> tuple[str, ...]:
     if method == "direct":
         oracle, scales, ratio = gf.direct_values(c, kk, "linear", w)
         factor = gf.direct_k(function, c, min(len(c.x[0]), len(kk)), ratio)
+        if c.finite():
+            oracle = [(float(v.real), float(v.imag)) for v in fo.full_mp(gf.pairs(c.x), kk)]
         oracle, scales = oracle[start:start + n], scales[start:start + n]
         tol, scale = f"elem:{factor}", gf.lst(scales)
     else:
