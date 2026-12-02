@@ -294,13 +294,6 @@ pub struct DirectFir<'a, S: Sample> {
     seen: usize,
 }
 impl<'a, S: Sample> DirectFir<'a, S> {
-    fn check(k: &[S], history: &[S]) -> Result<(), Error> {
-        not_empty("k", k.len())?;
-        if history.len() != k.len() - 1 {
-            return Err(invalid("history", "the length must be nk - 1"));
-        }
-        Ok(())
-    }
     /// Borrows the kernel and zeros the `nk - 1` history samples.
     /// # Errors
     /// Returns [`Error::InvalidInput`] for empty `k`, then wrong length `history`.
@@ -313,7 +306,10 @@ impl<'a, S: Sample> DirectFir<'a, S> {
     /// assert_eq!(fir.flush(&mut [0.0]), Ok(1));
     /// ```
     pub fn new(k: &'a [S], history: &'a mut [S]) -> Result<Self, Error> {
-        Self::check(k, history)?;
+        not_empty("k", k.len())?;
+        if history.len() != k.len() - 1 {
+            return Err(invalid("history", "the length must be nk - 1"));
+        }
         history.fill(S::ZERO);
         Ok(Self {
             k,
@@ -387,7 +383,10 @@ pub fn direct_fir<S: Sample>(
     history: &mut [S],
 ) -> Result<usize, Error> {
     not_empty("x", x.len())?;
-    DirectFir::check(k, history)?;
+    not_empty("k", k.len())?;
+    if history.len() != k.len() - 1 {
+        return Err(invalid("history", "the length must be nk - 1"));
+    }
     let n = x.len().checked_add(k.len() - 1).ok_or_else(too_large)?;
     at_least("out", out.len(), n)?;
     let mut fir = DirectFir::new(k, history)?;
