@@ -1,4 +1,4 @@
-# gen_richardson_lucy.py v1; 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
+# gen_richardson_lucy.py v1; 2026-12-01; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5
 # O: mpmath 50 digits; X: numpy dense circulant in the type.
 # Bound: K*eps*max|o|; K=least power of two >= max(4,4*mirror error units).
 # function case iterations y k out scratch error o K unit xr (tab separated)
