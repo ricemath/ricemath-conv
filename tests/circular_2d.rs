@@ -5,7 +5,10 @@ use ricemath_conv::circular::{
 };
 use ricemath_conv::{Complex, Error, Float, Sample};
 fn numbers(s: &str) -> Vec<f64> {
-    s.split(',').filter_map(|v| v.parse().ok()).collect()
+    if s == "empty" || s == "-" {
+        return Vec::new();
+    }
+    s.split(',').map(|v| v.parse().unwrap()).collect()
 }
 fn samples<S: Sample>(s: &str, complex: bool) -> Vec<S> {
     numbers(s)
@@ -83,7 +86,11 @@ fn reference_rows() {
 fn one_row_shift_sum_and_nan_locality() {
     let x = [0.25_f64, -1.5, 2.0, 0.75, -3.0, 1.25];
     let k = [0.3, -0.2, 0.7, 0.5];
-    for (f, g, dr, dc) in [(conv2, conv, 1, 2), (corr2, corr, 1, 1)] {
+    for ((f, g), (dr, dc)) in [conv2, corr2]
+        .into_iter()
+        .zip([conv, corr])
+        .zip([(1, 2), (1, 1)])
+    {
         let mut y = [0.0; 6];
         let mut z = y;
         assert_eq!(f(&x, 1, &k, 1, &mut y), Ok(6));
@@ -102,7 +109,7 @@ fn one_row_shift_sum_and_nan_locality() {
         bad[0] = f64::NAN;
         assert_eq!(f(&bad, 2, &k, 2, &mut y), Ok(6));
         for (t, v) in y.iter().enumerate() {
-            assert_eq!(!v.is_finite(), t % 3 == 0 || t % 3 == dc);
+            assert_eq!(!v.is_finite(), t % 3 == 0 || t % 3 == 3 - dc);
         }
     }
 }
