@@ -14,14 +14,12 @@ import scipy
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 VERSION = "1"
 
-
 def packed(values: object) -> str:
     """Encode real or interleaved complex values without losing binary input precision."""
     flat = np.asarray(values).ravel()
     if np.iscomplexobj(flat):
         flat = np.stack((flat.real, flat.imag), axis=-1).ravel()
     return ",".join(repr(float(v)) for v in flat) if flat.size else "empty"
-
 
 def exact(x: np.ndarray, k: np.ndarray, direction: int) -> tuple[list[complex], list[float]]:
     """Evaluate exact Fraction products and sums, with a modulus scale per output."""
@@ -39,44 +37,25 @@ def exact(x: np.ndarray, k: np.ndarray, direction: int) -> tuple[list[complex], 
         scales.append(scale)
     return oracle, scales
 
-
 def cases(dtype: type) -> list[tuple[str, np.ndarray, np.ndarray]]:
     """Build deterministic grids, complex inputs, zero, delta and dynamic-range cases."""
     result = []
-    for rows, cols, kr, kc in [
-        (1, 5, 1, 3),
-        (3, 1, 2, 1),
-        (4, 4, 2, 3),
-        (3, 5, 3, 5),
-        (8, 8, 3, 3),
-        (3, 4, 2, 2),
-    ]:
-        x = np.asarray([((i * 7) % 19 - 9) / 7 for i in range(rows * cols)], dtype=dtype).reshape(
-            rows, cols
-        )
-        k = np.asarray([((i * 3) % 11 - 5) / 9 for i in range(kr * kc)], dtype=dtype).reshape(
-            kr, kc
-        )
+    shapes = [(1, 5, 1, 3), (3, 1, 2, 1), (4, 4, 2, 3), (3, 5, 3, 5), (8, 8, 3, 3)]
+    for rows, cols, kr, kc in [*shapes, (3, 4, 2, 2)]:
+        x = ((np.arange(rows * cols) * 7 % 19 - 9) / 7).astype(dtype).reshape(rows, cols)
+        k = ((np.arange(kr * kc) * 3 % 11 - 5) / 9).astype(dtype).reshape(kr, kc)
         if (rows, cols) == (3, 4):
             ct = np.complex64 if dtype == np.float32 else np.complex128
             x = (x + 1j * np.roll(x, 1)).astype(ct)
             k = (k + 1j * np.roll(k, 1)).astype(ct)
         result.append((f"grid{rows}x{cols}", x, k))
     x = np.arange(12, dtype=dtype).reshape(3, 4)
-    result.extend(
-        (name, x, np.asarray(k, dtype=dtype))
-        for name, k in [("zero", [[0, 0], [0, 0]]), ("delta", [[1]]), ("shift", [[0, 0], [0, 1]])]
-    )
+    kernels = [("zero", [[0, 0], [0, 0]]), ("delta", [[1]]), ("shift", [[0, 0], [0, 1]])]
+    result.extend((name, x, np.asarray(k, dtype=dtype)) for name, k in kernels)
     large, small = (1e30, 1e-30) if dtype == np.float32 else (1e300, 1e-300)
-    result.append(
-        (
-            "range",
-            np.asarray([[large, small], [-large, small]], dtype=dtype),
-            np.ones((1, 1), dtype=dtype),
-        )
-    )
+    x = np.asarray([[large, small], [-large, small]], dtype=dtype)
+    result.append(("range", x, np.ones((1, 1), dtype=dtype)))
     return result
-
 
 def rows_for(dtype: type, function: str) -> list[str]:
     """Produce ten successful and seven ordered error rows for one function and type."""
@@ -94,27 +73,9 @@ def rows_for(dtype: type, function: str) -> list[str]:
         factor = 2 ** math.ceil(math.log2(2 * (k.size + 2)))
         bound = factor * (np.finfo(dtype).eps * np.asarray(scale) + np.finfo(dtype).tiny)
         route_x = packed(xr) if np.all(np.abs(xr.ravel() - target) <= 4 * bound) else "-"
-        lines.append(
-            "\t".join(
-                map(
-                    str,
-                    (
-                        function,
-                        name,
-                        "c" if complex_kind else "r",
-                        x.shape[0],
-                        k.shape[0],
-                        packed(x),
-                        packed(k),
-                        x.size + 2,
-                        "-",
-                        packed(target),
-                        packed(scale),
-                        route_x,
-                    ),
-                )
-            )
-        )
+        fields = [function, name, "c" if complex_kind else "r", x.shape[0], k.shape[0]]
+        fields += [packed(x), packed(k), x.size + 2, "-", packed(target), packed(scale), route_x]
+        lines.append("\t".join(map(str, fields)))
     for name, x, r, k, kr, out, error in [
         ("empty_x", [], 0, [], 0, 0, "x"),
         ("rows", [1], 0, [], 0, 0, "rows"),
@@ -124,16 +85,9 @@ def rows_for(dtype: type, function: str) -> list[str]:
         ("wide", [1, 2], 2, [1, 2], 1, 0, "k"),
         ("out", [1], 1, [1], 1, 0, "out"),
     ]:
-        lines.append(
-            "\t".join(
-                map(
-                    str,
-                    (function, name, "r", r, kr, packed(x), packed(k), out, error, "-", "-", "-"),
-                )
-            )
-        )
+        fields = [function, name, "r", r, kr, packed(x), packed(k), out, error, "-", "-", "-"]
+        lines.append("\t".join(map(str, fields)))
     return lines
-
 
 def main() -> None:
     """Write both reproducible data files; the caller supplies their recorded date."""
@@ -154,7 +108,6 @@ def main() -> None:
         path = ROOT / "tests" / "data" / f"circular_2d{suffix}.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
-
 
 if __name__ == "__main__":
     main()
