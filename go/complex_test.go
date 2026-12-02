@@ -36,9 +36,13 @@ func TestComplexRoundingAndRange(t *testing.T) {
 	if math.Abs(z.Abs()/5e300-1) > 2*epsilon[float64]() || !math.IsInf(z.NormSqr(), 1) {
 		t.Fatal("hypot must avoid square overflow")
 	}
-	a := NewComplex(float32(1+math.Ldexp(1, -12)), float32(1))
-	b := NewComplex(float32(1-math.Ldexp(1, -12)), float32(1))
-	if math.Float32bits(a.Mul(b).Re) != math.Float32bits(float32(-math.Ldexp(1, -24))) {
+	wide := NewComplex(float32(3e30), float32(-4e30))
+	if abs(wide.Abs()/float32(5e30)-1) > 2*epsilon[float32]() {
+		t.Fatal("float32 hypot must avoid square overflow")
+	}
+	a := NewComplex(float32(1+math.Ldexp(1, -23)), float32(1))
+	b := NewComplex(float32(1-math.Ldexp(1, -23)), float32(1))
+	if math.Float32bits(a.Mul(b).Re) != math.Float32bits(0) {
 		t.Fatal("complex product rounding changed")
 	}
 	if math.Float64bits(NewComplex(0.0, 0.0).Conj().Im) != math.Float64bits(math.Copysign(0, -1)) {
