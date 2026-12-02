@@ -6,3 +6,4 @@ Tests failed before implementation: no Go module. Added foundations and reader; 
 Race tests pass. Staticcheck hit a read-only default cache; rerun tools with temporary cache directories, then run full gate.
 Missing-Go gate path passes all five skip checks. Split scalar/list parsing tests to satisfy gocyclo without an exception; starting full gate.
 Full gate passed Rust checks and Go linters. Editing the executing shell script caused a parser error; rerun the stable script. Require-declaration rejection now has an explicit exit and passes its negative check.
+Final gate rerun is in progress with the script unchanged; Go formatters and linters are clean, and the missing-Go path is verified.
