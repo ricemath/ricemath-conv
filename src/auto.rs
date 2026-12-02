@@ -292,19 +292,16 @@ fn axis_run<S: Sample>(
     }
     Ok(total)
 }
-
-/// Convolve each lane of a row-major `[rows, cols]` array using [`convolve_auto`].
-/// Returns the total length of `[m, cols]` (axis 0) or `[rows, m]` (axis 1),
-/// with `m = output_len(shape[axis], k.len(), mode)`; preserves the output tail.
-/// Needs full FFT scratch and axis-0 `lane` of `shape[0] + m` samples (axis 1: none).
-/// Each lane has the chosen method's accuracy and non-finite locality.
-///
+/// Convolve row-major `[rows, cols]` lanes using [`convolve_auto`], with its accuracy.
+/// Returns total length of `[m, cols]` (axis 0) or `[rows, m]` (axis 1), preserving
+/// the output tail; `m = output_len(shape[axis], k.len(), mode)`.
+/// Needs `fft_scratch_len(shape[axis], k.len())` scratch and axis-0 `lane` of `shape[0]+m`.
+/// Non-finite effects stay in their lane; axis 1 needs no lane buffer.
 /// # Errors
-/// Before writes, checks: nonempty `x`; positive `shape` with checked product equal
-/// to `x.len()`; `axis` in 0..=1; nonempty `k`, no longer than the axis in valid mode;
-/// sufficient `out`, `scratch`, and (axis 0 only) `lane`. These give
-/// [`Error::InvalidInput`] with the argument name; buffer length overflow gives [`Error::NoValue`].
-///
+/// Before writes: nonempty `x`; positive `shape` with checked product `x.len()`;
+/// axis 0 or 1; nonempty `k`, no longer than the axis in valid mode; sufficient
+/// `out`, `scratch`, `lane`. Returns [`Error::InvalidInput`] with the argument name,
+/// or [`Error::NoValue`] for buffer length overflow.
 /// # Examples
 /// ```
 /// use ricemath_conv::{auto::convolve_axis, Complex, Mode};
@@ -325,12 +322,9 @@ pub fn convolve_axis<S: Sample>(
 ) -> Result<usize, Error> {
     axis_run(x, (shape, axis, mode), k, out, scratch, lane, false)
 }
-
 /// Correlate each lane using [`correlate_auto`] and the layout of [`convolve_axis`].
-///
 /// # Errors
-/// As [`convolve_axis`], in the same order, before any buffer write.
-///
+/// As [`convolve_axis`], before any buffer write.
 /// # Examples
 /// ```
 /// use ricemath_conv::{auto::correlate_axis, Complex, Mode};

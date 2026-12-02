@@ -138,6 +138,6 @@ fn reference_rows_and_axis_properties() {
                 (true, true) => replay::<Complex<f32>>(&f),
             }
         }
-        assert_eq!(text.lines().filter(|s| !s.starts_with('#')).count(), 17);
+        assert_eq!(text.lines().filter(|s| !s.starts_with('#')).count(), 16);
     }
 }

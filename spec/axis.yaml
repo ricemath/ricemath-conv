@@ -17,11 +17,8 @@ citations:
 validation:
   - route: O
     test: tests/axis.rs
-    what: "Per-signal high precision sums with method-specific bounds; ordered errors."
   - route: X
     test: tests/axis.rs
-    what: "Scipy N-D convolution/correlation in type within four lane bounds."
   - route: P
     test: tests/axis.rs
-    what: "Axis-1 equals batch and axis-0 equals transposed axis-1 by bits; NaN locality; atomic errors."
 types: [f32, f64, complex32, complex64]
