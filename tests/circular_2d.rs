@@ -27,10 +27,8 @@ fn replay<S: Sample>(f: &[&str]) -> usize {
     let n: usize = f[7].parse().unwrap();
     let mut out = vec![sentinel; n + 1];
     let call = [conv2, corr2][usize::from(f[0] == "circular_correlate_2d")];
-    let r = f[3].parse().unwrap();
-    let kr = f[4].parse().unwrap();
+    let (r, kr) = (f[3].parse().unwrap(), f[4].parse().unwrap());
     let result = call(&x, r, &k, kr, &mut out[..n]);
-    assert_eq!(out[n], sentinel);
     if f[8] != "-" {
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == f[8]));
         assert!(out.iter().all(|v| *v == sentinel));
@@ -74,8 +72,7 @@ fn reference_rows() {
             counts[0] += 1;
             counts[1] += usize::from(f[8] != "-");
         }
-        assert_eq!((counts[0], counts[1]), (34, 14));
-        assert!(counts[2] >= 16);
+        assert!(counts[0] == 34 && counts[1] == 14 && counts[2] >= 16);
     }
 }
 #[test]

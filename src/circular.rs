@@ -111,11 +111,8 @@ pub fn circular_correlate<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<
 
 fn wrap(pos: usize, offset: usize, len: usize, forward: bool) -> usize {
     let shift = if forward { len - offset } else { offset };
-    if pos >= shift {
-        pos - shift
-    } else {
-        len - (shift - pos)
-    }
+    pos.checked_sub(shift)
+        .unwrap_or_else(|| len - (shift - pos))
 }
 fn run_2d<S: Sample>(
     x: &[S],
@@ -152,8 +149,8 @@ fn run_2d<S: Sample>(
     Ok(x.len())
 }
 /// Row-major circular convolution: `sum_i sum_j k[i,j] x[(r-i) mod rows,(c-j) mod cols]`.
-/// Here `cols = x.len()/rows`; `i`, then `j`, ascend from zero in one sum.
-/// Writes and returns `x.len()`, preserving the tail; non-finite effects stay local.
+/// `cols = x.len()/rows`; `i`, then `j`, ascend from zero in one sum.
+/// Returns `x.len()`, preserves the output tail and keeps non-finite effects local.
 /// # Errors
 /// Returns [`Error::InvalidInput`] without writes, checking in order: nonempty `x`;
 /// positive `rows` dividing `x.len()`; nonempty `k`; positive `k_rows` dividing

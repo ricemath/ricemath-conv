@@ -1,7 +1,6 @@
 """Generate independent exact rational and NumPy FFT references for 2-D circular sums."""
 import argparse
 import datetime as dt
-import math
 import pathlib
 import platform
 from fractions import Fraction
@@ -11,7 +10,6 @@ import numpy as np
 import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-VERSION = "1"
 def packed(values: object) -> str:
     """Encode real or interleaved complex values without losing binary input precision."""
     flat = np.asarray(values).ravel()
@@ -27,8 +25,7 @@ def exact(x: np.ndarray, k: np.ndarray, direction: int) -> tuple[list[complex], 
             a = complex(k[i, j]).conjugate() if direction == 1 else complex(k[i, j])
             b = complex(x[(r + direction * i) % x.shape[0], (c + direction * j) % x.shape[1]])
             ar, ai, br, bi = map(Fraction, (a.real, a.imag, b.real, b.imag))
-            re += ar * br - ai * bi
-            im += ar * bi + ai * br
+            re, im = re + ar * br - ai * bi, im + ar * bi + ai * br
             scale += abs(a) * abs(b)
         oracle.append(complex(float(re), float(im)))
         scales.append(scale)
@@ -65,23 +62,19 @@ def rows_for(dtype: type, function: str) -> list[str]:
         complex_kind = np.iscomplexobj(x)
         xr = xr.astype(x.dtype) if complex_kind else xr.real.astype(x.dtype)
         target = np.asarray(oracle) if complex_kind else np.asarray(oracle).real
-        factor = 2 ** math.ceil(math.log2(2 * (k.size + 2)))
+        factor = 1 << (2 * (k.size + 2) - 1).bit_length()
         bound = factor * (np.finfo(dtype).eps * np.asarray(scale) + np.finfo(dtype).tiny)
         route_x = packed(xr) if np.all(np.abs(xr.ravel() - target) <= 4 * bound) else "-"
         fields = [function, name, "c" if complex_kind else "r", x.shape[0], k.shape[0]]
         fields += [packed(x), packed(k), x.size + 2, "-", packed(target), packed(scale), route_x]
         lines.append("\t".join(map(str, fields)))
-    for name, x, r, k, kr, out, error in [
-        ("empty_x", [], 0, [], 0, 0, "x"),
-        ("rows", [1], 0, [], 0, 0, "rows"),
-        ("empty_k", [1], 1, [], 0, 0, "k"),
-        ("k_rows", [1], 1, [1], 0, 0, "k_rows"),
-        ("tall", [1, 2], 1, [1, 2], 2, 0, "k"),
-        ("wide", [1, 2], 2, [1, 2], 1, 0, "k"),
-        ("out", [1], 1, [1], 1, 0, "out"),
-    ]:
-        fields = [function, name, "r", r, kr, packed(x), packed(k), out, error, "-", "-", "-"]
-        lines.append("\t".join(map(str, fields)))
+    errors = [([], 0, [], 0, "x"), ([1], 0, [], 0, "rows"),
+              ([1], 1, [], 0, "k"), ([1], 1, [1], 0, "k_rows"),
+              ([1, 2], 1, [1, 2], 2, "k"), ([1, 2], 2, [1, 2], 1, "k"),
+              ([1], 1, [1], 1, "out")]
+    for index, (x, r, k, kr, error) in enumerate(errors):
+        fields = [function, f"error{index}", "r", r, kr, packed(x), packed(k), 0, error]
+        lines.append("\t".join(map(str, [*fields, "-", "-", "-"])))
     return lines
 def main() -> None:
     """Write both reproducible data files; the caller supplies their recorded date."""
@@ -89,7 +82,7 @@ def main() -> None:
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
     header = (
-        f"# gen_circular_2d.py v{VERSION}; Python {platform.python_version()}; "
+        f"# gen_circular_2d.py v1; Python {platform.python_version()}; "
         f"mpmath {mpmath.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
         f"{args.date}\n"
         "# O: exact Fraction sums rounded to f64; X: numpy FFT in type, retained within 4 bounds. "
