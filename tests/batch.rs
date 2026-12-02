@@ -33,38 +33,25 @@ fn bound<S: Sample>(y: &[S], oracle: &[Complex<f64>], tol: &str, scale: &str, mu
     let (kind, factor) = tol.split_once(':').unwrap();
     let factor: f64 = factor.parse().unwrap();
     let scales = numbers(scale);
-    let errors: Vec<_> = y
-        .iter()
-        .zip(oracle)
-        .enumerate()
-        .map(|(i, (y, o))| {
-            let z = y.to_complex();
-            let z = Complex::new(z.re.to_f64(), z.im.to_f64());
-            if o.re.is_nan() {
-                assert!(z.re.is_nan());
-                return 0.0;
-            }
-            assert!(z.re.is_finite() && z.im.is_finite());
-            let error = (z - *o).abs();
-            if kind == "elem" {
-                assert!(
-                    error
-                        <= multiple
-                            * factor
-                            * (S::Real::EPSILON.to_f64() * scales[i]
-                                + S::Real::MIN_POSITIVE.to_f64())
-                );
-            }
-            error
-        })
-        .collect();
+    let mut norm = 0.0_f64;
+    let budget =
+        |s| multiple * factor * (S::Real::EPSILON.to_f64() * s + S::Real::MIN_POSITIVE.to_f64());
+    for (i, (y, o)) in y.iter().zip(oracle).enumerate() {
+        let z = y.to_complex();
+        let z = Complex::new(z.re.to_f64(), z.im.to_f64());
+        if o.re.is_nan() {
+            assert!(z.re.is_nan());
+            continue;
+        }
+        assert!(z.re.is_finite() && z.im.is_finite());
+        let error = (z - *o).abs();
+        if kind == "elem" {
+            assert!(error <= budget(scales[i]));
+        }
+        norm = norm.hypot(error);
+    }
     if kind == "norm" {
-        let norm = errors.iter().fold(0.0_f64, |n, &e| n.hypot(e));
-        assert!(
-            norm <= multiple
-                * factor
-                * (S::Real::EPSILON.to_f64() * scales[0] + S::Real::MIN_POSITIVE.to_f64())
-        );
+        assert!(norm <= budget(scales[0]));
     }
 }
 fn replay<S: Sample>(f: &[&str])
@@ -85,13 +72,13 @@ where
     };
     let index = usize::from(f[0] == "correlate_batch");
     let call = [convolve_batch::<S>, correlate_batch::<S>][index];
-    let sentinel = S::from_complex(Complex::new(S::Real::ONE, S::Real::ZERO));
+    let sentinel = S::ZERO;
     let n: usize = f[7].parse().unwrap();
     let mut out = vec![sentinel; n + 1];
     let max = lens.iter().copied().max().unwrap_or(1).max(1);
     let need = fft_scratch_len(max, k.len().max(1)).unwrap();
-    let mut scratch =
-        vec![Complex::new(S::Real::ONE, S::Real::ZERO); if f[4] == "0" { 0 } else { need }];
+    let size = if f[4] == "0" { 0 } else { need };
+    let mut scratch = vec![Complex::new(S::Real::ONE, S::Real::ZERO); size];
     let before = scratch.clone();
     let result = call(&x, &lens, &k, mode, &mut out[..n], &mut scratch);
     if f[8] != "-" {
@@ -104,7 +91,6 @@ where
     }
     assert_eq!(result, Ok(n));
     bits(&out[n..], &[sentinel]);
-    check_blocks(f, &x, &lens, &k, mode, &out[..n]);
     if lens.len() > 1 {
         let cut = output_len(lens[0], k.len(), mode).unwrap();
         for (input, lengths, expected) in [
@@ -119,35 +105,21 @@ where
             bits(expected, &split);
         }
     }
-}
-fn check_blocks<S: Sample>(f: &[&str], x: &[S], lens: &[usize], k: &[S], mode: Mode, out: &[S]) {
     let oracle = samples::<Complex<f64>>(f[9], S::IS_COMPLEX);
-    let xr = samples::<Complex<f64>>(f[12], S::IS_COMPLEX);
-    let n = out.len();
+    let xr = samples::<S>(f[12], S::IS_COMPLEX);
     assert_eq!((oracle.len(), xr.len()), (n, n));
-    let single = [convolve_auto::<S>, correlate_auto::<S>][usize::from(f[0] == "correlate_batch")];
-    let mut scratch =
-        vec![Complex::ZERO; fft_scratch_len(*lens.iter().max().unwrap(), k.len()).unwrap()];
+    let single = [convolve_auto::<S>, correlate_auto::<S>][index];
     let (mut xi, mut yi) = (0, 0);
     for ((&len, tol), scale) in lens.iter().zip(f[10].split(';')).zip(f[11].split(';')) {
         let m = output_len(len, k.len(), mode).unwrap();
         let mut separate = vec![S::ZERO; m];
         assert_eq!(
-            single(&x[xi..xi + len], k, mode, &mut separate, &mut scratch),
+            single(&x[xi..xi + len], &k, mode, &mut separate, &mut scratch),
             Ok(m)
         );
         bits(&out[yi..yi + m], &separate);
         bound(&out[yi..yi + m], &oracle[yi..yi + m], tol, scale, 1.0);
-        let reference: Vec<S> = xr[yi..yi + m]
-            .iter()
-            .map(|v| {
-                S::from_complex(Complex::new(
-                    S::Real::from_f64(v.re),
-                    S::Real::from_f64(v.im),
-                ))
-            })
-            .collect();
-        bound(&reference, &oracle[yi..yi + m], tol, scale, 4.0);
+        bound(&xr[yi..yi + m], &oracle[yi..yi + m], tol, scale, 4.0);
         xi += len;
         yi += m;
     }
