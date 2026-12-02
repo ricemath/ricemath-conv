@@ -80,3 +80,37 @@ func TestComplexFloatOperations(t *testing.T) {
 		}
 	}
 }
+
+// Given either width, when products cancel, then each product rounds before addition.
+func TestComplexProductRounding(t *testing.T) {
+	testComplexProductRounding[float32](t)
+	testComplexProductRounding[float64](t)
+}
+
+func testComplexProductRounding[T Float](t *testing.T) {
+	t.Helper()
+	a := NewComplex(T(1)+epsilon[T](), T(1))
+	b := NewComplex(T(1)-epsilon[T](), T(1))
+	if math.Float64bits(float64(a.Mul(b).Re)) != 0 {
+		t.Fatal("multiplication fused with subtraction")
+	}
+}
+
+// Given halfway conversions and IEEE extremes, when helpers run, then rounding and flags agree.
+func TestComplexFloatEdges(t *testing.T) {
+	for _, tc := range []struct{ input, want float64 }{
+		{1 + 0x1p-24, 1},
+		{1 + 3*0x1p-24, 1 + 0x1p-22},
+		{math.Copysign(0, -1), math.Copysign(0, -1)},
+	} {
+		if math.Float64bits(float64(fromF64[float32](tc.input))) != math.Float64bits(tc.want) {
+			t.Fatalf("rounding %g: got %g, want %g", tc.input, fromF64[float32](tc.input), tc.want)
+		}
+	}
+	if !math.IsNaN(sqrt(-1.0)) || !math.IsInf(hypot(math.Inf(1), math.NaN()), 1) {
+		t.Fatal("incorrect nonfinite square root or hypot")
+	}
+	if math.Float64bits(sqrt(math.Copysign(0, -1))) != math.Float64bits(math.Copysign(0, -1)) {
+		t.Fatal("square root lost negative zero")
+	}
+}
