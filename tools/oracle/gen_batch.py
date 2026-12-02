@@ -19,29 +19,30 @@ def block(w: gf.Out, function: str, c: gf.Case, mode: str) -> tuple[str, ...]:
         kk = [(a, -b) for a, b in reversed(kk)]
     start, n = fo.window(len(c.x[0]), len(kk), mode)
     method = fo.choose(len(c.x[0]), len(kk), c.is_complex, c.finite())
+    single = gf.x_linear(function.replace("batch", "auto"), c, mode, w.dtype)
+    assert single is not None, (function, c.name, "route X unavailable")
+    xr = gf.cx_np(single, w.dtype)
+    oracle = [] if not c.finite() else [
+        (float(v.real), float(v.imag)) for v in fo.full_mp(
+            fo.to_pairs(*c.x), [(fo.exact(a), fo.exact(b)) for a, b in kk])]
     if method == "direct":
-        oracle, scales, ratio = gf.direct_values(c, kk, "linear", w)
+        direct, scales, ratio = gf.direct_values(c, kk, "linear", w)
         factor = gf.direct_k(function, c, min(len(c.x[0]), len(kk)), ratio)
-        if c.finite():
-            oracle = [(float(v.real), float(v.imag)) for v in fo.full_mp(gf.pairs(c.x), kk)]
-        oracle, scales = oracle[start:start + n], scales[start:start + n]
+        oracle = (oracle if c.finite() else direct)[start:start + n]
+        scales = scales[start:start + n]
         tol, scale = f"elem:{factor}", gf.lst(scales)
+        keep = gf.x_elem(xr, oracle, scales, factor, w)
     else:
-        oracle = [(float(v.real), float(v.imag)) for v in fo.full_mp(gf.pairs(c.x), kk)]
         oracle = oracle[start:start + n]
         xs, ks = gf.to_np(c.x, w.dtype), gf.to_np(([a for a, _ in kk], [b for _, b in kk]), w.dtype)
-        length = fo.fft_len if method == "fft" else fo.oa_block_len
-        size = length(len(c.x[0]), len(kk))
+        size = (fo.fft_len if method == "fft" else fo.oa_block_len)(len(c.x[0]), len(kk))
         mirror = mi.fft_full(xs, ks) if method == "fft" else mi.oa_full(xs, ks, size)
-        scales = gf.norm_scale(c, size)
-        window = (mirror[0][start:start + n], mirror[1][start:start + n])
-        ratio = gf.err_ratio_norm(window, oracle, scales, w)
+        norm_scale = gf.norm_scale(c, size)
+        ratio = gf.err_ratio_norm((mirror[0][start:start + n], mirror[1][start:start + n]),
+                                  oracle, norm_scale, w)
         assert ratio <= 1, (function, c.name, ratio)
-        tol, scale, factor = "norm:4", gf.fmt(scales), 4
-    single = function.replace("batch", "auto")
-    xr = gf.cx_np(gf.x_linear(single, c, mode, w.dtype), w.dtype)
-    check = gf.x_elem if method == "direct" else gf.x_norm
-    keep = check(xr, oracle, scales, factor, w)
+        tol, scale = "norm:4", gf.fmt(norm_scale)
+        keep = gf.x_norm(xr, oracle, norm_scale, 4, w)
     assert keep, (function, c.name, "route X exceeds four bounds")
     encoded = gf.lst(gf.expected_values(oracle, c.is_complex))
     return encoded, tol, scale, gf.lst(gf.x_list(xr, c.is_complex))
