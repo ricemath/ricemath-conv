@@ -185,3 +185,22 @@ fn reference_rows_and_batch_properties() {
         assert_eq!(count, 28);
     }
 }
+
+#[test]
+fn overflowing_lengths_and_one_short_scratch_preserve_buffers() {
+    for call in [convolve_batch::<f64>, correlate_batch::<f64>] {
+        let mut out = [7.0; 4];
+        let need = fft_scratch_len(2, 2).unwrap();
+        let mut scratch = vec![Complex::new(7.0, 0.0); need];
+        for (lens, mode, supplied, name) in [
+            (&[usize::MAX, 1][..], Mode::Full, need, "lens"),
+            (&[1, 2][..], Mode::Same, need - 1, "scratch"),
+        ] {
+            assert!(matches!(call(&[1.0, 2.0, 3.0], lens, &[1.0, 2.0], mode,
+                &mut out, &mut scratch[..supplied]),
+                Err(Error::InvalidInput { name: actual, .. }) if actual == name));
+            bits(&out, &[7.0; 4]);
+            bits(&scratch, &vec![Complex::new(7.0, 0.0); need]);
+        }
+    }
+}
