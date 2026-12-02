@@ -21,15 +21,16 @@ fn samples<S: Sample>(s: &str, complex: bool) -> Vec<S> {
         .collect()
 }
 fn bits<S: Sample>(a: &[S], b: &[S]) {
-    let encode = |x: &[S]| {
-        x.iter()
-            .map(|s| {
-                let z = s.to_complex();
-                [z.re.to_f64().to_bits(), z.im.to_f64().to_bits()]
-            })
-            .collect::<Vec<_>>()
-    };
-    assert_eq!(encode(a), encode(b));
+    assert_eq!(a.len(), b.len());
+    for (a, b) in a
+        .iter()
+        .zip(b)
+        .map(|(a, b)| (a.to_complex(), b.to_complex()))
+    {
+        for (a, b) in [(a.re, b.re), (a.im, b.im)] {
+            assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+        }
+    }
 }
 fn bound<S: Sample>(y: &[S], oracle: &[Complex<f64>], tol: &str, scale: &str, multiple: f64) {
     assert_eq!(y.len(), oracle.len());
@@ -57,11 +58,11 @@ fn bound<S: Sample>(y: &[S], oracle: &[Complex<f64>], tol: &str, scale: &str, mu
         assert!(norm <= budget(scales[0]));
     }
 }
-fn lanes<S: Copy>(x: &[S], shape: [usize; 2], axis: usize) -> Vec<Vec<S>> {
-    let c = shape[1];
-    (0..shape[1 - axis])
+fn lanes<S: Copy>(x: &[S], dims: [usize; 2], axis: usize) -> Vec<Vec<S>> {
+    let c = dims[1];
+    (0..dims[1 - axis])
         .map(|j| {
-            (0..shape[axis])
+            (0..dims[axis])
                 .map(|i| x[if axis == 0 { i * c + j } else { j * c + i }])
                 .collect()
         })
@@ -70,30 +71,21 @@ fn lanes<S: Copy>(x: &[S], shape: [usize; 2], axis: usize) -> Vec<Vec<S>> {
 fn replay<S: Sample>(f: &[&str]) {
     let x = samples::<S>(f[5], S::IS_COMPLEX);
     let k = samples::<S>(f[6], S::IS_COMPLEX);
-    let shape = [f[13].parse::<usize>().unwrap(), f[14].parse().unwrap()];
-    let axis = f[15].parse::<usize>().unwrap();
+    let d = [f[13].parse::<usize>().unwrap(), f[14].parse().unwrap()];
+    let a = f[15].parse::<usize>().unwrap();
     let mode = [Mode::Full, Mode::Same, Mode::Valid][["full", "same", "valid"]
         .iter()
         .position(|m| *m == f[3])
         .unwrap()];
     let call = [convolve_axis::<S>, correlate_axis::<S>][usize::from(f[0] == "correlate_axis")];
     let one = S::from_complex(Complex::new(S::Real::ONE, S::Real::ZERO));
-    let total = f[7].parse::<usize>().unwrap();
-    let mut out = vec![one; total + 1];
-    let need = fft_scratch_len(shape[axis.min(1)].clamp(1, 40), k.len().max(1)).unwrap();
+    let len = f[7].parse::<usize>().unwrap();
+    let mut out = vec![one; len + 1];
+    let need = fft_scratch_len(d[a.min(1)].clamp(1, 40), k.len().max(1)).unwrap();
     let mut s = vec![Complex::ZERO; if f[4] == "scratch" { 0 } else { need }];
     let mut lane = vec![one; if f[4] == "lane" { 0 } else { 128 }];
     let before = (out.clone(), s.clone(), lane.clone());
-    let result = call(
-        &x,
-        shape,
-        axis,
-        &k,
-        mode,
-        &mut out[..total],
-        &mut s,
-        &mut lane,
-    );
+    let result = call(&x, d, a, &k, mode, &mut out[..len], &mut s, &mut lane);
     if let Some(expected) = f[8].strip_prefix("InvalidInput:") {
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
         bits(&out, &before.0);
@@ -101,31 +93,30 @@ fn replay<S: Sample>(f: &[&str]) {
         bits(&lane, &before.2);
         return;
     }
-    assert_eq!(result, Ok(total));
-    bits(&out[total..], &[one]);
-    properties(f, &x, &k, shape, axis, mode, &out[..total]);
+    assert_eq!(result, Ok(len));
+    bits(&out[len..], &[one]);
+    properties(f, &x, &k, d, (a, mode), &out[..len]);
 }
 fn properties<S: Sample>(
     f: &[&str],
     x: &[S],
     k: &[S],
-    shape: [usize; 2],
-    axis: usize,
-    mode: Mode,
+    dims: [usize; 2],
+    (axis, mode): (usize, Mode),
     out: &[S],
 ) {
     let total = out.len();
-    let mut s = vec![Complex::ZERO; fft_scratch_len(shape[axis], k.len()).unwrap()];
+    let mut s = vec![Complex::ZERO; fft_scratch_len(dims[axis], k.len()).unwrap()];
     let call = [convolve_axis::<S>, correlate_axis::<S>][usize::from(f[0] == "correlate_axis")];
-    let (n, other) = (shape[axis], shape[1 - axis]);
+    let (n, other) = (dims[axis], dims[1 - axis]);
     let m = output_len(n, k.len(), mode).unwrap();
     let oracle = samples::<Complex<f64>>(f[9], S::IS_COMPLEX);
     let xr = samples::<S>(f[12], S::IS_COMPLEX);
-    let xt = lanes(x, shape, axis).concat();
-    let output_shape = if axis == 0 { [m, other] } else { [other, m] };
-    let outputs = lanes(out, output_shape, axis);
-    let expected = lanes(&oracle, output_shape, axis);
-    let external = lanes(&xr, output_shape, axis);
+    let xt = lanes(x, dims, axis).concat();
+    let output_dims = if axis == 0 { [m, other] } else { [other, m] };
+    let outputs = lanes(out, output_dims, axis);
+    let expected = lanes(&oracle, output_dims, axis);
+    let external = lanes(&xr, output_dims, axis);
     for (j, ((values, o), xr)) in outputs.iter().zip(expected).zip(external).enumerate() {
         let tol = f[10].split(';').nth(j).unwrap();
         let scale = f[11].split(';').nth(j).unwrap();
@@ -150,7 +141,6 @@ fn reference_rows_and_axis_properties() {
         (include_str!("data/axis.tsv"), false),
         (include_str!("data/axis_f32.tsv"), true),
     ] {
-        let mut count = 0;
         for line in text.lines().filter(|s| !s.starts_with('#')) {
             let f: Vec<_> = line.split('\t').collect();
             assert_eq!(f.len(), 16);
@@ -160,8 +150,7 @@ fn reference_rows_and_axis_properties() {
                 (true, false) => replay::<f32>(&f),
                 (true, true) => replay::<Complex<f32>>(&f),
             }
-            count += 1;
         }
-        assert_eq!(count, 17);
+        assert_eq!(text.lines().filter(|s| !s.starts_with('#')).count(), 17);
     }
 }
