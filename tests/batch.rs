@@ -72,7 +72,7 @@ where
         .unwrap()];
     let index = usize::from(f[0] == "correlate_batch");
     let call = [convolve_batch::<S>, correlate_batch::<S>][index];
-    let sentinel = S::ZERO;
+    let sentinel = S::from_complex(Complex::new(S::Real::ONE, S::Real::ZERO));
     let n: usize = f[7].parse().unwrap();
     let mut out = vec![sentinel; n + 1];
     let max = lens.iter().copied().max().unwrap_or(1).max(1);
