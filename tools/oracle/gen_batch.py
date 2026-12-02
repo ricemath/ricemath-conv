@@ -6,8 +6,6 @@ import pathlib
 import platform
 import sys
 
-import numpy as np
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import formulas as fo
 import gen_fixtures as gf
@@ -32,17 +30,21 @@ def block(w: gf.Out, function: str, c: gf.Case, mode: str) -> tuple[str, ...]:
         oracle = [(float(v.real), float(v.imag)) for v in fo.full_mp(gf.pairs(c.x), kk)]
         oracle = oracle[start:start + n]
         xs, ks = gf.to_np(c.x, w.dtype), gf.to_np(([a for a, _ in kk], [b for _, b in kk]), w.dtype)
-        size = fo.fft_len(len(c.x[0]), len(kk)) if method == "fft" else fo.oa_block_len(len(c.x[0]), len(kk))
+        length = fo.fft_len if method == "fft" else fo.oa_block_len
+        size = length(len(c.x[0]), len(kk))
         mirror = mi.fft_full(xs, ks) if method == "fft" else mi.oa_full(xs, ks, size)
         scales = gf.norm_scale(c, size)
-        ratio = gf.err_ratio_norm((mirror[0][start:start + n], mirror[1][start:start + n]), oracle, scales, w)
+        window = (mirror[0][start:start + n], mirror[1][start:start + n])
+        ratio = gf.err_ratio_norm(window, oracle, scales, w)
         assert ratio <= 1, (function, c.name, ratio)
         tol, scale, factor = "norm:4", gf.fmt(scales), 4
     single = function.replace("batch", "auto")
     xr = gf.cx_np(gf.x_linear(single, c, mode, w.dtype), w.dtype)
-    keep = gf.x_elem(xr, oracle, scales, factor, w) if method == "direct" else gf.x_norm(xr, oracle, scales, factor, w)
+    check = gf.x_elem if method == "direct" else gf.x_norm
+    keep = check(xr, oracle, scales, factor, w)
     assert keep, (function, c.name, "route X exceeds four bounds")
-    return gf.lst(gf.expected_values(oracle, c.is_complex)), tol, scale, gf.lst(gf.x_list(xr, c.is_complex))
+    encoded = gf.lst(gf.expected_values(oracle, c.is_complex))
+    return encoded, tol, scale, gf.lst(gf.x_list(xr, c.is_complex))
 
 
 def rows(w: gf.Out, function: str) -> list[str]:
@@ -53,7 +55,7 @@ def rows(w: gf.Out, function: str) -> list[str]:
              ([7, 2, 10], 4, "same", "r"), ([4, 9, 20], 3, "valid", "r"),
              ([3, 5, 7], 2, "full", "nan")]
     for index, (lens, nk, mode, kind) in enumerate(cases):
-        def values(n: int) -> gf.Cx:
+        def values(n: int, kind: str = kind) -> gf.Cx:
             re = [float(w.dtype(((i * 7 + 3) % 19 - 9) / 11)) for i in range(n)]
             return re, [float(w.dtype(v / 3 + 0.2)) for v in re] if kind == "c" else None
         x, k = values(sum(lens)), values(nk)
@@ -66,8 +68,10 @@ def rows(w: gf.Out, function: str) -> list[str]:
             offset += n
         o, tol, scale, xr = zip(*blocks, strict=True)
         fields = [function, str(index), "c" if kind == "c" else "r", mode, "-",
-                  gf.lst(gf.flat(x)), gf.lst(gf.flat(k)), str(sum(fo.window(n, nk, mode)[1] for n in lens)),
-                  "-", ",".join(o), ";".join(tol), ";".join(scale), ",".join(xr), ",".join(map(str, lens))]
+                  gf.lst(gf.flat(x)), gf.lst(gf.flat(k)),
+                  str(sum(fo.window(n, nk, mode)[1] for n in lens)),
+                  "-", ",".join(o), ";".join(tol), ";".join(scale), ",".join(xr),
+                  ",".join(map(str, lens))]
         result.append("\t".join(fields))
     errors = [([], [], [], "full", 0, "x"), ([1], [], [], "full", 0, "lens"),
               ([1], [0, 1], [], "full", 0, "lens"), ([1, 2], [1], [], "full", 0, "lens"),
@@ -85,12 +89,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
-    header = (f"# gen_batch.py v1; Python {platform.python_version()}; {gf.versions()}; {args.date}\n"
+    header = (f"# gen_batch.py v1; Python {platform.python_version()}; "
+              f"{gf.versions()}; {args.date}\n"
               "# O: full_mp and direct sums; X: scipy auto in type, within four bounds.\n"
-              "# Per signal: elem:K=pow2(2*(terms+2)); norm:4, mirror error <= 1; scale as values.tsv.\n"
+              "# Per signal: elem:K=pow2(2*(terms+2)); norm:4, mirror error <= 1; "
+              "scale as values.tsv.\n"
               f"# {gf.COLUMNS}\tlens; tol and scale blocks separated by semicolons\n")
     for name, suffix in (("f64", ""), ("f32", "_f32")):
         writer = gf.Out(name)
         path = gf.ROOT / "tests" / "data" / f"batch{suffix}.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(header + "\n".join(rows(writer, "convolve_batch") + rows(writer, "correlate_batch")) + "\n", encoding="utf-8")
+        data = rows(writer, "convolve_batch") + rows(writer, "correlate_batch")
+        path.write_text(header + "\n".join(data) + "\n", encoding="utf-8")
