@@ -158,7 +158,7 @@ def main() -> None:
             f"# gen_wiener_nsr.py v1; {args.date}; Python {platform.python_version()}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
             "# O: DFT sums, 60 digits; X: numpy FFT / dense circulant GCV in type.\n"
-            "# Bound: norm <= K*(eps*scale+tiny); K least power of two >= max(4,4*mirror error units).\n"
+            "# Bound: K*(eps*scale+tiny); K=least power of two >= max(4,4*mirror error units).\n"
             "# function case kind param y k out scratch error o K scale xr (tab separated)\n"
         )
         (dest / f"wiener_nsr{suffix}.tsv").write_text(
