@@ -122,3 +122,52 @@ fn both_data_files_pass_bounds_errors_and_properties() {
         assert_eq!(count, 24);
     }
 }
+
+#[test]
+fn invalid_arguments_are_ordered_and_leave_buffers_untouched() {
+    let y = [1.0_f64; 4];
+    let mut out = [7.0; 4];
+    let mut scratch = [Complex::new(9.0, -2.0); 10];
+    for nsr in [
+        vec![],
+        vec![1.0; 3],
+        vec![1.0; 5],
+        vec![0.0; 4],
+        vec![-1.0; 4],
+        vec![f64::NAN; 4],
+        vec![f64::INFINITY; 4],
+        vec![1.0, 1.0, 1.0, -1.0],
+    ] {
+        assert!(matches!(
+            wiener_deconvolve_nsr(&y, &y, &nsr, &mut out[..0], &mut scratch[..0]),
+            Err(Error::InvalidInput { name: "nsr", .. })
+        ));
+    }
+    for value in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(matches!(
+            tikhonov_gcv(&y, &y, value, &mut scratch[..0]),
+            Err(Error::InvalidInput { name: "lambda", .. })
+        ));
+    }
+    for (signal, kernel, expected) in [(&y[..3], &y[..], "y"), (&y[..1], &y[..], "k")] {
+        assert!(
+            matches!(wiener_deconvolve_nsr(signal, kernel, &[], &mut out, &mut scratch), Err(Error::InvalidInput { name, .. }) if name == expected)
+        );
+        assert!(
+            matches!(tikhonov_gcv(signal, kernel, 0.0, &mut scratch), Err(Error::InvalidInput { name, .. }) if name == expected)
+        );
+    }
+    assert!(matches!(
+        wiener_deconvolve_nsr(&y, &y, &[1.0; 4], &mut out[..3], &mut scratch[..0]),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
+        wiener_deconvolve_nsr(&y, &y, &[1.0; 4], &mut out, &mut scratch[..9]),
+        Err(Error::InvalidInput {
+            name: "scratch",
+            ..
+        })
+    ));
+    assert!(out.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()));
+    assert!(scratch.iter().all(|v| *v == Complex::new(9.0, -2.0)));
+}
