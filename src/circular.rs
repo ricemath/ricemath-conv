@@ -111,8 +111,16 @@ pub fn circular_correlate<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<
 
 fn wrap(pos: usize, offset: usize, len: usize, forward: bool) -> usize {
     if forward {
-        if pos >= len - offset { pos - (len - offset) } else { pos + offset }
-    } else if pos >= offset { pos - offset } else { len - (offset - pos) }
+        if pos >= len - offset {
+            pos - (len - offset)
+        } else {
+            pos + offset
+        }
+    } else if pos >= offset {
+        pos - offset
+    } else {
+        len - (offset - pos)
+    }
 }
 
 fn run_2d<S: Sample>(
