@@ -1,0 +1,27 @@
+name: wiener_nsr
+module: wiener
+status: implemented
+row: CONV-WIENER-NOISE-SPECTRUM-AND-GCV
+functions: [wiener_deconvolve_nsr, tikhonov_gcv]
+signatures: |
+  pub fn wiener_deconvolve_nsr<S: Sample>(y: &[S], k: &[S], nsr: &[S::Real], out: &mut [S], scratch: &mut [Complex<S::Real>]) -> Result<usize, Error>
+  pub fn tikhonov_gcv<S: Sample>(y: &[S], k: &[S], lambda: S::Real, scratch: &mut [Complex<S::Real>]) -> Result<S::Real, Error>
+summary: "Circular Wiener deconvolution with a noise spectrum and the Tikhonov GCV score"
+fixture: ../data/wiener_nsr.tsv wiener_deconvolve_nsr
+formula: "NSR: IDFT(Y conj(K)/(|K|^2+nsr[f]))/n, real samples retain the real part. GCV: ascending f, r=lambda/(|K|^2+lambda), num+=|Y|^2*r*r, tr+=r; num/(tr*tr) = n ||(I-A)y||^2/trace(I-A)^2 for A=C(C*C+lambda I)^-1 C*."
+range_note: "Checks y nonzero power of two, k nonempty no longer than y, nsr length n and finite positive entries / lambda finite positive, out length n for NSR, scratch at least wiener_scratch_len(n). Samples and overflow unchecked. DFT indices are unshifted; no symmetry required of nsr."
+citations:
+  - source: "Textbook Wiener filtering and GCV; task formulas, no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath DFT sums; norm bound K(eps scale+tiny). NSR scale=max(1,log2 n)||y|| Hmax(1+Hmax||k||1); GCV scale=max(1,log2 n)n||y||^2/tr^2. K least power of two >= max(4,4 mirror error units), mirror.fft. Both data files include n=1,4,16,64, real/complex, flat/ramp/wide spectra, zero kernels, lambda=1e-8,1e-2,1,1e3 and 25 argument errors per type."
+    test: tests/wiener_nsr.rs
+  - route: X
+    what: "numpy FFT spectrum deconvolution and dense circulant residual lambda(CC*+lambda I)^-1, equivalent to I-A without subtractive cancellation; arithmetic in the input type, within four bounds"
+    test: tests/wiener_nsr.rs
+  - route: P
+    what: "Flat spectra match constant SNR by bits for all four sample types; doubling y quadruples GCV by bits; identity kernel score equals ||y||^2/n within a bound; tails and error buffers preserved"
+    test: tests/wiener_nsr.rs
+types: [f32, f64, complex32, complex64]
