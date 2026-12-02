@@ -66,8 +66,8 @@ def evaluate(y: np.ndarray, k: np.ndarray, nsr: np.ndarray, function: str) -> tu
             num, trace = num + (pr*pr + pi*pi)*r*r, trace + r
         mirror = [num / (trace*trace)]
         C = np.column_stack([np.roll(k, j) for j in range(n)])
-        A = C @ np.linalg.solve(C.conj().T @ C + nsr[0]*np.eye(n, dtype=k.dtype), C.conj().T)
-        residual = np.eye(n, dtype=k.dtype) - A
+        identity = np.eye(n, dtype=k.dtype)
+        residual = nsr[0] * np.linalg.solve(C @ C.conj().T + nsr[0]*identity, identity)
         external = [n * np.linalg.norm(residual @ y)**2 / abs(np.trace(residual))**2]
         scale = max(1, math.log2(n)) * n * sum(abs(z)**2 for z in ym) / tr**2
     return oracle, mirror, external, float(scale)
