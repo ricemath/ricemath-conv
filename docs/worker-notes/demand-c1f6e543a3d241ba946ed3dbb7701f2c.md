@@ -1,0 +1,4 @@
+Implement spectrum Wiener deconvolution and the Tikhonov GCV score within the assigned file set.
+Read the plan, provenance, and existing Wiener implementation before changing code.
+Add failing Rust tests, generate independent oracle data, then implement and validate both float types.
+Run focused tests and the repository gate; record any blockers and final results here.
