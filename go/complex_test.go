@@ -65,6 +65,9 @@ func TestComplexFloatHelpers(t *testing.T) {
 	if math.Float32bits(fromF64[float32](0.1)) != math.Float32bits(0.1) || math.Float64bits(fromF64[float64](0.1)) != math.Float64bits(0.1) {
 		t.Fatal("wrong conversion")
 	}
+}
+
+func TestComplexFloatOperations(t *testing.T) {
 	if sqrt(float64(4)) != 2 || sqrt(float32(2.25)) != 1.5 || hypot(float64(3), 4) != 5 || abs(float32(-2.5)) != 2.5 || math.Float64bits(abs(math.Copysign(0, -1))) != 0 {
 		t.Fatal("wrong elementary operation")
 	}
