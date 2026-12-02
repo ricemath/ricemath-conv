@@ -29,9 +29,9 @@
 //! (NaN stays local).
 
 use crate::complex::Complex;
-use crate::error::{Error, at_least};
+use crate::error::{Error, at_least, invalid, not_empty};
 use crate::method::choose_method;
-use crate::mode::{Method, Mode, check_linear, fft_scratch_len};
+use crate::mode::{Method, Mode, check_linear, fft_scratch_len, output_len};
 use crate::sample::{Sample, all_finite};
 
 fn checked_method<S: Sample>(
@@ -126,4 +126,108 @@ pub fn correlate_auto<S: Sample>(
         Method::Fft => crate::fftconv::fftcorrelate(x, k, mode, out, scratch),
         Method::OverlapAdd => crate::overlap_add::oacorrelate(x, k, mode, out, scratch),
     }
+}
+
+fn check_batch(
+    nx: usize, lens: &[usize], nk: usize, mode: Mode, out: usize, scratch: usize,
+) -> Result<usize, Error> {
+    not_empty("x", nx)?;
+    not_empty("lens", lens.len())?;
+    let sum = lens.iter().try_fold(0_usize, |sum, &n| {
+        not_empty("lens", n)?;
+        sum.checked_add(n).ok_or_else(|| invalid("lens", "sum overflows usize"))
+    })?;
+    if sum != nx {
+        return Err(invalid("lens", "sum must equal x.len()"));
+    }
+    not_empty("k", nk)?;
+    if mode == Mode::Valid && lens.iter().any(|&n| n < nk) {
+        return Err(invalid("k", "mode valid needs k no longer than every signal"));
+    }
+    let total = lens.iter().try_fold(0_usize, |sum, &n| {
+        sum.checked_add(output_len(n, nk, mode)?).ok_or(Error::NoValue {
+            reason: "batch output length does not fit in usize",
+        })
+    })?;
+    at_least("out", out, total)?;
+    let max = lens.iter().copied().max().unwrap_or(1);
+    at_least("scratch", scratch, fft_scratch_len(max, nk)?)?;
+    Ok(total)
+}
+
+/// Convolve consecutive jagged signals with one kernel using [`convolve_auto`].
+///
+/// `lens` partitions `x`. Output blocks follow signal order, each with its own
+/// mode window. Returns their total length and preserves the remaining output.
+/// Each block equals a separate automatic call bit for bit. Non-finite samples
+/// affect only their own block. Scratch needs `fft_scratch_len(max(lens), k.len())`
+/// values for every method; its contents on return are unspecified.
+///
+/// # Errors
+///
+/// Checks before any write, in order: nonempty `x`; nonempty `lens` with positive
+/// lengths and checked sum equal to `x.len()`; nonempty `k`; `k` no longer than
+/// any signal for valid mode; sufficient `out`; sufficient `scratch`.
+/// Invalid arguments give [`Error::InvalidInput`], named `x`, `lens`, `k`, `out`
+/// or `scratch`. Unrepresentable output or scratch lengths give [`Error::NoValue`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::{Complex, Mode};
+/// use ricemath_conv::auto::convolve_batch;
+/// let mut out = [0.0_f64; 5];
+/// let mut scratch = [Complex::ZERO; 10];
+/// assert_eq!(convolve_batch(&[1.0, 2.0, 3.0], &[1, 2], &[1.0, 1.0],
+///     Mode::Full, &mut out, &mut scratch), Ok(5));
+/// assert_eq!(out, [1.0, 1.0, 2.0, 5.0, 3.0]);
+/// ```
+pub fn convolve_batch<S: Sample>(
+    mut x: &[S], lens: &[usize], k: &[S], mode: Mode,
+    mut out: &mut [S], scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error> {
+    let total = check_batch(x.len(), lens, k.len(), mode, out.len(), scratch.len())?;
+    for &n in lens {
+        let (signal, rest) = x.split_at(n);
+        let (block, remaining) = out.split_at_mut(output_len(n, k.len(), mode)?);
+        convolve_auto(signal, k, mode, block, scratch)?;
+        x = rest;
+        out = remaining;
+    }
+    Ok(total)
+}
+
+/// Correlate consecutive jagged signals with one kernel using [`correlate_auto`].
+///
+/// Layout, scratch requirement, return value and non-finite locality are as for
+/// [`convolve_batch`]. Each block equals its separate automatic correlation.
+///
+/// # Errors
+///
+/// As [`convolve_batch`], in the same order, before any write.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_conv::{Complex, Mode};
+/// use ricemath_conv::auto::correlate_batch;
+/// let mut out = [0.0_f64; 3];
+/// let mut scratch = [Complex::ZERO; 10];
+/// assert_eq!(correlate_batch(&[1.0, 2.0, 3.0], &[1, 2], &[2.0],
+///     Mode::Full, &mut out, &mut scratch), Ok(3));
+/// assert_eq!(out, [2.0, 4.0, 6.0]);
+/// ```
+pub fn correlate_batch<S: Sample>(
+    mut x: &[S], lens: &[usize], k: &[S], mode: Mode,
+    mut out: &mut [S], scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error> {
+    let total = check_batch(x.len(), lens, k.len(), mode, out.len(), scratch.len())?;
+    for &n in lens {
+        let (signal, rest) = x.split_at(n);
+        let (block, remaining) = out.split_at_mut(output_len(n, k.len(), mode)?);
+        correlate_auto(signal, k, mode, block, scratch)?;
+        x = rest;
+        out = remaining;
+    }
+    Ok(total)
 }
