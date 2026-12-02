@@ -107,8 +107,9 @@ def rows(t: type) -> list[str]:
         factor = generator.pow2_at_least(max(4, 4 * float(np.max(np.abs(m - of))) / unit))
         assert float(np.max(np.abs(x - of))) <= 4 * factor * unit
         result.append("\t".join([
-            "richardson_lucy", f"n{n}-{kname}-{shape}-i{iters}", str(iters), generator.lst(y.tolist()),
-            generator.lst(k.tolist()), str(n), str(2 * n), "-", generator.lst(of.tolist()), str(factor), repr(unit),
+            "richardson_lucy", f"n{n}-{kname}-{shape}-i{iters}", str(iters),
+            generator.lst(y.tolist()), generator.lst(k.tolist()), str(n), str(2 * n), "-",
+            generator.lst(of.tolist()), str(factor), repr(unit),
             generator.lst(x.tolist())]))
     for y, k, iters, out, scratch, name in ERRORS:
         result.append("\t".join(["richardson_lucy", f"err-{name}", str(iters), y, k, str(out),
@@ -121,7 +122,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     stamp = parser.parse_args().date
-    versions = f"Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}"
+    versions = (
+        f"Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}"
+    )
     notes = (
         "# O: mpmath 50 digits; X: numpy dense circulant in the type.\n"
         "# Bound: K*eps*max|o|; K=least power of two >= max(4,4*mirror error units).\n"
