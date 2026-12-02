@@ -284,3 +284,127 @@ pub fn overlap_save<S: Sample>(
     s.flush(rest)?;
     Ok(total)
 }
+
+/// Zero-latency FIR with caller-owned history, newest sample first.
+///
+/// Sums use ascending kernel indices, exactly as [`crate::direct::convolve`].
+/// Only actual input samples participate, preserving IEEE non-finite locality.
+#[derive(Debug)]
+pub struct DirectFir<'a, S: Sample> {
+    k: &'a [S],
+    history: &'a mut [S],
+    seen: usize,
+}
+
+impl<'a, S: Sample> DirectFir<'a, S> {
+    fn check(k: &[S], history: &[S]) -> Result<(), Error> {
+        not_empty("k", k.len())?;
+        if history.len() != k.len() - 1 {
+            return Err(invalid("history", "the length must be nk - 1"));
+        }
+        Ok(())
+    }
+
+    /// Borrows the kernel and zeros the `nk - 1` history samples.
+    ///
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for empty `k`, then wrong length `history`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_conv::stream::DirectFir;
+    /// let mut history = [9.0_f64];
+    /// let fir = DirectFir::new(&[1.0, 2.0], &mut history).unwrap();
+    /// drop(fir);
+    /// assert_eq!(history[0].to_bits(), 0);
+    /// ```
+    pub fn new(k: &'a [S], history: &'a mut [S]) -> Result<Self, Error> {
+        Self::check(k, history)?;
+        history.fill(S::ZERO);
+        Ok(Self { k, history, seen: 0 })
+    }
+
+    /// Writes one output per input sample and returns `input.len()`.
+    ///
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for empty `input`, then short `output`.
+    /// Errors change neither output nor stream state.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_conv::stream::DirectFir;
+    /// let mut h = [0.0_f64];
+    /// let mut fir = DirectFir::new(&[1.0, 2.0], &mut h).unwrap();
+    /// assert_eq!(fir.process(&[3.0], &mut [0.0]), Ok(1));
+    /// ```
+    pub fn process(&mut self, input: &[S], output: &mut [S]) -> Result<usize, Error> {
+        not_empty("input", input.len())?;
+        at_least("output", output.len(), input.len())?;
+        for (&x, y) in input.iter().zip(output.iter_mut()) {
+            *y = self.k.iter().zip(core::iter::once(&x).chain(self.history.iter().take(self.seen)))
+                .fold(S::ZERO, |sum, (k, x)| sum + *k * *x);
+            self.history.rotate_right(1);
+            if let Some(first) = self.history.first_mut() {
+                *first = x;
+            }
+            self.seen = self.seen.saturating_add(1).min(self.history.len());
+        }
+        Ok(input.len())
+    }
+
+    /// Writes the last `nk - 1` outputs, returns that length and resets the history.
+    /// An unused or already flushed stream produces zeros.
+    ///
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for short `output`, without changing state.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_conv::stream::DirectFir;
+    /// let mut h = [0.0_f64];
+    /// let mut fir = DirectFir::new(&[1.0, 2.0], &mut h).unwrap();
+    /// fir.process(&[3.0], &mut [0.0]).unwrap();
+    /// let mut tail = [0.0];
+    /// assert_eq!(fir.flush(&mut tail), Ok(1));
+    /// assert_eq!(tail[0].to_bits(), 6.0_f64.to_bits());
+    /// ```
+    pub fn flush(&mut self, output: &mut [S]) -> Result<usize, Error> {
+        let n = self.history.len();
+        at_least("output", output.len(), n)?;
+        for (q, y) in output.iter_mut().take(n).enumerate() {
+            *y = self.k.iter().skip(q + 1).zip(self.history.iter().take(self.seen))
+                .fold(S::ZERO, |sum, (k, x)| sum + *k * *x);
+        }
+        self.history.fill(S::ZERO);
+        self.seen = 0;
+        Ok(n)
+    }
+}
+
+/// Full direct FIR convolution, bit-identical to [`crate::direct::convolve`].
+/// Writes and returns `x.len() + k.len() - 1`; resets history after the tail.
+/// Accuracy is the elementwise bound of the direct sums.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for empty `x`, empty `k`, wrong length `history`,
+/// then short `out`, in that order. [`Error::NoValue`] means length overflow.
+/// Errors leave all buffers unchanged.
+///
+/// # Examples
+/// ```
+/// use ricemath_conv::stream::direct_fir;
+/// let mut out = [0.0_f64; 3];
+/// assert_eq!(direct_fir(&[1.0, 2.0], &[1.0, 2.0], &mut out, &mut [0.0]), Ok(3));
+/// assert_eq!(out[1].to_bits(), 4.0_f64.to_bits());
+/// ```
+pub fn direct_fir<S: Sample>(x: &[S], k: &[S], out: &mut [S], history: &mut [S]) -> Result<usize, Error> {
+    not_empty("x", x.len())?;
+    DirectFir::check(k, history)?;
+    let n = x.len().checked_add(k.len() - 1).ok_or_else(too_large)?;
+    at_least("out", out.len(), n)?;
+    let mut fir = DirectFir::new(k, history)?;
+    let (body, tail) = out.split_at_mut(x.len());
+    fir.process(x, body)?;
+    fir.flush(tail)?;
+    Ok(n)
+}
