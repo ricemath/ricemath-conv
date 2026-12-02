@@ -9,25 +9,27 @@ fn numbers(s: &str) -> Vec<f64> {
         .collect()
 }
 fn samples<S: Sample>(s: &str, complex: bool) -> Vec<S> {
+    let cast = S::Real::from_f64;
     numbers(s)
         .chunks(if complex { 2 } else { 1 })
-        .map(|v| Complex::new(v[0], if complex { v[1] } else { 0.0 }))
         .map(|v| {
             S::from_complex(Complex::new(
-                S::Real::from_f64(v.re),
-                S::Real::from_f64(v.im),
+                cast(v[0]),
+                cast(if complex { v[1] } else { 0.0 }),
             ))
         })
         .collect()
 }
 fn bits<S: Sample>(a: &[S], b: &[S]) {
-    assert_eq!(a.len(), b.len());
-    for (a, b) in a.iter().zip(b) {
-        let (a, b) = (a.to_complex(), b.to_complex());
-        for (a, b) in [(a.re, b.re), (a.im, b.im)] {
-            assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-        }
-    }
+    let encode = |x: &[S]| {
+        x.iter()
+            .map(|s| {
+                let z = s.to_complex();
+                [z.re.to_f64().to_bits(), z.im.to_f64().to_bits()]
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(encode(a), encode(b));
 }
 fn bound<S: Sample>(y: &[S], oracle: &[Complex<f64>], tol: &str, scale: &str, multiple: f64) {
     assert_eq!(y.len(), oracle.len());
@@ -66,17 +68,14 @@ fn lanes<S: Copy>(x: &[S], shape: [usize; 2], axis: usize) -> Vec<Vec<S>> {
         .collect()
 }
 fn replay<S: Sample>(f: &[&str]) {
-    let (x, k) = (
-        samples::<S>(f[5], S::IS_COMPLEX),
-        samples::<S>(f[6], S::IS_COMPLEX),
-    );
+    let x = samples::<S>(f[5], S::IS_COMPLEX);
+    let k = samples::<S>(f[6], S::IS_COMPLEX);
     let shape = [f[13].parse::<usize>().unwrap(), f[14].parse().unwrap()];
     let axis = f[15].parse::<usize>().unwrap();
-    let mode = match f[3] {
-        "full" => Mode::Full,
-        "same" => Mode::Same,
-        _ => Mode::Valid,
-    };
+    let mode = [Mode::Full, Mode::Same, Mode::Valid][["full", "same", "valid"]
+        .iter()
+        .position(|m| *m == f[3])
+        .unwrap()];
     let call = [convolve_axis::<S>, correlate_axis::<S>][usize::from(f[0] == "correlate_axis")];
     let one = S::from_complex(Complex::new(S::Real::ONE, S::Real::ZERO));
     let total = f[7].parse::<usize>().unwrap();
@@ -122,18 +121,11 @@ fn properties<S: Sample>(
     let m = output_len(n, k.len(), mode).unwrap();
     let oracle = samples::<Complex<f64>>(f[9], S::IS_COMPLEX);
     let xr = samples::<S>(f[12], S::IS_COMPLEX);
-    let xt = lanes(&x, shape, axis).concat();
-    let outputs = lanes(
-        &out[..total],
-        if axis == 0 { [m, other] } else { [other, m] },
-        axis,
-    );
-    let expected = lanes(
-        &oracle,
-        if axis == 0 { [m, other] } else { [other, m] },
-        axis,
-    );
-    let external = lanes(&xr, if axis == 0 { [m, other] } else { [other, m] }, axis);
+    let xt = lanes(x, shape, axis).concat();
+    let output_shape = if axis == 0 { [m, other] } else { [other, m] };
+    let outputs = lanes(out, output_shape, axis);
+    let expected = lanes(&oracle, output_shape, axis);
+    let external = lanes(&xr, output_shape, axis);
     for (j, ((values, o), xr)) in outputs.iter().zip(expected).zip(external).enumerate() {
         let tol = f[10].split(';').nth(j).unwrap();
         let scale = f[11].split(';').nth(j).unwrap();
@@ -143,17 +135,17 @@ fn properties<S: Sample>(
     let mut y = vec![S::ZERO; total];
     let batch = [convolve_batch::<S>, correlate_batch::<S>][usize::from(f[0] == "correlate_axis")];
     let lens = vec![n; other];
-    assert_eq!(batch(&xt, &lens, &k, mode, &mut y, &mut s), Ok(total));
+    assert_eq!(batch(&xt, &lens, k, mode, &mut y, &mut s), Ok(total));
     let mut t = vec![S::ZERO; total];
     assert_eq!(
-        call(&xt, [other, n], 1, &k, mode, &mut t, &mut s, &mut []),
+        call(&xt, [other, n], 1, k, mode, &mut t, &mut s, &mut []),
         Ok(total)
     );
     bits(&t, &y);
     bits(&outputs.concat(), &y);
 }
 #[test]
-fn y_rows_and_axis_properties() {
+fn reference_rows_and_axis_properties() {
     for (text, small) in [
         (include_str!("data/axis.tsv"), false),
         (include_str!("data/axis_f32.tsv"), true),

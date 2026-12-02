@@ -253,11 +253,8 @@ fn axis_run<S: Sample>(
     if axis > 1 {
         return Err(invalid("axis", "must be 0 or 1"));
     }
-    let (n, other) = if axis == 0 {
-        (rows, cols)
-    } else {
-        (cols, rows)
-    };
+    let n = if axis == 0 { rows } else { cols };
+    let other = if axis == 0 { cols } else { rows };
     not_empty("k", k.len())?;
     if mode == Mode::Valid && k.len() > n {
         return Err(invalid("k", "mode valid needs k no longer than the axis"));
@@ -269,10 +266,9 @@ fn axis_run<S: Sample>(
     let total = m.checked_mul(other).ok_or(overflow)?;
     at_least("out", out.len(), total)?;
     at_least("scratch", scratch.len(), fft_scratch_len(n, k.len())?)?;
-    let run = if correlation {
-        correlate_auto
-    } else {
-        convolve_auto
+    let run = match correlation {
+        false => convolve_auto,
+        true => correlate_auto,
     };
     if axis == 0 {
         at_least("lane", lane.len(), n.checked_add(m).ok_or(overflow)?)?;
@@ -297,10 +293,9 @@ fn axis_run<S: Sample>(
 }
 
 /// Convolve each lane of a row-major `[rows, cols]` array using [`convolve_auto`].
-/// Axis 0 produces `[m, cols]`; axis 1 produces `[rows, m]`, where `m` is
-/// [`output_len`]. Returns the total length and preserves the output tail.
-/// Scratch needs `fft_scratch_len(shape[axis], k.len())` complex values.
-/// Axis 0 also needs `shape[0] + m` samples in `lane`; axis 1 needs none.
+/// Returns the total length of `[m, cols]` (axis 0) or `[rows, m]` (axis 1),
+/// with `m = output_len(shape[axis], k.len(), mode)`; preserves the output tail.
+/// Needs full FFT scratch and axis-0 `lane` of `shape[0] + m` samples (axis 1: none).
 /// Each lane has the chosen method's accuracy and non-finite locality.
 ///
 /// # Errors
