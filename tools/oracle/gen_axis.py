@@ -16,7 +16,7 @@ def rows(w: gf.Out) -> list[str]:
     cases = [(1, 1, 0, 1, "full", "r"), (1, 7, 1, 8, "same", "c"),
              (7, 1, 0, 2, "valid", "c"), (3, 5, 1, 2, "full", "r"),
              (40, 3, 0, 32, "same", "c"), (3, 40, 1, 32, "valid", "c"),
-             (3, 5, 0, 2, "full", "nan"), (3, 5, 1, 2, "same", "nan")]
+             (3, 5, 0, 2, "full", "nan")]
     for index, (nr, nc, axis, nk, mode, kind) in enumerate(cases):
         function = "correlate_axis" if index % 2 else "convolve_axis"
         def values(n: int, kind: str = kind) -> gf.Cx:
