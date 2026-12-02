@@ -1,0 +1,27 @@
+name: circular_2d
+module: circular
+status: implemented
+row: TWO-D-CIRCULAR-CONVOLUTION
+types: [f32, f64, Complex<f32>, Complex<f64>]
+functions: [circular_convolve_2d, circular_correlate_2d]
+signatures: |
+  pub fn circular_convolve_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]) -> Result<usize, Error>
+  pub fn circular_correlate_2d<S: Sample>(x: &[S], rows: usize, k: &[S], k_rows: usize, out: &mut [S]) -> Result<usize, Error>
+summary: "Row-major 2-D circular direct sums, wrapping both axes without allocation."
+fixture: ../data/circular_2d.tsv circular_convolve_2d
+formula: "Convolution: sum_i sum_j k[i,j] x[(r-i) mod rows,(c-j) mod cols]; correlation: sum_i sum_j conj(k[i,j]) x[(r+i) mod rows,(c+j) mod cols]; i then j ascending, one sum from zero."
+range_note: "Check x nonempty; rows positive dividing x length; k nonempty; k_rows positive dividing k length; each kernel dimension <= signal dimension (k); out length >= x length. Errors write nothing; returns x length; tail unchanged. Non-finite effects local; overflow follows IEEE arithmetic."
+citations:
+  - source: "Discrete convolution and correlation definitions and recursive sum error bounds; no source text read."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given generated f64/f32 real and complex data, when reference_rows runs, then all exact Fraction sums satisfy K*(eps*scale+tiny) and all ordered errors match without writes."
+    test: tests/circular_2d.rs
+  - route: X
+    what: "Given retained NumPy ifft2(fft2(x)*fft2(padded k)) values (conjugate kernel spectrum for correlation), when reference_rows runs, then errors are <= bound + abs(X-O)."
+    test: tests/circular_2d.rs
+  - route: P
+    what: "Given one row, a shift kernel, finite grids or a NaN at the origin, when one_row_shift_sum_and_nan_locality runs, then 1-D bits agree, both axes roll, the sum rule holds and exactly the outputs using NaN are non-finite."
+    test: tests/circular_2d.rs
