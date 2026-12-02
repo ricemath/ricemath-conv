@@ -63,13 +63,9 @@ def rows(t: type) -> list[str]:
     """Cover lengths, sample kinds, spectrum shapes, regularizers, and argument error precedence."""
     result = []
     for index, (n, kind) in enumerate((n, c) for n in (1, 4, 16, 64) for c in ("r", "c")):
-        y = np.array(
-            [
-                complex(((j * 7 + 3) % 17 - 8) / 8, (j % 5 - 2) / 8 if kind == "c" else 0)
-                for j in range(n)
-            ],
-            dtype=np.complex64 if t == np.float32 else np.complex128,
-        )
+        values = [complex(((j * 7 + 3) % 17 - 8) / 8,
+                          (j % 5 - 2) / 8 if kind == "c" else 0) for j in range(n)]
+        y = np.array(values, dtype=np.complex64 if t == np.float32 else np.complex128)
         k = np.zeros(n, dtype=y.dtype)
         k[: min(n, 3)] = [1, 0.25, -0.125][: min(n, 3)]
         if index % 4 == 3:
@@ -83,13 +79,9 @@ def rows(t: type) -> list[str]:
                 dtype=t,
             )
             oracle, mirror, external, scale = evaluate(y, k, nsr, function)
-            o, m, x = (
-                np.array(
-                    flatten(v, kind if function == "wiener_deconvolve_nsr" else "r"),
-                    dtype=np.float64,
-                )
-                for v in (oracle, mirror, external)
-            )
+            output_kind = kind if function == "wiener_deconvolve_nsr" else "r"
+            o, m, x = (np.array(flatten(v, output_kind), dtype=np.float64)
+                       for v in (oracle, mirror, external))
             unit = np.finfo(t).eps * scale + np.finfo(t).tiny
             factor = generator.pow2_at_least(max(4, 4 * np.linalg.norm(m - o) / unit))
             assert np.linalg.norm(x - o) <= 4 * factor * unit

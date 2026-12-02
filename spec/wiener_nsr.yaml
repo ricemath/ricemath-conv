@@ -16,7 +16,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "60-digit mpmath DFT sums; norm bound K(eps scale+tiny). NSR scale=max(1,log2 n)||y|| Hmax(1+Hmax||k||1); GCV scale=max(1,log2 n)n||y||^2/tr^2. K least power of two >= max(4,4 mirror error units), mirror.fft. Both data files include n=1,4,16,64, real/complex, flat/ramp/wide spectra, zero kernels, lambda=1e-8,1e-2,1,1e3 and eight errors per type."
+    what: "60-digit mpmath DFT sums; norm bound K(eps scale+tiny). NSR scale=max(1,log2 n)||y|| Hmax(1+Hmax||k||1); GCV scale=max(1,log2 n)n||y||^2/tr^2. K least power of two >= max(4,4 mirror error units), mirror.fft. Both data files include n=1,4,16,64, real/complex, flat/ramp/wide spectra, zero kernels, lambda=1e-8,1e-2,1,1e3 and 25 argument errors per type."
     test: tests/wiener_nsr.rs
   - route: X
     what: "numpy FFT spectrum deconvolution and dense circulant residual lambda(CC*+lambda I)^-1, equivalent to I-A without subtractive cancellation; arithmetic in the input type, within four bounds"
