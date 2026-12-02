@@ -266,9 +266,10 @@ fn axis_run<S: Sample>(
     let total = m.checked_mul(other).ok_or(overflow)?;
     at_least("out", out.len(), total)?;
     at_least("scratch", scratch.len(), fft_scratch_len(n, k.len())?)?;
-    let run = match correlation {
-        false => convolve_auto,
-        true => correlate_auto,
+    let run = if correlation {
+        correlate_auto
+    } else {
+        convolve_auto
     };
     if axis == 0 {
         at_least("lane", lane.len(), n.checked_add(m).ok_or(overflow)?)?;
