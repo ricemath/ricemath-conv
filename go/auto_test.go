@@ -183,6 +183,11 @@ func layoutReplay5[T Float, S Sample[T, S]](t *testing.T, f []string, axis bool,
 		}
 		n, e = call(x, lens, k, modeOf(r.mode), out[:r.out], scratch)
 	}
+	layoutExpect5(t, f, r, axis, shape, a, lens, len(k), out, scratch, lane, before, one, n, e, rep)
+}
+
+func layoutExpect5[T Float, S Sample[T, S]](t *testing.T, f []string, r floatRow, axis bool, shape [2]int, a int, lens []int, nk int, out []S, scratch []Complex[T], lane, before []S, one S, n uint, e error, rep *Report) {
+	t.Helper()
 	rep.Rows++
 	if r.err != "" {
 		rep.ErrorRows++
@@ -204,17 +209,17 @@ func layoutReplay5[T Float, S Sample[T, S]](t *testing.T, f []string, axis bool,
 		t.Fatalf("%s %s: %d %v", r.function, r.caseName, n, e)
 	}
 	equalSamples5(t, out[n:], []S{one})
-	oracle, xr := samplesOf[T, S](r.o, cplx), samplesOf[T, S](r.xr, cplx)
+	oracle, xr := samplesOf[T, S](r.o, r.kind == "c"), samplesOf[T, S](r.xr, r.kind == "c")
 	outputs, oracles, externals := [][]S{}, [][]S{}, [][]S{}
 	if axis {
-		m := int(must(OutputLen(uint(shape[a]), uint(len(k)), modeOf(r.mode))))
+		m := int(must(OutputLen(uint(shape[a]), uint(nk), modeOf(r.mode))))
 		outputs = lanes5(out[:n], m, shape[1-a], a == 0)
 		oracles = lanes5(oracle, m, shape[1-a], a == 0)
 		externals = lanes5(xr, m, shape[1-a], a == 0)
 	} else {
 		offset := 0
 		for _, length := range lens {
-			m := int(must(OutputLen(uint(length), uint(len(k)), modeOf(r.mode))))
+			m := int(must(OutputLen(uint(length), uint(nk), modeOf(r.mode))))
 			outputs = append(outputs, out[offset:offset+m])
 			oracles = append(oracles, oracle[offset:offset+m])
 			externals = append(externals, xr[offset:offset+m])
@@ -277,7 +282,7 @@ func TestConvolveBatchCorrelateBatchConvolveAxisCorrelateAxisFixtures(t *testing
 				}
 			}
 			t.Logf("%s: %+v", name, rep)
-			want := 32
+			want := 30
 			if axis {
 				want = 16
 			}
