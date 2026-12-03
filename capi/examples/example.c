@@ -42,7 +42,7 @@ int main(void)
     code = rm_conv_output_len(4u, 2u, 99, &n, &detail);
     printf("output_len code %d\n", (int)code);
     printf("kind %d (%s), position %d\n", (int)rm_conv_error_kind(code),
-           rm_conv_error_kind_name(code), (int)(code / 256 - 1));
+           rm_conv_error_kind_name(code), code / 256 - 1);
     printf("field '%s', reason '%s'\n", detail.field, detail.reason);
     return 0;
 }
