@@ -73,7 +73,11 @@ type Run<T> = fn(&Case<T>) -> Pair<T>;
 impl<T: Float> Cs<T> {
     fn new(n: usize) -> Self {
         let detail = RmConvErrorDetail::default();
-        Self { buf: sentinel(n), written: UNTOUCHED, detail }
+        Self {
+            buf: sentinel(n),
+            written: UNTOUCHED,
+            detail,
+        }
     }
     fn o(&mut self) -> *mut T {
         self.buf.as_mut_ptr()
@@ -85,22 +89,18 @@ impl<T: Float> Cs<T> {
         &raw mut self.detail
     }
     fn pair(self, core: Result<usize, Error>, core_buf: Vec<T>, code: i32) -> Pair<T> {
-        let bytes: Vec<u8> = self
-            .detail
-            .field
-            .iter()
-            .map(|c| c.to_ne_bytes()[0])
-            .take_while(|b| *b != 0)
-            .collect();
-        let field = String::from_utf8_lossy(&bytes).into_owned();
+        let bytes = self.detail.field.map(|c| c.to_ne_bytes()[0]);
+        let text = bytes.split(|b| *b == 0).next().unwrap_or_default();
+        let field = String::from_utf8_lossy(text).into_owned();
+        let c = CSide {
+            code,
+            written: self.written,
+            field,
+        };
         Pair {
             core,
             core_buf,
-            c: CSide {
-                code,
-                written: self.written,
-                field,
-            },
+            c,
             c_buf: self.buf,
         }
     }
@@ -126,7 +126,7 @@ macro_rules! shape_mode {
             let core = $core(&c.x, &c.k, mode_of(c.mode), &mut core_buf);
             let (mut s, (xp, xn, kp, kn)) = (Cs::<$t>::new(c.out), lens(c));
             // SAFETY: the pointers and lengths come from live vectors that do not overlap.
-            let code = unsafe { $c(xp, xn, kp, kn, c.mode, s.out(), c.out, s.w(), s.d()) };
+            let code = unsafe { $c(xp, xn, kp, kn, c.mode, s.o(), c.out, s.w(), s.d()) };
             s.pair(core, core_buf, code)
         }
     };
@@ -142,21 +142,8 @@ macro_rules! shape_scratch {
             let mut sc = vec![RmConvComplex { re: zero, im: zero }; scratch_len(c)];
             let (mut s, (xp, xn, kp, kn)) = (Cs::<$t>::new(c.out), lens(c));
             // SAFETY: the pointers and lengths come from live vectors that do not overlap.
-            let code = unsafe {
-                $c(
-                    xp,
-                    xn,
-                    kp,
-                    kn,
-                    c.mode,
-                    sc.as_mut_ptr(),
-                    sc.len(),
-                    s.out(),
-                    c.out,
-                    s.w(),
-                    s.d(),
-                )
-            };
+            let (sp, sn) = (sc.as_mut_ptr(), sc.len());
+            let code = unsafe { $c(xp, xn, kp, kn, c.mode, sp, sn, s.o(), c.out, s.w(), s.d()) };
             s.pair(core, core_buf, code)
         }
     };
@@ -169,7 +156,7 @@ macro_rules! shape_plain {
             let core = $core(&c.x, &c.k, &mut core_buf);
             let (mut s, (xp, xn, kp, kn)) = (Cs::<$t>::new(c.out), lens(c));
             // SAFETY: the pointers and lengths come from live vectors that do not overlap.
-            let code = unsafe { $c(xp, xn, kp, kn, s.out(), c.out, s.w(), s.d()) };
+            let code = unsafe { $c(xp, xn, kp, kn, s.o(), c.out, s.w(), s.d()) };
             s.pair(core, core_buf, code)
         }
     };
@@ -273,9 +260,10 @@ fn index(names: &[&str], f: &str) -> Option<usize> {
 }
 fn case_of<T: Float>(f: &[&str]) -> Case<T> {
     let mode = index(&["full", "same", "valid"], f[3]).map_or(0, |m| i32::try_from(m).unwrap());
+    let (x, k) = (list(f[5]), list(f[6]));
     Case {
-        x: list(f[5]),
-        k: list(f[6]),
+        x,
+        k,
         mode,
         out: f[7].parse().unwrap(),
     }
@@ -345,67 +333,45 @@ fn every_row_gives_the_core_bits_or_the_expected_code() {
         "exact.tsv: {} rows replayed through both C types, {skipped} skipped",
         jobs.len()
     );
-    let shown = fails
-        .iter()
-        .take(20)
-        .cloned()
-        .collect::<Vec<_>>()
-        .join("\n");
+    let shown = first_20(&fails);
     assert!(fails.is_empty(), "{} differences:\n{shown}", fails.len());
+}
+fn first_20(lines: &[String]) -> String {
+    lines[..lines.len().min(20)].join("\n")
 }
 
 #[test]
 fn a_wrong_binding_is_reported_with_its_name() {
     // The C result of `correlate` stands in for the C result of `convolve`.
     let (jobs, _) = float_jobs::<f64>(VALUES);
-    let swapped = jobs
-        .iter()
-        .filter(|(e, _, _)| e.name == "convolve")
-        .flat_map(|(e, c, at)| {
-            let mut p = (e.f64)(c);
-            p.c_buf = (FLOATS[1].f64)(c).c_buf;
-            compare(e.name, at, &p)
-        });
-    assert!(
-        swapped
-            .into_iter()
-            .any(|l| l.starts_with("convolve ") && l.contains("output bits differ"))
-    );
+    let convolves = jobs.iter().filter(|(e, _, _)| e.name == "convolve");
+    let swapped = convolves.flat_map(|(e, c, at)| {
+        let mut p = (e.f64)(c);
+        p.c_buf = (FLOATS[1].f64)(c).c_buf;
+        compare(e.name, at, &p)
+    });
+    assert!(swapped.into_iter().any(|l| l.starts_with("convolve ") && l.ends_with("differ")));
 }
 
 /// What one C call gave: code, count, field and the bits of the output.
-#[derive(Debug, PartialEq)]
-struct Summary(CSide, Vec<u64>);
-enum Job {
-    Float(&'static Entry, Case<f64>),
-    Exact(&'static Exact, Vec<usize>),
-}
-fn run_job(j: &Job) -> Summary {
-    match j {
-        Job::Float(e, c) => {
-            let p = (e.f64)(c);
-            Summary(p.c, bits(&p.c_buf))
-        }
-        Job::Exact(e, a) => Summary((e.run)(a, false).c, Vec::new()),
-    }
-}
+type Summary = (CSide, Vec<u64>);
+type Job<'a> = Box<dyn Fn() -> Summary + Sync + 'a>;
 
 #[test]
 fn four_threads_give_the_serial_codes_and_bits() {
     let wanted = ["convolve", "fftconvolve", "circular_convolve"];
     let (floats, _) = float_jobs::<f64>(VALUES);
-    let float_jobs = floats
-        .into_iter()
-        .filter(|(e, _, _)| wanted.contains(&e.name));
-    let mut jobs: Vec<Job> = float_jobs.map(|(e, c, _)| Job::Float(e, c)).collect();
-    let (exacts, _) = exact_jobs();
-    jobs.extend(
-        exacts
-            .into_iter()
-            .filter(|(e, _, _)| e.name == "fft_len")
-            .map(|(e, a, _)| Job::Exact(e, a)),
-    );
-    let serial: Vec<Summary> = jobs.iter().map(run_job).collect();
+    let mut jobs: Vec<Job> = Vec::new();
+    for (e, c, _) in floats.into_iter().filter(|(e, _, _)| wanted.contains(&e.name)) {
+        jobs.push(Box::new(move || {
+            let p = (e.f64)(&c);
+            (p.c, bits(&p.c_buf))
+        }));
+    }
+    for (e, a, _) in exact_jobs().0.into_iter().filter(|(e, _, _)| e.name == "fft_len") {
+        jobs.push(Box::new(move || ((e.run)(&a, false).c, Vec::new())));
+    }
+    let serial: Vec<Summary> = jobs.iter().map(|j| j()).collect();
     let n = jobs.len();
     let bad: Vec<String> = std::thread::scope(|s| {
         let (jobs, serial) = (&jobs, &serial);
@@ -415,28 +381,17 @@ fn four_threads_give_the_serial_codes_and_bits() {
                     let mut bad = Vec::new();
                     for pass in 0..3 {
                         let start = (t * 37 + pass * 11) % n;
-                        for i in (0..n)
-                            .map(|i| (start + i) % n)
-                            .filter(|i| run_job(&jobs[*i]) != serial[*i])
-                        {
-                            bad.push(format!(
-                                "thread {t} pass {pass} job {i} differs from the serial run"
-                            ));
+                        let order = (0..n).map(|i| (start + i) % n);
+                        for i in order.filter(|i| jobs[*i]() != serial[*i]) {
+                            bad.push(format!("thread {t} pass {pass} job {i} differs"));
                         }
                     }
                     bad
                 })
             })
             .collect();
-        handles
-            .into_iter()
-            .flat_map(|h| h.join().unwrap())
-            .collect()
+        handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
     });
     println!("thread test: {n} jobs, 4 threads, 3 passes");
-    assert!(
-        bad.is_empty(),
-        "{}",
-        bad.iter().take(20).cloned().collect::<Vec<_>>().join("\n")
-    );
+    assert!(bad.is_empty(), "{}", first_20(&bad));
 }
