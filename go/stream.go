@@ -37,7 +37,7 @@ func NewOverlapSave[T Float, S Sample[T, S]](k []S, block uint, scratch []Comple
 	}
 	clear(history)
 	load[T](spectrum, k, false)
-	if err = fft(spectrum, w, false); err != nil {
+	if err := fft(spectrum, w, false); err != nil {
 		return nil, err
 	}
 	return &OverlapSave[T, S]{block: block, spectrum: spectrum, work: work, twiddle: w, history: history}, nil

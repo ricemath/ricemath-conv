@@ -27,7 +27,10 @@ func autoRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Co
 	if e := buffers5(uint(len(x)), uint(len(k)), 0, len(out), len(scratch)); e != nil {
 		return 0, e
 	}
-	m, _ := ChooseMethod(uint(len(x)), uint(len(k)), isComplex5[T, S](), allFinite(x) && allFinite(k)) // Lengths checked above.
+	m, e := ChooseMethod(uint(len(x)), uint(len(k)), isComplex5[T, S](), allFinite(x) && allFinite(k))
+	if e != nil {
+		return 0, e
+	}
 	switch m {
 	case MethodDirect:
 		return directRun[T](x, k, mode, out, corr)
@@ -92,7 +95,10 @@ func batchRun5[T Float, S Sample[T, S]](x []S, lens []int, k []S, mode Mode, out
 		return 0, e
 	}
 	for _, n := range lens {
-		m, _ := OutputLen(uint(n), uint(len(k)), mode) // Already checked for every lane.
+		m, e := OutputLen(uint(n), uint(len(k)), mode)
+		if e != nil {
+			return 0, e
+		}
 		if _, e = autoRun(x[:n], k, mode, out[:m], scratch, corr); e != nil {
 			return 0, e
 		}
@@ -133,7 +139,7 @@ func axisRun5[T Float, S Sample[T, S]](x []S, shape [2]int, axis int, k []S, mod
 		return 0, tooLarge()
 	}
 	total := uint(m) * uint(other)
-	if e = buffers5(uint(n), uint(len(k)), total, len(out), len(scratch)); e != nil {
+	if e := buffers5(uint(n), uint(len(k)), total, len(out), len(scratch)); e != nil {
 		return 0, e
 	}
 	if axis == 0 && uint(len(lane)) < uint(n)+uint(m) {
