@@ -108,8 +108,10 @@ func floatRowOf(f []string) floatRow {
 	if f[10] == "-" {
 		factor = "0"
 	}
-	r := floatRow{function: f[0], caseName: f[1], kind: f[2], mode: f[3], param: f[4],
-		x: list(f[5]), k: list(f[6]), out: usizeOf(f[7]), tol: tol, factor: num(factor)}
+	r := floatRow{
+		function: f[0], caseName: f[1], kind: f[2], mode: f[3], param: f[4],
+		x: list(f[5]), k: list(f[6]), out: usizeOf(f[7]), tol: tol, factor: num(factor),
+	}
 	if f[8] != "-" {
 		r.err = f[8]
 	}
