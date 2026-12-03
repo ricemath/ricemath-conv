@@ -10,31 +10,20 @@ use Math::RiceMath::Conv::Error ();
 
 our $VERSION = '0.1.0';
 
+# Record layouts of the C header: the detail struct and the two complex structs.
 {
 
     package Math::RiceMath::Conv::FFI::Detail;
     use FFI::Platypus::Record;
     record_layout_1(
-        int32         => 'code',
-        uint32        => 'set',
-        uint64        => 'expected',
-        uint64        => 'found',
-        uint64        => 'index',
-        double        => 'expected_value',
-        double        => 'found_value',
-        'string(32)'  => 'field',
-        'string(128)' => 'reason',
+        int32 => 'code', uint32 => 'set', uint64 => 'expected', uint64 => 'found',
+        uint64 => 'index', double => 'expected_value', double => 'found_value',
+        'string(32)' => 'field', 'string(128)' => 'reason',
     );
-}
-
-{
 
     package Math::RiceMath::Conv::FFI::Complex;
     use FFI::Platypus::Record;
     record_layout_1( double => 're', double => 'im' );
-}
-
-{
 
     package Math::RiceMath::Conv::FFI::ComplexF32;
     use FFI::Platypus::Record;
@@ -43,38 +32,25 @@ our $VERSION = '0.1.0';
 
 my $platypus;
 
-sub _default_path {
-    my $here = abs_path(__FILE__);
-    my @dirs = File::Spec->splitdir($here);
-    splice @dirs, -6;
-    my $ext = $^O eq 'darwin' ? 'dylib' : 'so';
-    return File::Spec->catfile( @dirs, 'target', 'release', "libricemath_conv_capi.$ext" );
-}
-
 sub library_path {
-    my $default = _default_path();
+    my @dirs = File::Spec->splitdir( abs_path(__FILE__) );
+    splice @dirs, -6;
+    my $ext     = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $default = File::Spec->catfile( @dirs, 'target', 'release', "libricemath_conv_capi.$ext" );
     my $env     = $ENV{RICEMATH_CONV_LIB};
     my $path    = defined $env && length $env ? $env : $default;
     return $path if -f $path;
-    my $given = defined $env && length $env ? $env : '(unset)';
     Math::RiceMath::Conv::Error::LibraryNotFound->throw(
-        message => "C library not found: RICEMATH_CONV_LIB=$given; default path $default",
-    );
-}
-
-sub _platypus {
-    return $platypus if defined $platypus;
-    my $ffi = FFI::Platypus->new( api => 2, lib => library_path() );
-    $ffi->type( 'record(Math::RiceMath::Conv::FFI::Detail)'     => 'detail_t' );
-    $ffi->type( 'record(Math::RiceMath::Conv::FFI::Complex)'    => 'complex_t' );
-    $ffi->type( 'record(Math::RiceMath::Conv::FFI::ComplexF32)' => 'complex_f32_t' );
-    $platypus = $ffi;
-    return $platypus;
+        message => 'C library not found: RICEMATH_CONV_LIB=' . ( $env // '(unset)' ) . "; default path $default" );
 }
 
 sub function {
     my ( $c_name, $types ) = @_;
-    return _platypus()->function( $c_name => $types => 'sint32' );
+    if ( !$platypus ) {
+        $platypus = FFI::Platypus->new( api => 2, lib => library_path() );
+        $platypus->type( 'record(Math::RiceMath::Conv::FFI::Detail)' => 'detail_t' );
+    }
+    return $platypus->function( $c_name => $types => 'sint32' );
 }
 
 1;
@@ -87,10 +63,9 @@ Math::RiceMath::Conv::FFI - Internal FFI::Platypus loader of Math::RiceMath::Con
 
 =head1 DESCRIPTION
 
-Internal module. It finds the C library, loads it with FFI::Platypus, and
-defines the record types of the C header. The library path is the value of
-C<RICEMATH_CONV_LIB>, else C<target/release/libricemath_conv_capi.so>
-(C<.dylib> on macOS) under the repository root. When the file is missing, it
+Internal module. It loads the C library from C<RICEMATH_CONV_LIB>, else from
+C<target/release/libricemath_conv_capi.so> (C<.dylib> on macOS) under the
+repository root, and defines the record types of the C header. A missing file
 throws C<Math::RiceMath::Conv::Error::LibraryNotFound>.
 
 =head1 FUNCTIONS
@@ -101,7 +76,6 @@ Returns the path of the C library or throws.
 
 =head2 function
 
-Takes a C name and a list of argument types. Returns an FFI::Platypus function
-object whose return type is a 32-bit code.
+Takes a C name and argument types. Returns a function object that returns a code.
 
 =cut
