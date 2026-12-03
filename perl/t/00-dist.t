@@ -78,8 +78,8 @@ SH
     chmod 0755, "$bin/perl";
     local $ENV{PATH}                = "$bin:$ENV{PATH}";
     local $ENV{PERL_GATE_REAL_PERL} = $^X;
-    my $program = "set -euo pipefail\nstep() { :; }\n$syntax";
-    open my $output, '-|', 'bash', '-c', $program;
+    my $program = "set -euo pipefail\n" . 'cd "$1"' . "\nstep() { :; }\n$syntax";
+    open my $output, '-|', 'bash', '-c', $program, 'Perl gate syntax', "$dist/..";
     my $text    = do { local $/ = undef; <$output> };
     my $success = close $output;
     ok $success, 'syntax checks succeed without Test2';
