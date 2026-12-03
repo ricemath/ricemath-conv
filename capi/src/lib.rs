@@ -101,10 +101,13 @@ fn text<const N: usize>(value: &str) -> [c_char; N] {
 }
 fn positioned(kind: i32, position: Option<usize>) -> i32 {
     position
-        .and_then(|p| i32::try_from(p).ok())
-        .and_then(|p| p.checked_add(1))
-        .and_then(|p| p.checked_mul(256))
-        .and_then(|p| p.checked_add(kind))
+        .and_then(|p| {
+            i32::try_from(p)
+                .ok()?
+                .checked_add(1)?
+                .checked_mul(256)?
+                .checked_add(kind)
+        })
         .unwrap_or(kind)
 }
 /// Map a core error to its C kind and optional parameter position.
@@ -317,7 +320,7 @@ mod tests {
     boundary_test!(boundary_f32, rm_conv_output_len_f32);
     #[test]
     fn detail_layout_and_text() {
-        assert_eq!(mem::size_of::<RmConvErrorDetail>(), 208);
+        assert_eq!(size_of::<RmConvErrorDetail>(), 208);
         macro_rules! offsets {
             ($($field:ident: $offset:literal),*) => { $(assert_eq!(mem::offset_of!(RmConvErrorDetail, $field), $offset);)* };
         }
