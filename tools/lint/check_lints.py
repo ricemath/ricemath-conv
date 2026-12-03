@@ -162,27 +162,21 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     if executable is None:
         return set()
     # Execute the resolved Ruff binary with source paths as arguments, without a shell.
-    result = subprocess.run(
-        [
-            executable,
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--output-format",
-            "json",
-            *paths,
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode not in {0, 1}:
-        message = f"ruff failed: {result.stderr.strip()}"
+    arguments = [
+        "check",
+        "--config",
+        "tools/lint/ruff.toml",
+        "--output-format",
+        "json",
+        *paths,
+    ]
+    returncode, stdout, stderr = asyncio.run(run_captured(executable, arguments, root))
+    if returncode not in {0, 1}:
+        message = f"ruff failed: {stderr.strip()}"
         raise ValueError(message)
     return {
         (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
-        for item in json.loads(result.stdout)
+        for item in json.loads(stdout)
     }
 
 
