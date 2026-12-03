@@ -15,7 +15,6 @@ skip_all 'FFI::Platypus is not installed'   if !eval { require FFI::Platypus; 1 
 require Math::RiceMath::Conv;
 require Math::RiceMath::Conv::FFI;
 
-# module, function, argument names
 my @FUNC = (
     [ mode     => output_len            => qw(nx nk mode) ],
     [ mode     => fft_len               => qw(nx nk) ],
@@ -56,7 +55,6 @@ while ( my $line = <$fh> ) {
 }
 close $fh;
 
-# Builds the argument list of a fixture row: the flat row values become the named arguments.
 
 sub row_args {
     my ( $f,    $suffix, $row, $size ) = @_;
@@ -103,6 +101,7 @@ for my $f (@FUNC) {
             };
     }
 }
+
 
 
 sub c_field_position {
