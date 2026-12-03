@@ -59,7 +59,7 @@ sub function {
     my ( $c_name, $types ) = @_;
     if ( !$platypus ) {
         $platypus = FFI::Platypus->new( api => 2, lib => library_path() );
-        $platypus->type( 'record(Math::RiceMath::Conv::FFI::Detail)' => 'detail_t' );
+        $platypus->type( 'record(Math::RiceMath::Conv::FFI::Detail)*' => 'detail_t' );
     }
     return $platypus->function( $c_name => $types => 'sint32' );
 }
