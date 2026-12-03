@@ -14,3 +14,4 @@ Gate stopped at Go staticcheck because its default cache is read-only in the san
 Final changed-file lint checks pass: perlcritic, podchecker, and git diff --check. Cache-redirected gate is progressing through its remaining checks; no protected source or fixture files changed.
 The cache-redirected gate has reached Go lint without the earlier read-only cache error. Perl code, tests, POD, and formatting checks remain clean.
 Go lint reports zero issues; race tests and benchmarks pass. Gate is checking cross builds before the C, WebAssembly, and Perl final steps.
+Gate reached Perl formatting and found that PERL5LIB selects a different perltidy module version. Reformatted the changed Perl module and new test using the gate environment; rerunning the full gate with warm caches.

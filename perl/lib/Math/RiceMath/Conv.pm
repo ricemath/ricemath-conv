@@ -61,11 +61,11 @@ sub _buffer {
     my $count = scalar @{$value};
     croak 'shape must contain two dimensions' if $name eq 'shape' && $count != 2;
     my $cells = $name eq 'scratch' && !$real_scratch ? 2 * $count : $count;
-    $keep->{$name}
-        = ( $name =~ /\A(?:x|y|k|nsr|history|lens|shape)\z/x
+    $keep->{$name} = (
+        $name =~ /\A(?:x|y|k|nsr|history|lens|shape)\z/x
         ? pack( "${fmt}*", @{$value} )
-        : "\0" x ( $cells * $size ) )
-        . ( "\0" x 16 );
+        : "\0" x ( $cells * $size )
+    ) . ( "\0" x 16 );
     require FFI::Platypus::Buffer;
     my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $keep->{$name} );
     return $name eq 'shape' ? ($pointer) : ( $pointer, $count );
