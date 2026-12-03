@@ -205,13 +205,7 @@ func replayWienerNsr[T Float, S Sample[T, S]](t *testing.T, c []string) {
 			if n != uint(len(y)) {
 				t.Fatal("length", n)
 			}
-			for _, v := range out[:n] {
-				z := v.ToComplex()
-				actual = append(actual, float64(z.Re))
-				if c[2] == "c" {
-					actual = append(actual, float64(z.Im))
-				}
-			}
+			actual = wienerFlatten[T](out[:n], c[2] == "c")
 		}
 	} else {
 		var g T
@@ -421,4 +415,16 @@ func wienerBounds(t *testing.T, actual []float64, c []string, columns []int, bou
 			t.Fatalf("%s %s: error %g bound %g", c[0], c[1], d, factor*bound)
 		}
 	}
+}
+
+func wienerFlatten[T Float, S Sample[T, S]](v []S, complexKind bool) []float64 {
+	out := make([]float64, 0, 2*len(v))
+	for _, s := range v {
+		z := s.ToComplex()
+		out = append(out, float64(z.Re))
+		if complexKind {
+			out = append(out, float64(z.Im))
+		}
+	}
+	return out
 }
