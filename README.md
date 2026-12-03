@@ -4,6 +4,8 @@ Compute one-dimensional discrete convolution, correlation and Wiener deconvoluti
 
 A pure Go port of every function is in `go/` (package `conv`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+A Perl dist `perl/` (Math::RiceMath::Conv, not on CPAN) binds the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
+
 ## Status: release 0.1 is ready for the owner's decision
 
 All rows of release 0.1 are done: the modes and length helpers, the direct, FFT, overlap-add and
