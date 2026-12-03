@@ -3,7 +3,6 @@ package conv
 // OverlapSave computes sum_j k[j]*x[t-j] by FFT with len(k)-1 history
 // samples. Units are input times kernel; constructor and method errors follow.
 type OverlapSave[T Float, S Sample[T, S]] struct {
-	nk                      int
 	block                   uint
 	spectrum, work, twiddle []Complex[T]
 	history                 []S
@@ -43,7 +42,7 @@ func NewOverlapSave[T Float, S Sample[T, S]](k []S, block uint, scratch []Comple
 	if err = fft(spectrum, w, false); err != nil {
 		return nil, err
 	}
-	return &OverlapSave[T, S]{nk: len(k), block: block, spectrum: spectrum, work: work, twiddle: w, history: history}, nil
+	return &OverlapSave[T, S]{block: block, spectrum: spectrum, work: work, twiddle: w, history: history}, nil
 }
 
 func (s *OverlapSave[T, S]) transform(input, output []S) error {
@@ -82,10 +81,9 @@ func (s *OverlapSave[T, S]) shift(m int, tail []S) {
 	}
 }
 
-// Process filters history ++ input by FFT multiplication and inverse scaling
-// by 1/N; returns len(input) samples in input times kernel units.
-// InvalidInputError checks input empty or longer than block, then short output.
-// Nonfinite samples are not checked and propagate through their FFT window.
+// Process filters history ++ input by FFT(k), scaling by 1/N; returns len(input)
+// samples in input times kernel units. InvalidInputError checks input empty or
+// longer than block, then short output. Nonfinite samples propagate unchecked.
 func (s *OverlapSave[T, S]) Process(input, output []S) (uint, error) {
 	if err := notEmpty("input", len(input)); err != nil {
 		return 0, err
@@ -107,7 +105,7 @@ func (s *OverlapSave[T, S]) Process(input, output []S) (uint, error) {
 // times kernel units, returning its length in samples and resetting history.
 // InvalidInputError names output when shorter than len(k)-1.
 func (s *OverlapSave[T, S]) Flush(output []S) (uint, error) {
-	total := s.nk - 1
+	total := len(s.history)
 	if err := atLeast("output", len(output), total); err != nil {
 		return 0, err
 	}
@@ -143,12 +141,11 @@ func ComputeOverlapSave[T Float, S Sample[T, S]](x, k []S, block uint, out []S, 
 	if uint(len(out)) < total {
 		return 0, invalid("out", "too short")
 	}
-	for at := 0; at < len(x); {
+	for at := 0; at < len(x); at += int(min(block, uint(len(x)-at))) {
 		m := int(min(block, uint(len(x)-at)))
 		if _, err = s.Process(x[at:at+m], out[at:at+m]); err != nil {
 			return 0, err
 		}
-		at += m
 	}
 	if _, err = s.Flush(out[len(x):]); err != nil {
 		return 0, err
@@ -156,9 +153,8 @@ func ComputeOverlapSave[T Float, S Sample[T, S]](x, k []S, block uint, out []S, 
 	return total, nil
 }
 
-// DirectFir computes sum_j k[j]*x[t-j] in ascending kernel order, with
-// newest-first caller history and zero latency. Units are input times kernel.
-// Use NewDirectFir; methods report InvalidInputError for invalid buffers.
+// DirectFir computes sum_j k[j]*x[t-j] in ascending j, with newest-first history.
+// Units are input times kernel; methods return InvalidInputError for bad buffers.
 type DirectFir[T Float, S Sample[T, S]] struct {
 	k, history []S
 	seen       int
@@ -174,8 +170,8 @@ func checkFirHistory[S any](k, history []S) error {
 	return nil
 }
 
-// NewDirectFir borrows k and zeros len(k)-1 history samples for
-// y[t]=sum_j k[j]*x[t-j], in input times kernel units.
+// NewDirectFir borrows k and zeros len(k)-1 history samples for sum_j k[j]*x[t-j]
+// in input times kernel units.
 // InvalidInputError checks empty k, then wrong history length.
 func NewDirectFir[T Float, S Sample[T, S]](k, history []S) (*DirectFir[T, S], error) {
 	if err := checkFirHistory(k, history); err != nil {
@@ -211,9 +207,8 @@ func (s *DirectFir[T, S]) Process(input, output []S) (uint, error) {
 	return uint(len(input)), nil
 }
 
-// Flush writes and returns len(k)-1 tail samples, summing ascending kernel
-// indices over available history, then resets. Units are input times kernel.
-// InvalidInputError names output when too short, without changing state or buffers.
+// Flush sums ascending k[j]*history[j-q-1], writing len(k)-1 tail samples in
+// input times kernel units, then resets. InvalidInputError names short output.
 func (s *DirectFir[T, S]) Flush(output []S) (uint, error) {
 	n := len(s.history)
 	if err := atLeast("output", len(output), n); err != nil {

@@ -38,19 +38,6 @@ func runStream(t *testing.T, s *OverlapSave[float64, rf], x []rf, nk int, splits
 	return out
 }
 
-func sampleBits[T Float, S Sample[T, S]](t *testing.T, a, b []S) {
-	t.Helper()
-	if len(a) != len(b) {
-		t.Fatal("sample lengths differ")
-	}
-	for i, v := range a {
-		p, q := v.ToComplex(), b[i].ToComplex()
-		if math.Float64bits(float64(p.Re)) != math.Float64bits(float64(q.Re)) || math.Float64bits(float64(p.Im)) != math.Float64bits(float64(q.Im)) {
-			t.Fatalf("sample %d: %v != %v", i, p, q)
-		}
-	}
-}
-
 func firCase[T Float, S Sample[T, S]](c Case[S]) ([]S, error) {
 	nh := max(0, len(c.K)-1)
 	if c.Param == "history" {
