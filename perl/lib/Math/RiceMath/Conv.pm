@@ -3,12 +3,12 @@ package Math::RiceMath::Conv;
 use 5.020;
 use strict;
 use warnings;
-use Carp                         qw(croak);
-use Exporter                     qw(import);
-use FFI::Platypus::Buffer        qw(scalar_to_buffer);
-use Symbol                       qw(qualify_to_ref);
-use Math::RiceMath::Conv::Error  ();
-use Math::RiceMath::Conv::FFI    ();
+use Carp                  qw(croak);
+use Exporter              qw(import);
+use FFI::Platypus::Buffer qw(scalar_to_buffer);
+use Symbol                qw(qualify_to_ref);
+use Math::RiceMath::Conv::Error ();
+use Math::RiceMath::Conv::FFI ();
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
