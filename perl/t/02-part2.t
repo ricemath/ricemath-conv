@@ -129,7 +129,7 @@ subtest 'Given the export list, when read, then every name has POD' => sub {
     close $in;
     my @names = @Math::RiceMath::Conv::EXPORT_OK;
     is scalar @names, 30, 'thirty exported names';
-    like $text, qr/^=head2\s+\Q$_\E$/mx, "POD for $_" for @names;
+    like $text, qr/^=item\s+\Q$_\E$/mx, "POD for $_" for @names;
     like $text, qr/^=head1\s+ERRORS$/mx, 'POD for ERRORS';
 };
 

@@ -117,67 +117,71 @@ and C<fftcorrelate(x, k, mode, out, scratch)>.
 
 =head1 FUNCTIONS
 
-=head2 output_len
+=over 4
 
-=head2 output_len_f32
+=item output_len
 
-=head2 fft_len
+=item output_len_f32
 
-=head2 fft_len_f32
+=item fft_len
 
-=head2 fft_scratch_len
+=item fft_len_f32
 
-=head2 fft_scratch_len_f32
+=item fft_scratch_len
 
-=head2 oa_block_len
+=item fft_scratch_len_f32
 
-=head2 oa_block_len_f32
+=item oa_block_len
 
-=head2 oa_scratch_len
+=item oa_block_len_f32
 
-=head2 oa_scratch_len_f32
+=item oa_scratch_len
 
-=head2 stream_scratch_len
+=item oa_scratch_len_f32
 
-=head2 stream_scratch_len_f32
+=item stream_scratch_len
 
-=head2 wiener_scratch_len
+=item stream_scratch_len_f32
 
-=head2 wiener_scratch_len_f32
+=item wiener_scratch_len
 
-=head2 circular_convolve
+=item wiener_scratch_len_f32
 
-=head2 circular_convolve_f32
+=item circular_convolve
 
-=head2 circular_correlate
+=item circular_convolve_f32
 
-=head2 circular_correlate_f32
+=item circular_correlate
 
-=head2 circular_convolve_2d
+=item circular_correlate_f32
 
-=head2 circular_convolve_2d_f32
+=item circular_convolve_2d
 
-=head2 circular_correlate_2d
+=item circular_convolve_2d_f32
 
-=head2 circular_correlate_2d_f32
+=item circular_correlate_2d
 
-=head2 convolve
+=item circular_correlate_2d_f32
 
-=head2 convolve_f32
+=item convolve
 
-=head2 correlate
+=item convolve_f32
 
-=head2 correlate_f32
+=item correlate
 
-=head2 fftconvolve
+=item correlate_f32
 
-=head2 fftconvolve_f32
+=item fftconvolve
 
-=head2 fftcorrelate
+=item fftconvolve_f32
 
-=head2 fftcorrelate_f32
+=item fftcorrelate
+
+=item fftcorrelate_f32
 
 The C<_f32> names are the single precision twins. See DESCRIPTION for the arguments.
+
+=back
 
 =head1 ERRORS
 
