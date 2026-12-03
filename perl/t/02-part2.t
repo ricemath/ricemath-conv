@@ -53,6 +53,7 @@ my %rows;
 ## no critic (InputOutput::RequireBriefOpen) -- Stream generated rows without retaining the entire input.
 open my $fh, '<', $results;
 while ( my $line = <$fh> ) {
+    chomp $line;
     my ( $tag, $type, $name, $case, $args, $out, $status, $field ) = split /\t/x, $line;
     next if $tag ne 'R';
     push @{ $rows{"$type $name"} },
@@ -128,12 +129,17 @@ for my $module (qw(mode circular direct fftconv)) {
         my $error = dies { Math::RiceMath::Conv->can( $f->[1] )->( @{$in} ) };
         my $kind  = $row->{status} & 0xFF;
         isa_ok $error, ["Math::RiceMath::Conv::Error::$CLASS[$kind]"], 'class';
-        is $error->status, $row->{status}, 'status';
-        is $error->kind,   $kind,          'kind';
-        is $error->field,  $row->{field},  'field';
-        is $error->position, $row->{status} >= 256 ? ( $row->{status} >> 8 ) - 1 : undef,
-            'position';
-        like "$error", qr/\Q$row->{field}\E/x, 'message';
+
+        # The replay carries WASM kinds; C additionally encodes the argument position.
+        my $field = $row->{field};
+        $field = 'k' if $module ne 'mode' && $field eq 'nk';
+        my %position = $module eq 'mode' ? ( nx => 0, nk => 1, ny => 0 ) : ( x => 0, k => 2 );
+        my $position = $position{$field};
+        is $error->status,   $kind + 256 * ( $position + 1 ), 'status';
+        is $error->kind,     $kind,                           'kind';
+        is $error->field,    $field,                          'field';
+        is $error->position, $position,                       'position';
+        like "$error", qr/\Q$field\E/x, 'message';
     };
 }
 
