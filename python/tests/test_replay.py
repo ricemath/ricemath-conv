@@ -8,6 +8,9 @@ import os
 import struct
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
+from unittest.mock import patch
+
+import pytest
 
 import ricemath_conv as rc
 
@@ -289,3 +292,42 @@ def test_fixture_rows_replay() -> None:
         if difference and len(differences) < 10:
             differences.append(difference)
     assert not differences, "\n".join(differences)
+
+
+def test_missing_results_variable_fails() -> None:
+    """Given no results variable, reading fails and names the required variable."""
+    with (
+        patch.dict(os.environ, clear=True),
+        pytest.raises(AssertionError, match="RICEMATH_CONV_RESULTS"),
+    ):
+        read_results()
+
+
+def test_incomplete_results_rejected() -> None:
+    """Given a truncated or malformed stream, reading fails before replay."""
+    for text, message in (
+        ("", "missing END"),
+        ("R", "bad replay line"),
+        ("END 0\nEND 0", "data after END"),
+    ):
+        with (
+            patch.dict(os.environ, {"RICEMATH_CONV_RESULTS": "unused"}),
+            patch.object(Path, "read_text", return_value=text),
+            pytest.raises(AssertionError, match=message),
+        ):
+            read_results()
+
+
+def test_changed_results_rejected() -> None:
+    """Given real fixture rows, a changed result bit, status or field is detected."""
+    rows, _ = read_results()
+    success = next(row for row in rows if row.status == 0 and row.results)
+    failure = next(row for row in rows if row.status != 0 and row.detail != "-")
+    changed = f"{int(success.results[0], 16) ^ 1:016x}"
+    for row in (
+        success._replace(results=(changed, *success.results[1:])),
+        success._replace(results=()),
+        failure._replace(status=0),
+        failure._replace(detail=failure.detail + "_changed"),
+    ):
+        assert compare_call(row) is not None, f"missed change: {row}"
