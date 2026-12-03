@@ -38,28 +38,22 @@ func autoRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Co
 	}
 }
 
-// ConvolveAuto computes sum_j k[j]*x[t-j] using ChooseMethod, in x times k
-// units, returning OutputLen samples. Nonfinite inputs use direct sums.
+// ConvolveAuto computes sum_j k[j]*x[t-j] via ChooseMethod in x times k units.
+// Returns OutputLen samples; nonfinite inputs use direct sums.
 // Errors before writes: InvalidInputError for x, k, valid-mode k, out, scratch
 // in order; NoValueError for length overflow. Scratch needs FftScratchLen.
 func ConvolveAuto[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Complex[T]) (uint, error) {
 	return autoRun(x, k, mode, out, scratch, false)
 }
 
-// CorrelateAuto computes ConvolveAuto(x,reverse(conj(k))); units, returned
-// sample count, buffer rules and ordered errors follow ConvolveAuto.
+// CorrelateAuto computes ConvolveAuto(x,reverse(conj(k))); units and errors follow ConvolveAuto.
 func CorrelateAuto[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Complex[T]) (uint, error) {
 	return autoRun(x, k, mode, out, scratch, true)
 }
 
 func checkBatch5(nx int, lens []int, nk int, mode Mode, out, scratch int) (uint, error) {
-	for _, c := range []struct {
-		name string
-		n    int
-	}{{"x", nx}, {"lens", len(lens)}} {
-		if e := notEmpty(c.name, c.n); e != nil {
-			return 0, e
-		}
+	if e := notEmpty("x", nx); e != nil {
+		return 0, e
 	}
 	sum, maxLen, minLen := 0, 1, nx
 	for _, n := range lens {
@@ -115,8 +109,7 @@ func ConvolveBatch[T Float, S Sample[T, S]](x []S, lens []int, k []S, mode Mode,
 	return batchRun5(x, lens, k, mode, out, scratch, false)
 }
 
-// CorrelateBatch concatenates CorrelateAuto(x lane,k); units, sample count,
-// buffer requirements and ordered errors follow ConvolveBatch.
+// CorrelateBatch concatenates CorrelateAuto(x lane,k); units and errors follow ConvolveBatch.
 func CorrelateBatch[T Float, S Sample[T, S]](x []S, lens []int, k []S, mode Mode, out []S, scratch []Complex[T]) (uint, error) {
 	return batchRun5(x, lens, k, mode, out, scratch, true)
 }
@@ -176,8 +169,7 @@ func ConvolveAxis[T Float, S Sample[T, S]](x []S, shape [2]int, axis int, k []S,
 	return axisRun5(x, shape, axis, k, mode, out, scratch, lane, false)
 }
 
-// CorrelateAxis applies CorrelateAuto to each lane; units, sample count, layout,
-// buffer requirements and ordered errors follow ConvolveAxis.
+// CorrelateAxis applies CorrelateAuto to each lane; units and errors follow ConvolveAxis.
 func CorrelateAxis[T Float, S Sample[T, S]](x []S, shape [2]int, axis int, k []S, mode Mode, out []S, scratch []Complex[T], lane []S) (uint, error) {
 	return axisRun5(x, shape, axis, k, mode, out, scratch, lane, true)
 }
