@@ -11,3 +11,5 @@ Initial audit: 58 assessed, 3 missed, 0 timeouts; waiting for completion.
 Initial audit: 69 assessed, 3 missed, 0 timeouts; waiting for completion.
 Initial audit: 85 assessed, 4 missed, 0 timeouts; waiting for completion.
 Initial audit: 95 assessed, 5 missed, 0 timeouts; waiting for completion.
+The first gate passed Rust checks but staticcheck could not write its default cache in the restricted environment; the final gate will use caches under target/ without changing repository configuration.
+Initial audit: 109 assessed, 5 missed, 0 timeouts; waiting for completion.
