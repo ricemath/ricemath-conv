@@ -18,7 +18,7 @@ for my $name (@FIELDS) {
 }
 
 for my $sub ( grep {defined} @CLASS, 'LibraryNotFound' ) {
-    @{ __PACKAGE__ . "::${sub}::ISA" } = (__PACKAGE__);
+    @{ *{ qualify_to_ref( "${sub}::ISA", __PACKAGE__ ) }{ARRAY} // \do { my @isa } } = (__PACKAGE__);
 }
 
 sub throw {

@@ -15,6 +15,15 @@ skip_all 'FFI::Platypus is not installed' if !eval { require FFI::Platypus; 1 };
 require Math::RiceMath::Conv;
 require Math::RiceMath::Conv::FFI;
 
+subtest 'Given the error classes, when thrown, then each inherits the base accessors' => sub {
+    for my $kind ( 1 .. 5 ) {
+        my $error = dies { Math::RiceMath::Conv::Error->throw( kind => $kind, status => $kind ) };
+        isa_ok $error, ['Math::RiceMath::Conv::Error'];
+        is $error->status, $kind, 'inherited status accessor';
+        ok length "$error", 'inherited string conversion';
+    }
+};
+
 # module, function, argument names
 my @FUNC = (
     [ mode => output_len => qw(nx nk mode) ],
