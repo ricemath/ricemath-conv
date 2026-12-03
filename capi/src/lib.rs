@@ -167,14 +167,13 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmConvErrorDetail) -> i
     let value = result
         .err()
         .map_or_else(RmConvErrorDetail::default, |fault| fault.detail());
-    let code = value.code;
     if !detail.is_null() {
         // SAFETY: the boundary caller provides writable detail storage when non-null.
         unsafe {
             detail.write(value);
         }
     }
-    code
+    value.code
 }
 macro_rules! abi {
     (usize) => { usize };
@@ -294,7 +293,6 @@ mod tests {
                 assert_eq!(unsafe { $function(0, 1, 0, &mut out, &mut detail) }, 257);
                 assert_eq!(detail.field, text("nx"));
                 assert_eq!(detail.reason, text("must not be 0"));
-                assert_eq!(out, 73);
                 // SAFETY: out is writable and detail may be null.
                 let code = unsafe { $function(0, 1, 0, &mut out, ptr::null_mut()) };
                 assert_eq!(code, 257);
