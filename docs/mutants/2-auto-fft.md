@@ -21,3 +21,11 @@ Equivalent mutations:
 | `overlap_add::run`, line 78 | `block.len() + k.len() - 1` → `block.len() + k.len() + 1` | A full block already consumes the entire FFT buffer, while extra samples of the final partial block have full-output indices beyond every mode window and cannot reach `out.get_mut`. |
 | `overlap_add::run`, line 78 | `block.len() + k.len() - 1` → `block.len() + k.len() / 1` | Division by one adds one iteration at most, clipped by the FFT buffer for full blocks and by the output window for the final partial block. |
 | `wiener::tikhonov_gcv`, line 202 | `tr = tr + r` → `tr = tr - r` | Subtraction from zero accumulates the negated trace with identical magnitudes, and the trace is used only as `tr * tr` in the returned score. |
+
+Validation with cargo-mutants 27.1.0:
+
+- Initial audit: 243 mutations assessed; 213 caught, 8 missed, 21 unviable,
+  and 1 timeout. All eight misses are accounted for above.
+- The initial timeout was `overlap_add::run`, line 68, `-` → `/` in
+  the samples-per-block calculation; it is separate from the eight reported
+  misses and is checked again in the final audit.
