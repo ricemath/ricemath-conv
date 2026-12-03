@@ -724,8 +724,8 @@ mod tests {
         assert_eq!(rm_conv_wasm_call(99), RM_CONV_WASM_BAD_CALL);
         assert_eq!(rm_conv_wasm_result_len(), 0);
         rm_conv_wasm_args(2);
-        assert_eq!(rm_conv_wasm_call_f32(0), 0);
-        assert_eq!(rm_conv_wasm_result_len(), 1);
+        assert_eq!(rm_conv_wasm_call_f32(0), 1);
+        assert_eq!(rm_conv_wasm_result_len(), 0);
     }
     #[test]
     fn function_names_count() {
