@@ -3,3 +3,4 @@ Read the project plan and binding contracts; write failing tests before implemen
 Compare outputs with one run of the Rust core, exercise C error details, and run the project gate.
 Keep the work packet unchanged; record progress here as required by the launcher.
 Contract review complete. CodeGraph reports zero indexed files; direct reads supply the binding contracts. Reuse the gate Rust replay for expected bits; implementation needs typed scalars, size_t arrays, and mutable history.
+- 2026-12-03T16:27:20Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-72bfd66f02a540e5953bfee3ed6d00f4.md.
