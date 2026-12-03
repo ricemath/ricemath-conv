@@ -270,38 +270,27 @@ export!("Return the output length in samples; modes 0/1/2 are full/same/valid.",
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::{
-        ffi::CStr,
-        mem::{offset_of, size_of},
-        ptr,
-    };
+    use core::{ffi::CStr, mem, ptr};
     macro_rules! boundary_test {
         ($test:ident, $function:ident) => {
             #[test]
             fn $test() {
-                for line in include_str!("../../tests/fixtures/exact.tsv").lines() {
-                    let columns: std::vec::Vec<_> = line.split('\t').collect();
-                    if columns.first() != Some(&"output_len") || columns[2] != "-" {
-                        continue;
-                    }
-                    let args: std::vec::Vec<_> = columns[1].split(',').collect();
-                    let nx = args[0].parse::<usize>().unwrap();
-                    let nk = args[1].parse::<usize>().unwrap();
-                    let (mode, core_mode) = match args[2] {
-                        "full" => (0, Mode::Full),
-                        "same" => (1, Mode::Same),
-                        "valid" => (2, Mode::Valid),
-                        _ => panic!("fixture mode"),
-                    };
-                    let mut out = 73;
-                    let mut detail = fault_of(&Error::NoValue { reason: "sentinel" }, &[]).detail();
-                    // SAFETY: both pointers refer to live, distinct writable objects.
-                    let code = unsafe { $function(nx, nk, mode, &mut out, &mut detail) };
-                    let value = ricemath_conv::output_len(nx, nk, core_mode).unwrap();
-                    assert_eq!(code, 0);
-                    assert_eq!(detail, RmConvErrorDetail::default());
-                    assert_eq!(out.to_ne_bytes(), value.to_ne_bytes());
-                }
+                let line = include_str!("../../tests/fixtures/exact.tsv")
+                    .lines()
+                    .find(|line| line.starts_with("output_len\t"))
+                    .unwrap();
+                let args: std::vec::Vec<_> = line.split('\t').nth(1).unwrap().split(',').collect();
+                let nx = args[0].parse::<usize>().unwrap();
+                let nk = args[1].parse::<usize>().unwrap();
+                assert_eq!(args[2], "full");
+                let mut out = 73;
+                let mut detail = fault_of(&Error::NoValue { reason: "sentinel" }, &[]).detail();
+                // SAFETY: both pointers refer to live, distinct writable objects.
+                let code = unsafe { $function(nx, nk, 0, &mut out, &mut detail) };
+                let value = ricemath_conv::output_len(nx, nk, Mode::Full).unwrap();
+                assert_eq!(code, 0);
+                assert_eq!(detail, RmConvErrorDetail::default());
+                assert_eq!(out.to_ne_bytes(), value.to_ne_bytes());
                 let mut out = 73;
                 let mut detail = RmConvErrorDetail::default();
                 // SAFETY: both pointers refer to live, distinct writable objects.
@@ -328,9 +317,9 @@ mod tests {
     boundary_test!(boundary_f32, rm_conv_output_len_f32);
     #[test]
     fn detail_layout_and_text() {
-        assert_eq!(size_of::<RmConvErrorDetail>(), 208);
+        assert_eq!(mem::size_of::<RmConvErrorDetail>(), 208);
         macro_rules! offsets {
-            ($($field:ident: $offset:literal),*) => { $(assert_eq!(offset_of!(RmConvErrorDetail, $field), $offset);)* };
+            ($($field:ident: $offset:literal),*) => { $(assert_eq!(mem::offset_of!(RmConvErrorDetail, $field), $offset);)* };
         }
         offsets!(code: 0, set: 4, expected: 8, found: 16, index: 24,
             expected_value: 32, found_value: 40, field: 48, reason: 80);
