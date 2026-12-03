@@ -35,6 +35,7 @@ my %SIZE  = ( f64 => [ 'd', 8 ], f32 => [ 'f', 4 ] );
 my %BITS  = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
 # Packs one array argument into $keep (the memory lives while the call runs).
+
 sub _buffer {
     my ( $name, $value, $type, $keep ) = @_;
     my ( $fmt, $size ) = @{ $SIZE{$type} };
@@ -47,6 +48,7 @@ sub _buffer {
     my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $keep->{$name} );
     return ( $pointer, $count );
 }
+
 sub _throw {
     my ( $detail, $code ) = @_;
     my %args = (
@@ -62,6 +64,7 @@ sub _throw {
     }
     return Math::RiceMath::Conv::Error->throw(%args);
 }
+
 sub _make {
     my ( $name, $names, $order, $type ) = @_;
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
