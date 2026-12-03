@@ -22,7 +22,7 @@ func oaRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Comp
 		return uint(n), nil
 	}
 	load[T](b, k, correlate)
-	if err = fft(b, w, false); err != nil {
+	if err := fft(b, w, false); err != nil {
 		return 0, err
 	}
 	for i := range n {
@@ -33,13 +33,13 @@ func oaRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Comp
 	for s := 0; s < len(x); s += p {
 		chunk := x[s:min(s+p, len(x))]
 		load[T](a, chunk, false)
-		if err = fft(a, w, false); err != nil {
+		if err := fft(a, w, false); err != nil {
 			return 0, err
 		}
 		for i := range a {
 			a[i] = a[i].Mul(b[i])
 		}
-		if err = fft(a, w, true); err != nil {
+		if err := fft(a, w, true); err != nil {
 			return 0, err
 		}
 		for i, v := range a[:len(chunk)+len(k)-1] {
