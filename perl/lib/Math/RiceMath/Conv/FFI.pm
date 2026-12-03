@@ -9,8 +9,7 @@ use Math::RiceMath::Conv::Error ();
 
 our $VERSION = '0.1.0';
 
-# Record layouts of the C header: the detail struct and the two complex structs.
-# They are built on first use, so the file compiles where FFI::Platypus is absent.
+# Record layouts of the C header, built on first use (FFI::Platypus may be absent).
 sub _define_records {
     require FFI::Platypus::Record;
     {
@@ -83,10 +82,5 @@ Internal module. It loads the C library from C<RICEMATH_CONV_LIB>, else from
 C<target/release/libricemath_conv_capi.so> (C<.dylib> on macOS) under the
 repository root, and defines the record types of the C header. A missing file
 throws C<Math::RiceMath::Conv::Error::LibraryNotFound>.
-
-=head1 FUNCTIONS
-
-C<library_path> returns the path of the C library or throws. C<function> takes a
-C name and argument types and returns a function object.
 
 =cut

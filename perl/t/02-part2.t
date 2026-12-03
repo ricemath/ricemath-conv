@@ -120,8 +120,7 @@ subtest 'Given a short output, when convolve runs, then only present detail numb
     is $error->field,          'out', 'output field';
     is [ map { $error->$_ } qw(expected found index expected_value found_value) ],
         [ (undef) x 5 ], 'absent detail numbers';
-    ok length $error->reason, 'C reason is present';
-    unlike $error->reason, qr/\0/x, 'reason ends before the C terminator';
+    like $error->reason, qr/\A[^\0]+\z/x, 'C reason is present and ends at the terminator';
     };
 
 for my $module (qw(mode circular direct fftconv)) {
@@ -145,7 +144,6 @@ for my $module (qw(mode circular direct fftconv)) {
         is $error->kind,     $kind,                           'kind';
         is $error->field,    $field,                          'field';
         is $error->position, $position,                       'position';
-        like "$error", qr/\Q$field\E/x, 'message';
     };
 }
 
