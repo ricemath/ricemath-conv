@@ -3,12 +3,12 @@ package Math::RiceMath::Conv;
 use 5.020;
 use strict;
 use warnings;
-use Carp                  qw(croak);
-use Exporter              qw(import);
-use FFI::Platypus::Buffer qw(scalar_to_buffer);
-use Symbol                qw(qualify_to_ref);
+use Carp                        qw(croak);
+use Exporter                    qw(import);
+use FFI::Platypus::Buffer       qw(scalar_to_buffer);
+use Symbol                      qw(qualify_to_ref);
 use Math::RiceMath::Conv::Error ();
-use Math::RiceMath::Conv::FFI ();
+use Math::RiceMath::Conv::FFI   ();
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
@@ -28,8 +28,8 @@ my @TABLE = (
     [ 'circular_correlate_2d', [qw(x rows k k_rows out)] ],
     [ 'convolve',              [qw(x k mode out)] ],
     [ 'correlate',             [qw(x k mode out)] ],
-    [ 'fftconvolve',  [qw(x k mode out scratch)], [qw(x k mode scratch out)] ],
-    [ 'fftcorrelate', [qw(x k mode out scratch)], [qw(x k mode scratch out)] ],
+    [ 'fftconvolve',           [qw(x k mode out scratch)], [qw(x k mode scratch out)] ],
+    [ 'fftcorrelate',          [qw(x k mode out scratch)], [qw(x k mode scratch out)] ],
 );
 my %ARRAY = map { $_ => 1 } qw(x k out scratch);
 my %SIZE  = ( f64 => [ 'd', 8 ], f32 => [ 'f', 4 ] );
@@ -41,24 +41,32 @@ sub _buffer {
     my ( $fmt, $size ) = @{ $SIZE{$type} };
     my $count = scalar @{$value};
     my $cells = $name eq 'scratch' ? 2 * $count : $count;
-    $keep->{$name} = ( $name =~ /\A[xk]\z/x ? pack( "${fmt}*", @{$value} ) : "\0" x ( $cells * $size ) ) . ( "\0" x 16 );
+    $keep->{$name}
+        = ( $name =~ /\A[xk]\z/x ? pack( "${fmt}*", @{$value} ) : "\0" x ( $cells * $size ) )
+        . ( "\0" x 16 );
     return ( scalar_to_buffer( $keep->{$name} ), $count );
 }
 
 sub _throw {
     my ( $detail, $code ) = @_;
-    my %args = ( status => $code, kind => $code & 0xFF, field => $detail->field, reason => $detail->reason );
+    my %args = (
+        status => $code,
+        kind   => $code & 0xFF,
+        field  => $detail->field,
+        reason => $detail->reason
+    );
     $args{position} = ( $code >> 8 ) - 1 if $code >= 256;
     for my $name ( keys %BITS ) {
         $args{$name} = $detail->$name if $detail->set & $BITS{$name};
     }
-    Math::RiceMath::Conv::Error->throw(%args);
+    return Math::RiceMath::Conv::Error->throw(%args);
 }
 
 sub _make {
     my ( $name, $names, $order, $type ) = @_;
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
-    my @types  = map { $ARRAY{$_} ? ( 'opaque', 'size_t' ) : $_ eq 'mode' ? 'sint32' : 'size_t' } @{$order};
+    my @types  = map { $ARRAY{$_} ? ( 'opaque', 'size_t' ) : $_ eq 'mode' ? 'sint32' : 'size_t' }
+        @{$order};
     my $call;
     return sub {
         croak "$name takes " . scalar @{$names} . ' arguments' if @_ != @{$names};
@@ -79,7 +87,8 @@ for my $row (@TABLE) {
     my ( $name, $names, $order ) = @{$row};
     for my $type (qw(f64 f32)) {
         my $public = $name . ( $type eq 'f32' ? '_f32' : q{} );
-        *{ qualify_to_ref( $public, __PACKAGE__ ) } = _make( $name, $names, $order // $names, $type );
+        *{ qualify_to_ref( $public, __PACKAGE__ ) }
+            = _make( $name, $names, $order // $names, $type );
         push @EXPORT_OK, $public;
     }
 }

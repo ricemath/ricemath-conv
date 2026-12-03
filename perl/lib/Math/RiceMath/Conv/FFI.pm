@@ -13,18 +13,27 @@ our $VERSION = '0.1.0';
 # Record layouts of the C header: the detail struct and the two complex structs.
 {
 
+    ## no critic (Modules::ProhibitMultiplePackages) -- Internal records share the loader file.
     package Math::RiceMath::Conv::FFI::Detail;
     use FFI::Platypus::Record;
     record_layout_1(
-        int32 => 'code', uint32 => 'set', uint64 => 'expected', uint64 => 'found',
-        uint64 => 'index', double => 'expected_value', double => 'found_value',
-        'string(32)' => 'field', 'string(128)' => 'reason',
+        sint32        => 'code',
+        uint32        => 'set',
+        uint64        => 'expected',
+        uint64        => 'found',
+        uint64        => 'index',
+        double        => 'expected_value',
+        double        => 'found_value',
+        'string(32)'  => 'field',
+        'string(128)' => 'reason',
     );
 
+    ## no critic (Modules::ProhibitMultiplePackages) -- Internal records share the loader file.
     package Math::RiceMath::Conv::FFI::Complex;
     use FFI::Platypus::Record;
     record_layout_1( double => 're', double => 'im' );
 
+    ## no critic (Modules::ProhibitMultiplePackages) -- Internal records share the loader file.
     package Math::RiceMath::Conv::FFI::ComplexF32;
     use FFI::Platypus::Record;
     record_layout_1( float => 're', float => 'im' );
@@ -40,8 +49,10 @@ sub library_path {
     my $env     = $ENV{RICEMATH_CONV_LIB};
     my $path    = defined $env && length $env ? $env : $default;
     return $path if -f $path;
-    Math::RiceMath::Conv::Error::LibraryNotFound->throw(
-        message => 'C library not found: RICEMATH_CONV_LIB=' . ( $env // '(unset)' ) . "; default path $default" );
+    return Math::RiceMath::Conv::Error::LibraryNotFound->throw(
+              message => 'C library not found: RICEMATH_CONV_LIB='
+            . ( $env // '(unset)' )
+            . "; default path $default" );
 }
 
 sub function {

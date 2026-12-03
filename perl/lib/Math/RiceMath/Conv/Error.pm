@@ -10,15 +10,15 @@ our $VERSION = '0.1.0';
 
 my @KINDS = qw(ok invalid_input no_value null_pointer panic unknown_error);
 my @CLASS = ( undef, qw(InvalidInput NoValue NullPointer Panic UnknownError) );
-my @FIELDS =
-    qw(status kind kind_name field reason position expected found index expected_value found_value);
+my @FIELDS
+    = qw(status kind kind_name field reason position expected found index expected_value found_value);
 
 for my $name (@FIELDS) {
     *{ qualify_to_ref( $name, __PACKAGE__ ) } = sub { $_[0]{$name} };
 }
 
 for my $sub ( grep {defined} @CLASS, 'LibraryNotFound' ) {
-    @{ *{ qualify_to_ref( "${sub}::ISA", __PACKAGE__ ) }{ARRAY} // \do { my @isa } } = (__PACKAGE__);
+    *{ qualify_to_ref( "${sub}::ISA", __PACKAGE__ ) } = [__PACKAGE__];
 }
 
 sub throw {
@@ -26,6 +26,7 @@ sub throw {
     my $kind = $arg{kind};
     $class .= "::$CLASS[$kind]" if $class eq __PACKAGE__ && defined $kind && $CLASS[$kind];
     $arg{kind_name} //= $KINDS[$kind] // 'unknown_error' if defined $kind;
+    ## no critic (ErrorHandling::RequireCarping) -- Preserve the exception object for callers.
     die bless {%arg}, $class;
 }
 
