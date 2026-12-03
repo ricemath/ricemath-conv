@@ -746,12 +746,24 @@ CIRCULAR_PICKS = [
 ]
 
 
+class Seeded(random.Random):
+    """A seeded generator for reproducible test inputs (not for security)."""
+
+
+def short_out(row: Pending) -> Pending:
+    """Turn a row into the row that gives InvalidInput:out for an output one too short."""
+    row.fields[7] = str(int(row.fields[7]) - 1)
+    row.tol = "-"
+    row.fields[8] = "InvalidInput:out"
+    return row
+
+
 def float_rows(w: Out, date: str) -> list[str]:
     """Build every row of one float file; return the header lines."""
-    rng = random.Random(20261201)
+    rng = Seeded(20261201)
     base = base_cases(rng)
     grid = grid_cases(w.big, w.huge)
-    rng_w = random.Random(7)
+    rng_w = Seeded(7)
     wiener = wiener_cases(rng_w)
 
     def cast(c: Case) -> Case:
@@ -776,37 +788,21 @@ def float_rows(w: Out, date: str) -> list[str]:
             pend.extend(linear_row(w, fn, c, "full") for c in large)
         pend.append(linear_row(w, fn, empty_x, "full"))
         pend.append(linear_row(w, fn, empty_k, "full"))
-        short = linear_row(w, fn, by_name["k-even"], "same")
-        short.fields[7] = str(int(short.fields[7]) - 1)
-        short.tol = "-"
-        short.fields[8] = "InvalidInput:out"
-        pend.append(short)
+        pend.append(short_out(linear_row(w, fn, by_name["k-even"], "same")))
     for fn in ("circular_convolve", "circular_correlate"):
         pend.extend(circular_row(w, fn, by_name[name]) for name in CIRCULAR_PICKS)
         pend.extend(circular_row(w, fn, c) for c in nonfinite)
         pend.append(circular_row(w, fn, empty_x))
         pend.append(circular_row(w, fn, empty_k))
-        short = circular_row(w, fn, by_name["k-even"])
-        short.fields[7] = str(int(short.fields[7]) - 1)
-        short.tol = "-"
-        short.fields[8] = "InvalidInput:out"
-        pend.append(short)
+        pend.append(short_out(circular_row(w, fn, by_name["k-even"])))
     for c, b in stream_cases(by_name):
         pend.append(stream_row(w, c, b))
     for c, b in [(by_name["short"], 0), (empty_x, 2), (empty_k, 2)]:
         pend.append(stream_row(w, c, b))
-    short = stream_row(w, by_name["n31-k7"], 4)
-    short.fields[7] = str(int(short.fields[7]) - 1)
-    short.tol = "-"
-    short.fields[8] = "InvalidInput:out"
-    pend.append(short)
+    pend.append(short_out(stream_row(w, by_name["n31-k7"], 4)))
     for c, snr in wiener:
         pend.append(wiener_row(w, cast(c), snr))
-    short = wiener_row(w, cast(wiener[3][0]), wiener[3][1])
-    short.fields[7] = str(int(short.fields[7]) - 1)
-    short.tol = "-"
-    short.fields[8] = "InvalidInput:out"
-    pend.append(short)
+    pend.append(short_out(wiener_row(w, cast(wiener[3][0]), wiener[3][1])))
     for fam in ("fftconvolve", "oaconvolve", "overlap_save", "wiener_deconvolve"):
         w.k_norm[fam] = max(K_NORM_MIN, pow2_at_least(4 * w.ratio.get(fam, 0.0)))
     w.rows = [p.text(w) for p in pend]
@@ -1065,7 +1061,7 @@ def exact_rows() -> list[str]:
                     rows,
                     "method_cost",
                     [name, nx, nk, cplx],
-                    partial(r_cost, m, nx, nk, bool(cplx)),
+                    partial(r_cost, m, nx, nk, cplx=bool(cplx)),
                 )
     for nx, nk in pairs_ + edge:
         for cplx in (0, 1):
@@ -1074,7 +1070,7 @@ def exact_rows() -> list[str]:
                     rows,
                     "choose_method",
                     [nx, nk, cplx, fin],
-                    partial(r_choose, nx, nk, bool(cplx), bool(fin)),
+                    partial(r_choose, nx, nk, cplx=bool(cplx), finite=bool(fin)),
                 )
     return rows
 
