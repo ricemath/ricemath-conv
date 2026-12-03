@@ -5,38 +5,37 @@ use strict;
 use warnings;
 use Cwd        qw(abs_path);
 use File::Spec ();
-use FFI::Platypus 2.00;
 use Math::RiceMath::Conv::Error ();
 
 our $VERSION = '0.1.0';
 
 # Record layouts of the C header: the detail struct and the two complex structs.
-{
-
-    ## no critic (Modules::ProhibitMultiplePackages) -- Internal records share the loader file.
-    package Math::RiceMath::Conv::FFI::Detail;
-    use FFI::Platypus::Record;
-    record_layout_1(
-        sint32        => 'code',
-        uint32        => 'set',
-        uint64        => 'expected',
-        uint64        => 'found',
-        uint64        => 'index',
-        double        => 'expected_value',
-        double        => 'found_value',
-        'string(32)'  => 'field',
-        'string(128)' => 'reason',
-    );
-
-    ## no critic (Modules::ProhibitMultiplePackages) -- Internal records share the loader file.
-    package Math::RiceMath::Conv::FFI::Complex;
-    use FFI::Platypus::Record;
-    record_layout_1( double => 're', double => 'im' );
-
-    ## no critic (Modules::ProhibitMultiplePackages) -- Internal records share the loader file.
-    package Math::RiceMath::Conv::FFI::ComplexF32;
-    use FFI::Platypus::Record;
-    record_layout_1( float => 're', float => 'im' );
+# They are built on first use, so the file compiles where FFI::Platypus is absent.
+sub _define_records {
+    require FFI::Platypus::Record;
+    {
+        package Math::RiceMath::Conv::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages)
+        FFI::Platypus::Record::record_layout_1(
+            sint32        => 'code',
+            uint32        => 'set',
+            uint64        => 'expected',
+            uint64        => 'found',
+            uint64        => 'index',
+            double        => 'expected_value',
+            double        => 'found_value',
+            'string(32)'  => 'field',
+            'string(128)' => 'reason',
+        );
+    }
+    {
+        package Math::RiceMath::Conv::FFI::Complex;    ## no critic (Modules::ProhibitMultiplePackages)
+        FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' );
+    }
+    {
+        package Math::RiceMath::Conv::FFI::ComplexF32;    ## no critic (Modules::ProhibitMultiplePackages)
+        FFI::Platypus::Record::record_layout_1( float => 're', float => 'im' );
+    }
+    return 1;
 }
 
 my $platypus;
@@ -58,6 +57,9 @@ sub library_path {
 sub function {
     my ( $c_name, $types ) = @_;
     if ( !$platypus ) {
+        require FFI::Platypus;
+        FFI::Platypus->VERSION('2.00');
+        _define_records();
         $platypus = FFI::Platypus->new( api => 2, lib => library_path() );
         $platypus->type( 'record(Math::RiceMath::Conv::FFI::Detail)*' => 'detail_t' );
     }

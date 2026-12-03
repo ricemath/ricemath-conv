@@ -5,13 +5,17 @@ use strict;
 use warnings;
 use Carp                        qw(croak);
 use Exporter                    qw(import);
-use FFI::Platypus::Buffer       qw(scalar_to_buffer);
 use Symbol                      qw(qualify_to_ref);
 use Math::RiceMath::Conv::Error ();
 use Math::RiceMath::Conv::FFI   ();
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
+
+sub _buffer_pointer {
+    require FFI::Platypus::Buffer;
+    return FFI::Platypus::Buffer::scalar_to_buffer(@_);
+}
 
 # One row per function: name, argument names, and the C argument order if it differs.
 my @TABLE = (
@@ -44,7 +48,7 @@ sub _buffer {
     $keep->{$name}
         = ( $name =~ /\A[xk]\z/x ? pack( "${fmt}*", @{$value} ) : "\0" x ( $cells * $size ) )
         . ( "\0" x 16 );
-    my ($pointer) = scalar_to_buffer( $keep->{$name} );
+    my ($pointer) = _buffer_pointer( $keep->{$name} );
     return ( $pointer, $count );
 }
 
