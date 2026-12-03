@@ -201,7 +201,7 @@ def to_np(v: Cx, dtype: type) -> mi.Cpx:
     return re, im
 
 
-def expected_values(vals: list[tuple[float, float]], is_complex: bool) -> list[float]:
+def expected_values(vals: list[tuple[float, float]], *, is_complex: bool) -> list[float]:
     """Return the flat list of expected values (re, or re and im interleaved)."""
     if is_complex:
         return [c for pair in vals for c in pair]
@@ -283,7 +283,7 @@ def x_norm(xr: mi.Cpx, o: list[tuple[float, float]], scale: float, k: int, w: Ou
     return err_ratio_norm(xr, o, scale, w) <= X_KEEP * k
 
 
-def x_list(xr: mi.Cpx | None, is_complex: bool) -> list[float]:
+def x_list(xr: mi.Cpx | None, *, is_complex: bool) -> list[float]:
     """Return the route X values as a flat list."""
     if xr is None:
         return []
@@ -447,7 +447,7 @@ class Pending:
         if self.tol == "-":
             return "\t".join([*self.fields, "-", "-", "-", "-"])
         k = self.k if self.tol == "elem" else w.k_norm[self.fam]
-        o = lst(expected_values(self.o, self.is_complex))
+        o = lst(expected_values(self.o, is_complex=self.is_complex))
         sc = lst(self.sc) if isinstance(self.sc, list) else fmt(self.sc)
         xr = "-"
         if self.xr is not None and len(self.xr) == len(self.o):
@@ -458,7 +458,7 @@ class Pending:
                 else x_norm(xa, self.o, self.sc, k, w)
             )
             if ok:
-                xr = lst(x_list(xa, self.is_complex))
+                xr = lst(x_list(xa, is_complex=self.is_complex))
             else:
                 w.x_dropped += 1
         return "\t".join([*self.fields, o, f"{self.tol}:{k}", sc, xr])
@@ -476,7 +476,7 @@ def method_of(fn: str, c: Case) -> str:
     method = LINEAR[fn][0]
     if method != "auto":
         return method
-    return fo.choose(len(c.x[0]), len(c.k[0]), c.is_complex, c.finite())
+    return fo.choose(len(c.x[0]), len(c.k[0]), is_complex=c.is_complex, finite=c.finite())
 
 
 def direct_values(
@@ -962,7 +962,7 @@ def r_wiener(ny: int) -> int:
     return fits(fo.scratch_of(ny))
 
 
-def r_cost(method: str, nx: int, nk: int, cplx: bool) -> int:
+def r_cost(method: str, nx: int, nk: int, *, cplx: bool) -> int:
     """Return method_cost: the cost of the model, saturated at usize::MAX."""
     if nx == 0:
         msg = "nx"
@@ -974,10 +974,10 @@ def r_cost(method: str, nx: int, nk: int, cplx: bool) -> int:
         r_fft_len(nx, nk)
     if method == "oa":
         r_oa_block_len(nx, nk)
-    return min(fo.cost(method, nx, nk, cplx), MAX)
+    return min(fo.cost(method, nx, nk, is_complex=cplx), MAX)
 
 
-def r_choose(nx: int, nk: int, cplx: bool, finite: bool) -> str:
+def r_choose(nx: int, nk: int, *, cplx: bool, finite: bool) -> str:
     """Return choose_method: methods whose cost has no value are skipped."""
     if nx == 0:
         msg = "nx"
@@ -987,10 +987,10 @@ def r_choose(nx: int, nk: int, cplx: bool, finite: bool) -> str:
         raise InvalidError(msg)
     if not finite:
         return "direct"
-    best, best_cost = "direct", r_cost("direct", nx, nk, cplx)
+    best, best_cost = "direct", r_cost("direct", nx, nk, cplx=cplx)
     for name in ("fft", "overlap_add"):
         try:
-            c = r_cost(METHODS[name], nx, nk, cplx)
+            c = r_cost(METHODS[name], nx, nk, cplx=cplx)
         except NoValueError:
             continue
         if c < best_cost:
@@ -1027,7 +1027,7 @@ def check_exact_s(nx: int, nk: int) -> None:
         raise SystemExit(msg)
     for cplx in (False, True):
         for m in ("direct", "fft", "oa"):
-            if fo.cost(m, nx, nk, cplx) != fo.cost_s(m, nx, nk, cplx):
+            if fo.cost(m, nx, nk, is_complex=cplx) != fo.cost_s(m, nx, nk, is_complex=cplx):
                 msg = f"cost {m} {nx} {nk}: routes differ"
                 raise SystemExit(msg)
 

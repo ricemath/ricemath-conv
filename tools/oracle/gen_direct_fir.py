@@ -30,8 +30,8 @@ def rows(w: gf.Out) -> list[str]:
             result.append("\t".join([
                 "direct_fir", c.name, kind, "full", "-", gf.lst(gf.flat(c.x)),
                 gf.lst(gf.flat(c.k)), str(nx + nk - 1), "-",
-                gf.lst(gf.expected_values(oracle, c.is_complex)), f"elem:{factor}",
-                gf.lst(scales), gf.lst(gf.x_list(xr, c.is_complex))]))
+                gf.lst(gf.expected_values(oracle, is_complex=c.is_complex)), f"elem:{factor}",
+                gf.lst(scales), gf.lst(gf.x_list(xr, is_complex=c.is_complex))]))
     result.extend("\t".join([
             "direct_fir", f"error-{error}", "r", "full", error,
             "empty" if error == "x" else "1", "empty" if error == "k" else "1,2",
