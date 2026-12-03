@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import patch
 
 import pytest
-
 import ricemath_conv as rc
 
 if TYPE_CHECKING:
