@@ -115,4 +115,26 @@ if have_go "cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-conv-capi
+mkdir -p target/capi
+
+step "C library: header names equal the exported symbols"
+if have nm; then
+  grep -E '^[^ /#].*[ *]rm_conv_[a-z0-9_]+\(' capi/include/ricemath_conv.h | grep -oE 'rm_conv_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
+  nm -D --defined-only target/release/libricemath_conv_capi.so | awk '$3 ~ /^rm_conv_/ { print $3 }' | sort > target/capi/exported.txt
+  diff -u target/capi/declared.txt target/capi/exported.txt
+fi
+
+step "C library: header is valid C99 and C++11"
+if have cc; then
+  echo '#include "ricemath_conv.h"' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+fi
+if have c++; then
+  echo '#include "ricemath_conv.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
+fi
+
 printf '\nGATE GREEN\n'

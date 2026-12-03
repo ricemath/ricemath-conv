@@ -208,7 +208,7 @@ def build() -> str:
     items = read_defines(lines) + read_structs(lines)
     items += read_declarations(lines, read_abi(lines))
     seen: set[str] = set()
-    for name, text in items:
+    for name, _ in items:
         if name in seen:
             fail(name, "two equal names")
         seen.add(name)
