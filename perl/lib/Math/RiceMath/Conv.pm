@@ -47,7 +47,6 @@ sub _buffer {
     my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $keep->{$name} );
     return ( $pointer, $count );
 }
-
 sub _throw {
     my ( $detail, $code ) = @_;
     my %args = (
@@ -63,7 +62,6 @@ sub _throw {
     }
     return Math::RiceMath::Conv::Error->throw(%args);
 }
-
 sub _make {
     my ( $name, $names, $order, $type ) = @_;
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
@@ -84,7 +82,6 @@ sub _make {
         return $written;
     };
 }
-
 for my $row (@TABLE) {
     my ( $name, $names, $order ) = @{$row};
     for my $type (qw(f64 f32)) {

@@ -34,12 +34,10 @@ my @FUNC = (
     [ fftconv  => fftcorrelate          => qw(x k mode out scratch) ],
 );
 my @CLASS = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
-
 sub doubles {
     my ($text) = @_;
     return $text eq q{-} ? () : map { unpack 'd>', pack 'H16', $_ } split /,/x, $text;
 }
-
 my %rows;
 ## no critic (InputOutput::RequireBriefOpen) -- Stream generated rows without retaining the entire input.
 open my $fh, '<', $results;
@@ -78,12 +76,10 @@ sub row_args {
     }
     return [ @arg{@names} ];
 }
-
 sub bits {
     my ( $suffix, @v ) = @_;
     return [ map { unpack 'H*', pack( $suffix ? 'f' : 'd>', $_ ) } @v ];
 }
-
 for my $f (@FUNC) {
     my ( $module, $name, @names ) = @{$f};
     for my $suffix ( q{}, '_f32' ) {
@@ -112,7 +108,6 @@ sub c_field_position {
     my %position = $module eq 'mode' ? ( nx => 0, nk => 1, ny => 0 ) : ( x => 0, k => 2 );
     return ( $field, $position{$field} );
 }
-
 subtest 'Given a short output, when convolve runs, then only present detail numbers are set' =>
     sub {
     my $error = dies { Math::RiceMath::Conv::convolve( [1], [1], 0, [] ) };
@@ -122,7 +117,6 @@ subtest 'Given a short output, when convolve runs, then only present detail numb
         [ (undef) x 5 ], 'absent detail numbers';
     like $error->reason, qr/\A[^\0]+\z/x, 'C reason is present and ends at the terminator';
     };
-
 for my $module (qw(mode circular direct fftconv)) {
     subtest "Given an invalid input of $module, when it runs, then it throws the C detail" => sub {
         ## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Pair each error row with its function.
@@ -138,7 +132,6 @@ for my $module (qw(mode circular direct fftconv)) {
         my $error = dies { Math::RiceMath::Conv->can( $f->[1] )->( @{$in} ) };
         my $kind  = $row->{status} & 0xFF;
         isa_ok $error, ["Math::RiceMath::Conv::Error::$CLASS[$kind]"], 'class';
-
         my ( $field, $position ) = c_field_position( $module, $row->{field} );
         is $error->status,   $kind + 256 * ( $position + 1 ), 'status';
         is $error->kind,     $kind,                           'kind';
@@ -146,7 +139,6 @@ for my $module (qw(mode circular direct fftconv)) {
         is $error->position, $position,                       'position';
     };
 }
-
 subtest 'Given a missing library, when looked up, then LibraryNotFound names both places' => sub {
     local $ENV{RICEMATH_CONV_LIB} = '/nonexistent/libricemath_conv_capi.so';
     my $error = dies { Math::RiceMath::Conv::FFI::library_path() };
@@ -154,7 +146,6 @@ subtest 'Given a missing library, when looked up, then LibraryNotFound names bot
     like "$error", qr{/nonexistent/libricemath_conv_capi[.]so}x, 'names the variable path';
     like "$error", qr{target/release/libricemath_conv_capi}x,    'names the default path';
 };
-
 subtest 'Given the export list, when read, then every name has POD' => sub {
     my $text  = do { local ( @ARGV, $/ ) = $INC{'Math/RiceMath/Conv.pm'}; <> };
     my @names = @Math::RiceMath::Conv::EXPORT_OK;
