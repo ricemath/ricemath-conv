@@ -27,15 +27,16 @@ static double g_lane[16];
 static double g_hist[4];
 static RmConvComplex g_scr[NSCR];
 
-/* One macro writes every check: it counts, and a failure prints one line naming the check. */
-#define CHECK(name, cond)                                          \
-    do {                                                           \
-        g_checks++;                                                \
-        if (!(cond)) {                                             \
-            g_failed = 1;                                          \
-            printf("FAIL %s (line %d)\n", (name), __LINE__);       \
-        }                                                          \
-    } while (0)
+static void check(const char *name, int ok, int line)
+{
+    g_checks++;
+    if (!ok) {
+        g_failed = 1;
+        printf("FAIL %s (line %d)\n", name, line);
+    }
+}
+
+#define CHECK(name, cond) check((name), (cond), __LINE__)
 
 static void check_err(const char *name, int32_t code, const RmConvErrorDetail *d, int32_t want,
                       const char *field, const char *reason, uint32_t set)
@@ -50,13 +51,10 @@ static void check_err(const char *name, int32_t code, const RmConvErrorDetail *d
     }
 }
 
-#define ERR(label, call, want, field, reason, set)        \
-    do {                                                  \
-        memset(&d, 0, sizeof d);                          \
-        n = 73u;                                          \
-        check_err(label, (call), &d, want, field, reason, set); \
-        CHECK(label " writes nothing", n == 73u);         \
-    } while (0)
+#define ERR(label, call, want, field, reason, set) \
+    (memset(&d, 0, sizeof d), n = 73u, \
+     check_err(label, (call), &d, want, field, reason, set), \
+     CHECK(label " writes nothing", n == 73u))
 
 /* Reference values by the definitions, computed in the program. */
 static void ref_conv(double *out, int reverse)
@@ -182,25 +180,25 @@ static void ref_circular(double *out, int correlate)
         RUN(#S " correlate_auto", rm_conv_correlate_auto##SX(x, NX, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
         CHECK(#S " correlate_auto value", w == NX + NK - 1u && near_##S(out, ref, w, TOL)); \
         RUN(#S " convolve_batch", rm_conv_convolve_batch##SX(x, NX, g_lens, 2u, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " convolve_batch count", w == 2u * (2u + NK - 1u));                    \
+        CHECK(#S " convolve_batch count", w == (size_t)2u * (2u + NK - 1u));                    \
         RUN(#S " correlate_batch", rm_conv_correlate_batch##SX(x, NX, g_lens, 2u, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " correlate_batch count", w == 2u * (2u + NK - 1u));                   \
+        CHECK(#S " correlate_batch count", w == (size_t)2u * (2u + NK - 1u));                   \
         RUN(#S " convolve_axis", rm_conv_convolve_axis##SX(x, NX, g_shape, 0u, k, NK, 0, scr, NSCR, lane, 16u, out, NOUT, &w, &d)); \
         CHECK(#S " convolve_axis count", w > 0u);                                       \
         RUN(#S " correlate_axis", rm_conv_correlate_axis##SX(x, NX, g_shape, 1u, k, NK, 0, scr, NSCR, lane, 16u, out, NOUT, &w, &d)); \
         CHECK(#S " correlate_axis count", w > 0u);                                      \
         RUN(#S " overlap_save", rm_conv_overlap_save##SX(x, NX, k, NK, NX, scr, NSCR, hist, NK - 1u, out, NOUT, &w, &d)); \
-        CHECK(#S " overlap_save count", w == NX);                                       \
+        CHECK(#S " overlap_save count", w == NX + NK - 1u);                            \
         memset(hist, 0, sizeof hist);                                                   \
         RUN(#S " direct_fir", rm_conv_direct_fir##SX(x, NX, k, NK, hist, NK - 1u, out, NOUT, &w, &d)); \
-        CHECK(#S " direct_fir value", w == NX && (double)out[0] == 1.0 && (double)out[1] == 4.0 && (double)out[3] == 10.0); \
+        CHECK(#S " direct_fir value", w == NX + NK - 1u && (double)out[0] == 1.0 && (double)out[1] == 4.0 && (double)out[3] == 10.0); \
         RUN(#S " wiener_deconvolve", rm_conv_wiener_deconvolve##SX(x, NX, k, NK, 100, scr, NSCR, out, NOUT, &w, &d)); \
         CHECK(#S " wiener_deconvolve count", w == NX);                                  \
         RUN(#S " wiener_deconvolve_nsr", rm_conv_wiener_deconvolve_nsr##SX(x, NX, k, NK, x, NX, scr, NSCR, out, NOUT, &w, &d)); \
         CHECK(#S " wiener_deconvolve_nsr count", w == NX);                              \
         RUN(#S " tikhonov_gcv", rm_conv_tikhonov_gcv##SX(x, NX, k, NK, 1, scr, NSCR, &gcv, &d)); \
         CHECK(#S " tikhonov_gcv finite", isfinite((double)gcv));                        \
-        RUN(#S " richardson_lucy", rm_conv_richardson_lucy##SX(x, NX, k, NK, 3u, out, NOUT, lane, 16u, &w, &d)); \
+        RUN(#S " richardson_lucy", rm_conv_richardson_lucy##SX(x, NX, k, NK, 3u, lane, 16u, out, NOUT, &w, &d)); \
         CHECK(#S " richardson_lucy count", w == NX);                                    \
         /* null out: null pointer code at the position of out, no write, text in detail */ \
         n = 73u;                                                                        \
@@ -213,14 +211,12 @@ static void ref_circular(double *out, int correlate)
         CHECK(#S " null detail ok", rm_conv_output_len##SX(NX, NK, 0, &n, NULL) == RM_CONV_OK && n == NX + NK - 1u); \
     }
 
-#define RUN(label, call)                                       \
-    do {                                                       \
-        int32_t code_ = 1;                                     \
-        memset(&d, 0, sizeof d);                               \
-        code_ = (call);                                        \
-        CHECK(label " returns 0", code_ == 0);                 \
-        CHECK(label " detail empty", d.code == 0 && d.set == 0u); \
-    } while (0)
+static void check_run(const char *label, int32_t code, const RmConvErrorDetail *detail)
+{
+    CHECK(label, code == 0 && detail->code == 0 && detail->set == 0u);
+}
+
+#define RUN(label, call) (memset(&d, 0, sizeof d), check_run(label, (call), &d))
 
 SMOKE(f64, double, RmConvComplex, , 1e-9)
 SMOKE(f32, float, RmConvComplex_f32, _f32, 1e-4)
@@ -261,19 +257,19 @@ static void run_errors(void)
     double gcv = 0.0;
     ERR("mode", rm_conv_output_len(0u, 1u, 0, &n, &d), 257, "nx", "must not be 0", 0u);
     ERR("fft len", rm_conv_fft_len(0u, 1u, &n, &d), 257, "nx", "must not be 0", 0u);
-    ERR("circular", rm_conv_circular_convolve(g_x, 0u, g_k, NK, g_out, NOUT, &n, &d), 513, "nx", "must not be 0", 0u);
-    ERR("convolve", rm_conv_convolve(g_x, 0u, g_k, NK, 0, g_out, NOUT, &n, &d), 513, "nx", "must not be 0", 0u);
-    ERR("fft", rm_conv_fftconvolve(g_x, 0u, g_k, NK, 0, g_scr, NSCR, g_out, NOUT, &n, &d), 513, "nx", "must not be 0", 0u);
+    ERR("circular", rm_conv_circular_convolve(g_x, 0u, g_k, NK, g_out, NOUT, &n, &d), 257, "x", "must not be empty", 0u);
+    ERR("convolve", rm_conv_convolve(g_x, 0u, g_k, NK, 0, g_out, NOUT, &n, &d), 257, "x", "must not be empty", 0u);
+    ERR("fft", rm_conv_fftconvolve(g_x, 0u, g_k, NK, 0, g_scr, NSCR, g_out, NOUT, &n, &d), 257, "x", "must not be empty", 0u);
     ERR("method", rm_conv_method_cost(9, NX, NK, 0, &n, &d), 257, "method", "must be 0, 1 or 2", 0u);
-    ERR("overlap-add", rm_conv_oaconvolve(g_x, 0u, g_k, NK, 0, g_scr, NSCR, g_out, NOUT, &n, &d), 513, "nx", "must not be 0", 0u);
-    ERR("auto", rm_conv_convolve_auto(g_x, 0u, g_k, NK, 0, g_scr, NSCR, g_out, NOUT, &n, &d), 513, "nx", "must not be 0", 0u);
-    ERR("batch", rm_conv_convolve_batch(g_x, 0u, g_lens, 2u, g_k, NK, 0, g_scr, NSCR, g_out, NOUT, &n, &d), 513, "nx", "must not be 0", 0u);
-    ERR("axis", rm_conv_convolve_axis(g_x, 0u, g_shape, 0u, g_k, NK, 0, g_scr, NSCR, g_lane, 16u, g_out, NOUT, &n, &d), 513, "nx", "must not be 0", 0u);
-    ERR("stream save", rm_conv_overlap_save(g_x, 0u, g_k, NK, NX, g_scr, NSCR, g_hist, NK - 1u, g_out, NOUT, &n, &d), 513, "nx", "must not be 0", 0u);
-    ERR("stream fir", rm_conv_direct_fir(g_x, 0u, g_k, NK, g_hist, NK - 1u, g_out, NOUT, &n, &d), 513, "nx", "must not be 0", 0u);
-    ERR("wiener", rm_conv_wiener_deconvolve(g_x, 0u, g_k, NK, 1.0, g_scr, NSCR, g_out, NOUT, &n, &d), 513, "ny", "must not be 0", 0u);
-    ERR("tikhonov", rm_conv_tikhonov_gcv(g_x, 0u, g_k, NK, 1.0, g_scr, NSCR, &gcv, &d), 513, "ny", "must not be 0", 0u);
-    ERR("richardson", rm_conv_richardson_lucy(g_x, 0u, g_k, NK, 3u, g_out, NOUT, g_lane, 16u, &n, &d), 513, "ny", "must not be 0", 0u);
+    ERR("overlap-add", rm_conv_oaconvolve(g_x, 0u, g_k, NK, 0, g_scr, NSCR, g_out, NOUT, &n, &d), 257, "x", "must not be empty", 0u);
+    ERR("auto", rm_conv_convolve_auto(g_x, 0u, g_k, NK, 0, g_scr, NSCR, g_out, NOUT, &n, &d), 257, "x", "must not be empty", 0u);
+    ERR("batch", rm_conv_convolve_batch(g_x, 0u, g_lens, 2u, g_k, NK, 0, g_scr, NSCR, g_out, NOUT, &n, &d), 257, "x", "must not be empty", 0u);
+    ERR("axis", rm_conv_convolve_axis(g_x, 0u, g_shape, 0u, g_k, NK, 0, g_scr, NSCR, g_lane, 16u, g_out, NOUT, &n, &d), 257, "x", "must not be empty", 0u);
+    ERR("stream save", rm_conv_overlap_save(g_x, 0u, g_k, NK, NX, g_scr, NSCR, g_hist, NK - 1u, g_out, NOUT, &n, &d), 257, "x", "must not be empty", 0u);
+    ERR("stream fir", rm_conv_direct_fir(g_x, 0u, g_k, NK, g_hist, NK - 1u, g_out, NOUT, &n, &d), 257, "x", "must not be empty", 0u);
+    ERR("wiener", rm_conv_wiener_deconvolve(g_x, 0u, g_k, NK, 1.0, g_scr, NSCR, g_out, NOUT, &n, &d), 257, "y", "length must be a nonzero power of two", 0u);
+    ERR("tikhonov", rm_conv_tikhonov_gcv(g_x, 0u, g_k, NK, 1.0, g_scr, NSCR, &gcv, &d), 257, "y", "length must be a nonzero power of two", 0u);
+    ERR("richardson", rm_conv_richardson_lucy(g_x, 0u, g_k, NK, 3u, g_lane, 16u, g_out, NOUT, &n, &d), 257, "y", "must not be empty", 0u);
 }
 
 int main(void)
