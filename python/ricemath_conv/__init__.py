@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Pure-Python ctypes bindings over the ricemath-conv C library."""
 
 from __future__ import annotations
@@ -16,8 +17,7 @@ from ricemath_conv._native import LibraryNotFoundError
 
 globals().update(PUBLIC)
 __version__ = (_native.load().rm_conv_version() or b"").decode()
-__all__ = [
-    *PUBLIC,
+__all__ = list(PUBLIC) + [
     "Complex",
     "ConvError",
     "InvalidInputError",

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Load the C library and mirror its structs, with one table of every C prototype."""
 
 from __future__ import annotations
@@ -90,7 +91,8 @@ class Complex32(ctypes.Structure):
     _fields_ = (("re", ctypes.c_float), ("im", ctypes.c_float))
 
 
-def sample_types(single: bool) -> tuple[type, type]:    """Return the sample type and the complex type of one precision."""
+def sample_types(single: bool) -> tuple[type, type]:
+    """Return the sample type and the complex type of one precision."""
     return (ctypes.c_float, Complex32) if single else (ctypes.c_double, Complex64)
 
 
