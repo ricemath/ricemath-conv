@@ -1,15 +1,12 @@
 //! Fixture rows replayed through the exported C functions: bits of the Rust core, expected codes.
 #![cfg(test)]
-
 use ricemath_conv::{Complex, Error, Float, Mode};
 use ricemath_conv_capi::*;
-
 const VALUES: &str = include_str!("../../tests/fixtures/values.tsv");
 const VALUES_F32: &str = include_str!("../../tests/fixtures/values_f32.tsv");
 const EXACT: &str = include_str!("../../tests/fixtures/exact.tsv");
 /// A written count that no call produces; it shows an untouched `*out`.
 const UNTOUCHED: usize = usize::MAX;
-
 /// Expected codes: (function, core error name, C code). Code = (C parameter position + 1) * 256
 /// + 1 (invalid input); a slice is a pointer and a length, so `k` is position 2. A core
 /// `NoValue` gives code 2 with no position.
@@ -29,7 +26,6 @@ const CODES: [(&str, &str, i32); 31] = [
     ("stream_scratch_len", "nk", 257), ("stream_scratch_len", "block", 513),
     ("wiener_scratch_len", "ny", 257),
 ];
-
 /// The core error name (empty for `NoValue`) and the code that C must give.
 fn expected(function: &str, error: &Error) -> (String, Option<i32>) {
     let name = match error {
@@ -40,7 +36,6 @@ fn expected(function: &str, error: &Error) -> (String, Option<i32>) {
     let found = CODES.iter().find(|(f, n, _)| *f == function && *n == name);
     (name, found.map(|(_, _, code)| *code))
 }
-
 /// One decoded float row.
 struct Case<T> {
     x: Vec<T>,
@@ -69,7 +64,6 @@ struct Cs<T> {
     detail: RmConvErrorDetail,
 }
 type Run<T> = fn(&Case<T>) -> Pair<T>;
-
 impl<T: Float> Cs<T> {
     fn new(n: usize) -> Self {
         let detail = RmConvErrorDetail::default();
@@ -117,7 +111,6 @@ fn lens<T: Float>(c: &Case<T>) -> (*const T, usize, *const T, usize) {
 fn scratch_len<T: Float>(c: &Case<T>) -> usize {
     ricemath_conv::mode::fft_scratch_len(c.x.len().max(1), c.k.len().max(1)).unwrap_or(0)
 }
-
 /// Shape of `f(x, k, mode, out)`.
 macro_rules! shape_mode {
     ($core:path, $c:ident, $t:ty) => {
@@ -185,7 +178,6 @@ const FLOATS: [Entry; 6] = [
     entry!(shape_plain, "circular_convolve", ricemath_conv::circular::circular_convolve, rm_conv_circular_convolve, rm_conv_circular_convolve_f32),
     entry!(shape_plain, "circular_correlate", ricemath_conv::circular::circular_correlate, rm_conv_circular_correlate, rm_conv_circular_correlate_f32),
 ];
-
 /// An exact function: `a` holds its arguments (a mode is 0, 1 or 2); `f32` picks the C export.
 macro_rules! exact {
     ($name:literal, $core:path, $c64:ident, $c32:ident, $args:tt) => {
@@ -219,7 +211,6 @@ const EXACTS: [Exact; 7] = [
     exact!("stream_scratch_len", ricemath_conv::mode::stream_scratch_len, rm_conv_stream_scratch_len, rm_conv_stream_scratch_len_f32, (2)),
     exact!("wiener_scratch_len", ricemath_conv::mode::wiener_scratch_len, rm_conv_wiener_scratch_len, rm_conv_wiener_scratch_len_f32, (1)),
 ];
-
 fn bits<T: Float>(v: &[T]) -> Vec<u64> {
     v.iter().map(|a| a.to_f64().to_bits()).collect()
 }
@@ -250,7 +241,6 @@ fn compare<T: Float>(function: &str, at: &str, p: &Pair<T>) -> Vec<String> {
     }
     out
 }
-
 fn list<T: Float>(field: &str) -> Vec<T> {
     let values = field.split(',').filter(|v| *v != "empty");
     values.map(|v| T::from_f64(v.parse().unwrap())).collect()
@@ -264,7 +254,9 @@ fn case_of<T: Float>(f: &[&str]) -> Case<T> {
     Case { x, k, mode, out }
 }
 fn data_rows(text: &str) -> impl Iterator<Item = Vec<&str>> {
-    let rows = text.lines().filter(|l| !l.starts_with(['#']) && !l.starts_with("function"));
+    let rows = text
+        .lines()
+        .filter(|l| !l.starts_with(['#']) && !l.starts_with("function"));
     rows.map(|l| l.split('\t').collect())
 }
 type FloatJob<T> = (&'static Entry, Case<T>, String);
@@ -292,7 +284,6 @@ fn exact_jobs() -> (Vec<ExactJob>, usize) {
     }
     (jobs, skipped)
 }
-
 fn replay_floats<T: Float>(text: &str, pick: fn(&Entry) -> Run<T>, fails: &mut Vec<String>) {
     let (jobs, skipped) = float_jobs::<T>(text);
     let pairs: Vec<Pair<T>> = jobs.iter().map(|(e, c, _)| pick(e)(c)).collect();
@@ -300,9 +291,11 @@ fn replay_floats<T: Float>(text: &str, pick: fn(&Entry) -> Run<T>, fails: &mut V
     for ((e, _, at), p) in jobs.iter().zip(&pairs) {
         fails.extend(compare(e.name, at, p));
     }
-    println!("{} rows replayed ({errors} errors), {skipped} skipped", jobs.len());
+    println!(
+        "{} rows replayed ({errors} errors), {skipped} skipped",
+        jobs.len()
+    );
 }
-
 #[test]
 fn every_row_gives_the_core_bits_or_the_expected_code() {
     let mut fails = Vec::new();
@@ -314,14 +307,16 @@ fn every_row_gives_the_core_bits_or_the_expected_code() {
             fails.extend(compare(e.name, at, &(e.run)(a, f32)));
         }
     }
-    println!("exact: {} rows replayed twice, {skipped} skipped", jobs.len());
+    println!(
+        "exact: {} rows replayed twice, {skipped} skipped",
+        jobs.len()
+    );
     let shown = first_20(&fails);
     assert!(fails.is_empty(), "{} differences:\n{shown}", fails.len());
 }
 fn first_20(lines: &[String]) -> String {
     lines[..lines.len().min(20)].join("\n")
 }
-
 #[test]
 fn a_wrong_binding_is_reported_with_its_name() {
     // The C result of `correlate` stands in for the C result of `convolve`.
@@ -332,25 +327,34 @@ fn a_wrong_binding_is_reported_with_its_name() {
         p.c_buf = (FLOATS[1].f64)(c).c_buf;
         compare(e.name, at, &p)
     });
-    assert!(swapped.into_iter().any(|l| l.starts_with("convolve ") && l.ends_with("differ")));
+    assert!(
+        swapped
+            .into_iter()
+            .any(|l| l.starts_with("convolve ") && l.ends_with("differ"))
+    );
 }
-
 /// What one C call gave: code, count, field and the bits of the output.
 type Summary = (CSide, Vec<u64>);
 type Job<'a> = Box<dyn Fn() -> Summary + Sync + 'a>;
-
 #[test]
 fn four_threads_give_the_serial_codes_and_bits() {
     let wanted = ["convolve", "fftconvolve", "circular_convolve"];
     let (floats, _) = float_jobs::<f64>(VALUES);
-    let mut jobs: Vec<Job> = Vec::new();
-    for (e, c, _) in floats.into_iter().filter(|(e, _, _)| wanted.contains(&e.name)) {
+    let mut jobs: Vec<Job<'_>> = Vec::new();
+    for (e, c, _) in floats
+        .into_iter()
+        .filter(|(e, _, _)| wanted.contains(&e.name))
+    {
         jobs.push(Box::new(move || {
             let p = (e.f64)(&c);
             (p.c, bits(&p.c_buf))
         }));
     }
-    for (e, a, _) in exact_jobs().0.into_iter().filter(|(e, _, _)| e.name == "fft_len") {
+    for (e, a, _) in exact_jobs()
+        .0
+        .into_iter()
+        .filter(|(e, _, _)| e.name == "fft_len")
+    {
         jobs.push(Box::new(move || ((e.run)(&a, false).c, Vec::new())));
     }
     let serial: Vec<Summary> = jobs.iter().map(|j| j()).collect();
@@ -372,7 +376,10 @@ fn four_threads_give_the_serial_codes_and_bits() {
                 })
             })
             .collect();
-        handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+        handles
+            .into_iter()
+            .flat_map(|h| h.join().unwrap())
+            .collect()
     });
     println!("thread test: {n} jobs, 4 threads, 3 passes");
     assert!(bad.is_empty(), "{}", first_20(&bad));
