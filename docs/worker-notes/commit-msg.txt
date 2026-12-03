@@ -1,3 +1,0 @@
-CONV-MUTANTS-1: test for overlap-add tail mutant, list 4 equivalent mutants
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
