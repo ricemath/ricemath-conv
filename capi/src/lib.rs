@@ -120,25 +120,20 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 /// Preserve a core error's texts and map its parameter name to a C position.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
-    match e {
-        Error::InvalidInput { name, reason } => Fault {
-            code: positioned(
-                RM_CONV_INVALID_INPUT,
-                params.iter().position(|names| names.contains(name)),
-            ),
-            field: name,
-            reason,
-        },
-        Error::NoValue { reason } => Fault {
-            code: RM_CONV_NO_VALUE,
-            field: "",
-            reason,
-        },
-        _ => Fault {
-            code: RM_CONV_UNKNOWN_ERROR,
-            field: "",
-            reason: "unknown core error",
-        },
+    let (kind, field, reason) = match e {
+        Error::InvalidInput { name, reason } => (RM_CONV_INVALID_INPUT, *name, *reason),
+        Error::NoValue { reason } => (RM_CONV_NO_VALUE, "", *reason),
+        _ => (RM_CONV_UNKNOWN_ERROR, "", "unknown core error"),
+    };
+    let position = if field.is_empty() {
+        None
+    } else {
+        params.iter().position(|names| names.contains(&field))
+    };
+    Fault {
+        code: positioned(kind, position),
+        field,
+        reason,
     }
 }
 fn run<T>(
@@ -308,32 +303,19 @@ mod tests {
                         _ => panic!("fixture mode"),
                     };
                     let mut out = 73;
-                    let mut detail = Fault {
-                        code: 99,
-                        field: "",
-                        reason: "",
-                    }
-                    .detail();
+                    let mut detail = fault_of(&Error::NoValue { reason: "sentinel" }, &[]).detail();
                     // SAFETY: both pointers refer to live, distinct writable objects.
                     let code = unsafe { $function(nx, nk, mode, &mut out, &mut detail) };
-                    match ricemath_conv::output_len(nx, nk, core_mode) {
-                        Ok(value) => {
-                            assert_eq!(code, 0);
-                            assert_eq!(out.to_ne_bytes(), value.to_ne_bytes());
-                            assert_eq!(detail, RmConvErrorDetail::default());
-                        }
-                        Err(error) => {
-                            assert_eq!(out, 73);
-                            assert_eq!(
-                                code,
-                                error_code(&error, &[&["nx"], &["nk"], &["mode"], &["out"]])
-                            );
-                            assert_eq!(
-                                detail,
-                                fault_of(&error, &[&["nx"], &["nk"], &["mode"], &["out"]]).detail()
-                            );
-                        }
-                    }
+                    let result = ricemath_conv::output_len(nx, nk, core_mode);
+                    let expected = result
+                        .as_ref()
+                        .err()
+                        .map_or_else(RmConvErrorDetail::default, |e| {
+                            fault_of(e, &[&["nx"], &["nk"], &["mode"], &["out"]]).detail()
+                        });
+                    assert_eq!(code, expected.code);
+                    assert_eq!(detail, expected);
+                    assert_eq!(out.to_ne_bytes(), result.unwrap_or(73).to_ne_bytes());
                 }
                 let mut out = 73;
                 let mut detail = RmConvErrorDetail::default();
@@ -363,30 +345,13 @@ mod tests {
     #[test]
     fn detail_layout_and_text() {
         assert_eq!(size_of::<RmConvErrorDetail>(), 208);
-        assert_eq!(
-            [
-                offset_of!(RmConvErrorDetail, code),
-                offset_of!(RmConvErrorDetail, set),
-                offset_of!(RmConvErrorDetail, expected),
-                offset_of!(RmConvErrorDetail, found),
-                offset_of!(RmConvErrorDetail, index),
-                offset_of!(RmConvErrorDetail, expected_value),
-                offset_of!(RmConvErrorDetail, found_value),
-                offset_of!(RmConvErrorDetail, field),
-                offset_of!(RmConvErrorDetail, reason)
-            ],
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
-        );
+        macro_rules! offsets {
+            ($($field:ident: $offset:literal),*) => { $(assert_eq!(offset_of!(RmConvErrorDetail, $field), $offset);)* };
+        }
+        offsets!(code: 0, set: 4, expected: 8, found: 16, index: 24,
+            expected_value: 32, found_value: 40, field: 48, reason: 80);
         let value: [c_char; 4] = text("ééé");
-        assert_eq!(
-            value,
-            [
-                c_char::from_ne_bytes([0xc3]),
-                c_char::from_ne_bytes([0xa9]),
-                0,
-                0
-            ]
-        );
+        assert_eq!(value.map(|c| c.to_ne_bytes()[0]), [0xc3, 0xa9, 0, 0]);
         let error = Error::InvalidInput {
             name: "k",
             reason: "bad",
