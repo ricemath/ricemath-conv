@@ -1,5 +1,4 @@
-Implement the first C library row within its named file scope.
-Read the plan, provenance, core error API and lint rules before implementation.
+Implement the first C library row within its named file scope after reading the plan, provenance, core error API and lint rules.
 Write boundary unit tests first, then implement stateless codes, details and exports.
 Run focused Rust checks and the repository gate; record outcomes here.
 - 2026-12-03T06:14:26Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-a0a31fcbc80f4dca863fe348d999198b.md.
@@ -7,3 +6,4 @@ Tests first failed because the C crate did not exist; the implementation now pas
 Clippy exposed core-path, MSRV const-context and safety-comment issues; all are corrected without lint exceptions, and the required no_std rlib command passes.
 The full gate is running; to meet the row size limit, tests now use the requested representative fixture input plus explicit error and null cases.
 A shortened test reused the success output without resetting its sentinel; corrected the test setup and reran the focused tests and gate.
+The gate passed Rust tests/docs, then Go staticcheck hit a read-only cache; rerunning with XDG_CACHE_HOME in /tmp.
