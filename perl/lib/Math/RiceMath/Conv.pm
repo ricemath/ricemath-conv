@@ -18,7 +18,7 @@ sub _buffer_pointer {
     return FFI::Platypus::Buffer::scalar_to_buffer($data);
 }
 
-# One row per function: name, argument names, and the C argument order if it differs.
+# Row: name, argument names, C argument order if different.
 my @TABLE = (
     [ 'output_len',            [qw(nx nk mode)] ],
     [ 'fft_len',               [qw(nx nk)] ],
@@ -110,11 +110,9 @@ Math::RiceMath::Conv - Convolution and correlation through the RiceMath C librar
 
 =head1 DESCRIPTION
 
-Each function calls the C library with FFI::Platypus and has an C<_f32> twin.
-A list argument is an array reference. C<out> is an array reference that the
-caller sizes; the call replaces its content. C<scratch> is an array reference
-whose length is the count of complex cells. A function returns the count of
-written values. Modes: 0 full, 1 same, 2 valid.
+Each function has an C<_f32> twin. List arguments are array references; C<out>
+is sized by the caller and replaced; C<scratch> counts complex cells. A function
+returns the count of written values. Modes: 0 full, 1 same, 2 valid.
 
 =head1 FUNCTIONS
 
