@@ -8,8 +8,8 @@ import ricemath_conv as rc
 
 def show(label: str, values: memoryview, count: int) -> None:
     """Write a label and the first `count` doubles from a byte buffer in the format %.15g."""
-    values = values.cast("d")
-    sys.stdout.write(label + ":" + "".join(" " + format(v, ".15g") for v in values[:count]) + "\n")
+    doubles = values.cast("d")
+    sys.stdout.write(label + ":" + "".join(" " + format(v, ".15g") for v in doubles[:count]) + "\n")
 
 
 def main() -> None:
