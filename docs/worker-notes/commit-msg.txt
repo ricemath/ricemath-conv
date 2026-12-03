@@ -1,0 +1,8 @@
+CONV-C-LIBRARY-5-C-SMOKE-TEST: C99 smoke test and its gate step
+
+Add capi/tests/smoke.c and the gate step "C library: C99 smoke test".
+The program compiled with gcc -Werror but was not run in this session
+(execution was not permitted), so the count of checks, the error
+expectations and the field-swap try are not recorded.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
