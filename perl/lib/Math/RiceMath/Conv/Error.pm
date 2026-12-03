@@ -17,6 +17,7 @@ for my $name (@FIELDS) {
 for my $sub ( grep {defined} @CLASS, 'LibraryNotFound' ) {
     *{ qualify_to_ref( __PACKAGE__ . "::${sub}::ISA", __PACKAGE__ ) } = [__PACKAGE__];
 }
+
 sub throw {
     my ( $class, %arg ) = @_;
     my $kind = $arg{kind};
@@ -25,6 +26,7 @@ sub throw {
     ## no critic (ErrorHandling::RequireCarping) -- Preserve the exception object for callers.
     die bless {%arg}, $class;
 }
+
 sub message {
     my ($self) = @_;
     return $self->{message} if defined $self->{message};

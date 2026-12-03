@@ -10,6 +10,7 @@ use Math::RiceMath::Conv::Error ();
 our $VERSION = '0.1.0';
 
 # Record layouts of the C header, built on first use (FFI::Platypus may be absent).
+
 sub _define_records {
     require FFI::Platypus::Record;
     {
@@ -40,6 +41,7 @@ sub _define_records {
     return 1;
 }
 my $platypus;
+
 sub library_path {
     my @dirs = File::Spec->splitdir( abs_path(__FILE__) );
     splice @dirs, -6;
@@ -53,6 +55,7 @@ sub library_path {
             . ( $env // '(unset)' )
             . "; default path $default" );
 }
+
 sub function {
     my ( $c_name, $types ) = @_;
     if ( !$platypus ) {
