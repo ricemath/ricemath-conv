@@ -111,7 +111,7 @@ convolve: 0.5 1.25 2 2.75 1
 fftconvolve code 0
 fftconvolve: 0.5 1.25 2 2.75 1
 circular_correlate code 0
-circular_correlate: 1 1.75 2.5 2.26
+circular_correlate: 1 1.75 2.5 2.25
 convolve_f32 code 0: 0.75 1.4375 2.0625 0.4375
 output_len code 769
 kind 1 (invalid_input), position 2
