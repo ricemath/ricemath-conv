@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -76,13 +77,7 @@ func TestWienerDeconvolveInputRulesBeforeWriting(t *testing.T) {
 		{v, v, 1, 3, 0, "out"},
 		{v, v, 1, 4, 9, "scratch"},
 	} {
-		out, sc := make([]rf, c.no), make([]Complex[float64], c.ns)
-		for i := range out {
-			out[i].Value = 7
-		}
-		for i := range sc {
-			sc[i] = NewComplex(9.0, -2.0)
-		}
+		out, sc := slices.Repeat(reals(7), c.no), slices.Repeat([]Complex[float64]{NewComplex(9.0, -2.0)}, c.ns)
 		before, bs := append([]rf{}, out...), append([]Complex[float64]{}, sc...)
 		_, err := WienerDeconvolve(c.y, c.k, c.snr, out, sc)
 		requireWiener(t, invalidName(err, c.name), c.name, err)
@@ -103,11 +98,7 @@ func wienerProperties[T Float, S Sample[T, S]](t *testing.T, y, k []S, sc []Comp
 	requireWiener(t, math.Float64bits(float64(g2)) == math.Float64bits(float64(g*T(4))), "GCV scaling")
 	var zero S
 	g = must(TikhonovGcv(y, []S{zero.FromComplex(NewComplex(T(1), T(0)))}, T(8), sc))
-	var energy float64
-	for _, v := range y {
-		energy += math.Pow(float64(v.Modulus()), 2)
-	}
-	mean := energy / float64(len(y))
+	mean := math.Pow(norm(outputsOf[T](y)), 2) / float64(len(y))
 	requireWiener(t, math.Abs(float64(g)-mean) <= 64*float64(epsilon[T]())*mean, "identity GCV", g, mean)
 }
 
@@ -117,12 +108,9 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 	requireWiener(t, len(c) == 13, "columns", c)
 	y, k := samplesOf[T, S](list(c[4]), c[2] == "c"), samplesOf[T, S](list(c[5]), c[2] == "c")
 	no, ns := int(usizeOf(c[6])), int(usizeOf(c[7]))
-	out, sc := make([]S, no+1), make([]Complex[T], ns)
 	var zero S
 	sentinel := zero.FromComplex(NewComplex(T(7), T(0)))
-	for i := range out {
-		out[i] = sentinel
-	}
+	out, sc := slices.Repeat([]S{sentinel}, no+1), make([]Complex[T], ns)
 	before, bs := append([]S{}, out...), append([]Complex[T]{}, sc...)
 	var actual [][2]float64
 	var err error
@@ -166,11 +154,8 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 		bound = num(c[10]) * num(c[11])
 	}
 	for i, col := range []int{9, 12} {
-		r := floatRow{o: list(c[col]), factor: []float64{1, 4}[i], scale: make([]float64, len(actual))}
-		if c[2] == "c" && c[0] != "tikhonov_gcv" {
-			r.kind = "c"
-		}
-		expected := pairsOf(r.o, r.kind == "c")
+		r := floatRow{factor: []float64{1, 4}[i], scale: make([]float64, len(actual))}
+		expected := pairsOf(list(c[col]), c[2] == "c" && c[0] != "tikhonov_gcv")
 		requireWiener(t, len(actual) == len(expected), "length", c)
 		unit := func(float64) float64 { return bound }
 		var report Report
@@ -239,17 +224,15 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"wiener_deconvolve": WienerDeconvolve[float64, rf], "wiener_deconvolve_nsr": WienerDeconvolveNsr[float64, rf],
 		"tikhonov_gcv": TikhonovGcv[float64, rf], "richardson_lucy": RichardsonLucy[float64],
 	}
-	found := map[string]bool{}
+	found := 0
 	re := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"auto", "circular", "direct", "fftconv", "method", "mode", "overlap_add", "stream", "wiener"} {
 		text := string(must(os.ReadFile(filepath.Clean("../src/" + module + ".rs"))))
 		text, _, _ = strings.Cut(text, "#[cfg(test)]")
 		for _, m := range re.FindAllStringSubmatch(text, -1) {
-			found[m[1]] = true
+			requireWiener(t, reflect.ValueOf(ports[m[1]]).Kind() == reflect.Func, "missing Go port", m[1])
+			found++
 		}
 	}
-	for name := range found {
-		requireWiener(t, reflect.ValueOf(ports[name]).Kind() == reflect.Func, "missing Go port", name)
-	}
-	requireWiener(t, len(ports) == 31 && len(found) == 31, "API count", len(ports), len(found))
+	requireWiener(t, len(ports) == 31 && found == 31, "API count", len(ports), found)
 }
