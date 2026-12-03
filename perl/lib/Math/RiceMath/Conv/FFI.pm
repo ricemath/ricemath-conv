@@ -14,7 +14,7 @@ our $VERSION = '0.1.0';
 sub _define_records {
     require FFI::Platypus::Record;
     {
-        package Math::RiceMath::Conv::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages)
+        package Math::RiceMath::Conv::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- Internal records share the loader file.
         FFI::Platypus::Record::record_layout_1(
             sint32        => 'code',
             uint32        => 'set',
@@ -28,11 +28,11 @@ sub _define_records {
         );
     }
     {
-        package Math::RiceMath::Conv::FFI::Complex;    ## no critic (Modules::ProhibitMultiplePackages)
+        package Math::RiceMath::Conv::FFI::Complex;    ## no critic (Modules::ProhibitMultiplePackages) -- Internal records share the loader file.
         FFI::Platypus::Record::record_layout_1( double => 're', double => 'im' );
     }
     {
-        package Math::RiceMath::Conv::FFI::ComplexF32;    ## no critic (Modules::ProhibitMultiplePackages)
+        package Math::RiceMath::Conv::FFI::ComplexF32;    ## no critic (Modules::ProhibitMultiplePackages) -- Internal records share the loader file.
         FFI::Platypus::Record::record_layout_1( float => 're', float => 'im' );
     }
     return 1;
