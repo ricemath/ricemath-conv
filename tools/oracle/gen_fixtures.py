@@ -759,6 +759,20 @@ def short_out(row: Pending) -> Pending:
     return row
 
 
+def circular_pending(
+    w: Out, by_name: dict[str, Case], nonfinite: list[Case], empties: tuple[Case, Case]
+) -> list[Pending]:
+    """Return the circular rows of one float file."""
+    pend: list[Pending] = []
+    for fn in ("circular_convolve", "circular_correlate"):
+        pend.extend(circular_row(w, fn, by_name[name]) for name in CIRCULAR_PICKS)
+        pend.extend(circular_row(w, fn, c) for c in nonfinite)
+        pend.append(circular_row(w, fn, empties[0]))
+        pend.append(circular_row(w, fn, empties[1]))
+        pend.append(short_out(circular_row(w, fn, by_name["k-even"])))
+    return pend
+
+
 def float_rows(w: Out, date: str) -> list[str]:
     """Build every row of one float file; return the header lines."""
     rng = Seeded(20261201)
@@ -790,12 +804,7 @@ def float_rows(w: Out, date: str) -> list[str]:
         pend.append(linear_row(w, fn, empty_x, "full"))
         pend.append(linear_row(w, fn, empty_k, "full"))
         pend.append(short_out(linear_row(w, fn, by_name["k-even"], "same")))
-    for fn in ("circular_convolve", "circular_correlate"):
-        pend.extend(circular_row(w, fn, by_name[name]) for name in CIRCULAR_PICKS)
-        pend.extend(circular_row(w, fn, c) for c in nonfinite)
-        pend.append(circular_row(w, fn, empty_x))
-        pend.append(circular_row(w, fn, empty_k))
-        pend.append(short_out(circular_row(w, fn, by_name["k-even"])))
+    pend.extend(circular_pending(w, by_name, nonfinite, (empty_x, empty_k)))
     for c, b in stream_cases(by_name):
         pend.append(stream_row(w, c, b))
     for c, b in [(by_name["short"], 0), (empty_x, 2), (empty_k, 2)]:
