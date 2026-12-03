@@ -55,8 +55,8 @@ sub bits {
 
 sub inputs {
     my ( $name, $text, $size ) = @_;
-    my @v = doubles($text);
-    my %a = ( out => [ (0) x $size ], scratch => [ (0) x 4096 ], lane => [ (0) x 4096 ] );
+    my @v   = doubles($text);
+    my %arg = ( out => [ (0) x $size ], scratch => [ (0) x 4096 ], lane => [ (0) x 4096 ] );
     return { method => $v[0], nx => $v[1], nk => $v[2], complex => $v[3] }
         if $name eq 'method_cost';
     return { nx => $v[0], nk => $v[1], complex => $v[2], finite => $v[3] }
@@ -64,54 +64,58 @@ sub inputs {
     if ( $name =~ /_nsr\z/x ) {
         my $nx = int shift @v;
         my $nk = int shift @v;
-        $a{y}   = [ splice @v, 0, $nx ];
-        $a{k}   = [ splice @v, 0, $nk ];
-        $a{nsr} = [@v];
-        return \%a;
+        $arg{y}   = [ splice @v, 0, $nx ];
+        $arg{k}   = [ splice @v, 0, $nk ];
+        $arg{nsr} = [@v];
+        return \%arg;
     }
-    $a{shape} = [ splice @v, 0, 2 ] if $name =~ /_axis\z/x;
-    $a{axis}  = int shift @v        if $name =~ /_axis\z/x;
+    $arg{shape} = [ splice @v, 0, 2 ] if $name =~ /_axis\z/x;
+    $arg{axis}  = int shift @v        if $name =~ /_axis\z/x;
     my %parameter = (
         overlap_save      => 'block',
         wiener_deconvolve => 'snr',
         tikhonov_gcv      => 'lambda',
         richardson_lucy   => 'iterations'
     );
-    if ( my $p = $parameter{$name} ) { $a{$p} = shift @v; }
-    elsif ( $name ne 'direct_fir' ) { $a{mode} = int shift @v; }
+    if ( my $p = $parameter{$name} ) { $arg{$p} = shift @v; }
+    elsif ( $name ne 'direct_fir' ) { $arg{mode} = int shift @v; }
     my $nx    = int shift @v;
     my $nlens = $name =~ /_batch\z/x ? int shift @v : 0;
-    $a{ $name =~ /\A(?:wiener|tikhonov|richardson)/x ? 'y' : 'x' } = [ splice @v, 0, $nx ];
-    $a{lens}    = [ splice @v, 0, $nlens ] if $nlens;
-    $a{k}       = [@v];
-    $a{history} = [ (7) x ( @v - 1 ) ];
-    return \%a;
+    $arg{ $name =~ /\A(?:wiener|tikhonov|richardson)/x ? 'y' : 'x' } = [ splice @v, 0, $nx ];
+    $arg{lens}    = [ splice @v, 0, $nlens ] if $nlens;
+    $arg{k}       = [@v];
+    $arg{history} = [ (7) x ( @v - 1 ) ];
+    return \%arg;
+}
+
+sub check_valid {
+    my ( $f,    $suffix ) = @_;
+    my ( $name, @names )  = @{$f};
+    subtest "Given two inputs, when $name$suffix runs, then it returns Rust bits" => sub {
+        my $call = Math::RiceMath::Conv->can( $name . $suffix );
+        ok $call, 'function exists';
+        return if !$call;
+        my $source = $suffix && $name !~ /\A(?:method_cost|choose_method)\z/x ? 'f32' : 'f64';
+        my %seen;
+        my @good = grep { !$seen{ $_->[0] }++ } @{ $rows{"$source $name"} // [] };
+        ok @good >= 2, 'two distinct valid inputs from Rust replay';
+        return if @good < 2;
+
+        for my $row ( @good[ 0, 1 ] ) {
+            my @want = doubles( $row->[1] );
+            my $arg  = inputs( $name, $row->[0], scalar @want );
+            my $n    = $call->( @{$arg}{@names} );
+            my @got  = ( grep { $_ eq 'out' } @names ) ? @{ $arg->{out} } : ($n);
+            is bits( $suffix, @got ), bits( $suffix, @want ), 'exact output bits';
+            is $n,                    scalar @want, 'written count' if grep { $_ eq 'out' } @names;
+            is $arg->{history}, [ (0) x @{ $arg->{history} } ], 'one-shot history resets'
+                if grep { $_ eq 'history' } @names;
+        }
+    };
+    return;
 }
 for my $f (@FUNC) {
-    my ( $name, @names ) = @{$f};
-    for my $suffix ( q{}, '_f32' ) {
-        subtest "Given two inputs, when $name$suffix runs, then it returns Rust bits" => sub {
-            my $call = Math::RiceMath::Conv->can( $name . $suffix );
-            ok $call, 'function exists';
-            return if !$call;
-            my $source = $suffix && $name !~ /\A(?:method_cost|choose_method)\z/x ? 'f32' : 'f64';
-            my %seen;
-            my @good = grep { !$seen{ $_->[0] }++ } @{ $rows{"$source $name"} // [] };
-            ok @good >= 2, 'two distinct valid inputs from Rust replay';
-            return if @good < 2;
-
-            for my $row ( @good[ 0, 1 ] ) {
-                my @want = doubles( $row->[1] );
-                my $a    = inputs( $name, $row->[0], scalar @want );
-                my $n    = $call->( @{$a}{@names} );
-                my @got  = ( grep { $_ eq 'out' } @names ) ? @{ $a->{out} } : ($n);
-                is bits( $suffix, @got ), bits( $suffix, @want ), 'exact output bits';
-                is $n, scalar @want, 'written count' if grep { $_ eq 'out' } @names;
-                is $a->{history}, [ (0) x @{ $a->{history} } ], 'one-shot history resets'
-                    if grep { $_ eq 'history' } @names;
-            }
-        };
-    }
+    check_valid( $f, $_ ) for q{}, '_f32';
 }
 my @ERROR = (
     [ method      => method_cost       => [ 9, 1, 1, 0 ]         => 'method' ],
