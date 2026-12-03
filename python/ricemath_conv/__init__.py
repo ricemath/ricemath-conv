@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ricemath_conv import _errors, _functions, _native
+from ricemath_conv import _native
 from ricemath_conv._errors import (
     ConvError,
     InvalidInputError,
@@ -30,4 +30,3 @@ __all__ = [
     "UnknownConvError",
     "__version__",
 ]
-_ = (_errors, _functions)
