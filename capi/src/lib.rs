@@ -225,13 +225,7 @@ macro_rules! null {
     ($value:ident, code) => {
         $value.is_null()
     };
-    ($value:ident, real) => {
-        false
-    };
-    ($value:ident, method) => {
-        false
-    };
-    ($value:ident, flag) => {
+    ($value:ident, $plain:ident) => {
         false
     };
 }
@@ -756,13 +750,13 @@ mod tests {
                 }
                 /// Runs `verify` over one C call; `$len` is the input length, zeroed when `bad`.
                 macro_rules! probe {
-                    ($names:expr, $err:expr, $want:expr, $nout:expr, $len:expr, |$l:ident, $o:ident, $w:ident, $d:ident| $call:expr) => {
+                    ($names:expr, $err:expr, $want:expr, $nout:expr, $len:expr, |$l:ident, $o:ident, $p:ident, $d:ident| $call:expr) => {
                         verify(&$names, $err, $want, |bad, null_out, $d| {
                             let mut out: std::vec::Vec<$real> = std::vec![73.0; $nout];
                             let mut n = 73;
                             let $l = if bad { 0 } else { $len };
                             let $o = out.as_mut_ptr();
-                            let $w = if null_out { ptr::null_mut() } else { &mut n };
+                            let $p = if null_out { ptr::null_mut() } else { &mut n };
                             // SAFETY: live distinct buffers; null pointers are rejected first.
                             let code = unsafe { $call };
                             (code, out, n)
