@@ -418,7 +418,7 @@ fn code_of(method: ricemath_conv::Method) -> i32 {
     match method {
         ricemath_conv::Method::Direct => 0,
         ricemath_conv::Method::Fft => 1,
-        _ => 2,
+        ricemath_conv::Method::OverlapAdd => 2,
     }
 }
 fn shape_of(values: &[usize]) -> [usize; 2] {
@@ -680,9 +680,7 @@ mod tests {
         text.lines()
             .filter(|l| !l.starts_with('#'))
             .map(|l| l.split('\t').collect::<Rows<'_>>())
-            .find(|r| {
-                r.first() == Some(&name) && r.get(2) == Some(&"r") && r.get(8) == Some(&"-")
-            })
+            .find(|r| r.first() == Some(&name) && r.get(2) == Some(&"r") && r.get(8) == Some(&"-"))
             .unwrap()
     }
     fn nums<T: core::str::FromStr>(s: &str) -> Vec<T> {
@@ -699,7 +697,10 @@ mod tests {
         mode(code, &[]).unwrap()
     }
     fn untouched<R: Copy + Into<f64>>(out: &[R], n: usize) -> bool {
-        n == 73 && out.iter().all(|v| (*v).into().to_bits() == 73.0_f64.to_bits())
+        n == 73
+            && out
+                .iter()
+                .all(|v| (*v).into().to_bits() == 73.0_f64.to_bits())
     }
     /// One valid call matches the core bits; an error, a null `out` and a null `detail` are coded.
     fn verify<R: Copy + Into<f64>>(
@@ -990,12 +991,62 @@ mod tests {
             }
         };
     }
-    suite!(part3_f64, f64, "../../tests/fixtures/values.tsv", "../../tests/data/batch.tsv", "../../tests/data/axis.tsv", "../../tests/data/direct_fir.tsv", "../../tests/data/wiener_nsr.tsv", "../../tests/data/richardson_lucy.tsv",
-        [rm_conv_method_cost, rm_conv_choose_method, rm_conv_oaconvolve, rm_conv_oacorrelate, rm_conv_convolve_auto, rm_conv_correlate_auto, rm_conv_convolve_batch, rm_conv_correlate_batch, rm_conv_convolve_axis, rm_conv_correlate_axis,
-         rm_conv_overlap_save, rm_conv_direct_fir, rm_conv_wiener_deconvolve, rm_conv_wiener_deconvolve_nsr, rm_conv_tikhonov_gcv, rm_conv_richardson_lucy]);
-    suite!(part3_f32, f32, "../../tests/fixtures/values_f32.tsv", "../../tests/data/batch_f32.tsv", "../../tests/data/axis_f32.tsv", "../../tests/data/direct_fir_f32.tsv", "../../tests/data/wiener_nsr_f32.tsv", "../../tests/data/richardson_lucy_f32.tsv",
-        [rm_conv_method_cost_f32, rm_conv_choose_method_f32, rm_conv_oaconvolve_f32, rm_conv_oacorrelate_f32, rm_conv_convolve_auto_f32, rm_conv_correlate_auto_f32, rm_conv_convolve_batch_f32, rm_conv_correlate_batch_f32, rm_conv_convolve_axis_f32, rm_conv_correlate_axis_f32,
-         rm_conv_overlap_save_f32, rm_conv_direct_fir_f32, rm_conv_wiener_deconvolve_f32, rm_conv_wiener_deconvolve_nsr_f32, rm_conv_tikhonov_gcv_f32, rm_conv_richardson_lucy_f32]);
+    suite!(
+        part3_f64,
+        f64,
+        "../../tests/fixtures/values.tsv",
+        "../../tests/data/batch.tsv",
+        "../../tests/data/axis.tsv",
+        "../../tests/data/direct_fir.tsv",
+        "../../tests/data/wiener_nsr.tsv",
+        "../../tests/data/richardson_lucy.tsv",
+        [
+            rm_conv_method_cost,
+            rm_conv_choose_method,
+            rm_conv_oaconvolve,
+            rm_conv_oacorrelate,
+            rm_conv_convolve_auto,
+            rm_conv_correlate_auto,
+            rm_conv_convolve_batch,
+            rm_conv_correlate_batch,
+            rm_conv_convolve_axis,
+            rm_conv_correlate_axis,
+            rm_conv_overlap_save,
+            rm_conv_direct_fir,
+            rm_conv_wiener_deconvolve,
+            rm_conv_wiener_deconvolve_nsr,
+            rm_conv_tikhonov_gcv,
+            rm_conv_richardson_lucy
+        ]
+    );
+    suite!(
+        part3_f32,
+        f32,
+        "../../tests/fixtures/values_f32.tsv",
+        "../../tests/data/batch_f32.tsv",
+        "../../tests/data/axis_f32.tsv",
+        "../../tests/data/direct_fir_f32.tsv",
+        "../../tests/data/wiener_nsr_f32.tsv",
+        "../../tests/data/richardson_lucy_f32.tsv",
+        [
+            rm_conv_method_cost_f32,
+            rm_conv_choose_method_f32,
+            rm_conv_oaconvolve_f32,
+            rm_conv_oacorrelate_f32,
+            rm_conv_convolve_auto_f32,
+            rm_conv_correlate_auto_f32,
+            rm_conv_convolve_batch_f32,
+            rm_conv_correlate_batch_f32,
+            rm_conv_convolve_axis_f32,
+            rm_conv_correlate_axis_f32,
+            rm_conv_overlap_save_f32,
+            rm_conv_direct_fir_f32,
+            rm_conv_wiener_deconvolve_f32,
+            rm_conv_wiener_deconvolve_nsr_f32,
+            rm_conv_tikhonov_gcv_f32,
+            rm_conv_richardson_lucy_f32
+        ]
+    );
     #[test]
     fn detail_layout_and_text() {
         assert_eq!(size_of::<RmConvErrorDetail>(), 208);
