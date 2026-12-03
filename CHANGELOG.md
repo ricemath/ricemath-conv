@@ -4,6 +4,7 @@
 
 - `capi/`: a C library of 65 functions (static and shared library, generated header, example), described in `docs/c-api.md`; not published.
 - `wasm/`: a WebAssembly module of 31 functions with a JavaScript wrapper and a Node example, described in `docs/wasm.md`; not published.
+- `python/`: a ctypes package over the C library with tests (fixture replay, threads) and an example, described in `docs/python.md`; not published.
 
 ## 0.1.0 (not yet published)
 
