@@ -33,7 +33,8 @@ def main() -> None:
     sys.stdout.write("circular_correlate code 0\n")
     show("circular_correlate", out, n)
     rc.convolve_f32([1.5, 2.5, 3.5], [0.5, 0.125], 0, outf)
-    sys.stdout.write("convolve_f32 code 0:" + "".join(" " + format(v, ".6g") for v in outf[:4]) + "\n")
+    singles = "".join(" " + format(v, ".6g") for v in outf[:4])
+    sys.stdout.write("convolve_f32 code 0:" + singles + "\n")
     try:
         rc.output_len(4, 2, 99)
     except rc.ConvError as error:

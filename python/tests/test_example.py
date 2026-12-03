@@ -26,9 +26,10 @@ def block_after(path: str, marker: str) -> str:
 
 def run_example() -> str:
     """Run the example in a subprocess and return its output."""
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
+    env = {**os.environ, "PYTHONPATH": "python"}
     done = subprocess.run(
-        [sys.executable, str(ROOT / "python" / "examples" / "example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         capture_output=True,
         text=True,
         env=env,
