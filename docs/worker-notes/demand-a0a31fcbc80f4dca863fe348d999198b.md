@@ -2,3 +2,4 @@ Implement the first C library row within its named file scope.
 Read the plan, provenance, core error API and lint rules before implementation.
 Write boundary unit tests first, then implement stateless codes, details and exports.
 Run focused Rust checks and the repository gate; record outcomes here.
+- 2026-12-03T06:14:26Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-a0a31fcbc80f4dca863fe348d999198b.md.
