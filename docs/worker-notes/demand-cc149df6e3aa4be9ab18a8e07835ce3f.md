@@ -1,3 +1,4 @@
 I will inspect the specified functions and existing test helpers, then add tests for the eight reported mutations.
 Production code, fixtures, tools, and specs will remain unchanged.
 I will verify each mutation with cargo-mutants or temporary manual edits, restore production code, and run the project gate.
+The initial mutation run is active (243 mutants); six of the eight listed changes appear equivalent, with two observable boundary gaps covered by new integration tests.
