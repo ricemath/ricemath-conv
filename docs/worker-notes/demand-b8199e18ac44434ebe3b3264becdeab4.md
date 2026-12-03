@@ -1,3 +1,3 @@
-# Worker notes: demand-b8199e18ac44434ebe3b3264becdeab4
-
-- 2026-12-03T07:30:21Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Plan: add 16 export! lines (f64 and f32) to capi/src/lib.rs, new macro kinds (lens, method, flag, code, real, value).
+Then unit tests from fixtures, then tools/gate.sh.
+- Exports written; building next.
