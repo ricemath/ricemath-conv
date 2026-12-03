@@ -33,7 +33,7 @@ func TestWienerDeconvolveReplays(t *testing.T) {
 }
 
 func TestWienerDeconvolveRecoveryIncreasingSnrAndZeroKernel(t *testing.T) {
-	x, y, k := signal(64, 0.31), make([]rf, 64), reals(1, 0.5, 0.25)
+	x, y, k := reals(signal(64, 0.31)...), make([]rf, 64), reals(1, 0.5, 0.25)
 	for i := range y {
 		for j, v := range k {
 			y[i].Value += v.Value * x[(i+len(x)-j)%len(x)].Value
