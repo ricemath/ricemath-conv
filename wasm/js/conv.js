@@ -63,7 +63,9 @@ function bad(reason) {
  * @returns {Promise<import('./conv.d.ts').ConvModule>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const bytes = ArrayBuffer.isView(source)
+    ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
+  const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
   const instance = await WebAssembly.instantiate(module);
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
@@ -121,6 +123,7 @@ export async function load(source) {
           const value = values[i];
           if (["x", "y", "k", "lens", "nsr"].includes(key)) {
             if (typeof value !== "object" || value === null || !("length" in value)) bad(`expected array: ${key}`);
+            if (!Number.isInteger(value.length) || value.length < 0 || value.length > 16777216) bad(`bad array length: ${key}`);
             slices.push(value);
           } else {
             if (typeof value !== "number") bad(`expected number: ${key}`);
@@ -128,6 +131,7 @@ export async function load(source) {
           }
         }
         const args = [...scalars, ...slices.slice(0, -1).map(s => s.length)];
+        if (args.length + slices.reduce((n, s) => n + s.length, 0) > 16777216) bad("bad argument count");
         for (const slice of slices) for (let i = 0; i < slice.length; i++) args.push(slice[i]);
         const result = call(name, args);
         return slices.length === 0 || name === "tikhonov_gcv" ? result[0] : result;
