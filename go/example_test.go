@@ -3,8 +3,6 @@ package conv_test
 import (
 	"errors"
 	"fmt"
-
-	"github.com/ricemath/ricemath-conv-rust/go"
 )
 
 func ExampleOutputLen() {
