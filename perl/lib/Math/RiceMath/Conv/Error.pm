@@ -48,10 +48,9 @@ Math::RiceMath::Conv::Error - Exception classes of Math::RiceMath::Conv
 
 =head1 DESCRIPTION
 
-Each C error kind has one subclass: C<InvalidInput>, C<NoValue>, C<NullPointer>,
-C<Panic> and C<UnknownError>. C<LibraryNotFound> reports a missing C library.
-An object stringifies to its message. The number fields are undef when the C
-detail does not set them.
+One subclass per C error kind (C<InvalidInput>, C<NoValue>, C<NullPointer>,
+C<Panic>, C<UnknownError>) and C<LibraryNotFound>. An object stringifies to its
+message; number fields the C detail does not set are undef.
 
 =head1 METHODS
 

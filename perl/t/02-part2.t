@@ -117,7 +117,7 @@ subtest 'Given a short output, when convolve runs, then only present detail numb
     sub {
     my $error = dies { Math::RiceMath::Conv::convolve( [1], [1], 0, [] ) };
     isa_ok $error, ['Math::RiceMath::Conv::Error::InvalidInput'];
-    is $error->field,          'out', 'output field';
+    is $error->field, 'out', 'output field';
     is [ map { $error->$_ } qw(expected found index expected_value found_value) ],
         [ (undef) x 5 ], 'absent detail numbers';
     like $error->reason, qr/\A[^\0]+\z/x, 'C reason is present and ends at the terminator';
@@ -156,9 +156,7 @@ subtest 'Given a missing library, when looked up, then LibraryNotFound names bot
 };
 
 subtest 'Given the export list, when read, then every name has POD' => sub {
-    open my $in, '<', $INC{'Math/RiceMath/Conv.pm'};
-    my $text = do { local $/ = undef; <$in> };
-    close $in;
+    my $text = do { local ( @ARGV, $/ ) = $INC{'Math/RiceMath/Conv.pm'}; <> };
     my @names = @Math::RiceMath::Conv::EXPORT_OK;
     is scalar @names, 30, 'thirty exported names';
     like $text, qr/^=item\s+.*\b\Q$_\E\(/mx, "POD for $_" for map {s/_f32\z//xr} @names;
