@@ -5,7 +5,7 @@
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Module `wasm/`: plain C ABI, calls of 31 functions, this document | done |
-| 2 | JavaScript wrapper | not started |
+| 2 | JavaScript wrapper | done |
 | 3 | Gate step: types check and fixture replay | not started |
 | 4 | Document and example | not started |
 
@@ -92,3 +92,101 @@ are 0 or 1. The result of a convolution is the written part of `out`.
 | 28 | `wiener_deconvolve_nsr` | ny, nk, y, k, nsr | out |
 | 29 | `tikhonov_gcv` | lambda, ny, y, k | one value |
 | 30 | `richardson_lucy` | iterations, ny, y, k | out |
+
+## JavaScript wrapper
+
+`wasm/js/conv.js` is an ES module for Node 22 and browsers. Its exports are `STATUS`
+(the frozen C status kinds, plus `BAD_CALL: 100`), `ConvError`, and `load(source)`.
+`conv.d.ts` provides handwritten declarations and type-only exports `Samples`,
+`SampleResult`, `CallResult`, `Functions`, and `ConvModule`. The private package has
+no dependencies or scripts.
+
+`await load(source)` accepts an `ArrayBuffer`, a typed array (including a subview),
+a `DataView`, or a compiled `WebAssembly.Module`. It performs no I/O and returns
+exactly `version`, `exports`, `functionNames`, `f64`, and `f32`. Supply bytes through
+the application's own file or browser loading code. `exports` is the raw module
+export object. Function numbers are discovered from `functionNames` at load time.
+
+Both precision objects have the following members. Arguments use Rust input order;
+output and scratch buffers are internal. Modes and flags use the ABI codes above.
+All arguments are required. One table in the wrapper creates every named member.
+
+| Member | Arguments | ABI function |
+| --- | --- | --- |
+| `fftLen` | nx, nk | `fft_len` |
+| `fftScratchLen` | nx, nk | `fft_scratch_len` |
+| `oaBlockLen` | nx, nk | `oa_block_len` |
+| `oaScratchLen` | nx, nk | `oa_scratch_len` |
+| `streamScratchLen` | nk, block | `stream_scratch_len` |
+| `wienerScratchLen` | ny | `wiener_scratch_len` |
+| `circularConvolve` | x, k | `circular_convolve` |
+| `circularCorrelate` | x, k | `circular_correlate` |
+| `circularConvolve2d` | x, rows, k, k_rows | `circular_convolve_2d` |
+| `circularCorrelate2d` | x, rows, k, k_rows | `circular_correlate_2d` |
+| `convolve` | x, k, mode | `convolve` |
+| `correlate` | x, k, mode | `correlate` |
+| `fftconvolve` | x, k, mode | `fftconvolve` |
+| `fftcorrelate` | x, k, mode | `fftcorrelate` |
+| `outputLen` | nx, nk, mode | `output_len` |
+| `methodCost` | method, nx, nk, complex | `method_cost` |
+| `chooseMethod` | nx, nk, complex, finite | `choose_method` |
+| `oaconvolve` | x, k, mode | `oaconvolve` |
+| `oacorrelate` | x, k, mode | `oacorrelate` |
+| `convolveAuto` | x, k, mode | `convolve_auto` |
+| `correlateAuto` | x, k, mode | `correlate_auto` |
+| `convolveBatch` | x, lens, k, mode | `convolve_batch` |
+| `correlateBatch` | x, lens, k, mode | `correlate_batch` |
+| `convolveAxis` | x, rows, cols, axis, k, mode | `convolve_axis` |
+| `correlateAxis` | x, rows, cols, axis, k, mode | `correlate_axis` |
+| `overlapSave` | x, k, block | `overlap_save` |
+| `directFir` | x, k | `direct_fir` |
+| `wienerDeconvolve` | y, k, snr | `wiener_deconvolve` |
+| `wienerDeconvolveNsr` | y, k, nsr | `wiener_deconvolve_nsr` |
+| `tikhonovGcv` | y, k, lambda | `tikhonov_gcv` |
+| `richardsonLucy` | y, k, iterations | `richardson_lucy` |
+
+`call(name, args)` accepts a function name and its flat ABI argument list from the
+module table above. It always returns a copied `number[]`. Named length and method
+helpers and `tikhonovGcv` return a single number; other named members return copied
+sample arrays. No current ABI function returns a Rust result struct. The wrapper
+only marshals inputs and copies results; all numerical results come from the module.
+Views are created after export calls, so memory growth does not leave stale views.
+Returned arrays remain valid after later calls.
+
+`ConvError extends Error` has `status` (numeric C kind), `code` (kind name),
+`input` (the C detail record's `field`), and `reason`. An unknown name throws
+`status === STATUS.BAD_CALL` and `code === "bad_call"` before any module call.
+Core failures preserve their C status and detail text. Wrapper argument-shape
+failures also throw `BAD_CALL`. Raw `exports` calls still follow the module ABI.
+
+With `bytes` supplied by the application:
+
+```js
+import { load, ConvError } from "./wasm/js/conv.js";
+const m = await load(bytes);
+console.log(m.f64.fftLen(3, 2)); // 4
+console.log(m.f32.convolve([1, 2, 3], [1, 2], 0)); // [1, 4, 7, 6]
+try {
+  m.f64.fftLen(0, 2);
+} catch (error) {
+  if (!(error instanceof ConvError)) throw error;
+  console.log(error.status, error.code, error.input); // 1 invalid_input nx
+}
+```
+
+Build from the repository root:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-conv-wasm --target wasm32-unknown-unknown
+```
+
+The following Node checks prove the wrapper criteria. Each runs in under a minute.
+The first checks core values; the second checks C errors and unknown names; the third
+checks every `Functions` member against both precision objects.
+
+```sh
+node --input-type=module -e 'import {readFileSync} from "node:fs"; import {load} from "./wasm/js/conv.js"; const m=await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm")); console.log(m.f64.fftLen(3,2), JSON.stringify(m.f32.convolve([1,2,3],[1,2],0)));'
+node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; import {load,ConvError} from "./wasm/js/conv.js"; const m=await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm")); for(const [name,args,status,code,input] of [["fft_len",[0,2],1,"invalid_input","nx"],["unknown",[],100,"bad_call","call"]]) assert.throws(()=>m.f64.call(name,args),e=>e instanceof ConvError && e.status===status && e.code===code && e.input===input && e.reason.length>0); console.log("errors PASS");'
+node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; import {load} from "./wasm/js/conv.js"; const m=await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm")); const body=readFileSync("wasm/js/conv.d.ts","utf8").split("export interface Functions {")[1].split("\n}")[0]; const names=[...body.matchAll(/^  (\w+)\(/gm)].map(x=>x[1]).sort(); for(const p of [m.f64,m.f32]) assert.deepEqual(names,Object.keys(p).sort()); console.log("members PASS");'
+nice -n 10 tools/gate.sh
+```
