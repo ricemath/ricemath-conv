@@ -10,3 +10,4 @@ New replay tests: 5 passed in 1.24 seconds, ruff clean, 332 lines. Full Python s
 Gate passed Rust workspace and no_std tests; documentation and remaining language checks underway. Explicit unset-variable invocation failed as required, naming RICEMATH_CONV_RESULTS. Current source passes ruff and formatting.
 Gate passed documentation and microcontroller build, now on Go checks. No further code changes needed; awaiting gate completion. Launcher commit note: replayed 3390 rows; new pytest tests took 1.24 seconds.
 Gate stopped at staticcheck: default cache directory is read-only. Rerunning gate with XDG_CACHE_HOME and Go lint caches under target/, without repository configuration changes.
+Gate rerun reached Go staticcheck and golangci-lint with writable caches; Rust and C checks passed again. Waiting for remaining gate steps; scope remains the replay test and required notes.
