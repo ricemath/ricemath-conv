@@ -6,3 +6,4 @@ Run focused Rust checks and the repository gate; record outcomes here.
 Tests first failed because the C crate did not exist; the implementation now passes all five focused tests, replaying exact output_len rows through both exports.
 Clippy exposed core-path, MSRV const-context and safety-comment issues; all are corrected without lint exceptions, and the required no_std rlib command passes.
 The full gate is running; to meet the row size limit, tests now use the requested representative fixture input plus explicit error and null cases.
+A shortened test reused the success output without resetting its sentinel; corrected the test setup and reran the focused tests and gate.
