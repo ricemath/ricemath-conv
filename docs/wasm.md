@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | 1 | Module `wasm/`: plain C ABI, calls of 31 functions, this document | done |
 | 2 | JavaScript wrapper | done |
-| 3 | Gate step: types check and fixture replay | not started |
-| 4 | Document and example | not started |
+| 3 | Gate step: types check and fixture replay | done |
+| 4 | Document and example | done |
 
 ## Module ABI
 
@@ -189,4 +189,37 @@ node --input-type=module -e 'import {readFileSync} from "node:fs"; import {load}
 node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; import {load,ConvError} from "./wasm/js/conv.js"; const m=await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm")); for(const [name,args,status,code,input] of [["fft_len",[0,2],1,"invalid_input","nx"],["unknown",[],100,"bad_call","call"]]) assert.throws(()=>m.f64.call(name,args),e=>e instanceof ConvError && e.status===status && e.code===code && e.input===input && e.reason.length>0); console.log("errors PASS");'
 node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; import {load} from "./wasm/js/conv.js"; const m=await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm")); const body=readFileSync("wasm/js/conv.d.ts","utf8").split("export interface Functions {")[1].split("\n}")[0]; const names=[...body.matchAll(/^  (\w+)\(/gm)].map(x=>x[1]).sort(); for(const p of [m.f64,m.f32]) assert.deepEqual(names,Object.keys(p).sort()); console.log("members PASS");'
 nice -n 10 tools/gate.sh
+```
+
+## Build
+
+Owner step, once per machine: `rustup target add wasm32-unknown-unknown`. Then, from the repository root:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-conv-wasm --target wasm32-unknown-unknown
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm`.
+
+## Use from Node
+
+Read the `.wasm` bytes with your own code, pass them to `load`, and call the members of `m.f64` or `m.f32`
+as shown in "JavaScript wrapper". A failure of the core throws `ConvError` with `status`, `code`, `input`
+and `reason`.
+
+## Rules
+
+1. One instance per thread. The module keeps its argument, result and error lists in its own memory.
+2. The module has no import list: `WebAssembly.instantiate` needs an empty import object.
+3. The `f32` object rounds each float argument to `f32`; results come back as `f64` values of `f32` numbers.
+4. The value limit: a list holds at most 16777216 values, an index or length is an exact integer up to 2^53.
+5. A panic in the module is a `WebAssembly.RuntimeError`, not a `ConvError`. The instance is not safe to use after it.
+6. The package `wasm/js` is private. Nothing is published.
+
+## Example
+
+`wasm/js/example.mjs` prints the lines below. The gate runs it and compares its output with this block.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
 ```
