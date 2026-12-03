@@ -194,7 +194,7 @@ module has no `require` dependency and no `go.sum`.
 
 ## Example
 
-In a function, after importing `conv`, size a full output:
+In a function, after importing `conv` and `fmt`, size a full output:
 
 ```go
 n, err := conv.OutputLen(1, 1, conv.ModeFull)
