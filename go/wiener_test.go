@@ -240,24 +240,7 @@ func replayWienerNsr[T Float, S Sample[T, S]](t *testing.T, c []string) {
 		t.Fatal(c[1], err)
 	}
 	bound := num(c[10]) * (float64(epsilon[T]())*num(c[11]) + float64(minPositive[T]()))
-	for i, col := range []int{9, 12} {
-		expected := list(c[col])
-		var d float64
-		if len(actual) != len(expected) {
-			t.Fatal("output length")
-		}
-		for j, v := range actual {
-			delta := v - expected[j]
-			d += delta * delta
-		}
-		factor := 1.0
-		if i == 1 {
-			factor = 4
-		}
-		if !(math.Sqrt(d) <= factor*bound) {
-			t.Fatalf("%s %s: error %g bound %g", c[0], c[1], math.Sqrt(d), factor*bound)
-		}
-	}
+	wienerBounds(t, actual, c, []int{9, 12}, bound, false)
 	wienerProperties(t, y, k, sc)
 }
 
@@ -351,23 +334,11 @@ func replayRichardson[T Float](t *testing.T) {
 		if err != nil || n != uint(len(y)) {
 			t.Fatal(c[1], n, err)
 		}
-		for i, col := range []int{8, 11} {
-			expected := list(c[col])
-			if len(expected) != int(n) {
-				t.Fatal("RL length")
-			}
-			var d float64
-			for j, v := range out[:n] {
-				d = math.Max(d, math.Abs(float64(v.Value)-expected[j]))
-			}
-			factor := 1.0
-			if i == 1 {
-				factor = 4
-			}
-			if !(d <= factor*num(c[9])*num(c[10])) {
-				t.Fatal(c[1], "RL bound", d)
-			}
+		actual := make([]float64, n)
+		for i, v := range out[:n] {
+			actual[i] = float64(v.Value)
 		}
+		wienerBounds(t, actual, c, []int{8, 11}, num(c[9])*num(c[10]), true)
 		richardsonProperties(t, y, k, out[:n], usizeOf(c[2]))
 	}
 	if len(rows) != 28 {
@@ -419,5 +390,34 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	if len(ports) != 31 || len(found) != 31 {
 		t.Fatal("API count", len(ports), len(found))
+	}
+}
+
+func wienerBounds(t *testing.T, actual []float64, c []string, columns []int, bound float64, maximum bool) {
+	t.Helper()
+	for i, col := range columns {
+		expected := list(c[col])
+		if len(actual) != len(expected) {
+			t.Fatal("output length")
+		}
+		var d float64
+		for j, v := range actual {
+			delta := v - expected[j]
+			if maximum {
+				d = math.Max(d, math.Abs(delta))
+			} else {
+				d += delta * delta
+			}
+		}
+		if !maximum {
+			d = math.Sqrt(d)
+		}
+		factor := 1.0
+		if i == 1 {
+			factor = 4
+		}
+		if !(d <= factor*bound) {
+			t.Fatalf("%s %s: error %g bound %g", c[0], c[1], d, factor*bound)
+		}
 	}
 }
