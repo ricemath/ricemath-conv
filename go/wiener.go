@@ -1,40 +1,51 @@
 package conv
 
-func checkWienerInputs[T Float, S Sample[T, S]](y, k []S) error {
+func wienerPrepare[T Float, S Sample[T, S]](y, k []S, name string, valid bool, no int, scratch []Complex[T]) (a, b, w []Complex[T], err error) {
 	n := len(y)
-	if n == 0 || n&(n-1) != 0 {
-		return invalid("y", "length must be a nonzero power of two")
+	switch {
+	case n == 0 || n&(n-1) != 0:
+		err = invalid("y", "length must be a nonzero power of two")
+	case len(k) == 0 || len(k) > n:
+		err = invalid("k", "must be nonempty and no longer than y")
+	case !valid:
+		reason := "must be finite and greater than zero"
+		if name == "nsr" {
+			reason = "requires n finite positive values"
+		}
+		err = invalid(name, reason)
+	case no >= 0 && no < n:
+		err = atLeast("out", no, n)
 	}
-	if len(k) == 0 || len(k) > n {
-		return invalid("k", "must be nonempty and no longer than y")
-	}
-	return nil
-}
-
-func wienerTransforms[T Float, S Sample[T, S]](y, k []S, scratch []Complex[T]) (a, b, w []Complex[T], err error) {
-	need, err := WienerScratchLen(uint(len(y)))
 	if err != nil {
-		return nil, nil, nil, err
+		return
+	}
+	need, e := WienerScratchLen(uint(n))
+	if e != nil {
+		return nil, nil, nil, e
 	}
 	if uint(len(scratch)) < need {
 		return nil, nil, nil, invalid("scratch", "the slice is too short (see the length helper)")
 	}
-	a, b, w, err = splitScratch(scratch, len(y))
+	a, b, w, err = splitScratch(scratch, n)
 	if err != nil {
-		return nil, nil, nil, err
+		return
 	}
 	load[T](a, y, false)
 	load[T](b, k, false)
-	if err = fft(a, w, false); err != nil {
-		return nil, nil, nil, err
+	if err = fft(a, w, false); err == nil {
+		err = fft(b, w, false)
 	}
-	if err = fft(b, w, false); err != nil {
-		return nil, nil, nil, err
-	}
-	return a, b, w, nil
+	return
 }
 
-func wienerOutput[T Float, S Sample[T, S]](a, w []Complex[T], out []S) (uint, error) {
+func wienerFilter[T Float, S Sample[T, S]](a, b, w []Complex[T], regularizer func(int) T, out []S, err error) (uint, error) {
+	if err != nil {
+		return 0, err
+	}
+	for i, q := range b {
+		d := T(q.Re*q.Re) + T(q.Im*q.Im) + regularizer(i)
+		a[i] = a[i].Mul(NewComplex(q.Re/d, -q.Im/d))
+	}
 	if err := fft(a, w, true); err != nil {
 		return 0, err
 	}
@@ -46,100 +57,41 @@ func wienerOutput[T Float, S Sample[T, S]](a, w []Complex[T], out []S) (uint, er
 	return uint(len(a)), nil
 }
 
-// WienerDeconvolve estimates x from circular y = x*k by
-// IDFT(Y conj(K) / (|K|² + 1/snr)) / n, n = len(y). The dimensionless snr
-// is positive; output has y/k units. Real samples discard the imaginary part.
-// Writes out[:n], returns n and preserves the tail; samples are not checked
-// for finiteness. scratch needs WienerScratchLen(n) complex values.
-// Errors: InvalidInputError checked before writes in order: nonzero power-of-two
-// y length ("y"); nonempty k no longer than y ("k"); finite positive snr
-// ("snr"); short out ("out"); short scratch ("scratch"). NoValueError reports
-// scratch length overflow. Scratch contents on success are unspecified.
+// WienerDeconvolve writes IDFT(Y conj(K)/(|K|²+1/snr))/n with y/k units.
+// Dimensionless snr must be finite and positive. Returns n, preserves the tail.
+// InvalidInputError checks power-of-two nonempty y, nonempty k no longer than y,
+// snr, short out, short scratch, in order. NoValueError: scratch length overflow.
+// Scratch needs WienerScratchLen(n); samples and arithmetic overflow are unchecked.
 func WienerDeconvolve[T Float, S Sample[T, S]](y, k []S, snr T, out []S, scratch []Complex[T]) (uint, error) {
-	if err := checkWienerInputs[T](y, k); err != nil {
-		return 0, err
-	}
-	if !isFinite(snr) || snr <= T(0) {
-		return 0, invalid("snr", "must be finite and greater than zero")
-	}
-	if err := atLeast("out", len(out), len(y)); err != nil {
-		return 0, err
-	}
-	a, b, w, err := wienerTransforms(y, k, scratch)
-	if err != nil {
-		return 0, err
-	}
-	lambda := T(1) / snr
-	for i, q := range b {
-		d := T(q.Re*q.Re) + T(q.Im*q.Im) + lambda
-		a[i] = a[i].Mul(NewComplex(q.Re/d, -q.Im/d))
-	}
-	return wienerOutput(a, w, out)
+	a, b, w, err := wienerPrepare(y, k, "snr", isFinite(snr) && snr > 0, len(out), scratch)
+	return wienerFilter(a, b, w, func(int) T { return T(1) / snr }, out, err)
 }
 
-// WienerDeconvolveNsr computes IDFT(Y conj(K) / (|K|² + nsr[f])) / n,
-// with positive dimensionless noise-to-signal ratios in ascending DFT order.
-// Output has y/k units; real samples discard the imaginary part. It returns n,
-// writes out[:n] and preserves the tail. Non-finite samples are unchecked.
-// Errors: InvalidInputError checked before writes in order: nonzero power-of-two
-// y length; nonempty k no longer than y; nsr length n and finite positive entries;
-// short out; short scratch (WienerScratchLen(n)), naming y, k, nsr, out, scratch.
-// NoValueError reports scratch length overflow; scratch contents are unspecified.
+// WienerDeconvolveNsr replaces 1/snr in WienerDeconvolve by dimensionless nsr[f]
+// in ascending DFT order; output has y/k units. The same ordered errors apply,
+// with nsr requiring n finite positive entries. Output tail is preserved.
 func WienerDeconvolveNsr[T Float, S Sample[T, S]](y, k []S, nsr []T, out []S, scratch []Complex[T]) (uint, error) {
-	if err := checkWienerInputs[T](y, k); err != nil {
-		return 0, err
+	valid := len(nsr) == len(y)
+	for _, v := range nsr {
+		valid = valid && isFinite(v) && v > 0
 	}
-	if len(nsr) != len(y) || !positiveFinite(nsr) {
-		return 0, invalid("nsr", "requires n finite positive values")
-	}
-	if err := atLeast("out", len(out), len(y)); err != nil {
-		return 0, err
-	}
-	a, b, w, err := wienerTransforms(y, k, scratch)
-	if err != nil {
-		return 0, err
-	}
-	for i, q := range b {
-		d := T(q.Re*q.Re) + T(q.Im*q.Im) + nsr[i]
-		a[i] = a[i].Mul(NewComplex(q.Re/d, -q.Im/d))
-	}
-	return wienerOutput(a, w, out)
+	a, b, w, err := wienerPrepare(y, k, "nsr", valid, len(out), scratch)
+	return wienerFilter(a, b, w, func(i int) T { return nsr[i] }, out, err)
 }
 
-func positiveFinite[T Float](v []T) bool {
-	for _, x := range v {
-		if !isFinite(x) || x <= T(0) {
-			return false
-		}
-	}
-	return true
-}
-
-// TikhonovGcv returns n ||(I-A)y||² / trace(I-A)² for circular Tikhonov
-// smoothing, A = C(C* C + lambda I)^-1 C*. In ascending DFT order it sums
-// num += |Y|² r r and tr += r, r = lambda/(|K|²+lambda), returning num/(tr tr).
-// The score has squared y units; lambda has squared kernel units. Samples and
-// arithmetic overflow are unchecked; scratch contents on success are unspecified.
-// Errors: InvalidInputError checked before writes in order: nonzero power-of-two
-// y length; nonempty k no longer than y; finite positive lambda; scratch shorter
-// than WienerScratchLen(n), naming y, k, lambda, scratch. NoValueError reports
-// scratch length overflow.
+// TikhonovGcv returns num/(tr*tr), summing num += |Y|²*r*r, tr += r,
+// r=lambda/(|K|²+lambda), in DFT order. Score units are y²; lambda units are k².
+// InvalidInputError checks y, k, finite positive lambda, short scratch, in order,
+// as in WienerDeconvolve. NoValueError reports scratch length overflow.
 func TikhonovGcv[T Float, S Sample[T, S]](y, k []S, lambda T, scratch []Complex[T]) (T, error) {
-	if err := checkWienerInputs[T](y, k); err != nil {
-		return T(0), err
-	}
-	if !isFinite(lambda) || lambda <= T(0) {
-		return T(0), invalid("lambda", "must be finite and greater than zero")
-	}
-	a, b, _, err := wienerTransforms(y, k, scratch)
+	a, b, _, err := wienerPrepare(y, k, "lambda", isFinite(lambda) && lambda > 0, -1, scratch)
 	if err != nil {
-		return T(0), err
+		return 0, err
 	}
 	var num, tr T
 	for i, q := range b {
 		d := T(q.Re*q.Re) + T(q.Im*q.Im) + lambda
-		r := lambda / d
-		p := a[i]
+		r, p := lambda/d, a[i]
 		energy := T(p.Re*p.Re) + T(p.Im*p.Im)
 		num += T(T(energy*r) * r)
 		tr += r
@@ -189,15 +141,12 @@ func checkRichardson[T Float](y, k []Real[T], iterations uint, no, ns int) error
 	return nil
 }
 
-// RichardsonLucy deconvolves a real circular model using direct sums. Starting
-// at u = y, each iteration sets c = y/(k ⊛ u), zero for nonpositive denominators,
-// then u[i] *= (k ⋆ c)[i]. A normalized dimensionless kernel gives y units.
-// It returns n = len(y), writes out[:n] and preserves the tail; scratch contains
-// two n-sample halves with unspecified contents on success. No allocation.
-// Errors: InvalidInputError checked before writes in order: empty, non-finite
-// or negative y; empty, longer-than-y, non-finite, negative or zero-sum k;
-// zero iterations; short out; scratch shorter than 2n, naming y, k, iterations,
-// out, scratch. NoValueError reports overflow of 2n.
+// RichardsonLucy starts u=y, iterates c=y/(k⊛u) (zero for nonpositive divisors),
+// then u *= k⋆c. A normalized dimensionless k gives y units. Writes n=len(y)
+// outputs, preserving the tail, using 2n real scratch samples without allocation.
+// InvalidInputError checks y empty/nonfinite/negative, k empty/long/nonfinite/
+// negative/zero-sum, iterations zero, short out, short scratch, in that order.
+// NoValueError reports 2n overflow. All checks precede writes.
 func RichardsonLucy[T Float](y, k []Real[T], iterations uint, out, scratch []Real[T]) (uint, error) {
 	if err := checkRichardson(y, k, iterations, len(out), len(scratch)); err != nil {
 		return 0, err
