@@ -148,7 +148,7 @@ subtest 'Given a missing library, when looked up, then LibraryNotFound names bot
 subtest 'Given the export list, when read, then every name has POD' => sub {
     my $text  = do { local ( @ARGV, $/ ) = $INC{'Math/RiceMath/Conv.pm'}; <> };
     my @names = @Math::RiceMath::Conv::EXPORT_OK;
-    is scalar @names, 30, 'thirty exported names';
+    is scalar @names, 62, 'sixty-two exported names';
     like $text, qr/^=item\s+.*\b\Q$_\E\(/mx, "POD for $_" for map {s/_f32\z//xr} @names;
     like $text, qr/^=head1\s+ERRORS$/mx,     'POD for ERRORS';
 };
