@@ -70,12 +70,7 @@ throws C<Math::RiceMath::Conv::Error::LibraryNotFound>.
 
 =head1 FUNCTIONS
 
-=head2 library_path
-
-Returns the path of the C library or throws.
-
-=head2 function
-
-Takes a C name and argument types. Returns a function object that returns a code.
+C<library_path> returns the path of the C library or throws. C<function> takes a
+C name and argument types and returns a function object.
 
 =cut

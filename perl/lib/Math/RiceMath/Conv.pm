@@ -100,99 +100,34 @@ Math::RiceMath::Conv - Convolution and correlation through the RiceMath C librar
 
 =head1 DESCRIPTION
 
-Each function calls the C library with FFI::Platypus and has an C<_f32> twin
-for single precision. A list argument is an array reference. C<out> is an array
-reference that the caller sizes: its length is the capacity, and the call
-replaces its content with the written values. C<scratch> is an array reference
-too: its length is the count of complex cells; its content is not used. A
-function returns the count of written values (a length function returns the
-length). Modes: 0 full, 1 same, 2 valid. The arguments are C<output_len(nx, nk,
-mode)>, C<fft_len(nx, nk)>, C<fft_scratch_len(nx, nk)>, C<oa_block_len(nx, nk)>,
-C<oa_scratch_len(nx, nk)>, C<stream_scratch_len(nk, block)>,
-C<wiener_scratch_len(ny)>, C<circular_convolve(x, k, out)>,
-C<circular_correlate(x, k, out)>, C<circular_convolve_2d(x, rows, k, k_rows,
-out)>, C<circular_correlate_2d(x, rows, k, k_rows, out)>, C<convolve(x, k, mode,
-out)>, C<correlate(x, k, mode, out)>, C<fftconvolve(x, k, mode, out, scratch)>
-and C<fftcorrelate(x, k, mode, out, scratch)>.
+Each function calls the C library with FFI::Platypus and has an C<_f32> twin.
+A list argument is an array reference. C<out> is an array reference that the
+caller sizes; the call replaces its content. C<scratch> is an array reference
+whose length is the count of complex cells. A function returns the count of
+written values. Modes: 0 full, 1 same, 2 valid.
 
 =head1 FUNCTIONS
 
 =over 4
 
-=item output_len
+=item output_len(nx, nk, mode), fft_len(nx, nk), fft_scratch_len(nx, nk), oa_block_len(nx, nk), oa_scratch_len(nx, nk), stream_scratch_len(nk, block), wiener_scratch_len(ny)
 
-=item output_len_f32
+Length functions; each has an C<_f32> twin.
 
-=item fft_len
+=item circular_convolve(x, k, out), circular_correlate(x, k, out), circular_convolve_2d(x, rows, k, k_rows, out), circular_correlate_2d(x, rows, k, k_rows, out)
 
-=item fft_len_f32
+Circular functions; each has an C<_f32> twin.
 
-=item fft_scratch_len
+=item convolve(x, k, mode, out), correlate(x, k, mode, out), fftconvolve(x, k, mode, out, scratch), fftcorrelate(x, k, mode, out, scratch)
 
-=item fft_scratch_len_f32
-
-=item oa_block_len
-
-=item oa_block_len_f32
-
-=item oa_scratch_len
-
-=item oa_scratch_len_f32
-
-=item stream_scratch_len
-
-=item stream_scratch_len_f32
-
-=item wiener_scratch_len
-
-=item wiener_scratch_len_f32
-
-=item circular_convolve
-
-=item circular_convolve_f32
-
-=item circular_correlate
-
-=item circular_correlate_f32
-
-=item circular_convolve_2d
-
-=item circular_convolve_2d_f32
-
-=item circular_correlate_2d
-
-=item circular_correlate_2d_f32
-
-=item convolve
-
-=item convolve_f32
-
-=item correlate
-
-=item correlate_f32
-
-=item fftconvolve
-
-=item fftconvolve_f32
-
-=item fftcorrelate
-
-=item fftcorrelate_f32
-
-The C<_f32> names are the single precision twins. See DESCRIPTION for the arguments.
+Direct and FFT functions; each has an C<_f32> twin.
 
 =back
 
 =head1 ERRORS
 
-A non-zero code of the C library throws an object of a subclass of
+A non-zero code of the C library throws a subclass of
 L<Math::RiceMath::Conv::Error>: C<InvalidInput>, C<NoValue>, C<NullPointer>,
-C<Panic> or C<UnknownError>. It holds C<status>, C<kind>, C<kind_name>,
-C<field>, C<reason>, C<position> and the number fields that the C detail sets.
-A missing C library throws C<LibraryNotFound>.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0.
+C<Panic> or C<UnknownError>. A missing C library throws C<LibraryNotFound>.
 
 =cut

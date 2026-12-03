@@ -54,41 +54,24 @@ detail does not set them.
 
 =head1 METHODS
 
-=head2 throw
+=over 4
 
-Class method. Takes field names and values and dies with an object. On the base
-class, the C<kind> field selects the subclass.
+=item throw
 
-=head2 message
+Class method. Takes field names and values and dies with an object.
+
+=item message
 
 The text of the error. The object stringifies to it.
 
-=head2 status
+=item status, kind, kind_name, field, reason, position
 
-The C code.
+The C code, its low byte, the kind name, and the C detail text and argument index.
 
-=head2 kind
-
-The low byte of the code.
-
-=head2 kind_name
-
-The name of the kind.
-
-=head2 field
-
-The faulty argument name, from the C detail.
-
-=head2 reason
-
-The reason text from the C detail.
-
-=head2 position
-
-The zero-based argument index, or undef.
-
-=head2 expected, found, index, expected_value, found_value
+=item expected, found, index, expected_value, found_value
 
 Number fields of the C detail.
+
+=back
 
 =cut
