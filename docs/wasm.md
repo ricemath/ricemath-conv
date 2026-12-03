@@ -222,4 +222,5 @@ and `reason`.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+placeholder
 ```
