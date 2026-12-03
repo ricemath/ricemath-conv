@@ -44,7 +44,7 @@ sub _buffer {
     $keep->{$name}
         = ( $name =~ /\A[xk]\z/x ? pack( "${fmt}*", @{$value} ) : "\0" x ( $cells * $size ) )
         . ( "\0" x 16 );
-    return ( scalar_to_buffer( $keep->{$name} ), $count );
+    return ( scalar scalar_to_buffer( $keep->{$name} ), $count );
 }
 
 sub _throw {
