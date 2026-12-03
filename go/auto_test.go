@@ -33,6 +33,9 @@ func TestConvolveBatchCorrelateBatchConvolveAxisCorrelateAxis(t *testing.T) {
 						sameBits(t, values(got[index:index+1]), values([]rf{want}))
 					}
 				}
+				if got[2*m].Value != 0 {
+					t.Fatal("tail changed")
+				}
 			}
 		}
 	}
