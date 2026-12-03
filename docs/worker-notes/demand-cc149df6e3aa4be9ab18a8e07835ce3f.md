@@ -46,3 +46,5 @@ Final audit: 206 assessed, 5 missed, 1 timeouts; waiting for completion.
 Final audit: 218 assessed, 6 missed, 1 timeouts; waiting for completion.
 Final audit: 227 assessed, 6 missed, 1 timeouts; waiting for completion.
 Final audit: 233 assessed, 6 missed, 6 timeouts; waiting for completion.
+Final audit: 243 mutations assessed; 209 caught, 6 missed, 21 unviable, and 7 timeouts. Final gate starts next.
+About five minutes remain: both full mutation audits are complete, the report now lists all final timeouts separately, and the final gate is running on restored production sources.
