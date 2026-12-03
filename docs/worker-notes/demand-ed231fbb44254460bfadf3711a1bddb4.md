@@ -3,3 +3,4 @@ Replace ignored errors with explicit test failures while preserving numerical op
 Run focused Go tests, lint checks, and the declared project gate.
 Keep changes limited to the named sites, matching baseline entries, and this required record.
 Inspection found Wiener already fixed and no matching baseline entries; stream still discards StreamScratchLen's error. Initial lint invocation at the Rust root lacked a Go module; rerunning in go/ before editing.
+Explicitly handle the stream scratch error with zero scratch, preserving validation in ComputeOverlapSave. Focused stream/Wiener tests passed before and after (0.079 s / 0.165 s); full gate and post-change Go lint are running.
