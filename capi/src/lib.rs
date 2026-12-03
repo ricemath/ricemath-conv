@@ -710,10 +710,10 @@ mod tests {
         mut run: impl FnMut(bool, bool, *mut RmConvErrorDetail) -> (i32, Vec<R>, usize),
     ) {
         let groups: Vec<[&str; 1]> = names.iter().map(|n| [*n]).collect();
-        let params: Vec<&[&str]> = groups.iter().map(|g| g.as_slice()).collect();
+        let params: Vec<&[&str]> = groups.iter().map(<[&str; 1]>::as_slice).collect();
         let fault = fault_of(&err, &params).detail();
         let mut d = RmConvErrorDetail::default();
-        let (code, out, n) = run(false, false, &mut d);
+        let (code, out, n) = run(false, false, &raw mut d);
         assert_eq!((code, n), (RM_CONV_OK, want.1));
         assert_eq!(d, RmConvErrorDetail::default());
         assert_eq!(out.len(), want.0.len());
@@ -721,7 +721,11 @@ mod tests {
             assert_eq!((*a).into().to_bits(), (*b).into().to_bits());
         }
         for null_detail in [false, true] {
-            let det = if null_detail { ptr::null_mut() } else { &mut d };
+            let det = if null_detail {
+                ptr::null_mut()
+            } else {
+                &raw mut d
+            };
             let (code, out, n) = run(true, false, det);
             assert_eq!(code, fault.code);
             assert!(untouched(&out, n));
@@ -731,7 +735,7 @@ mod tests {
         }
         let last = names.len() - 1;
         let null_code = positioned(RM_CONV_NULL_POINTER, Some(last));
-        let (code, out, n) = run(false, true, &mut d);
+        let (code, out, n) = run(false, true, &raw mut d);
         assert_eq!(code, null_code);
         assert_eq!(d.code, null_code);
         assert_eq!(d.field, text(names[last]));
