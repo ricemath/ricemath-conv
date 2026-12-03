@@ -116,11 +116,11 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 	var err error
 	switch c[0] {
 	case "richardson_lucy":
-		scratch := make([]Real[T], ns)
+		scratch := slices.Repeat([]Real[T]{{Value: T(7)}}, ns)
 		n, e := RichardsonLucy(any(y).([]Real[T]), any(k).([]Real[T]), usizeOf(c[3]), any(out[:no]).([]Real[T]), scratch)
 		err = e
 		if err != nil {
-			requireWiener(t, reflect.DeepEqual(scratch, make([]Real[T], ns)), "RL error wrote scratch")
+			requireWiener(t, reflect.DeepEqual(scratch, slices.Repeat([]Real[T]{{Value: T(7)}}, ns)), "RL error wrote scratch")
 		} else {
 			requireWiener(t, n == uint(len(y)), "RL length")
 			actual = outputsOf[T](out[:n])
@@ -194,7 +194,7 @@ func replayWienerData[T Float](t *testing.T) {
 			count++
 		}
 		requireWiener(t, count == want, file, count)
-		t.Logf("%s: %d rows, O/X bounds, errors and properties", file, count)
+		t.Logf("%s: %d rows, O/X bounds and errors", file, count)
 	}
 }
 
