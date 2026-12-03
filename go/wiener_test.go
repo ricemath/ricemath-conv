@@ -165,7 +165,7 @@ func checkWienerBounds[T Float](t *testing.T, c []string, actual [][2]float64, r
 		if rl {
 			checks = elemChecks
 		}
-		requireWiener(t, len(checks(r, actual, expected, nil, unit, &report, strings.Join(c[:2], " "))) == 0, "bounds", c, actual)
+		requireWiener(t, len(checks(&r, actual, expected, nil, unit, &report, strings.Join(c[:2], " "))) == 0, "bounds", c, actual)
 	}
 }
 

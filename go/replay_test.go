@@ -202,13 +202,13 @@ func replayExact(t reporter, function string, f func(args []string) (string, err
 		case err != nil:
 			failures = append(failures, fmt.Sprintf("%s: unexpected error %v", at, err))
 		default:
-			failures = append(failures, exactChecks(at, got, r, &rep)...)
+			failures = append(failures, exactChecks(at, got, &r, &rep)...)
 		}
 	}
 	return finish(t, function, rep, failures)
 }
 
-func exactChecks(at, got string, r exactRow, rep *Report) []string {
+func exactChecks(at, got string, r *exactRow, rep *Report) []string {
 	var failures []string
 	if got != r.value {
 		failures = append(failures, fmt.Sprintf("%s: route O: got %q, oracle %q", at, got, r.value))
@@ -318,7 +318,7 @@ func sameClass(y, o [2]float64, complexKind bool) bool {
 }
 
 // floatChecks checks one float row against its outputs y (route O, then route X).
-func floatChecks[T Float](r floatRow, y [][2]float64, rep *Report, at string) []string {
+func floatChecks[T Float](r *floatRow, y [][2]float64, rep *Report, at string) []string {
 	complexKind := r.kind == "c"
 	o := pairsOf(r.o, complexKind)
 	if len(y) != len(o) {
@@ -342,7 +342,7 @@ func floatChecks[T Float](r floatRow, y [][2]float64, rep *Report, at string) []
 	return append(failures, normChecks(r, y, o, xr, unit, rep, at)...)
 }
 
-func elemChecks(r floatRow, y, o, xr [][2]float64, unit func(float64) float64, rep *Report, at string) []string {
+func elemChecks(r *floatRow, y, o, xr [][2]float64, unit func(float64) float64, rep *Report, at string) []string {
 	var failures []string
 	for i := range y {
 		if !fin(o[i]) {
@@ -364,7 +364,7 @@ func elemChecks(r floatRow, y, o, xr [][2]float64, unit func(float64) float64, r
 	return failures
 }
 
-func normChecks(r floatRow, y, o, xr [][2]float64, unit func(float64) float64, rep *Report, at string) []string {
+func normChecks(r *floatRow, y, o, xr [][2]float64, unit func(float64) float64, rep *Report, at string) []string {
 	var failures []string
 	var d, dx, dy [][2]float64
 	for i := range o {
@@ -398,7 +398,7 @@ func outputsOf[T Float, S Sample[T, S]](v []S) [][2]float64 {
 	return out
 }
 
-func runRow[T Float](r floatRow, fr func(Case[Real[T]]) ([]Real[T], error), fc func(Case[Complex[T]]) ([]Complex[T], error)) ([][2]float64, error) {
+func runRow[T Float](r *floatRow, fr func(Case[Real[T]]) ([]Real[T], error), fc func(Case[Complex[T]]) ([]Complex[T], error)) ([][2]float64, error) {
 	if r.kind == "c" {
 		if fc == nil {
 			panic("no complex function")
@@ -417,7 +417,8 @@ func runRow[T Float](r floatRow, fr func(Case[Real[T]]) ([]Real[T], error), fc f
 func replayRows[T Float](t reporter, function string, all []floatRow, fr func(Case[Real[T]]) ([]Real[T], error), fc func(Case[Complex[T]]) ([]Complex[T], error)) Report {
 	var rep Report
 	var failures []string
-	for _, r := range all {
+	for i := range all {
+		r := &all[i]
 		if r.function != function {
 			continue
 		}

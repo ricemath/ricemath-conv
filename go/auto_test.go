@@ -24,7 +24,10 @@ func TestConvolveBatchCorrelateBatchConvolveAxisCorrelateAxis(t *testing.T) {
 						input = []rf{x[j], x[j+2]}
 					}
 					for i := range m {
-						start, _, _ := window(2, 2, mode)
+						start, _, err := window(2, 2, mode)
+						if err != nil {
+							t.Fatal(err)
+						}
 						want := directSum[float64](input, k, int(start)+i, corr)
 						index := j*m + i
 						if a == 0 {
