@@ -114,6 +114,28 @@ for my $f (@FUNC) {
     }
 }
 
+# The replay carries WASM kinds; C additionally encodes the argument position.
+sub c_field_position {
+    my ( $module, $field ) = @_;
+    $field = 'k' if $module ne 'mode' && $field eq 'nk';
+    my %position = $module eq 'mode' ? ( nx => 0, nk => 1, ny => 0 ) : ( x => 0, k => 2 );
+    return ( $field, $position{$field} );
+}
+
+subtest 'Given a short output, when convolve runs, then only present detail numbers are set' =>
+    sub {
+    my $error = dies { Math::RiceMath::Conv::convolve( [1], [1], 0, [] ) };
+    isa_ok $error, ['Math::RiceMath::Conv::Error::InvalidInput'];
+    is $error->field,          'out', 'output field';
+    is $error->expected,       1,     'required output length';
+    is $error->found,          0,     'provided output length';
+    is $error->index,          undef, 'absent index';
+    is $error->expected_value, undef, 'absent expected value';
+    is $error->found_value,    undef, 'absent found value';
+    ok length $error->reason, 'C reason is present';
+    unlike $error->reason, qr/\0/x, 'reason ends before the C terminator';
+    };
+
 for my $module (qw(mode circular direct fftconv)) {
     subtest "Given an invalid input of $module, when it runs, then it throws the C detail" => sub {
         ## no critic (BuiltinFunctions::ProhibitComplexMappings) -- Pair each error row with its function.
@@ -130,11 +152,7 @@ for my $module (qw(mode circular direct fftconv)) {
         my $kind  = $row->{status} & 0xFF;
         isa_ok $error, ["Math::RiceMath::Conv::Error::$CLASS[$kind]"], 'class';
 
-        # The replay carries WASM kinds; C additionally encodes the argument position.
-        my $field = $row->{field};
-        $field = 'k' if $module ne 'mode' && $field eq 'nk';
-        my %position = $module eq 'mode' ? ( nx => 0, nk => 1, ny => 0 ) : ( x => 0, k => 2 );
-        my $position = $position{$field};
+        my ( $field, $position ) = c_field_position( $module, $row->{field} );
         is $error->status,   $kind + 256 * ( $position + 1 ), 'status';
         is $error->kind,     $kind,                           'kind';
         is $error->field,    $field,                          'field';
