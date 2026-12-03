@@ -142,10 +142,10 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
     }
 }
 fn run<T>(
-    pointers: &[(bool, &'static str, usize)],
+    pointers: impl IntoIterator<Item = (bool, &'static str, usize)>,
     call: impl FnOnce() -> Result<T, Fault>,
 ) -> Result<T, Fault> {
-    for &(is_null, field, position) in pointers {
+    for (is_null, field, position) in pointers {
         if is_null {
             return Err(Fault {
                 code: positioned(RM_CONV_NULL_POINTER, Some(position)),
@@ -156,7 +156,7 @@ fn run<T>(
     }
     #[cfg(feature = "std")]
     {
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)).unwrap_or_else(|_| {
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or_else(|_| {
             Err(Fault {
                 code: RM_CONV_PANIC,
                 field: "",
@@ -224,12 +224,9 @@ macro_rules! export {
         pub unsafe extern "C" fn $name($($param: abi!($kind),)* detail: *mut RmConvErrorDetail) -> i32 {
             let params: &[&[&str]] = &[$(names!($param)),*];
             let checks = [$(null!($param, $kind)),*];
-            let pointers = checks.into_iter().zip(params).enumerate()
-                .find(|(_, (is_null, _))| *is_null);
-            let result = if let Some((position, (_, names))) = pointers {
-                Err(Fault { code: positioned(RM_CONV_NULL_POINTER, Some(position)),
-                    field: names.first().copied().unwrap_or(""), reason: "the pointer is null" })
-            } else { run(&[], || $body(params, $($param),*)) };
+            let pointers = checks.into_iter().zip([$(stringify!($param)),*]).enumerate()
+                .map(|(position, (is_null, name))| (is_null, name, position));
+            let result = run(pointers, || $body(params, $($param),*));
             // SAFETY: detail obeys the caller contract or is null.
             unsafe { finish(result, detail) }
         }
@@ -256,7 +253,8 @@ pub extern "C" fn rm_conv_error_kind_name(code: i32) -> *const c_char {
 }
 const fn version_bytes<const N: usize>() -> [u8; N] {
     let mut out = [0; N];
-    let (mut src, mut dest) = (ricemath_conv::VERSION.as_bytes(), out.as_mut_slice());
+    let mut src = ricemath_conv::VERSION.as_bytes();
+    let mut dest: &mut [u8] = &mut out;
     while let (Some((byte, rest)), Some((slot, tail))) = (src.split_first(), dest.split_first_mut())
     {
         *slot = *byte;
@@ -345,22 +343,16 @@ mod tests {
                 assert_eq!(detail.reason, text("must not be 0"));
                 assert_eq!(out, 73);
                 // SAFETY: out is writable and detail may be null.
-                assert_eq!(
-                    unsafe { $function(0, 1, 0, &mut out, ptr::null_mut()) },
-                    257
-                );
+                let code = unsafe { $function(0, 1, 0, &mut out, ptr::null_mut()) };
+                assert_eq!(code, 257);
                 // SAFETY: null output is rejected before use; detail is writable.
-                assert_eq!(
-                    unsafe { $function(0, 0, 99, ptr::null_mut(), &mut detail) },
-                    1027
-                );
+                let code = unsafe { $function(0, 0, 99, ptr::null_mut(), &mut detail) };
+                assert_eq!(code, 1027);
                 assert_eq!(detail.field, text("out"));
                 assert_eq!(detail.reason, text("the pointer is null"));
                 // SAFETY: out is writable and detail may be null.
-                assert_eq!(
-                    unsafe { $function(1, 1, 99, &mut out, ptr::null_mut()) },
-                    769
-                );
+                let code = unsafe { $function(1, 1, 99, &mut out, ptr::null_mut()) };
+                assert_eq!(code, 769);
                 assert_eq!(out, 73);
             }
         };
@@ -417,22 +409,18 @@ mod tests {
         ] {
             assert_eq!(rm_conv_error_kind(code), code & 255);
             // SAFETY: the fixed function returns a static NUL-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_conv_error_kind_name(code)) }.to_str(),
-                Ok(name)
-            );
+            let value = unsafe { CStr::from_ptr(rm_conv_error_kind_name(code)) };
+            assert_eq!(value.to_str(), Ok(name));
         }
         // SAFETY: version is a static NUL-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_conv_version()) }.to_str(),
-            Ok(ricemath_conv::VERSION)
-        );
+        let version = unsafe { CStr::from_ptr(rm_conv_version()) };
+        assert_eq!(version.to_str(), Ok(ricemath_conv::VERSION));
     }
 
     #[cfg(feature = "std")]
     #[test]
     fn panic_is_a_fault() {
-        let result = run(&[], || -> Result<(), Fault> { panic!("test panic") });
+        let result = run([], || -> Result<(), Fault> { panic!("test panic") });
         let fault = result.unwrap_err();
         assert_eq!(fault.code, RM_CONV_PANIC);
         assert_eq!(fault.reason, "the library had an internal error");
