@@ -56,6 +56,7 @@ sub _throw {
         field  => $detail->field,
         reason => $detail->reason
     );
+    $args{$_} =~ s/\0.*\z//sx for qw(field reason);
     $args{position} = ( $code >> 8 ) - 1 if $code >= 256;
     for my $name ( keys %BITS ) {
         $args{$name} = $detail->$name if $detail->set & $BITS{$name};
