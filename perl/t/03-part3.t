@@ -101,13 +101,18 @@ sub check_valid {
         ok @good >= 2, 'two distinct valid inputs from Rust replay';
         return if @good < 2;
 
-        for my $row ( @good[ 0, 1 ] ) {
+        my ($longer)
+            = grep { scalar( doubles( $_->[0] ) ) > 20 && scalar( doubles( $_->[1] ) ) <= 128 }
+            @good;
+        for my $row ( $good[0], $longer // $good[1] ) {
             my @want = doubles( $row->[1] );
             my $arg  = inputs( $name, $row->[0], scalar @want );
             my $n    = $call->( @{$arg}{@names} );
             my @got  = ( grep { $_ eq 'out' } @names ) ? @{ $arg->{out} } : ($n);
             is bits( $suffix, @got ), bits( $suffix, @want ), 'exact output bits';
-            is $n,                    scalar @want, 'written count' if grep { $_ eq 'out' } @names;
+            is $n, $want[0], 'exact integer result'
+                if $name =~ /\A(?:method_cost|choose_method)\z/x;
+            is $n, scalar @want, 'written count' if grep { $_ eq 'out' } @names;
             is $arg->{history}, [ (0) x @{ $arg->{history} } ], 'one-shot history resets'
                 if grep { $_ eq 'history' } @names;
         }
@@ -142,6 +147,24 @@ for my $case (@ERROR) {
                 [ (undef) x 5 ], 'absent C detail numbers';
             };
     }
+}
+for my $suffix ( q{}, '_f32' ) {
+    subtest "Given short scratch, when oaconvolve$suffix runs, then output is unchanged" => sub {
+        my $out   = [ 7, 8, 9 ];
+        my $call  = Math::RiceMath::Conv->can( 'oaconvolve' . $suffix );
+        my $error = dies { $call->( [ 1, 2 ], [ 1, 0.5 ], 0, $out, [] ) };
+        isa_ok $error, ['Math::RiceMath::Conv::Error::InvalidInput'];
+        is $error->field,    'scratch',   'C scratch field';
+        is $error->position, 5,           'C argument order';
+        is $out,             [ 7, 8, 9 ], 'failed call preserves caller output';
+    };
+    subtest "Given malformed shape, when convolve_axis$suffix runs, then it rejects the shape" =>
+        sub {
+        my $call = Math::RiceMath::Conv->can( 'convolve_axis' . $suffix );
+        like dies { $call->( [1], [1], 0, [1], 0, [0], [], [] ) },
+            qr/shape\s+must\s+contain\s+two\s+dimensions/x,
+            'fixed C shape requires two size_t values';
+        };
 }
 subtest 'Given all exports, when reading POD, then each name is documented' => sub {
     my $text = do { local ( @ARGV, $/ ) = $INC{'Math/RiceMath/Conv.pm'}; <> };

@@ -147,8 +147,10 @@ Math::RiceMath::Conv - Convolution and correlation through the RiceMath C librar
 =head1 DESCRIPTION
 
 Each function has an C<_f32> twin. List arguments are array references; C<out>
-is sized by the caller and replaced; C<scratch> counts complex cells. A function
-returns the count of written values. Modes: 0 full, 1 same, 2 valid.
+is sized by the caller and replaced. C<scratch> counts complex cells except for
+C<richardson_lucy>, which uses real cells. Sample-writing functions return the
+written count; length, method and GCV functions return a scalar value.
+Modes: 0 full, 1 same, 2 valid.
 
 =head1 FUNCTIONS
 
