@@ -1,0 +1,16 @@
+CONV-C-LIBRARY-4-HEADER-GENERATOR: generate capi/include/ricemath_conv.h
+
+tools/gen_capi.py (standard library only) reads capi/src/lib.rs up to the test
+module and writes the C99 header; --check writes nothing. tools/gate.sh gets four
+steps before GATE GREEN: header is generated, release build, header names equal
+the exported symbols, header is valid C99 and C++11.
+
+Trials, each put back:
+- changed parameter name in the header: --check exits 1, prints "not current:".
+- unknown kind "bogus" in one export! line: generator exits 1 and names
+  rm_conv_wiener_scratch_len.
+- removed rm_conv_version declaration: symbol step diff shows +rm_conv_version.
+SKIPPED steps on this host: none (nm, cc and c++ are installed).
+tools/gate.sh: GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
