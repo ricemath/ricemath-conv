@@ -260,18 +260,11 @@ fn index(names: &[&str], f: &str) -> Option<usize> {
 }
 fn case_of<T: Float>(f: &[&str]) -> Case<T> {
     let mode = index(&["full", "same", "valid"], f[3]).map_or(0, |m| i32::try_from(m).unwrap());
-    let (x, k) = (list(f[5]), list(f[6]));
-    Case {
-        x,
-        k,
-        mode,
-        out: f[7].parse().unwrap(),
-    }
+    let (x, k, out) = (list(f[5]), list(f[6]), f[7].parse().unwrap());
+    Case { x, k, mode, out }
 }
 fn data_rows(text: &str) -> impl Iterator<Item = Vec<&str>> {
-    let rows = text
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"));
+    let rows = text.lines().filter(|l| !l.starts_with(['#']) && !l.starts_with("function"));
     rows.map(|l| l.split('\t').collect())
 }
 type FloatJob<T> = (&'static Entry, Case<T>, String);
@@ -300,39 +293,28 @@ fn exact_jobs() -> (Vec<ExactJob>, usize) {
     (jobs, skipped)
 }
 
-fn replay_floats<T: Float>(
-    file: &str,
-    text: &str,
-    pick: fn(&Entry) -> Run<T>,
-    fails: &mut Vec<String>,
-) {
+fn replay_floats<T: Float>(text: &str, pick: fn(&Entry) -> Run<T>, fails: &mut Vec<String>) {
     let (jobs, skipped) = float_jobs::<T>(text);
     let pairs: Vec<Pair<T>> = jobs.iter().map(|(e, c, _)| pick(e)(c)).collect();
     let errors = pairs.iter().filter(|p| p.core.is_err()).count();
     for ((e, _, at), p) in jobs.iter().zip(&pairs) {
         fails.extend(compare(e.name, at, p));
     }
-    println!(
-        "{file}: {} rows replayed ({errors} core errors), {skipped} skipped",
-        jobs.len()
-    );
+    println!("{} rows replayed ({errors} errors), {skipped} skipped", jobs.len());
 }
 
 #[test]
 fn every_row_gives_the_core_bits_or_the_expected_code() {
     let mut fails = Vec::new();
-    replay_floats::<f64>("values.tsv", VALUES, |e| e.f64, &mut fails);
-    replay_floats::<f32>("values_f32.tsv", VALUES_F32, |e| e.f32, &mut fails);
+    replay_floats::<f64>(VALUES, |e| e.f64, &mut fails);
+    replay_floats::<f32>(VALUES_F32, |e| e.f32, &mut fails);
     let (jobs, skipped) = exact_jobs();
     for f32 in [false, true] {
         for (e, a, at) in &jobs {
             fails.extend(compare(e.name, at, &(e.run)(a, f32)));
         }
     }
-    println!(
-        "exact.tsv: {} rows replayed through both C types, {skipped} skipped",
-        jobs.len()
-    );
+    println!("exact: {} rows replayed twice, {skipped} skipped", jobs.len());
     let shown = first_20(&fails);
     assert!(fails.is_empty(), "{} differences:\n{shown}", fails.len());
 }
