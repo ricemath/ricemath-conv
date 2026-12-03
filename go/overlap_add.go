@@ -45,15 +45,11 @@ func oaRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Comp
 		for i, v := range a[:len(chunk)+len(k)-1] {
 			t := s + i
 			if t >= start && t-start < n {
-				out[t-start] = addSample5[T](out[t-start], zero.FromComplex(v.Scale(inv)))
+				out[t-start] = zero.FromComplex(out[t-start].ToComplex().Add(zero.FromComplex(v.Scale(inv)).ToComplex()))
 			}
 		}
 	}
 	return uint(n), nil
-}
-
-func addSample5[T Float, S Sample[T, S]](a, b S) S {
-	return a.FromComplex(a.ToComplex().Add(b.ToComplex()))
 }
 
 // Oaconvolve computes sum_j k[j]*x[t-j] by overlap-add with N=OaBlockLen
@@ -66,9 +62,8 @@ func Oaconvolve[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch [
 	return oaRun(x, k, mode, out, scratch, false)
 }
 
-// Oacorrelate computes Oaconvolve(x,reverse(conj(k))) bit for bit, in x times
-// k units. It returns the mode length in samples. Buffer requirements,
-// nonfinite handling and ordered errors are those of Oaconvolve.
+// Oacorrelate computes Oaconvolve(x,reverse(conj(k))) bit for bit; units,
+// sample count, buffers, nonfinite handling and errors follow Oaconvolve.
 func Oacorrelate[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Complex[T]) (uint, error) {
 	return oaRun(x, k, mode, out, scratch, true)
 }

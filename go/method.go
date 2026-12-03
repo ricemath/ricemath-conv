@@ -68,15 +68,13 @@ func MethodCost(method Method, nx, nk uint, complexSamples bool) (uint, error) {
 // zero nx then nk, checked even when finite is false. The result is unitless.
 func ChooseMethod(nx, nk uint, complexSamples, finite bool) (Method, error) {
 	cost, err := MethodCost(MethodDirect, nx, nk, complexSamples)
-	if err != nil {
-		return MethodDirect, err
-	}
 	best := MethodDirect
-	if finite {
-		for _, m := range []Method{MethodFft, MethodOverlapAdd} {
-			if c, e := MethodCost(m, nx, nk, complexSamples); e == nil && c < cost {
-				best, cost = m, c
-			}
+	if err != nil || !finite {
+		return best, err
+	}
+	for _, m := range []Method{MethodFft, MethodOverlapAdd} {
+		if c, e := MethodCost(m, nx, nk, complexSamples); e == nil && c < cost {
+			best, cost = m, c
 		}
 	}
 	return best, nil
