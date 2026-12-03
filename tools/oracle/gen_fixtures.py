@@ -464,9 +464,10 @@ class Pending:
         return "\t".join([*self.fields, o, f"{self.tol}:{k}", sc, xr])
 
 
-def error_row(fn: str, c: Case, mode: str, param: str, out: int, err: str) -> Pending:
+def error_row(fn: str, c: Case, args: tuple[str, str], out: int, err: str) -> Pending:
     """Return a row that must give the error err."""
     kind = "c" if c.is_complex else "r"
+    mode, param = args
     f = [fn, c.name, kind, mode, param, lst(flat(c.x)), lst(flat(c.k)), str(out), err]
     return Pending(f)
 
@@ -537,7 +538,7 @@ def linear_row(w: Out, fn: str, c: Case, mode: str) -> Pending:
     nx, nk = len(c.x[0]), len(c.k[0])
     err = fo.check_lengths(nx, nk, mode)
     if err is not None:
-        return error_row(fn, c, mode, "-", max(1, nx + nk - 1), f"InvalidInput:{err}")
+        return error_row(fn, c, (mode, "-"), max(1, nx + nk - 1), f"InvalidInput:{err}")
     start, n = fo.window(nx, nk, mode)
     kk = pairs(c.k)
     if LINEAR[fn][1]:
@@ -582,7 +583,7 @@ def circular_row(w: Out, fn: str, c: Case) -> Pending:
     nx, nk = len(c.x[0]), len(c.k[0])
     err = "x" if nx == 0 else "k" if nk == 0 or nk > nx else None
     if err is not None:
-        return error_row(fn, c, "-", "-", max(1, nx), f"InvalidInput:{err}")
+        return error_row(fn, c, ("-", "-"), max(1, nx), f"InvalidInput:{err}")
     how = "circular" if fn == "circular_convolve" else "circular-corr"
     kind = "c" if c.is_complex else "r"
     p = Pending([fn, c.name, kind, "-", "-", lst(flat(c.x)), lst(flat(c.k)), str(nx), "-"], c)
@@ -606,7 +607,7 @@ def stream_row(w: Out, c: Case, block: int) -> Pending:
     err = "x" if nx == 0 else "k" if nk == 0 else "block" if block == 0 else None
     if err is not None:
         return error_row(
-            "overlap_save", c, "-", str(block), max(1, nx + nk - 1), f"InvalidInput:{err}"
+            "overlap_save", c, ("-", str(block)), max(1, nx + nk - 1), f"InvalidInput:{err}"
         )
     kind = "c" if c.is_complex else "r"
     n = nx + nk - 1
@@ -638,7 +639,7 @@ def wiener_row(w: Out, c: Case, snr: float) -> Pending:
     elif not (math.isfinite(snr) and snr > 0):
         err = "snr"
     if err is not None:
-        return error_row("wiener_deconvolve", c, "-", fmt(snr), max(1, ny), f"InvalidInput:{err}")
+        return error_row("wiener_deconvolve", c, ("-", fmt(snr)), max(1, ny), f"InvalidInput:{err}")
     kind = "c" if c.is_complex else "r"
     f = [
         "wiener_deconvolve",
@@ -773,7 +774,7 @@ def float_rows(w: Out, date: str) -> list[str]:
     grid = [cast(c) for c in grid]
     by_name = {c.name: c for c in base + grid}
     nonfinite = [cast(c) for c in NONFINITE]
-    large = large_cases(random.Random(11))
+    large = large_cases(Seeded(11))
     empty_x = Case("empty-x", ([], None), ([1.0, 2.0], None))
     empty_k = Case("empty-k", ([1.0, 2.0], None), ([], None))
     pend: list[Pending] = []
@@ -1054,7 +1055,13 @@ def exact_rows() -> list[str]:
         exact_row(rows, "stream_scratch_len", [nk, nx], partial(r_stream, nk, nx))
     for ny in [0, 1, 2, 3, 8, 12, 64, 2**40, 2**62, 2**63, MAX]:
         exact_row(rows, "wiener_scratch_len", [ny], partial(r_wiener, ny))
-    for nx, nk in pairs_ + edge:
+    cost_rows(rows, pairs_ + edge)
+    return rows
+
+
+def cost_rows(rows: list[str], sizes: list[tuple[int, int]]) -> None:
+    """Append the method_cost rows, then the choose_method rows, for the size pairs."""
+    for nx, nk in sizes:
         for name, m in METHODS.items():
             for cplx in (0, 1):
                 exact_row(
@@ -1063,7 +1070,7 @@ def exact_rows() -> list[str]:
                     [name, nx, nk, cplx],
                     partial(r_cost, m, nx, nk, cplx=bool(cplx)),
                 )
-    for nx, nk in pairs_ + edge:
+    for nx, nk in sizes:
         for cplx in (0, 1):
             for fin in (1, 0):
                 exact_row(
@@ -1072,7 +1079,6 @@ def exact_rows() -> list[str]:
                     [nx, nk, cplx, fin],
                     partial(r_choose, nx, nk, cplx=bool(cplx), finite=bool(fin)),
                 )
-    return rows
 
 
 def exact_header(date: str) -> list[str]:

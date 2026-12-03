@@ -44,7 +44,8 @@ def rows(w: gf.Out) -> list[str]:
         fields = [function, str(index), "c" if kind == "c" else "r", mode, "-",
                   gf.lst(gf.flat(x)), gf.lst(gf.flat(k)), str(m * other), "-",
                   ",".join(ordered) if axis == 0 else ",".join(o), ";".join(tol),
-                  ";".join(scale), gf.lst(gf.x_list(gf.cx_np(xr.ravel(), w.dtype), is_complex=kind == "c")),
+                  ";".join(scale),
+                  gf.lst(gf.x_list(gf.cx_np(xr.ravel(), w.dtype), is_complex=kind == "c")),
                   str(nr), str(nc), str(axis)]
         result.append("\t".join(fields))
     errors = [(0, 1, 0, [], [], "full", 0, "x"), (0, 1, 2, [1], [], "full", 0, "shape"),
