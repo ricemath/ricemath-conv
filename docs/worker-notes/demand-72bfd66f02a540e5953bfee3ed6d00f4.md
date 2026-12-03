@@ -12,3 +12,4 @@ Strengthened replay selection to include nontrivial arrays as well as short edge
 Updated Perl suite passes all 88 tests in 3 seconds after fixing whitespace in the malformed-shape regex. Gate has passed Rust std/no_std tests, docs, and the microcontroller build; Go checks are underway.
 Gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected to writable temporary storage.
 Final changed-file lint checks pass: perlcritic, podchecker, and git diff --check. Cache-redirected gate is progressing through its remaining checks; no protected source or fixture files changed.
+The cache-redirected gate has reached Go lint without the earlier read-only cache error. Perl code, tests, POD, and formatting checks remain clean.
