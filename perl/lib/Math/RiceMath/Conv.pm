@@ -13,8 +13,9 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
 sub _buffer_pointer {
+    my ($data) = @_;
     require FFI::Platypus::Buffer;
-    return FFI::Platypus::Buffer::scalar_to_buffer(@_);
+    return FFI::Platypus::Buffer::scalar_to_buffer($data);
 }
 
 # One row per function: name, argument names, and the C argument order if it differs.
