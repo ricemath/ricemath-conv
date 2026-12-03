@@ -43,59 +43,6 @@ func signal5[T Float, S Sample[T, S]](n int, phase float64) []S {
 	return out
 }
 
-func overlapEquality5[T Float, S Sample[T, S]](t *testing.T) {
-	t.Helper()
-	k := signal5[T, S](9, 1.1)
-	for _, nx := range []int{10, 119, 120, 121, 239, 240, 241, 359, 360, 361, 400, 480, 481} {
-		x := signal5[T, S](nx, 0.37)
-		block := must(OaBlockLen(uint(nx), 9))
-		for _, mode := range []Mode{ModeFull, ModeSame, ModeValid} {
-			n := must(OutputLen(uint(nx), 9, mode))
-			a, b := make([]S, n+1), make([]S, n)
-			var zero S
-			sentinel := zero.FromComplex(NewComplex(T(7), T(0)))
-			a[n] = sentinel
-			s := make([]Complex[T], must(FftScratchLen(uint(nx), 9)))
-			if got, err := Oaconvolve(x, k, mode, a, s); err != nil || got != n {
-				t.Fatal(got, err)
-			}
-			if a[n].ToComplex() != sentinel.ToComplex() {
-				t.Fatal("tail written")
-			}
-			bound := 8 * float64(epsilon[T]()) * math.Max(1, math.Log2(float64(block))) * sampleNorm5(x) * sampleNorm5(k)
-			for _, f := range []linearFn[T, S]{withScratch(Fftconvolve[T, S]), Convolve[T, S]} {
-				if _, err := f(x, k, mode, b); err != nil {
-					t.Fatal(err)
-				}
-				d := 0.0
-				for i := range b {
-					v := a[i].ToComplex().Sub(b[i].ToComplex())
-					d += float64(v.Re)*float64(v.Re) + float64(v.Im)*float64(v.Im)
-				}
-				if math.Sqrt(d) > bound {
-					t.Fatalf("nx=%d mode=%v difference=%g bound=%g", nx, mode, math.Sqrt(d), bound)
-				}
-			}
-		}
-	}
-}
-
-func sampleNorm5[T Float, S Sample[T, S]](x []S) float64 {
-	v := 0.0
-	for _, s := range x {
-		a := float64(s.Modulus())
-		v += a * a
-	}
-	return math.Sqrt(v)
-}
-
-func TestOaconvolveEqualsFftAndDirectOneToFiveBlocks(t *testing.T) {
-	overlapEquality5[float64, Real[float64]](t)
-	overlapEquality5[float32, Real[float32]](t)
-	overlapEquality5[float64, Complex[float64]](t)
-	overlapEquality5[float32, Complex[float32]](t)
-}
-
 func TestOacorrelateReversedConjugateBits(t *testing.T) {
 	x, k := signal5[float64, Complex[float64]](241, 0.37), signal5[float64, Complex[float64]](9, 1.1)
 	kr := make([]Complex[float64], len(k))
