@@ -194,6 +194,11 @@ Bounds and scales are specified in [PLAN.md](PLAN.md) and [the specs](spec/); ag
 The crate `capi/` gives 65 functions of this crate to C, as a static and a shared library with a generated header.
 It is not published. How to build, link and call it is in [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The crate `wasm/` gives 31 functions of this crate to JavaScript as a WebAssembly module with an ES module wrapper.
+It is not published. How to build it and call it from Node is in [docs/wasm.md](docs/wasm.md).
+
 ## Citations and licence
 
 [The specs](spec/) record every citation as `read: none`, with `locator: missing`:

@@ -154,4 +154,16 @@ if have cc; then
   diff -u target/capi/example.expected target/capi/example.shared.out
 fi
 
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+if have node && rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  mkdir -p target/wasm-example
+  cargo build --offline --locked $J --release -p ricemath-conv-wasm --target wasm32-unknown-unknown
+  awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { m = 1; next } m && /^```text$/ { b = 1; next } b && /^```$/ { exit } b { print }' docs/wasm.md > target/wasm-example/expected.txt
+  test -s target/wasm-example/expected.txt
+  node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm > target/wasm-example/actual.txt
+  diff -u target/wasm-example/expected.txt target/wasm-example/actual.txt
+else
+  echo "SKIPPED: node or the rust target wasm32-unknown-unknown is not installed"
+fi
+
 printf '\nGATE GREEN\n'
