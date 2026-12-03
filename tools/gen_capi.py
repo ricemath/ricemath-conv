@@ -42,12 +42,6 @@ def fail(item: str, why: str) -> NoReturn:
     raise SystemExit(1)
 
 
-def read_source() -> list[str]:
-    """Return the lines of lib.rs before the test module."""
-    lines = SOURCE.read_text(encoding="utf-8").splitlines()
-    return lines[: lines.index("#[cfg(test)]")]
-
-
 def scalar(rust: str, item: str, real: str) -> str:
     """Map one Rust scalar type to its C name."""
     if rust == "T":
@@ -134,19 +128,6 @@ def read_abi(lines: list[str]) -> dict[str, str]:
     return arms
 
 
-def read_exports(lines: list[str]) -> list[str]:
-    """Return the chunk of text of each export! line, joined by spaces."""
-    chunks: list[str] = []
-    for line in lines:
-        if line.startswith('export!("'):
-            chunks.append(line)
-        elif chunks and line[:1] in {" ", "(", "}"}:
-            chunks[-1] += " " + line.strip()
-        elif line.startswith("export!"):
-            fail(line, "export it cannot read")
-    return chunks
-
-
 def declare(name: str, chunk: str, ctypes: dict[str, str], real: str) -> str:
     """Return the declaration line for one export in one float width."""
     found = re.match(r'^export!\(".*?",\s*\w+,\s*\w+,\s*\(([^)]*)\)', chunk)
@@ -165,7 +146,15 @@ def declare(name: str, chunk: str, ctypes: dict[str, str], real: str) -> str:
 def read_declarations(lines: list[str], arms: dict[str, str]) -> list[tuple[str, str]]:
     """Return a (name, text) pair for each export line and fixed function."""
     out = []
-    for chunk in read_exports(lines):
+    chunks: list[str] = []
+    for line in lines:
+        if line.startswith('export!("'):
+            chunks.append(line)
+        elif chunks and line[:1] in {" ", "(", "}"}:
+            chunks[-1] += " " + line.strip()
+        elif line.startswith("export!"):
+            fail(line, "export it cannot read")
+    for chunk in chunks:
         head = re.match(r'^export!\("(.*?)",\s*(\w+),\s*(\w+),', chunk)
         if head is None:
             fail(chunk[:40], "export it cannot read")
@@ -204,7 +193,8 @@ def read_fixed(lines: list[str]) -> list[tuple[str, str]]:
 
 def build() -> str:
     """Return the full text of the header."""
-    lines = read_source()
+    lines = SOURCE.read_text(encoding="utf-8").splitlines()
+    lines = lines[: lines.index("#[cfg(test)]")]
     items = read_defines(lines) + read_structs(lines)
     items += read_declarations(lines, read_abi(lines))
     seen: set[str] = set()
