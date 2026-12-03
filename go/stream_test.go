@@ -134,8 +134,12 @@ func TestOverlapSaveInputRules(t *testing.T) {
 		h, out []rf
 		name   string
 	}{
-		{nil, nil, 0, nil, nil, nil, "x"}, {x, nil, 0, nil, nil, nil, "k"}, {x, k, 0, nil, nil, nil, "block"},
-		{x, k, 4, nil, nil, nil, "scratch"}, {x, k, 4, sc, nil, nil, "history"}, {x, k, 4, sc, h, nil, "out"},
+		{nil, nil, 0, nil, nil, nil, "x"},
+		{x, nil, 0, nil, nil, nil, "k"},
+		{x, k, 0, nil, nil, nil, "block"},
+		{x, k, 4, nil, nil, nil, "scratch"},
+		{x, k, 4, sc, nil, nil, "history"},
+		{x, k, 4, sc, h, nil, "out"},
 	} {
 		_, err := ComputeOverlapSave(c.x, c.k, c.block, c.out, c.sc, c.h)
 		if !errorMatches("InvalidInput:"+c.name, err) {
@@ -306,9 +310,6 @@ func replayFir[T Float](t *testing.T, name string) {
 		}
 		if err != nil {
 			t.Fatal(err)
-		}
-		if r.hasXr {
-			report.XRows++
 		}
 		for _, failure := range floatChecks[T](r, got, &report, r.caseName) {
 			t.Error(failure)
