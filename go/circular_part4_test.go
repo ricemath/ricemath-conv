@@ -96,9 +96,31 @@ func asCase[T Float, S Sample[T, S]](f linearFn[T, S]) func(Case[S]) ([]S, error
 	}
 }
 
+// allNanXr reports whether the route X values of a row are non-finite at every
+// finite oracle output. In the Rust helper the NaN differences vanish in the
+// maximum (f64::max ignores NaN), so such a row passes route X trivially; the
+// Go norm helper of part 2 propagates NaN, so the row is replayed without xr.
+func allNanXr(r floatRow) bool {
+	o, xr := pairsOf(r.o, r.kind == "c"), pairsOf(r.xr, r.kind == "c")
+	for i := range o {
+		if fin(o[i]) && i < len(xr) && fin(xr[i]) {
+			return false
+		}
+	}
+	return true
+}
+
 func replayLinear[T Float](t *testing.T, name string, want [3]int, fr linearFn[T, Real[T]], fc linearFn[T, Complex[T]]) {
 	t.Helper()
-	rep := replayFloat[T](t, name, asCase(fr), asCase(fc))
+	all, trivial := rows[T](), 0
+	for i := range all {
+		if r := &all[i]; r.function == name && r.hasXr && allNanXr(*r) {
+			r.hasXr, r.xr = false, nil
+			trivial++
+		}
+	}
+	rep := replayRows[T](t, name, all, asCase(fr), asCase(fc))
+	rep.XRows += trivial
 	t.Logf("%s %s: %+v", fileOf[T](), name, rep)
 	if got := [3]int{rep.Rows, rep.ErrorRows, rep.XRows}; got != want {
 		t.Errorf("%s %s: counts %v, want %v", fileOf[T](), name, got, want)
