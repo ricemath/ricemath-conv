@@ -186,7 +186,13 @@ macro_rules! abi {
     (input, $real:ty) => { *const $real };
     (output, $real:ty) => { *mut $real };
     (scratch, $real:ty) => { *mut RmConvComplex<$real> };
+    (real, $real:ty) => { $real };
+    (value, $real:ty) => { *mut $real };
     ($kind:ident, $real:ty) => { abi!($kind) };
+    (lens) => { *const usize };
+    (method) => { i32 };
+    (flag) => { i32 };
+    (code) => { *mut i32 };
     (usize) => { usize };
     (mode) => { i32 };
     (out) => { *mut usize };
@@ -209,6 +215,18 @@ macro_rules! null {
     };
     ($value:ident, out) => {
         $value.is_null()
+    };
+    ($value:ident, value) => {
+        $value.is_null()
+    };
+    ($value:ident, lens) => {
+        $value.is_null()
+    };
+    ($value:ident, code) => {
+        $value.is_null()
+    };
+    ($value:ident, $plain:ident) => {
+        false
     };
 }
 macro_rules! names {
@@ -371,6 +389,59 @@ export!("Return the output length in samples; modes 0/1/2 are full/same/valid.",
     unsafe { put(out, value); }
     Ok(())
 });
+const TWO: usize = 2;
+fn invalid(name: &'static str, reason: &'static str, params: &[&[&str]]) -> Fault {
+    fault_of(&Error::InvalidInput { name, reason }, params)
+}
+fn method_of(value: i32, params: &[&[&str]]) -> Result<ricemath_conv::Method, Fault> {
+    match value {
+        0 => Ok(ricemath_conv::Method::Direct),
+        1 => Ok(ricemath_conv::Method::Fft),
+        2 => Ok(ricemath_conv::Method::OverlapAdd),
+        _ => Err(invalid("method", "must be 0, 1 or 2", params)),
+    }
+}
+fn flag_of(value: i32, name: &'static str, params: &[&[&str]]) -> Result<bool, Fault> {
+    match value {
+        0 => Ok(false),
+        1 => Ok(true),
+        _ => Err(invalid(name, "must be 0 or 1", params)),
+    }
+}
+fn code_of(method: ricemath_conv::Method) -> i32 {
+    match method {
+        ricemath_conv::Method::Direct => 0,
+        ricemath_conv::Method::Fft => 1,
+        ricemath_conv::Method::OverlapAdd => 2,
+    }
+}
+fn shape_of(values: &[usize]) -> [usize; 2] {
+    match values {
+        [rows, cols] => [*rows, *cols],
+        _ => [0, 0],
+    }
+}
+export!("Core `method_cost`; method 0/1/2 is direct/fft/overlap-add; returns the cost.", rm_conv_method_cost, rm_conv_method_cost_f32, (method: method, nx: usize, nk: usize, complex: flag, written: out), params, written, ricemath_conv::method::method_cost, (method_of(method, params)?, nx, nk, flag_of(complex, "complex", params)?));
+export!("Core `choose_method`; returns the method code 0/1/2.", rm_conv_choose_method, rm_conv_choose_method_f32, (nx: usize, nk: usize, complex: flag, finite: flag, written: code), |params, nx, nk, complex, finite, written| {
+    let value = ricemath_conv::method::choose_method(nx, nk, flag_of(complex, "complex", params)?, flag_of(finite, "finite", params)?).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked written and the caller provides writable storage.
+    unsafe { put(written, code_of(value)); }
+    Ok(())
+});
+export!("Core `oaconvolve`; returns the written sample count.", rm_conv_oaconvolve, rm_conv_oaconvolve_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::overlap_add::oaconvolve, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `oacorrelate`; returns the written sample count.", rm_conv_oacorrelate, rm_conv_oacorrelate_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::overlap_add::oacorrelate, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `convolve_auto`; returns the written sample count.", rm_conv_convolve_auto, rm_conv_convolve_auto_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::convolve_auto, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `correlate_auto`; returns the written sample count.", rm_conv_correlate_auto, rm_conv_correlate_auto_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::correlate_auto, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `convolve_batch`; `lens` holds the signal lengths; returns the written sample count.", rm_conv_convolve_batch, rm_conv_convolve_batch_f32, (x: input, nx: usize, lens: lens, nlens: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::convolve_batch, (read!(x, nx), read!(lens, nlens), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `correlate_batch`; `lens` holds the signal lengths; returns the written sample count.", rm_conv_correlate_batch, rm_conv_correlate_batch_f32, (x: input, nx: usize, lens: lens, nlens: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::correlate_batch, (read!(x, nx), read!(lens, nlens), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `convolve_axis`; `shape` points to two `size_t` values (rows, columns); returns the written sample count.", rm_conv_convolve_axis, rm_conv_convolve_axis_f32, (x: input, nx: usize, shape: lens, axis: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, lane: output, nlane: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::convolve_axis, (read!(x, nx), shape_of(read!(shape, TWO)), axis, read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch), write!(lane, nlane)));
+export!("Core `correlate_axis`; `shape` points to two `size_t` values (rows, columns); returns the written sample count.", rm_conv_correlate_axis, rm_conv_correlate_axis_f32, (x: input, nx: usize, shape: lens, axis: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, lane: output, nlane: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::correlate_axis, (read!(x, nx), shape_of(read!(shape, TWO)), axis, read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch), write!(lane, nlane)));
+export!("Core `overlap_save`; `history` has `nk - 1` values; returns the written sample count.", rm_conv_overlap_save, rm_conv_overlap_save_f32, (x: input, nx: usize, k: input, nk: usize, block: usize, scratch: scratch, nscratch: usize, history: output, nhistory: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::stream::overlap_save, (read!(x, nx), read!(k, nk), block, write!(out, nout), scratch!(scratch, nscratch), write!(history, nhistory)));
+export!("Core `direct_fir`; `history` has `nk - 1` values; returns the written sample count.", rm_conv_direct_fir, rm_conv_direct_fir_f32, (x: input, nx: usize, k: input, nk: usize, history: output, nhistory: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::stream::direct_fir, (read!(x, nx), read!(k, nk), write!(out, nout), write!(history, nhistory)));
+export!("Core `wiener_deconvolve`; returns the written sample count.", rm_conv_wiener_deconvolve, rm_conv_wiener_deconvolve_f32, (y: input, ny: usize, k: input, nk: usize, snr: real, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::wiener::wiener_deconvolve, (read!(y, ny), read!(k, nk), snr, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `wiener_deconvolve_nsr`; returns the written sample count.", rm_conv_wiener_deconvolve_nsr, rm_conv_wiener_deconvolve_nsr_f32, (y: input, ny: usize, k: input, nk: usize, nsr: input, nnsr: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::wiener::wiener_deconvolve_nsr, (read!(y, ny), read!(k, nk), read!(nsr, nnsr), write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `tikhonov_gcv`; returns the generalized cross-validation value.", rm_conv_tikhonov_gcv, rm_conv_tikhonov_gcv_f32, (y: input, ny: usize, k: input, nk: usize, lambda: real, scratch: scratch, nscratch: usize, written: value), params, written, ricemath_conv::wiener::tikhonov_gcv, (read!(y, ny), read!(k, nk), lambda, scratch!(scratch, nscratch)));
+export!("Core `richardson_lucy`; the scratch holds real values; returns the written sample count.", rm_conv_richardson_lucy, rm_conv_richardson_lucy_f32, (y: input, ny: usize, k: input, nk: usize, iterations: usize, scratch: output, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::wiener::richardson_lucy, (read!(y, ny), read!(k, nk), iterations, write!(out, nout), write!(scratch, nscratch)));
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -597,6 +668,334 @@ mod tests {
     row_tests!(row_f32, f32, "../../tests/fixtures/values_f32.tsv",
         [rm_conv_fft_len_f32 => fft_len(a, b), rm_conv_fft_scratch_len_f32 => fft_scratch_len(a, b), rm_conv_oa_block_len_f32 => oa_block_len(a, b), rm_conv_oa_scratch_len_f32 => oa_scratch_len(a, b), rm_conv_stream_scratch_len_f32 => stream_scratch_len(a, b), rm_conv_wiener_scratch_len_f32 => wiener_scratch_len(a)],
         [rm_conv_circular_convolve_f32 => circular::circular_convolve: circular, rm_conv_circular_correlate_f32 => circular::circular_correlate: circular, rm_conv_circular_convolve_2d_f32 => circular::circular_convolve_2d: two_d, rm_conv_circular_correlate_2d_f32 => circular::circular_correlate_2d: two_d, rm_conv_convolve_f32 => direct::convolve: direct, rm_conv_correlate_f32 => direct::correlate: direct, rm_conv_fftconvolve_f32 => fftconv::fftconvolve: fft, rm_conv_fftcorrelate_f32 => fftconv::fftcorrelate: fft]);
+    use ricemath_conv::Complex;
+    type Rows<'a> = Vec<&'a str>;
+    fn cols<'a>(text: &'a str, name: &str) -> Rows<'a> {
+        text.lines()
+            .filter(|l| !l.starts_with('#'))
+            .map(|l| l.split('\t').collect::<Rows<'_>>())
+            .find(|r| r.first() == Some(&name) && r.get(2) == Some(&"r") && r.get(8) == Some(&"-"))
+            .unwrap()
+    }
+    fn nums<T: core::str::FromStr>(s: &str) -> Vec<T> {
+        s.split(',').filter_map(|v| v.parse().ok()).collect()
+    }
+    fn mode_of(text: &str) -> i32 {
+        ["full", "same", "valid"]
+            .iter()
+            .position(|m| *m == text)
+            .and_then(|p| i32::try_from(p).ok())
+            .unwrap()
+    }
+    fn core_mode(code: i32) -> Mode {
+        mode(code, &[]).unwrap()
+    }
+    fn untouched<R: Copy + Into<f64>>(out: &[R], n: usize) -> bool {
+        n == 73
+            && out
+                .iter()
+                .all(|v| (*v).into().to_bits() == 73.0_f64.to_bits())
+    }
+    /// One valid call matches the core bits; an error, a null `out` and a null `detail` are coded.
+    fn verify<R: Copy + Into<f64>>(
+        names: &[&str],
+        err: Error,
+        want: (&[R], usize),
+        mut run: impl FnMut(bool, bool, *mut RmConvErrorDetail) -> (i32, Vec<R>, usize),
+    ) {
+        let groups: Vec<[&str; 1]> = names.iter().map(|n| [*n]).collect();
+        let params: Vec<&[&str]> = groups.iter().map(<[&str; 1]>::as_slice).collect();
+        let fault = fault_of(&err, &params).detail();
+        let mut d = RmConvErrorDetail::default();
+        let (code, out, n) = run(false, false, &raw mut d);
+        assert_eq!((code, n), (RM_CONV_OK, want.1));
+        assert_eq!(d, RmConvErrorDetail::default());
+        assert_eq!(out.len(), want.0.len());
+        for (a, b) in out.iter().zip(want.0) {
+            assert_eq!((*a).into().to_bits(), (*b).into().to_bits());
+        }
+        for null_detail in [false, true] {
+            let det = if null_detail {
+                ptr::null_mut()
+            } else {
+                &raw mut d
+            };
+            let (code, out, n) = run(true, false, det);
+            assert_eq!(code, fault.code);
+            assert!(untouched(&out, n));
+            if !null_detail {
+                assert_eq!(d, fault);
+            }
+        }
+        let last = names.len() - 1;
+        let null_code = positioned(RM_CONV_NULL_POINTER, Some(last));
+        let (code, out, n) = run(false, true, &raw mut d);
+        assert_eq!(code, null_code);
+        assert_eq!(d.code, null_code);
+        assert_eq!(d.field, text(names[last]));
+        assert_eq!(d.reason, text("the pointer is null"));
+        assert!(untouched(&out, n));
+        assert_eq!(run(false, true, ptr::null_mut()).0, null_code);
+    }
+    macro_rules! suite {
+        ($m:ident, $real:ty, $values:literal, $batch:literal, $axis:literal, $fir:literal, $nsr:literal, $rl:literal,
+         [$cost:ident, $choose:ident, $oac:ident, $oacor:ident, $ca:ident, $cora:ident, $cb:ident, $corb:ident, $cax:ident, $corax:ident,
+          $os:ident, $fir_fn:ident, $w:ident, $wn:ident, $t:ident, $rl_fn:ident]) => {
+            mod $m {
+                use super::*;
+                const VALUES: &str = include_str!($values);
+                fn scratch_len(nx: usize, nk: usize) -> usize {
+                    let a = ricemath_conv::mode::fft_scratch_len(nx, nk).unwrap();
+                    a.max(ricemath_conv::mode::oa_scratch_len(nx, nk).unwrap())
+                }
+                /// Runs `verify` over one C call; `$len` is the input length, zeroed when `bad`.
+                macro_rules! probe {
+                    ($names:expr, $err:expr, $want:expr, $nout:expr, $len:expr, |$l:ident, $o:ident, $p:ident, $d:ident| $call:expr) => {
+                        verify(&$names, $err, $want, |bad, null_out, $d| {
+                            let mut out: std::vec::Vec<$real> = std::vec![73.0; $nout];
+                            let mut n = 73;
+                            let $l = if bad { 0 } else { $len };
+                            let $o = out.as_mut_ptr();
+                            let $p = if null_out { ptr::null_mut() } else { &mut n };
+                            // SAFETY: live distinct buffers; null pointers are rejected first.
+                            let code = unsafe { $call };
+                            (code, out, n)
+                        })
+                    };
+                }
+                macro_rules! conv_like {
+                    ($c:ident, $core:path, $fx:literal, $text:expr) => {{
+                        let r = cols($text, $fx);
+                        let (x, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[5]), nums(r[6]));
+                        let (m, nout) = (mode_of(r[3]), r[7].parse::<usize>().unwrap());
+                        let ns = scratch_len(x.len(), k.len());
+                        let mut want = std::vec![0.0; nout];
+                        let mut ws = std::vec![Complex::<$real>::ZERO; ns];
+                        let wn = $core(&x, &k, core_mode(m), &mut want, &mut ws).unwrap();
+                        let err = $core(&[], &k, core_mode(m), &mut want, &mut ws).unwrap_err();
+                        let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
+                        let names = ["x", "nx", "k", "nk", "mode", "scratch", "nscratch", "out", "nout", "written"];
+                        probe!(names, err, (&want, wn), nout, x.len(), |nx, o, w, d| $c(x.as_ptr(), nx, k.as_ptr(), k.len(), m, cs.as_mut_ptr(), ns, o, nout, w, d));
+                    }};
+                }
+                #[test]
+                fn overlap_add_and_auto() {
+                    conv_like!($oac, ricemath_conv::overlap_add::oaconvolve, "oaconvolve", VALUES);
+                    conv_like!($oacor, ricemath_conv::overlap_add::oacorrelate, "oacorrelate", VALUES);
+                    conv_like!($ca, ricemath_conv::auto::convolve_auto, "convolve_auto", VALUES);
+                    conv_like!($cora, ricemath_conv::auto::correlate_auto, "correlate_auto", VALUES);
+                }
+                macro_rules! batch_like {
+                    ($c:ident, $core:path, $fx:literal) => {{
+                        let r = cols(include_str!($batch), $fx);
+                        let (x, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[5]), nums(r[6]));
+                        let lens: std::vec::Vec<usize> = nums(r[13]);
+                        let (m, nout) = (mode_of(r[3]), r[7].parse::<usize>().unwrap());
+                        let ns = scratch_len(x.len(), k.len());
+                        let mut want = std::vec![0.0; nout];
+                        let mut ws = std::vec![Complex::<$real>::ZERO; ns];
+                        let wn = $core(&x, &lens, &k, core_mode(m), &mut want, &mut ws).unwrap();
+                        let err = $core(&[], &lens, &k, core_mode(m), &mut want, &mut ws).unwrap_err();
+                        let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
+                        let names = ["x", "nx", "lens", "nlens", "k", "nk", "mode", "scratch", "nscratch", "out", "nout", "written"];
+                        probe!(names, err, (&want, wn), nout, x.len(), |nx, o, w, d| $c(x.as_ptr(), nx, lens.as_ptr(), lens.len(), k.as_ptr(), k.len(), m, cs.as_mut_ptr(), ns, o, nout, w, d));
+                    }};
+                }
+                macro_rules! axis_like {
+                    ($c:ident, $core:path, $fx:literal) => {{
+                        let r = cols(include_str!($axis), $fx);
+                        let (x, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[5]), nums(r[6]));
+                        let shape: [usize; 2] = [r[13].parse().unwrap(), r[14].parse().unwrap()];
+                        let axis: usize = r[15].parse().unwrap();
+                        let (m, nout) = (mode_of(r[3]), r[7].parse::<usize>().unwrap());
+                        let ns = scratch_len(x.len(), k.len());
+                        let nl = x.len() + nout;
+                        let mut want = std::vec![0.0; nout];
+                        let mut ws = std::vec![Complex::<$real>::ZERO; ns];
+                        let mut lane = std::vec![0.0; nl];
+                        let wn = $core(&x, shape, axis, &k, core_mode(m), &mut want, &mut ws, &mut lane).unwrap();
+                        let err = $core(&[], shape, axis, &k, core_mode(m), &mut want, &mut ws, &mut lane).unwrap_err();
+                        let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
+                        let names = ["x", "nx", "shape", "axis", "k", "nk", "mode", "scratch", "nscratch", "lane", "nlane", "out", "nout", "written"];
+                        let mut lane_c: std::vec::Vec<$real> = std::vec![0.0; nl];
+                        probe!(names, err, (&want, wn), nout, x.len(), |nx, o, w, d| $c(x.as_ptr(), nx, shape.as_ptr(), axis, k.as_ptr(), k.len(), m, cs.as_mut_ptr(), ns, lane_c.as_mut_ptr(), nl, o, nout, w, d));
+                    }};
+                }
+                #[test]
+                fn batch_and_axis() {
+                    batch_like!($cb, ricemath_conv::auto::convolve_batch, "convolve_batch");
+                    batch_like!($corb, ricemath_conv::auto::correlate_batch, "correlate_batch");
+                    axis_like!($cax, ricemath_conv::auto::convolve_axis, "convolve_axis");
+                    axis_like!($corax, ricemath_conv::auto::correlate_axis, "correlate_axis");
+                }
+                #[test]
+                fn method_functions() {
+                    let exact = include_str!("../../tests/fixtures/exact.tsv");
+                    let args = |name: &str| -> std::vec::Vec<&str> {
+                        let line = exact.lines().find(|l| l.starts_with(name) && l[name.len()..].starts_with('\t')).unwrap();
+                        line.split('\t').nth(1).unwrap().split(',').collect()
+                    };
+                    let a = args("method_cost");
+                    let code = ["direct", "fft", "overlap_add"].iter().position(|m| *m == a[0]).and_then(|p| i32::try_from(p).ok()).unwrap();
+                    let (nx, nk, cx): (usize, usize, i32) = (a[1].parse().unwrap(), a[2].parse().unwrap(), a[3].parse().unwrap());
+                    let want = ricemath_conv::method::method_cost(method_of(code, &[]).unwrap(), nx, nk, cx == 1).unwrap();
+                    let err = ricemath_conv::method::method_cost(method_of(code, &[]).unwrap(), 0, nk, cx == 1).unwrap_err();
+                    let names = ["method", "nx", "nk", "complex", "written"];
+                    verify::<f64>(&names, err, (&[], want), |bad, null_out, d| {
+                        let mut n = 73;
+                        let w = if null_out { ptr::null_mut() } else { &mut n };
+                        // SAFETY: live output; null pointers are rejected first.
+                        let c = unsafe { $cost(code, if bad { 0 } else { nx }, nk, cx, w, d) };
+                        (c, std::vec::Vec::new(), n)
+                    });
+                    let a = args("choose_method");
+                    let (nx, nk): (usize, usize) = (a[0].parse().unwrap(), a[1].parse().unwrap());
+                    let (cx, fin): (i32, i32) = (a[2].parse().unwrap(), a[3].parse().unwrap());
+                    let got = ricemath_conv::method::choose_method(nx, nk, cx == 1, fin == 1).unwrap();
+                    let err = ricemath_conv::method::choose_method(0, nk, cx == 1, fin == 1).unwrap_err();
+                    let names = ["nx", "nk", "complex", "finite", "written"];
+                    verify::<f64>(&names, err, (&[], usize::try_from(code_of(got)).unwrap()), |bad, null_out, d| {
+                        let mut v: i32 = 73;
+                        let w = if null_out { ptr::null_mut() } else { &mut v };
+                        // SAFETY: live output; null pointers are rejected first.
+                        let c = unsafe { $choose(if bad { 0 } else { nx }, nk, cx, fin, w, d) };
+                        (c, std::vec::Vec::new(), usize::try_from(v).unwrap())
+                    });
+                }
+                #[test]
+                fn stream_functions() {
+                    let r = cols(VALUES, "overlap_save");
+                    let (x, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[5]), nums(r[6]));
+                    let (block, nout): (usize, usize) = (r[4].parse().unwrap(), r[7].parse().unwrap());
+                    let ns = ricemath_conv::mode::stream_scratch_len(k.len(), block).unwrap();
+                    let mut want = std::vec![0.0; nout];
+                    let mut ws = std::vec![Complex::<$real>::ZERO; ns];
+                    let mut hist = std::vec![0.0; k.len() - 1];
+                    let wn = ricemath_conv::stream::overlap_save(&x, &k, block, &mut want, &mut ws, &mut hist).unwrap();
+                    let err = ricemath_conv::stream::overlap_save(&[], &k, block, &mut want, &mut ws, &mut hist).unwrap_err();
+                    let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
+                    let names = ["x", "nx", "k", "nk", "block", "scratch", "nscratch", "history", "nhistory", "out", "nout", "written"];
+                    let mut h: std::vec::Vec<$real> = std::vec![0.0; k.len() - 1];
+                    probe!(names, err, (&want, wn), nout, x.len(), |nx, o, w, d| $os(x.as_ptr(), nx, k.as_ptr(), k.len(), block, cs.as_mut_ptr(), ns, h.as_mut_ptr(), h.len(), o, nout, w, d));
+                    let r = cols(include_str!($fir), "direct_fir");
+                    let (x, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[5]), nums(r[6]));
+                    let nout: usize = r[7].parse().unwrap();
+                    let mut want = std::vec![0.0; nout];
+                    let mut hist = std::vec![0.0; k.len() - 1];
+                    let wn = ricemath_conv::stream::direct_fir(&x, &k, &mut want, &mut hist).unwrap();
+                    let err = ricemath_conv::stream::direct_fir(&[], &k, &mut want, &mut hist).unwrap_err();
+                    let names = ["x", "nx", "k", "nk", "history", "nhistory", "out", "nout", "written"];
+                    let mut h: std::vec::Vec<$real> = std::vec![0.0; k.len() - 1];
+                    probe!(names, err, (&want, wn), nout, x.len(), |nx, o, w, d| $fir_fn(x.as_ptr(), nx, k.as_ptr(), k.len(), h.as_mut_ptr(), h.len(), o, nout, w, d));
+                }
+                #[test]
+                fn wiener_functions() {
+                    let r = cols(VALUES, "wiener_deconvolve");
+                    let (y, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[5]), nums(r[6]));
+                    let (snr, nout): ($real, usize) = (r[4].parse().unwrap(), r[7].parse().unwrap());
+                    let ns = ricemath_conv::mode::wiener_scratch_len(y.len()).unwrap();
+                    let mut want = std::vec![0.0; nout];
+                    let mut ws = std::vec![Complex::<$real>::ZERO; ns];
+                    let wn = ricemath_conv::wiener::wiener_deconvolve(&y, &k, snr, &mut want, &mut ws).unwrap();
+                    let err = ricemath_conv::wiener::wiener_deconvolve(&[], &k, snr, &mut want, &mut ws).unwrap_err();
+                    let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
+                    let names = ["y", "ny", "k", "nk", "snr", "scratch", "nscratch", "out", "nout", "written"];
+                    probe!(names, err, (&want, wn), nout, y.len(), |ny, o, w, d| $w(y.as_ptr(), ny, k.as_ptr(), k.len(), snr, cs.as_mut_ptr(), ns, o, nout, w, d));
+                    let r = cols(include_str!($nsr), "wiener_deconvolve_nsr");
+                    let (y, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[4]), nums(r[5]));
+                    let (nsr, nout): (std::vec::Vec<$real>, usize) = (std::vec![r[3].parse().unwrap(); y.len()], r[6].parse().unwrap());
+                    let ns = ricemath_conv::mode::wiener_scratch_len(y.len()).unwrap();
+                    let mut want = std::vec![0.0; nout];
+                    let mut ws = std::vec![Complex::<$real>::ZERO; ns];
+                    let wn = ricemath_conv::wiener::wiener_deconvolve_nsr(&y, &k, &nsr, &mut want, &mut ws).unwrap();
+                    let err = ricemath_conv::wiener::wiener_deconvolve_nsr(&[], &k, &nsr, &mut want, &mut ws).unwrap_err();
+                    let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
+                    let names = ["y", "ny", "k", "nk", "nsr", "nnsr", "scratch", "nscratch", "out", "nout", "written"];
+                    probe!(names, err, (&want, wn), nout, y.len(), |ny, o, w, d| $wn(y.as_ptr(), ny, k.as_ptr(), k.len(), nsr.as_ptr(), nsr.len(), cs.as_mut_ptr(), ns, o, nout, w, d));
+                    let r = cols(include_str!($nsr), "tikhonov_gcv");
+                    let (y, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[4]), nums(r[5]));
+                    let lambda: $real = r[3].parse().unwrap();
+                    let value = ricemath_conv::wiener::tikhonov_gcv(&y, &k, lambda, &mut ws).unwrap();
+                    let err = ricemath_conv::wiener::tikhonov_gcv(&[], &k, lambda, &mut ws).unwrap_err();
+                    let names = ["y", "ny", "k", "nk", "lambda", "scratch", "nscratch", "written"];
+                    verify(&names, err, (&[value], 73), |bad, null_out, d| {
+                        let mut v: [$real; 1] = [73.0];
+                        let ny = if bad { 0 } else { y.len() };
+                        let w = if null_out { ptr::null_mut() } else { v.as_mut_ptr() };
+                        // SAFETY: live distinct buffers; null pointers are rejected first.
+                        let code = unsafe { $t(y.as_ptr(), ny, k.as_ptr(), k.len(), lambda, cs.as_mut_ptr(), ns, w, d) };
+                        (code, v.to_vec(), 73)
+                    });
+                    let r = include_str!($rl).lines().map(|l| l.split('\t').collect::<Rows<'_>>()).find(|r| r.first() == Some(&"richardson_lucy") && r.get(7) == Some(&"-")).unwrap();
+                    let (y, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[3]), nums(r[4]));
+                    let (iters, nout, nscr): (usize, usize, usize) = (r[2].parse().unwrap(), r[5].parse().unwrap(), r[6].parse().unwrap());
+                    let mut want = std::vec![0.0; nout];
+                    let mut rs = std::vec![0.0; nscr];
+                    let wn = ricemath_conv::wiener::richardson_lucy(&y, &k, iters, &mut want, &mut rs).unwrap();
+                    let err = ricemath_conv::wiener::richardson_lucy(&[], &k, iters, &mut want, &mut rs).unwrap_err();
+                    let names = ["y", "ny", "k", "nk", "iterations", "scratch", "nscratch", "out", "nout", "written"];
+                    let mut s: std::vec::Vec<$real> = std::vec![0.0; nscr];
+                    probe!(names, err, (&want, wn), nout, y.len(), |ny, o, w, d| $rl_fn(y.as_ptr(), ny, k.as_ptr(), k.len(), iters, s.as_mut_ptr(), nscr, o, nout, w, d));
+                }
+            }
+        };
+    }
+    suite!(
+        part3_f64,
+        f64,
+        "../../tests/fixtures/values.tsv",
+        "../../tests/data/batch.tsv",
+        "../../tests/data/axis.tsv",
+        "../../tests/data/direct_fir.tsv",
+        "../../tests/data/wiener_nsr.tsv",
+        "../../tests/data/richardson_lucy.tsv",
+        [
+            rm_conv_method_cost,
+            rm_conv_choose_method,
+            rm_conv_oaconvolve,
+            rm_conv_oacorrelate,
+            rm_conv_convolve_auto,
+            rm_conv_correlate_auto,
+            rm_conv_convolve_batch,
+            rm_conv_correlate_batch,
+            rm_conv_convolve_axis,
+            rm_conv_correlate_axis,
+            rm_conv_overlap_save,
+            rm_conv_direct_fir,
+            rm_conv_wiener_deconvolve,
+            rm_conv_wiener_deconvolve_nsr,
+            rm_conv_tikhonov_gcv,
+            rm_conv_richardson_lucy
+        ]
+    );
+    suite!(
+        part3_f32,
+        f32,
+        "../../tests/fixtures/values_f32.tsv",
+        "../../tests/data/batch_f32.tsv",
+        "../../tests/data/axis_f32.tsv",
+        "../../tests/data/direct_fir_f32.tsv",
+        "../../tests/data/wiener_nsr_f32.tsv",
+        "../../tests/data/richardson_lucy_f32.tsv",
+        [
+            rm_conv_method_cost_f32,
+            rm_conv_choose_method_f32,
+            rm_conv_oaconvolve_f32,
+            rm_conv_oacorrelate_f32,
+            rm_conv_convolve_auto_f32,
+            rm_conv_correlate_auto_f32,
+            rm_conv_convolve_batch_f32,
+            rm_conv_correlate_batch_f32,
+            rm_conv_convolve_axis_f32,
+            rm_conv_correlate_axis_f32,
+            rm_conv_overlap_save_f32,
+            rm_conv_direct_fir_f32,
+            rm_conv_wiener_deconvolve_f32,
+            rm_conv_wiener_deconvolve_nsr_f32,
+            rm_conv_tikhonov_gcv_f32,
+            rm_conv_richardson_lucy_f32
+        ]
+    );
     #[test]
     fn detail_layout_and_text() {
         assert_eq!(size_of::<RmConvErrorDetail>(), 208);
