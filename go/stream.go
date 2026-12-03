@@ -105,7 +105,6 @@ func (s *OverlapSave[T, S]) Flush(output []S) (uint, error) {
 	}
 	for at := 0; at < total; {
 		b := int(min(s.block, uint(total-at)))
-		// transform reads the zero-padded work after the history when input is nil.
 		if err := s.transform(nil, output[at:at+b]); err != nil {
 			return 0, err
 		}
@@ -165,8 +164,7 @@ func checkFirHistory[S any](k, history []S) error {
 	return nil
 }
 
-// NewDirectFir borrows k and zeros len(k)-1 history samples for sum_j k[j]*x[t-j]
-// in input times kernel units.
+// NewDirectFir zeros len(k)-1 history samples for sum_j k[j]*x[t-j]; units: input times kernel.
 // InvalidInputError checks empty k, then wrong history length.
 func NewDirectFir[T Float, S Sample[T, S]](k, history []S) (*DirectFir[T, S], error) {
 	if err := checkFirHistory(k, history); err != nil {
