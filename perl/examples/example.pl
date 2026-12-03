@@ -29,7 +29,7 @@ $count = convolve_f32( \@x, \@k, 0, \@single );
 say "convolve_f32: @single[0 .. $count - 1]";
 
 my @none;
-my $ok = eval { convolve( [], \@k, 0, \@none ); 1 };
+my $ok    = eval { convolve( [], \@k, 0, \@none ); 1 };
 my $error = $@;
 if ( !$ok && ref $error && $error->isa('Math::RiceMath::Conv::Error') ) {
     say 'caught Math::RiceMath::Conv::Error';
