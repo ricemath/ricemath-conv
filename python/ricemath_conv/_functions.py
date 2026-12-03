@@ -32,6 +32,22 @@ FUNCTIONS: dict[str, tuple[str, ...]] = {
     "correlate": ("x", "k", "mode", "out"),
     "fftconvolve": ("x", "k", "mode", "out", "scratch"),
     "fftcorrelate": ("x", "k", "mode", "out", "scratch"),
+    "method_cost": ("method", "nx", "nk", "complex"),
+    "choose_method": ("nx", "nk", "complex", "finite"),
+    "oaconvolve": ("x", "k", "mode", "out", "scratch"),
+    "oacorrelate": ("x", "k", "mode", "out", "scratch"),
+    "convolve_auto": ("x", "k", "mode", "out", "scratch"),
+    "correlate_auto": ("x", "k", "mode", "out", "scratch"),
+    "convolve_batch": ("x", "lens", "k", "mode", "out", "scratch"),
+    "correlate_batch": ("x", "lens", "k", "mode", "out", "scratch"),
+    "convolve_axis": ("x", "shape", "axis", "k", "mode", "out", "scratch", "lane"),
+    "correlate_axis": ("x", "shape", "axis", "k", "mode", "out", "scratch", "lane"),
+    "overlap_save": ("x", "k", "block", "out", "scratch", "history"),
+    "direct_fir": ("x", "k", "out", "history"),
+    "wiener_deconvolve": ("y", "k", "snr", "out", "scratch"),
+    "wiener_deconvolve_nsr": ("y", "k", "nsr", "out", "scratch"),
+    "tikhonov_gcv": ("y", "k", "lambda_", "scratch"),
+    "richardson_lucy": ("y", "k", "iterations", "out", "scratch"),
 }
 
 
@@ -62,12 +78,15 @@ class Complex:
 def _argument(kind: str, value: object, *, single: bool, keep: list[object]) -> list[object]:
     """Return the C arguments of one Python argument; `keep` holds the arrays alive."""
     sample, cplx = _native.sample_types(single=single)
-    if kind == "v":
-        arr = (sample * len(value))(*value)  # type: ignore[arg-type,misc]
+    if kind in "vu":
+        item = ctypes.c_size_t if kind == "u" else sample
+        arr = (item * len(value))(*value)  # type: ignore[arg-type,misc]
     elif kind in "bc":
         item = sample if kind == "b" else cplx
         count = memoryview(value).nbytes // ctypes.sizeof(item)  # type: ignore[arg-type]
         arr = (item * count).from_buffer(value)  # type: ignore[call-overload]
+    elif kind == "f":
+        return [sample(value)]
     elif kind == "n":
         return [ctypes.c_size_t(value)]  # type: ignore[call-overload]
     else:
@@ -76,40 +95,54 @@ def _argument(kind: str, value: object, *, single: bool, keep: list[object]) -> 
     return [arr, len(arr)]
 
 
-def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., int]:
+def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., int | float]:
     """Make one public function over `rm_conv_<name>` (with `_f32` when `single`)."""
     public = name + ("_f32" if single else "")
     c_name = f"rm_conv_{name}" + ("_f32" if single else "")
     kinds = _native.PROTOTYPES[name][:-1]
     c_params = list(params)
-    if "c" in kinds:  # C takes the scratch before the output
-        at = kinds.index("c")
-        c_params[at], c_params[at + 1] = c_params[at + 1], c_params[at]
+    # C takes the output last, after scratch, lane or history when present.
+    if "out" in c_params:
+        c_params.remove("out")
+        c_params.append("out")
     if len(kinds) != len(params):
         raise ValueError(public)
 
-    def call(*args: object, **named: object) -> int:
+    def call(*args: object, **named: object) -> int | float:
         bound = signature.bind(*args, **named)
         detail = _native.Detail()
         keep: list[object] = []
         c_args: list[object] = []
         for kind, param in zip(kinds, c_params, strict=True):
-            c_args += _argument(kind, bound.arguments[param], single=single, keep=keep)
-        result = ctypes.c_size_t()
+            value = bound.arguments[param]
+            if param == "shape" and len(value) != 2:  # type: ignore[arg-type]
+                msg = "shape must contain exactly two dimensions"
+                raise ValueError(msg)
+            converted = _argument(kind, value, single=single, keep=keep)
+            c_args += converted[:1] if param == "shape" else converted
+        sample, _ = _native.sample_types(single=single)
+        result_type = {"r": ctypes.c_size_t, "q": ctypes.c_int32, "g": sample}
+        result = result_type[_native.PROTOTYPES[name][-1]]()
         c_args += [ctypes.byref(result), ctypes.byref(detail)]
-        check(getattr(_native.load(), c_name)(*c_args), detail)
+        function = getattr(_native.load(), c_name)
+        if "shape" in params:
+            # The C shape pointer always has two entries and has no length argument.
+            types = _native.argtypes(_native.PROTOTYPES[name], single=single)
+            del types[3]
+            function.argtypes = types
+        check(function(*c_args), detail)
         return result.value
 
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
     )
     call.__name__ = call.__qualname__ = public
-    call.__doc__ = f"Call `{c_name}`; return the written sample count or the length."
+    call.__doc__ = f"Call `{c_name}`; return its scalar result. Use lambda_ for Rust lambda."
     call.__signature__ = signature  # type: ignore[attr-defined]
     return call
 
 
-PUBLIC: dict[str, Callable[..., int]] = {
+PUBLIC: dict[str, Callable[..., int | float]] = {
     name + suffix: _make(name, params, single=bool(suffix))
     for name, params in FUNCTIONS.items()
     for suffix in ("", "_f32")
