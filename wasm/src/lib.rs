@@ -550,7 +550,13 @@ mod tests {
             "function {f}"
         );
     }
-    fn lens_of<T: Num>() {
+    struct Fx<T> {
+        x: Vec<T>,
+        k: Vec<T>,
+        xs: Vec<f64>,
+        ks: Vec<f64>,
+    }
+    fn fx<T: Num>() -> Fx<T> {
         let x: Vec<T> = (0..8)
             .map(|i| T::from_f64(f64::from(i) * 0.5 + 1.0))
             .collect();
@@ -559,8 +565,14 @@ mod tests {
             .collect();
         let xs: Vec<f64> = x.iter().map(|v| v.to_f64()).collect();
         let ks: Vec<f64> = k.iter().map(|v| v.to_f64()).collect();
-        let cat = |head: &[f64], parts: &[&[f64]]| [head, &parts.concat()].concat();
-        let n = |v: usize| u32::try_from(v).map(f64::from).unwrap();
+        Fx { x, k, xs, ks }
+    }
+    fn cat(head: &[f64], parts: &[&[f64]]) -> Vec<f64> {
+        [head, &parts.concat()].concat()
+    }
+    fn part_a<T: Num>() {
+        let Fx { x, k, xs, ks } = fx::<T>();
+        let n =|v: usize| u32::try_from(v).map(f64::from).unwrap();
         let usz = |v: Result<usize, Error>| vec![T::from_f64(n(v.unwrap()))];
         same::<T>(0, &[8.0, 3.0], &usz(fft_len(8, 3)));
         same::<T>(1, &[8.0, 3.0], &usz(fft_scratch_len(8, 3)));
@@ -615,6 +627,15 @@ mod tests {
         same::<T>(19, &a, &o[..w]);
         let w = c::correlate_auto(&x, &k, m, &mut o, &mut s).unwrap();
         same::<T>(20, &a, &o[..w]);
+    }
+    fn part_b<T: Num>() {
+        let Fx { x, k, xs, ks } = fx::<T>();
+        let mut s = vec![
+            Complex::ZERO;
+            fft_scratch_len(8, 3)
+                .unwrap()
+                .max(oa_scratch_len(8, 3).unwrap())
+        ];
         let mut o = vec![<T as Float>::ZERO; 8 + 4 + 2];
         let w = c::auto::convolve_batch(&x, &[5, 3], &k, Mode::Same, &mut o, &mut s).unwrap();
         same::<T>(
@@ -668,6 +689,9 @@ mod tests {
         same::<T>(25, &cat(&[4.0, 8.0], &[&xs, &ks]), &o[..w]);
         let w = c::stream::direct_fir(&x, &k, &mut o, &mut h).unwrap();
         same::<T>(26, &cat(&[8.0], &[&xs, &ks]), &o[..w]);
+    }
+    fn part_c<T: Num>() {
+        let Fx { x, k, xs, ks } = fx::<T>();
         let mut o = vec![<T as Float>::ZERO; 8];
         let mut s = vec![Complex::ZERO; wiener_scratch_len(8).unwrap()];
         let w = c::wiener_deconvolve(&x, &k, T::from_f64(100.0), &mut o, &mut s).unwrap();
@@ -685,7 +709,9 @@ mod tests {
 
     #[test]
     fn every_function_gives_the_core_bits_f64() {
-        lens_of::<f64>();
+        part_a::<f64>();
+        part_b::<f64>();
+        part_c::<f64>();
     }
     #[test]
     fn every_function_gives_the_core_bits_f32() {
