@@ -170,7 +170,7 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 		t.Errorf("wrong result accepted: %v", bad.msgs)
 	}
 	none := &recorder{}
-	replayRows(none, "g", rows, echo(1), nil)
+	replayFloat(none, "g", echo(1), nil)
 	if len(none.msgs) != 1 || !strings.HasPrefix(none.msgs[0], "no rows") {
 		t.Errorf("missing function accepted: %v", none.msgs)
 	}
