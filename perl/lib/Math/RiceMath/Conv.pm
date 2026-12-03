@@ -92,12 +92,6 @@ __END__
 
 Math::RiceMath::Conv - Convolution and correlation through the RiceMath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Conv qw(convolve output_len);
-    my @out = (0) x output_len( 3, 2, 0 );
-    convolve( [ 1, 2, 3 ], [ 0.5, 1 ], 0, \@out );
-
 =head1 DESCRIPTION
 
 Each function calls the C library with FFI::Platypus and has an C<_f32> twin.
