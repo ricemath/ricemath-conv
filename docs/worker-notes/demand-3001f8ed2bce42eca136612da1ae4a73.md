@@ -3,3 +3,5 @@ Read the repository plan and provenance, then inspect the three task files.
 Resolve the reported formatting failures and verify the focused tests and full gate.
 Keep the implementation and acceptance criteria intact; record validation here.
 Formatted both reviewed test files. Focused tests passed all 891 fixture rows but exposed an incorrect overlap-add overflow test: its full FFT length already overflowed. Corrected the inputs to exercise multiplication and next-power overflow fallbacks with representable FFT lengths; rerunning validation.
+Focused race tests now pass, including all 891 exact rows, both overlap-add fallback cases, and the replay rejection test for o*(1+1e-6). The full gate has passed Rust tests, no_std checks and Go formatting; Go lint and remaining gate checks are running.
+The gate stopped at staticcheck because its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in /tmp; no project configuration change is needed.
