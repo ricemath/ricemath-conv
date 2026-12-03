@@ -17,10 +17,7 @@ The pure Go port covers every public Rust function in this checkout.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-conv-rust/go`; its package name
-is `conv`. It requires Go 1.24 or newer and uses the standard library only.
-It is not published. Clone the repository, then add a local `replace` line in
-your application's `go.mod`, adjusting the clone path:
+The module path is `github.com/ricemath/ricemath-conv-rust/go`; its package name is `conv`. It requires Go 1.24 or newer and uses the standard library only. It is not published. Clone the repository, then add a local `replace` line in your application's `go.mod`, adjusting the clone path:
 
 ```go
 require github.com/ricemath/ricemath-conv-rust/go v0.0.0
@@ -34,19 +31,11 @@ Import it with:
 import "github.com/ricemath/ricemath-conv-rust/go"
 ```
 
-Real samples use `conv.Real[float64]{Value: 1}` (or `float32`); complex samples
-use `conv.Complex[float64]{Re: 1, Im: 2}` or `conv.NewComplex(1.0, 2.0)`.
-Functions infer the sample types from these slices. Output, scratch and history
-buffers belong to the caller; allocate them before calling the function.
-Use the length helpers to size them. Returned lengths are `uint`; use `out[:n]`
-for the written samples. Do not overlap input and output buffers.
+Real samples use `conv.Real[float64]{Value: 1}` (or `float32`); complex samples use `conv.Complex[float64]{Re: 1, Im: 2}` or `conv.NewComplex(1.0, 2.0)`. Functions infer the sample types from these slices. Output, scratch and history buffers belong to the caller; allocate them before calling the function. Use the length helpers to size them. Returned lengths are `uint`; use `out[:n]` for the written samples. Do not overlap input and output buffers.
 
 ## API
 
-`Float` is the type set `~float32 | ~float64`. `Real[T]` and `Complex[T]`
-implement `Sample[T, S]`, so the same generic operations accept either sample
-kind with either precision. The function names preserve the existing Go API's
-capitalization, including `Fft`, `Oa` and `Nsr`.
+`Float` is the type set `~float32 | ~float64`. `Real[T]` and `Complex[T]` implement `Sample[T, S]`, so the same generic operations accept either sample kind with either precision. The function names preserve the existing Go API's capitalization, including `Fft`, `Oa` and `Nsr`.
 
 | Rust function | Go function | Result or buffer units |
 |---|---|---|
@@ -82,12 +71,7 @@ capitalization, including `Fft`, `Oa` and `Nsr`.
 | `tikhonov_gcv` | `TikhonovGcv` | Squared observed-signal units |
 | `richardson_lucy` | `RichardsonLucy` | Observed-signal units for normalized dimensionless kernel |
 
-Convolution and correlation do not multiply by sample spacing. Multiply by that
-spacing yourself when approximating a continuous integral. All lengths and block
-sizes count samples; scratch lengths count elements, not bytes. SNR and NSR are
-dimensionless; Tikhonov's `lambda` has squared kernel units. Richardson–Lucy
-uses real, finite, nonnegative samples and a positive-sum kernel; its scratch
-holds `2*len(y)` real samples. FFT scratch holds `Complex[T]` values.
+Convolution and correlation do not multiply by sample spacing. Multiply by that spacing yourself when approximating a continuous integral. All lengths and block sizes count samples; scratch lengths count elements, not bytes. SNR and NSR are dimensionless; Tikhonov's `lambda` has squared kernel units. Richardson–Lucy uses real, finite, nonnegative samples and a positive-sum kernel; its scratch holds `2*len(y)` real samples. FFT scratch holds `Complex[T]` values.
 
 | Rust type, variant or constant | Go name | Meaning |
 |---|---|---|
@@ -110,56 +94,23 @@ holds `2*len(y)` real samples. FFT scratch holds `Complex[T]` values.
 | `Error::NoValue` | `ErrNoValue`, `*NoValueError` | Unrepresentable length |
 | `VERSION` | `Version` | Ported Rust crate version |
 
-Complex methods include `Conj`, `Scale`, `NormSqr`, `Abs`, `IsFinite`, `Add`,
-`Sub`, `Mul` and `Neg`. Sample methods include `ToComplex`, `FromComplex` and
-`Modulus`. Conversion from a complex value to `Real` discards its imaginary part.
-Streaming constructors borrow scratch and history; `Process` writes the next
-block and `Flush` writes the kernel tail and resets history.
+Complex methods include `Conj`, `Scale`, `NormSqr`, `Abs`, `IsFinite`, `Add`, `Sub`, `Mul` and `Neg`. Sample methods include `ToComplex`, `FromComplex` and `Modulus`. Conversion from a complex value to `Real` discards its imaginary part. Streaming constructors borrow scratch and history; `Process` writes the next block and `Flush` writes the kernel tail and resets history.
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Check their categories
-with `errors.Is(err, conv.ErrInvalidInput)` or `errors.Is(err, conv.ErrNoValue)`.
-Use `errors.As` with `var input *conv.InvalidInputError` to read `Name` and
-`Reason`, or `var missing *conv.NoValueError` to read `Reason`. These operations
-also work through wrapped errors. A successful call returns a nil error.
+The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Check their categories with `errors.Is(err, conv.ErrInvalidInput)` or `errors.Is(err, conv.ErrNoValue)`. Use `errors.As` with `var input *conv.InvalidInputError` to read `Name` and `Reason`, or `var missing *conv.NoValueError` to read `Reason`. These operations also work through wrapped errors. A successful call returns a nil error.
 
-The text formats match Rust's `Display`: `invalid input {name}: {reason}` and
-`no value: {reason}`. Go length overflow uses the reason
-`a length does not fit in uint`; Rust uses `a length does not fit in usize`.
-Argument errors identify the first failed check in the function's documented
-order. A saturated method cost succeeds with the maximum `uint` value.
+The text formats match Rust's `Display`: `invalid input {name}: {reason}` and `no value: {reason}`. Go length overflow uses the reason `a length does not fit in uint`; Rust uses `a length does not fit in usize`. Argument errors identify the first failed check in the function's documented order. A saturated method cost succeeds with the maximum `uint` value.
 
 ## Results and bits
 
-Go functions follow the steps of the Rust code. Go's `math` transcendental
-functions do not use the libm algorithms, and the Go port computes the
-`float32` versions in `float64` before rounding. Results can differ from Rust
-in the last bits: they are not guaranteed to be bit-identical to Rust.
-The Go tests hold every replayed result within the tolerance of its fixture
-row, using the same bounds as the Rust tests (elementwise for direct sums,
-norm bounds for FFT methods).
+Go functions follow the steps of the Rust code. Go's `math` transcendental functions do not use the libm algorithms, and the Go port computes the `float32` versions in `float64` before rounding. Results can differ from Rust in the last bits: they are not guaranteed to be bit-identical to Rust. The Go tests hold every replayed result within the tolerance of its fixture row, using the same bounds as the Rust tests (elementwise for direct sums, norm bounds for FFT methods).
 
-Products that feed a sum are written `T(x*y) + z`. The explicit conversion
-rounds the product so no architecture fuses it into an FMA. This also applies
-to complex products. Inputs and outputs retain IEEE NaN and infinity behavior:
-direct methods keep their effects local; FFT convolution and overlap-add make
-all outputs NaN for a nonfinite input. Automatic selection uses direct sums
-for nonfinite input; overlap-save and Wiener do not check finiteness.
+Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product so no architecture fuses it into an FMA. This also applies to complex products. Inputs and outputs retain IEEE NaN and infinity behavior: direct methods keep their effects local; FFT convolution and overlap-add make all outputs NaN for a nonfinite input. Automatic selection uses direct sums for nonfinite input; overlap-save and Wiener do not check finiteness.
 
 ## Tests
 
-Go replays the generated `tests/fixtures/exact.tsv`, `values.tsv` and
-`values_f32.tsv`, including the available independent route X values. Property
-tests check identities, streaming and input rules. `TestEveryRustFunctionHasAGoFunction`
-checks all 31 function ports. `TestDocsGoNamesEveryFunction` checks this table;
-`TestDocsGoHoldsTheExample` checks that the marked code and output below agree
-with `go/example_test.go` and that a changed output reports its line.
-All five `Example` functions have output checked by `go test`.
-The length and cost examples use the first good rows in `exact.tsv`; circular
-and streaming examples use the first good rows in `values.tsv`, where their
-sample arguments are stored. The error example uses the first error in
-`exact.tsv`: `output_len`, `InvalidInput:nk`.
+Go replays the generated `tests/fixtures/exact.tsv`, `values.tsv` and `values_f32.tsv`, including the available independent route X values. Property tests check identities, streaming and input rules. `TestEveryRustFunctionHasAGoFunction` checks all 31 function ports. `TestDocsGoNamesEveryFunction` checks this table; `TestDocsGoHoldsTheExample` checks that the marked code and output below agree with `go/example_test.go` and that a changed output reports its line. All five `Example` functions have output checked by `go test`. The length and cost examples use the first good rows in `exact.tsv`; circular and streaming examples use the first good rows in `values.tsv`, where their sample arguments are stored. The error example uses the first error in `exact.tsv`: `output_len`, `InvalidInput:nk`.
 
 Run the focused checks from the clone root:
 
@@ -168,11 +119,7 @@ cd go
 go test -race -run 'Example|Docs' -v ./...
 ```
 
-The full project check is `nice -n 10 tools/gate.sh` from the clone root.
-Its Go steps run the following commands from `go/` (formatters run from the
-root). The gate skips optional tools when absent, disables module downloads,
-and falls back to tests without the race detector when no C compiler exists.
-The existing configuration for golangci-lint is `go/.golangci.yml`.
+The full project check is `nice -n 10 tools/gate.sh` from the clone root. Its Go steps run the following commands from `go/` (formatters run from the root). The gate skips optional tools when absent, disables module downloads, and falls back to tests without the race detector when no C compiler exists. The existing configuration for golangci-lint is `go/.golangci.yml`.
 
 ```sh
 go build ./...
@@ -189,8 +136,7 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The cross builds include big-endian linux/s390x. The gate also checks that the
-module has no `require` dependency and no `go.sum`.
+The cross builds include big-endian linux/s390x. The gate also checks that the module has no `require` dependency and no `go.sum`.
 
 ## Example
 
@@ -216,8 +162,7 @@ if errors.As(err, &input) {
 fmt.Printf("%v\n", err)
 ```
 
-These are separate example bodies. All numbers are test numbers. Their combined
-output is checked against the two marked examples:
+These are separate example bodies. All numbers are test numbers. Their combined output is checked against the two marked examples:
 
 <!-- expected output of go/example_test.go -->
 
