@@ -4,3 +4,4 @@ Write boundary unit tests first, then implement stateless codes, details and exp
 Run focused Rust checks and the repository gate; record outcomes here.
 - 2026-12-03T06:14:26Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-a0a31fcbc80f4dca863fe348d999198b.md.
 Tests first failed because the C crate did not exist; the implementation now passes all five focused tests, replaying exact output_len rows through both exports.
+Clippy exposed core-path, MSRV const-context and safety-comment issues; all are corrected without lint exceptions, and the required no_std rlib command passes.
