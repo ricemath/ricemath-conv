@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Error classes: one subclass per kind of the C library."""
 
 from __future__ import annotations
@@ -24,7 +25,8 @@ class ConvError(Exception):
         self.kind_name = name.decode() if name else ""
         self.name = detail.field.decode(errors="replace")
         self.reason = detail.reason.decode(errors="replace")
-        self.position = (status >> 8) - 1 if status >= 256 else None        for field, bit in SET_BITS.items():
+        self.position = (status >> 8) - 1 if status >= 256 else None
+        for field, bit in SET_BITS.items():
             setattr(self, field, getattr(detail, field) if detail.set & bit else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
