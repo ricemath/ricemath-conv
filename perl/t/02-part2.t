@@ -15,132 +15,96 @@ skip_all 'FFI::Platypus is not installed' if !eval { require FFI::Platypus; 1 };
 require Math::RiceMath::Conv;
 require Math::RiceMath::Conv::FFI;
 
-my %MODULE = (
-    mode => [qw(output_len fft_len fft_scratch_len oa_block_len oa_scratch_len
-            stream_scratch_len wiener_scratch_len)],
-    circular => [qw(circular_convolve circular_correlate
-            circular_convolve_2d circular_correlate_2d)],
-    direct  => [qw(convolve correlate)],
-    fftconv => [qw(fftconvolve fftcorrelate)],
-);
-my %ARGS = (
-    output_len => [qw(nx nk mode)],
-    fft_len    => [qw(nx nk)],
-    fft_scratch_len => [qw(nx nk)],
-    oa_block_len    => [qw(nx nk)],
-    oa_scratch_len  => [qw(nx nk)],
-    stream_scratch_len => [qw(nk block)],
-    wiener_scratch_len => [qw(ny)],
-    circular_convolve  => [qw(x k out)],
-    circular_correlate => [qw(x k out)],
-    circular_convolve_2d   => [qw(x rows k k_rows out)],
-    circular_correlate_2d  => [qw(x rows k k_rows out)],
-    convolve     => [qw(x k mode out)],
-    correlate    => [qw(x k mode out)],
-    fftconvolve  => [qw(x k mode out scratch)],
-    fftcorrelate => [qw(x k mode out scratch)],
+# module, function, argument names
+my @FUNC = (
+    [ mode => output_len => qw(nx nk mode) ],
+    [ mode => fft_len => qw(nx nk) ],
+    [ mode => fft_scratch_len => qw(nx nk) ],
+    [ mode => oa_block_len => qw(nx nk) ],
+    [ mode => oa_scratch_len => qw(nx nk) ],
+    [ mode => stream_scratch_len => qw(nk block) ],
+    [ mode => wiener_scratch_len => qw(ny) ],
+    [ circular => circular_convolve => qw(x k out) ],
+    [ circular => circular_correlate => qw(x k out) ],
+    [ circular => circular_convolve_2d => qw(x rows k k_rows out) ],
+    [ circular => circular_correlate_2d => qw(x rows k k_rows out) ],
+    [ direct => convolve => qw(x k mode out) ],
+    [ direct => correlate => qw(x k mode out) ],
+    [ fftconv => fftconvolve => qw(x k mode out scratch) ],
+    [ fftconv => fftcorrelate => qw(x k mode out scratch) ],
 );
 my @CLASS = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
 
 sub doubles {
     my ($text) = @_;
-    return () if $text eq q{-};
-    return map { unpack 'd>', pack 'H16', $_ } split /,/x, $text;
+    return $text eq q{-} ? () : map { unpack 'd>', pack 'H16', $_ } split /,/x, $text;
 }
 
-sub load_rows {
-    my ($path) = @_;
-    my %rows;
-    open my $fh, '<', $path;
-    while ( my $line = <$fh> ) {
-        chomp $line;
-        my ( $tag, $type, $name, $case, $args, $out, $status, $field ) = split /\t/x, $line;
-        next if $tag ne 'R';
-        push @{ $rows{"$type $name"} },
-            { args => [ doubles($args) ], out => [ doubles($out) ], status => $status,
-            field => $field };
-    }
-    close $fh;
-    return \%rows;
+my %rows;
+open my $fh, '<', $results;
+while ( my $line = <$fh> ) {
+    my ( $tag, $type, $name, $case, $args, $out, $status, $field ) = split /\t/x, $line;
+    next if $tag ne 'R';
+    push @{ $rows{"$type $name"} },
+        { args => [ doubles($args) ], out => [ doubles($out) ], status => $status, field => $field };
 }
+close $fh;
 
-sub has_out {
-    my ($name) = @_;
-    return scalar grep { $_ eq 'out' } @{ $ARGS{$name} };
-}
-
-# Splits the flat argument list of a row into the named arguments of the function.
-sub named_args {
-    my ( $name, @v ) = @_;
-    my %arg;
-    if ( !has_out($name) ) {
-        @arg{ @{ $ARGS{$name} } } = map { int } @v;
-        return \%arg;
-    }
-    $arg{rows}   = int shift @v if $name =~ /_2d\z/x;
-    $arg{k_rows} = int shift @v if $name =~ /_2d\z/x;
-    $arg{mode}   = int shift @v if $name =~ /\A(?:fft)?(?:convolve|correlate)\z/x;
-    my $nx = int shift @v;
-    $arg{x} = [ splice @v, 0, $nx ];
-    $arg{k} = [@v];
-    return \%arg;
-}
-
+# Builds the argument list of a fixture row: the flat row values become the named arguments.
 sub row_args {
-    my ( $name, $suffix, $row, $size ) = @_;
-    my $arg = named_args( $name, @{ $row->{args} } );
-    my $fn  = Math::RiceMath::Conv->can( 'fft_scratch_len' . $suffix );
-    $arg->{out} = [ (0) x $size ] if has_out($name);
-    if ( $ARGS{$name}[-1] eq 'scratch' ) {
-        $arg->{scratch} = [ (0) x $fn->( scalar @{ $arg->{x} }, scalar @{ $arg->{k} } ) ];
+    my ( $f, $suffix, $row, $size ) = @_;
+    my ( undef, $name, @names ) = @{$f};
+    my ( %arg, @v );
+    @v = @{ $row->{args} };
+    if ( $names[-1] =~ /\A(?:out|scratch)\z/x ) {
+        $arg{rows}   = int shift @v if $name =~ /_2d\z/x;
+        $arg{k_rows} = int shift @v if $name =~ /_2d\z/x;
+        $arg{mode}   = int shift @v if grep { $_ eq 'mode' } @names;
+        $arg{x}      = [ splice @v, 0, int shift @v ];
+        $arg{k}      = [@v];
+        $arg{out}    = [ (0) x $size ];
+        my $n = Math::RiceMath::Conv->can( 'fft_scratch_len' . $suffix );
+        $arg{scratch} = [ (0) x $n->( scalar @{ $arg{x} }, scalar @{ $arg{k} } ) ];
     }
-    return [ map { $arg->{$_} } @{ $ARGS{$name} } ];
+    else {
+        @arg{@names} = map { int } @v;
+    }
+    return [ @arg{@names} ];
 }
 
 sub bits {
     my ( $suffix, @v ) = @_;
-    my $fmt = $suffix ? 'f' : 'd>';
-    return [ map { unpack 'H*', pack $fmt, $_ } @v ];
+    return [ map { unpack 'H*', pack( $suffix ? 'f' : 'd>', $_ ) } @v ];
 }
 
-my $rows = load_rows($results);
-
-for my $module ( sort keys %MODULE ) {
-    for my $name ( @{ $MODULE{$module} } ) {
-        for my $type (qw(f64 f32)) {
-            my $suffix = $type eq 'f32' ? '_f32' : q{};
-            my $source = $module eq 'mode' ? 'f64' : $type;
-            my @good = grep { $_->{status} == 0 } @{ $rows->{"$source $name"} // [] };
-            subtest "Given two valid inputs, when $name$suffix runs, then it returns the Rust bits" => sub {
-                ok @good >= 2, 'the fixture replay has two valid rows';
-                my $f = Math::RiceMath::Conv->can( $name . $suffix );
-                for my $row ( @good[ 0, 1 ] ) {
-                    my $in = row_args( $name, $suffix, $row, scalar @{ $row->{out} } );
-                    my $count = $f->( @{$in} );
-                    my @got = has_out($name)
-                        ? @{ $in->[ $ARGS{$name}[-1] eq 'scratch' ? -2 : -1 ] }
-                        : ($count);
-                    is bits( $suffix, @got ), bits( $suffix, @{ $row->{out} } ), 'bits';
-                }
-            };
-        }
+for my $f (@FUNC) {
+    my ( $module, $name, @names ) = @{$f};
+    for my $suffix ( q{}, '_f32' ) {
+        my $source = $module eq 'mode' || !$suffix ? 'f64' : 'f32';
+        my @good = grep { $_->{status} == 0 } @{ $rows{"$source $name"} // [] };
+        subtest "Given two valid inputs, when $name$suffix runs, then it returns the Rust bits" => sub {
+            ok @good >= 2, 'the fixture replay has two valid rows';
+            for my $row ( @good[ 0, 1 ] ) {
+                my $in    = row_args( $f, $suffix, $row, scalar @{ $row->{out} } );
+                my $count = Math::RiceMath::Conv->can( $name . $suffix )->( @{$in} );
+                my @got   = $names[-1] =~ /\A(?:out|scratch)\z/x ? @{ $in->[ $names[-1] eq 'out' ? -1 : -2 ] } : ($count);
+                is bits( $suffix, @got ), bits( $suffix, @{ $row->{out} } ), 'bits';
+            }
+        };
     }
 }
 
-for my $module ( sort keys %MODULE ) {
+for my $module (qw(mode circular direct fftconv)) {
     subtest "Given an invalid input of $module, when it runs, then it throws the C detail" => sub {
-        my @bad;
-        for my $name ( @{ $MODULE{$module} } ) {
-            push @bad, map { [ $name, $_ ] } grep {
-                       $_->{status} > 0
-                    && ( $_->{status} & 0xFF ) < @CLASS
-                    && $_->{field} ne q{-}
-            } @{ $rows->{"f64 $name"} // [] };
-        }
+        my @bad = map {
+            my $f = $_;
+            map { [ $f, $_ ] } grep { $_->{status} > 0 && ( $_->{status} & 0xFF ) < @CLASS && $_->{field} ne q{-} }
+                @{ $rows{"f64 $f->[1]"} // [] };
+        } grep { $_->[0] eq $module } @FUNC;
         ok @bad, 'the fixture replay has an error row';
-        my ( $name, $row ) = @{ $bad[0] };
-        my $in    = row_args( $name, q{}, $row, 64 );
-        my $error = dies { Math::RiceMath::Conv->can($name)->( @{$in} ) };
+        my ( $f, $row ) = @{ $bad[0] };
+        my $in    = row_args( $f, q{}, $row, 64 );
+        my $error = dies { Math::RiceMath::Conv->can( $f->[1] )->( @{$in} ) };
         my $kind  = $row->{status} & 0xFF;
         isa_ok $error, ["Math::RiceMath::Conv::Error::$CLASS[$kind]"], 'class';
         is $error->status, $row->{status}, 'status';
@@ -160,14 +124,12 @@ subtest 'Given a missing library, when looked up, then LibraryNotFound names bot
 };
 
 subtest 'Given the export list, when read, then every name has POD' => sub {
-    open my $fh, '<', $INC{'Math/RiceMath/Conv.pm'};
-    my $text = do { local $/ = undef; <$fh> };
-    close $fh;
+    open my $in, '<', $INC{'Math/RiceMath/Conv.pm'};
+    my $text = do { local $/ = undef; <$in> };
+    close $in;
     my @names = @Math::RiceMath::Conv::EXPORT_OK;
     is scalar @names, 30, 'thirty exported names';
-    for my $name (@names) {
-        like $text, qr/^=head2\s+\Q$name\E$/mx, "POD for $name";
-    }
+    like $text, qr/^=head2\s+\Q$_\E$/mx, "POD for $_" for @names;
     like $text, qr/^=head1\s+ERRORS$/mx, 'POD for ERRORS';
 };
 
