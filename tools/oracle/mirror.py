@@ -25,7 +25,7 @@ def twiddles(n: int, dtype: type) -> Cpx:
     )
 
 
-def fft(re: Arr, im: Arr, inverse: bool) -> Cpx:
+def fft(re: Arr, im: Arr, *, inverse: bool) -> Cpx:
     """Return the iterative radix-2 FFT (decimation in time): bit reversal, then stages."""
     n = len(re)
     re = re.copy()

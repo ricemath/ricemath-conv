@@ -201,7 +201,7 @@ def to_np(v: Cx, dtype: type) -> mi.Cpx:
     return re, im
 
 
-def expected_values(vals: list[tuple[float, float]], is_complex: bool) -> list[float]:
+def expected_values(vals: list[tuple[float, float]], *, is_complex: bool) -> list[float]:
     """Return the flat list of expected values (re, or re and im interleaved)."""
     if is_complex:
         return [c for pair in vals for c in pair]
@@ -283,7 +283,7 @@ def x_norm(xr: mi.Cpx, o: list[tuple[float, float]], scale: float, k: int, w: Ou
     return err_ratio_norm(xr, o, scale, w) <= X_KEEP * k
 
 
-def x_list(xr: mi.Cpx | None, is_complex: bool) -> list[float]:
+def x_list(xr: mi.Cpx | None, *, is_complex: bool) -> list[float]:
     """Return the route X values as a flat list."""
     if xr is None:
         return []
@@ -447,7 +447,7 @@ class Pending:
         if self.tol == "-":
             return "\t".join([*self.fields, "-", "-", "-", "-"])
         k = self.k if self.tol == "elem" else w.k_norm[self.fam]
-        o = lst(expected_values(self.o, self.is_complex))
+        o = lst(expected_values(self.o, is_complex=self.is_complex))
         sc = lst(self.sc) if isinstance(self.sc, list) else fmt(self.sc)
         xr = "-"
         if self.xr is not None and len(self.xr) == len(self.o):
@@ -458,15 +458,16 @@ class Pending:
                 else x_norm(xa, self.o, self.sc, k, w)
             )
             if ok:
-                xr = lst(x_list(xa, self.is_complex))
+                xr = lst(x_list(xa, is_complex=self.is_complex))
             else:
                 w.x_dropped += 1
         return "\t".join([*self.fields, o, f"{self.tol}:{k}", sc, xr])
 
 
-def error_row(fn: str, c: Case, mode: str, param: str, out: int, err: str) -> Pending:
+def error_row(fn: str, c: Case, args: tuple[str, str], out: int, err: str) -> Pending:
     """Return a row that must give the error err."""
     kind = "c" if c.is_complex else "r"
+    mode, param = args
     f = [fn, c.name, kind, mode, param, lst(flat(c.x)), lst(flat(c.k)), str(out), err]
     return Pending(f)
 
@@ -476,7 +477,7 @@ def method_of(fn: str, c: Case) -> str:
     method = LINEAR[fn][0]
     if method != "auto":
         return method
-    return fo.choose(len(c.x[0]), len(c.k[0]), c.is_complex, c.finite())
+    return fo.choose(len(c.x[0]), len(c.k[0]), is_complex=c.is_complex, finite=c.finite())
 
 
 def direct_values(
@@ -537,7 +538,7 @@ def linear_row(w: Out, fn: str, c: Case, mode: str) -> Pending:
     nx, nk = len(c.x[0]), len(c.k[0])
     err = fo.check_lengths(nx, nk, mode)
     if err is not None:
-        return error_row(fn, c, mode, "-", max(1, nx + nk - 1), f"InvalidInput:{err}")
+        return error_row(fn, c, (mode, "-"), max(1, nx + nk - 1), f"InvalidInput:{err}")
     start, n = fo.window(nx, nk, mode)
     kk = pairs(c.k)
     if LINEAR[fn][1]:
@@ -582,7 +583,7 @@ def circular_row(w: Out, fn: str, c: Case) -> Pending:
     nx, nk = len(c.x[0]), len(c.k[0])
     err = "x" if nx == 0 else "k" if nk == 0 or nk > nx else None
     if err is not None:
-        return error_row(fn, c, "-", "-", max(1, nx), f"InvalidInput:{err}")
+        return error_row(fn, c, ("-", "-"), max(1, nx), f"InvalidInput:{err}")
     how = "circular" if fn == "circular_convolve" else "circular-corr"
     kind = "c" if c.is_complex else "r"
     p = Pending([fn, c.name, kind, "-", "-", lst(flat(c.x)), lst(flat(c.k)), str(nx), "-"], c)
@@ -606,7 +607,7 @@ def stream_row(w: Out, c: Case, block: int) -> Pending:
     err = "x" if nx == 0 else "k" if nk == 0 else "block" if block == 0 else None
     if err is not None:
         return error_row(
-            "overlap_save", c, "-", str(block), max(1, nx + nk - 1), f"InvalidInput:{err}"
+            "overlap_save", c, ("-", str(block)), max(1, nx + nk - 1), f"InvalidInput:{err}"
         )
     kind = "c" if c.is_complex else "r"
     n = nx + nk - 1
@@ -638,7 +639,7 @@ def wiener_row(w: Out, c: Case, snr: float) -> Pending:
     elif not (math.isfinite(snr) and snr > 0):
         err = "snr"
     if err is not None:
-        return error_row("wiener_deconvolve", c, "-", fmt(snr), max(1, ny), f"InvalidInput:{err}")
+        return error_row("wiener_deconvolve", c, ("-", fmt(snr)), max(1, ny), f"InvalidInput:{err}")
     kind = "c" if c.is_complex else "r"
     f = [
         "wiener_deconvolve",
@@ -746,12 +747,38 @@ CIRCULAR_PICKS = [
 ]
 
 
+class Seeded(random.Random):
+    """A seeded generator for reproducible test inputs (not for security)."""
+
+
+def short_out(row: Pending) -> Pending:
+    """Turn a row into the row that gives InvalidInput:out for an output one too short."""
+    row.fields[7] = str(int(row.fields[7]) - 1)
+    row.tol = "-"
+    row.fields[8] = "InvalidInput:out"
+    return row
+
+
+def circular_pending(
+    w: Out, by_name: dict[str, Case], nonfinite: list[Case], empties: tuple[Case, Case]
+) -> list[Pending]:
+    """Return the circular rows of one float file."""
+    pend: list[Pending] = []
+    for fn in ("circular_convolve", "circular_correlate"):
+        pend.extend(circular_row(w, fn, by_name[name]) for name in CIRCULAR_PICKS)
+        pend.extend(circular_row(w, fn, c) for c in nonfinite)
+        pend.append(circular_row(w, fn, empties[0]))
+        pend.append(circular_row(w, fn, empties[1]))
+        pend.append(short_out(circular_row(w, fn, by_name["k-even"])))
+    return pend
+
+
 def float_rows(w: Out, date: str) -> list[str]:
     """Build every row of one float file; return the header lines."""
-    rng = random.Random(20261201)
+    rng = Seeded(20261201)
     base = base_cases(rng)
     grid = grid_cases(w.big, w.huge)
-    rng_w = random.Random(7)
+    rng_w = Seeded(7)
     wiener = wiener_cases(rng_w)
 
     def cast(c: Case) -> Case:
@@ -761,7 +788,7 @@ def float_rows(w: Out, date: str) -> list[str]:
     grid = [cast(c) for c in grid]
     by_name = {c.name: c for c in base + grid}
     nonfinite = [cast(c) for c in NONFINITE]
-    large = large_cases(random.Random(11))
+    large = large_cases(Seeded(11))
     empty_x = Case("empty-x", ([], None), ([1.0, 2.0], None))
     empty_k = Case("empty-k", ([1.0, 2.0], None), ([], None))
     pend: list[Pending] = []
@@ -776,37 +803,16 @@ def float_rows(w: Out, date: str) -> list[str]:
             pend.extend(linear_row(w, fn, c, "full") for c in large)
         pend.append(linear_row(w, fn, empty_x, "full"))
         pend.append(linear_row(w, fn, empty_k, "full"))
-        short = linear_row(w, fn, by_name["k-even"], "same")
-        short.fields[7] = str(int(short.fields[7]) - 1)
-        short.tol = "-"
-        short.fields[8] = "InvalidInput:out"
-        pend.append(short)
-    for fn in ("circular_convolve", "circular_correlate"):
-        pend.extend(circular_row(w, fn, by_name[name]) for name in CIRCULAR_PICKS)
-        pend.extend(circular_row(w, fn, c) for c in nonfinite)
-        pend.append(circular_row(w, fn, empty_x))
-        pend.append(circular_row(w, fn, empty_k))
-        short = circular_row(w, fn, by_name["k-even"])
-        short.fields[7] = str(int(short.fields[7]) - 1)
-        short.tol = "-"
-        short.fields[8] = "InvalidInput:out"
-        pend.append(short)
+        pend.append(short_out(linear_row(w, fn, by_name["k-even"], "same")))
+    pend.extend(circular_pending(w, by_name, nonfinite, (empty_x, empty_k)))
     for c, b in stream_cases(by_name):
         pend.append(stream_row(w, c, b))
     for c, b in [(by_name["short"], 0), (empty_x, 2), (empty_k, 2)]:
         pend.append(stream_row(w, c, b))
-    short = stream_row(w, by_name["n31-k7"], 4)
-    short.fields[7] = str(int(short.fields[7]) - 1)
-    short.tol = "-"
-    short.fields[8] = "InvalidInput:out"
-    pend.append(short)
+    pend.append(short_out(stream_row(w, by_name["n31-k7"], 4)))
     for c, snr in wiener:
         pend.append(wiener_row(w, cast(c), snr))
-    short = wiener_row(w, cast(wiener[3][0]), wiener[3][1])
-    short.fields[7] = str(int(short.fields[7]) - 1)
-    short.tol = "-"
-    short.fields[8] = "InvalidInput:out"
-    pend.append(short)
+    pend.append(short_out(wiener_row(w, cast(wiener[3][0]), wiener[3][1])))
     for fam in ("fftconvolve", "oaconvolve", "overlap_save", "wiener_deconvolve"):
         w.k_norm[fam] = max(K_NORM_MIN, pow2_at_least(4 * w.ratio.get(fam, 0.0)))
     w.rows = [p.text(w) for p in pend]
@@ -962,7 +968,7 @@ def r_wiener(ny: int) -> int:
     return fits(fo.scratch_of(ny))
 
 
-def r_cost(method: str, nx: int, nk: int, cplx: bool) -> int:
+def r_cost(method: str, nx: int, nk: int, *, cplx: bool) -> int:
     """Return method_cost: the cost of the model, saturated at usize::MAX."""
     if nx == 0:
         msg = "nx"
@@ -974,10 +980,10 @@ def r_cost(method: str, nx: int, nk: int, cplx: bool) -> int:
         r_fft_len(nx, nk)
     if method == "oa":
         r_oa_block_len(nx, nk)
-    return min(fo.cost(method, nx, nk, cplx), MAX)
+    return min(fo.cost(method, nx, nk, is_complex=cplx), MAX)
 
 
-def r_choose(nx: int, nk: int, cplx: bool, finite: bool) -> str:
+def r_choose(nx: int, nk: int, *, cplx: bool, finite: bool) -> str:
     """Return choose_method: methods whose cost has no value are skipped."""
     if nx == 0:
         msg = "nx"
@@ -987,10 +993,10 @@ def r_choose(nx: int, nk: int, cplx: bool, finite: bool) -> str:
         raise InvalidError(msg)
     if not finite:
         return "direct"
-    best, best_cost = "direct", r_cost("direct", nx, nk, cplx)
+    best, best_cost = "direct", r_cost("direct", nx, nk, cplx=cplx)
     for name in ("fft", "overlap_add"):
         try:
-            c = r_cost(METHODS[name], nx, nk, cplx)
+            c = r_cost(METHODS[name], nx, nk, cplx=cplx)
         except NoValueError:
             continue
         if c < best_cost:
@@ -1027,7 +1033,7 @@ def check_exact_s(nx: int, nk: int) -> None:
         raise SystemExit(msg)
     for cplx in (False, True):
         for m in ("direct", "fft", "oa"):
-            if fo.cost(m, nx, nk, cplx) != fo.cost_s(m, nx, nk, cplx):
+            if fo.cost(m, nx, nk, is_complex=cplx) != fo.cost_s(m, nx, nk, is_complex=cplx):
                 msg = f"cost {m} {nx} {nk}: routes differ"
                 raise SystemExit(msg)
 
@@ -1058,25 +1064,30 @@ def exact_rows() -> list[str]:
         exact_row(rows, "stream_scratch_len", [nk, nx], partial(r_stream, nk, nx))
     for ny in [0, 1, 2, 3, 8, 12, 64, 2**40, 2**62, 2**63, MAX]:
         exact_row(rows, "wiener_scratch_len", [ny], partial(r_wiener, ny))
-    for nx, nk in pairs_ + edge:
+    cost_rows(rows, pairs_ + edge)
+    return rows
+
+
+def cost_rows(rows: list[str], sizes: list[tuple[int, int]]) -> None:
+    """Append the method_cost rows, then the choose_method rows, for the size pairs."""
+    for nx, nk in sizes:
         for name, m in METHODS.items():
             for cplx in (0, 1):
                 exact_row(
                     rows,
                     "method_cost",
                     [name, nx, nk, cplx],
-                    partial(r_cost, m, nx, nk, bool(cplx)),
+                    partial(r_cost, m, nx, nk, cplx=bool(cplx)),
                 )
-    for nx, nk in pairs_ + edge:
+    for nx, nk in sizes:
         for cplx in (0, 1):
             for fin in (1, 0):
                 exact_row(
                     rows,
                     "choose_method",
                     [nx, nk, cplx, fin],
-                    partial(r_choose, nx, nk, bool(cplx), bool(fin)),
+                    partial(r_choose, nx, nk, cplx=bool(cplx), finite=bool(fin)),
                 )
-    return rows
 
 
 def exact_header(date: str) -> list[str]:
