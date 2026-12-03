@@ -15,6 +15,7 @@ func ExampleOutputLen() {
 	}
 	fmt.Printf("samples=%d\n", n)
 	// docs:end
+
 	// Output:
 	// samples=1
 }
@@ -79,6 +80,7 @@ func Example_errors() {
 	}
 	fmt.Printf("%v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input=true
 	// argument=nk reason=mode valid needs nk <= nx
