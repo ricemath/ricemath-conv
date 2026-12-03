@@ -12,12 +12,6 @@ use Math::RiceMath::Conv::FFI   ();
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
-sub _buffer_pointer {
-    my ($data) = @_;
-    require FFI::Platypus::Buffer;
-    return FFI::Platypus::Buffer::scalar_to_buffer($data);
-}
-
 # Row: name, argument names, C argument order if different.
 my @TABLE = (
     [ 'output_len',            [qw(nx nk mode)] ],
@@ -49,7 +43,8 @@ sub _buffer {
     $keep->{$name}
         = ( $name =~ /\A[xk]\z/x ? pack( "${fmt}*", @{$value} ) : "\0" x ( $cells * $size ) )
         . ( "\0" x 16 );
-    my ($pointer) = _buffer_pointer( $keep->{$name} );
+    require FFI::Platypus::Buffer;
+    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $keep->{$name} );
     return ( $pointer, $count );
 }
 
@@ -128,8 +123,8 @@ returns the count of written values. Modes: 0 full, 1 same, 2 valid.
 
 =head1 ERRORS
 
-A non-zero code of the C library throws a subclass of
-L<Math::RiceMath::Conv::Error>: C<InvalidInput>, C<NoValue>, C<NullPointer>,
-C<Panic> or C<UnknownError>. A missing C library throws C<LibraryNotFound>.
+A non-zero C code throws a subclass of L<Math::RiceMath::Conv::Error>
+(C<InvalidInput>, C<NoValue>, C<NullPointer>, C<Panic>, C<UnknownError>); a
+missing C library throws C<LibraryNotFound>.
 
 =cut
