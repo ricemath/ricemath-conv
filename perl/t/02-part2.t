@@ -55,7 +55,6 @@ while ( my $line = <$fh> ) {
 }
 close $fh;
 
-
 sub row_args {
     my ( $f,    $suffix, $row, $size ) = @_;
     my ( undef, $name,   @names ) = @{$f};
@@ -101,8 +100,6 @@ for my $f (@FUNC) {
             };
     }
 }
-
-
 
 sub c_field_position {
     my ( $module, $field ) = @_;
