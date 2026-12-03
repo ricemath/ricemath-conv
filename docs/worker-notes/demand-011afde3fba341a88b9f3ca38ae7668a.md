@@ -11,3 +11,4 @@ Gate passed Rust workspace and no_std tests; documentation and remaining languag
 Gate passed documentation and microcontroller build, now on Go checks. No further code changes needed; awaiting gate completion. Launcher commit note: replayed 3390 rows; new pytest tests took 1.24 seconds.
 Gate stopped at staticcheck: default cache directory is read-only. Rerunning gate with XDG_CACHE_HOME and Go lint caches under target/, without repository configuration changes.
 Gate rerun reached Go staticcheck and golangci-lint with writable caches; Rust and C checks passed again. Waiting for remaining gate steps; scope remains the replay test and required notes.
+Go linters passed with 0 issues using target caches. Gate now runs Go race tests and benchmarks, followed by cross builds and binding checks.
