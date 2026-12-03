@@ -77,16 +77,17 @@ func checkBatch5(nx int, lens []int, nk int, mode Mode, out, scratch int) (uint,
 	if mode == ModeValid && minLen < nk {
 		return 0, invalid("k", "mode valid needs k no longer than every signal")
 	}
-	total := uint(0)
-	for _, n := range lens {
-		m, e := OutputLen(uint(n), uint(nk), mode)
-		if e != nil {
-			return 0, e
-		}
-		if m > ^uint(0)-total {
+	total := uint(nx)
+	switch mode {
+	case ModeFull:
+		extra := satMul5(uint(len(lens)), uint(nk-1))
+		if extra > ^uint(0)-total {
 			return 0, tooLarge()
 		}
-		total += m
+		total += extra
+	case ModeValid:
+		total -= uint(len(lens)) * uint(nk-1)
+	case ModeSame:
 	}
 	return total, buffers5(uint(maxLen), uint(nk), total, out, scratch)
 }
