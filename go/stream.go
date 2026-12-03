@@ -1,8 +1,7 @@
 package conv
 
-// OverlapSave filters history ++ input by FFT, retaining len(k)-1 input
-// samples. Outputs have units of input times kernel. Use NewOverlapSave;
-// construction and methods return InvalidInputError or NoValueError as documented.
+// OverlapSave computes sum_j k[j]*x[t-j] by FFT with len(k)-1 history
+// samples. Units are input times kernel; constructor and method errors follow.
 type OverlapSave[T Float, S Sample[T, S]] struct {
 	nk                      int
 	block                   uint
@@ -10,11 +9,10 @@ type OverlapSave[T Float, S Sample[T, S]] struct {
 	history                 []S
 }
 
-// NewOverlapSave prepares FFT(k) for N=nextpow2(block+len(k)-1), in samples.
-// It borrows scratch (2N+N/2 complex values), zeros history (len(k)-1 samples),
-// and produces outputs in input times kernel units. Errors in order:
-// InvalidInputError for empty k, zero block, short scratch, wrong history;
-// NoValueError when the FFT or scratch length overflows uint.
+// NewOverlapSave prepares FFT(k), N=nextpow2(block+len(k)-1) samples.
+// It borrows 2N+N/2 complex scratch values and zeros len(k)-1 history samples.
+// Units are input times kernel. InvalidInputError checks k, block, scratch,
+// history in order; NoValueError means FFT or scratch length overflow.
 func NewOverlapSave[T Float, S Sample[T, S]](k []S, block uint, scratch []Complex[T], history []S) (*OverlapSave[T, S], error) {
 	if err := notEmpty("k", len(k)); err != nil {
 		return nil, err
@@ -22,11 +20,7 @@ func NewOverlapSave[T Float, S Sample[T, S]](k []S, block uint, scratch []Comple
 	if block == 0 {
 		return nil, invalid("block", "must not be 0")
 	}
-	full, err := fullLen(block, uint(len(k)))
-	if err != nil {
-		return nil, err
-	}
-	n, err := pow2(full)
+	n, err := FftLen(block, uint(len(k)))
 	if err != nil {
 		return nil, err
 	}
@@ -130,11 +124,10 @@ func (s *OverlapSave[T, S]) Flush(output []S) (uint, error) {
 	return uint(total), nil
 }
 
-// ComputeOverlapSave writes sum_j k[j]*x[t-j] for nx+nk-1 samples by blocks;
-// units are input times kernel. scratch needs StreamScratchLen complex values,
-// history exactly len(k)-1 samples. No nonfinite check is performed.
-// Errors in order: InvalidInputError for x, k, block, scratch, history, out;
-// NoValueError when a length overflows uint.
+// ComputeOverlapSave writes nx+nk-1 samples of sum_j k[j]*x[t-j], in input
+// times kernel units. It uses StreamScratchLen scratch and len(k)-1 history.
+// InvalidInputError checks x, k, block, scratch, history, out in order;
+// NoValueError means length overflow. Nonfinite samples are not checked.
 func ComputeOverlapSave[T Float, S Sample[T, S]](x, k []S, block uint, out []S, scratch []Complex[T], history []S) (uint, error) {
 	if err := notEmpty("x", len(x)); err != nil {
 		return 0, err
