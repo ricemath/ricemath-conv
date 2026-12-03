@@ -42,7 +42,9 @@ static void check_err(const char *name, int32_t code, const RmConvErrorDetail *d
                       const char *field, const char *reason, uint32_t set)
 {
     int ok = code == want && d->code == want && strcmp(d->field, field) == 0 &&
-             strcmp(d->reason, reason) == 0 && d->set == set;
+             strcmp(d->reason, reason) == 0 && d->set == set &&
+             d->expected == 0u && d->found == 0u && d->index == 0u &&
+             d->expected_value == 0.0 && d->found_value == 0.0;
     g_checks++;
     if (!ok) {
         g_failed = 1;
@@ -52,9 +54,9 @@ static void check_err(const char *name, int32_t code, const RmConvErrorDetail *d
 }
 
 #define ERR(label, call, want, field, reason, set) \
-    (memset(&d, 0, sizeof d), n = 73u, \
+    (memset(&d, 0, sizeof d), n = 73u, gcv = 73.0, g_out[0] = 73.0, \
      check_err(label, (call), &d, want, field, reason, set), \
-     CHECK(label " writes nothing", n == 73u))
+     CHECK(label " writes nothing", n == 73u && gcv == 73.0 && g_out[0] == 73.0))
 
 /* Reference values by the definitions, computed in the program. */
 static void ref_conv(double *out, int reverse)
