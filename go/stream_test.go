@@ -10,7 +10,11 @@ import (
 
 func streamCase[T Float, S Sample[T, S]](c Case[S]) ([]S, error) {
 	block := usizeOf(c.Param)
-	size, _ := StreamScratchLen(uint(len(c.K)), block) // Invalid lengths fail before scratch is used.
+	size, err := StreamScratchLen(uint(len(c.K)), block)
+	if err != nil {
+		// Invalid lengths fail in ComputeOverlapSave before scratch is used.
+		size = 0
+	}
 	out := make([]S, c.Out)
 	n, err := ComputeOverlapSave(c.X, c.K, block, out, make([]Complex[T], size), make([]S, max(0, len(c.K)-1)))
 	return out[:n], err
