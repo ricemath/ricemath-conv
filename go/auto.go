@@ -38,10 +38,9 @@ func autoRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Co
 	}
 }
 
-// ConvolveAuto computes sum_j k[j]*x[t-j] via ChooseMethod in x times k units.
-// Returns OutputLen samples; nonfinite inputs use direct sums.
-// Errors before writes: InvalidInputError for x, k, valid-mode k, out, scratch
-// in order; NoValueError for length overflow. Scratch needs FftScratchLen.
+// ConvolveAuto computes sum_j k[j]*x[t-j] via ChooseMethod in x times k units,
+// returning OutputLen samples; nonfinite uses direct sums. Scratch: FftScratchLen.
+// Errors in order: InvalidInputError for x, k, valid-mode k, out, scratch; NoValueError on overflow.
 func ConvolveAuto[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Complex[T]) (uint, error) {
 	return autoRun(x, k, mode, out, scratch, false)
 }
@@ -101,10 +100,9 @@ func batchRun5[T Float, S Sample[T, S]](x []S, lens []int, k []S, mode Mode, out
 	return total, nil
 }
 
-// ConvolveBatch concatenates ConvolveAuto(x lane,k), returning total samples
-// in x times k units. Scratch needs FftScratchLen(max(lens),len(k)). Errors
-// before writes: InvalidInputError for x, lens (positive, checked sum len(x)),
-// k (including valid mode), out, scratch; NoValueError for length overflow.
+// ConvolveBatch concatenates ConvolveAuto(x lane,k), returning samples in x times k units.
+// Scratch: FftScratchLen(max(lens),len(k)). Errors before writes, in order:
+// InvalidInputError for x, lens (positive, checked sum len(x)), k (including valid mode), out, scratch; NoValueError on overflow.
 func ConvolveBatch[T Float, S Sample[T, S]](x []S, lens []int, k []S, mode Mode, out []S, scratch []Complex[T]) (uint, error) {
 	return batchRun5(x, lens, k, mode, out, scratch, false)
 }
@@ -160,11 +158,9 @@ func axisRun5[T Float, S Sample[T, S]](x []S, shape [2]int, axis int, k []S, mod
 	return total, nil
 }
 
-// ConvolveAxis applies ConvolveAuto to row-major lanes, returning total samples
-// in x times k units; output axis length is OutputLen(shape[axis],len(k)).
-// Scratch needs FftScratchLen; axis 0 needs lane length shape[0]+output length.
-// Errors before writes: InvalidInputError for x, shape, axis, k (including valid
-// mode), out, scratch, lane; NoValueError for length overflow.
+// ConvolveAxis applies ConvolveAuto to row-major lanes in x times k units, returning total samples;
+// output axis length is m=OutputLen(shape[axis],len(k)). Scratch: FftScratchLen(shape[axis],len(k)); axis 0 needs lane length shape[0]+m.
+// Errors before writes, in order: InvalidInputError for x, shape, axis, k (including valid mode), out, scratch, lane; NoValueError on overflow.
 func ConvolveAxis[T Float, S Sample[T, S]](x []S, shape [2]int, axis int, k []S, mode Mode, out []S, scratch []Complex[T], lane []S) (uint, error) {
 	return axisRun5(x, shape, axis, k, mode, out, scratch, lane, false)
 }
