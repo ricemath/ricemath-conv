@@ -32,3 +32,4 @@ Initial full audit finished: 243 assessed, 213 caught, 8 missed, 21 unviable, 1 
 Final audit: 16 assessed, 0 missed, 0 timeouts; waiting for completion.
 Final audit: 39 assessed, 2 missed, 0 timeouts; waiting for completion.
 Final audit: 50 assessed, 2 missed, 0 timeouts; waiting for completion.
+Final audit: 67 assessed, 3 missed, 0 timeouts; waiting for completion.
