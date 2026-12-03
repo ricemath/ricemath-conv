@@ -8,7 +8,7 @@ fn given_reason_strings_when_counting_exceptions_then_only_lint_names_count() {
         .args([
             "-I",
             "-c",
-            r###"
+            r#"
 import runpy
 
 checker = runpy.run_path('tools/lint/check_lints.py')
@@ -23,7 +23,7 @@ source = '''#[cfg_attr(test, expect(dead_code, unused_imports, reason = "because
 faults = []
 assert checker['rust_exceptions'](source, 'src/probe.rs', faults) == 2
 assert not faults, faults
-"###,
+"#,
         ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
