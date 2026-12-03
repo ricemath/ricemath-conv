@@ -410,7 +410,7 @@ func TestCircularConvolve2dOneRowShiftSumAndNanLocality(t *testing.T) {
 		if math.Abs(sum(values(y))-sum(values(x))*sum(values(k))) > 16*0x1p-52*scale {
 			t.Errorf("sum %v", sum(values(y)))
 		}
-		bad := append([]rf{rf{Value: math.NaN()}}, x[1:]...)
+		bad := append([]rf{{Value: math.NaN()}}, x[1:]...)
 		if _, err := o.f2(bad, 2, k, 2, y); err != nil {
 			t.Fatal(err)
 		}
@@ -738,7 +738,7 @@ func TestFftconvolveFftRejectsBadLengths(t *testing.T) {
 	if err := fft(one, nil, false); err != nil || one[0] != NewComplex(2.0, 1) {
 		t.Errorf("%v %v", err, one)
 	}
-	if err := fft(nil, nil, false); err == nil || !strings.Contains(err.Error(), "data") {
+	if err := fft[float64](nil, nil, false); err == nil || !strings.Contains(err.Error(), "data") {
 		t.Errorf("empty: %v", err)
 	}
 }
