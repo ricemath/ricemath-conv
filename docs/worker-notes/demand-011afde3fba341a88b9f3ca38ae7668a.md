@@ -8,3 +8,5 @@ Focused replay passes after splitting adapters for lint complexity limits; ruff 
 Confirmed exact native END count: 3390 rows (earlier progress count corrected). Replay completes in 0.62 seconds. Added missing-variable, malformed-stream, and deliberate bit/status/field corruption checks.
 New replay tests: 5 passed in 1.24 seconds, ruff clean, 332 lines. Full Python suite: 63 failed and 90 passed in 2.11 seconds; failures are in unchanged test_part1.py (empty EXPECTED table, circular-error assumptions, stub-name assertion). No out-of-scope fixes made.
 Gate passed Rust workspace and no_std tests; documentation and remaining language checks underway. Explicit unset-variable invocation failed as required, naming RICEMATH_CONV_RESULTS. Current source passes ruff and formatting.
+Gate passed documentation and microcontroller build, now on Go checks. No further code changes needed; awaiting gate completion. Launcher commit note: replayed 3390 rows; new pytest tests took 1.24 seconds.
+Gate stopped at staticcheck: default cache directory is read-only. Rerunning gate with XDG_CACHE_HOME and Go lint caches under target/, without repository configuration changes.
