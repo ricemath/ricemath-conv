@@ -3,6 +3,7 @@ package conv
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -55,7 +56,7 @@ func replayStream[T Float](t *testing.T) {
 	wantCounts(t, "overlap_save", r, 20, 4, 16)
 	name := strings.Replace(fileOf[T](), "values", "direct_fir", 1)
 	var all []floatRow
-	for _, line := range strings.Split(string(must(os.ReadFile("../tests/data/"+name))), "\n") {
+	for _, line := range strings.Split(string(must(os.ReadFile(filepath.Clean("../tests/data/"+name)))), "\n") {
 		if line != "" && !strings.HasPrefix(line, "#") {
 			all = append(all, floatRowOf(strings.Split(line, "\t")))
 		}
@@ -92,7 +93,6 @@ func TestOverlapSaveProperties(t *testing.T) {
 					delta := v.Value - want[i].Value
 					d += delta * delta
 				}
-
 				bound := 8 * epsilon[float64]() * max(1, math.Log2(float64(nextPow2(block+len(k)-1)))) * norm(outputsOf[float64](x)) * norm(outputsOf[float64](k))
 				if math.Sqrt(d) > bound {
 					t.Fatalf("shape %v block %d: error %g > %g", shape, block, math.Sqrt(d), bound)
@@ -118,7 +118,6 @@ func TestOverlapSaveInputRules(t *testing.T) {
 		if !errorMatches("InvalidInput:"+c.name, err) {
 			t.Fatal(c.name, err)
 		}
-
 	}
 	_, err := ComputeOverlapSave[float64, rf](nil, nil, 0, nil, nil, nil)
 	if !errorMatches("InvalidInput:x", err) {
