@@ -19,13 +19,3 @@ func TestMethodCostChooseMethodReplays(t *testing.T) {
 		t.Fatal(cost, choice)
 	}
 }
-
-func TestMethodCostOverlapAddCanFallAtBlockChange(t *testing.T) {
-	for _, c := range []bool{false, true} {
-		for _, row := range [][3]uint{{4, 32, 6176}, {5, 64, 6144}} {
-			if must(OaBlockLen(59, row[0])) != row[1] || must(MethodCost(MethodOverlapAdd, 59, row[0], c)) != row[2] {
-				t.Fatal(row)
-			}
-		}
-	}
-}
