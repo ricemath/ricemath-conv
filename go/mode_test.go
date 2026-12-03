@@ -114,8 +114,12 @@ func TestFftLenChecksAndOverflow(t *testing.T) {
 	if _, err := StreamScratchLen(1, 0); !invalidName(err, "block") {
 		t.Errorf("block 0: %v", err)
 	}
-	if v, err := OaBlockLen(math.MaxUint/2, math.MaxUint/16+1); err != nil || v == 0 {
-		t.Errorf("OaBlockLen with 8 nk overflow: %d, %v", v, err)
+	// Keep FftLen representable while 8*nk or its next power of two overflows.
+	for _, nk := range []uint{math.MaxUint/8 + 1, math.MaxUint/16 + 2} {
+		want := must(FftLen(1, nk))
+		if v, err := OaBlockLen(1, nk); err != nil || v != want {
+			t.Errorf("OaBlockLen(1,%d) fallback: %d, %v; want %d", nk, v, err, want)
+		}
 	}
 }
 
