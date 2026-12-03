@@ -29,3 +29,20 @@ Validation with cargo-mutants 27.1.0:
 - The initial timeout was `overlap_add::run`, line 68, `-` → `/` in
   the samples-per-block calculation; it is separate from the eight reported
   misses and is checked again in the final audit.
+- Final audit: 243 mutations assessed; 209 caught, 6 missed, 21 unviable, and 7 timeouts.
+
+The final audit used its automatically selected 20-second test timeout and
+reported the following timeouts; these are recorded separately and are not
+classified as equivalent. The six Richardson–Lucy mutations were caught in
+the initial audit, so their final timeout outcomes do not establish an
+additional surviving mutation.
+
+| Location | Mutation |
+|---|---|
+| `overlap_add::run`, line 68, column 23 | `-` → `/` |
+| `wiener::richardson_lucy_impl`, line 266, column 21 | `||` → `&&` |
+| `wiener::richardson_lucy_impl`, line 266, column 32 | `>` → `==` |
+| `wiener::richardson_lucy_impl`, line 266, column 32 | `>` → `<` |
+| `wiener::richardson_lucy_impl`, line 266, column 32 | `>` → `>=` |
+| `wiener::richardson_lucy_impl`, line 266, column 45 | Delete `!` |
+| `wiener::richardson_lucy_impl`, line 275, column 19 | `==` → `!=` |
