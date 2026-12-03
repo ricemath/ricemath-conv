@@ -17,9 +17,9 @@ fn direct(x: &[f64], k: &[f64]) -> Vec<f64> {
 
 #[test]
 fn overlap_add_keeps_the_tail_of_every_block() {
-    for nk in [2_usize, 3, 5] {
+    for nk in [2_u32, 3, 5] {
         let x: Vec<f64> = (0..100).map(|i| f64::from(i % 7) + 1.0).collect();
-        let k: Vec<f64> = (0..nk).map(|i| f64::from(i as u32) + 1.0).collect();
+        let k: Vec<f64> = (1..=nk).map(f64::from).collect();
         let want = direct(&x, &k);
         let mut out = vec![0.0; want.len()];
         let mut scratch = vec![Complex::ZERO; oa_scratch_len(x.len(), k.len()).unwrap()];
