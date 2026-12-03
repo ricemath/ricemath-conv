@@ -46,7 +46,7 @@ for my $name ( keys %FUNCTIONS ) {
         Math::RiceMath::Conv->can( $name . '_f32' );
 }
 
-sub function_names { return sort keys %FUNCTIONS; }
+sub function_names { my @names = sort keys %FUNCTIONS; return @names; }
 
 sub words {
     my ($text) = @_;
