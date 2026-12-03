@@ -1,5 +1,7 @@
 package conv
 
+import "slices"
+
 func wienerPrepare[T Float, S Sample[T, S]](y, k []S, name string, valid bool, no int, scratch []Complex[T]) (a, b, w []Complex[T], err error) {
 	n := len(y)
 	switch {
@@ -100,12 +102,7 @@ func TikhonovGcv[T Float, S Sample[T, S]](y, k []S, lambda T, scratch []Complex[
 }
 
 func nonnegativeReal[T Float](v []Real[T]) bool {
-	for _, x := range v {
-		if !isFinite(x.Value) || x.Value < T(0) {
-			return false
-		}
-	}
-	return true
+	return !slices.ContainsFunc(v, func(x Real[T]) bool { return !isFinite(x.Value) || x.Value < 0 })
 }
 
 func checkRichardson[T Float](y, k []Real[T], iterations uint, no, ns int) error {
@@ -135,10 +132,7 @@ func checkRichardson[T Float](y, k []Real[T], iterations uint, no, ns int) error
 	if n > ^uint(0)/2 {
 		return tooLarge()
 	}
-	if uint(ns) < 2*n {
-		return invalid("scratch", "the slice is too short (see the length helper)")
-	}
-	return nil
+	return atLeast("scratch", ns, 2*len(y))
 }
 
 // RichardsonLucy starts u=y, iterates c=y/(k⊛u) (zero for nonpositive divisors),
