@@ -12,3 +12,4 @@ Gate passed documentation and microcontroller build, now on Go checks. No furthe
 Gate stopped at staticcheck: default cache directory is read-only. Rerunning gate with XDG_CACHE_HOME and Go lint caches under target/, without repository configuration changes.
 Gate rerun reached Go staticcheck and golangci-lint with writable caches; Rust and C checks passed again. Waiting for remaining gate steps; scope remains the replay test and required notes.
 Go linters passed with 0 issues using target caches. Gate now runs Go race tests and benchmarks, followed by cross builds and binding checks.
+Go race tests and benchmarks passed. Gate reached cross builds for all declared targets; remaining checks cover C, WASM, and Perl.
