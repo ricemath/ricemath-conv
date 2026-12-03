@@ -50,6 +50,7 @@ sub doubles {
 }
 
 my %rows;
+## no critic (InputOutput::RequireBriefOpen) -- Stream generated rows without retaining the entire input.
 open my $fh, '<', $results;
 while ( my $line = <$fh> ) {
     my ( $tag, $type, $name, $case, $args, $out, $status, $field ) = split /\t/x, $line;
