@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/conv",
+  "private": true,
+  "type": "module",
+  "main": "./conv.js",
+  "types": "./conv.d.ts",
+  "exports": { ".": { "types": "./conv.d.ts", "import": "./conv.js" } },
+  "license": "MIT OR Apache-2.0"
+}
