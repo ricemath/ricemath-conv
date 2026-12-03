@@ -27,14 +27,7 @@ func autoRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Co
 	if e := buffers5(uint(len(x)), uint(len(k)), 0, len(out), len(scratch)); e != nil {
 		return 0, e
 	}
-	m, e := ChooseMethod(uint(len(x)), uint(len(k)), isComplex5[T, S](), allFinite(x) && allFinite(k))
-	if e != nil {
-		return 0, e
-	}
-	return dispatchRun5(x, k, mode, out, scratch, m, corr)
-}
-
-func dispatchRun5[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Complex[T], m Method, corr bool) (uint, error) {
+	m, _ := ChooseMethod(uint(len(x)), uint(len(k)), isComplex5[T, S](), allFinite(x) && allFinite(k)) // Lengths checked above.
 	switch m {
 	case MethodDirect:
 		return directRun[T](x, k, mode, out, corr)

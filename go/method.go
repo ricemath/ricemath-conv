@@ -38,24 +38,26 @@ func MethodCost(method Method, nx, nk uint, complexSamples bool) (uint, error) {
 			d = 8
 		}
 		return satMul5(satMul5(d, nx), nk), nil
-	case MethodFft:
-		l, e := FftLen(nx, nk)
+	case MethodFft, MethodOverlapAdd:
+		length := FftLen
+		if method == MethodOverlapAdd {
+			length = OaBlockLen
+		}
+		n, e := length(nx, nk)
 		if e != nil {
 			return 0, e
 		}
-		return satAdd5(satMul5(satMul5(30, l/2), uint(bits.TrailingZeros(l))), satMul5(6, l)), nil
-	case MethodOverlapAdd:
-		n, e := OaBlockLen(nx, nk)
-		if e != nil {
-			return 0, e
+		transforms, blocks := uint(3), uint(1)
+		if method == MethodOverlapAdd {
+			capacity := n - nk + 1
+			blocks = nx / capacity
+			if nx%capacity != 0 {
+				blocks++
+			}
+			transforms = satAdd5(1, satMul5(2, blocks))
 		}
-		capacity := n - nk + 1
-		b := nx / capacity
-		if nx%capacity != 0 {
-			b++
-		}
-		transforms := satMul5(satMul5(satMul5(satAdd5(1, satMul5(2, b)), 10), n/2), uint(bits.TrailingZeros(n)))
-		return satAdd5(transforms, satMul5(satMul5(b, 6), n)), nil
+		cost := satMul5(satMul5(satMul5(transforms, 10), n/2), uint(bits.TrailingZeros(n)))
+		return satAdd5(cost, satMul5(satMul5(blocks, 6), n)), nil
 	}
 	return 0, invalid("method", "unknown method")
 }
