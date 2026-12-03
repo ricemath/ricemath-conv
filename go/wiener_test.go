@@ -113,34 +113,27 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 	out, sc := slices.Repeat([]S{sentinel}, no+1), make([]Complex[T], ns)
 	before, bs := append([]S{}, out...), append([]Complex[T]{}, sc...)
 	var actual [][2]float64
+	var n uint
 	var err error
+	p := make([]T, len(list(c[3])))
+	for i, v := range list(c[3]) {
+		p[i] = T(v)
+	}
 	switch c[0] {
 	case "richardson_lucy":
 		scratch := slices.Repeat([]Real[T]{{Value: T(7)}}, ns)
-		n, e := RichardsonLucy(any(y).([]Real[T]), any(k).([]Real[T]), usizeOf(c[3]), any(out[:no]).([]Real[T]), scratch)
-		err = e
-		if err != nil {
-			requireWiener(t, reflect.DeepEqual(scratch, slices.Repeat([]Real[T]{{Value: T(7)}}, ns)), "RL error wrote scratch")
-		} else {
-			requireWiener(t, n == uint(len(y)), "RL length")
-			actual = outputsOf[T](out[:n])
-		}
+		n, err = RichardsonLucy(any(y).([]Real[T]), any(k).([]Real[T]), usizeOf(c[3]), any(out[:no]).([]Real[T]), scratch)
+		requireWiener(t, err == nil || reflect.DeepEqual(scratch, slices.Repeat([]Real[T]{{Value: T(7)}}, ns)), "RL error wrote scratch")
+	case "wiener_deconvolve_nsr":
+		n, err = WienerDeconvolveNsr(y, k, p, out[:no], sc)
 	default:
-		p := make([]T, len(list(c[3])))
-		for i, v := range list(c[3]) {
-			p[i] = T(v)
-		}
-		if c[0] == "wiener_deconvolve_nsr" {
-			n, e := WienerDeconvolveNsr(y, k, p, out[:no], sc)
-			err = e
-			if err == nil {
-				requireWiener(t, n == uint(len(y)), "length")
-				actual = outputsOf[T](out[:n])
-			}
-		} else {
-			g, e := TikhonovGcv(y, k, p[0], sc)
-			err, actual = e, [][2]float64{{float64(g), 0}}
-		}
+		var g T
+		g, err = TikhonovGcv(y, k, p[0], sc)
+		actual = [][2]float64{{float64(g), 0}}
+	}
+	if err == nil && c[0] != "tikhonov_gcv" {
+		requireWiener(t, n == uint(len(y)), "length")
+		actual = outputsOf[T](out[:n])
 	}
 	requireWiener(t, reflect.DeepEqual(out[no], sentinel), "tail", c)
 	if c[8] != "-" {
