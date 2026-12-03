@@ -30,7 +30,8 @@ class Row(NamedTuple):
 def decode_line(line: str) -> Row:
     """Decode one eight-column R line without rounding its f64 argument slots."""
     fields = line.split("\t")
-    assert len(fields) == 8 and fields[0] == "R", f"bad replay line: {line[:100]}"
+    assert len(fields) == 8, f"bad replay line: {line[:100]}"
+    assert fields[0] == "R", f"bad replay line: {line[:100]}"
     _, precision, function, case, args, results, status, detail = fields
     assert precision in {"f32", "f64"}, f"bad precision: {precision}"
     words = () if args == "-" else args.split(",")
@@ -94,6 +95,125 @@ FUNCTIONS: dict[str, tuple[Callable[..., int | float], tuple[int, ...]]] = {
 }
 
 
+def scratch_len(nx: int, nk: int) -> int:
+    """Use the larger work buffer, as the native auto caller does."""
+    return max(rc.fft_scratch_len(nx, nk), rc.oa_scratch_len(nx, nk))
+
+
+def _batch(
+    function: Callable[..., int | float],
+    args: list[float | int],
+    buffer: Callable[[int], array.array],
+) -> list[float]:
+    """Prepare and replay a batch call."""
+    mode, nx, nl = args[:3]
+    x = args[3 : 3 + nx]
+    lens = [int(v) for v in args[3 + nx : 3 + nx + nl]]
+    k = args[3 + nx + nl :]
+    n, size = 0, 0
+    for length in lens:
+        n += rc.output_len(length, len(k), mode)
+        size = max(size, scratch_len(length, len(k)))
+    out = buffer(n)
+    count = function(x, lens, k, mode, out, buffer(2 * size))
+    return list(out[:count])
+
+
+def _axis(
+    function: Callable[..., int | float],
+    args: list[float | int],
+    buffer: Callable[[int], array.array],
+) -> list[float]:
+    """Prepare and replay an axis call."""
+    rows, cols, axis, mode, nx = args[:5]
+    x, k = args[5 : 5 + nx], args[5 + nx :]
+    length = (rows, cols)[axis] if axis < 2 else 0
+    m = rc.output_len(length, len(k), mode)
+    out = buffer(m * cols if axis == 0 else rows * m)
+    size = scratch_len(length, len(k))
+    count = function(x, (rows, cols), axis, k, mode, out, buffer(2 * size), buffer(rows + m))
+    return list(out[:count])
+
+
+def _circular(
+    function: Callable[..., int | float],
+    args: list[float | int],
+    buffer: Callable[[int], array.array],
+) -> list[float]:
+    """Prepare and replay a circular call."""
+    name = function.__name__.removesuffix("_f32")
+    offset = 2 if name.endswith("_2d") else 0
+    nx = args[offset]
+    x, k = args[offset + 1 : offset + 1 + nx], args[offset + 1 + nx :]
+    out = buffer(nx)
+    call_args = (x, args[0], k, args[1], out) if offset else (x, k, out)
+    count = function(*call_args)
+    return list(out[:count])
+
+
+def _stream(
+    function: Callable[..., int | float],
+    args: list[float | int],
+    buffer: Callable[[int], array.array],
+) -> list[float]:
+    """Prepare and replay a stream call."""
+    name = function.__name__.removesuffix("_f32")
+    offset = int(name == "overlap_save")
+    nx = args[offset]
+    x, k = args[offset + 1 : offset + 1 + nx], args[offset + 1 + nx :]
+    out, history = buffer(max(0, nx + len(k) - 1)), buffer(max(0, len(k) - 1))
+    if offset:
+        size = rc.stream_scratch_len(len(k), args[0])
+        count = function(x, k, args[0], out, buffer(2 * size), history)
+    else:
+        count = function(x, k, out, history)
+    return list(out[:count])
+
+
+def _wiener(
+    function: Callable[..., int | float],
+    args: list[float | int],
+    buffer: Callable[[int], array.array],
+) -> list[float]:
+    """Prepare and replay a wiener call."""
+    name = function.__name__.removesuffix("_f32")
+    nsr = name == "wiener_deconvolve_nsr"
+    ny = args[0] if nsr else args[1]
+    y = args[2 : 2 + ny]
+    k = args[2 + ny : 2 + ny + args[1]] if nsr else args[2 + ny :]
+    scalar = args[2 + ny + args[1] :] if nsr else args[0]
+    out = buffer(ny)
+    size = rc.wiener_scratch_len(ny)
+    if name == "tikhonov_gcv":
+        return [float(function(y, k, scalar, buffer(2 * size)))]
+    work = buffer(4 * ny if name == "richardson_lucy" else 2 * size)
+    count = function(y, k, scalar, out, work)
+    return list(out[:count])
+
+
+def _linear(
+    function: Callable[..., int | float],
+    args: list[float | int],
+    buffer: Callable[[int], array.array],
+) -> list[float]:
+    """Prepare and replay a linear convolution or correlation call."""
+    name = function.__name__.removesuffix("_f32")
+    mode, nx = args[:2]
+    x, k = args[2 : 2 + nx], args[2 + nx :]
+    out = buffer(rc.output_len(nx, len(k), mode))
+    if name in {"convolve", "correlate"}:
+        count = function(x, k, mode, out)
+    else:
+        if name.startswith("fft"):
+            size = rc.fft_scratch_len(nx, len(k))
+        elif name.startswith("oa"):
+            size = rc.oa_scratch_len(nx, len(k))
+        else:
+            size = scratch_len(nx, len(k))
+        count = function(x, k, mode, out, buffer(2 * size))
+    return list(out[:count])
+
+
 def call_row(row: Row) -> list[float]:
     """Call a public binding using the same preparation as wasm/src/lib.rs.
 
@@ -107,7 +227,8 @@ def call_row(row: Row) -> list[float]:
     args = list(row.args)
     for position in positions:
         value = args[position]
-        assert value.is_integer() and value >= 0, f"invalid integer slot {position}"
+        assert value.is_integer(), f"invalid integer slot {position}"
+        assert value >= 0, f"negative integer slot {position}"
         args[position] = int(value)
     name = row.function
     if name.endswith("_len") or name in {"method_cost", "choose_method"}:
@@ -116,74 +237,19 @@ def call_row(row: Row) -> list[float]:
     def buffer(size: int) -> array.array:
         return array.array("f" if single else "d", [0.0]) * size
 
-    def scratch(nx: int, nk: int) -> int:
-        return max(rc.fft_scratch_len(nx, nk), rc.oa_scratch_len(nx, nk))
-
     if name.endswith("_batch"):
-        mode, nx, nl = args[:3]
-        x = args[3:3 + nx]
-        lens = [int(v) for v in args[3 + nx:3 + nx + nl]]
-        k = args[3 + nx + nl:]
-        n, size = 0, 0
-        for length in lens:
-            n += rc.output_len(length, len(k), mode)
-            size = max(size, scratch(length, len(k)))
-        out = buffer(n)
-        count = function(x, lens, k, mode, out, buffer(2 * size))
+        adapter = _batch
     elif name.endswith("_axis"):
-        rows, cols, axis, mode, nx = args[:5]
-        x, k = args[5:5 + nx], args[5 + nx:]
-        length = (rows, cols)[axis] if axis < 2 else 0
-        m = rc.output_len(length, len(k), mode)
-        out = buffer(m * cols if axis == 0 else rows * m)
-        size = scratch(length, len(k))
-        count = function(x, (rows, cols), axis, k, mode, out,
-                         buffer(2 * size), buffer(rows + m))
+        adapter = _axis
     elif name.startswith("circular_"):
-        offset = 2 if name.endswith("_2d") else 0
-        nx = args[offset]
-        x, k = args[offset + 1:offset + 1 + nx], args[offset + 1 + nx:]
-        out = buffer(nx)
-        call_args = (x, args[0], k, args[1], out) if offset else (x, k, out)
-        count = function(*call_args)
+        adapter = _circular
     elif name in {"overlap_save", "direct_fir"}:
-        offset = int(name == "overlap_save")
-        nx = args[offset]
-        x, k = args[offset + 1:offset + 1 + nx], args[offset + 1 + nx:]
-        out, history = buffer(max(0, nx + len(k) - 1)), buffer(max(0, len(k) - 1))
-        if offset:
-            size = rc.stream_scratch_len(len(k), args[0])
-            count = function(x, k, args[0], out, buffer(2 * size), history)
-        else:
-            count = function(x, k, out, history)
-    elif name in {"wiener_deconvolve", "wiener_deconvolve_nsr",
-                  "tikhonov_gcv", "richardson_lucy"}:
-        nsr = name == "wiener_deconvolve_nsr"
-        ny = args[0] if nsr else args[1]
-        y = args[2:2 + ny]
-        k = args[2 + ny:2 + ny + args[1]] if nsr else args[2 + ny:]
-        scalar = args[2 + ny + args[1]:] if nsr else args[0]
-        out = buffer(ny)
-        size = rc.wiener_scratch_len(ny)
-        if name == "tikhonov_gcv":
-            return [float(function(y, k, scalar, buffer(2 * size)))]
-        work = buffer(4 * ny if name == "richardson_lucy" else 2 * size)
-        count = function(y, k, scalar, out, work)
+        adapter = _stream
+    elif name in {"wiener_deconvolve", "wiener_deconvolve_nsr", "tikhonov_gcv", "richardson_lucy"}:
+        adapter = _wiener
     else:
-        mode, nx = args[:2]
-        x, k = args[2:2 + nx], args[2 + nx:]
-        out = buffer(rc.output_len(nx, len(k), mode))
-        if name in {"convolve", "correlate"}:
-            count = function(x, k, mode, out)
-        else:
-            if name.startswith("fft"):
-                size = rc.fft_scratch_len(nx, len(k))
-            elif name.startswith("oa"):
-                size = rc.oa_scratch_len(nx, len(k))
-            else:
-                size = scratch(nx, len(k))
-            count = function(x, k, mode, out, buffer(2 * size))
-    return list(out[:count])
+        adapter = _linear
+    return adapter(function, args, buffer)
 
 
 def compare_call(row: Row) -> str | None:
@@ -209,7 +275,8 @@ def compare_call(row: Row) -> str | None:
 def test_every_function_covered() -> None:
     """Given native results, every function is mapped and END counts every R row."""
     rows, end = read_results()
-    assert len(rows) == end and rows, f"{len(rows)} R rows, END {end}"
+    assert rows, "no R rows"
+    assert len(rows) == end, f"{len(rows)} R rows, END {end}"
     assert {row.function for row in rows} == set(FUNCTIONS)
 
 
