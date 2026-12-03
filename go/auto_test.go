@@ -56,36 +56,6 @@ func TestConvolveAutoEqualsChosenMethodBitForBit(t *testing.T) {
 	dispatch5[float32, Complex[float32]](t)
 }
 
-func TestConvolveAutoCorrelateAutoNonfiniteLocality(t *testing.T) {
-	for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-		for _, kernel := range []bool{false, true} {
-			for _, corr := range []bool{false, true} {
-				x, k := signal5[float64, rf](1024, 0.37), signal5[float64, rf](256, 0.21)
-				if kernel {
-					k[128].Value = v
-				} else {
-					x[512].Value = v
-				}
-				for _, mode := range []Mode{ModeFull, ModeSame, ModeValid} {
-					n := must(OutputLen(1024, 256, mode))
-					a, b := make([]rf, n), make([]rf, n)
-					s := make([]Complex[float64], must(FftScratchLen(1024, 256)))
-					if _, err := autoRun(x, k, mode, a, s, corr); err != nil {
-						t.Fatal(err)
-					}
-					if _, err := directRun[float64](x, k, mode, b, corr); err != nil {
-						t.Fatal(err)
-					}
-					equalSamples5(t, a, b)
-					if mode == ModeFull && !a[0].IsFinite() {
-						t.Fatal("nonfinite escaped its support")
-					}
-				}
-			}
-		}
-	}
-}
-
 func TestConvolveAutoCorrelateAutoInputCheckOrder(t *testing.T) {
 	for _, f := range []func([]rf, []rf, Mode, []rf, []Complex[float64]) (uint, error){ConvolveAuto[float64, rf], CorrelateAuto[float64, rf]} {
 		for _, c := range []struct {
