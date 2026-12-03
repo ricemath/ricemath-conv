@@ -101,13 +101,10 @@ fn text<const N: usize>(value: &str) -> [c_char; N] {
 }
 fn positioned(kind: i32, position: Option<usize>) -> i32 {
     position
-        .and_then(|p| {
-            i32::try_from(p)
-                .ok()?
-                .checked_add(1)?
-                .checked_mul(256)?
-                .checked_add(kind)
-        })
+        .and_then(|p| i32::try_from(p).ok())
+        .and_then(|p| p.checked_add(1))
+        .and_then(|p| p.checked_mul(256))
+        .and_then(|p| p.checked_add(kind))
         .unwrap_or(kind)
 }
 /// Map a core error to its C kind and optional parameter position.
@@ -123,11 +120,9 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         Error::NoValue { reason } => (RM_CONV_NO_VALUE, "", *reason),
         _ => (RM_CONV_UNKNOWN_ERROR, "", "unknown core error"),
     };
-    let position = if field.is_empty() {
-        None
-    } else {
-        params.iter().position(|names| names.contains(&field))
-    };
+    let position = params
+        .iter()
+        .position(|names| !field.is_empty() && names.contains(&field));
     Fault {
         code: positioned(kind, position),
         field,
@@ -294,8 +289,7 @@ mod tests {
                 assert_eq!(code, 0);
                 assert_eq!(detail, RmConvErrorDetail::default());
                 assert_eq!(out.to_ne_bytes(), value.to_ne_bytes());
-                let mut out = 73;
-                let mut detail = RmConvErrorDetail::default();
+                out = 73;
                 // SAFETY: both pointers refer to live, distinct writable objects.
                 assert_eq!(unsafe { $function(0, 1, 0, &mut out, &mut detail) }, 257);
                 assert_eq!(detail.field, text("nx"));
