@@ -1,0 +1,4 @@
+Implement the authorized Perl distribution scaffold and its gate checks.
+Inspect PLAN.md, AGENTS.md, provenance, and any existing Perl changes first.
+Keep changes within the named task files plus this required worker note.
+Verify focused Perl checks, then run tools/gate.sh and record the outcome.
