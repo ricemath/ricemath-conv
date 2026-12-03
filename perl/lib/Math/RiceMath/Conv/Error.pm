@@ -54,8 +54,8 @@ message; number fields the C detail does not set are undef.
 
 =head1 METHODS
 
-C<throw(%fields)> dies with an object; C<message> is its text. Accessors: C<status>,
-C<kind>, C<kind_name>, C<field>, C<reason>, C<position>, C<expected>, C<found>,
-C<index>, C<expected_value>, C<found_value>.
+C<throw(%fields)>, C<message>, and accessors C<status>, C<kind>, C<kind_name>,
+C<field>, C<reason>, C<position>, C<expected>, C<found>, C<index>,
+C<expected_value>, C<found_value>.
 
 =cut
