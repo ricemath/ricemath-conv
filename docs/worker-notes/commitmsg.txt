@@ -1,8 +1,0 @@
-CONV-WASM-4: capture example output block in docs/wasm.md
-
-The block was empty, so the gate step failed at test -s. The block now holds
-the output of wasm/js/example.mjs. Failure try: with a different block
-(one placeholder line) the step failed with a diff; with the real block the
-gate prints GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
