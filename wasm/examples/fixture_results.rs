@@ -40,7 +40,11 @@ fn num(t: &str) -> Result<f64, String> {
 /// An index field: `None` above 2^53.
 fn idx(t: &str) -> Result<Option<f64>, String> {
     let v: u64 = t.parse().map_err(|e| format!("bad index {t:?}: {e}"))?;
-    if v > LIMIT { Ok(None) } else { num(t).map(Some) }
+    if v > LIMIT {
+        Ok(None)
+    } else {
+        num(t).map(Some)
+    }
 }
 
 fn list(t: &str) -> Result<Vec<f64>, String> {
@@ -130,7 +134,10 @@ fn row_of(layout: Layout, line: &str) -> Result<Parsed, String> {
         (Layout::RichardsonLucy, _) => head.push(Some(num(at(2)?)?)),
         (Layout::Values, "convolve_batch" | "correlate_batch") => {
             let lens: Vec<f64> = list(at(13)?)?;
-            if at(13)?.split(',').any(|t| t.parse::<u64>().is_ok_and(|v| v > LIMIT)) {
+            if at(13)?
+                .split(',')
+                .any(|t| t.parse::<u64>().is_ok_and(|v| v > LIMIT))
+            {
                 return Ok(Parsed::Skip);
             }
             head.extend([code(at(3)?)?, Some(count(&x)?), Some(count(&lens)?)]);
@@ -140,12 +147,7 @@ fn row_of(layout: Layout, line: &str) -> Result<Parsed, String> {
             return finish(function, at(1)?, error, head, tail, true);
         }
         (Layout::Values, "convolve_axis" | "correlate_axis") => {
-            head.extend([
-                idx(at(13)?)?,
-                idx(at(14)?)?,
-                idx(at(15)?)?,
-                code(at(3)?)?,
-            ]);
+            head.extend([idx(at(13)?)?, idx(at(14)?)?, idx(at(15)?)?, code(at(3)?)?]);
         }
         (Layout::Values, "overlap_save" | "wiener_deconvolve") => {
             head.push(Some(num(at(4)?)?));
@@ -218,7 +220,9 @@ fn mismatch(want: &str, got: &Result<(), Fault>) -> Option<String> {
     // The module sizes every buffer itself and names a length by `nx`, `nk` or `ny`, so the
     // column names of the slice API (`x`, `k`, `y`, buffers) match by kind of error only; a
     // row about a caller-supplied buffer has no error here.
-    let buffer = ["out", "output", "input", "scratch", "history", "lane", "real"];
+    let buffer = [
+        "out", "output", "input", "scratch", "history", "lane", "real",
+    ];
     let name = want.strip_prefix("InvalidInput:").unwrap_or(want);
     let ok = match got {
         Ok(()) => want == "-" || buffer.contains(&name),
@@ -292,26 +296,104 @@ fn main() -> ExitCode {
         failures: Vec::new(),
     };
     let files: [(&str, &str, Layout, bool); 15] = [
-        ("exact.tsv", include_str!("../../tests/fixtures/exact.tsv"), Layout::Exact, false),
-        ("values.tsv", include_str!("../../tests/fixtures/values.tsv"), Layout::Values, false),
-        ("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), Layout::Values, true),
-        ("axis.tsv", include_str!("../../tests/data/axis.tsv"), Layout::Values, false),
-        ("axis_f32.tsv", include_str!("../../tests/data/axis_f32.tsv"), Layout::Values, true),
-        ("batch.tsv", include_str!("../../tests/data/batch.tsv"), Layout::Values, false),
-        ("batch_f32.tsv", include_str!("../../tests/data/batch_f32.tsv"), Layout::Values, true),
-        ("circular_2d.tsv", include_str!("../../tests/data/circular_2d.tsv"), Layout::Circular2d, false),
-        ("circular_2d_f32.tsv", include_str!("../../tests/data/circular_2d_f32.tsv"), Layout::Circular2d, true),
-        ("direct_fir.tsv", include_str!("../../tests/data/direct_fir.tsv"), Layout::Values, false),
-        ("direct_fir_f32.tsv", include_str!("../../tests/data/direct_fir_f32.tsv"), Layout::Values, true),
-        ("richardson_lucy.tsv", include_str!("../../tests/data/richardson_lucy.tsv"), Layout::RichardsonLucy, false),
-        ("richardson_lucy_f32.tsv", include_str!("../../tests/data/richardson_lucy_f32.tsv"), Layout::RichardsonLucy, true),
-        ("wiener_nsr.tsv", include_str!("../../tests/data/wiener_nsr.tsv"), Layout::WienerNsr, false),
-        ("wiener_nsr_f32.tsv", include_str!("../../tests/data/wiener_nsr_f32.tsv"), Layout::WienerNsr, true),
+        (
+            "exact.tsv",
+            include_str!("../../tests/fixtures/exact.tsv"),
+            Layout::Exact,
+            false,
+        ),
+        (
+            "values.tsv",
+            include_str!("../../tests/fixtures/values.tsv"),
+            Layout::Values,
+            false,
+        ),
+        (
+            "values_f32.tsv",
+            include_str!("../../tests/fixtures/values_f32.tsv"),
+            Layout::Values,
+            true,
+        ),
+        (
+            "axis.tsv",
+            include_str!("../../tests/data/axis.tsv"),
+            Layout::Values,
+            false,
+        ),
+        (
+            "axis_f32.tsv",
+            include_str!("../../tests/data/axis_f32.tsv"),
+            Layout::Values,
+            true,
+        ),
+        (
+            "batch.tsv",
+            include_str!("../../tests/data/batch.tsv"),
+            Layout::Values,
+            false,
+        ),
+        (
+            "batch_f32.tsv",
+            include_str!("../../tests/data/batch_f32.tsv"),
+            Layout::Values,
+            true,
+        ),
+        (
+            "circular_2d.tsv",
+            include_str!("../../tests/data/circular_2d.tsv"),
+            Layout::Circular2d,
+            false,
+        ),
+        (
+            "circular_2d_f32.tsv",
+            include_str!("../../tests/data/circular_2d_f32.tsv"),
+            Layout::Circular2d,
+            true,
+        ),
+        (
+            "direct_fir.tsv",
+            include_str!("../../tests/data/direct_fir.tsv"),
+            Layout::Values,
+            false,
+        ),
+        (
+            "direct_fir_f32.tsv",
+            include_str!("../../tests/data/direct_fir_f32.tsv"),
+            Layout::Values,
+            true,
+        ),
+        (
+            "richardson_lucy.tsv",
+            include_str!("../../tests/data/richardson_lucy.tsv"),
+            Layout::RichardsonLucy,
+            false,
+        ),
+        (
+            "richardson_lucy_f32.tsv",
+            include_str!("../../tests/data/richardson_lucy_f32.tsv"),
+            Layout::RichardsonLucy,
+            true,
+        ),
+        (
+            "wiener_nsr.tsv",
+            include_str!("../../tests/data/wiener_nsr.tsv"),
+            Layout::WienerNsr,
+            false,
+        ),
+        (
+            "wiener_nsr_f32.tsv",
+            include_str!("../../tests/data/wiener_nsr_f32.tsv"),
+            Layout::WienerNsr,
+            true,
+        ),
     ];
     for (name, text, layout, f32_type) in files {
         replay(name, text, layout, f32_type, &mut run);
     }
-    eprintln!("fixture_results: {} rows left out (complex or index above 2^53)", run.skipped);
+    eprintln!(
+        "fixture_results: {} rows left out (complex or index above 2^53)",
+        run.skipped
+    );
     if run.failures.is_empty() {
         println!("END {}", run.lines);
         return ExitCode::SUCCESS;
