@@ -1,6 +1,0 @@
-CONV-WASM-3: fix fmt and clippy failures of wasm/examples/fixture_results.rs
-
-Gate now ends with GATE GREEN. The example writes through a buffer and
-io::Write instead of println!, and the long functions are split.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
