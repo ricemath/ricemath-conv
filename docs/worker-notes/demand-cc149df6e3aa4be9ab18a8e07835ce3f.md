@@ -7,3 +7,4 @@ Manual mutation checks confirmed both targeted regressions fail with their respe
 The gate has passed fixture/spec checks, formatting, Clippy, and lint standard v1; no production source diff remains and the new tests plus report total 87 lines.
 - 2026-12-03T23:24:20Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/mutants/2-auto-fft.md, docs/worker-notes/demand-cc149df6e3aa4be9ab18a8e07835ce3f.md, tests/mutants_2_auto_fft.rs.
 Initial audit: 47 assessed, 2 missed, 0 timeouts; waiting for completion.
+Initial audit: 58 assessed, 3 missed, 0 timeouts; waiting for completion.
