@@ -9,3 +9,5 @@ Full Perl suite passes (84 top-level tests, 2 seconds). Perlcritic accepts the i
 Perlcritic is clean after moving valid-input checks into a helper. The full project gate is running; additions remain below the 400-line task limit.
 - 2026-12-03T16:31:21Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-72bfd66f02a540e5953bfee3ed6d00f4.md, perl/MANIFEST, perl/lib/Math/RiceMath/Conv.pm, perl/t/02-part2.t, perl/t/03-part3.t.
 Strengthened replay selection to include nontrivial arrays as well as short edge cases. Added short-scratch output preservation, C argument position, malformed-shape tests, and exact integer method results.
+Updated Perl suite passes all 88 tests in 3 seconds after fixing whitespace in the malformed-shape regex. Gate has passed Rust std/no_std tests, docs, and the microcontroller build; Go checks are underway.
+Gate stopped at Go staticcheck because its default cache is read-only in the sandbox. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected to writable temporary storage.
