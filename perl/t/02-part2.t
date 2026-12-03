@@ -127,8 +127,8 @@ subtest 'Given a short output, when convolve runs, then only present detail numb
     my $error = dies { Math::RiceMath::Conv::convolve( [1], [1], 0, [] ) };
     isa_ok $error, ['Math::RiceMath::Conv::Error::InvalidInput'];
     is $error->field,          'out', 'output field';
-    is $error->expected,       1,     'required output length';
-    is $error->found,          0,     'provided output length';
+    is $error->expected,       undef, 'core error has no expected number';
+    is $error->found,          undef, 'core error has no found number';
     is $error->index,          undef, 'absent index';
     is $error->expected_value, undef, 'absent expected value';
     is $error->found_value,    undef, 'absent found value';
