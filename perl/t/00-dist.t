@@ -1,10 +1,12 @@
+package Math::RiceMath::Conv::Test::Dist;
+
 use 5.020;
 use strict;
 use warnings;
 use autodie;
 use Test2::V0;
 use File::Find qw(find);
-use FindBin qw($RealBin);
+use FindBin    qw($RealBin);
 
 my $dist = "$RealBin/..";
 
@@ -19,12 +21,11 @@ subtest 'Given the dist, when inventoried, then MANIFEST is exact' => sub {
     chomp @listed;
     my @actual;
     find(
-        {
-            no_chdir => 1,
+        {   no_chdir => 1,
             wanted   => sub {
                 return if !-f $_;
                 my $name = $File::Find::name;
-                $name =~ s{\A\Q$dist/\E}{};
+                $name =~ s{\A\Q$dist/\E}{}x;
                 push @actual, $name;
             },
         },
@@ -40,7 +41,7 @@ subtest 'Given Cargo.toml, when compared, then VERSION agrees' => sub {
     open my $cargo, '<', "$dist/../Cargo.toml";
     my $version;
     while ( my $line = <$cargo> ) {
-        if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/ ) {
+        if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/x ) {
             $version = $1;
             last;
         }
@@ -51,3 +52,5 @@ subtest 'Given Cargo.toml, when compared, then VERSION agrees' => sub {
 };
 
 done_testing;
+
+1;
