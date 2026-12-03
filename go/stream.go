@@ -1,17 +1,15 @@
 package conv
 
-// OverlapSave computes sum_j k[j]*x[t-j] by FFT with len(k)-1 history
-// samples. Units are input times kernel; constructor and method errors follow.
+// OverlapSave computes sum_j k[j]*x[t-j] by FFT; units and errors follow NewOverlapSave.
 type OverlapSave[T Float, S Sample[T, S]] struct {
 	block                   uint
 	spectrum, work, twiddle []Complex[T]
 	history                 []S
 }
 
-// NewOverlapSave prepares FFT(k), N=nextpow2(block+len(k)-1) samples.
-// It borrows 2N+N/2 complex scratch values and zeros len(k)-1 history samples.
-// Units are input times kernel. InvalidInputError checks k, block, scratch,
-// history in order; NoValueError means FFT or scratch length overflow.
+// NewOverlapSave prepares FFT(k), N=nextpow2(block+len(k)-1) samples, borrowing
+// 2N+N/2 complex scratch and zeroing len(k)-1 history. Units: input times kernel.
+// InvalidInputError checks k, block, scratch, history; NoValueError: length overflow.
 func NewOverlapSave[T Float, S Sample[T, S]](k []S, block uint, scratch []Complex[T], history []S) (*OverlapSave[T, S], error) {
 	if err := notEmpty("k", len(k)); err != nil {
 		return nil, err
@@ -98,9 +96,8 @@ func (s *OverlapSave[T, S]) Process(input, output []S) (uint, error) {
 	return uint(len(input)), nil
 }
 
-// Flush feeds len(k)-1 zeros in blocks, writing the convolution tail in input
-// times kernel units, returning its length in samples and resetting history.
-// InvalidInputError names output when shorter than len(k)-1.
+// Flush filters len(k)-1 zeros and resets; returns tail length in samples.
+// Units: input times kernel. InvalidInputError names short output.
 func (s *OverlapSave[T, S]) Flush(output []S) (uint, error) {
 	total := len(s.history)
 	if err := atLeast("output", len(output), total); err != nil {
@@ -225,10 +222,9 @@ func (s *DirectFir[T, S]) Flush(output []S) (uint, error) {
 	return uint(n), nil
 }
 
-// ComputeDirectFir writes and returns nx+nk-1 samples of sum_j k[j]*x[t-j],
-// bit-identical to Convolve, in input times kernel units. It resets history.
-// InvalidInputError checks empty x, empty k, wrong history length, then short out;
-// NoValueError means length overflow. Errors leave all buffers unchanged.
+// ComputeDirectFir writes nx+nk-1 samples of sum_j k[j]*x[t-j], bit-identical to
+// Convolve, in input times kernel units, then resets. InvalidInputError checks
+// x, k, history, out; NoValueError: length overflow. Errors leave buffers unchanged.
 func ComputeDirectFir[T Float, S Sample[T, S]](x, k, out, history []S) (uint, error) {
 	if err := notEmpty("x", len(x)); err != nil {
 		return 0, err
