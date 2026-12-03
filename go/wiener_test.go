@@ -171,7 +171,7 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 }
 
 func replayWienerData[T Float](t *testing.T) {
-	for _, name := range []string{"wiener_nsr", "richardson_lucy"} {
+	for name, want := range map[string]int{"wiener_nsr": 41, "richardson_lucy": 28} {
 		file := name + ".tsv"
 		if is32[T]() {
 			file = name + "_f32.tsv"
@@ -192,10 +192,6 @@ func replayWienerData[T Float](t *testing.T) {
 				replayWienerRow[T, Real[T]](t, c, rl)
 			}
 			count++
-		}
-		want := 41
-		if name == "richardson_lucy" {
-			want = 28
 		}
 		requireWiener(t, count == want, file, count)
 		t.Logf("%s: %d rows, O/X bounds, errors and properties", file, count)
