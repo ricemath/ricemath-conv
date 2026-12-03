@@ -61,7 +61,7 @@ class Complex:
 
 def _argument(kind: str, value: object, *, single: bool, keep: list[object]) -> list[object]:
     """Return the C arguments of one Python argument; `keep` holds the arrays alive."""
-    sample, cplx = _native.sample_types(single)
+    sample, cplx = _native.sample_types(single=single)
     if kind == "v":
         arr = (sample * len(value))(*value)  # type: ignore[arg-type,misc]
     elif kind in "bc":
@@ -101,7 +101,7 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
         return result.value
 
     signature = inspect.Signature(
-        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params]
+        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
     )
     call.__name__ = call.__qualname__ = public
     call.__doc__ = f"Call `{c_name}`; return the written sample count or the length."

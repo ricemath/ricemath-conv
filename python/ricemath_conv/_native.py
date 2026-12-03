@@ -91,14 +91,14 @@ class Complex32(ctypes.Structure):
     _fields_ = (("re", ctypes.c_float), ("im", ctypes.c_float))
 
 
-def sample_types(single: bool) -> tuple[type, type]:
+def sample_types(*, single: bool) -> tuple[type, type]:
     """Return the sample type and the complex type of one precision."""
     return (ctypes.c_float, Complex32) if single else (ctypes.c_double, Complex64)
 
 
-def argtypes(kinds: str, single: bool) -> list[type]:
+def argtypes(kinds: str, *, single: bool) -> list[type]:
     """Return the C argument types of a kind string, detail pointer last."""
-    sample, cplx = sample_types(single)
+    sample, cplx = sample_types(single=single)
     size = ctypes.c_size_t
     by_kind: dict[str, list[type]] = {
         "v": [ctypes.POINTER(sample), size],
@@ -141,7 +141,7 @@ def load() -> ctypes.CDLL:
     for base, kinds in PROTOTYPES.items():
         for single in (False, True):
             fn = getattr(lib, f"rm_conv_{base}" + ("_f32" if single else ""))
-            fn.argtypes = argtypes(kinds, single)
+            fn.argtypes = argtypes(kinds, single=single)
             fn.restype = ctypes.c_int32
     for name, (args, result) in FIXED.items():
         fn = getattr(lib, name)
