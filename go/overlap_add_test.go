@@ -5,11 +5,15 @@ import (
  "testing"
 )
 
-func part5Replay[T Float, S Sample[T, S]](t *testing.T, name string, f func([]S, []S, Mode, []S, []Complex[T]) (uint, error), want Report) {
+func part5ReplayKinds(t *testing.T, name string,
+ r func([]Real[float64],[]Real[float64],Mode,[]Real[float64],[]Complex[float64])(uint,error),
+ z func([]Complex[float64],[]Complex[float64],Mode,[]Complex[float64],[]Complex[float64])(uint,error),
+ r32 func([]Real[float32],[]Real[float32],Mode,[]Real[float32],[]Complex[float32])(uint,error),
+ z32 func([]Complex[float32],[]Complex[float32],Mode,[]Complex[float32],[]Complex[float32])(uint,error), want Report) {
  t.Helper()
- rep := replayFloat[T](t, name, asCase(withScratch(f)))
- t.Logf("%s %s: %+v", name, fileOf[T](), rep)
- if rep.Rows != want.Rows || rep.ErrorRows != want.ErrorRows || rep.XRows != want.XRows { t.Fatalf("counts: %+v, want %+v", rep, want) }
+ counts:=[3]int{want.Rows,want.ErrorRows,want.XRows}
+ replayLinear(t,name,counts,withScratch(r),withScratch(z))
+ replayLinear(t,name,counts,withScratch(r32),withScratch(z32))
 }
 
 func TestOaconvolveOacorrelateReplays(t *testing.T) {
