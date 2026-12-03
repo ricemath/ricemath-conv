@@ -7,3 +7,4 @@ Focused race tests now pass, including all 891 exact rows, both overlap-add fall
 The gate stopped at staticcheck because its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in /tmp; no project configuration change is needed.
 Staticcheck then exposed the unused replayFloat entry point. Routed the missing-function rejection check through that entry point, using the same reporter interface as the other replay helpers so the failure can be asserted. This tests fixture loading and missing-row detection without suppressing lint.
 Final focused race run passes all six task tests (891 exact rows, worst error 0). Full gate reports 0 Go lint issues and passes race tests and benchmarks; cross-platform builds remain in progress.
+Cross-platform Go compilation is still running without a reported failure; waiting for the required gate result. No implementation or fixture changes are pending.
