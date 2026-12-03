@@ -9,10 +9,7 @@ import (
 
 func streamCase[T Float, S Sample[T, S]](c Case[S]) ([]S, error) {
 	block := usizeOf(c.Param)
-	size, err := StreamScratchLen(uint(len(c.K)), block)
-	if err != nil {
-		size = 1
-	}
+	size, _ := StreamScratchLen(uint(len(c.K)), block) // Invalid lengths fail before scratch is used.
 	out := make([]S, c.Out)
 	n, err := ComputeOverlapSave(c.X, c.K, block, out, make([]Complex[T], size), make([]S, max(0, len(c.K)-1)))
 	return out[:n], err
@@ -76,7 +73,11 @@ func TestOverlapSaveProperties(t *testing.T) {
 	for _, shape := range [][2]int{{100, 9}, {50, 5}, {40, 20}} {
 		x, k := reals(signal(shape[0], 0.37)...), reals(signal(shape[1], 1.1)...)
 		want := make([]rf, len(x)+len(k)-1)
-		must(Fftconvolve(x, k, ModeFull, want, scratchFor(t, len(x), len(k))))
+		if shape[1] == 20 {
+			must(Convolve[float64](x, k, ModeFull, want))
+		} else {
+			must(Fftconvolve(x, k, ModeFull, want, scratchFor(t, len(x), len(k))))
+		}
 		for _, block := range []int{1, 2, 3, 7, 16, 64} {
 			sc := make([]Complex[float64], must(StreamScratchLen(uint(len(k)), uint(block))))
 			h, one := make([]rf, len(k)-1), make([]rf, len(want))
@@ -124,17 +125,15 @@ func TestOverlapSaveInputRules(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := must(NewOverlapSave(x, 4, sc, h))
-	for _, c := range []struct {
-		in, out []rf
-		name    string
-	}{{nil, nil, "input"}, {make([]rf, 5), nil, "input"}, {x, x[:2], "output"}} {
-		_, err = s.Process(c.in, c.out)
-		if !errorMatches("InvalidInput:"+c.name, err) {
-			t.Fatal(err)
+	_, empty := s.Process(nil, nil)
+	_, long := s.Process(make([]rf, 5), nil)
+	_, short := s.Process(x, x[:2])
+	_, flush := s.Flush(h[:1])
+	for name, errs := range map[string][]error{"input": {empty, long}, "output": {short, flush}} {
+		for _, err := range errs {
+			if !errorMatches("InvalidInput:"+name, err) {
+				t.Fatal(err)
+			}
 		}
-	}
-	_, err = s.Flush(h[:1])
-	if !errorMatches("InvalidInput:output", err) {
-		t.Fatal(err)
 	}
 }
