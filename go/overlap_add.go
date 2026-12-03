@@ -1,0 +1,67 @@
+package conv
+
+func oaRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Complex[T], correlate bool) (uint, error) {
+	start, n, err := checkLinear(len(x), len(k), mode, len(out))
+	if err != nil {
+		return 0, err
+	}
+	block, err := OaBlockLen(uint(len(x)), uint(len(k)))
+	if err != nil {
+		return 0, err
+	}
+	a, b, w, err := splitScratch(scratch, int(block))
+	if err != nil {
+		return 0, err
+	}
+	var zero S
+	if !allFinite(x) || !allFinite(k) {
+		bad := zero.FromComplex(NewComplex(nan[T](), nan[T]()))
+		for i := range n {
+			out[i] = bad
+		}
+		return uint(n), nil
+	}
+	load[T](b, k, correlate)
+	if err = fft(b, w, false); err != nil {
+		return 0, err
+	}
+	for i := range n {
+		out[i] = zero
+	}
+	p := int(block) - len(k) + 1
+	inv := fromF64[T](1.0 / indexF64(int(block)))
+	for s := 0; s < len(x); s += p {
+		chunk := x[s:min(s+p, len(x))]
+		load[T](a, chunk, false)
+		if err = fft(a, w, false); err != nil {
+			return 0, err
+		}
+		for i := range a {
+			a[i] = a[i].Mul(b[i])
+		}
+		if err = fft(a, w, true); err != nil {
+			return 0, err
+		}
+		for i, v := range a[:len(chunk)+len(k)-1] {
+			t := s + i
+			if t >= start && t-start < n {
+				out[t-start] = zero.FromComplex(out[t-start].ToComplex().Add(zero.FromComplex(v.Scale(inv)).ToComplex()))
+			}
+		}
+	}
+	return uint(n), nil
+}
+
+// Oaconvolve computes sum_j k[j]*x[t-j] by overlap-add, in x times k units;
+// N=OaBlockLen, blocks hold N-len(k)+1 inputs. Returns OutputLen samples.
+// Nonfinite inputs yield NaNs. Scratch needs OaScratchLen. Errors in order:
+// InvalidInputError for x, k, valid-mode k, out, scratch; NoValueError on overflow.
+func Oaconvolve[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Complex[T]) (uint, error) {
+	return oaRun(x, k, mode, out, scratch, false)
+}
+
+// Oacorrelate computes Oaconvolve(x,reverse(conj(k))) bit for bit; units,
+// sample count, buffers, nonfinite handling and errors follow Oaconvolve.
+func Oacorrelate[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Complex[T]) (uint, error) {
+	return oaRun(x, k, mode, out, scratch, true)
+}
