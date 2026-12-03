@@ -259,3 +259,19 @@ sub compare_call {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - Replay native fixture results through the public Perl bindings
+
+=head1 DESCRIPTION
+
+C<read_results()> reads the file named by C<RICEMATH_CONV_RESULTS> and returns
+its rows and END count. C<function_names()> lists supported native functions.
+C<compare_call($row)> returns a diagnostic on a status, result-bit or detail-field
+mismatch, and undef on an exact match. Only the first ten diagnostics are retained
+by the calling test. Native core status excludes the C argument-position byte.
+
+=cut
