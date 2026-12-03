@@ -104,7 +104,6 @@ for my $f (@FUNC) {
     }
 }
 
-# The replay carries WASM kinds; C additionally encodes the argument position.
 
 sub c_field_position {
     my ( $module, $field ) = @_;
