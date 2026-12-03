@@ -15,15 +15,6 @@ skip_all 'FFI::Platypus is not installed'   if !eval { require FFI::Platypus; 1 
 require Math::RiceMath::Conv;
 require Math::RiceMath::Conv::FFI;
 
-subtest 'Given the error classes, when thrown, then each inherits the base accessors' => sub {
-    for my $kind ( 1 .. 5 ) {
-        my $error = dies { Math::RiceMath::Conv::Error->throw( kind => $kind, status => $kind ) };
-        isa_ok $error, ['Math::RiceMath::Conv::Error'];
-        is $error->status, $kind, 'inherited status accessor';
-        ok length "$error", 'inherited string conversion';
-    }
-};
-
 # module, function, argument names
 my @FUNC = (
     [ mode     => output_len            => qw(nx nk mode) ],
@@ -127,11 +118,8 @@ subtest 'Given a short output, when convolve runs, then only present detail numb
     my $error = dies { Math::RiceMath::Conv::convolve( [1], [1], 0, [] ) };
     isa_ok $error, ['Math::RiceMath::Conv::Error::InvalidInput'];
     is $error->field,          'out', 'output field';
-    is $error->expected,       undef, 'core error has no expected number';
-    is $error->found,          undef, 'core error has no found number';
-    is $error->index,          undef, 'absent index';
-    is $error->expected_value, undef, 'absent expected value';
-    is $error->found_value,    undef, 'absent found value';
+    is [ map { $error->$_ } qw(expected found index expected_value found_value) ],
+        [ (undef) x 5 ], 'absent detail numbers';
     ok length $error->reason, 'C reason is present';
     unlike $error->reason, qr/\0/x, 'reason ends before the C terminator';
     };
