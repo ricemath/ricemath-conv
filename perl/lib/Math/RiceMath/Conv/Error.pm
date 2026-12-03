@@ -7,20 +7,16 @@ use Symbol qw(qualify_to_ref);
 use overload q{""} => \&message, fallback => 1;
 
 our $VERSION = '0.1.0';
-
 my @KINDS = qw(ok invalid_input no_value null_pointer panic unknown_error);
 my @CLASS = ( undef, qw(InvalidInput NoValue NullPointer Panic UnknownError) );
 my @FIELDS
     = qw(status kind kind_name field reason position expected found index expected_value found_value);
-
 for my $name (@FIELDS) {
     *{ qualify_to_ref( $name, __PACKAGE__ ) } = sub { $_[0]{$name} };
 }
-
 for my $sub ( grep {defined} @CLASS, 'LibraryNotFound' ) {
     *{ qualify_to_ref( __PACKAGE__ . "::${sub}::ISA", __PACKAGE__ ) } = [__PACKAGE__];
 }
-
 sub throw {
     my ( $class, %arg ) = @_;
     my $kind = $arg{kind};
@@ -29,7 +25,6 @@ sub throw {
     ## no critic (ErrorHandling::RequireCarping) -- Preserve the exception object for callers.
     die bless {%arg}, $class;
 }
-
 sub message {
     my ($self) = @_;
     return $self->{message} if defined $self->{message};
