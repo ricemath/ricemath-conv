@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from ricemath_conv import _native
 
+KIND_MASK = 0xFF
 SET_BITS = {
     "expected": 1,
     "found": 2,
@@ -25,7 +26,7 @@ class ConvError(Exception):
         self.kind_name = name.decode() if name else ""
         self.name = detail.field.decode(errors="replace")
         self.reason = detail.reason.decode(errors="replace")
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status > KIND_MASK else None
         for field, bit in SET_BITS.items():
             setattr(self, field, getattr(detail, field) if detail.set & bit else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
