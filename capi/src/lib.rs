@@ -192,9 +192,15 @@ macro_rules! abi {
     (out) => { *mut usize };
 }
 macro_rules! null {
-    ($value:ident, input) => { $value.is_null() };
-    ($value:ident, output) => { $value.is_null() };
-    ($value:ident, scratch) => { $value.is_null() };
+    ($value:ident, input) => {
+        $value.is_null()
+    };
+    ($value:ident, output) => {
+        $value.is_null()
+    };
+    ($value:ident, scratch) => {
+        $value.is_null()
+    };
     ($value:ident, usize) => {
         false
     };
@@ -278,7 +284,9 @@ static VERSION: [u8; ricemath_conv::VERSION.len() + 1] = version_bytes();
 /// Return the core version as a static NUL-terminated string.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_conv_version() -> *const c_char {
-    VERSION.a/// C complex storage; scratch contents are unspecified, including field order during use.
+    VERSION.as_ptr().cast()
+}
+/// C complex storage; scratch contents are unspecified, including field order during use.
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 pub struct RmConvComplex<T> {
@@ -289,13 +297,24 @@ pub struct RmConvComplex<T> {
 }
 impl<T> From<ricemath_conv::Complex<T>> for RmConvComplex<T> {
     fn from(value: ricemath_conv::Complex<T>) -> Self {
-        Self { re: value.re, im: value.im }
+        Self {
+            re: value.re,
+            im: value.im,
+        }
     }
 }
 fn mode(value: i32, params: &[&[&str]]) -> Result<Mode, Fault> {
     match value {
-        0 => Ok(Mode::Full), 1 => Ok(Mode::Same), 2 => Ok(Mode::Valid),
-        _ => Err(fault_of(&Error::InvalidInput { name: "mode", reason: "must be 0, 1 or 2" }, params)),
+        0 => Ok(Mode::Full),
+        1 => Ok(Mode::Same),
+        2 => Ok(Mode::Valid),
+        _ => Err(fault_of(
+            &Error::InvalidInput {
+                name: "mode",
+                reason: "must be 0, 1 or 2",
+            },
+            params,
+        )),
     }
 }
 macro_rules! read {
@@ -311,7 +330,8 @@ macro_rules! write {
     }};
 }
 unsafe fn workspace<'a, T: ricemath_conv::Float>(
-    p: *mut RmConvComplex<T>, n: usize,
+    p: *mut RmConvComplex<T>,
+    n: usize,
 ) -> &'a mut [ricemath_conv::Complex<T>] {
     const {
         assert!(size_of::<RmConvComplex<T>>() == size_of::<ricemath_conv::Complex<T>>());
@@ -342,8 +362,6 @@ export!("Core convolve; returns the written sample count.", rm_conv_convolve, rm
 export!("Core correlate; returns the written sample count.", rm_conv_correlate, rm_conv_correlate_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, out: output, nout: usize, written: out), params, written, ricemath_conv::direct::correlate, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout)));
 export!("Core fftconvolve; returns the written sample count.", rm_conv_fftconvolve, rm_conv_fftconvolve_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::fftconv::fftconvolve, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
 export!("Core fftcorrelate; returns the written sample count.", rm_conv_fftcorrelate, rm_conv_fftcorrelate_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::fftconv::fftcorrelate, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
-s_ptr().cast()
-}
 export!("Return the output length in samples; modes 0/1/2 are full/same/valid.", rm_conv_output_len, rm_conv_output_len_f32,
 (nx: usize, nk: usize, mode: mode, out: out), |params, nx, nk, mode, out| {
     let mode = match mode { 0 => Mode::Full, 1 => Mode::Same, 2 => Mode::Valid,
@@ -425,6 +443,7 @@ mod tests {
                 let mut scratch = std::vec![ricemath_conv::Complex::<$real>::ZERO;
                     ricemath_conv::fft_scratch_len(x.len(), k.len()).unwrap()];
                 let mut c_scratch = std::vec![RmConvComplex::from(ricemath_conv::Complex::<$real>::ZERO); scratch.len()];
+                let _ = (&mut scratch, &mut c_scratch);
                 let mut n = 73;
                 let mut detail = RmConvErrorDetail::default();
                 let expected_n = core_call!($kind, ricemath_conv::$module::$core, x, k, expected, scratch).unwrap();
@@ -461,18 +480,89 @@ mod tests {
             }
         };
     }
-    macro_rules! output_position { (circular) => {6}; (two_d) => {8}; (direct) => {7}; (fft) => {9}; }
+    macro_rules! output_position {
+        (circular) => {
+            6
+        };
+        (two_d) => {
+            8
+        };
+        (direct) => {
+            7
+        };
+        (fft) => {
+            9
+        };
+    }
     macro_rules! core_call {
-        (circular, $f:path, $x:ident, $k:ident, $o:ident, $s:ident) => { $f(&$x, &$k, &mut $o) };
-        (two_d, $f:path, $x:ident, $k:ident, $o:ident, $s:ident) => { $f(&$x, 1, &$k, 1, &mut $o) };
-        (direct, $f:path, $x:ident, $k:ident, $o:ident, $s:ident) => { $f(&$x, &$k, Mode::Full, &mut $o) };
-        (fft, $f:path, $x:ident, $k:ident, $o:ident, $s:ident) => { $f(&$x, &$k, Mode::Full, &mut $o, &mut $s) };
+        (circular, $f:path, $x:ident, $k:ident, $o:ident, $s:ident) => {
+            $f(&$x, &$k, &mut $o)
+        };
+        (two_d, $f:path, $x:ident, $k:ident, $o:ident, $s:ident) => {
+            $f(&$x, 1, &$k, 1, &mut $o)
+        };
+        (direct, $f:path, $x:ident, $k:ident, $o:ident, $s:ident) => {
+            $f(&$x, &$k, Mode::Full, &mut $o)
+        };
+        (fft, $f:path, $x:ident, $k:ident, $o:ident, $s:ident) => {
+            $f(&$x, &$k, Mode::Full, &mut $o, &mut $s)
+        };
     }
     macro_rules! c_call {
-        (circular, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => { $f($x.as_ptr(), $x.len(), $k.as_ptr(), $k.len(), $o.as_mut_ptr(), $o.len(), $n, $d) };
-        (two_d, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => { $f($x.as_ptr(), $x.len(), 1, $k.as_ptr(), $k.len(), 1, $o.as_mut_ptr(), $o.len(), $n, $d) };
-        (direct, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => { $f($x.as_ptr(), $x.len(), $k.as_ptr(), $k.len(), 0, $o.as_mut_ptr(), $o.len(), $n, $d) };
-        (fft, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => { $f($x.as_ptr(), $x.len(), $k.as_ptr(), $k.len(), 0, $s.as_mut_ptr(), $s.len(), $o.as_mut_ptr(), $o.len(), $n, $d) };
+        (circular, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => {
+            $f(
+                $x.as_ptr(),
+                $x.len(),
+                $k.as_ptr(),
+                $k.len(),
+                $o.as_mut_ptr(),
+                $o.len(),
+                $n,
+                $d,
+            )
+        };
+        (two_d, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => {
+            $f(
+                $x.as_ptr(),
+                $x.len(),
+                1,
+                $k.as_ptr(),
+                $k.len(),
+                1,
+                $o.as_mut_ptr(),
+                $o.len(),
+                $n,
+                $d,
+            )
+        };
+        (direct, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => {
+            $f(
+                $x.as_ptr(),
+                $x.len(),
+                $k.as_ptr(),
+                $k.len(),
+                0,
+                $o.as_mut_ptr(),
+                $o.len(),
+                $n,
+                $d,
+            )
+        };
+        (fft, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => {
+            $f(
+                $x.as_ptr(),
+                $x.len(),
+                $k.as_ptr(),
+                $k.len(),
+                0,
+                $s.as_mut_ptr(),
+                $s.len(),
+                $o.as_mut_ptr(),
+                $o.len(),
+                $n,
+                $d,
+            )
+        };
     }
     row_tests!(row_f64, f64, "../../tests/fixtures/values.tsv",
         [rm_conv_fft_len => fft_len(8, 2), rm_conv_fft_scratch_len => fft_scratch_len(8, 2), rm_conv_oa_block_len => oa_block_len(8, 2), rm_conv_oa_scratch_len => oa_scratch_len(8, 2), rm_conv_stream_scratch_len => stream_scratch_len(8, 2), rm_conv_wiener_scratch_len => wiener_scratch_len(8)],
