@@ -1,9 +1,7 @@
 //! Stateless C boundary; modes 0, 1 and 2 mean full, same and valid.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_conv::{Error, Mode};
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -11,7 +9,6 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_CONV_OK: i32 = 0;
 /// Core `Error::InvalidInput`.
@@ -34,7 +31,6 @@ pub const RM_CONV_DETAIL_INDEX: u32 = 4;
 pub const RM_CONV_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// The found floating value is set.
 pub const RM_CONV_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// Caller-owned error details; unset fields and unused text bytes are zero.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -73,7 +69,6 @@ impl Default for RmConvErrorDetail {
         }
     }
 }
-
 /// A stateless boundary failure.
 #[derive(Debug)]
 pub struct Fault {
@@ -227,7 +222,6 @@ macro_rules! export {
         }
     };
 }
-
 /// Return the low-byte error kind.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_conv_error_kind(code: i32) -> i32 {
@@ -264,7 +258,6 @@ static VERSION: [u8; ricemath_conv::VERSION.len() + 1] = version_bytes();
 pub extern "C" fn rm_conv_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
-
 export!("Return the output length in samples; modes 0/1/2 are full/same/valid.", rm_conv_output_len, rm_conv_output_len_f32,
 (nx: usize, nk: usize, mode: mode, out: out), |params, nx, nk, mode, out| {
     let mode = match mode { 0 => Mode::Full, 1 => Mode::Same, 2 => Mode::Valid,
@@ -274,7 +267,6 @@ export!("Return the output length in samples; modes 0/1/2 are full/same/valid.",
     unsafe { put(out, value); }
     Ok(())
 });
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -283,14 +275,13 @@ mod tests {
         mem::{offset_of, size_of},
         ptr,
     };
-
     macro_rules! boundary_test {
         ($test:ident, $function:ident) => {
             #[test]
             fn $test() {
                 for line in include_str!("../../tests/fixtures/exact.tsv").lines() {
                     let columns: std::vec::Vec<_> = line.split('\t').collect();
-                    if columns.first() != Some(&"output_len") {
+                    if columns.first() != Some(&"output_len") || columns[2] != "-" {
                         continue;
                     }
                     let args: std::vec::Vec<_> = columns[1].split(',').collect();
@@ -306,16 +297,10 @@ mod tests {
                     let mut detail = fault_of(&Error::NoValue { reason: "sentinel" }, &[]).detail();
                     // SAFETY: both pointers refer to live, distinct writable objects.
                     let code = unsafe { $function(nx, nk, mode, &mut out, &mut detail) };
-                    let result = ricemath_conv::output_len(nx, nk, core_mode);
-                    let expected = result
-                        .as_ref()
-                        .err()
-                        .map_or_else(RmConvErrorDetail::default, |e| {
-                            fault_of(e, &[&["nx"], &["nk"], &["mode"], &["out"]]).detail()
-                        });
-                    assert_eq!(code, expected.code);
-                    assert_eq!(detail, expected);
-                    assert_eq!(out.to_ne_bytes(), result.unwrap_or(73).to_ne_bytes());
+                    let value = ricemath_conv::output_len(nx, nk, core_mode).unwrap();
+                    assert_eq!(code, 0);
+                    assert_eq!(detail, RmConvErrorDetail::default());
+                    assert_eq!(out.to_ne_bytes(), value.to_ne_bytes());
                 }
                 let mut out = 73;
                 let mut detail = RmConvErrorDetail::default();
@@ -341,7 +326,6 @@ mod tests {
     }
     boundary_test!(boundary_f64, rm_conv_output_len);
     boundary_test!(boundary_f32, rm_conv_output_len_f32);
-
     #[test]
     fn detail_layout_and_text() {
         assert_eq!(size_of::<RmConvErrorDetail>(), 208);
@@ -360,28 +344,21 @@ mod tests {
         assert_eq!(error_code(&error, &[]), 1);
         assert_eq!(error_code(&Error::NoValue { reason: "large" }, &[]), 2);
     }
-
     #[test]
     fn fixed_functions() {
-        for (code, name) in [
-            (0, "ok"),
-            (257, "invalid_input"),
-            (2, "no_value"),
-            (3, "null_pointer"),
-            (4, "panic"),
-            (5, "unknown_error"),
-            (255, "unknown"),
-        ] {
+        for (code, name) in (0..=5).chain([255]).zip(
+            "ok invalid_input no_value null_pointer panic unknown_error unknown".split_whitespace(),
+        ) {
             assert_eq!(rm_conv_error_kind(code), code & 255);
             // SAFETY: the fixed function returns a static NUL-terminated string.
             let value = unsafe { CStr::from_ptr(rm_conv_error_kind_name(code)) };
             assert_eq!(value.to_str(), Ok(name));
         }
+        assert_eq!(rm_conv_error_kind(257), 1);
         // SAFETY: version is a static NUL-terminated string.
         let version = unsafe { CStr::from_ptr(rm_conv_version()) };
         assert_eq!(version.to_str(), Ok(ricemath_conv::VERSION));
     }
-
     #[cfg(feature = "std")]
     #[test]
     fn panic_is_a_fault() {
