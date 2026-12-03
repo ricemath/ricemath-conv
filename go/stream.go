@@ -46,10 +46,7 @@ func NewOverlapSave[T Float, S Sample[T, S]](k []S, block uint, scratch []Comple
 }
 
 func (s *OverlapSave[T, S]) transform(input, output []S) error {
-	clear(s.work)
-	for i, v := range s.history {
-		s.work[i] = v.ToComplex()
-	}
+	load[T](s.work, s.history, false)
 	for i, v := range input {
 		s.work[len(s.history)+i] = v.ToComplex()
 	}
@@ -141,11 +138,12 @@ func ComputeOverlapSave[T Float, S Sample[T, S]](x, k []S, block uint, out []S, 
 	if uint(len(out)) < total {
 		return 0, invalid("out", "too short")
 	}
-	for at := 0; at < len(x); at += int(min(block, uint(len(x)-at))) {
+	for at := 0; at < len(x); {
 		m := int(min(block, uint(len(x)-at)))
 		if _, err = s.Process(x[at:at+m], out[at:at+m]); err != nil {
 			return 0, err
 		}
+		at += m
 	}
 	if _, err = s.Flush(out[len(x):]); err != nil {
 		return 0, err
@@ -245,10 +243,8 @@ func ComputeDirectFir[T Float, S Sample[T, S]](x, k, out, history []S) (uint, er
 	if uint(len(out)) < n {
 		return 0, invalid("out", "too short")
 	}
-	fir, err := NewDirectFir[T](k, history)
-	if err != nil {
-		return 0, err
-	}
+	clear(history)
+	fir := DirectFir[T, S]{k: k, history: history}
 	if _, err = fir.Process(x, out[:len(x)]); err != nil {
 		return 0, err
 	}
