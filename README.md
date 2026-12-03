@@ -2,6 +2,8 @@
 
 Compute one-dimensional discrete convolution, correlation and Wiener deconvolution in Rust for scientific and engineering signals, using direct sums, the Cooley–Tukey radix-2 FFT, overlap-add or streaming overlap-save.
 
+A pure Go port of every function is in `go/` (package `conv`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Status: release 0.1 is ready for the owner's decision
 
 All rows of release 0.1 are done: the modes and length helpers, the direct, FFT, overlap-add and
