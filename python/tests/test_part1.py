@@ -14,7 +14,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_conv as rc
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +24,7 @@ LEN_FUNCTIONS = ("fft_len", "fft_scratch_len", "oa_block_len", "oa_scratch_len")
 # name -> two argument tuples; an int under "out"/"scratch" is the buffer length.
 CASES: dict[str, tuple[tuple[object, ...], tuple[object, ...]]] = {
     "output_len": ((5, 3, 0), (7, 4, 2)),
-    **{n: ((5, 3), (100, 9)) for n in LEN_FUNCTIONS},
+    **dict.fromkeys(LEN_FUNCTIONS, ((5, 3), (100, 9))),
     "stream_scratch_len": ((3, 8), (9, 32)),
     "wiener_scratch_len": ((5,), (40,)),
     "circular_convolve": ((XA, [0.5, 0.25, 0.0], 3), (XB, [0.125, 1.0, -0.5, 0.0], 4)),
@@ -91,18 +90,15 @@ ERRORS = [
 ]
 
 
-@pytest.mark.parametrize(("name", "args", "status", "field", "position"), ERRORS)
+@pytest.mark.parametrize("case", ERRORS)
 @pytest.mark.parametrize("single", [False, True])
 def test_error_class(
-    name: str,
-    args: tuple[object, ...],
-    status: int | None,
-    field: str | None,
-    position: int | None,
+    case: tuple[str, tuple[object, ...], int | None, str | None, int | None],
     *,
     single: bool,
 ) -> None:
     """An error input raises the class with the status, name and position of the C call."""
+    name, args, status, field, position = case
     try:
         run(name, args, single=single)
     except rc.ConvError as err:
