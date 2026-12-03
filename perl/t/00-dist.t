@@ -74,11 +74,11 @@ exec "$PERL_GATE_REAL_PERL" "$@"
 SH
     close $shim;
     chmod 0755, "$bin/perl";
-    local $ENV{PATH} = "$bin:$ENV{PATH}";
+    local $ENV{PATH}                = "$bin:$ENV{PATH}";
     local $ENV{PERL_GATE_REAL_PERL} = $^X;
     my $program = "set -euo pipefail\nstep() { :; }\n$syntax";
     open my $output, '-|', 'bash', '-c', $program;
-    my $text = do { local $/; <$output> };
+    my $text    = do { local $/; <$output> };
     my $success = close $output;
     ok $success, 'syntax checks succeed without Test2';
     like $text, qr/SKIPPED: Test2::V0/x, 'missing test dependency is reported';
