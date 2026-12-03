@@ -8,3 +8,4 @@ The full gate is running; to meet the row size limit, tests now use the requeste
 A shortened test reused the success output without resetting its sentinel; corrected the test setup and reran the focused tests and gate.
 The gate passed Rust tests/docs, then Go staticcheck hit a read-only cache; rerunning with XDG_CACHE_HOME in /tmp.
 - 2026-12-03T06:21:29Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/src/lib.rs, docs/worker-notes/demand-a0a31fcbc80f4dca863fe348d999198b.md.
+- 2026-12-03T06:22:30Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/src/lib.rs, docs/worker-notes/demand-a0a31fcbc80f4dca863fe348d999198b.md.
