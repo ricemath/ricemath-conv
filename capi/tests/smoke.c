@@ -103,112 +103,142 @@ static void ref_circular(double *out, int correlate)
     CHECK(#CX " im offset", offsetof(CX, im) == sizeof(CT))
 
 /* One macro writes the checks of both types: S is the type tag, SX the function suffix. */
-#define SMOKE(S, T, CX, SX, TOL)                                                        \
-    NEAR(S, T)                                                                          \
-    static void run_##S(void)                                                           \
-    {                                                                                   \
-        T x[NX];                                                                        \
-        T k[NK];                                                                        \
-        T out[NOUT];                                                                    \
-        T lane[16];                                                                     \
-        T hist[4];                                                                      \
-        T gcv = 0;                                                                      \
-        CX scr[NSCR];                                                                   \
-        RmConvErrorDetail d;                                                            \
-        double ref[8];                                                                  \
-        size_t n = 0;                                                                   \
-        size_t w = 0;                                                                   \
-        size_t i;                                                                       \
-        int32_t m = -1;                                                                 \
-        for (i = 0; i < NX; i++) {                                                      \
-            x[i] = (T)g_xd[i];                                                          \
-        }                                                                               \
-        for (i = 0; i < NK; i++) {                                                      \
-            k[i] = (T)g_kd[i];                                                          \
-        }                                                                               \
-        memset(scr, 0, sizeof scr);                                                     \
-        memset(out, 0, sizeof out);                                                     \
-        memset(hist, 0, sizeof hist);                                                   \
-        memset(lane, 0, sizeof lane);                                                   \
-        LAYOUT(CX, T);                                                                  \
-        RUN(#S " output_len", rm_conv_output_len##SX(NX, NK, 0, &n, &d));               \
-        CHECK(#S " output_len value", n == NX + NK - 1u);                               \
-        RUN(#S " fft_len", rm_conv_fft_len##SX(NX, NK, &n, &d));                        \
-        CHECK(#S " fft_len covers full", n >= NX + NK - 1u);                            \
-        RUN(#S " fft_scratch_len", rm_conv_fft_scratch_len##SX(NX, NK, &n, &d));        \
-        CHECK(#S " fft_scratch_len fits", n > 0u && n <= NSCR);                         \
-        RUN(#S " oa_block_len", rm_conv_oa_block_len##SX(NX, NK, &n, &d));              \
-        CHECK(#S " oa_block_len", n > 0u);                                              \
-        RUN(#S " oa_scratch_len", rm_conv_oa_scratch_len##SX(NX, NK, &n, &d));          \
-        CHECK(#S " oa_scratch_len fits", n > 0u && n <= NSCR);                          \
-        RUN(#S " stream_scratch_len", rm_conv_stream_scratch_len##SX(NK, NX, &n, &d));  \
-        CHECK(#S " stream_scratch_len fits", n > 0u && n <= NSCR);                      \
-        RUN(#S " wiener_scratch_len", rm_conv_wiener_scratch_len##SX(NX, &n, &d));      \
-        CHECK(#S " wiener_scratch_len fits", n > 0u && n <= NSCR);                      \
-        RUN(#S " method_cost", rm_conv_method_cost##SX(0, NX, NK, 0, &n, &d));          \
-        CHECK(#S " method_cost", n > 0u);                                               \
-        RUN(#S " choose_method", rm_conv_choose_method##SX(NX, NK, 0, 1, &m, &d));      \
-        CHECK(#S " choose_method range", m >= 0 && m <= 2);                             \
-        ref_circular(ref, 0);                                                           \
-        RUN(#S " circular_convolve", rm_conv_circular_convolve##SX(x, NX, k, NK, out, NOUT, &w, &d)); \
-        CHECK(#S " circular_convolve value", w == NX && near_##S(out, ref, w, 0.0));    \
-        ref_circular(ref, 1);                                                           \
-        RUN(#S " circular_correlate", rm_conv_circular_correlate##SX(x, NX, k, NK, out, NOUT, &w, &d)); \
-        CHECK(#S " circular_correlate value", w == NX && near_##S(out, ref, w, 0.0));   \
-        RUN(#S " circular_convolve_2d", rm_conv_circular_convolve_2d##SX(x, NX, 2u, k, NK, 1u, out, NOUT, &w, &d)); \
-        CHECK(#S " circular_convolve_2d count", w == NX);                               \
-        RUN(#S " circular_correlate_2d", rm_conv_circular_correlate_2d##SX(x, NX, 2u, k, NK, 1u, out, NOUT, &w, &d)); \
-        CHECK(#S " circular_correlate_2d count", w == NX);                              \
-        ref_conv(ref, 0);                                                               \
-        RUN(#S " convolve", rm_conv_convolve##SX(x, NX, k, NK, 0, out, NOUT, &w, &d));  \
-        CHECK(#S " convolve value", w == NX + NK - 1u && near_##S(out, ref, w, 0.0));   \
-        ref_conv(ref, 1);                                                               \
-        RUN(#S " correlate", rm_conv_correlate##SX(x, NX, k, NK, 0, out, NOUT, &w, &d)); \
-        CHECK(#S " correlate value", w == NX + NK - 1u && near_##S(out, ref, w, 0.0));  \
-        ref_conv(ref, 0);                                                               \
-        RUN(#S " fftconvolve", rm_conv_fftconvolve##SX(x, NX, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " fftconvolve value", w == NX + NK - 1u && near_##S(out, ref, w, TOL)); \
-        RUN(#S " oaconvolve", rm_conv_oaconvolve##SX(x, NX, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " oaconvolve value", w == NX + NK - 1u && near_##S(out, ref, w, TOL)); \
-        RUN(#S " convolve_auto", rm_conv_convolve_auto##SX(x, NX, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " convolve_auto value", w == NX + NK - 1u && near_##S(out, ref, w, TOL)); \
-        ref_conv(ref, 1);                                                               \
-        RUN(#S " fftcorrelate", rm_conv_fftcorrelate##SX(x, NX, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " fftcorrelate value", w == NX + NK - 1u && near_##S(out, ref, w, TOL)); \
-        RUN(#S " oacorrelate", rm_conv_oacorrelate##SX(x, NX, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " oacorrelate value", w == NX + NK - 1u && near_##S(out, ref, w, TOL)); \
-        RUN(#S " correlate_auto", rm_conv_correlate_auto##SX(x, NX, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " correlate_auto value", w == NX + NK - 1u && near_##S(out, ref, w, TOL)); \
-        RUN(#S " convolve_batch", rm_conv_convolve_batch##SX(x, NX, g_lens, 2u, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " convolve_batch count", w == (size_t)2u * (2u + NK - 1u));                    \
-        RUN(#S " correlate_batch", rm_conv_correlate_batch##SX(x, NX, g_lens, 2u, k, NK, 0, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " correlate_batch count", w == (size_t)2u * (2u + NK - 1u));                   \
-        RUN(#S " convolve_axis", rm_conv_convolve_axis##SX(x, NX, g_shape, 0u, k, NK, 0, scr, NSCR, lane, 16u, out, NOUT, &w, &d)); \
-        CHECK(#S " convolve_axis count", w > 0u);                                       \
-        RUN(#S " correlate_axis", rm_conv_correlate_axis##SX(x, NX, g_shape, 1u, k, NK, 0, scr, NSCR, lane, 16u, out, NOUT, &w, &d)); \
-        CHECK(#S " correlate_axis count", w > 0u);                                      \
-        RUN(#S " overlap_save", rm_conv_overlap_save##SX(x, NX, k, NK, NX, scr, NSCR, hist, NK - 1u, out, NOUT, &w, &d)); \
-        CHECK(#S " overlap_save count", w == NX + NK - 1u);                            \
-        memset(hist, 0, sizeof hist);                                                   \
-        RUN(#S " direct_fir", rm_conv_direct_fir##SX(x, NX, k, NK, hist, NK - 1u, out, NOUT, &w, &d)); \
-        CHECK(#S " direct_fir value", w == NX + NK - 1u && (double)out[0] == 1.0 && (double)out[1] == 4.0 && (double)out[3] == 10.0); \
-        RUN(#S " wiener_deconvolve", rm_conv_wiener_deconvolve##SX(x, NX, k, NK, 100, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " wiener_deconvolve count", w == NX);                                  \
-        RUN(#S " wiener_deconvolve_nsr", rm_conv_wiener_deconvolve_nsr##SX(x, NX, k, NK, x, NX, scr, NSCR, out, NOUT, &w, &d)); \
-        CHECK(#S " wiener_deconvolve_nsr count", w == NX);                              \
-        RUN(#S " tikhonov_gcv", rm_conv_tikhonov_gcv##SX(x, NX, k, NK, 1, scr, NSCR, &gcv, &d)); \
-        CHECK(#S " tikhonov_gcv finite", isfinite((double)gcv));                        \
-        RUN(#S " richardson_lucy", rm_conv_richardson_lucy##SX(x, NX, k, NK, 3u, lane, 16u, out, NOUT, &w, &d)); \
-        CHECK(#S " richardson_lucy count", w == NX);                                    \
-        /* null out: null pointer code at the position of out, no write, text in detail */ \
-        n = 73u;                                                                        \
-        memset(&d, 0, sizeof d);                                                        \
-        CHECK(#S " null out code", rm_conv_output_len##SX(1u, 1u, 0, NULL, &d) == 1024 + RM_CONV_NULL_POINTER); \
-        CHECK(#S " null out field", strcmp(d.field, "out") == 0 && strcmp(d.reason, "the pointer is null") == 0); \
-        /* null detail: the code still returns, and out is not written */              \
-        CHECK(#S " null detail code", rm_conv_output_len##SX(1u, 1u, 99, &n, NULL) == 768 + RM_CONV_INVALID_INPUT); \
-        CHECK(#S " null detail no write", n == 73u);                                    \
-        CHECK(#S " null detail ok", rm_conv_output_len##SX(NX, NK, 0, &n, NULL) == RM_CONV_OK && n == NX + NK - 1u); \
+#define SMOKE(S, T, CX, SX, TOL) \
+    NEAR(S, T) \
+    typedef struct { \
+        T x[NX], k[NK], out[NOUT], lane[16], hist[4], gcv; \
+        CX scr[NSCR]; \
+        RmConvErrorDetail d; \
+        double ref[8]; \
+        size_t n, w; \
+        int32_t m; \
+    } Context_##S; \
+    static void init_##S(Context_##S *ctx) \
+    { \
+        size_t i; \
+        memset(ctx, 0, sizeof *ctx); \
+        for (i = 0; i < NX; i++) { \
+            ctx->x[i] = (T)g_xd[i]; \
+        } \
+        for (i = 0; i < NK; i++) { \
+            ctx->k[i] = (T)g_kd[i]; \
+        } \
+        memset(ctx->scr, 0, sizeof ctx->scr); \
+        memset(ctx->out, 0, sizeof ctx->out); \
+        memset(ctx->hist, 0, sizeof ctx->hist); \
+        memset(ctx->lane, 0, sizeof ctx->lane); \
+    } \
+    static void length_##S(Context_##S *ctx) \
+    { \
+        LAYOUT(CX, T); \
+        RUN(#S " output_len", rm_conv_output_len##SX(NX, NK, 0, &ctx->n, &ctx->d)); \
+        CHECK(#S " output_len value", ctx->n == NX + NK - 1u); \
+        RUN(#S " fft_len", rm_conv_fft_len##SX(NX, NK, &ctx->n, &ctx->d)); \
+        CHECK(#S " fft_len covers full", ctx->n >= NX + NK - 1u); \
+        RUN(#S " fft_scratch_len", rm_conv_fft_scratch_len##SX(NX, NK, &ctx->n, &ctx->d)); \
+        CHECK(#S " fft_scratch_len fits", ctx->n > 0u && ctx->n <= NSCR); \
+        RUN(#S " oa_block_len", rm_conv_oa_block_len##SX(NX, NK, &ctx->n, &ctx->d)); \
+        CHECK(#S " oa_block_len", ctx->n > 0u); \
+        RUN(#S " oa_scratch_len", rm_conv_oa_scratch_len##SX(NX, NK, &ctx->n, &ctx->d)); \
+        CHECK(#S " oa_scratch_len fits", ctx->n > 0u && ctx->n <= NSCR); \
+        RUN(#S " stream_scratch_len", rm_conv_stream_scratch_len##SX(NK, NX, &ctx->n, &ctx->d)); \
+        CHECK(#S " stream_scratch_len fits", ctx->n > 0u && ctx->n <= NSCR); \
+        RUN(#S " wiener_scratch_len", rm_conv_wiener_scratch_len##SX(NX, &ctx->n, &ctx->d)); \
+        CHECK(#S " wiener_scratch_len fits", ctx->n > 0u && ctx->n <= NSCR); \
+        RUN(#S " method_cost", rm_conv_method_cost##SX(0, NX, NK, 0, &ctx->n, &ctx->d)); \
+        CHECK(#S " method_cost", ctx->n > 0u); \
+        RUN(#S " choose_method", rm_conv_choose_method##SX(NX, NK, 0, 1, &ctx->m, &ctx->d)); \
+        CHECK(#S " choose_method range", ctx->m >= 0 && ctx->m <= 2); \
+    } \
+    static void direct_##S(Context_##S *ctx) \
+    { \
+        ref_circular(ctx->ref, 0); \
+        RUN(#S " circular_convolve", rm_conv_circular_convolve##SX(ctx->x, NX, ctx->k, NK, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " circular_convolve value", ctx->w == NX && near_##S(ctx->out, ctx->ref, ctx->w, 0.0)); \
+        ref_circular(ctx->ref, 1); \
+        RUN(#S " circular_correlate", rm_conv_circular_correlate##SX(ctx->x, NX, ctx->k, NK, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " circular_correlate value", ctx->w == NX && near_##S(ctx->out, ctx->ref, ctx->w, 0.0)); \
+        RUN(#S " circular_convolve_2d", rm_conv_circular_convolve_2d##SX(ctx->x, NX, 2u, ctx->k, NK, 1u, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " circular_convolve_2d count", ctx->w == NX); \
+        RUN(#S " circular_correlate_2d", rm_conv_circular_correlate_2d##SX(ctx->x, NX, 2u, ctx->k, NK, 1u, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " circular_correlate_2d count", ctx->w == NX); \
+        ref_conv(ctx->ref, 0); \
+        RUN(#S " convolve", rm_conv_convolve##SX(ctx->x, NX, ctx->k, NK, 0, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " convolve value", ctx->w == NX + NK - 1u && near_##S(ctx->out, ctx->ref, ctx->w, 0.0)); \
+        ref_conv(ctx->ref, 1); \
+        RUN(#S " correlate", rm_conv_correlate##SX(ctx->x, NX, ctx->k, NK, 0, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " correlate value", ctx->w == NX + NK - 1u && near_##S(ctx->out, ctx->ref, ctx->w, 0.0)); \
+        ref_conv(ctx->ref, 0); \
+    } \
+    static void fft_##S(Context_##S *ctx) \
+    { \
+        RUN(#S " fftconvolve", rm_conv_fftconvolve##SX(ctx->x, NX, ctx->k, NK, 0, ctx->scr, NSCR, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " fftconvolve value", ctx->w == NX + NK - 1u && near_##S(ctx->out, ctx->ref, ctx->w, TOL)); \
+        RUN(#S " oaconvolve", rm_conv_oaconvolve##SX(ctx->x, NX, ctx->k, NK, 0, ctx->scr, NSCR, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " oaconvolve value", ctx->w == NX + NK - 1u && near_##S(ctx->out, ctx->ref, ctx->w, TOL)); \
+        RUN(#S " convolve_auto", rm_conv_convolve_auto##SX(ctx->x, NX, ctx->k, NK, 0, ctx->scr, NSCR, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " convolve_auto value", ctx->w == NX + NK - 1u && near_##S(ctx->out, ctx->ref, ctx->w, TOL)); \
+        ref_conv(ctx->ref, 1); \
+        RUN(#S " fftcorrelate", rm_conv_fftcorrelate##SX(ctx->x, NX, ctx->k, NK, 0, ctx->scr, NSCR, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " fftcorrelate value", ctx->w == NX + NK - 1u && near_##S(ctx->out, ctx->ref, ctx->w, TOL)); \
+        RUN(#S " oacorrelate", rm_conv_oacorrelate##SX(ctx->x, NX, ctx->k, NK, 0, ctx->scr, NSCR, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " oacorrelate value", ctx->w == NX + NK - 1u && near_##S(ctx->out, ctx->ref, ctx->w, TOL)); \
+        RUN(#S " correlate_auto", rm_conv_correlate_auto##SX(ctx->x, NX, ctx->k, NK, 0, ctx->scr, NSCR, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " correlate_auto value", ctx->w == NX + NK - 1u && near_##S(ctx->out, ctx->ref, ctx->w, TOL)); \
+    } \
+    static void batch_##S(Context_##S *ctx) \
+    { \
+        RUN(#S " convolve_batch", rm_conv_convolve_batch##SX(ctx->x, NX, g_lens, 2u, ctx->k, NK, 0, ctx->scr, NSCR, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " convolve_batch count", ctx->w == (size_t)2u * (2u + NK - 1u)); \
+        RUN(#S " correlate_batch", rm_conv_correlate_batch##SX(ctx->x, NX, g_lens, 2u, ctx->k, NK, 0, ctx->scr, NSCR, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " correlate_batch count", ctx->w == (size_t)2u * (2u + NK - 1u)); \
+        RUN(#S " convolve_axis", rm_conv_convolve_axis##SX(ctx->x, NX, g_shape, 0u, ctx->k, NK, 0, ctx->scr, NSCR, ctx->lane, 16u, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " convolve_axis count", ctx->w > 0u); \
+        RUN(#S " correlate_axis", rm_conv_correlate_axis##SX(ctx->x, NX, g_shape, 1u, ctx->k, NK, 0, ctx->scr, NSCR, ctx->lane, 16u, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " correlate_axis count", ctx->w > 0u); \
+    } \
+    static void stream_##S(Context_##S *ctx) \
+    { \
+        RUN(#S " overlap_save", rm_conv_overlap_save##SX(ctx->x, NX, ctx->k, NK, NX, ctx->scr, NSCR, ctx->hist, NK - 1u, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " overlap_save count", ctx->w == NX + NK - 1u); \
+        memset(ctx->hist, 0, sizeof ctx->hist); \
+        RUN(#S " direct_fir", rm_conv_direct_fir##SX(ctx->x, NX, ctx->k, NK, ctx->hist, NK - 1u, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " direct_fir value", ctx->w == NX + NK - 1u && (double)ctx->out[0] == 1.0 && (double)ctx->out[1] == 4.0 && (double)ctx->out[3] == 10.0); \
+    } \
+    static void deconv_##S(Context_##S *ctx) \
+    { \
+        RUN(#S " wiener_deconvolve", rm_conv_wiener_deconvolve##SX(ctx->x, NX, ctx->k, NK, 100, ctx->scr, NSCR, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " wiener_deconvolve count", ctx->w == NX); \
+        RUN(#S " wiener_deconvolve_nsr", rm_conv_wiener_deconvolve_nsr##SX(ctx->x, NX, ctx->k, NK, ctx->x, NX, ctx->scr, NSCR, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " wiener_deconvolve_nsr count", ctx->w == NX); \
+        RUN(#S " tikhonov_gcv", rm_conv_tikhonov_gcv##SX(ctx->x, NX, ctx->k, NK, 1, ctx->scr, NSCR, &ctx->gcv, &ctx->d)); \
+        CHECK(#S " tikhonov_gcv finite", isfinite((double)ctx->gcv)); \
+        RUN(#S " richardson_lucy", rm_conv_richardson_lucy##SX(ctx->x, NX, ctx->k, NK, 3u, ctx->lane, 16u, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " richardson_lucy count", ctx->w == NX); \
+    } \
+    static void nulls_##S(Context_##S *ctx) \
+    { \
+        /* null ctx->out: null pointer code at the position of ctx->out, no write, text in detail */ \
+        ctx->n = 73u; \
+        memset(&ctx->d, 0, sizeof ctx->d); \
+        CHECK(#S " null out code", rm_conv_output_len##SX(1u, 1u, 0, NULL, &ctx->d) == 1024 + RM_CONV_NULL_POINTER); \
+        CHECK(#S " null out field", strcmp(ctx->d.field, "out") == 0 && strcmp(ctx->d.reason, "the pointer is null") == 0); \
+        /* null detail: the code still returns, and ctx->out is not written */ \
+        CHECK(#S " null detail code", rm_conv_output_len##SX(1u, 1u, 99, &ctx->n, NULL) == 768 + RM_CONV_INVALID_INPUT); \
+        CHECK(#S " null detail no write", ctx->n == 73u); \
+        CHECK(#S " null detail ok", rm_conv_output_len##SX(NX, NK, 0, &ctx->n, NULL) == RM_CONV_OK && ctx->n == NX + NK - 1u); \
+    } \
+    static void run_##S(void) \
+    { \
+        Context_##S ctx; \
+        init_##S(&ctx); \
+        length_##S(&ctx); \
+        direct_##S(&ctx); \
+        fft_##S(&ctx); \
+        batch_##S(&ctx); \
+        stream_##S(&ctx); \
+        deconv_##S(&ctx); \
+        nulls_##S(&ctx); \
     }
 
 static void check_run(const char *label, int32_t code, const RmConvErrorDetail *detail)
@@ -216,7 +246,8 @@ static void check_run(const char *label, int32_t code, const RmConvErrorDetail *
     CHECK(label, code == 0 && detail->code == 0 && detail->set == 0u);
 }
 
-#define RUN(label, call) (memset(&d, 0, sizeof d), check_run(label, (call), &d))
+#define RUN(label, call) \
+    (memset(&ctx->d, 0, sizeof ctx->d), check_run(label, (call), &ctx->d))
 
 SMOKE(f64, double, RmConvComplex, , 1e-9)
 SMOKE(f32, float, RmConvComplex_f32, _f32, 1e-4)
