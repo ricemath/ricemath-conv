@@ -222,5 +222,11 @@ and `reason`.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-placeholder
+version: "0.1.0"
+f64.fftLen(3, 2): 4
+f32.convolve([1, 2, 3], [1, 2], full): [1,4,7,6]
+f64.correlate([1, 2, 3], [0, 1], same): [1,2,3]
+f64.circularConvolve([1, 2, 3, 4], [1, 1]): [5,3,5,7]
+f64.outputLen(5, 3, valid): 3
+error: 1 invalid_input nx must not be 0
 ```
