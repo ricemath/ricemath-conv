@@ -282,9 +282,8 @@ func firRow[T Float, S Sample[T, S]](t *testing.T, r floatRow) ([]S, error) {
 	return out[:n], nil
 }
 
-func replayFir[T Float](t *testing.T, name string) {
+func replayFir[T Float](t *testing.T, name string, data []byte) {
 	t.Helper()
-	data := must(os.ReadFile("../tests/data/" + name))
 	all := make([]floatRow, 0, 14)
 	for _, line := range strings.Split(string(data), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
@@ -322,8 +321,8 @@ func replayFir[T Float](t *testing.T, name string) {
 }
 
 func TestComputeDirectFirReferenceRowsSplitsAndEdgeCases(t *testing.T) {
-	replayFir[float64](t, "direct_fir.tsv")
-	replayFir[float32](t, "direct_fir_f32.tsv")
+	replayFir[float64](t, "direct_fir.tsv", must(os.ReadFile("../tests/data/direct_fir.tsv")))
+	replayFir[float32](t, "direct_fir_f32.tsv", must(os.ReadFile("../tests/data/direct_fir_f32.tsv")))
 	firEdges[float64, Real[float64]](t)
 	firEdges[float32, Real[float32]](t)
 	firEdges[float64, Complex[float64]](t)
