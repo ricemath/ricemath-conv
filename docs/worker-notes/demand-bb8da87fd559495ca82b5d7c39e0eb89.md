@@ -10,3 +10,4 @@ Full gate passed no_std tests, rustdoc, and the microcontroller build and is now
 Gate stopped at existing staticcheck because its home cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME directed to target/gate-cache; this is an invocation-only environment adjustment.
 Simulated missing FFI::Platypus, Test2::V0, and perlcritic for the complete appended Perl gate section: all expected SKIPPED lines appeared and it ended GATE GREEN. Full gate rerun is continuing with a writable cache.
 Writable-cache rerun passed staticcheck/golangci-lint (0 issues), Go race tests, and benchmarks; cross builds are running. No additional source changes are needed.
+- 2026-12-03T14:30:09Z launcher: no commit for 60 s; 371 s elapsed. Files changed so far: docs/worker-notes/demand-bb8da87fd559495ca82b5d7c39e0eb89.md, perl/t/00-dist.t, tools/gate.sh.
