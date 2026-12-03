@@ -46,7 +46,8 @@ func TestWienerDeconvolveRecoveryIncreasingSnrAndZeroKernel(t *testing.T) {
 		requireWiener(t, must(WienerDeconvolve(y, k, snr, out, sc)) == uint(len(y)), "length")
 		var d float64
 		for i, v := range x {
-			d += math.Pow(out[i].Value-v.Value, 2)
+			delta := out[i].Value - v.Value
+			d += delta * delta
 		}
 		requireWiener(t, d <= previous, "increasing SNR", snr, d, previous)
 		previous = d
@@ -142,6 +143,14 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 		return
 	}
 	requireWiener(t, err == nil, c, err)
+	checkWienerBounds[T](t, c, actual, rl)
+	if !rl {
+		wienerProperties(t, y, k, sc)
+	}
+}
+
+func checkWienerBounds[T Float](t *testing.T, c []string, actual [][2]float64, rl bool) {
+	t.Helper()
 	bound := num(c[10]) * (float64(epsilon[T]())*num(c[11]) + float64(minPositive[T]()))
 	if rl {
 		bound = num(c[10]) * num(c[11])
@@ -158,9 +167,6 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 		}
 		requireWiener(t, len(checks(r, actual, expected, nil, unit, &report, strings.Join(c[:2], " "))) == 0, "bounds", c, actual)
 	}
-	if !rl {
-		wienerProperties(t, y, k, sc)
-	}
 }
 
 func replayWienerData[T Float](t *testing.T) {
@@ -170,7 +176,7 @@ func replayWienerData[T Float](t *testing.T) {
 			file = name + "_f32.tsv"
 		}
 		count := 0
-		for _, line := range strings.Split(string(must(os.ReadFile("../tests/data/"+file))), "\n") {
+		for _, line := range strings.Split(string(must(os.ReadFile(filepath.Clean("../tests/data/"+file)))), "\n") {
 			if line == "" || strings.HasPrefix(line, "#") {
 				continue
 			}
