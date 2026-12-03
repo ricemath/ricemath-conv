@@ -10,7 +10,9 @@ import (
 
 type recorder struct{ msgs []string }
 
-func (r *recorder) Errorf(format string, args ...any) { r.msgs = append(r.msgs, fmt.Sprintf(format, args...)) }
+func (r *recorder) Errorf(format string, args ...any) {
+	r.msgs = append(r.msgs, fmt.Sprintf(format, args...))
+}
 
 func logReport(t *testing.T, name string, r Report) {
 	t.Helper()
@@ -141,8 +143,10 @@ func TestModeMethodStrings(t *testing.T) {
 }
 
 func guardRow(o float64) floatRow {
-	return floatRow{function: "f", caseName: "c", kind: "r", mode: "full", param: "-", x: []float64{1},
-		k: []float64{1}, o: []float64{o}, tol: "elem", factor: 4, scale: []float64{1}}
+	return floatRow{
+		function: "f", caseName: "c", kind: "r", mode: "full", param: "-", x: []float64{1},
+		k: []float64{1}, o: []float64{o}, tol: "elem", factor: 4, scale: []float64{1},
+	}
 }
 
 func echo(scale float64) func(Case[Real[float64]]) ([]Real[float64], error) {
