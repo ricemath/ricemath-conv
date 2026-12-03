@@ -1,4 +1,4 @@
-package Math::RiceMath::Conv::Test::Dist;
+#!/usr/bin/env perl
 
 use 5.020;
 use strict;
@@ -52,5 +52,3 @@ subtest 'Given Cargo.toml, when compared, then VERSION agrees' => sub {
 };
 
 done_testing;
-
-1;
