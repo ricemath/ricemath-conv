@@ -27,7 +27,7 @@ typedef struct RmConvErrorDetail { int32_t code; uint32_t set; uint64_t expected
 typedef struct RmConvComplex { double re; double im; } RmConvComplex;
 typedef struct RmConvComplex_f32 { float re; float im; } RmConvComplex_f32;
 /* Core `fft_len` length helper. */
-int32_t rm_conv_fft_len(size_t nxx,size_t nk, size_t *out, RmConvErrorDetail *detail);
+int32_t rm_conv_fft_len(size_t nx, size_t nk, size_t *out, RmConvErrorDetail *detail);
 /* Core `fft_len` length helper. */
 int32_t rm_conv_fft_len_f32(size_t nx, size_t nk, size_t *out, RmConvErrorDetail *detail);
 /* Core `fft_scratch_len` length helper. */
@@ -155,6 +155,7 @@ int32_t rm_conv_error_kind(int32_t code);
 /* Return a static NUL-terminated kind name. */
 const char *rm_conv_error_kind_name(int32_t code);
 /* Return the core version as a static NUL-terminated string. */
+const char *rm_conv_version(void);
 #ifdef __cplusplus
 }
 #endif
