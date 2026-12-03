@@ -4,3 +4,6 @@ Run focused typing, lint and replay tests, then the declared project gate.
 Converted vector headers and lengths to explicit integers; replay counts now narrow before slicing.
 Pyright reports zero errors; Ruff lint and formatting pass. Replay: 3390 rows, 5 tests passed in 0.91 s.
 Full Python suite exposed setup failures; inspect the required test environment before retrying. Gate is running.
+Full Python suite: 90 passed, 63 failed in unchanged test_part1.py (empty EXPECTED table, error expectation, export-count assertion). These are outside the authorized fix.
+Gate reached Go staticcheck, then failed because its default cache is read-only. Retry with XDG_CACHE_HOME in target/.
+Regenerated native results from the Rust example: END 3390. Focused replay passed all 5 tests in 0.46 s.
