@@ -55,24 +55,8 @@ detail does not set them.
 
 =head1 METHODS
 
-=over 4
-
-=item throw
-
-Class method. Takes field names and values and dies with an object.
-
-=item message
-
-The text of the error. The object stringifies to it.
-
-=item status, kind, kind_name, field, reason, position
-
-The C code, its low byte, the kind name, and the C detail text and argument index.
-
-=item expected, found, index, expected_value, found_value
-
-Number fields of the C detail.
-
-=back
+C<throw(%fields)> dies with an object; C<message> is its text. Accessors: C<status>,
+C<kind>, C<kind_name>, C<field>, C<reason>, C<position>, C<expected>, C<found>,
+C<index>, C<expected_value>, C<found_value>.
 
 =cut

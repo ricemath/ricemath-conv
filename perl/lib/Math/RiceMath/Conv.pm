@@ -122,15 +122,9 @@ written values. Modes: 0 full, 1 same, 2 valid.
 
 =item output_len(nx, nk, mode), fft_len(nx, nk), fft_scratch_len(nx, nk), oa_block_len(nx, nk), oa_scratch_len(nx, nk), stream_scratch_len(nk, block), wiener_scratch_len(ny)
 
-Length functions; each has an C<_f32> twin.
-
 =item circular_convolve(x, k, out), circular_correlate(x, k, out), circular_convolve_2d(x, rows, k, k_rows, out), circular_correlate_2d(x, rows, k, k_rows, out)
 
-Circular functions; each has an C<_f32> twin.
-
 =item convolve(x, k, mode, out), correlate(x, k, mode, out), fftconvolve(x, k, mode, out, scratch), fftcorrelate(x, k, mode, out, scratch)
-
-Direct and FFT functions; each has an C<_f32> twin.
 
 =back
 
