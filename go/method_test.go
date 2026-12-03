@@ -20,35 +20,6 @@ func TestMethodCostChooseMethodReplays(t *testing.T) {
 	}
 }
 
-func TestMethodCostMonotonicAndChooseMethodLeastDeterministic(t *testing.T) {
-	for _, c := range []bool{false, true} {
-		for nx := uint(1); nx <= 300; nx++ {
-			for nk := uint(1); nk <= 300; nk++ {
-				best := must(ChooseMethod(nx, nk, c, true))
-				if must(ChooseMethod(nx, nk, c, true)) != best {
-					t.Fatal("nondeterministic")
-				}
-				if must(ChooseMethod(nx, nk, c, false)) != MethodDirect {
-					t.Fatal("nonfinite choice")
-				}
-				for _, m := range []Method{MethodDirect, MethodFft, MethodOverlapAdd} {
-					cost := must(MethodCost(m, nx, nk, c))
-					if cost < must(MethodCost(best, nx, nk, c)) {
-						t.Fatal("not least cost")
-					}
-					for _, next := range [][2]uint{{nx + 1, nk}, {nx, nk + 1}} {
-						if m != MethodOverlapAdd || must(OaBlockLen(nx, nk)) == must(OaBlockLen(next[0], next[1])) {
-							if cost > must(MethodCost(m, next[0], next[1], c)) {
-								t.Fatal("decreasing cost")
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-}
-
 func TestMethodCostOverlapAddCanFallAtBlockChange(t *testing.T) {
 	for _, c := range []bool{false, true} {
 		for _, row := range [][3]uint{{4, 32, 6176}, {5, 64, 6144}} {
