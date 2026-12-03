@@ -34,6 +34,7 @@ my @FUNC = (
     [ fftconv  => fftcorrelate          => qw(x k mode out scratch) ],
 );
 my @CLASS = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
+
 sub doubles {
     my ($text) = @_;
     return $text eq q{-} ? () : map { unpack 'd>', pack 'H16', $_ } split /,/x, $text;
@@ -56,6 +57,7 @@ while ( my $line = <$fh> ) {
 close $fh;
 
 # Builds the argument list of a fixture row: the flat row values become the named arguments.
+
 sub row_args {
     my ( $f,    $suffix, $row, $size ) = @_;
     my ( undef, $name,   @names ) = @{$f};
@@ -76,6 +78,7 @@ sub row_args {
     }
     return [ @arg{@names} ];
 }
+
 sub bits {
     my ( $suffix, @v ) = @_;
     return [ map { unpack 'H*', pack( $suffix ? 'f' : 'd>', $_ ) } @v ];
@@ -102,6 +105,7 @@ for my $f (@FUNC) {
 }
 
 # The replay carries WASM kinds; C additionally encodes the argument position.
+
 sub c_field_position {
     my ( $module, $field ) = @_;
     $field = 'k' if $module ne 'mode' && $field eq 'nk';
