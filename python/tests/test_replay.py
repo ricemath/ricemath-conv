@@ -108,7 +108,7 @@ def _batch(
     buffer: Callable[[int], array.array],
 ) -> list[float]:
     """Prepare and replay a batch call."""
-    mode, nx, nl = args[:3]
+    mode, nx, nl = (int(value) for value in args[:3])
     x = args[3 : 3 + nx]
     lens = [int(v) for v in args[3 + nx : 3 + nx + nl]]
     k = args[3 + nx + nl :]
@@ -118,7 +118,7 @@ def _batch(
         size = max(size, scratch_len(length, len(k)))
     out = buffer(n)
     count = function(x, lens, k, mode, out, buffer(2 * size))
-    return list(out[:count])
+    return list(out[: int(count)])
 
 
 def _axis(
@@ -127,14 +127,16 @@ def _axis(
     buffer: Callable[[int], array.array],
 ) -> list[float]:
     """Prepare and replay an axis call."""
-    rows, cols, axis, mode, nx = args[:5]
+    rows, cols, axis, mode, nx = (int(value) for value in args[:5])
     x, k = args[5 : 5 + nx], args[5 + nx :]
     length = (rows, cols)[axis] if axis < 2 else 0
     m = rc.output_len(length, len(k), mode)
     out = buffer(m * cols if axis == 0 else rows * m)
     size = scratch_len(length, len(k))
-    count = function(x, (rows, cols), axis, k, mode, out, buffer(2 * size), buffer(rows + m))
-    return list(out[:count])
+    count = function(
+        x, (rows, cols), axis, k, mode, out, buffer(2 * size), buffer(rows + m)
+    )
+    return list(out[: int(count)])
 
 
 def _circular(
@@ -145,12 +147,12 @@ def _circular(
     """Prepare and replay a circular call."""
     name = function.__name__.removesuffix("_f32")
     offset = 2 if name.endswith("_2d") else 0
-    nx = args[offset]
+    nx = int(args[offset])
     x, k = args[offset + 1 : offset + 1 + nx], args[offset + 1 + nx :]
     out = buffer(nx)
     call_args = (x, args[0], k, args[1], out) if offset else (x, k, out)
     count = function(*call_args)
-    return list(out[:count])
+    return list(out[: int(count)])
 
 
 def _stream(
@@ -161,15 +163,15 @@ def _stream(
     """Prepare and replay a stream call."""
     name = function.__name__.removesuffix("_f32")
     offset = int(name == "overlap_save")
-    nx = args[offset]
+    nx = int(args[offset])
     x, k = args[offset + 1 : offset + 1 + nx], args[offset + 1 + nx :]
     out, history = buffer(max(0, nx + len(k) - 1)), buffer(max(0, len(k) - 1))
     if offset:
-        size = rc.stream_scratch_len(len(k), args[0])
+        size = rc.stream_scratch_len(len(k), int(args[0]))
         count = function(x, k, args[0], out, buffer(2 * size), history)
     else:
         count = function(x, k, out, history)
-    return list(out[:count])
+    return list(out[: int(count)])
 
 
 def _wiener(
@@ -180,17 +182,18 @@ def _wiener(
     """Prepare and replay a wiener call."""
     name = function.__name__.removesuffix("_f32")
     nsr = name == "wiener_deconvolve_nsr"
-    ny = args[0] if nsr else args[1]
+    ny = int(args[0] if nsr else args[1])
+    nk = int(args[1]) if nsr else 0
     y = args[2 : 2 + ny]
-    k = args[2 + ny : 2 + ny + args[1]] if nsr else args[2 + ny :]
-    scalar = args[2 + ny + args[1] :] if nsr else args[0]
+    k = args[2 + ny : 2 + ny + nk] if nsr else args[2 + ny :]
+    scalar = args[2 + ny + nk :] if nsr else args[0]
     out = buffer(ny)
     size = rc.wiener_scratch_len(ny)
     if name == "tikhonov_gcv":
         return [float(function(y, k, scalar, buffer(2 * size)))]
     work = buffer(4 * ny if name == "richardson_lucy" else 2 * size)
     count = function(y, k, scalar, out, work)
-    return list(out[:count])
+    return list(out[: int(count)])
 
 
 def _linear(
@@ -200,7 +203,7 @@ def _linear(
 ) -> list[float]:
     """Prepare and replay a linear convolution or correlation call."""
     name = function.__name__.removesuffix("_f32")
-    mode, nx = args[:2]
+    mode, nx = (int(value) for value in args[:2])
     x, k = args[2 : 2 + nx], args[2 + nx :]
     out = buffer(rc.output_len(nx, len(k), mode))
     if name in {"convolve", "correlate"}:
@@ -213,7 +216,7 @@ def _linear(
         else:
             size = scratch_len(nx, len(k))
         count = function(x, k, mode, out, buffer(2 * size))
-    return list(out[:count])
+    return list(out[: int(count)])
 
 
 def call_row(row: Row) -> list[float]:
@@ -247,7 +250,12 @@ def call_row(row: Row) -> list[float]:
         adapter = _circular
     elif name in {"overlap_save", "direct_fir"}:
         adapter = _stream
-    elif name in {"wiener_deconvolve", "wiener_deconvolve_nsr", "tikhonov_gcv", "richardson_lucy"}:
+    elif name in {
+        "wiener_deconvolve",
+        "wiener_deconvolve_nsr",
+        "tikhonov_gcv",
+        "richardson_lucy",
+    }:
         adapter = _wiener
     else:
         adapter = _linear
