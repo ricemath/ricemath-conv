@@ -21,7 +21,7 @@ int main(void)
     const float kf[2] = {0.5f, 0.125f};
     double out[8] = {0.0};
     float outf[8] = {0.0f};
-    RmConvComplex scratch[16];
+    RmConvComplex scratch[64];
     RmConvErrorDetail detail;
     size_t n = 0u;
     int32_t code;
@@ -30,7 +30,7 @@ int main(void)
     code = rm_conv_convolve(x, 4u, k, 2u, 0, out, 8u, &n, &detail);
     printf("convolve code %d\n", (int)code);
     show("convolve", out, n);
-    code = rm_conv_fftconvolve(x, 4u, k, 2u, 0, scratch, 16u, out, 8u, &n, &detail);
+    code = rm_conv_fftconvolve(x, 4u, k, 2u, 0, scratch, 64u, out, 8u, &n, &detail);
     printf("fftconvolve code %d\n", (int)code);
     show("fftconvolve", out, n);
     code = rm_conv_circular_correlate(x, 4u, k, 2u, out, 8u, &n, &detail);
