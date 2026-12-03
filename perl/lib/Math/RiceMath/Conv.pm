@@ -31,22 +31,24 @@ my @TABLE = (
     [ 'fftcorrelate',          [qw(x k mode out scratch)], [qw(x k mode scratch out)] ],
     [ 'method_cost',           [qw(method nx nk complex)] ],
     [ 'choose_method',         [qw(nx nk complex finite)] ],
-    [ 'oaconvolve',            [qw(x k mode out scratch)], [qw(x k mode scratch out)] ],
-    [ 'oacorrelate',           [qw(x k mode out scratch)], [qw(x k mode scratch out)] ],
-    [ 'convolve_auto',         [qw(x k mode out scratch)], [qw(x k mode scratch out)] ],
-    [ 'correlate_auto',        [qw(x k mode out scratch)], [qw(x k mode scratch out)] ],
-    [ 'convolve_batch', [qw(x lens k mode out scratch)], [qw(x lens k mode scratch out)] ],
-    [ 'correlate_batch', [qw(x lens k mode out scratch)], [qw(x lens k mode scratch out)] ],
-    [ 'convolve_axis', [qw(x shape axis k mode out scratch lane)],
-        [qw(x shape axis k mode scratch lane out)] ],
-    [ 'correlate_axis', [qw(x shape axis k mode out scratch lane)],
-        [qw(x shape axis k mode scratch lane out)] ],
+    [ 'oaconvolve',            [qw(x k mode out scratch)],      [qw(x k mode scratch out)] ],
+    [ 'oacorrelate',           [qw(x k mode out scratch)],      [qw(x k mode scratch out)] ],
+    [ 'convolve_auto',         [qw(x k mode out scratch)],      [qw(x k mode scratch out)] ],
+    [ 'correlate_auto',        [qw(x k mode out scratch)],      [qw(x k mode scratch out)] ],
+    [ 'convolve_batch',        [qw(x lens k mode out scratch)], [qw(x lens k mode scratch out)] ],
+    [ 'correlate_batch',       [qw(x lens k mode out scratch)], [qw(x lens k mode scratch out)] ],
+    [   'convolve_axis', [qw(x shape axis k mode out scratch lane)],
+        [qw(x shape axis k mode scratch lane out)]
+    ],
+    [   'correlate_axis', [qw(x shape axis k mode out scratch lane)],
+        [qw(x shape axis k mode scratch lane out)]
+    ],
     [ 'overlap_save', [qw(x k block out scratch history)], [qw(x k block scratch history out)] ],
-    [ 'direct_fir', [qw(x k out history)], [qw(x k history out)] ],
-    [ 'wiener_deconvolve', [qw(y k snr out scratch)], [qw(y k snr scratch out)] ],
-    [ 'wiener_deconvolve_nsr', [qw(y k nsr out scratch)], [qw(y k nsr scratch out)] ],
-    [ 'tikhonov_gcv', [qw(y k lambda scratch)] ],
-    [ 'richardson_lucy', [qw(y k iterations out scratch)], [qw(y k iterations scratch out)] ],
+    [ 'direct_fir',   [qw(x k out history)],               [qw(x k history out)] ],
+    [ 'wiener_deconvolve',     [qw(y k snr out scratch)],  [qw(y k snr scratch out)] ],
+    [ 'wiener_deconvolve_nsr', [qw(y k nsr out scratch)],  [qw(y k nsr scratch out)] ],
+    [ 'tikhonov_gcv',          [qw(y k lambda scratch)] ],
+    [ 'richardson_lucy',       [qw(y k iterations out scratch)], [qw(y k iterations scratch out)] ],
 );
 my %ARRAY = map { $_ => 1 } qw(x y k nsr out scratch history lens shape lane);
 my %SIZE  = ( f64 => [ 'd', 8 ], f32 => [ 'f', 4 ] );
@@ -61,7 +63,8 @@ sub _buffer {
     my $cells = $name eq 'scratch' && !$real_scratch ? 2 * $count : $count;
     $keep->{$name}
         = ( $name =~ /\A(?:x|y|k|nsr|history|lens|shape)\z/x
-            ? pack( "${fmt}*", @{$value} ) : "\0" x ( $cells * $size ) )
+        ? pack( "${fmt}*", @{$value} )
+        : "\0" x ( $cells * $size ) )
         . ( "\0" x 16 );
     require FFI::Platypus::Buffer;
     my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $keep->{$name} );
@@ -70,10 +73,10 @@ sub _buffer {
 
 sub _types {
     my ( $name, $real ) = @_;
-    return ('opaque') if $name eq 'shape';
+    return ('opaque')             if $name eq 'shape';
     return ( 'opaque', 'size_t' ) if $ARRAY{$name};
-    return 'sint32' if $name =~ /\A(?:mode|method|complex|finite)\z/x;
-    return $real if $name =~ /\A(?:snr|lambda)\z/x;
+    return 'sint32'               if $name =~ /\A(?:mode|method|complex|finite)\z/x;
+    return $real                  if $name =~ /\A(?:snr|lambda)\z/x;
     return 'size_t';
 }
 
@@ -96,8 +99,8 @@ sub _throw {
 sub _make {
     my ( $name, $names, $order, $type ) = @_;
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
-    my $real = $type eq 'f32' ? 'float' : 'double';
-    my @types = map { _types( $_, $real ) } @{$order};
+    my $real   = $type eq 'f32' ? 'float' : 'double';
+    my @types  = map { _types( $_, $real ) } @{$order};
     my %result = ( choose_method => 'sint32*', tikhonov_gcv => "$real*" );
     my $result = $result{$name} // 'size_t*';
     my $call;
@@ -108,7 +111,8 @@ sub _make {
         $call //= Math::RiceMath::Conv::FFI::function( $c_name, [ @types, $result, 'detail_t' ] );
         my ( %keep, $written );
         my @call = map {
-            $ARRAY{$_} ? _buffer( $_, $arg{$_}, $type, \%keep, $name eq 'richardson_lucy' )
+            $ARRAY{$_}
+                ? _buffer( $_, $arg{$_}, $type, \%keep, $name eq 'richardson_lucy' )
                 : $arg{$_}
         } @{$order};
         my $detail = Math::RiceMath::Conv::FFI::Detail->new;
