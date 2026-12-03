@@ -371,6 +371,59 @@ export!("Return the output length in samples; modes 0/1/2 are full/same/valid.",
     unsafe { put(out, value); }
     Ok(())
 });
+const TWO: usize = 2;
+fn invalid(name: &'static str, reason: &'static str, params: &[&[&str]]) -> Fault {
+    fault_of(&Error::InvalidInput { name, reason }, params)
+}
+fn method_of(value: i32, params: &[&[&str]]) -> Result<ricemath_conv::Method, Fault> {
+    match value {
+        0 => Ok(ricemath_conv::Method::Direct),
+        1 => Ok(ricemath_conv::Method::Fft),
+        2 => Ok(ricemath_conv::Method::OverlapAdd),
+        _ => Err(invalid("method", "must be 0, 1 or 2", params)),
+    }
+}
+fn flag_of(value: i32, name: &'static str, params: &[&[&str]]) -> Result<bool, Fault> {
+    match value {
+        0 => Ok(false),
+        1 => Ok(true),
+        _ => Err(invalid(name, "must be 0 or 1", params)),
+    }
+}
+fn code_of(method: ricemath_conv::Method) -> i32 {
+    match method {
+        ricemath_conv::Method::Direct => 0,
+        ricemath_conv::Method::Fft => 1,
+        _ => 2,
+    }
+}
+fn shape_of(values: &[usize]) -> [usize; 2] {
+    match values {
+        [rows, cols] => [*rows, *cols],
+        _ => [0, 0],
+    }
+}
+export!("Core `method_cost`; method 0/1/2 is direct/fft/overlap-add; returns the cost.", rm_conv_method_cost, rm_conv_method_cost_f32, (method: method, nx: usize, nk: usize, complex: flag, written: out), params, written, ricemath_conv::method::method_cost, (method_of(method, params)?, nx, nk, flag_of(complex, "complex", params)?));
+export!("Core `choose_method`; returns the method code 0/1/2.", rm_conv_choose_method, rm_conv_choose_method_f32, (nx: usize, nk: usize, complex: flag, finite: flag, written: code), |params, nx, nk, complex, finite, written| {
+    let value = ricemath_conv::method::choose_method(nx, nk, flag_of(complex, "complex", params)?, flag_of(finite, "finite", params)?).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked written and the caller provides writable storage.
+    unsafe { put(written, code_of(value)); }
+    Ok(())
+});
+export!("Core `oaconvolve`; returns the written sample count.", rm_conv_oaconvolve, rm_conv_oaconvolve_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::overlap_add::oaconvolve, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `oacorrelate`; returns the written sample count.", rm_conv_oacorrelate, rm_conv_oacorrelate_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::overlap_add::oacorrelate, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `convolve_auto`; returns the written sample count.", rm_conv_convolve_auto, rm_conv_convolve_auto_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::convolve_auto, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `correlate_auto`; returns the written sample count.", rm_conv_correlate_auto, rm_conv_correlate_auto_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::correlate_auto, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `convolve_batch`; `lens` holds the signal lengths; returns the written sample count.", rm_conv_convolve_batch, rm_conv_convolve_batch_f32, (x: input, nx: usize, lens: lens, nlens: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::convolve_batch, (read!(x, nx), read!(lens, nlens), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `correlate_batch`; `lens` holds the signal lengths; returns the written sample count.", rm_conv_correlate_batch, rm_conv_correlate_batch_f32, (x: input, nx: usize, lens: lens, nlens: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::correlate_batch, (read!(x, nx), read!(lens, nlens), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `convolve_axis`; `shape` points to two `size_t` values (rows, columns); returns the written sample count.", rm_conv_convolve_axis, rm_conv_convolve_axis_f32, (x: input, nx: usize, shape: lens, axis: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, lane: output, nlane: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::convolve_axis, (read!(x, nx), shape_of(read!(shape, TWO)), axis, read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch), write!(lane, nlane)));
+export!("Core `correlate_axis`; `shape` points to two `size_t` values (rows, columns); returns the written sample count.", rm_conv_correlate_axis, rm_conv_correlate_axis_f32, (x: input, nx: usize, shape: lens, axis: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, lane: output, nlane: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::auto::correlate_axis, (read!(x, nx), shape_of(read!(shape, TWO)), axis, read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch), write!(lane, nlane)));
+export!("Core `overlap_save`; `history` has `nk - 1` values; returns the written sample count.", rm_conv_overlap_save, rm_conv_overlap_save_f32, (x: input, nx: usize, k: input, nk: usize, block: usize, scratch: scratch, nscratch: usize, history: output, nhistory: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::stream::overlap_save, (read!(x, nx), read!(k, nk), block, write!(out, nout), scratch!(scratch, nscratch), write!(history, nhistory)));
+export!("Core `direct_fir`; `history` has `nk - 1` values; returns the written sample count.", rm_conv_direct_fir, rm_conv_direct_fir_f32, (x: input, nx: usize, k: input, nk: usize, history: output, nhistory: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::stream::direct_fir, (read!(x, nx), read!(k, nk), write!(out, nout), write!(history, nhistory)));
+export!("Core `wiener_deconvolve`; returns the written sample count.", rm_conv_wiener_deconvolve, rm_conv_wiener_deconvolve_f32, (y: input, ny: usize, k: input, nk: usize, snr: real, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::wiener::wiener_deconvolve, (read!(y, ny), read!(k, nk), snr, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `wiener_deconvolve_nsr`; returns the written sample count.", rm_conv_wiener_deconvolve_nsr, rm_conv_wiener_deconvolve_nsr_f32, (y: input, ny: usize, k: input, nk: usize, nsr: input, nnsr: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::wiener::wiener_deconvolve_nsr, (read!(y, ny), read!(k, nk), read!(nsr, nnsr), write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `tikhonov_gcv`; returns the generalized cross-validation value.", rm_conv_tikhonov_gcv, rm_conv_tikhonov_gcv_f32, (y: input, ny: usize, k: input, nk: usize, lambda: real, scratch: scratch, nscratch: usize, written: value), params, written, ricemath_conv::wiener::tikhonov_gcv, (read!(y, ny), read!(k, nk), lambda, scratch!(scratch, nscratch)));
+export!("Core `richardson_lucy`; the scratch holds real values; returns the written sample count.", rm_conv_richardson_lucy, rm_conv_richardson_lucy_f32, (y: input, ny: usize, k: input, nk: usize, iterations: usize, scratch: output, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::wiener::richardson_lucy, (read!(y, ny), read!(k, nk), iterations, write!(out, nout), write!(scratch, nscratch)));
 #[cfg(test)]
 mod tests {
     use super::*;
