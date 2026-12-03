@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import struct
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import ricemath_conv as rc
@@ -29,6 +30,7 @@ def outcome(row: Row) -> Outcome:
 
 def test_threads_equal_serial_bits() -> None:
     """Given 8 threads that run every row 4 times, each outcome equals the serial outcome."""
+    started = time.monotonic()
     rows, _ = read_results()
     assert {row.function for row in rows} == set(FUNCTIONS)
     serial = [outcome(row) for row in rows]
@@ -39,3 +41,4 @@ def test_threads_equal_serial_bits() -> None:
     for index, result in enumerate(results):
         position = index % len(rows)
         assert result == serial[position], f"{rows[position].function} {rows[position].case}"
+    assert time.monotonic() - started < 20, "thread replay must finish within 20 seconds"

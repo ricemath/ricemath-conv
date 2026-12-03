@@ -34,7 +34,7 @@ def run_example() -> str:
         text=True,
         env=env,
         check=False,
-        timeout=60,
+        timeout=20,
     )
     assert done.returncode == 0, done.stderr
     return done.stdout

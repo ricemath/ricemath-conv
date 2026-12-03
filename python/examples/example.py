@@ -1,15 +1,12 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Example of the ricemath_conv package: typical calls and one failed call."""
 
-from __future__ import annotations
-
-import array
 import sys
 
 import ricemath_conv as rc
 
 
-def show(label: str, values: array.array, count: int) -> None:
+def show(label: str, values: memoryview, count: int) -> None:
     """Write a label and the first `count` values in the format %.15g."""
     sys.stdout.write(label + ":" + "".join(" " + format(v, ".15g") for v in values[:count]) + "\n")
 
@@ -18,9 +15,9 @@ def main() -> None:
     """Make the same calls as capi/examples/example.c and write the same lines."""
     x = [1.0, 2.0, 3.0, 4.0]
     k = [0.5, 0.25]
-    out = array.array("d", [0.0]) * 8
-    outf = array.array("f", [0.0]) * 8
-    scratch = array.array("d", [0.0]) * 128
+    out = memoryview(bytearray(8 * 8)).cast("d")
+    outf = memoryview(bytearray(8 * 4)).cast("f")
+    scratch = memoryview(bytearray(128 * 8)).cast("d")
 
     sys.stdout.write(f"version {rc.__version__}\n")
     n = rc.convolve(x, k, 0, out)
