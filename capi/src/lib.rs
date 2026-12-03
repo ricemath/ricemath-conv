@@ -176,12 +176,12 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmConvErrorDetail) -> i
     value.code
 }
 /// ABI rules: f64 is C double and f32 is C float; generic floats have both exports.
-/// Integers retain their widths: u64/uint64_t, i64/int64_t, usize/size_t, u32/uint32_t.
-/// Booleans are int32_t 0 or 1; data-free enums are int32_t codes.
-/// A slice is a pointer and size_t length; even an empty slice needs a non-null pointer.
-/// Results use repr(C) mirrors with From conversions; Option uses a value and int32_t flag.
-/// Vec results use a caller buffer, capacity and written count; callbacks use a C function
-/// pointer and void *ctx. Scratch is opaque workspace; its fields have no defined values.
+/// Integers retain their widths: `u64/uint64_t`, `i64/int64_t`, `usize/size_t`, `u32/uint32_t`.
+/// Booleans are `int32_t` 0 or 1; data-free enums are `int32_t` codes.
+/// A slice is a pointer and `size_t` length; even an empty slice needs a non-null pointer.
+/// Results use `repr(C)` mirrors with `From` conversions; `Option` uses a value and `int32_t` flag.
+/// `Vec` results use a caller buffer, capacity and written count; callbacks use a C function
+/// pointer and `void *ctx`. Scratch is opaque workspace; its fields have no defined values.
 macro_rules! abi {
     (input, $real:ty) => { *const $real };
     (output, $real:ty) => { *mut $real };
@@ -234,7 +234,7 @@ macro_rules! export {
         ///
         /// # Safety
         /// Non-null pointers must be aligned and valid for their stated lengths and types,
-        /// with total byte sizes at most isize::MAX, in single live allocations.
+        /// with total byte sizes at most `isize::MAX`, in single live allocations.
         /// Inputs must be initialized. Scratch must hold initialized floating values.
         /// Mutable buffers must not overlap each other, inputs, outputs or detail.
         /// Output and detail storage must not overlap and must have exclusive access.
@@ -348,20 +348,20 @@ macro_rules! scratch {
         unsafe { workspace($p, $n) }
     }};
 }
-export!("Core fft_len length helper.", rm_conv_fft_len, rm_conv_fft_len_f32, (nx: usize, nk: usize, out: out), params, out, ricemath_conv::mode::fft_len, (nx, nk));
-export!("Core fft_scratch_len length helper.", rm_conv_fft_scratch_len, rm_conv_fft_scratch_len_f32, (nx: usize, nk: usize, out: out), params, out, ricemath_conv::mode::fft_scratch_len, (nx, nk));
-export!("Core oa_block_len length helper.", rm_conv_oa_block_len, rm_conv_oa_block_len_f32, (nx: usize, nk: usize, out: out), params, out, ricemath_conv::mode::oa_block_len, (nx, nk));
-export!("Core oa_scratch_len length helper.", rm_conv_oa_scratch_len, rm_conv_oa_scratch_len_f32, (nx: usize, nk: usize, out: out), params, out, ricemath_conv::mode::oa_scratch_len, (nx, nk));
-export!("Core stream_scratch_len length helper.", rm_conv_stream_scratch_len, rm_conv_stream_scratch_len_f32, (nk: usize, block: usize, out: out), params, out, ricemath_conv::mode::stream_scratch_len, (nk, block));
-export!("Core wiener_scratch_len length helper.", rm_conv_wiener_scratch_len, rm_conv_wiener_scratch_len_f32, (ny: usize, out: out), params, out, ricemath_conv::mode::wiener_scratch_len, (ny));
-export!("Core circular_convolve; returns the written sample count.", rm_conv_circular_convolve, rm_conv_circular_convolve_f32, (x: input, nx: usize, k: input, nk: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::circular::circular_convolve, (read!(x, nx), read!(k, nk), write!(out, nout)));
-export!("Core circular_correlate; returns the written sample count.", rm_conv_circular_correlate, rm_conv_circular_correlate_f32, (x: input, nx: usize, k: input, nk: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::circular::circular_correlate, (read!(x, nx), read!(k, nk), write!(out, nout)));
-export!("Core circular_convolve_2d; returns the written sample count.", rm_conv_circular_convolve_2d, rm_conv_circular_convolve_2d_f32, (x: input, nx: usize, rows: usize, k: input, nk: usize, k_rows: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::circular::circular_convolve_2d, (read!(x, nx), rows, read!(k, nk), k_rows, write!(out, nout)));
-export!("Core circular_correlate_2d; returns the written sample count.", rm_conv_circular_correlate_2d, rm_conv_circular_correlate_2d_f32, (x: input, nx: usize, rows: usize, k: input, nk: usize, k_rows: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::circular::circular_correlate_2d, (read!(x, nx), rows, read!(k, nk), k_rows, write!(out, nout)));
-export!("Core convolve; returns the written sample count.", rm_conv_convolve, rm_conv_convolve_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, out: output, nout: usize, written: out), params, written, ricemath_conv::direct::convolve, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout)));
-export!("Core correlate; returns the written sample count.", rm_conv_correlate, rm_conv_correlate_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, out: output, nout: usize, written: out), params, written, ricemath_conv::direct::correlate, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout)));
-export!("Core fftconvolve; returns the written sample count.", rm_conv_fftconvolve, rm_conv_fftconvolve_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::fftconv::fftconvolve, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
-export!("Core fftcorrelate; returns the written sample count.", rm_conv_fftcorrelate, rm_conv_fftcorrelate_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::fftconv::fftcorrelate, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `fft_len` length helper.", rm_conv_fft_len, rm_conv_fft_len_f32, (nx: usize, nk: usize, out: out), params, out, ricemath_conv::mode::fft_len, (nx, nk));
+export!("Core `fft_scratch_len` length helper.", rm_conv_fft_scratch_len, rm_conv_fft_scratch_len_f32, (nx: usize, nk: usize, out: out), params, out, ricemath_conv::mode::fft_scratch_len, (nx, nk));
+export!("Core `oa_block_len` length helper.", rm_conv_oa_block_len, rm_conv_oa_block_len_f32, (nx: usize, nk: usize, out: out), params, out, ricemath_conv::mode::oa_block_len, (nx, nk));
+export!("Core `oa_scratch_len` length helper.", rm_conv_oa_scratch_len, rm_conv_oa_scratch_len_f32, (nx: usize, nk: usize, out: out), params, out, ricemath_conv::mode::oa_scratch_len, (nx, nk));
+export!("Core `stream_scratch_len` length helper.", rm_conv_stream_scratch_len, rm_conv_stream_scratch_len_f32, (nk: usize, block: usize, out: out), params, out, ricemath_conv::mode::stream_scratch_len, (nk, block));
+export!("Core `wiener_scratch_len` length helper.", rm_conv_wiener_scratch_len, rm_conv_wiener_scratch_len_f32, (ny: usize, out: out), params, out, ricemath_conv::mode::wiener_scratch_len, (ny));
+export!("Core `circular_convolve`; returns the written sample count.", rm_conv_circular_convolve, rm_conv_circular_convolve_f32, (x: input, nx: usize, k: input, nk: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::circular::circular_convolve, (read!(x, nx), read!(k, nk), write!(out, nout)));
+export!("Core `circular_correlate`; returns the written sample count.", rm_conv_circular_correlate, rm_conv_circular_correlate_f32, (x: input, nx: usize, k: input, nk: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::circular::circular_correlate, (read!(x, nx), read!(k, nk), write!(out, nout)));
+export!("Core `circular_convolve_2d`; returns the written sample count.", rm_conv_circular_convolve_2d, rm_conv_circular_convolve_2d_f32, (x: input, nx: usize, rows: usize, k: input, nk: usize, k_rows: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::circular::circular_convolve_2d, (read!(x, nx), rows, read!(k, nk), k_rows, write!(out, nout)));
+export!("Core `circular_correlate_2d`; returns the written sample count.", rm_conv_circular_correlate_2d, rm_conv_circular_correlate_2d_f32, (x: input, nx: usize, rows: usize, k: input, nk: usize, k_rows: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::circular::circular_correlate_2d, (read!(x, nx), rows, read!(k, nk), k_rows, write!(out, nout)));
+export!("Core `convolve`; returns the written sample count.", rm_conv_convolve, rm_conv_convolve_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, out: output, nout: usize, written: out), params, written, ricemath_conv::direct::convolve, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout)));
+export!("Core `correlate`; returns the written sample count.", rm_conv_correlate, rm_conv_correlate_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, out: output, nout: usize, written: out), params, written, ricemath_conv::direct::correlate, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout)));
+export!("Core `fftconvolve`; returns the written sample count.", rm_conv_fftconvolve, rm_conv_fftconvolve_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::fftconv::fftconvolve, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `fftcorrelate`; returns the written sample count.", rm_conv_fftcorrelate, rm_conv_fftcorrelate_f32, (x: input, nx: usize, k: input, nk: usize, mode: mode, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::fftconv::fftcorrelate, (read!(x, nx), read!(k, nk), self::mode(mode, params)?, write!(out, nout), scratch!(scratch, nscratch)));
 export!("Return the output length in samples; modes 0/1/2 are full/same/valid.", rm_conv_output_len, rm_conv_output_len_f32,
 (nx: usize, nk: usize, mode: mode, out: out), |params, nx, nk, mode, out| {
     let mode = match mode { 0 => Mode::Full, 1 => Mode::Same, 2 => Mode::Valid,
@@ -424,13 +424,37 @@ mod tests {
          [$($c:ident => $module:ident::$core:ident : $kind:ident),*]) => {
             #[test]
             fn $test() {
-                $(let mut n = 73;
+                $(let args: std::vec::Vec<usize> = include_str!("../../tests/fixtures/exact.tsv").lines()
+                    .map(|line| line.split('\t').collect::<std::vec::Vec<_>>())
+                    .find(|row| row.first() == Some(&stringify!($core_len)) && row.get(2) == Some(&"-")).unwrap()[1]
+                    .split(',').map(|v| v.parse().unwrap()).collect();
+                let mut cargs = args.iter().copied();
+                let mut core_args = args.iter().copied();
+                let mut n = 73;
                 let mut detail = RmConvErrorDetail::default();
                 // SAFETY: output and detail are separate live objects.
-                let code = unsafe { $len($($arg,)* &mut n, &mut detail) };
+                let code = unsafe { $len($({ let _ = $arg; cargs.next().unwrap() },)* &mut n, &mut detail) };
                 assert_eq!(code, RM_CONV_OK);
-                assert_eq!(n, ricemath_conv::mode::$core_len($($arg),*).unwrap());
-                assert_eq!(detail, RmConvErrorDetail::default());)*
+                assert_eq!(n, ricemath_conv::mode::$core_len($({ let _ = $arg; core_args.next().unwrap() }),*).unwrap());
+                assert_eq!(detail, RmConvErrorDetail::default());
+                for null_detail in [false, true] {
+                    n = 73;
+                    let d = if null_detail { ptr::null_mut() } else { &mut detail };
+                    let error = ricemath_conv::mode::$core_len($({ let _ = $arg; 0 }),*).unwrap_err();
+                    let field = if stringify!($core_len) == "wiener_scratch_len" { "ny" }
+                        else if stringify!($core_len) == "stream_scratch_len" { "nk" } else { "nx" };
+                    let expected = fault_of(&error, &[&[field]]).detail();
+                    // SAFETY: out is live and detail is writable or null.
+                    let code = unsafe { $len($({ let _ = $arg; 0 },)* &mut n, d) };
+                    assert_eq!(code, expected.code);
+                    if !null_detail { assert_eq!(detail, expected); }
+                    assert_eq!(n, 73);
+                }
+                // SAFETY: null output is rejected before use.
+                let code = unsafe { $len($({ let _ = $arg; 0 },)* ptr::null_mut(), &mut detail) };
+                assert_eq!(code, positioned(RM_CONV_NULL_POINTER, Some(args.len())));
+                assert_eq!(detail.field, text("out"));
+                assert_eq!(detail.reason, text("the pointer is null"));)*
                 $(let columns: std::vec::Vec<_> = include_str!($fixture).lines()
                     .map(|line| line.split('\t').collect::<std::vec::Vec<_>>())
                     .find(|row| row.first() == Some(&"circular_convolve") && row.get(2) == Some(&"r") && row.get(8) == Some(&"-")).unwrap();
@@ -448,22 +472,24 @@ mod tests {
                 let mut detail = RmConvErrorDetail::default();
                 let expected_n = core_call!($kind, ricemath_conv::$module::$core, x, k, expected, scratch).unwrap();
                 // SAFETY: all buffers are live, aligned, nonoverlapping and correctly sized.
-                let code = unsafe { c_call!($kind, $c, x, k, actual, c_scratch, &mut n, &mut detail) };
+                let code = unsafe { c_call!($kind, $c, x, k, actual, c_scratch, actual.as_mut_ptr(), &mut n, &mut detail) };
                 assert_eq!((code, n), (RM_CONV_OK, expected_n));
                 assert_eq!(detail, RmConvErrorDetail::default());
                 for (a, b) in actual.iter().zip(&expected) { assert_eq!(a.to_bits(), b.to_bits()); }
-                for (null_out, null_detail) in [(false, false), (false, true), (true, false)] {
+                for (null_out, null_detail, null_data) in [(false, false, false), (false, true, false), (true, false, false), (false, false, true)] {
                     actual.fill(73.0);
                     n = 73;
                     let out = if null_out { ptr::null_mut() } else { &mut n };
                     let d = if null_detail { ptr::null_mut() } else { &mut detail };
+                    let data = if null_data { ptr::null_mut() } else { actual.as_mut_ptr() };
                     let empty = std::vec::Vec::<$real>::new();
                     // SAFETY: empty inputs remain non-null; null output/detail are supported.
-                    let code = unsafe { c_call!($kind, $c, empty, k, actual, c_scratch, out, d) };
+                    let code = unsafe { c_call!($kind, $c, empty, k, actual, c_scratch, data, out, d) };
                     let (field, reason, position) = if null_out {
                         ("written", "the pointer is null", output_position!($kind))
-                    } else { ("x", "must not be empty", 0) };
-                    let want = positioned(if null_out { RM_CONV_NULL_POINTER } else { RM_CONV_INVALID_INPUT }, Some(position));
+                    } else if null_data { ("out", "the pointer is null", output_position!($kind) - 2) }
+                    else { ("x", "must not be empty", 0) };
+                    let want = positioned(if null_out || null_data { RM_CONV_NULL_POINTER } else { RM_CONV_INVALID_INPUT }, Some(position));
                     assert_eq!(code, want);
                     if !null_detail {
                         assert_eq!(detail.code, want);
@@ -509,19 +535,19 @@ mod tests {
         };
     }
     macro_rules! c_call {
-        (circular, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => {
+        (circular, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $data:expr, $n:expr, $d:expr) => {
             $f(
                 $x.as_ptr(),
                 $x.len(),
                 $k.as_ptr(),
                 $k.len(),
-                $o.as_mut_ptr(),
+                $data,
                 $o.len(),
                 $n,
                 $d,
             )
         };
-        (two_d, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => {
+        (two_d, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $data:expr, $n:expr, $d:expr) => {
             $f(
                 $x.as_ptr(),
                 $x.len(),
@@ -529,26 +555,26 @@ mod tests {
                 $k.as_ptr(),
                 $k.len(),
                 1,
-                $o.as_mut_ptr(),
+                $data,
                 $o.len(),
                 $n,
                 $d,
             )
         };
-        (direct, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => {
+        (direct, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $data:expr, $n:expr, $d:expr) => {
             $f(
                 $x.as_ptr(),
                 $x.len(),
                 $k.as_ptr(),
                 $k.len(),
                 0,
-                $o.as_mut_ptr(),
+                $data,
                 $o.len(),
                 $n,
                 $d,
             )
         };
-        (fft, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $n:expr, $d:expr) => {
+        (fft, $f:ident, $x:ident, $k:ident, $o:ident, $s:ident, $data:expr, $n:expr, $d:expr) => {
             $f(
                 $x.as_ptr(),
                 $x.len(),
@@ -557,7 +583,7 @@ mod tests {
                 0,
                 $s.as_mut_ptr(),
                 $s.len(),
-                $o.as_mut_ptr(),
+                $data,
                 $o.len(),
                 $n,
                 $d,
