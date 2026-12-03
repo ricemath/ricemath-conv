@@ -186,7 +186,13 @@ macro_rules! abi {
     (input, $real:ty) => { *const $real };
     (output, $real:ty) => { *mut $real };
     (scratch, $real:ty) => { *mut RmConvComplex<$real> };
+    (real, $real:ty) => { $real };
+    (value, $real:ty) => { *mut $real };
     ($kind:ident, $real:ty) => { abi!($kind) };
+    (lens) => { *const usize };
+    (method) => { i32 };
+    (flag) => { i32 };
+    (code) => { *mut i32 };
     (usize) => { usize };
     (mode) => { i32 };
     (out) => { *mut usize };
@@ -209,6 +215,24 @@ macro_rules! null {
     };
     ($value:ident, out) => {
         $value.is_null()
+    };
+    ($value:ident, value) => {
+        $value.is_null()
+    };
+    ($value:ident, lens) => {
+        $value.is_null()
+    };
+    ($value:ident, code) => {
+        $value.is_null()
+    };
+    ($value:ident, real) => {
+        false
+    };
+    ($value:ident, method) => {
+        false
+    };
+    ($value:ident, flag) => {
+        false
     };
 }
 macro_rules! names {
