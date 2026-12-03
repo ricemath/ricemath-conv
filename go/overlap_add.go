@@ -52,12 +52,10 @@ func oaRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Comp
 	return uint(n), nil
 }
 
-// Oaconvolve computes sum_j k[j]*x[t-j] by overlap-add with N=OaBlockLen
-// and N-len(k)+1 input samples per block. It writes the mode window, returns
-// its length in samples and preserves the tail. Units are x times k.
-// Nonfinite input makes every output NaN. Errors, in order: InvalidInputError
-// for empty x, empty k, longer k in valid mode, short out, short scratch;
-// NoValueError for unavailable lengths. Scratch needs OaScratchLen values.
+// Oaconvolve computes sum_j k[j]*x[t-j] by overlap-add, in x times k units;
+// N=OaBlockLen, blocks hold N-len(k)+1 inputs. Returns OutputLen samples.
+// Nonfinite inputs yield NaNs. Scratch needs OaScratchLen. Errors in order:
+// InvalidInputError for x, k, valid-mode k, out, scratch; NoValueError on overflow.
 func Oaconvolve[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Complex[T]) (uint, error) {
 	return oaRun(x, k, mode, out, scratch, false)
 }

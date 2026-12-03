@@ -19,17 +19,13 @@ func satAdd5(a, b uint) uint {
 }
 
 // MethodCost returns a model cost in real operations, saturated at max uint.
-// Direct costs d*nx*nk (d=2 real, 8 complex). FFT costs
-// 30*(L/2)*log2(L)+6*L, L=FftLen. Overlap-add costs
-// (1+2*b)*10*(N/2)*log2(N)+b*6*N, N=OaBlockLen, b=ceil(nx/(N-nk+1)).
-// Lengths are sample counts. Errors: InvalidInputError for zero nx then nk;
-// NoValueError for unavailable FFT lengths. Overflowing costs are successful.
+// Direct: d*nx*nk (d=2 real, 8 complex); FFT: 30*(L/2)*log2(L)+6*L, L=FftLen.
+// Overlap-add: (1+2*b)*10*(N/2)*log2(N)+b*6*N, N=OaBlockLen, b=ceil(nx/(N-nk+1)).
+// Lengths are samples. Errors: InvalidInputError for zero nx then nk;
+// NoValueError for unavailable FFT lengths. Cost overflow succeeds.
 func MethodCost(method Method, nx, nk uint, complexSamples bool) (uint, error) {
-	if nx == 0 {
-		return 0, invalid("nx", "must not be 0")
-	}
-	if nk == 0 {
-		return 0, invalid("nk", "must not be 0")
+	if _, _, e := window(nx, nk, ModeSame); e != nil {
+		return 0, e
 	}
 	switch method {
 	case MethodDirect:
@@ -62,10 +58,9 @@ func MethodCost(method Method, nx, nk uint, complexSamples bool) (uint, error) {
 	return 0, invalid("method", "unknown method")
 }
 
-// ChooseMethod minimizes MethodCost, in real operations, for sample counts nx
-// and nk. Ties prefer Direct, FFT, then OverlapAdd; unavailable lengths are
-// skipped. Nonfinite input chooses Direct. Errors: InvalidInputError for
-// zero nx then nk, checked even when finite is false. The result is unitless.
+// ChooseMethod minimizes MethodCost(nx,nk), with unitless result; ties prefer
+// Direct, FFT, then OverlapAdd, skipping unavailable lengths. Nonfinite selects
+// Direct. Errors: InvalidInputError for zero nx then nk, even if finite=false.
 func ChooseMethod(nx, nk uint, complexSamples, finite bool) (Method, error) {
 	cost, err := MethodCost(MethodDirect, nx, nk, complexSamples)
 	best := MethodDirect
