@@ -12,7 +12,7 @@ my ( $rows, $end ) = Replay::read_results();
 my ( %seen, @differences );
 my $count = 0;
 for my $row ( @{$rows} ) {
-    $seen{ "$row->{type} $row->{name}" }++;
+    $seen{"$row->{type} $row->{name}"}++;
     my $difference = Replay::compare_call($row);
     if ( defined $difference ) {
         $count++;
@@ -21,7 +21,7 @@ for my $row ( @{$rows} ) {
 }
 note $_ for @differences;
 note scalar @{$rows} . " replayed R lines; $count differences; END $end";
-is $count, 0, 'Given native R lines, when replayed, then status, bits and detail match';
+is $count,          0,    'Given native R lines, when replayed, then status, bits and detail match';
 is scalar @{$rows}, $end, 'Given native results, when counted, then R count equals END';
 for my $type (qw(f64 f32)) {
     for my $name ( Replay::function_names() ) {
