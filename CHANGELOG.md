@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `capi/`: a C library of 65 functions (static and shared library, generated header, example), described in `docs/c-api.md`; not published.
+
 ## 0.1.0 (not yet published)
 
 - Repository seeded (gate, rules, licences, lint standard v1).
