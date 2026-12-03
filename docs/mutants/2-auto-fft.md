@@ -51,3 +51,10 @@ After the final mutation audit, `tools/gate.sh` exited 0 with last line
 `GATE GREEN`; cache environment variables pointed under `target/` to respect
 the writable checkout. Both new tests passed in standard and no_std runs in
 0.00 seconds. Production source files and fixtures are unchanged.
+
+Retained-review verification: both regression tests pass again with the default
+features and finish in 0.00 seconds. The checkout's Perl example does not pass
+`perltidy --profile=perl/.perltidyrc -st perl/examples/example.pl` compared with
+the committed file: `my @full` needs one extra alignment space before `=`.
+That example is outside this row's permitted test and documentation paths;
+correcting it requires an owner-approved scope exception.
