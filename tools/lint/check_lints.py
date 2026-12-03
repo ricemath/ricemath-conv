@@ -1,11 +1,11 @@
 """Enforce lint standard v1 and its explicit exception baselines."""
 
 import argparse
+import asyncio
 import json
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 import tomllib
 from collections.abc import Iterator
@@ -151,6 +151,19 @@ def rust_attributes(text: str) -> Iterator[str]:
         yield text[start : position - 1]
 
 
+async def run_captured(executable: str, arguments: list[str], cwd: Path) -> tuple[int, str, str]:
+    """Run a program without a shell; return its exit code, standard output and standard error."""
+    process = await asyncio.create_subprocess_exec(
+        executable,
+        *arguments,
+        cwd=cwd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    out, err = await process.communicate()
+    return process.returncode or 0, out.decode(), err.decode()
+
+
 def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     """Collect unsuppressed Python diagnostics, using only the standard config."""
     paths = [
@@ -162,27 +175,21 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     if executable is None:
         return set()
     # Execute the resolved Ruff binary with source paths as arguments, without a shell.
-    result = subprocess.run(
-        [
-            executable,
-            "check",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--output-format",
-            "json",
-            *paths,
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode not in {0, 1}:
-        message = f"ruff failed: {result.stderr.strip()}"
+    arguments = [
+        "check",
+        "--config",
+        "tools/lint/ruff.toml",
+        "--output-format",
+        "json",
+        *paths,
+    ]
+    returncode, stdout, stderr = asyncio.run(run_captured(executable, arguments, root))
+    if returncode not in {0, 1}:
+        message = f"ruff failed: {stderr.strip()}"
         raise ValueError(message)
     return {
         (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
-        for item in json.loads(result.stdout)
+        for item in json.loads(stdout)
     }
 
 

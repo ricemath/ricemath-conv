@@ -18,7 +18,7 @@ def block(w: gf.Out, function: str, c: gf.Case, mode: str) -> tuple[str, ...]:
     if function == "correlate_batch":
         kk = [(a, -b) for a, b in reversed(kk)]
     start, n = fo.window(len(c.x[0]), len(kk), mode)
-    method = fo.choose(len(c.x[0]), len(kk), c.is_complex, c.finite())
+    method = fo.choose(len(c.x[0]), len(kk), is_complex=c.is_complex, finite=c.finite())
     single = gf.x_linear(function.replace("batch", "auto"), c, mode, w.dtype)
     assert single is not None, (function, c.name, "route X unavailable")
     xr = gf.cx_np(single, w.dtype)
@@ -44,8 +44,8 @@ def block(w: gf.Out, function: str, c: gf.Case, mode: str) -> tuple[str, ...]:
         tol, scale = "norm:4", gf.fmt(norm_scale)
         keep = gf.x_norm(xr, oracle, norm_scale, 4, w)
     assert keep, (function, c.name, "route X exceeds four bounds")
-    return (gf.lst(gf.expected_values(oracle, c.is_complex)), tol, scale,
-            gf.lst(gf.x_list(xr, c.is_complex)))
+    return (gf.lst(gf.expected_values(oracle, is_complex=c.is_complex)), tol, scale,
+            gf.lst(gf.x_list(xr, is_complex=c.is_complex)))
 
 
 def rows(w: gf.Out, function: str) -> list[str]:

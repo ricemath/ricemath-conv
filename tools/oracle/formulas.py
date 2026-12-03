@@ -212,7 +212,7 @@ def nonfinite_class(terms_: list[float]) -> float | None:
     return math.nan if len(signs) > 1 else bad[0]
 
 
-def direct_nonfinite(x: list[float], k: list[float], circular: bool) -> list[float | None]:
+def direct_nonfinite(x: list[float], k: list[float], *, circular: bool) -> list[float | None]:
     """Return, for each full (or circular) output, its non-finite IEEE class or None."""
     n = len(x) if circular else len(x) + len(k) - 1
     prods: list[list[float]] = [[] for _ in range(n)]
@@ -321,7 +321,7 @@ COST_BUTTERFLY = 10
 COST_POINTWISE = 6
 
 
-def cost(method: str, nx: int, nk: int, is_complex: bool) -> int:
+def cost(method: str, nx: int, nk: int, *, is_complex: bool) -> int:
     """Return the cost (real operations) of a method, by the stated model."""
     if method == "direct":
         return (COST_DIRECT_COMPLEX if is_complex else COST_DIRECT_REAL) * nx * nk
@@ -335,7 +335,7 @@ def cost(method: str, nx: int, nk: int, is_complex: bool) -> int:
     return ffts * COST_BUTTERFLY * (n // 2) * log2_loop(n) + blocks * COST_POINTWISE * n
 
 
-def cost_s(method: str, nx: int, nk: int, is_complex: bool) -> int:
+def cost_s(method: str, nx: int, nk: int, *, is_complex: bool) -> int:
     """Route S of `cost`: the same model by explicit sums over butterflies and blocks."""
     per = COST_DIRECT_COMPLEX if is_complex else COST_DIRECT_REAL
     if method == "direct":
@@ -359,7 +359,7 @@ def cost_s(method: str, nx: int, nk: int, is_complex: bool) -> int:
     return (1 + 2 * blocks) * one_fft + blocks * COST_POINTWISE * n
 
 
-def choose(nx: int, nk: int, is_complex: bool, finite: bool) -> str:
+def choose(nx: int, nk: int, *, is_complex: bool, finite: bool) -> str:
     """Return the method of the stated rule: direct when not finite, else the least cost.
 
     Ties go to the first of direct, fft, oa.
@@ -368,7 +368,7 @@ def choose(nx: int, nk: int, is_complex: bool, finite: bool) -> str:
         return "direct"
     best = "direct"
     for m in ("fft", "oa"):
-        if cost(m, nx, nk, is_complex) < cost(best, nx, nk, is_complex):
+        if cost(m, nx, nk, is_complex=is_complex) < cost(best, nx, nk, is_complex=is_complex):
             best = m
     return best
 
