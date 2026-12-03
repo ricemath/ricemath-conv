@@ -4,7 +4,7 @@ package conv
 // w with the twiddles of n. Errors: InvalidInputError "scratch" when it is
 // shorter than 2n + n/2.
 func splitScratch[T Float](scratch []Complex[T], n int) (a, b, w []Complex[T], err error) {
-	if err = atLeast("scratch", len(scratch), 2*n+n/2); err != nil {
+	if err := atLeast("scratch", len(scratch), 2*n+n/2); err != nil {
 		return nil, nil, nil, err
 	}
 	a, b, w = scratch[:n], scratch[n:2*n], scratch[2*n:2*n+n/2]
@@ -50,7 +50,7 @@ func fftRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Com
 	}
 	load[T](a, x, false)
 	load[T](b, k, correlate)
-	if err = fftProduct(a, b, w); err != nil {
+	if err := fftProduct(a, b, w); err != nil {
 		return 0, err
 	}
 	inv := fromF64[T](1.0 / indexF64(int(l)))

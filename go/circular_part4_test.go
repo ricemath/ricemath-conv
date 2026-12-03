@@ -100,7 +100,7 @@ func asCase[T Float, S Sample[T, S]](f linearFn[T, S]) func(Case[S]) ([]S, error
 // finite oracle output. In the Rust helper the NaN differences vanish in the
 // maximum (f64::max ignores NaN), so such a row passes route X trivially; the
 // Go norm helper of part 2 propagates NaN, so the row is replayed without xr.
-func allNanXr(r floatRow) bool {
+func allNanXr(r *floatRow) bool {
 	o, xr := pairsOf(r.o, r.kind == "c"), pairsOf(r.xr, r.kind == "c")
 	for i := range o {
 		if fin(o[i]) && i < len(xr) && fin(xr[i]) {
@@ -114,7 +114,7 @@ func replayLinear[T Float](t *testing.T, name string, want [3]int, fr linearFn[T
 	t.Helper()
 	all, trivial := rows[T](), 0
 	for i := range all {
-		if r := &all[i]; r.function == name && r.hasXr && allNanXr(*r) {
+		if r := &all[i]; r.function == name && r.hasXr && allNanXr(r) {
 			r.hasXr, r.xr = false, nil
 			trivial++
 		}
@@ -127,7 +127,7 @@ func replayLinear[T Float](t *testing.T, name string, want [3]int, fr linearFn[T
 	}
 }
 
-func circ[T Float](f func(x, k, out []Real[T]) (uint, error), g func(x, k, out []Complex[T]) (uint, error)) (linearFn[T, Real[T]], linearFn[T, Complex[T]]) {
+func circ[T Float](f func(x, k, out []Real[T]) (uint, error), g func(x, k, out []Complex[T]) (uint, error)) (realFn linearFn[T, Real[T]], complexFn linearFn[T, Complex[T]]) {
 	return plain[T](f), plain[T](g)
 }
 
