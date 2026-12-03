@@ -46,3 +46,8 @@ additional surviving mutation.
 | `wiener::richardson_lucy_impl`, line 266, column 32 | `>` → `>=` |
 | `wiener::richardson_lucy_impl`, line 266, column 45 | Delete `!` |
 | `wiener::richardson_lucy_impl`, line 275, column 19 | `==` → `!=` |
+
+After the final mutation audit, `tools/gate.sh` exited 0 with last line
+`GATE GREEN`; cache environment variables pointed under `target/` to respect
+the writable checkout. Both new tests passed in standard and no_std runs in
+0.00 seconds. Production source files and fixtures are unchanged.
