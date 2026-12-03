@@ -420,7 +420,7 @@ mod tests {
 
     macro_rules! row_tests {
         ($test:ident, $real:ty, $fixture:literal,
-         [$($len:ident => $core_len:ident($($arg:literal),*)),*],
+         [$($len:ident => $core_len:ident($($arg:ident),*)),*],
          [$($c:ident => $module:ident::$core:ident : $kind:ident),*]) => {
             #[test]
             fn $test() {
@@ -433,31 +433,32 @@ mod tests {
                 let mut n = 73;
                 let mut detail = RmConvErrorDetail::default();
                 // SAFETY: output and detail are separate live objects.
-                let code = unsafe { $len($({ let _ = $arg; cargs.next().unwrap() },)* &mut n, &mut detail) };
+                let code = unsafe { $len($({ let _ = stringify!($arg); cargs.next().unwrap() },)* &mut n, &mut detail) };
                 assert_eq!(code, RM_CONV_OK);
-                assert_eq!(n, ricemath_conv::mode::$core_len($({ let _ = $arg; core_args.next().unwrap() }),*).unwrap());
+                assert_eq!(n, ricemath_conv::mode::$core_len($({ let _ = stringify!($arg); core_args.next().unwrap() }),*).unwrap());
                 assert_eq!(detail, RmConvErrorDetail::default());
                 for null_detail in [false, true] {
                     n = 73;
                     let d = if null_detail { ptr::null_mut() } else { &mut detail };
-                    let error = ricemath_conv::mode::$core_len($({ let _ = $arg; 0 }),*).unwrap_err();
+                    let error = ricemath_conv::mode::$core_len($({ let _ = stringify!($arg); 0 }),*).unwrap_err();
                     let field = if stringify!($core_len) == "wiener_scratch_len" { "ny" }
                         else if stringify!($core_len) == "stream_scratch_len" { "nk" } else { "nx" };
                     let expected = fault_of(&error, &[&[field]]).detail();
                     // SAFETY: out is live and detail is writable or null.
-                    let code = unsafe { $len($({ let _ = $arg; 0 },)* &mut n, d) };
+                    let code = unsafe { $len($({ let _ = stringify!($arg); 0 },)* &mut n, d) };
                     assert_eq!(code, expected.code);
                     if !null_detail { assert_eq!(detail, expected); }
                     assert_eq!(n, 73);
                 }
                 // SAFETY: null output is rejected before use.
-                let code = unsafe { $len($({ let _ = $arg; 0 },)* ptr::null_mut(), &mut detail) };
+                let code = unsafe { $len($({ let _ = stringify!($arg); 0 },)* ptr::null_mut(), &mut detail) };
                 assert_eq!(code, positioned(RM_CONV_NULL_POINTER, Some(args.len())));
                 assert_eq!(detail.field, text("out"));
                 assert_eq!(detail.reason, text("the pointer is null"));)*
                 $(let columns: std::vec::Vec<_> = include_str!($fixture).lines()
                     .map(|line| line.split('\t').collect::<std::vec::Vec<_>>())
-                    .find(|row| row.first() == Some(&"circular_convolve") && row.get(2) == Some(&"r") && row.get(8) == Some(&"-")).unwrap();
+                    .find(|row| row.first() == Some(&"circular_convolve") && row.get(2) == Some(&"r") && row.get(8) == Some(&"-")
+                        && row[5].split(',').count() >= 3 && row[6].split(',').count() >= 2).unwrap();
                 let parse = |column: usize| columns[column].split(',')
                     .map(|v| v.parse::<$real>().unwrap()).collect::<std::vec::Vec<_>>();
                 let x = parse(5);
@@ -525,7 +526,7 @@ mod tests {
             $f(&$x, &$k, &mut $o)
         };
         (two_d, $f:path, $x:ident, $k:ident, $o:ident, $s:ident) => {
-            $f(&$x, 1, &$k, 1, &mut $o)
+            $f(&$x, $x.len(), &$k, $k.len(), &mut $o)
         };
         (direct, $f:path, $x:ident, $k:ident, $o:ident, $s:ident) => {
             $f(&$x, &$k, Mode::Full, &mut $o)
@@ -551,10 +552,10 @@ mod tests {
             $f(
                 $x.as_ptr(),
                 $x.len(),
-                1,
+                $x.len(),
                 $k.as_ptr(),
                 $k.len(),
-                1,
+                $k.len(),
                 $data,
                 $o.len(),
                 $n,
@@ -591,10 +592,10 @@ mod tests {
         };
     }
     row_tests!(row_f64, f64, "../../tests/fixtures/values.tsv",
-        [rm_conv_fft_len => fft_len(8, 2), rm_conv_fft_scratch_len => fft_scratch_len(8, 2), rm_conv_oa_block_len => oa_block_len(8, 2), rm_conv_oa_scratch_len => oa_scratch_len(8, 2), rm_conv_stream_scratch_len => stream_scratch_len(8, 2), rm_conv_wiener_scratch_len => wiener_scratch_len(8)],
+        [rm_conv_fft_len => fft_len(a, b), rm_conv_fft_scratch_len => fft_scratch_len(a, b), rm_conv_oa_block_len => oa_block_len(a, b), rm_conv_oa_scratch_len => oa_scratch_len(a, b), rm_conv_stream_scratch_len => stream_scratch_len(a, b), rm_conv_wiener_scratch_len => wiener_scratch_len(a)],
         [rm_conv_circular_convolve => circular::circular_convolve: circular, rm_conv_circular_correlate => circular::circular_correlate: circular, rm_conv_circular_convolve_2d => circular::circular_convolve_2d: two_d, rm_conv_circular_correlate_2d => circular::circular_correlate_2d: two_d, rm_conv_convolve => direct::convolve: direct, rm_conv_correlate => direct::correlate: direct, rm_conv_fftconvolve => fftconv::fftconvolve: fft, rm_conv_fftcorrelate => fftconv::fftcorrelate: fft]);
     row_tests!(row_f32, f32, "../../tests/fixtures/values_f32.tsv",
-        [rm_conv_fft_len_f32 => fft_len(8, 2), rm_conv_fft_scratch_len_f32 => fft_scratch_len(8, 2), rm_conv_oa_block_len_f32 => oa_block_len(8, 2), rm_conv_oa_scratch_len_f32 => oa_scratch_len(8, 2), rm_conv_stream_scratch_len_f32 => stream_scratch_len(8, 2), rm_conv_wiener_scratch_len_f32 => wiener_scratch_len(8)],
+        [rm_conv_fft_len_f32 => fft_len(a, b), rm_conv_fft_scratch_len_f32 => fft_scratch_len(a, b), rm_conv_oa_block_len_f32 => oa_block_len(a, b), rm_conv_oa_scratch_len_f32 => oa_scratch_len(a, b), rm_conv_stream_scratch_len_f32 => stream_scratch_len(a, b), rm_conv_wiener_scratch_len_f32 => wiener_scratch_len(a)],
         [rm_conv_circular_convolve_f32 => circular::circular_convolve: circular, rm_conv_circular_correlate_f32 => circular::circular_correlate: circular, rm_conv_circular_convolve_2d_f32 => circular::circular_convolve_2d: two_d, rm_conv_circular_correlate_2d_f32 => circular::circular_correlate_2d: two_d, rm_conv_convolve_f32 => direct::convolve: direct, rm_conv_correlate_f32 => direct::correlate: direct, rm_conv_fftconvolve_f32 => fftconv::fftconvolve: fft, rm_conv_fftcorrelate_f32 => fftconv::fftcorrelate: fft]);
     #[test]
     fn detail_layout_and_text() {
