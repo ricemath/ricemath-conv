@@ -6,3 +6,4 @@ Replay format and all 31 function layouts inspected; matching WASM preflight err
 Missing RICEMATH_CONV_RESULTS correctly fails both tests. Implemented all layouts; focused replay and lint now running. Native output has no C argument-position bits; comparison documents transport normalization.
 Focused replay passes after splitting adapters for lint complexity limits; ruff check is clean. Full project gate started; checking protocol edge cases while it runs.
 Confirmed exact native END count: 3390 rows (earlier progress count corrected). Replay completes in 0.62 seconds. Added missing-variable, malformed-stream, and deliberate bit/status/field corruption checks.
+New replay tests: 5 passed in 1.24 seconds, ruff clean, 332 lines. Full Python suite: 63 failed and 90 passed in 2.11 seconds; failures are in unchanged test_part1.py (empty EXPECTED table, circular-error assumptions, stub-name assertion). No out-of-scope fixes made.
