@@ -3,7 +3,8 @@
 //! and results as 16 hex digits of `to_bits`, comma-separated, `-` when empty), then `END <count>`.
 //! Rows that the module cannot take are left out and counted on stderr: complex rows (the
 //! argument slots are real) and indexes above 2^53 (not exact in an f64 slot).
-use std::fmt::Write as _;
+use core::fmt::Write as _;
+use std::io::Write as _;
 use std::process::ExitCode;
 
 use ricemath_conv::Error;
@@ -70,27 +71,33 @@ fn code(t: &str) -> Result<Option<f64>, String> {
     }
 }
 
-fn row_of(layout: Layout, line: &str) -> Result<Parsed, String> {
+fn exact_row(line: &str) -> Result<Parsed, String> {
     let f: Vec<&str> = line.split('\t').collect();
     let at = |i: usize| f.get(i).copied().ok_or(format!("short row {line:?}"));
-    if matches!(layout, Layout::Exact) {
-        let mut args = Vec::new();
-        for t in at(1)?.split(',') {
-            let Some(v) = code(t)? else {
-                return Ok(Parsed::Skip);
-            };
-            args.push(v);
-        }
-        if at(3)?.parse::<u64>().is_ok_and(|v| v > LIMIT) {
+    let mut args = Vec::new();
+    for t in at(1)?.split(',') {
+        let Some(v) = code(t)? else {
             return Ok(Parsed::Skip);
-        }
-        return Ok(Parsed::Row(Box::new(Row {
-            function: at(0)?.to_string(),
-            case: at(1)?.to_string(),
-            args,
-            error: at(2)?.to_string(),
-        })));
+        };
+        args.push(v);
     }
+    if at(3)?.parse::<u64>().is_ok_and(|v| v > LIMIT) {
+        return Ok(Parsed::Skip);
+    }
+    Ok(Parsed::Row(Box::new(Row {
+        function: at(0)?.to_string(),
+        case: at(1)?.to_string(),
+        args,
+        error: at(2)?.to_string(),
+    })))
+}
+
+fn row_of(layout: Layout, line: &str) -> Result<Parsed, String> {
+    if matches!(layout, Layout::Exact) {
+        return exact_row(line);
+    }
+    let f: Vec<&str> = line.split('\t').collect();
+    let at = |i: usize| f.get(i).copied().ok_or(format!("short row {line:?}"));
     let function = at(0)?;
     let (kind, error) = match layout {
         Layout::RichardsonLucy => ("r", at(7)?),
@@ -144,7 +151,7 @@ fn row_of(layout: Layout, line: &str) -> Result<Parsed, String> {
             middle(&x);
             middle(&lens);
             middle(&k);
-            return finish(function, at(1)?, error, head, tail, true);
+            return Ok(finish(function, at(1)?, error, head, tail));
         }
         (Layout::Values, "convolve_axis" | "correlate_axis") => {
             head.extend([idx(at(13)?)?, idx(at(14)?)?, idx(at(15)?)?, code(at(3)?)?]);
@@ -152,14 +159,14 @@ fn row_of(layout: Layout, line: &str) -> Result<Parsed, String> {
         (Layout::Values, "overlap_save" | "wiener_deconvolve") => {
             head.push(Some(num(at(4)?)?));
         }
-        (Layout::Values, "circular_convolve" | "circular_correlate" | "direct_fir") => {}
+        (Layout::Values, "circular_convolve" | "circular_correlate" | "direct_fir")
+        | (Layout::Exact, _) => {}
         (Layout::Values, _) => head.push(code(at(3)?)?),
-        (Layout::Exact, _) => {}
     }
     head.push(Some(count(&x)?));
     middle(&x);
     middle(&k);
-    finish(function, at(1)?, error, head, tail, false)
+    Ok(finish(function, at(1)?, error, head, tail))
 }
 
 fn finish(
@@ -168,22 +175,21 @@ fn finish(
     error: &str,
     head: Vec<Option<f64>>,
     tail: Vec<f64>,
-    _batch: bool,
-) -> Result<Parsed, String> {
+) -> Parsed {
     let mut args = Vec::new();
     for h in head {
         let Some(v) = h else {
-            return Ok(Parsed::Skip);
+            return Parsed::Skip;
         };
         args.push(v);
     }
     args.extend(tail);
-    Ok(Parsed::Row(Box::new(Row {
+    Parsed::Row(Box::new(Row {
         function: function.to_string(),
         case: case.to_string(),
         args,
         error: error.to_string(),
-    })))
+    }))
 }
 
 fn hex(v: &[f64]) -> String {
@@ -226,15 +232,15 @@ fn mismatch(want: &str, got: &Result<(), Fault>) -> Option<String> {
     let name = want.strip_prefix("InvalidInput:").unwrap_or(want);
     let ok = match got {
         Ok(()) => want == "-" || buffer.contains(&name),
-        Err(Fault::BadCall(_)) => false,
         Err(Fault::Core(Error::NoValue { .. })) => want == "NoValue",
         Err(Fault::Core(Error::InvalidInput { .. })) => want != "-" && want != "NoValue",
-        Err(Fault::Core(_)) => false,
+        Err(_) => false,
     };
     (!ok).then(|| format!("expected error {want:?}, got {got:?}"))
 }
 
 struct Run {
+    text: String,
     lines: usize,
     skipped: usize,
     failures: Vec<String>,
@@ -278,7 +284,8 @@ fn replay(name: &str, text: &str, layout: Layout, f32_type: bool, run: &mut Run)
             Err(Fault::BadCall(_)) => (ricemath_conv_wasm::RM_CONV_WASM_BAD_CALL, "-".to_string()),
         };
         let ty = if f32_type { "f32" } else { "f64" };
-        println!(
+        let _ = writeln!(
+            run.text,
             "R\t{ty}\t{}\t{}\t{}\t{}\t{status}\t{detail}",
             row.function,
             row.case,
@@ -289,118 +296,127 @@ fn replay(name: &str, text: &str, layout: Layout, f32_type: bool, run: &mut Run)
     }
 }
 
+const FILES: [(&str, &str, Layout, bool); 15] = [
+    (
+        "exact.tsv",
+        include_str!("../../tests/fixtures/exact.tsv"),
+        Layout::Exact,
+        false,
+    ),
+    (
+        "values.tsv",
+        include_str!("../../tests/fixtures/values.tsv"),
+        Layout::Values,
+        false,
+    ),
+    (
+        "values_f32.tsv",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        Layout::Values,
+        true,
+    ),
+    (
+        "axis.tsv",
+        include_str!("../../tests/data/axis.tsv"),
+        Layout::Values,
+        false,
+    ),
+    (
+        "axis_f32.tsv",
+        include_str!("../../tests/data/axis_f32.tsv"),
+        Layout::Values,
+        true,
+    ),
+    (
+        "batch.tsv",
+        include_str!("../../tests/data/batch.tsv"),
+        Layout::Values,
+        false,
+    ),
+    (
+        "batch_f32.tsv",
+        include_str!("../../tests/data/batch_f32.tsv"),
+        Layout::Values,
+        true,
+    ),
+    (
+        "circular_2d.tsv",
+        include_str!("../../tests/data/circular_2d.tsv"),
+        Layout::Circular2d,
+        false,
+    ),
+    (
+        "circular_2d_f32.tsv",
+        include_str!("../../tests/data/circular_2d_f32.tsv"),
+        Layout::Circular2d,
+        true,
+    ),
+    (
+        "direct_fir.tsv",
+        include_str!("../../tests/data/direct_fir.tsv"),
+        Layout::Values,
+        false,
+    ),
+    (
+        "direct_fir_f32.tsv",
+        include_str!("../../tests/data/direct_fir_f32.tsv"),
+        Layout::Values,
+        true,
+    ),
+    (
+        "richardson_lucy.tsv",
+        include_str!("../../tests/data/richardson_lucy.tsv"),
+        Layout::RichardsonLucy,
+        false,
+    ),
+    (
+        "richardson_lucy_f32.tsv",
+        include_str!("../../tests/data/richardson_lucy_f32.tsv"),
+        Layout::RichardsonLucy,
+        true,
+    ),
+    (
+        "wiener_nsr.tsv",
+        include_str!("../../tests/data/wiener_nsr.tsv"),
+        Layout::WienerNsr,
+        false,
+    ),
+    (
+        "wiener_nsr_f32.tsv",
+        include_str!("../../tests/data/wiener_nsr_f32.tsv"),
+        Layout::WienerNsr,
+        true,
+    ),
+];
+
 fn main() -> ExitCode {
     let mut run = Run {
+        text: String::new(),
         lines: 0,
         skipped: 0,
         failures: Vec::new(),
     };
-    let files: [(&str, &str, Layout, bool); 15] = [
-        (
-            "exact.tsv",
-            include_str!("../../tests/fixtures/exact.tsv"),
-            Layout::Exact,
-            false,
-        ),
-        (
-            "values.tsv",
-            include_str!("../../tests/fixtures/values.tsv"),
-            Layout::Values,
-            false,
-        ),
-        (
-            "values_f32.tsv",
-            include_str!("../../tests/fixtures/values_f32.tsv"),
-            Layout::Values,
-            true,
-        ),
-        (
-            "axis.tsv",
-            include_str!("../../tests/data/axis.tsv"),
-            Layout::Values,
-            false,
-        ),
-        (
-            "axis_f32.tsv",
-            include_str!("../../tests/data/axis_f32.tsv"),
-            Layout::Values,
-            true,
-        ),
-        (
-            "batch.tsv",
-            include_str!("../../tests/data/batch.tsv"),
-            Layout::Values,
-            false,
-        ),
-        (
-            "batch_f32.tsv",
-            include_str!("../../tests/data/batch_f32.tsv"),
-            Layout::Values,
-            true,
-        ),
-        (
-            "circular_2d.tsv",
-            include_str!("../../tests/data/circular_2d.tsv"),
-            Layout::Circular2d,
-            false,
-        ),
-        (
-            "circular_2d_f32.tsv",
-            include_str!("../../tests/data/circular_2d_f32.tsv"),
-            Layout::Circular2d,
-            true,
-        ),
-        (
-            "direct_fir.tsv",
-            include_str!("../../tests/data/direct_fir.tsv"),
-            Layout::Values,
-            false,
-        ),
-        (
-            "direct_fir_f32.tsv",
-            include_str!("../../tests/data/direct_fir_f32.tsv"),
-            Layout::Values,
-            true,
-        ),
-        (
-            "richardson_lucy.tsv",
-            include_str!("../../tests/data/richardson_lucy.tsv"),
-            Layout::RichardsonLucy,
-            false,
-        ),
-        (
-            "richardson_lucy_f32.tsv",
-            include_str!("../../tests/data/richardson_lucy_f32.tsv"),
-            Layout::RichardsonLucy,
-            true,
-        ),
-        (
-            "wiener_nsr.tsv",
-            include_str!("../../tests/data/wiener_nsr.tsv"),
-            Layout::WienerNsr,
-            false,
-        ),
-        (
-            "wiener_nsr_f32.tsv",
-            include_str!("../../tests/data/wiener_nsr_f32.tsv"),
-            Layout::WienerNsr,
-            true,
-        ),
-    ];
-    for (name, text, layout, f32_type) in files {
+    for (name, text, layout, f32_type) in FILES {
         replay(name, text, layout, f32_type, &mut run);
     }
-    eprintln!(
+    let mut err = String::new();
+    let _ = writeln!(
+        err,
         "fixture_results: {} rows left out (complex or index above 2^53)",
         run.skipped
     );
-    if run.failures.is_empty() {
-        println!("END {}", run.lines);
-        return ExitCode::SUCCESS;
+    let ok = run.failures.is_empty();
+    if ok {
+        let _ = writeln!(run.text, "END {}", run.lines);
+    } else {
+        let _ = writeln!(err, "fixture_results: {} failures", run.failures.len());
+        for f in run.failures.iter().take(20) {
+            let _ = writeln!(err, "{f}");
+        }
     }
-    eprintln!("fixture_results: {} failures", run.failures.len());
-    for f in run.failures.iter().take(20) {
-        eprintln!("{f}");
+    let _ = std::io::stderr().write_all(err.as_bytes());
+    if ok && std::io::stdout().write_all(run.text.as_bytes()).is_ok() {
+        return ExitCode::SUCCESS;
     }
     ExitCode::FAILURE
 }
