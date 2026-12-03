@@ -196,7 +196,7 @@ fn method_code(m: Method) -> usize {
     match m {
         Method::Direct => 0,
         Method::Fft => 1,
-        _ => 2,
+        Method::OverlapAdd => 2,
     }
 }
 fn methods(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()> {
@@ -572,7 +572,7 @@ mod tests {
     }
     fn part_a<T: Num>() {
         let Fx { x, k, xs, ks } = fx::<T>();
-        let n =|v: usize| u32::try_from(v).map(f64::from).unwrap();
+        let n = |v: usize| u32::try_from(v).map(f64::from).unwrap();
         let usz = |v: Result<usize, Error>| vec![T::from_f64(n(v.unwrap()))];
         same::<T>(0, &[8.0, 3.0], &usz(fft_len(8, 3)));
         same::<T>(1, &[8.0, 3.0], &usz(fft_scratch_len(8, 3)));
@@ -715,7 +715,9 @@ mod tests {
     }
     #[test]
     fn every_function_gives_the_core_bits_f32() {
-        lens_of::<f32>();
+        part_a::<f32>();
+        part_b::<f32>();
+        part_c::<f32>();
     }
     #[test]
     fn core_error_gives_its_code_and_field() {
@@ -745,7 +747,7 @@ mod tests {
                 matches!(call::<f64>(f, a, &mut out), Err(Fault::BadCall(_))),
                 "{f}"
             );
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
         }
         assert_eq!(rm_conv_wasm_call(99), RM_CONV_WASM_BAD_CALL);
         assert_eq!(rm_conv_wasm_result_len(), 0);
