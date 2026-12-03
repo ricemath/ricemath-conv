@@ -9,3 +9,4 @@ The added regression is independent of invocation directory and passes with clea
 Full gate passed no_std tests, rustdoc, and the microcontroller build and is now in the existing Go checks. Final diff from the assigned base is six gate lines and the missing-Test2 regression, plus this required note.
 Gate stopped at existing staticcheck because its home cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME directed to target/gate-cache; this is an invocation-only environment adjustment.
 Simulated missing FFI::Platypus, Test2::V0, and perlcritic for the complete appended Perl gate section: all expected SKIPPED lines appeared and it ended GATE GREEN. Full gate rerun is continuing with a writable cache.
+Writable-cache rerun passed staticcheck/golangci-lint (0 issues), Go race tests, and benchmarks; cross builds are running. No additional source changes are needed.
