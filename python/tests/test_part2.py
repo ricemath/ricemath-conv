@@ -112,12 +112,13 @@ richardson_lucy:1:d 4:000000000000e03f000000000000f03f000000000000f83f0000000000
 richardson_lucy:1:f 4:0000003f0000803f0000c03f00000040
 """
 EXPECTED: dict[str, str] = {}
+_KEY = ""
 for _line in EXPECTED_TEXT.splitlines():
     if _line.startswith(" "):
-        EXPECTED[_key] += _line.strip()
+        EXPECTED[_KEY] += _line.strip()
     else:
-        _key, _value = _line.split(" ", 1)
-        EXPECTED[_key] = _value
+        _KEY, _, _value = _line.partition(" ")
+        EXPECTED[_KEY] = _value
 
 
 def bits(values: object, *, single: bool) -> str:
@@ -174,23 +175,15 @@ ERRORS = (
 )
 
 
-@pytest.mark.parametrize(("name", "args", "status", "field", "reason", "position"), ERRORS)
+@pytest.mark.parametrize("case", ERRORS)
 @pytest.mark.parametrize("single", [False, True])
-def test_error_detail(
-    name: str,
-    args: tuple,
-    status: int,
-    field: str,
-    reason: str,
-    position: int,
-    *,
-    single: bool,
-) -> None:
+def test_error_detail(case: tuple, *, single: bool) -> None:
     """Given an invalid input, preserve the C error class, code and detail."""
+    name, args, *expected = case
     with pytest.raises(rc.InvalidInputError) as caught:
         run(name, args, single=single)
     err = caught.value
-    assert (err.status, err.name, err.reason, err.position) == (status, field, reason, position)
+    assert [err.status, err.name, err.reason, err.position] == expected
 
 
 def test_signatures() -> None:
