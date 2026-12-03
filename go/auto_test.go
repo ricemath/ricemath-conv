@@ -24,11 +24,15 @@ func TestConvolveBatchCorrelateBatchConvolveAxisCorrelateAxis(t *testing.T) {
 				must(axis(x, [2]int{2, 2}, a, k, mode, got, s, lane))
 				for j := range 2 {
 					input := reals(1+float64(j*2), 2+float64(j*2))
-					if a == 0 { input = reals(1+float64(j), 3+float64(j)) }
+					if a == 0 {
+						input = reals(1+float64(j), 3+float64(j))
+					}
 					must(single(input, k, mode, lane[:m], s))
 					for i := range m {
-						index := j*m+i
-						if a == 0 { index = i*2+j }
+						index := j*m + i
+						if a == 0 {
+							index = i*2 + j
+						}
 						sameBits(t, values(got[index:index+1]), values(lane[i:i+1]))
 					}
 				}
