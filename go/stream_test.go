@@ -1,6 +1,7 @@
 package conv
 
 import (
+ "errors"
  "math"
  "os"
  "strings"
@@ -105,5 +106,98 @@ func TestOverlapSaveInputRules(t *testing.T) {
  } { _,err:=s.Process(c.input,c.out); if !errorMatches("InvalidInput:"+c.name,err) { t.Fatal(err) } }
  _,err:=s.Flush(make([]rf,1)); if !errorMatches("InvalidInput:output",err) { t.Fatal(err) }
  _,err=NewOverlapSave(k,^uint(0),sc,h); var noValue *NoValueError
- if !errorsAsNoValue(err,&noValue) { t.Fatal(err) }
+ if !errors.As(err,&noValue) { t.Fatal(err) }
+}
+
+func sampleBits[T Float,S Sample[T,S]](t *testing.T,a,b []S) {
+ t.Helper()
+ if len(a)!=len(b) { t.Fatal("sample lengths differ") }
+ for i,v:=range a {
+  p,q:=v.ToComplex(),b[i].ToComplex()
+  if math.Float64bits(float64(p.Re))!=math.Float64bits(float64(q.Re)) || math.Float64bits(float64(p.Im))!=math.Float64bits(float64(q.Im)) { t.Fatalf("sample %d: %v != %v",i,p,q) }
+ }
+}
+
+func checkFir[T Float,S Sample[T,S]](t *testing.T,x,k []S) []S {
+ t.Helper(); n:=len(x)+len(k)-1
+ want,out,h:=make([]S,n),make([]S,n),make([]S,len(k)-1)
+ must(Convolve[T](x,k,ModeFull,want))
+ if got:=must(ComputeDirectFir[T](x,k,out,h)); got!=uint(n) { t.Fatal(got) }
+ sampleBits[T](t,out,want); sampleBits[T](t,h,make([]S,len(h)))
+ for split:=1; split<=len(x); split++ {
+  fir:=must(NewDirectFir[T](k,h))
+  for range 2 {
+   if got:=must(fir.Process(x[:split],out[:split])); got!=uint(split) { t.Fatal(got) }
+   if split<len(x) { must(fir.Process(x[split:],out[split:len(x)])) }
+   if got:=must(fir.Flush(out[len(x):])); got!=uint(len(k)-1) { t.Fatal(got) }
+   sampleBits[T](t,out,want)
+  }
+ }
+ fir:=must(NewDirectFir[T](k,h))
+ for i:=range x { must(fir.Process(x[i:i+1],out[i:i+1])) }
+ must(fir.Flush(out[len(x):])); sampleBits[T](t,out,want)
+ must(fir.Flush(out)); sampleBits[T](t,out[:len(k)-1],make([]S,len(k)-1))
+ return want
+}
+
+func firRow[T Float,S Sample[T,S]](t *testing.T,r floatRow) ([]S,error) {
+ t.Helper(); complexKind:=r.kind=="c"
+ x,k:=samplesOf[T,S](r.x,complexKind),samplesOf[T,S](r.k,complexKind)
+ var zero S
+ one:=zero.FromComplex(NewComplex(T(1),T(0)))
+ out:=make([]S,r.out+1); for i:=range out { out[i]=one }
+ nh:=max(0,len(k)-1); if r.param=="history" { nh=0 }
+ h:=make([]S,nh); for i:=range h { h[i]=one }; before:=append([]S(nil),h...)
+ var n uint; var err error
+ if r.param=="input" || r.param=="output" {
+  fir:=must(NewDirectFir[T](k,h)); input:=x; if r.param=="input" { input=nil }
+  n,err=fir.Process(input,nil)
+ } else { n,err=ComputeDirectFir[T](x,k,out[:r.out],h) }
+ sampleBits[T](t,out[r.out:],[]S{one})
+ if err!=nil {
+  expected:=make([]S,len(out)); for i:=range expected { expected[i]=one }; sampleBits[T](t,out,expected)
+  if r.param!="input" && r.param!="output" { sampleBits[T](t,h,before) }
+  return nil,err
+ }
+ if n!=r.out { t.Fatalf("length %d != %d",n,r.out) }
+ sampleBits[T](t,out[:n],checkFir[T](t,x,k)); return out[:n],nil
+}
+
+func replayFir[T Float](t *testing.T,name string) {
+ t.Helper(); data:=must(os.ReadFile("../tests/data/"+name))
+ all:=make([]floatRow,0,14)
+ for _,line:=range strings.Split(string(data),"\n") {
+  if line=="" || strings.HasPrefix(line,"#") { continue }
+  fields:=strings.Split(line,"\t"); if len(fields)!=13 { t.Fatal("fixture columns") }; all=append(all,floatRowOf(fields))
+ }
+ // Each runner consumes its matching row so method-error rows retain their parameter.
+ var report Report
+ for _,r:=range all {
+  got,err:=runRow[T](r,func(Case[Real[T]])([]Real[T],error){ return firRow[T,Real[T]](t,r) },func(Case[Complex[T]])([]Complex[T],error){ return firRow[T,Complex[T]](t,r) })
+  report.Rows++
+  if r.err!="" { report.ErrorRows++; if !errorMatches(r.err,err) { t.Fatalf("%s: %v",r.caseName,err) }; continue }
+  if err!=nil { t.Fatal(err) }; if r.hasXr { report.XRows++ }
+  for _,failure:=range floatChecks[T](r,got,&report,r.caseName) { t.Error(failure) }
+ }
+ t.Logf("direct_fir %s: %+v",name,report)
+ if report.Rows!=14 || report.ErrorRows!=6 || report.XRows!=8 { t.Fatal(report) }
+}
+
+func TestComputeDirectFirReferenceRowsSplitsAndEdgeCases(t *testing.T) {
+ replayFir[float64](t,"direct_fir.tsv"); replayFir[float32](t,"direct_fir_f32.tsv")
+ firEdges[float64,Real[float64]](t); firEdges[float32,Real[float32]](t)
+ firEdges[float64,Complex[float64]](t); firEdges[float32,Complex[float32]](t)
+}
+
+func firEdges[T Float,S Sample[T,S]](t *testing.T) {
+ t.Helper(); var zero S
+ one:=zero.FromComplex(NewComplex(T(1),T(0))); bad:=zero.FromComplex(NewComplex(nan[T](),nan[T]()))
+ k,x:=[]S{one,one,one},[]S{one,one,bad,one,one}; y:=checkFir[T](t,x,k)
+ for i,v:=range y { if (!v.IsFinite())!=(i>=2 && i<=4) { t.Fatal("NaN locality",i) } }
+ checkFir[T](t,[]S{one},[]S{bad,one,one})
+ h,out:=[]S{bad,bad},[]S{one,one,one,one,one,one,one}
+ fir:=must(NewDirectFir[T](k,h)); must(fir.Process([]S{one},out))
+ _,e1:=fir.Process(nil,out); _,e2:=fir.Process([]S{one},nil); _,e3:=fir.Flush(out[:1])
+ for i,e:=range []error{e1,e2,e3} { if !errorMatches("InvalidInput:"+[]string{"input","output","output"}[i],e) { t.Fatal(e) } }
+ sampleBits[T](t,out,[]S{one,one,one,one,one,one,one}); must(fir.Flush(out)); sampleBits[T](t,out,[]S{one,one,one,one,one,one,one})
 }
