@@ -1,0 +1,10 @@
+CONV-WASM-1: wasm/ crate with a plain C ABI and the calls of 31 functions
+
+New workspace member wasm/ (ricemath-conv-wasm, not published), docs/wasm.md, AGENTS.md exception.
+All 31 core functions have a C export line; none is added, changed or gone since the base.
+Release build for wasm32-unknown-unknown succeeds, 236 KiB (ricemath_conv_wasm.wasm).
+The import list was not checked with Node (the command was refused here); the code has no extern
+import block. tools/gate.sh: GATE GREEN.
+wasm/src/lib.rs is longer than the 400 lines of the row (rustfmt of the tests).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
