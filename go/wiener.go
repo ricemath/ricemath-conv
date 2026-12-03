@@ -60,8 +60,8 @@ func wienerFilter[T Float, S Sample[T, S]](a, b, w []Complex[T], regularizer fun
 }
 
 // WienerDeconvolve writes IDFT(Y conj(K)/(|K|²+1/snr))/n with y/k units.
-// Dimensionless snr must be finite and positive. Returns n, preserves the tail.
-// InvalidInputError checks power-of-two nonempty y, nonempty k no longer than y,
+// Returns n, preserving the tail. InvalidInputError checks power-of-two nonempty y, k
+// nonempty and no longer than y, dimensionless finite positive
 // snr, short out, short scratch, in order. NoValueError: scratch length overflow.
 // Scratch needs WienerScratchLen(n); samples and arithmetic overflow are unchecked.
 func WienerDeconvolve[T Float, S Sample[T, S]](y, k []S, snr T, out []S, scratch []Complex[T]) (uint, error) {
@@ -70,8 +70,8 @@ func WienerDeconvolve[T Float, S Sample[T, S]](y, k []S, snr T, out []S, scratch
 }
 
 // WienerDeconvolveNsr replaces 1/snr in WienerDeconvolve by dimensionless nsr[f]
-// in ascending DFT order; output has y/k units. The same ordered errors apply,
-// with nsr requiring n finite positive entries. Output tail is preserved.
+// in DFT order; output has y/k units, preserving the tail. The same ordered errors
+// apply, with nsr requiring n finite positive entries.
 func WienerDeconvolveNsr[T Float, S Sample[T, S]](y, k []S, nsr []T, out []S, scratch []Complex[T]) (uint, error) {
 	valid := len(nsr) == len(y)
 	for _, v := range nsr {
@@ -106,13 +106,12 @@ func nonnegativeReal[T Float](v []Real[T]) bool {
 }
 
 func checkRichardson[T Float](y, k []Real[T], iterations uint, no, ns int) error {
-	if err := notEmpty("y", len(y)); err != nil {
-		return err
-	}
-	if !nonnegativeReal(y) {
+	switch {
+	case len(y) == 0:
+		return notEmpty("y", len(y))
+	case !nonnegativeReal(y):
 		return invalid("y", "samples must be finite and not negative")
-	}
-	if len(k) == 0 || len(k) > len(y) || !nonnegativeReal(k) {
+	case len(k) == 0 || len(k) > len(y) || !nonnegativeReal(k):
 		return invalid("k", "must be nonempty, no longer than y, finite, not negative")
 	}
 	var sum T
@@ -132,12 +131,12 @@ func checkRichardson[T Float](y, k []Real[T], iterations uint, no, ns int) error
 	if n > ^uint(0)/2 {
 		return tooLarge()
 	}
-	return atLeast("scratch", ns, 2*len(y))
+	return atLeast("scratch", ns/2, len(y))
 }
 
 // RichardsonLucy starts u=y, iterates c=y/(k⊛u) (zero for nonpositive divisors),
-// then u *= k⋆c. A normalized dimensionless k gives y units. Writes n=len(y)
-// outputs, preserving the tail, using 2n real scratch samples without allocation.
+// then u *= k⋆c. Normalized dimensionless k gives y units. Writes n=len(y) outputs,
+// preserving the tail, using 2n real scratch samples without allocation.
 // InvalidInputError checks y empty/nonfinite/negative, k empty/long/nonfinite/
 // negative/zero-sum, iterations zero, short out, short scratch, in that order.
 // NoValueError reports 2n overflow. All checks precede writes.
