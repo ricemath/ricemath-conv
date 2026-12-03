@@ -16,7 +16,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"testing"
 
 	"github.com/ricemath/ricemath-conv-rust/go/internal/fixture"
 )
@@ -442,7 +441,6 @@ func replayRows[T Float](t reporter, function string, all []floatRow, fr func(Ca
 
 // replayFloat replays every row of function of the fixture file of T through fr (real
 // rows) and fc (complex rows); a nil function must have no row of its kind.
-func replayFloat[T Float](t *testing.T, function string, fr func(Case[Real[T]]) ([]Real[T], error), fc func(Case[Complex[T]]) ([]Complex[T], error)) Report {
-	t.Helper()
+func replayFloat[T Float](t reporter, function string, fr func(Case[Real[T]]) ([]Real[T], error), fc func(Case[Complex[T]]) ([]Complex[T], error)) Report {
 	return replayRows(t, function, rows[T](), fr, fc)
 }
