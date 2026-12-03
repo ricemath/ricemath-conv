@@ -34,7 +34,6 @@ my %ARRAY = map { $_ => 1 } qw(x k out scratch);
 my %SIZE  = ( f64 => [ 'd', 8 ], f32 => [ 'f', 4 ] );
 my %BITS  = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
-
 sub _buffer {
     my ( $name, $value, $type, $keep ) = @_;
     my ( $fmt, $size ) = @{ $SIZE{$type} };
