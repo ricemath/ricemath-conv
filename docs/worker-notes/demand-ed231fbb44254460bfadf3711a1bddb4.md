@@ -5,3 +5,4 @@ Keep changes limited to the named sites, matching baseline entries, and this req
 Inspection found Wiener already fixed and no matching baseline entries; stream still discards StreamScratchLen's error. Initial lint invocation at the Rust root lacked a Go module; rerunning in go/ before editing.
 Explicitly handle the stream scratch error with zero scratch, preserving validation in ComputeOverlapSave. Focused stream/Wiener tests passed before and after (0.079 s / 0.165 s); full gate and post-change Go lint are running.
 Go lint reports zero issues; gate passed Rust/std/no_std, fixtures, and docs, then staticcheck failed to write its external read-only cache. Rerun the unchanged gate with writable tool cache environment paths under target/.
+Writable cache paths resolved the environment failure: gate Go build/vet/formatters/staticcheck/golangci-lint passed with zero issues. Race tests and remaining language checks are next; numerical code and public API remain unchanged.
