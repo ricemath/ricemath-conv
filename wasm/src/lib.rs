@@ -151,9 +151,17 @@ fn emit<T: Num>(out: &mut Vec<f64>, v: &[T]) {
     out.extend(v.iter().map(|x| x.to_f64()));
 }
 fn put(out: &mut Vec<f64>, v: usize) -> Res<()> {
-    out.push(f64::from(
-        u32::try_from(v).or_else(|_| bad("size too large"))?,
-    ));
+    // Exact up to 2^53: the high and the low 32 bits each fit an f64 on their own.
+    let v = u64::try_from(v).or_else(|_| bad("size too large"))?;
+    if v > 1 << 53 {
+        return bad("size too large");
+    }
+    let (hi, lo) = (v >> 32, v & 0xffff_ffff);
+    let (hi, lo) = (u32::try_from(hi), u32::try_from(lo));
+    let (Ok(hi), Ok(lo)) = (hi, lo) else {
+        return bad("size too large");
+    };
+    out.push(f64::from(hi) * 4_294_967_296.0 + f64::from(lo));
     Ok(())
 }
 fn zeros<T: Num>(n: usize) -> Res<Vec<T>> {
