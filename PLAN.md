@@ -179,6 +179,7 @@ Key prefix `CONV-`.
 | WIENER-DECONVOLUTION | `wiener` | - |
 | AUTO-METHOD | `auto` | OVERLAP-ADD, CHOOSE-METHOD |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
+| C-LIBRARY-1 to C-LIBRARY-7 | The C library `capi/`, its tests and `docs/c-api.md` | seed |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 
 The five function rows without a dependency edit disjoint files and run in parallel. Only the seed

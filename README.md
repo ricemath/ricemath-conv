@@ -189,6 +189,11 @@ Route X compares retained results from SciPy signal operations or NumPy FFT oper
 Direct sums use per-output elementwise bounds; FFT methods use norm bounds. Report `worst` is error in units of `eps * scale + tiny`, before the row's tolerance factor, not a relative-error percentage.
 Bounds and scales are specified in [PLAN.md](PLAN.md) and [the specs](spec/); agreement covers these test cases, and the cost model is not a speed measurement.
 
+## C library
+
+The crate `capi/` gives 65 functions of this crate to C, as a static and a shared library with a generated header.
+It is not published. How to build, link and call it is in [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 [The specs](spec/) record every citation as `read: none`, with `locator: missing`:
