@@ -39,8 +39,8 @@ subtest 'Given the example, when run, then its output equals the document block'
 
     my @want = split /\n/x, $expected;
     my @got  = split /\n/x, $actual;
-    my $last = @want > @got ? $#want : $#got;
-    for my $i ( 0 .. $last ) {
+    my $final_index = @want > @got ? $#want : $#got;
+    for my $i ( 0 .. $final_index ) {
         is $got[$i], $want[$i], 'output line ' . ( $i + 1 ) . ' equals the document';
     }
 };
