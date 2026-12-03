@@ -60,13 +60,13 @@ func wienerFilter[T Float, S Sample[T, S]](a, b, w []Complex[T], regularizer fun
 }
 
 // WienerDeconvolve writes IDFT(Y conj(K)/(|K|²+1/snr))/n with y/k units.
-// Returns n, preserving the tail. InvalidInputError checks power-of-two nonempty y, k
-// nonempty and no longer than y, dimensionless finite positive
-// snr, short out, short scratch, in order. NoValueError: scratch length overflow.
-// Scratch needs WienerScratchLen(n); samples and arithmetic overflow are unchecked.
+// Returns n, preserving the tail. InvalidInputError checks nonempty power-of-two y,
+// nonempty k no longer than y, finite positive dimensionless snr, short out, then scratch.
+// NoValueError: scratch overflow. Needs WienerScratchLen(n); nonfinite samples unchecked.
 func WienerDeconvolve[T Float, S Sample[T, S]](y, k []S, snr T, out []S, scratch []Complex[T]) (uint, error) {
 	a, b, w, err := wienerPrepare(y, k, "snr", isFinite(snr) && snr > 0, len(out), scratch)
-	return wienerFilter(a, b, w, func(int) T { return T(1) / snr }, out, err)
+	lambda := T(1) / snr
+	return wienerFilter(a, b, w, func(int) T { return lambda }, out, err)
 }
 
 // WienerDeconvolveNsr replaces 1/snr in WienerDeconvolve by dimensionless nsr[f]
@@ -83,8 +83,7 @@ func WienerDeconvolveNsr[T Float, S Sample[T, S]](y, k []S, nsr []T, out []S, sc
 
 // TikhonovGcv returns num/(tr*tr), summing num += |Y|²*r*r, tr += r,
 // r=lambda/(|K|²+lambda), in DFT order. Score units are y²; lambda units are k².
-// InvalidInputError checks y, k, finite positive lambda, short scratch, in order,
-// as in WienerDeconvolve. NoValueError reports scratch length overflow.
+// Errors as in WienerDeconvolve: y, k, finite positive lambda, scratch (no out).
 func TikhonovGcv[T Float, S Sample[T, S]](y, k []S, lambda T, scratch []Complex[T]) (T, error) {
 	a, b, _, err := wienerPrepare(y, k, "lambda", isFinite(lambda) && lambda > 0, -1, scratch)
 	if err != nil {
@@ -137,9 +136,8 @@ func checkRichardson[T Float](y, k []Real[T], iterations uint, no, ns int) error
 // RichardsonLucy starts u=y, iterates c=y/(k⊛u) (zero for nonpositive divisors),
 // then u *= k⋆c. Normalized dimensionless k gives y units. Writes n=len(y) outputs,
 // preserving the tail, using 2n real scratch samples without allocation.
-// InvalidInputError checks y empty/nonfinite/negative, k empty/long/nonfinite/
-// negative/zero-sum, iterations zero, short out, short scratch, in that order.
-// NoValueError reports 2n overflow. All checks precede writes.
+// InvalidInputError checks y empty/nonfinite/negative, k empty/long/nonfinite/negative/
+// zero-sum, zero iterations, short out, then scratch, before writes. NoValueError: 2n overflow.
 func RichardsonLucy[T Float](y, k []Real[T], iterations uint, out, scratch []Real[T]) (uint, error) {
 	if err := checkRichardson(y, k, iterations, len(out), len(scratch)); err != nil {
 		return 0, err
