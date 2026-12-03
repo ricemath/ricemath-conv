@@ -1,11 +1,11 @@
 """Enforce lint standard v1 and its explicit exception baselines."""
 
 import argparse
+import asyncio
 import json
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 import tomllib
 from collections.abc import Iterator
@@ -149,6 +149,19 @@ def rust_attributes(text: str) -> Iterator[str]:
             depth += (text[position] == "[") - (text[position] == "]")
             position += 1
         yield text[start : position - 1]
+
+
+async def run_captured(executable: str, arguments: list[str], cwd: Path) -> tuple[int, str, str]:
+    """Run a program without a shell; return its exit code, standard output and standard error."""
+    process = await asyncio.create_subprocess_exec(
+        executable,
+        *arguments,
+        cwd=cwd,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    out, err = await process.communicate()
+    return process.returncode or 0, out.decode(), err.decode()
 
 
 def ruff_pairs(root: Path) -> set[tuple[str, str]]:
