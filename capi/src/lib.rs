@@ -754,6 +754,21 @@ mod tests {
                     let a = ricemath_conv::mode::fft_scratch_len(nx, nk).unwrap();
                     a.max(ricemath_conv::mode::oa_scratch_len(nx, nk).unwrap())
                 }
+                /// Runs `verify` over one C call; `$len` is the input length, zeroed when `bad`.
+                macro_rules! probe {
+                    ($names:expr, $err:expr, $want:expr, $nout:expr, $len:expr, |$l:ident, $o:ident, $w:ident, $d:ident| $call:expr) => {
+                        verify(&$names, $err, $want, |bad, null_out, $d| {
+                            let mut out: std::vec::Vec<$real> = std::vec![73.0; $nout];
+                            let mut n = 73;
+                            let $l = if bad { 0 } else { $len };
+                            let $o = out.as_mut_ptr();
+                            let $w = if null_out { ptr::null_mut() } else { &mut n };
+                            // SAFETY: live distinct buffers; null pointers are rejected first.
+                            let code = unsafe { $call };
+                            (code, out, n)
+                        })
+                    };
+                }
                 macro_rules! conv_like {
                     ($c:ident, $core:path, $fx:literal, $text:expr) => {{
                         let r = cols($text, $fx);
@@ -766,15 +781,7 @@ mod tests {
                         let err = $core(&[], &k, core_mode(m), &mut want, &mut ws).unwrap_err();
                         let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
                         let names = ["x", "nx", "k", "nk", "mode", "scratch", "nscratch", "out", "nout", "written"];
-                        verify(&names, err, (&want, wn), |bad, null_out, d| {
-                            let mut out: std::vec::Vec<$real> = std::vec![73.0; nout];
-                            let mut n = 73;
-                            let nx = if bad { 0 } else { x.len() };
-                            let w = if null_out { ptr::null_mut() } else { &mut n };
-                            // SAFETY: live distinct buffers; null pointers are rejected first.
-                            let code = unsafe { $c(x.as_ptr(), nx, k.as_ptr(), k.len(), m, cs.as_mut_ptr(), ns, out.as_mut_ptr(), nout, w, d) };
-                            (code, out, n)
-                        });
+                        probe!(names, err, (&want, wn), nout, x.len(), |nx, o, w, d| $c(x.as_ptr(), nx, k.as_ptr(), k.len(), m, cs.as_mut_ptr(), ns, o, nout, w, d));
                     }};
                 }
                 #[test]
@@ -797,15 +804,7 @@ mod tests {
                         let err = $core(&[], &lens, &k, core_mode(m), &mut want, &mut ws).unwrap_err();
                         let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
                         let names = ["x", "nx", "lens", "nlens", "k", "nk", "mode", "scratch", "nscratch", "out", "nout", "written"];
-                        verify(&names, err, (&want, wn), |bad, null_out, d| {
-                            let mut out: std::vec::Vec<$real> = std::vec![73.0; nout];
-                            let mut n = 73;
-                            let nx = if bad { 0 } else { x.len() };
-                            let w = if null_out { ptr::null_mut() } else { &mut n };
-                            // SAFETY: live distinct buffers; null pointers are rejected first.
-                            let code = unsafe { $c(x.as_ptr(), nx, lens.as_ptr(), lens.len(), k.as_ptr(), k.len(), m, cs.as_mut_ptr(), ns, out.as_mut_ptr(), nout, w, d) };
-                            (code, out, n)
-                        });
+                        probe!(names, err, (&want, wn), nout, x.len(), |nx, o, w, d| $c(x.as_ptr(), nx, lens.as_ptr(), lens.len(), k.as_ptr(), k.len(), m, cs.as_mut_ptr(), ns, o, nout, w, d));
                     }};
                 }
                 macro_rules! axis_like {
@@ -824,16 +823,8 @@ mod tests {
                         let err = $core(&[], shape, axis, &k, core_mode(m), &mut want, &mut ws, &mut lane).unwrap_err();
                         let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
                         let names = ["x", "nx", "shape", "axis", "k", "nk", "mode", "scratch", "nscratch", "lane", "nlane", "out", "nout", "written"];
-                        verify(&names, err, (&want, wn), |bad, null_out, d| {
-                            let mut out: std::vec::Vec<$real> = std::vec![73.0; nout];
-                            let mut lane_c: std::vec::Vec<$real> = std::vec![0.0; nl];
-                            let mut n = 73;
-                            let nx = if bad { 0 } else { x.len() };
-                            let w = if null_out { ptr::null_mut() } else { &mut n };
-                            // SAFETY: live distinct buffers; null pointers are rejected first.
-                            let code = unsafe { $c(x.as_ptr(), nx, shape.as_ptr(), axis, k.as_ptr(), k.len(), m, cs.as_mut_ptr(), ns, lane_c.as_mut_ptr(), nl, out.as_mut_ptr(), nout, w, d) };
-                            (code, out, n)
-                        });
+                        let mut lane_c: std::vec::Vec<$real> = std::vec![0.0; nl];
+                        probe!(names, err, (&want, wn), nout, x.len(), |nx, o, w, d| $c(x.as_ptr(), nx, shape.as_ptr(), axis, k.as_ptr(), k.len(), m, cs.as_mut_ptr(), ns, lane_c.as_mut_ptr(), nl, o, nout, w, d));
                     }};
                 }
                 #[test]
@@ -890,16 +881,8 @@ mod tests {
                     let err = ricemath_conv::stream::overlap_save(&[], &k, block, &mut want, &mut ws, &mut hist).unwrap_err();
                     let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
                     let names = ["x", "nx", "k", "nk", "block", "scratch", "nscratch", "history", "nhistory", "out", "nout", "written"];
-                    verify(&names, err, (&want, wn), |bad, null_out, d| {
-                        let mut out: std::vec::Vec<$real> = std::vec![73.0; nout];
-                        let mut h: std::vec::Vec<$real> = std::vec![0.0; k.len() - 1];
-                        let mut n = 73;
-                        let nx = if bad { 0 } else { x.len() };
-                        let w = if null_out { ptr::null_mut() } else { &mut n };
-                        // SAFETY: live distinct buffers; null pointers are rejected first.
-                        let code = unsafe { $os(x.as_ptr(), nx, k.as_ptr(), k.len(), block, cs.as_mut_ptr(), ns, h.as_mut_ptr(), h.len(), out.as_mut_ptr(), nout, w, d) };
-                        (code, out, n)
-                    });
+                    let mut h: std::vec::Vec<$real> = std::vec![0.0; k.len() - 1];
+                    probe!(names, err, (&want, wn), nout, x.len(), |nx, o, w, d| $os(x.as_ptr(), nx, k.as_ptr(), k.len(), block, cs.as_mut_ptr(), ns, h.as_mut_ptr(), h.len(), o, nout, w, d));
                     let r = cols(include_str!($fir), "direct_fir");
                     let (x, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[5]), nums(r[6]));
                     let nout: usize = r[7].parse().unwrap();
@@ -908,16 +891,8 @@ mod tests {
                     let wn = ricemath_conv::stream::direct_fir(&x, &k, &mut want, &mut hist).unwrap();
                     let err = ricemath_conv::stream::direct_fir(&[], &k, &mut want, &mut hist).unwrap_err();
                     let names = ["x", "nx", "k", "nk", "history", "nhistory", "out", "nout", "written"];
-                    verify(&names, err, (&want, wn), |bad, null_out, d| {
-                        let mut out: std::vec::Vec<$real> = std::vec![73.0; nout];
-                        let mut h: std::vec::Vec<$real> = std::vec![0.0; k.len() - 1];
-                        let mut n = 73;
-                        let nx = if bad { 0 } else { x.len() };
-                        let w = if null_out { ptr::null_mut() } else { &mut n };
-                        // SAFETY: live distinct buffers; null pointers are rejected first.
-                        let code = unsafe { $fir_fn(x.as_ptr(), nx, k.as_ptr(), k.len(), h.as_mut_ptr(), h.len(), out.as_mut_ptr(), nout, w, d) };
-                        (code, out, n)
-                    });
+                    let mut h: std::vec::Vec<$real> = std::vec![0.0; k.len() - 1];
+                    probe!(names, err, (&want, wn), nout, x.len(), |nx, o, w, d| $fir_fn(x.as_ptr(), nx, k.as_ptr(), k.len(), h.as_mut_ptr(), h.len(), o, nout, w, d));
                 }
                 #[test]
                 fn wiener_functions() {
@@ -931,15 +906,7 @@ mod tests {
                     let err = ricemath_conv::wiener::wiener_deconvolve(&[], &k, snr, &mut want, &mut ws).unwrap_err();
                     let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
                     let names = ["y", "ny", "k", "nk", "snr", "scratch", "nscratch", "out", "nout", "written"];
-                    verify(&names, err, (&want, wn), |bad, null_out, d| {
-                        let mut out: std::vec::Vec<$real> = std::vec![73.0; nout];
-                        let mut n = 73;
-                        let ny = if bad { 0 } else { y.len() };
-                        let w = if null_out { ptr::null_mut() } else { &mut n };
-                        // SAFETY: live distinct buffers; null pointers are rejected first.
-                        let code = unsafe { $w(y.as_ptr(), ny, k.as_ptr(), k.len(), snr, cs.as_mut_ptr(), ns, out.as_mut_ptr(), nout, w, d) };
-                        (code, out, n)
-                    });
+                    probe!(names, err, (&want, wn), nout, y.len(), |ny, o, w, d| $w(y.as_ptr(), ny, k.as_ptr(), k.len(), snr, cs.as_mut_ptr(), ns, o, nout, w, d));
                     let r = cols(include_str!($nsr), "wiener_deconvolve_nsr");
                     let (y, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[4]), nums(r[5]));
                     let (nsr, nout): (std::vec::Vec<$real>, usize) = (std::vec![r[3].parse().unwrap(); y.len()], r[6].parse().unwrap());
@@ -950,15 +917,7 @@ mod tests {
                     let err = ricemath_conv::wiener::wiener_deconvolve_nsr(&[], &k, &nsr, &mut want, &mut ws).unwrap_err();
                     let mut cs = std::vec![RmConvComplex::from(Complex::<$real>::ZERO); ns];
                     let names = ["y", "ny", "k", "nk", "nsr", "nnsr", "scratch", "nscratch", "out", "nout", "written"];
-                    verify(&names, err, (&want, wn), |bad, null_out, d| {
-                        let mut out: std::vec::Vec<$real> = std::vec![73.0; nout];
-                        let mut n = 73;
-                        let ny = if bad { 0 } else { y.len() };
-                        let w = if null_out { ptr::null_mut() } else { &mut n };
-                        // SAFETY: live distinct buffers; null pointers are rejected first.
-                        let code = unsafe { $wn(y.as_ptr(), ny, k.as_ptr(), k.len(), nsr.as_ptr(), nsr.len(), cs.as_mut_ptr(), ns, out.as_mut_ptr(), nout, w, d) };
-                        (code, out, n)
-                    });
+                    probe!(names, err, (&want, wn), nout, y.len(), |ny, o, w, d| $wn(y.as_ptr(), ny, k.as_ptr(), k.len(), nsr.as_ptr(), nsr.len(), cs.as_mut_ptr(), ns, o, nout, w, d));
                     let r = cols(include_str!($nsr), "tikhonov_gcv");
                     let (y, k): (std::vec::Vec<$real>, std::vec::Vec<$real>) = (nums(r[4]), nums(r[5]));
                     let lambda: $real = r[3].parse().unwrap();
@@ -981,16 +940,8 @@ mod tests {
                     let wn = ricemath_conv::wiener::richardson_lucy(&y, &k, iters, &mut want, &mut rs).unwrap();
                     let err = ricemath_conv::wiener::richardson_lucy(&[], &k, iters, &mut want, &mut rs).unwrap_err();
                     let names = ["y", "ny", "k", "nk", "iterations", "scratch", "nscratch", "out", "nout", "written"];
-                    verify(&names, err, (&want, wn), |bad, null_out, d| {
-                        let mut out: std::vec::Vec<$real> = std::vec![73.0; nout];
-                        let mut s: std::vec::Vec<$real> = std::vec![0.0; nscr];
-                        let mut n = 73;
-                        let ny = if bad { 0 } else { y.len() };
-                        let w = if null_out { ptr::null_mut() } else { &mut n };
-                        // SAFETY: live distinct buffers; null pointers are rejected first.
-                        let code = unsafe { $rl_fn(y.as_ptr(), ny, k.as_ptr(), k.len(), iters, s.as_mut_ptr(), nscr, out.as_mut_ptr(), nout, w, d) };
-                        (code, out, n)
-                    });
+                    let mut s: std::vec::Vec<$real> = std::vec![0.0; nscr];
+                    probe!(names, err, (&want, wn), nout, y.len(), |ny, o, w, d| $rl_fn(y.as_ptr(), ny, k.as_ptr(), k.len(), iters, s.as_mut_ptr(), nscr, o, nout, w, d));
                 }
             }
         };
