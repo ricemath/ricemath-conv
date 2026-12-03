@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
@@ -132,7 +133,7 @@ func TestWienerDeconvolveInputRulesBeforeWriting(t *testing.T) {
 
 func wienerData(t *testing.T, name string) [][]string {
 	t.Helper()
-	data := must(os.ReadFile("../tests/data/" + name))
+	data := must(os.ReadFile(filepath.Clean("../tests/data/" + name)))
 	var rows [][]string
 	for _, line := range strings.Split(string(data), "\n") {
 		if line != "" && !strings.HasPrefix(line, "#") {
@@ -279,7 +280,7 @@ func richardsonProperties[T Float](t *testing.T, y, k, out []Real[T], iterations
 	positive := k[0].Value > T(0)
 	var sy, so float64
 	for i, v := range out {
-		if !(v.Value >= 0) {
+		if !isFinite(v.Value) || v.Value < 0 {
 			t.Fatal("negative result")
 		}
 		positive = positive && y[i].Value > T(0)
@@ -372,7 +373,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	found := map[string]bool{}
 	re := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"auto", "circular", "direct", "fftconv", "method", "mode", "overlap_add", "stream", "wiener"} {
-		text := string(must(os.ReadFile("../src/" + module + ".rs")))
+		text := string(must(os.ReadFile(filepath.Clean("../src/" + module + ".rs"))))
 		text, _, _ = strings.Cut(text, "#[cfg(test)]")
 		for _, m := range re.FindAllStringSubmatch(text, -1) {
 			found[m[1]] = true
