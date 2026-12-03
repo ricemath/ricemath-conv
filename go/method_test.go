@@ -14,8 +14,6 @@ func TestMethodCostChooseMethodReplays(t *testing.T) {
 		v, e := ChooseMethod(usizeOf(a[0]), usizeOf(a[1]), a[2] == "1", a[3] == "1")
 		return v.String(), e
 	})
-	t.Logf("method_cost: %+v; choose_method: %+v", cost, choice)
-	if cost.Rows != 660 || cost.ErrorRows != 30 || cost.XRows != 0 || choice.Rows != 440 || choice.ErrorRows != 12 || choice.XRows != 0 {
-		t.Fatal(cost, choice)
-	}
+	wantCounts(t, "method_cost", cost, 660, 30, 0)
+	wantCounts(t, "choose_method", choice, 440, 12, 0)
 }
