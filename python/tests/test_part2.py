@@ -19,15 +19,18 @@ CASES = {
     "method_cost": ((0, 4, 2, False), (2, 100, 9, True)),
     "choose_method": ((4, 2, False, True), (4096, 256, True, True)),
     **{n: ((X, K, 0, 5, 20), (X, K, 2, 3, 20)) for n in LINEAR},
-    **{n: ((X, [2, 2], K, 0, 6, 20), (X, [1, 3], K, 1, 4, 20))
-       for n in ("convolve_batch", "correlate_batch")},
-    **{n: ((X, [2, 2], 0, K, 0, 6, 20, 5), (X, [2, 2], 1, K, 1, 4, 20, 0))
-       for n in ("convolve_axis", "correlate_axis")},
+    **{
+        n: ((X, [2, 2], K, 0, 6, 20), (X, [1, 3], K, 1, 4, 20))
+        for n in ("convolve_batch", "correlate_batch")
+    },
+    **{
+        n: ((X, [2, 2], 0, K, 0, 6, 20, 5), (X, [2, 2], 1, K, 1, 4, 20, 0))
+        for n in ("convolve_axis", "correlate_axis")
+    },
     "overlap_save": ((X, K, 2, 5, 20, 1), (X, [1.0], 3, 4, 20, 0)),
     "direct_fir": ((X, K, 4, 1), (X, [1.0], 4, 0)),
     "wiener_deconvolve": ((X, K, 4.0, 4, 20), (X, [1.0], 1.0, 4, 20)),
-    "wiener_deconvolve_nsr": ((X, K, [0.25] * 4, 4, 20),
-                              (X, [1.0], [1.0] * 4, 4, 20)),
+    "wiener_deconvolve_nsr": ((X, K, [0.25] * 4, 4, 20), (X, [1.0], [1.0] * 4, 4, 20)),
     "tikhonov_gcv": ((X, K, 0.25, 20), (X, [1.0], 1.0, 20)),
     "richardson_lucy": ((X, K, 2, 4, 16), (X, [1.0], 0, 4, 16)),
 }
@@ -58,8 +61,10 @@ def run(name: str, args: tuple, *, single: bool) -> str:
     kwargs = arguments(name, args, single=single)
     result = getattr(rc, name + ("_f32" if single else ""))(**kwargs)
     value = bits([result], single=single) if name == "tikhonov_gcv" else str(result)
-    return value + ":" + ":".join(
-        bits(kwargs[p], single=single) for p in ("out", "history") if p in kwargs
+    return (
+        value
+        + ":"
+        + ":".join(bits(kwargs[p], single=single) for p in ("out", "history") if p in kwargs)
     )
 
 
@@ -77,15 +82,28 @@ ERRORS = (
     ("oaconvolve", ([], K, 0, 5, 20), 257, "x", "must not be empty", 0),
     ("convolve_auto", ([], K, 0, 5, 20), 257, "x", "must not be empty", 0),
     ("direct_fir", (X, [], 4, 0), 769, "k", "must not be empty", 2),
-    ("wiener_deconvolve", (X, K, 0.0, 4, 20), 1281, "snr",
-     "must be finite and greater than zero", 4),
+    (
+        "wiener_deconvolve",
+        (X, K, 0.0, 4, 20),
+        1281,
+        "snr",
+        "must be finite and greater than zero",
+        4,
+    ),
 )
 
 
 @pytest.mark.parametrize(("name", "args", "status", "field", "reason", "position"), ERRORS)
 @pytest.mark.parametrize("single", [False, True])
 def test_error_detail(
-    name: str, args: tuple, status: int, field: str, reason: str, position: int, *, single: bool,
+    name: str,
+    args: tuple,
+    status: int,
+    field: str,
+    reason: str,
+    position: int,
+    *,
+    single: bool,
 ) -> None:
     """Given an invalid input, preserve the C error class, code and detail."""
     with pytest.raises(rc.InvalidInputError) as caught:
@@ -98,8 +116,9 @@ def test_signatures() -> None:
     """Given the stubs, every new export has the same public parameters."""
     stub = Path(rc.__file__).with_suffix(".pyi")
     tree = ast.parse(stub.read_text())
-    signatures = {n.name: [a.arg for a in n.args.args]
-                  for n in tree.body if isinstance(n, ast.FunctionDef)}
+    signatures = {
+        n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
+    }
     for base in CASES:
         for suffix in ("", "_f32"):
             name = base + suffix
