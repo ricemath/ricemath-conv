@@ -17,8 +17,8 @@ from ricemath_conv._native import LibraryNotFoundError
 
 globals().update(PUBLIC)
 __version__ = (_native.load().rm_conv_version() or b"").decode()
-__all__ = [
-    *PUBLIC,
+__all__ = list(PUBLIC)
+__all__ += [
     "Complex",
     "ConvError",
     "InvalidInputError",
