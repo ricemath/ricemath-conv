@@ -33,9 +33,10 @@ func autoRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Co
 		return directRun[T](x, k, mode, out, corr)
 	case MethodFft:
 		return fftRun(x, k, mode, out, scratch, corr)
-	default:
+	case MethodOverlapAdd:
 		return oaRun(x, k, mode, out, scratch, corr)
 	}
+	return 0, invalid("method", "unknown method")
 }
 
 // ConvolveAuto computes sum_j k[j]*x[t-j] via ChooseMethod in x times k units,
