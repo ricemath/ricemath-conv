@@ -8,7 +8,7 @@ const EXACT: &str = include_str!("../../tests/fixtures/exact.tsv");
 /// A written count that no call produces; it shows an untouched `*out`.
 const UNTOUCHED: usize = usize::MAX;
 /// Expected codes: (function, core error name, C code). Code = (C parameter position + 1) * 256
-/// + 1 (invalid input); a slice is a pointer and a length, so `k` is position 2. A core
+/// plus 1 (invalid input); a slice is a pointer and a length, so `k` is position 2. A core
 /// `NoValue` gives code 2 with no position.
 #[rustfmt::skip]
 const CODES: [(&str, &str, i32); 31] = [
@@ -82,12 +82,12 @@ impl<T: Float> Cs<T> {
     fn d(&mut self) -> *mut RmConvErrorDetail {
         &raw mut self.detail
     }
-    fn pair(self, core: Result<usize, Error>, core_buf: Vec<T>, code: i32) -> Pair<T> {
+    fn pair(self, core: Result<usize, Error>, core_buf: Vec<T>, status: i32) -> Pair<T> {
         let bytes = self.detail.field.map(|c| c.to_ne_bytes()[0]);
         let text = bytes.split(|b| *b == 0).next().unwrap_or_default();
         let field = String::from_utf8_lossy(text).into_owned();
         let c = CSide {
-            code,
+            code: status,
             written: self.written,
             field,
         };
@@ -134,8 +134,8 @@ macro_rules! shape_scratch {
             let core = $core(&c.x, &c.k, mode_of(c.mode), &mut core_buf, &mut cx);
             let mut sc = vec![RmConvComplex { re: zero, im: zero }; scratch_len(c)];
             let (mut s, (xp, xn, kp, kn)) = (Cs::<$t>::new(c.out), lens(c));
-            // SAFETY: the pointers and lengths come from live vectors that do not overlap.
             let (sp, sn) = (sc.as_mut_ptr(), sc.len());
+            // SAFETY: the pointers and lengths come from live vectors that do not overlap.
             let code = unsafe { $c(xp, xn, kp, kn, c.mode, sp, sn, s.o(), c.out, s.w(), s.d()) };
             s.pair(core, core_buf, code)
         }
