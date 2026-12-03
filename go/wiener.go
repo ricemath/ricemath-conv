@@ -140,8 +140,9 @@ func TikhonovGcv[T Float, S Sample[T, S]](y, k []S, lambda T, scratch []Complex[
 		d := T(q.Re*q.Re) + T(q.Im*q.Im) + lambda
 		r := lambda / d
 		p := a[i]
-		num = num + T(T(T(T(p.Re*p.Re)+T(p.Im*p.Im))*r)*r)
-		tr = tr + r
+		energy := T(p.Re*p.Re) + T(p.Im*p.Im)
+		num += T(T(energy*r) * r)
+		tr += r
 	}
 	return num / T(tr*tr), nil
 }
@@ -167,7 +168,7 @@ func checkRichardson[T Float](y, k []Real[T], iterations uint, no, ns int) error
 	}
 	var sum T
 	for _, x := range k {
-		sum = sum + x.Value
+		sum += x.Value
 	}
 	if sum <= T(0) {
 		return invalid("k", "sum must be greater than zero")
@@ -218,7 +219,7 @@ func RichardsonLucy[T Float](y, k []Real[T], iterations uint, out, scratch []Rea
 			return 0, err
 		}
 		for i := range u {
-			u[i].Value = u[i].Value * s[i].Value
+			u[i].Value *= s[i].Value
 		}
 	}
 	return uint(n), nil
