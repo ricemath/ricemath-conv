@@ -90,7 +90,7 @@ static void ref_circular(double *out, int correlate)
     {                                                                                   \
         size_t i;                                                                       \
         for (i = 0; i < count; i++) {                                                   \
-            if (fabs((double)a[i] - b[i]) > tol) {                                      \
+            if (!(fabs((double)a[i] - b[i]) <= tol)) {                                      \
                 return 0;                                                               \
             }                                                                           \
         }                                                                               \
@@ -123,10 +123,6 @@ static void ref_circular(double *out, int correlate)
         for (i = 0; i < NK; i++) { \
             ctx->k[i] = (T)g_kd[i]; \
         } \
-        memset(ctx->scr, 0, sizeof ctx->scr); \
-        memset(ctx->out, 0, sizeof ctx->out); \
-        memset(ctx->hist, 0, sizeof ctx->hist); \
-        memset(ctx->lane, 0, sizeof ctx->lane); \
     } \
     static void length_##S(Context_##S *ctx) \
     { \
@@ -152,6 +148,11 @@ static void ref_circular(double *out, int correlate)
     } \
     static void direct_##S(Context_##S *ctx) \
     { \
+        /* values.tsv and values_f32.tsv: convolve/len1/r/full. */ \
+        const T sample[1] = {(T)1.5}; \
+        const T kernel[1] = {(T)-2.25}; \
+        RUN(#S " fixture len1", rm_conv_convolve##SX(sample, 1u, kernel, 1u, 0, ctx->out, NOUT, &ctx->w, &ctx->d)); \
+        CHECK(#S " fixture exact value", ctx->w == 1u && (double)ctx->out[0] == -3.375); \
         ref_circular(ctx->ref, 0); \
         RUN(#S " circular_convolve", rm_conv_circular_convolve##SX(ctx->x, NX, ctx->k, NK, ctx->out, NOUT, &ctx->w, &ctx->d)); \
         CHECK(#S " circular_convolve value", ctx->w == NX && near_##S(ctx->out, ctx->ref, ctx->w, 0.0)); \
@@ -218,12 +219,15 @@ static void ref_circular(double *out, int correlate)
     } \
     static void nulls_##S(Context_##S *ctx) \
     { \
-        /* null ctx->out: null pointer code at the position of ctx->out, no write, text in detail */ \
+        /* Null outputs are checked before input values. */ \
         ctx->n = 73u; \
         memset(&ctx->d, 0, sizeof ctx->d); \
         CHECK(#S " null out code", rm_conv_output_len##SX(1u, 1u, 0, NULL, &ctx->d) == 1024 + RM_CONV_NULL_POINTER); \
-        CHECK(#S " null out field", strcmp(ctx->d.field, "out") == 0 && strcmp(ctx->d.reason, "the pointer is null") == 0); \
-        /* null detail: the code still returns, and ctx->out is not written */ \
+        check_err(#S " null out detail", ctx->d.code, &ctx->d, 1027, "out", "the pointer is null", 0u); \
+        ctx->w = 73u; \
+        check_err(#S " null sample out", rm_conv_convolve##SX(ctx->x, NX, ctx->k, NK, 0, NULL, NOUT, &ctx->w, &ctx->d), &ctx->d, 1539, "out", "the pointer is null", 0u); \
+        CHECK(#S " null sample out no write", ctx->w == 73u); \
+        /* A null detail still returns the full error code. */ \
         CHECK(#S " null detail code", rm_conv_output_len##SX(1u, 1u, 99, &ctx->n, NULL) == 768 + RM_CONV_INVALID_INPUT); \
         CHECK(#S " null detail no write", ctx->n == 73u); \
         CHECK(#S " null detail ok", rm_conv_output_len##SX(NX, NK, 0, &ctx->n, NULL) == RM_CONV_OK && ctx->n == NX + NK - 1u); \
