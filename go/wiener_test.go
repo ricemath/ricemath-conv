@@ -64,11 +64,17 @@ func TestWienerDeconvolveInputRulesBeforeWriting(t *testing.T) {
 		no, ns int
 		name   string
 	}{
-		{nil, nil, 0, 0, 0, "y"}, {v[:3], nil, 0, 0, 0, "y"},
-		{v, nil, 0, 0, 0, "k"}, {v[:1], v, 0, 0, 0, "k"},
-		{v, v, 0, 0, 0, "snr"}, {v, v, -1, 0, 0, "snr"},
-		{v, v, math.NaN(), 0, 0, "snr"}, {v, v, math.Inf(1), 0, 0, "snr"}, {v, v, math.Inf(-1), 0, 0, "snr"},
-		{v, v, 1, 3, 0, "out"}, {v, v, 1, 4, 9, "scratch"},
+		{nil, nil, 0, 0, 0, "y"},
+		{v[:3], nil, 0, 0, 0, "y"},
+		{v, nil, 0, 0, 0, "k"},
+		{v[:1], v, 0, 0, 0, "k"},
+		{v, v, 0, 0, 0, "snr"},
+		{v, v, -1, 0, 0, "snr"},
+		{v, v, math.NaN(), 0, 0, "snr"},
+		{v, v, math.Inf(1), 0, 0, "snr"},
+		{v, v, math.Inf(-1), 0, 0, "snr"},
+		{v, v, 1, 3, 0, "out"},
+		{v, v, 1, 4, 9, "scratch"},
 	} {
 		out, sc := make([]rf, c.no), make([]Complex[float64], c.ns)
 		for i := range out {
@@ -118,7 +124,7 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 		out[i] = sentinel
 	}
 	before, bs := append([]S{}, out...), append([]Complex[T]{}, sc...)
-	var actual []float64
+	var actual [][2]float64
 	var err error
 	switch c[0] {
 	case "richardson_lucy":
@@ -129,7 +135,7 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 			requireWiener(t, reflect.DeepEqual(scratch, make([]Real[T], ns)), "RL error wrote scratch")
 		} else {
 			requireWiener(t, n == uint(len(y)), "RL length")
-			actual = flattenWiener[T](out[:n], false)
+			actual = outputsOf[T](out[:n])
 		}
 	default:
 		p := make([]T, len(list(c[3])))
@@ -141,11 +147,11 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 			err = e
 			if err == nil {
 				requireWiener(t, n == uint(len(y)), "length")
-				actual = flattenWiener[T](out[:n], c[2] == "c")
+				actual = outputsOf[T](out[:n])
 			}
 		} else {
 			g, e := TikhonovGcv(y, k, p[0], sc)
-			err, actual = e, []float64{float64(g)}
+			err, actual = e, [][2]float64{{float64(g), 0}}
 		}
 	}
 	requireWiener(t, reflect.DeepEqual(out[no], sentinel), "tail", c)
@@ -160,37 +166,23 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 		bound = num(c[10]) * num(c[11])
 	}
 	for i, col := range []int{9, 12} {
-		expected := list(c[col])
-		requireWiener(t, len(actual) == len(expected), "output length", c)
-		var d float64
-		for j, v := range actual {
-			delta := v - expected[j]
-			if rl {
-				d = math.Max(d, math.Abs(delta))
-			} else {
-				d += delta * delta
-			}
+		r := floatRow{o: list(c[col]), factor: []float64{1, 4}[i], scale: make([]float64, len(actual))}
+		if c[2] == "c" && c[0] != "tikhonov_gcv" {
+			r.kind = "c"
 		}
-		if !rl {
-			d = math.Sqrt(d)
+		expected := pairsOf(r.o, r.kind == "c")
+		requireWiener(t, len(actual) == len(expected), "length", c)
+		unit := func(float64) float64 { return bound }
+		var report Report
+		checks := normChecks
+		if rl {
+			checks = elemChecks
 		}
-		factor := []float64{1, 4}[i]
-		requireWiener(t, d <= factor*bound, c, d, factor*bound)
+		requireWiener(t, len(checks(r, actual, expected, nil, unit, &report, strings.Join(c[:2], " "))) == 0, "bounds", c, actual)
 	}
 	if !rl {
 		wienerProperties(t, y, k, sc)
 	}
-}
-
-func flattenWiener[T Float, S Sample[T, S]](v []S, complexKind bool) []float64 {
-	var out []float64
-	for _, p := range outputsOf[T](v) {
-		out = append(out, p[0])
-		if complexKind {
-			out = append(out, p[1])
-		}
-	}
-	return out
 }
 
 func replayWienerData[T Float](t *testing.T) {
@@ -256,17 +248,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			found[m[1]] = true
 		}
 	}
-	for name, f := range ports {
-		if !found[name] || reflect.ValueOf(f).Kind() != reflect.Func {
-			t.Error("invalid port", name)
-		}
-	}
 	for name := range found {
-		if _, ok := ports[name]; !ok {
-			t.Error("missing Go port", name)
-		}
+		requireWiener(t, reflect.ValueOf(ports[name]).Kind() == reflect.Func, "missing Go port", name)
 	}
-	if len(ports) != 31 || len(found) != 31 {
-		t.Fatal("API count", len(ports), len(found))
-	}
+	requireWiener(t, len(ports) == 31 && len(found) == 31, "API count", len(ports), len(found))
 }
