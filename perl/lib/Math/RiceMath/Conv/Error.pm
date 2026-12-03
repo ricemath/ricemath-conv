@@ -87,15 +87,7 @@ The reason text from the C detail.
 
 The zero-based argument index, or undef.
 
-=head2 expected
-
-=head2 found
-
-=head2 index
-
-=head2 expected_value
-
-=head2 found_value
+=head2 expected, found, index, expected_value, found_value
 
 Number fields of the C detail.
 
