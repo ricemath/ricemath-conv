@@ -59,8 +59,8 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
 }
 #define CHECK_LEN2(fn) do { \
     typedef XLOPER12 *(WINAPI *Call)(double, double); \
-    FARPROC address = GetProcAddress(module, "xll_" #fn); Call call = NULL; \
-    memcpy(&call, &address, sizeof call); \
+    FARPROC udf_address = GetProcAddress(module, "xll_" #fn); Call call = NULL; \
+    memcpy(&call, &udf_address, sizeof call); \
     if (call == NULL) { ++failures; break; } \
     size_t out = 0; int32_t code = rm_conv_##fn(10, 4, &out, NULL); \
     check_result(call(10, 4), code, out); \
@@ -71,8 +71,8 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
 } while (0)
 #define CHECK_LEN3(fn) do { \
     typedef XLOPER12 *(WINAPI *Call)(double, double, double); \
-    FARPROC address = GetProcAddress(module, "xll_" #fn); Call call = NULL; \
-    memcpy(&call, &address, sizeof call); \
+    FARPROC udf_address = GetProcAddress(module, "xll_" #fn); Call call = NULL; \
+    memcpy(&call, &udf_address, sizeof call); \
     if (call == NULL) { ++failures; break; } \
     for (int32_t mode = 0; mode <= 2; ++mode) { \
         size_t out = 0; int32_t code = rm_conv_##fn(10, 4, mode, &out, NULL); \
