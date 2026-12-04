@@ -30,7 +30,10 @@ await test("only successful native rows with oversized integer sizes are exclude
   assert.equal(exceedsWasmSize(["nx", "nk"], [max, 1], [max], "0"), false);
   assert.equal(exceedsWasmSize(["nx", "nk"], [max + 1, 1], [max + 1], "0"), true);
   assert.equal(exceedsWasmSize(["nx", "nk"], [max + 1, 1], [], "1"), false);
-  assert.equal(exceedsWasmSize(["method", "nx", "nk", "complex"], [0, 65537, 65537, 0], [2 * 65537 ** 2], "0"), true);
+  assert.equal(
+    exceedsWasmSize(["method", "nx", "nk", "complex"], [0, 65537, 65537, 0], [2 * 65537 ** 2], "0"),
+    true,
+  );
   assert.equal(exceedsWasmSize(["x", "k"], [1, max + 1, 1], [max + 1], "0"), false);
   assert.equal(exceedsWasmSize(["y", "k", "lambda"], [max + 1, 1, 1, 1], [max + 1], "0"), false);
 });
