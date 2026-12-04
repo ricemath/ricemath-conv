@@ -1,7 +1,7 @@
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
 #include <windows.h>
-#include <minwindef.h> // IWYU pragma: export
+#include <minwindef.h>
 #include <stddef.h>
 #include <stdint.h>
 #ifndef _WIN64
