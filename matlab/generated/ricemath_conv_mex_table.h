@@ -816,6 +816,7 @@ static mxArray *vector_direct_fir(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t nout = nx, nscratch = 0, written = 0;
     RmConvErrorDetail detail = {0};
+    nout = output_size(nx, nk, 0);
     const size_t nhistory = nk == 0 ? 0 : nk - 1;
     double *history = buffer(nk == 0 ? 0 : nk - 1, sizeof(double));
     double *out = buffer(nout, sizeof(double));
@@ -834,6 +835,7 @@ static mxArray *vector_direct_fir_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t nout = nx, nscratch = 0, written = 0;
     RmConvErrorDetail detail = {0};
+    nout = output_size(nx, nk, 0);
     const size_t nhistory = nk == 0 ? 0 : nk - 1;
     float *history = buffer(nk == 0 ? 0 : nk - 1, sizeof(float));
     float *out = buffer(nout, sizeof(float));
