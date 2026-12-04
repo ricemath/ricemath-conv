@@ -31,7 +31,7 @@ await test("Given the document, the example source is reproduced exactly", async
   assert.equal(block(document, "ts"), await readFile(exampleUrl, "utf8"));
 });
 
-await test("Given the wasm module, the example matches the document", (): void => {
+function runExample(): string {
   const wasm = process.env.RICEMATH_CONV_WASM;
   assert.ok(wasm, "RICEMATH_CONV_WASM must name the module used by the Excel gate");
   const result = spawnSync(
@@ -41,13 +41,16 @@ await test("Given the wasm module, the example matches the document", (): void =
   );
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.error, undefined);
-  // Reading the document is covered by the awaited asynchronous test below.
-  output = result.stdout;
+  return result.stdout;
+}
+
+await test("Given the wasm module, the example matches the document", async (): Promise<void> => {
+  compareOutput(await readFile(documentUrl, "utf8"), runExample());
 });
-let output: string;
 
 await test("Given example output, changing any documented line names it", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
+  const output = runExample();
   compareOutput(document, output);
   const expected = block(document, "text", marker);
   const lines = expected.trimEnd().split("\n");
