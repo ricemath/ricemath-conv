@@ -37,10 +37,17 @@ await test("every f64 fixture result replays through its custom function with eq
     assert.ok(known.has(at), `unknown fixture: ${at}`);
     const member = members.find((m) => m[2] === name);
     const fn = bindings[name];
-    if (!member || typeof fn !== "function") { unbound++; continue; }
+    if (!member || typeof fn !== "function") {
+      unbound++;
+      continue;
+    }
     const args = inputs(member[3]!.split(" "), numbers(packed));
     if (status !== "0") {
-      assert.throws(() => Reflect.apply(fn, undefined, args), Number(status) <= 2 ? /#NUM!/ : /#VALUE!/, at);
+      assert.throws(
+        () => Reflect.apply(fn, undefined, args),
+        Number(status) <= 2 ? /#NUM!/ : /#VALUE!/,
+        at,
+      );
     } else {
       const actual: unknown = Reflect.apply(fn, undefined, args);
       const values: unknown[] = Array.isArray(actual) ? (actual as unknown[]).flat() : [actual];
