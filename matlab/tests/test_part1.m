@@ -22,6 +22,7 @@ end
 %!     assert(isequal(typecast(result, 'uint64'), typecast(expected, 'uint64')));
 %!     checked{end + 1} = fields{3};
 %! end
+%! assert(numel(unique(checked)) == 3);
 
 %!test
 %! % Given malformed calls, when dispatched, then validation rejects them.
@@ -55,7 +56,6 @@ end
 %! assert(status ~= 0);
 %! assert(~isempty(strfind(output, '--- stale.m')));
 %! clear cleanup;
-%! assert(numel(unique(checked)) == 3);
 
 %!test
 %! % Given broadcast inputs, when evaluated, then shape and precision survive.
