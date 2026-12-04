@@ -78,11 +78,10 @@ static double real_scalar(const mxArray *a)
     return number(a, 0);
 }
 
-static size_t output_size(size_t nx, size_t nk, int32_t mode)
+static size_t output_size(size_t nx, size_t nk, int32_t mode, RmConvErrorDetail *detail)
 {
     size_t count = 0;
-    RmConvErrorDetail detail = {0};
-    (void)rm_conv_output_len(nx, nk, mode, &count, &detail);
+    if (detail->code == 0) { (void)rm_conv_output_len(nx, nk, mode, &count, detail); }
     return count;
 }
 

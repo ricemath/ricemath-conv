@@ -17,7 +17,7 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
     if "batch" in name:
         lines += ["    size_t nout = 0; size_t longest = 0;",
                   f"    for (size_t i = 0; i < {call['nlens']}; ++i) {{",
-                  "        nout = add_size(nout, output_size(lens[i], nk, mode));",
+                  "        nout = add_size(nout, output_size(lens[i], nk, mode, &detail));",
                   "        if (lens[i] > longest) { longest = lens[i]; }", "    }"]
         length = "longest"
     elif "axis" in name:
@@ -25,13 +25,14 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
                   ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
                    '"Invalid shape or axis");'),
                   "    }", "    const size_t longest = shape[axis];",
-                  ("    const size_t nout = mul_size(output_size(longest, nk, mode), "
+                  ("    const size_t nout = mul_size(output_size(longest, nk, mode, &detail), "
                    "shape[1 - axis]);")]
         length = "longest"
     elif "mode" in call:
-        lines.append("    const size_t nout = output_size(nx, nk, mode);")
+        lines.append("    const size_t nout = output_size(nx, nk, mode, &detail);")
     elif name in {"overlap_save", "direct_fir"}:
-        lines.append("    const size_t nout = output_size(nx, nk, 0);")
+        lines.extend(("    const size_t total = add_size(nx, nk);",
+                      "    const size_t nout = total == 0 ? 0 : total - 1;"))
     elif "double *out" in params:
         lines.append("    const size_t nout = nx;")
     if "RmConvComplex *scratch" in params:
@@ -43,7 +44,7 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
         else:
             helper_args = f"{length}, nk"
             helper = "oa_scratch_len" if name.startswith("oa") else "fft_scratch_len"
-        guard = "if (longest != 0) " if "batch" in name else ""
+        guard = "if (detail.code == 0 && longest != 0) " if "batch" in name else "if (detail.code == 0) "
         lines.extend(("    size_t nscratch = 0;",
                       (f"    {guard}{{ (void)rm_conv_{helper}({helper_args}, "
                        "&nscratch, &detail); }")))
@@ -77,6 +78,9 @@ def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
               "    RmConvErrorDetail detail = {0};"]
     call["ny" if "y" in call else "nx"], call["nk"] = "nx", "nk"
     lines += vector_lengths(name, params, call)
+    lines += ["    if (detail.code != 0) {", "        *failure = detail;"]
+    lines += [f"        mxFree({arg});" for arg in free]
+    lines += ["        return mxCreateDoubleMatrix(0, 0, mxREAL);", "    }"]
     for arg, count, ctype in (("scratch", "nscratch",
                                real if name == "richardson_lucy" else complex_type),
                               ("history", "nk == 0 ? 0 : nk - 1", real),
@@ -101,7 +105,8 @@ def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
               f"    memcpy(mxGetData(result), out, written * sizeof({real}));"]
     lines += [f"    mxFree({arg});" for arg in free]
     lines.append("    return result;")
-    return (f"static mxArray *vector_{name}{suffix}(const mxArray **a, RmConvErrorDetail *failure) {{\n"
+    return (f"static mxArray *vector_{name}{suffix}(const mxArray **a, "
+            "RmConvErrorDetail *failure) {\n"
                   + "\n".join(lines) + "\n}\n")
 
 
@@ -118,20 +123,23 @@ def vector_adapter(name: str, params: list[str]) -> tuple[str, str, int]:
         inputs.append((kind, arg))
     arguments = ", ".join(arg for _, arg in inputs)
     wrapper = (
-        f"function [result, err] = {name}({arguments})\n% {name.upper()} Call the C {name} function.\n"
+        f"function [result, err] = {name}({arguments})\n"
+        f"% {name.upper()} Call the C {name} function.\n"
         f"%   result = ricemath.conv.{name}({arguments})\n"
         "%   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.\n"
         "%   lens and shape contain integer lengths; shape has two entries; axis is zero-based.\n"
         "%   Output: column vector, single if any input is single; GCV returns a scalar.\n"
         "%   Work buffers are private; FIR history starts at zero on every call.\n"
         "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
-        + COPYRIGHT + f"\n    [result, err] = ricemath_conv_call(nargout, '{name}', {{{arguments}}});\nend\n")
+        + COPYRIGHT
+        + f"\n    [result, err] = ricemath_conv_call(nargout, '{name}', {{{arguments}}});\nend\n")
     bodies = [typed_vector(name, params, inputs, precision)
               for precision in (("", "double", "RmConvComplex"),
                                 ("_f32", "float", "RmConvComplex_f32"))]
     bodies.append(f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single, "
                   "RmConvErrorDetail *failure) {\n"
-                  f"    return single ? vector_{name}_f32(a, failure) : vector_{name}(a, failure);\n}}\n")
+                  f"    return single ? vector_{name}_f32(a, failure) "
+                  f": vector_{name}(a, failure);\n}}\n")
     return "".join(bodies), wrapper, len(inputs)
 
 
@@ -173,7 +181,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"%   result = ricemath.conv.{name}({arguments})\n{help_inputs}"
             "%   Output: real array, broadcast input shape; single if any input is single.\n"
             "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
-            + COPYRIGHT + f"\n    [result, err] = ricemath_conv_call(nargout, '{name}', {arguments});\nend\n")
+            + COPYRIGHT
+            + f"\n    [result, err] = ricemath_conv_call(nargout, '{name}', {arguments});\nend\n")
     names = [re.search(r'"(\w+)"', entry)[1] for entry in entries]
     files["+ricemath/+conv/version.m"] = (
         "function [result, err] = version()\n% VERSION Return the core library version string.\n"

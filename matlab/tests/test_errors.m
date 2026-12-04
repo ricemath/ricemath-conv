@@ -24,8 +24,8 @@ end
 %!test
 %! % Given a core slice failure, when using two outputs, then detail survives.
 %! [result, err] = ricemath.conv.convolve([], 1, 0);
-%! assert(isempty(result) && strcmp(err.field, 'x'));
-%! assert(strcmp(err.message, ['invalid input x: ', err.reason]));
+%! assert(isempty(result) && strcmp(err.field, 'nx'));
+%! assert(strcmp(err.message, ['invalid input nx: ', err.reason]));
 %! [result, err] = ricemath.conv.fft_len([2; 4], [1, 2]);
 %! assert(isequal(result, [2, 4; 4, 8]) && isempty(err));
 %! [result, err] = ricemath.conv.convolve(single(1), single(1), 0);
