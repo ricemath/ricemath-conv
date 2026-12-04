@@ -280,7 +280,7 @@ step "Excel: eslint (typescript-eslint strict) and prettier --check"
 mapfile -t EXCEL_FILES < <(find excel -type f \( -name '*.ts' -o -name '*.mjs' \) | sort)
 perl -ne '
   if (/eslint-disable/ &&
-      !m{^\s*// eslint-disable-next-line [@a-zA-Z0-9_/-]+(?:,\s*[@a-zA-Z0-9_/-]+)* -- \S.*$}) {
+      !m{^\s*// eslint-disable-next-line [\@a-zA-Z0-9_/-]+(?:,\s*[\@a-zA-Z0-9_/-]+)* -- \S.*$}) {
     die "$ARGV:$.: lint exception requires a named rule and a reason\n";
   }
   close ARGV if eof;
