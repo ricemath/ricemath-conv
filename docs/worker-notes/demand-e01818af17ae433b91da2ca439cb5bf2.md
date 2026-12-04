@@ -13,3 +13,4 @@ The final Excel compiler, eslint, and prettier gate steps pass. Node gate prepar
 Final Excel gate section reached GATE GREEN in 72 seconds (Node tests 0.36 seconds); content hashes prove it changed no excel/ file. Final missing-tool controls passed for tsc, eslint, prettier, and node. Full project gate still pending.
 Final diff checks pass with 300 added implementation/config/gate lines and no changes to existing gate steps; awaiting the full offline project gate result.
 The first full gate exited 1 while all Excel checks passed independently. Re-running the gate with direct output to identify the failing existing or new step without reading a logfile.
+Direct gate rerun has passed Rust formatting, clippy, lint checks, the full Rust suite, no_std tests, and doctests. Continuing to the language binding and Excel steps to identify the prior failure.
