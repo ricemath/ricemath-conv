@@ -12,7 +12,7 @@ my @k = ( 0, 1, 0.5 );
 
 say 'output_len: ', output_len( scalar @x, scalar @k, 0 );
 
-my @full = ( 0, 0, 0, 0, 0 );
+my @full  = ( 0, 0, 0, 0, 0 );
 my $count = convolve( \@x, \@k, 0, \@full );
 say "convolve: @full[0 .. $count - 1]";
 
