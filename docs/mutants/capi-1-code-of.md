@@ -39,10 +39,12 @@ Before the new tests it reported 5 missed, 45 caught, 6 unviable and 1 timeout.
 With the new tests it reported 0 missed, 50 caught, 6 unviable and 1 timeout.
 Two full-file revalidation runs tested 57 mutants each, in five and four
 minutes: both reported 0 missed, 50 caught, 6 unviable and 1 timeout.
+The latest full-file revalidation tested the same 57 mutants in two minutes
+and again reported 0 missed, 50 caught, 6 unviable and 1 timeout.
 The timeout is the `text` mutation described above, so the mutation command
 returns status 3 even though all five original survivors are caught.
-All six regression tests passed together in under 0.01 seconds in the focused
-revalidation run, and in 0.01 seconds in the workspace test run.
+All six regression tests passed together in 0.00 seconds in the latest focused
+revalidation run and passed again in the workspace test run.
 
 The full gate revalidation passed the Rust checks (including workspace and
 no-default-feature tests), C checks, WebAssembly example, Go lint/race tests/cross
@@ -51,10 +53,7 @@ formatter-only fix aligns `$rest`, `@want` and `@got` in `perl/t/20-docs.t`.
 `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` point under `target/` so the gate uses
 writable caches without changing its steps.
 
-Perl runtime dependencies are available in this run. The gate exited 1 at the
-second subtest in `perl/t/20-docs.t`: the Perl code block in `docs/perl.md` has
-`my @full =`, whereas the formatted `perl/examples/example.pl` has `my @full  =`.
-The other five Perl test files passed; the latest suite ran 153 top-level tests
-in four seconds. The gate exited 1 and did not reach `GATE GREEN`.
-Synchronizing that space in `docs/perl.md` needs an additional scope extension: the existing authorization
-names only the three alignment changes in `perl/t/20-docs.t`.
+The owner-authorized follow-up synchronizes one alignment space in the Perl
+code block in `docs/perl.md` with `perl/examples/example.pl`; it changes no
+product logic. All six Perl test files passed, with 153 top-level tests in two
+seconds. The full gate exited 0 and ended with `GATE GREEN`.
