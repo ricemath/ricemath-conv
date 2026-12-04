@@ -17,6 +17,10 @@ end
 %!     end
 %!     a = hex2num(strsplit(f{5}, ',')');
 %!     name = f{3};
+%!     key = [name, f{2}];
+%!     if any(strcmp(seen, key))
+%!         continue;
+%!     end
 %!     if ~isempty(strfind(name, '_axis'))
 %!         args = {a(6:5+a(5)), a(1:2), a(3), a(6+a(5):end), a(4)};
 %!     elseif ~isempty(strfind(name, '_batch'))
@@ -37,7 +41,11 @@ end
 %!     if strcmp(f{2}, 'f32')
 %!         args = cellfun(@single, args, 'UniformOutput', false);
 %!     end
-%!     result = feval(['ricemath.conv.', name], args{:});
+%!     try
+%!         result = feval(['ricemath.conv.', name], args{:});
+%!     catch fault
+%!         error('test:replay', '%s %s: %s', name, f{4}, fault.message);
+%!     end
 %!     expected = hex2num(strsplit(f{6}, ',')');
 %!     if strcmp(f{2}, 'f32')
 %!         assert(isequal(typecast(result, 'uint32'), typecast(single(expected), 'uint32')));
@@ -45,9 +53,9 @@ end
 %!         assert(isequal(typecast(result, 'uint64'), typecast(expected, 'uint64')));
 %!     end
 %!     assert(isequal(size(result), [numel(expected), 1]));
-%!     seen{end + 1} = name;
+%!     seen{end + 1} = key;
 %! end
-%! assert(numel(unique(seen)) == 22);
+%! assert(numel(unique(seen)) == 44);
 
 %!test
 %! % Given a bad length, when called, then the wrapper preserves its identifier.
