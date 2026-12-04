@@ -209,54 +209,37 @@ static const struct Row rows[] = {
 #define LEN3 "QBBB$"
 #define ARGS_LEN2 "nx,nk"
 #define ARGS_LEN3 "nx,nk,mode"
-#define COUNT_LEN2 2
-#define COUNT_LEN3 3
 #define LEN1 "QB$"
 #define ARGS_LEN1 "ny"
-#define COUNT_LEN1 1
 #define COST "QBBBB$"
 #define ARGS_COST "method,nx,nk,complex"
-#define COUNT_COST 4
 #define CHOOSE "QBBBB$"
 #define ARGS_CHOOSE "nx,nk,complex,finite"
-#define COUNT_CHOOSE 4
 #define CIRC "QQQ$"
 #define ARGS_CIRC "x,k"
-#define COUNT_CIRC 2
 #define CIRC2 "QQBQB$"
 #define ARGS_CIRC2 "x,rows,k,k_rows"
-#define COUNT_CIRC2 4
 #define DIRECT "QQQB$"
 #define ARGS_DIRECT "x,k,mode"
-#define COUNT_DIRECT 3
 #define FFT "QQQB$"
 #define ARGS_FFT "x,k,mode"
-#define COUNT_FFT 3
 #define BATCH "QQQQB$"
 #define ARGS_BATCH "x,lens,k,mode"
-#define COUNT_BATCH 4
 #define AXIS "QQQBQB$"
 #define ARGS_AXIS "x,shape,axis,k,mode"
-#define COUNT_AXIS 5
 #define STREAM "QQQB$"
 #define ARGS_STREAM "x,k,block"
-#define COUNT_STREAM 3
 #define FIR "QQQ$"
 #define ARGS_FIR "x,k"
-#define COUNT_FIR 2
 #define WIENER "QQQB$"
 #define ARGS_WIENER "y,k,snr"
-#define COUNT_WIENER 3
 #define NSR "QQQQ$"
 #define ARGS_NSR "y,k,nsr"
-#define COUNT_NSR 3
 #define GCV "QQQB$"
 #define ARGS_GCV "y,k,lambda"
-#define COUNT_GCV 3
 #define RL "QQQB$"
 #define ARGS_RL "y,k,iterations"
-#define COUNT_RL 3
-#define UDF(fn, id, shape, help) {"xll_" #fn, shape, "CONV." #id, ARGS_##shape, help, COUNT_##shape},
+#define UDF(fn, id, shape, help) {"xll_" #fn, shape, "CONV." #id, ARGS_##shape, help, sizeof(shape) - 3},
 #include "udf_list.h"
 #undef UDF
 #undef LEN2
