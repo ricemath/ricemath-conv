@@ -153,3 +153,30 @@ test('Given a hash without a tag, when pin validation runs, then it fails', () =
     'workflow action must use a full commit hash and tag comment',
   );
 });
+
+
+test('Given the XLL harness, when Wine starts it, then LoadLibrary receives a Windows path', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-xll-path-'));
+  try {
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'wine'), `#!${process.execPath}\nconsole.log(JSON.stringify(process.argv.slice(2)));\n`);
+    chmodSync(join(bin, 'wine'), 0o755);
+    const command = gate.split('\n').find((line) => line.startsWith('WINEPREFIX='));
+    assert.ok(command, 'XLL harness invocation must exist');
+    const result = spawnSync('/bin/bash', ['-c', command], {
+      cwd: dir,
+      env: { PATH: bin },
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const [harness, module, results, fixtures] = JSON.parse(result.stdout);
+    assert.equal(harness, 'target/xll/harness.exe');
+    assert.equal(module, 'target\\xll\\ricemath_conv.xll');
+    assert.equal(results, 'target/xll/fixture_results.tsv');
+    assert.equal(fixtures, 'tests/fixtures');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
