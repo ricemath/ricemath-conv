@@ -80,7 +80,7 @@ static XLOPER12 *samples(int32_t code, struct Work *v, size_t n) {
     release(v); return &result;
 }
 static int32_t linear_size(struct Work *v, size_t nx) {
-    size_t ns = 0, oa = 0;
+    size_t ns = 0; size_t oa = 0;
     int32_t code = rm_conv_output_len(nx, v->nk, (int32_t)v->a, &v->no, NULL);
     if (code == 0) { code = rm_conv_fft_scratch_len(nx, v->nk, &ns, NULL); }
     if (code == 0) { code = rm_conv_oa_scratch_len(nx, v->nk, &oa, NULL); }
@@ -140,13 +140,13 @@ static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *
     XLOPER12 *WINAPI xll_##fn(double nx, double nk, double mode) { return length3(rm_conv_##fn, nx, nk, mode); }
 #define LEN1(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a); \
-    XLOPER12 *WINAPI xll_##fn(double a) { size_t value = 0, n = 0; if (!integer(a, &value)) { return finish(RM_CONV_INVALID_INPUT, 0); } int32_t code = rm_conv_##fn(value, &n, NULL); return finish(code, n); }
+    XLOPER12 *WINAPI xll_##fn(double a) { size_t value = 0; size_t n = 0; if (!integer(a, &value)) { return finish(RM_CONV_INVALID_INPUT, 0); } int32_t code = rm_conv_##fn(value, &n, NULL); return finish(code, n); }
 #define COST(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d); \
-    XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d) { size_t va=0, vb=0, vc=0, vd=0, n=0; if (!integer(a,&va) || !integer(b,&vb) || !integer(c,&vc) || !integer(d,&vd) || va > 2 || vd > 1) { return finish(RM_CONV_INVALID_INPUT, 0); } int32_t code = rm_conv_##fn((int32_t)va,vb,vc,(int32_t)vd,&n,NULL); return finish(code,n); }
+    XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d) { size_t va=0; size_t vb=0; size_t vc=0; size_t vd=0; size_t n=0; if (!integer(a,&va) || !integer(b,&vb) || !integer(c,&vc) || !integer(d,&vd) || va > 2 || vd > 1) { return finish(RM_CONV_INVALID_INPUT, 0); } int32_t code = rm_conv_##fn((int32_t)va,vb,vc,(int32_t)vd,&n,NULL); return finish(code,n); }
 #define CHOOSE(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d); \
-    XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d) { size_t va=0, vb=0, vc=0, vd=0, n=0; if (!integer(a,&va) || !integer(b,&vb) || !integer(c,&vc) || !integer(d,&vd) || vc > 1 || vd > 1) { return finish(RM_CONV_INVALID_INPUT, 0); } int32_t choice=0; int32_t code = rm_conv_##fn(va,vb,(int32_t)vc,(int32_t)vd,&choice,NULL); n=(size_t)choice; return finish(code,n); }
+    XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d) { size_t va=0; size_t vb=0; size_t vc=0; size_t vd=0; size_t n=0; if (!integer(a,&va) || !integer(b,&vb) || !integer(c,&vc) || !integer(d,&vd) || vc > 1 || vd > 1) { return finish(RM_CONV_INVALID_INPUT, 0); } int32_t choice=0; int32_t code = rm_conv_##fn(va,vb,(int32_t)vc,(int32_t)vd,&choice,NULL); n=(size_t)choice; return finish(code,n); }
 #define CIRC(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k); \
     XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(CIRC, &v, x,k,NULL,0,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
