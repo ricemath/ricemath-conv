@@ -52,24 +52,20 @@ subtest 'Given Cargo.toml, when compared, then VERSION agrees' => sub {
     is $Math::RiceMath::Conv::VERSION, $version, 'Perl and Cargo versions agree';
 };
 
-subtest 'Given missing Test2, when checking syntax, then tests are skipped' => sub {
+subtest 'Given missing Test2, when the gate checks prerequisites, then it fails with no SKIPPED' => sub {
     open my $gate, '<', "$dist/../tools/gate.sh";
     my $script = do { local $/ = undef; <$gate> };
     close $gate;
-    my $start = index $script, 'PATH="$PATH:$HOME/perl5/bin"';
-    my $end   = index $script, 'step "Perl: perlcritic', $start;
-    ok $start >= 0 && $end > $start, 'Perl syntax step found';
-    return if $start < 0 || $end <= $start;
-    my $syntax = substr $script, $start, $end - $start;
+    my ($check) = $script =~ m{^(perl\s+-MTest2::V0\s+-e1[^\n]*)$}mx;
+    ok defined $check, 'Test2 prerequisite check found';
+    my ($fail) = $script =~ m{^(fail\(\)[^\n]*)$}mx;
+    ok defined $fail, 'fail helper found';
+    return if !defined $check || !defined $fail;
 
     my $bin     = tempdir( CLEANUP => 1 );
     my $wrapper = <<'SH';
 #!/usr/bin/env bash
 if [[ "$1" == '-MTest2::V0' ]]; then exit 1; fi
-if [[ "$1" == '-Iperl/lib' && "$3" == *.t ]]; then
-  echo 'Test2 test compiled despite missing dependency' >&2
-  exit 1
-fi
 exec "$PERL_GATE_REAL_PERL" "$@"
 SH
     open my $shim, '>', "$bin/perl";
@@ -78,12 +74,13 @@ SH
     chmod 0755, "$bin/perl";
     local $ENV{PATH}                = "$bin:$ENV{PATH}";
     local $ENV{PERL_GATE_REAL_PERL} = $^X;
-    my $program = "set -euo pipefail\n" . 'cd "$1"' . "\nstep() { :; }\n$syntax";
-    open my $output, '-|', 'bash', '-c', $program, 'Perl gate syntax', "$dist/..";
-    my $text    = do { local $/ = undef; <$output> };
-    my $success = close $output;
-    ok $success, 'syntax checks succeed without Test2';
-    like $text, qr/SKIPPED:\s+Test2::V0/x, 'missing test dependency is reported';
+    my $program = "set -euo pipefail\n$fail\n$check\necho reached-after-check\n";
+    open my $output, '-|', 'bash', '-c', "$program 2>&1";
+    my $text   = do { local $/ = undef; <$output> };
+    my $closed = close $output;
+    ok !$closed, 'prerequisite check exits non-zero without Test2';
+    like $text, qr/required\sPerl\smodule\sTest2::V0\sis\smissing/x, 'required diagnostic is printed';
+    unlike $text, qr/SKIPPED|reached-after-check/x, 'no SKIPPED output and no further step';
 };
 
 done_testing;
