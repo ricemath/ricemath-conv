@@ -45,8 +45,8 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
             helper = "oa_scratch_len" if name.startswith("oa") else "fft_scratch_len"
         guard = "if (longest != 0) " if "batch" in name else ""
         lines.extend(("    size_t nscratch = 0;",
-                      f"    {guard}{{ check_code(rm_conv_{helper}({helper_args}, "
-                      "&nscratch, &detail), &detail); }"))
+                      (f"    {guard}{{ check_code(rm_conv_{helper}({helper_args}, "
+                       "&nscratch, &detail), &detail); }")))
     elif name == "richardson_lucy":
         lines.append("    const size_t nscratch = mul_size(nx, 2);")
     return lines
