@@ -18,3 +18,6 @@ Root cause found: -isystem placed MinGW compatibility headers ahead of Clang sta
 All 51 Node regressions pass after the header-order correction, including the new reproducer. The complete gate is rerunning with the same writable-cache environment.
 The corrected gate has passed Rust, Go, C, WebAssembly, Perl, and MATLAB checks again; Excel and XLL validation continue. The focused regression still passes with all original lint checks enabled.
 The corrected full gate passes XLL lint. Wine startup is blocked by a read-only /run/user runtime directory; I will use a private /tmp runtime directory for validation.
+Wine ignores the temporary runtime settings and still requires /run/user/1001/wine, which this sandbox cannot write. The full gate passes through XLL lint, then stops before executing the harness.
+Final validation: all 51 Node regressions pass; the new header regression failed before the correction and passes after it. No lint was disabled, no prerequisite was relaxed, and repository-file guards remain unchanged.
+Completed the scoped header-search correction and regression test. Full GATE GREEN verification remains blocked only by Wine runtime filesystem permissions; no source work remains.
