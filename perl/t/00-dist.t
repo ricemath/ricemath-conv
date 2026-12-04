@@ -75,12 +75,12 @@ SH
     local $ENV{PATH}                = "$bin:$ENV{PATH}";
     local $ENV{PERL_GATE_REAL_PERL} = $^X;
     my $program = "set -euo pipefail\n$fail\n$check\necho reached-after-check\n";
-    open my $output, '-|', 'bash', '-c', "{
-$program
-} 2>&1";
+    open my $output, '-|', 'bash', '-c', "{\n$program\n} 2>&1";
     my $text   = do { local $/ = undef; <$output> };
-    my $closed = close $output;
+    my $closed = CORE::close $output;
+    my $status = $?;
     ok !$closed, 'prerequisite check exits non-zero without Test2';
+    is $status >> 8, 1, 'prerequisite check exits with status 1';
     like $text, qr/required\sPerl\smodule\sTest2::V0\sis\smissing/x, 'required diagnostic is printed';
     unlike $text, qr/SKIPPED|reached-after-check/x, 'no SKIPPED output and no further step';
 };
