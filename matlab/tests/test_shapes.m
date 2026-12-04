@@ -53,15 +53,35 @@ end
 %!         assert(isequal(typecast(result, 'uint64'), typecast(expected, 'uint64')));
 %!     end
 %!     assert(isequal(size(result), [numel(expected), 1]));
+%!     row_args = cellfun(@transpose, args, 'UniformOutput', false);
+%!     assert(isequaln(feval(['ricemath.conv.', name], row_args{:}), result));
+%!     args{1} = [];
+%!     try
+%!         feval(['ricemath.conv.', name], args{:});
+%!         error('test:missing', 'Expected a length error');
+%!     catch fault
+%!         assert(strcmp(fault.identifier, 'ricemath:conv:invalid_input'));
+%!     end
 %!     seen{end + 1} = key;
 %! end
 %! assert(numel(unique(seen)) == 44);
 
 %!test
 %! % Given a bad length, when called, then the wrapper preserves its identifier.
-%! try
-%!     ricemath.conv.convolve([], 1, 0);
-%!     error('test:missing', 'Expected an error');
-%! catch fault
-%!     assert(strcmp(fault.identifier, 'ricemath:conv:invalid_input'));
+%! calls = {@() ricemath.conv.convolve(ones(2), 1, 0), ...
+%!          @() ricemath.conv.convolve(1i, 1, 0), ...
+%!          @() ricemath.conv.convolve(sparse(1), 1, 0), ...
+%!          @() ricemath.conv.convolve(1, 1, [0, 0]), ...
+%!          @() ricemath.conv.convolve_batch(1, 0.5, 1, 0), ...
+%!          @() ricemath.conv.convolve_axis(1, [1, 1, 1], 0, 1, 0), ...
+%!          @() ricemath.conv.convolve_axis(1, [1, 1], 2, 1, 0), ...
+%!          @() ricemath.conv.wiener_deconvolve_nsr([1, 2], 1, []), ...
+%!          @() ricemath_conv_mex('convolve', 1, 1)};
+%! for call = calls
+%!     try
+%!         call{1}();
+%!         error('test:missing', 'Expected an error');
+%!     catch fault
+%!         assert(strcmp(fault.identifier, 'ricemath:conv:invalid_input'));
+%!     end
 %! end
