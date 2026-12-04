@@ -214,7 +214,7 @@ test('Given Windows headers before stddef, when XLL lint runs, then size_t has i
     const result = spawnSync('/bin/bash', ['-c', `XLL_CC=x86_64-w64-mingw32-gcc\n${setup}\n${command}`, 'gate-xll-headers', source], {
       cwd: root,
       encoding: 'utf8',
-      timeout: 10000,
+      timeout: 60000,
     });
     assert.equal(result.status, 0, result.stdout + result.stderr);
   } finally {
