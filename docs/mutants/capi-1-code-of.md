@@ -31,3 +31,13 @@ iterations. The mutation run reports this mutant as TIMEOUT.
 field and reason buffers, their final NUL bytes, exact-capacity ASCII text,
 overflowing ASCII text and a cut through a multibyte character.
 Production code is unchanged; no defect in the original code was found.
+
+## Verification
+
+With cargo-mutants 27.1.0, the required full-file command tested 57 mutants.
+Before the new tests it reported 5 missed, 45 caught, 6 unviable and 1 timeout.
+With the new tests it reported 0 missed, 50 caught, 6 unviable and 1 timeout.
+The timeout is the `text` mutation described above, so the mutation command
+returns status 3 even though all five original survivors are caught.
+All six new tests passed together in 0.01 seconds in the focused run, and
+passed again in the workspace test run.
