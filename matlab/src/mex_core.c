@@ -53,7 +53,7 @@ static void validate(const Entry *entry, int nrhs, const mxArray *prhs[])
         if ((!mxIsDouble(prhs[j]) && !mxIsSingle(prhs[j])) || mxIsComplex(prhs[j]) ||
             mxIsSparse(prhs[j]) || mxGetNumberOfDimensions(prhs[j]) !=
             mxGetNumberOfDimensions(prhs[1]) || memcmp(mxGetDimensions(prhs[j]),
-            mxGetDimensions(prhs[1]), mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
+            mxGetDimensions(prhs[1]), (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected matching real arrays");
         }
     }
@@ -65,7 +65,7 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[])
     const bool single = mxIsSingle(prhs[1]);
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
         mxGetDimensions(prhs[1]), single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
-    for (mwIndex i = 0; i < mxGetNumberOfElements(result); ++i) {
+    for (size_t i = 0; i < mxGetNumberOfElements(result); ++i) {
         double args[8] = {0};
         for (int j = 1; j < nrhs; ++j) {
             args[j - 1] = mxIsSingle(prhs[j]) ?
@@ -101,6 +101,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     const Entry *entry = (version || listing) ? NULL : lookup(name);
     mxFree(name);
-    plhs[0] = version ? mxCreateString(rm_conv_version()) :
-        (listing ? functions() : evaluate(entry, nrhs, prhs));
+    if (version) { plhs[0] = mxCreateString(rm_conv_version()); }
+    else if (listing) { plhs[0] = functions(); }
+    else { plhs[0] = evaluate(entry, nrhs, prhs); }
 }
