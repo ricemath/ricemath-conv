@@ -6,3 +6,5 @@ Initial failing Node tests established; implemented generator, manifest checks, 
 Focused tests exposed factory-export signatures and a test expectation; corrected both, regenerating metadata and checking compilation/build.
 Metadata, manifest negative cases, compilation and build pass; adding build-output and mocked Office readiness coverage while the full gate runs.
 Added build artifact and mocked Office initialization tests; lint found two test-adapter issues, now corrected. Staying within the 400-line code limit.
+Full gate continues through core and language checks; focused metadata/manifest/build tests pass. Office readiness coverage will run when the gate produces wasm.
+Excel strict lint and type checks pass after the adapter fixes; the gate has reached Go checks. All 31 metadata IDs match registration exports.
