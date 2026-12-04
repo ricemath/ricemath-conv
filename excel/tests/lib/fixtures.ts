@@ -17,15 +17,15 @@ export function numbers(field: string): number[] {
 }
 export async function fixtureKeys(): Promise<Set<string>> {
   const root = new URL("../../../tests/", import.meta.url);
-  const files = [
-    "fixtures/exact.tsv",
-    "fixtures/values.tsv",
-    "fixtures/values_f32.tsv",
-    ...(await readdir(new URL("data/", root)))
-      .filter((f) => f.endsWith(".tsv"))
-      .map((f) => `data/${f}`),
-  ];
-  const rows = await Promise.all(files.map((f) => fields(new URL(f, root))));
+  const directories = ["fixtures/", "data/"];
+  const paths = await Promise.all(
+    directories.map(async (d) =>
+      (await readdir(new URL(d, root)))
+        .filter((f) => f.endsWith(".tsv"))
+        .map((f) => new URL(d + f, root)),
+    ),
+  );
+  const rows = await Promise.all(paths.flat().map(fields));
   return new Set(
     rows.flatMap((file) => file.slice(1).map((row) => `${String(row[0])}:${String(row[1])}`)),
   );
@@ -45,4 +45,9 @@ export function inputs(keys: string[], packed: number[]): (number | number[][])[
     offset += length;
     return values;
   });
+}
+export function bits(value: number): string {
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, value);
+  return view.getBigUint64(0).toString(16).padStart(16, "0");
 }
