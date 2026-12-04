@@ -44,7 +44,7 @@ export function integer(value: number, name: string, min = 1, max = 2 ** 32 - 1)
       STATUS.INVALID_INPUT,
       "invalid_input",
       name,
-      `expected integer ${min}..${max}`,
+      `expected integer ${String(min)}..${String(max)}`,
     );
   }
   return value;
