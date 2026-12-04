@@ -6,13 +6,13 @@
 #include <stdio.h>
 #include <string.h>
 
-static unsigned seen[4];
 static int failures;
 static const char *const names[] = {
 #define UDF(fn, id, shape, help) "CONV." #id,
 #include "udf_list.h"
 #undef UDF
 };
+static unsigned seen[sizeof names / sizeof names[0]];
 static const char *const types[] = {
 #define LEN2 "QBB$"
 #define LEN3 "QBBB$"
@@ -68,6 +68,9 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
     size_t out = 0; int32_t code = rm_conv_##fn(10, 4, &out, NULL); \
     check_result(call(10, 4), code, out); \
     check_result(call(0, 4), RM_CONV_INVALID_INPUT, 0); \
+    check_result(call(10, 0), RM_CONV_INVALID_INPUT, 0); \
+    check_result(call(-1, 4), RM_CONV_INVALID_INPUT, 0); \
+    check_result(call(0x1p63, 0x1p63), RM_CONV_NO_VALUE, 0); \
     check_result(call(NAN, 4), RM_CONV_INVALID_INPUT, 0); \
     check_result(call(1.5, 4), RM_CONV_INVALID_INPUT, 0); \
     check_result(call(0x1p64, 4), RM_CONV_INVALID_INPUT, 0); \
@@ -82,6 +85,8 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
         check_result(call(10, 4, (double)mode), code, out); \
     } \
     check_result(call(0, 4, 0), RM_CONV_INVALID_INPUT, 0); \
+    check_result(call(10, 4, 3), RM_CONV_INVALID_INPUT, 0); \
+    check_result(call(0x1p63, 0x1p63 + 2048, 0), RM_CONV_NO_VALUE, 0); \
     check_result(call(4, 10, 2), RM_CONV_INVALID_INPUT, 0); \
     check_result(call(10, 4, 0.5), RM_CONV_INVALID_INPUT, 0); \
     check_result(call(10, 4, INFINITY), RM_CONV_INVALID_INPUT, 0); \

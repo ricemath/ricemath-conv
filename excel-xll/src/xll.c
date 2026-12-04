@@ -7,7 +7,6 @@
 
 static ExcelCallback excel;
 static _Thread_local XLOPER12 result;
-static XLOPER12 registrations[4];
 static size_t registered;
 static XLOPER12 *finish(int32_t code, size_t value) {
     int32_t kind = rm_conv_error_kind(code);
@@ -58,6 +57,7 @@ static const struct Row rows[] = {
 #undef LEN2
 #undef LEN3
 };
+static XLOPER12 registrations[sizeof rows / sizeof rows[0]];
 static void text(XLOPER12 *value, XCHAR buffer[256], const char *ascii) {
     size_t n = strlen(ascii);
     if (n > 255) { n = 255; }
