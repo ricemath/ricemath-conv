@@ -107,6 +107,7 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
 #define UDF(fn, id, shape, help) CHECK_##shape(fn)
 #include "udf_list.h"
 #undef UDF
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
@@ -121,6 +122,7 @@ int main(int argc, char **argv) {
 #define UDF(fn, id, shape, help) check_##fn(module);
 #include "udf_list.h"
 #undef UDF
+    failures += replay(module, argc > 2 ? argv[2] : NULL);
     address = GetProcAddress(module, "xlAutoClose"); Lifecycle close = NULL;
     memcpy((void *)&close, (const void *)&address, sizeof close);
     if (close == NULL || close() != 1) { ++failures; }
