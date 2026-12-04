@@ -22,6 +22,26 @@ end
 %!     assert(isequal(typecast(result, 'uint64'), typecast(expected, 'uint64')));
 %!     checked{end + 1} = fields{3};
 %! end
+
+%!test
+%! % Given malformed calls, when dispatched, then validation rejects them.
+%! calls = {@() ricemath.conv.fft_len(-1, 2), ...
+%!          @() ricemath.conv.fft_len(1.5, 2), ...
+%!          @() ricemath.conv.fft_len(Inf, 2), ...
+%!          @() ricemath.conv.fft_len(sparse(1), 2), ...
+%!          @() ricemath.conv.fft_len(1i, 2), ...
+%!          @() ricemath_conv_mex('fft_len', 1), ...
+%!          @() ricemath_conv_mex('missing'), ...
+%!          @() ricemath_conv_mex('version', 1)};
+%! for call = calls
+%!     try
+%!         call{1}();
+%!         error('test:missing', 'Expected an error');
+%!     catch fault
+%!         assert(strcmp(fault.identifier, 'ricemath:conv:invalid_input'));
+%!     end
+%! end
+%! assert(isempty(ricemath.conv.fft_len(zeros(0, 3), 2)));
 %! assert(numel(unique(checked)) == 3);
 
 %!test
