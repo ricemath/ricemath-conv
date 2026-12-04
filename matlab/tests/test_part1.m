@@ -42,6 +42,19 @@ end
 %!     end
 %! end
 %! assert(isempty(ricemath.conv.fft_len(zeros(0, 3), 2)));
+
+%!test
+%! % Given a stale generated file, when checked, then a diff rejects it.
+%! path = 'matlab/generated/stale.m';
+%! cleanup = onCleanup(@() delete(path));
+%! handle = fopen(path, 'w');
+%! assert(handle >= 0);
+%! fprintf(handle, '%% stale generated file\n');
+%! fclose(handle);
+%! [status, output] = system('python3 -I tools/matlab/gen_mex.py --check');
+%! assert(status ~= 0);
+%! assert(~isempty(strfind(output, '--- stale.m')));
+%! clear cleanup;
 %! assert(numel(unique(checked)) == 3);
 
 %!test
