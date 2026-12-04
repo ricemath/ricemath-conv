@@ -15,6 +15,16 @@ const source = await readFile(new URL("../../wasm/js/conv.js", import.meta.url),
 const members = [...source.matchAll(/\["(\w+)", "(\w+)", "([\w ]+)"\]/g)];
 const bindings: Record<string, unknown> = functions;
 const docs = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+await test("method_cost rejects counts above u32 instead of saturating", () => {
+  assert.equal(functions.method_cost(0, 2147483647, 1, 0), 4294967294);
+  for (const method of [0, 1, 2]) {
+    assert.throws(() => functions.method_cost(method, 2 ** 30, 1, 0 + 1), /#NUM!/);
+  }
+  for (const invalid of [2 ** 32, Infinity, NaN, 1.5, -1, 0]) {
+    assert.throws(() => functions.method_cost(0, invalid, 1, 0), /#NUM!.*nx/);
+    assert.throws(() => functions.method_cost(0, 1, invalid, 0), /#NUM!.*nk/);
+  }
+});
 await test("every named f64 member has an Excel custom function", () => {
   for (const member of Object.keys(module.f64).filter((m) => m !== "call")) {
     const row = members.find((m) => m[1] === member);
