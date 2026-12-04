@@ -11,3 +11,4 @@ Excel strict lint and type checks pass after the adapter fixes; the gate has rea
 Gate stopped at Go staticcheck because its default cache is read-only; rerunning unchanged gate with workspace-local cache environment variables.
 Cache-adjusted gate rerun is progressing; metadata/manifest checks and all available focused tests pass. Strengthened malformed-entity rejection in XML validation.
 Workspace cache override resolved Go staticcheck; Go lint reports zero issues. Prettier and whitespace checks pass; implementation totals 398 lines excluding generated metadata.
+Go race tests and benchmarks pass; gate is cross-compiling Go targets before the remaining wasm and Excel stages. No source changes needed.
