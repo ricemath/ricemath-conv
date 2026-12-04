@@ -1,4 +1,4 @@
-/* Scalar MEX boundary. Copyright (c) 2026 Kevin J. Rice */
+/* MEX boundary. Copyright (c) 2026 Kevin J. Rice */
 #include <mex.h>
 #include <stdbool.h>
 #include <limits.h>
@@ -11,6 +11,7 @@ typedef struct {
     const char *name;
     int nargs;
     int32_t (*call)(const double *, bool, double *, RmConvErrorDetail *);
+    mxArray *(*vector)(const mxArray **, bool);
 } Entry;
 
 static double checked(double value, bool size)
@@ -21,6 +22,78 @@ static double checked(double value, bool size)
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Integer argument out of range");
     }
     return value;
+}
+
+static void check_code(int32_t code, const RmConvErrorDetail *detail)
+{
+    if (code != 0) {
+        char identifier[80];
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:conv:%s",
+            rm_conv_error_kind_name(code));
+        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+    }
+}
+
+static size_t add_size(size_t a, size_t b)
+{
+    if (a > SIZE_MAX - b) { mexErrMsgIdAndTxt("ricemath:conv:no_value", "Size overflow"); }
+    return a + b;
+}
+
+static size_t mul_size(size_t a, size_t b)
+{
+    if (b != 0 && a > SIZE_MAX / b) {
+        mexErrMsgIdAndTxt("ricemath:conv:no_value", "Size overflow");
+    }
+    return a * b;
+}
+
+static void *buffer(size_t count, size_t width)
+{
+    return mxCalloc(count == 0 ? 1 : mul_size(count, width), count == 0 ? width : 1);
+}
+
+static double number(const mxArray *a, size_t i)
+{
+    return mxIsSingle(a) ? (double)((const float *)mxGetData(a))[i] : mxGetPr(a)[i];
+}
+
+static double scalar(const mxArray *a, bool size)
+{
+    if (mxGetNumberOfElements(a) != 1) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected a scalar");
+    }
+    return checked(number(a, 0), size);
+}
+
+static void *input(const mxArray *a, bool single, bool integer)
+{
+    const size_t count = mxGetNumberOfElements(a);
+    const size_t width = single ? sizeof(float) : sizeof(double);
+    void *data = buffer(count, integer ? sizeof(size_t) : width);
+    for (size_t i = 0; i < count; ++i) {
+        const double value = number(a, i);
+        if (integer) { ((size_t *)data)[i] = (size_t)checked(value, true); }
+        else if (single) { ((float *)data)[i] = (float)value; }
+        else { ((double *)data)[i] = value; }
+    }
+    return data;
+}
+
+static double real_scalar(const mxArray *a)
+{
+    if (mxGetNumberOfElements(a) != 1) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected a scalar");
+    }
+    return number(a, 0);
+}
+
+static size_t output_size(size_t nx, size_t nk, int32_t mode)
+{
+    size_t count = 0;
+    RmConvErrorDetail detail = {0};
+    check_code(rm_conv_output_len(nx, nk, mode, &count, &detail), &detail);
+    return count;
 }
 
 #include "ricemath_conv_mex_table.h"
@@ -52,7 +125,15 @@ static void validate(const Entry *entry, int nrhs, const mxArray *prhs[])
     }
     for (int j = 1; j < nrhs; ++j) {
         if ((!mxIsDouble(prhs[j]) && !mxIsSingle(prhs[j])) || mxIsComplex(prhs[j]) ||
-            mxIsSparse(prhs[j]) || mxGetNumberOfDimensions(prhs[j]) !=
+            mxIsSparse(prhs[j])) {
+            mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected full real floating arrays");
+        }
+        if (entry->vector != NULL) {
+            if (mxGetNumberOfDimensions(prhs[j]) > 2 ||
+                (mxGetM(prhs[j]) > 1 && mxGetN(prhs[j]) > 1)) {
+                mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected a real vector");
+            }
+        } else if (mxGetNumberOfDimensions(prhs[j]) !=
             mxGetNumberOfDimensions(prhs[1]) || memcmp(mxGetDimensions(prhs[j]),
             mxGetDimensions(prhs[1]), (size_t)mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected matching real arrays");
@@ -65,6 +146,7 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[])
     validate(entry, nrhs, prhs);
     bool single = false;
     for (int j = 1; j < nrhs; ++j) { single = single || mxIsSingle(prhs[j]); }
+    if (entry->vector != NULL) { return entry->vector(prhs + 1, single); }
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
         mxGetDimensions(prhs[1]), single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     for (size_t i = 0; i < mxGetNumberOfElements(result); ++i) {

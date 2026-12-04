@@ -2,6 +2,10 @@ function result = ricemath_conv_call(name, varargin)
     % RICEMATH_CONV_CALL Broadcast real arrays and call the MEX gateway.
     % Copyright (c) 2026 Kevin J. Rice
 
+    if numel(varargin) == 1 && iscell(varargin{1})
+        result = ricemath_conv_mex(name, varargin{1}{:});
+        return
+    end
     shape = 0;
     for index = 1:numel(varargin)
         value = varargin{index};
