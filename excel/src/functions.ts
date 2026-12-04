@@ -59,31 +59,19 @@ const dimensions = (shape: Range): [number, number] => {
 const lengths = (lens: Range): number[] => lens.flat().map((n) => idx(n, "lens"));
 const samples = (fn: () => number[]): Range => call(() => fn().map((v) => [v]));
 const modeCode = (mode: number): number => idx(mode, "mode", 0, 2);
+type LinearMember =
+  `${"" | "fft" | "oa"}${"convolve" | "correlate"}` | `${"convolve" | "correlate"}Auto`;
 const linear =
-  (
-    member:
-      | "convolve"
-      | "correlate"
-      | "fftconvolve"
-      | "fftcorrelate"
-      | "oaconvolve"
-      | "oacorrelate"
-      | "convolveAuto"
-      | "correlateAuto",
-  ) =>
-  (x: Range, k: Range, mode: number): Range =>
+  (member: LinearMember): ((x: Range, k: Range, mode: number) => Range) =>
+  (x, k, mode) =>
     samples(() => f64()[member](x.flat(), k.flat(), modeCode(mode)));
+const axisCode = (axis: number): number => idx(axis, "axis", 0, 1);
+const flag = (value: number, name: string): number => idx(value, name, 0, 1);
 const along =
   (member: "convolveAxis" | "correlateAxis"): Axis =>
   (x, shape, axis, k, mode) =>
     samples(() =>
-      f64()[member](
-        x.flat(),
-        ...dimensions(shape),
-        idx(axis, "axis", 0, 1),
-        k.flat(),
-        modeCode(mode),
-      ),
+      f64()[member](x.flat(), ...dimensions(shape), axisCode(axis), k.flat(), modeCode(mode)),
     );
 /** Return overlap-add scratch length.
  * @customfunction OA_SCRATCH_LEN
@@ -211,7 +199,7 @@ export const method_cost = (method: number, nx: number, nk: number, complex: num
         idx(method, "method", 0, 2),
         idx(nx, "nx"),
         idx(nk, "nk"),
-        idx(complex, "complex", 0, 1),
+        flag(complex, "complex"),
       ),
       "cost",
       0,
@@ -231,8 +219,8 @@ export const choose_method = (nx: number, nk: number, complex: number, finite: n
     f64().chooseMethod(
       idx(nx, "nx"),
       idx(nk, "nk"),
-      idx(complex, "complex", 0, 1),
-      idx(finite, "finite", 0, 1),
+      flag(complex, "complex"),
+      flag(finite, "finite"),
     ),
   );
 /** Process concatenated jagged signals.
