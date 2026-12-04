@@ -1,5 +1,4 @@
 import { readFile, readdir } from "node:fs/promises";
-
 export async function fields(path: string | URL): Promise<string[][]> {
   const lines = (await readFile(path, "utf8")).trim().split("\n");
   return lines.filter((s) => !s.startsWith("#")).map((s) => s.split("\t"));
@@ -38,9 +37,9 @@ export function inputs(keys: string[], packed: number[]): (number | number[][])[
     const length =
       slice < slices.length - 1 ? Number(packed[scalarCount + slice]) : packed.length - offset;
     slice++;
-    const values = packed.slice(offset, offset + length).map((n) => [n]);
+    const values = packed.slice(offset, offset + length);
     offset += length;
-    return values;
+    return [values.slice(0, 2), values.slice(2)];
   });
   if (keys.includes("cols")) args.splice(1, 2, [[Number(args[1]), Number(args[2])]]);
   return args;

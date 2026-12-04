@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/conv.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fields, fixtureKeys, inputs, numbers } from "./lib/fixtures.ts";
-
 const path = process.env.RICEMATH_CONV_RESULTS;
 assert.ok(path, "RICEMATH_CONV_RESULTS must name the native fixture results");
 const wasm = process.env.RICEMATH_CONV_WASM;
