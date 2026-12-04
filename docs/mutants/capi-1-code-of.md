@@ -54,7 +54,7 @@ writable caches without changing its steps.
 Perl runtime dependencies are available in this run. The gate exited 1 at the
 second subtest in `perl/t/20-docs.t`: the Perl code block in `docs/perl.md` has
 `my @full =`, whereas the formatted `perl/examples/example.pl` has `my @full  =`.
-The other five Perl test files passed; the suite ran 153 top-level tests in two
-seconds. The gate did not reach `GATE GREEN`. Synchronizing that space in
-`docs/perl.md` needs an additional scope extension: the existing authorization
+The other five Perl test files passed; the latest suite ran 153 top-level tests
+in four seconds. The gate exited 1 and did not reach `GATE GREEN`.
+Synchronizing that space in `docs/perl.md` needs an additional scope extension: the existing authorization
 names only the three alignment changes in `perl/t/20-docs.t`.
