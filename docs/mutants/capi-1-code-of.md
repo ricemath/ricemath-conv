@@ -44,15 +44,17 @@ returns status 3 even though all five original survivors are caught.
 All six regression tests passed together in under 0.01 seconds in the focused
 revalidation run, and in 0.01 seconds in the workspace test run.
 
-The full gate revalidation passed the Rust checks (including workspace and no-default-feature
-tests), C checks, WebAssembly example, Go lint/race tests/cross builds, and Perl
-syntax and critic checks. It then failed the existing perltidy comparison for
-`perl/t/20-docs.t` (alignment of `$rest`, `@want` and `@got`), outside this row's
-allowed files. That file is unchanged. The first gate attempt also encountered
-a read-only staticcheck cache; rerunning with `XDG_CACHE_HOME` and
-`GOLANGCI_LINT_CACHE` under `target/` resolved that environment error.
-The gate again exited 1 at that comparison and did not reach `GATE GREEN`;
-no checks were disabled. Fixing the three alignment differences requires
-separate authorization because this row explicitly forbids edits under `perl/`.
-The remaining declared Perl runtime test step was checked separately and
-reported SKIPPED because `FFI::Platypus=2.00` is not installed.
+The full gate revalidation passed the Rust checks (including workspace and
+no-default-feature tests), C checks, WebAssembly example, Go lint/race tests/cross
+builds, and Perl syntax, critic and perltidy checks. The owner-authorized
+formatter-only fix aligns `$rest`, `@want` and `@got` in `perl/t/20-docs.t`.
+`XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` point under `target/` so the gate uses
+writable caches without changing its steps.
+
+Perl runtime dependencies are available in this run. The gate exited 1 at the
+second subtest in `perl/t/20-docs.t`: the Perl code block in `docs/perl.md` has
+`my @full =`, whereas the formatted `perl/examples/example.pl` has `my @full  =`.
+The other five Perl test files passed; the suite ran 153 top-level tests in two
+seconds. The gate did not reach `GATE GREEN`. Synchronizing that space in
+`docs/perl.md` needs an additional scope extension: the existing authorization
+names only the three alignment changes in `perl/t/20-docs.t`.
