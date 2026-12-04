@@ -9,3 +9,4 @@ Added build artifact and mocked Office initialization tests; lint found two test
 Full gate continues through core and language checks; focused metadata/manifest/build tests pass. Office readiness coverage will run when the gate produces wasm.
 Excel strict lint and type checks pass after the adapter fixes; the gate has reached Go checks. All 31 metadata IDs match registration exports.
 Gate stopped at Go staticcheck because its default cache is read-only; rerunning unchanged gate with workspace-local cache environment variables.
+Cache-adjusted gate rerun is progressing; metadata/manifest checks and all available focused tests pass. Strengthened malformed-entity rejection in XML validation.
