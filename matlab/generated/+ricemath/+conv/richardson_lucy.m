@@ -1,4 +1,4 @@
-function result = richardson_lucy(y, k, iterations)
+function [result, err] = richardson_lucy(y, k, iterations)
 % RICHARDSON_LUCY Call the C richardson_lucy function.
 %   result = ricemath.conv.richardson_lucy(y, k, iterations)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = richardson_lucy(y, k, iterations)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('richardson_lucy', {y, k, iterations});
+    [result, err] = ricemath_conv_call(nargout, 'richardson_lucy', {y, k, iterations});
 end

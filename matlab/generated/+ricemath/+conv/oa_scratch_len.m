@@ -1,4 +1,4 @@
-function result = oa_scratch_len(nx, nk)
+function [result, err] = oa_scratch_len(nx, nk)
 % OA_SCRATCH_LEN Call the C oa_scratch_len function.
 %   result = ricemath.conv.oa_scratch_len(nx, nk)
 %   nx: real integer array (samples).
@@ -7,5 +7,5 @@ function result = oa_scratch_len(nx, nk)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('oa_scratch_len', nx, nk);
+    [result, err] = ricemath_conv_call(nargout, 'oa_scratch_len', nx, nk);
 end

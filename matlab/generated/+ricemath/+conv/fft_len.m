@@ -1,4 +1,4 @@
-function result = fft_len(nx, nk)
+function [result, err] = fft_len(nx, nk)
 % FFT_LEN Call the C fft_len function.
 %   result = ricemath.conv.fft_len(nx, nk)
 %   nx: real integer array (samples).
@@ -7,5 +7,5 @@ function result = fft_len(nx, nk)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('fft_len', nx, nk);
+    [result, err] = ricemath_conv_call(nargout, 'fft_len', nx, nk);
 end

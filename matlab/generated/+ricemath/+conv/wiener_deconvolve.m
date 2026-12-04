@@ -1,4 +1,4 @@
-function result = wiener_deconvolve(y, k, snr)
+function [result, err] = wiener_deconvolve(y, k, snr)
 % WIENER_DECONVOLVE Call the C wiener_deconvolve function.
 %   result = ricemath.conv.wiener_deconvolve(y, k, snr)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = wiener_deconvolve(y, k, snr)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('wiener_deconvolve', {y, k, snr});
+    [result, err] = ricemath_conv_call(nargout, 'wiener_deconvolve', {y, k, snr});
 end

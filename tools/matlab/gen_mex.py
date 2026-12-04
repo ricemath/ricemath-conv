@@ -45,8 +45,8 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
             helper = "oa_scratch_len" if name.startswith("oa") else "fft_scratch_len"
         guard = "if (longest != 0) " if "batch" in name else ""
         lines.extend(("    size_t nscratch = 0;",
-                      (f"    {guard}{{ check_code(rm_conv_{helper}({helper_args}, "
-                       "&nscratch, &detail), &detail); }")))
+                      (f"    {guard}{{ (void)rm_conv_{helper}({helper_args}, "
+                       "&nscratch, &detail); }")))
     elif name == "richardson_lucy":
         lines.append("    const size_t nscratch = mul_size(nx, 2);")
     return lines
@@ -92,15 +92,16 @@ def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
     if name == "tikhonov_gcv":
         lines.append(f"    {real} value = 0;")
     args = ", ".join(call[p.rsplit(" ", 1)[1].lstrip("*")] for p in params)
-    lines += [f"    check_code(rm_conv_{name}{suffix}({args}), &detail);"]
+    lines += [f"    const int32_t code = rm_conv_{name}{suffix}({args});"]
+    lines += ["    if (code != 0) { *failure = detail; written = 0; }"]
     if name == "tikhonov_gcv":
-        lines += ["    written = 1;", f"    const {real} *out = &value;"]
+        lines += ["    if (code == 0) { written = 1; }", f"    const {real} *out = &value;"]
     lines += [(f"    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, "
               f"{'mxSINGLE_CLASS' if suffix else 'mxDOUBLE_CLASS'}, mxREAL);"),
               f"    memcpy(mxGetData(result), out, written * sizeof({real}));"]
     lines += [f"    mxFree({arg});" for arg in free]
     lines.append("    return result;")
-    return (f"static mxArray *vector_{name}{suffix}(const mxArray **a) {{\n"
+    return (f"static mxArray *vector_{name}{suffix}(const mxArray **a, RmConvErrorDetail *failure) {{\n"
                   + "\n".join(lines) + "\n}\n")
 
 
@@ -117,19 +118,20 @@ def vector_adapter(name: str, params: list[str]) -> tuple[str, str, int]:
         inputs.append((kind, arg))
     arguments = ", ".join(arg for _, arg in inputs)
     wrapper = (
-        f"function result = {name}({arguments})\n% {name.upper()} Call the C {name} function.\n"
+        f"function [result, err] = {name}({arguments})\n% {name.upper()} Call the C {name} function.\n"
         f"%   result = ricemath.conv.{name}({arguments})\n"
         "%   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.\n"
         "%   lens and shape contain integer lengths; shape has two entries; axis is zero-based.\n"
         "%   Output: column vector, single if any input is single; GCV returns a scalar.\n"
         "%   Work buffers are private; FIR history starts at zero on every call.\n"
         "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
-        + COPYRIGHT + f"\n    result = ricemath_conv_call('{name}', {{{arguments}}});\nend\n")
+        + COPYRIGHT + f"\n    [result, err] = ricemath_conv_call(nargout, '{name}', {{{arguments}}});\nend\n")
     bodies = [typed_vector(name, params, inputs, precision)
               for precision in (("", "double", "RmConvComplex"),
                                 ("_f32", "float", "RmConvComplex_f32"))]
-    bodies.append(f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single) {{\n"
-                  f"    return single ? vector_{name}_f32(a) : vector_{name}(a);\n}}\n")
+    bodies.append(f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single, "
+                  "RmConvErrorDetail *failure) {\n"
+                  f"    return single ? vector_{name}_f32(a, failure) : vector_{name}(a, failure);\n}}\n")
     return "".join(bodies), wrapper, len(inputs)
 
 
@@ -166,18 +168,18 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"%   {param}: real integer array ({'samples' if kind == 'size_t' else 'code'}).\n"
             for kind, param in inputs)
         files[f"+ricemath/+conv/{name}.m"] = (
-            f"function result = {name}({arguments})\n"
+            f"function [result, err] = {name}({arguments})\n"
             f"% {name.upper()} Call the C {name} function.\n"
             f"%   result = ricemath.conv.{name}({arguments})\n{help_inputs}"
             "%   Output: real array, broadcast input shape; single if any input is single.\n"
             "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
-            + COPYRIGHT + f"\n    result = ricemath_conv_call('{name}', {arguments});\nend\n")
+            + COPYRIGHT + f"\n    [result, err] = ricemath_conv_call(nargout, '{name}', {arguments});\nend\n")
     names = [re.search(r'"(\w+)"', entry)[1] for entry in entries]
     files["+ricemath/+conv/version.m"] = (
-        "function result = version()\n% VERSION Return the core library version string.\n"
+        "function [result, err] = version()\n% VERSION Return the core library version string.\n"
         "%   result = ricemath.conv.version() takes no inputs.\n"
         "%   Output: version text. Errors: none.\n" + COPYRIGHT
-        + "\n    result = ricemath_conv_call('version');\nend\n")
+        + "\n    [result, err] = ricemath_conv_call(nargout, 'version');\nend\n")
     files["ricemath_conv_mex_table.h"] = (
         "/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"
         + "".join(adapters) + "static const Entry entries[] = {\n"
