@@ -8,8 +8,8 @@
 #error This XLL supports 64-bit Windows only.
 #endif
 /* Excel C API facts: public Microsoft reference, own declarations.
-   The largest union member occupies 24 bytes; the 4-byte type follows it.
-   Alignment to 8 bytes adds 4 trailing bytes, giving 32 bytes in all. */
+   The reference alternative needs 20 bytes, rounded to 24 by union alignment
+   to 8. The 4-byte type follows at 24; trailing alignment gives 32 bytes. */
 typedef uint16_t XCHAR;
 typedef struct XLOPER12 XLOPER12;
 struct XLOPER12 {
