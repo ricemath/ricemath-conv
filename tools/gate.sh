@@ -53,6 +53,46 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY_RELEASE'
+import json
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("release files: " + message)
+
+
+fields = {}
+for line in Path("CITATION.cff").read_text(encoding="utf-8").splitlines():
+    match = re.fullmatch(r'\s*(?:-\s+)?([a-z-]+):\s*(.*?)\s*', line)
+    if match:
+        key, value = match.groups()
+        if key in {"orcid", "doi", "date-released"}:
+            require(value == '""', "CITATION.cff " + key + " must be empty")
+        fields[key] = value
+require(fields.get("cff-version", "").strip('"') == "1.2.0", "cff-version must be 1.2.0")
+title = fields.get("title", "").strip('"')
+require(bool(title), "CITATION.cff needs a title")
+require(fields.get("license") == '"MIT OR Apache-2.0"', "CITATION.cff license differs")
+try:
+    metadata = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+except (ValueError, OSError) as error:
+    raise SystemExit("release files: invalid .zenodo.json: " + str(error)) from error
+require(isinstance(metadata, dict), ".zenodo.json must be an object")
+require(metadata.get("title") == title, "release titles differ")
+require(metadata.get("license") == "MIT OR Apache-2.0", ".zenodo.json license differs")
+for key in ("doi", "publication_date"):
+    require(metadata.get(key) == "", ".zenodo.json " + key + " must be empty")
+creators = metadata.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json needs creators")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "",
+            ".zenodo.json creator orcid must be empty")
+PY_RELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

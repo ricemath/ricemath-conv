@@ -16,7 +16,7 @@ const tools = [
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const packages = ['@types/node', 'typescript-eslint'];
-const marker = 'step "fixtures match';
+const marker = 'step "release files: CITATION.cff and .zenodo.json"';
 
 function runGate({
   missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingPackage, workflow,
@@ -220,4 +220,123 @@ test('Given Windows headers before stddef, when XLL lint runs, then size_t has i
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+const releaseMarker = 'step "release files: CITATION.cff and .zenodo.json"';
+
+function runRelease({ citation, zenodo } = {}) {
+  const start = gate.indexOf(releaseMarker);
+  assert.ok(start > 0, 'release metadata step must exist');
+  const end = gate.indexOf('step "fixtures match', start);
+  assert.ok(end > start, 'release metadata must be checked before builds');
+  const dir = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    writeFileSync(join(dir, 'CITATION.cff'), citation ?? readFileSync(join(root, 'CITATION.cff')));
+    writeFileSync(join(dir, '.zenodo.json'), zenodo ?? readFileSync(join(root, '.zenodo.json')));
+    return spawnSync('/bin/bash', ['-c', 'set -euo pipefail\nstep() { :; }\n' + gate.slice(start, end)], {
+      cwd: dir, encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('Given real release files, when the release step runs, then empty owner fields pass', () => {
+  const result = runRelease();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+  test(`Given a filled or incorrect Zenodo ${field}, when checked, then it fails`, () => {
+    const metadata = JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8'));
+    if (field === 'orcid') metadata.creators[0].orcid = 'filled';
+    else metadata[field] = 'filled';
+    const result = runRelease({ zenodo: JSON.stringify(metadata) });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`Given a filled CITATION ${field}, when checked, then it fails`, () => {
+    const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8') + `\n${field}: "filled"\n`;
+    const result = runRelease({ citation });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+
+test('Given explicitly empty CITATION owner fields, when checked, then they pass', () => {
+  const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8')
+    + '\ndoi: ""\ndate-released: ""\n  orcid: ""\n';
+  const result = runRelease({ citation });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('Given invalid Zenodo JSON, when checked, then it fails', () => {
+  assert.equal(runRelease({ zenodo: '{' }).status, 1);
+});
+for (const field of ['cff-version', 'title', 'license']) {
+  test(`Given no CITATION ${field}, when checked, then it fails`, () => {
+    const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8')
+      .split('\n').filter((line) => !line.startsWith(`${field}:`)).join('\n');
+    assert.equal(runRelease({ citation }).status, 1);
+  });
+}
+
+test('Given CI, when read, then push and pull requests run setup, tests and the gate with pinned actions', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read/);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+  assert.match(workflow, /rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay/);
+  const commands = [
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ];
+  let previous = -1;
+  for (const command of commands) {
+    const at = workflow.indexOf(command);
+    assert.ok(at > previous, `${command} must appear in order`);
+    previous = at;
+  }
+  const uses = workflow.split('\n').filter((line) => line.includes('uses:'));
+  assert.equal(uses.length, 3);
+  for (const line of uses) assert.match(line, /uses: [\w./-]+@[a-f0-9]{40} # v[\d.]+$/);
+  assertPass(runGate({ workflow }));
+});
+
+for (const metadata of [null, [], { creators: [] }]) {
+  test(`Given malformed metadata ${JSON.stringify(metadata)}, when checked, then it fails`, () => {
+    assert.equal(runRelease({ zenodo: JSON.stringify(metadata) }).status, 1);
+  });
+}
+
+test('Given a filled ORCID on a second creator, when checked, then it fails', () => {
+  const metadata = JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8'));
+  metadata.creators.push({ name: 'Rice, Kevin J.', orcid: 'filled' });
+  assert.equal(runRelease({ zenodo: JSON.stringify(metadata) }).status, 1);
+});
+
+test('Given runner setup, when checked, then its shell syntax and pinned prerequisites are present', () => {
+  const path = join(root, '.github/workflows/gate-setup.sh');
+  const setup = readFileSync(path, 'utf8');
+  const result = spawnSync('/bin/bash', ['-n', path], { encoding: 'utf8', timeout: 5000 });
+  assert.equal(result.status, 0, result.stderr);
+  for (const target of targets) assert.ok(setup.includes(target), target);
+  for (const prerequisite of [
+    'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
+    'libffi-platypus-perl', 'liboctave-dev', 'libperl-critic-perl', 'libtest2-suite-perl',
+    'octave', 'perltidy', 'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6',
+    'miss_hit==0.9.44', 'mvdan.cc/gofumpt@v0.8.0',
+    'golang.org/x/tools/cmd/goimports@v0.31.0', 'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
+    'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
+    'eslint@', 'prettier@', 'typescript-eslint@', '@types/node@',
+  ]) assert.ok(setup.includes(prerequisite), prerequisite);
+  assert.match(setup, /^cargo fetch --locked$/m);
+  const manifests = [...gate.matchAll(/--manifest-path ([\w/.-]+)/g)].map((match) => match[1]);
+  for (const manifest of manifests) assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${manifest}`));
 });
