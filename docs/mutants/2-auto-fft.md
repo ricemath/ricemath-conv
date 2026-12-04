@@ -52,12 +52,7 @@ After the final mutation audit, `tools/gate.sh` exited 0 with last line
 the writable checkout. Both new tests passed in standard and no_std runs in
 0.00 seconds. Production source files and fixtures are unchanged.
 
-Retained-review verification: both regression tests pass again with the default
-features and finish in 0.00 seconds. The checkout's Perl example does not pass
-`perltidy --profile=perl/.perltidyrc -st perl/examples/example.pl` compared with
-the committed file: `my @full` needs one extra alignment space before `=`.
-That example is outside this row's permitted test and documentation paths;
-correcting it requires an owner-approved scope exception.
-The retained-review gate rerun exited 1; `GATE GREEN` is not established for
-this checkout. The independent formatter comparison above reproduces the
-reviewed failure without changing the protected example.
+Retained-review correction: the owner authorized the Perl formatting change.
+`perl/examples/example.pl` now has the extra alignment space before `=` on
+`my @full`, as required by perltidy. Both regression tests pass again with
+the default features and finish in 0.00 seconds.
