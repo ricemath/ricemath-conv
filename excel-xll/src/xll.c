@@ -1,6 +1,5 @@
 #include "xll_abi.h"
 #include "ricemath_conv.h"
-#include <windows.h>
 #include <stdint.h>
 #include <stddef.h>
 #include <math.h>
@@ -85,7 +84,7 @@ int WINAPI xlAutoOpen(void) {
         const struct Row *row = &rows[i]; XLOPER12 operands[13] = {0};
         XLOPER12 *args[13]; XCHAR strings[13][256];
         for (size_t j = 0; j < 13; ++j) { args[j] = &operands[j]; text(args[j], strings[j], ""); }
-        operands[0] = module;
+        *args[0] = module;
         text(args[1], strings[1], row->procedure); text(args[2], strings[2], row->types);
         text(args[3], strings[3], row->name); text(args[4], strings[4], row->arguments);
         args[5]->xltype = xltypeNum; args[5]->val.num = 1;
