@@ -32,9 +32,17 @@ await test("four length functions equal f64 wrapper results bit for bit", (): vo
 });
 
 await test("invalid lengths and modes report NUM with the input name", (): void => {
-  for (const nx of [0, -1, 1.5, NaN, Infinity, 2 ** 32]) {
-    assert.throws((): number => fft_len(nx, 1), /#NUM!.*nx/);
+  for (const fn of [fft_len, fft_scratch_len, oa_block_len]) {
+    for (const invalid of [0, -1, 1.5, NaN, Infinity, 2 ** 32]) {
+      assert.throws((): number => fn(invalid, 1), /#NUM!.*nx/);
+      assert.throws((): number => fn(1, invalid), /#NUM!.*nk/);
+    }
   }
+  for (const invalid of [-1, 0.5, NaN, Infinity, 3]) {
+    assert.throws((): number => output_len(1, 1, invalid), /#NUM!.*mode/);
+  }
+  assert.ok(Object.is(output_len(2 ** 32 - 1, 1, 1), module.f64.outputLen(2 ** 32 - 1, 1, 1)));
+  assert.throws((): number => fft_len(2 ** 31 + 1, 1), /#NUM!/);
   assert.throws((): number => output_len(1, 2, 2), /#NUM!.*nk/);
   assert.throws((): number => output_len(1, 1, 3), /#NUM!.*mode/);
   assert.throws((): number => fft_len(1, 0), /#NUM!.*nk/);
