@@ -14,3 +14,4 @@ Read the current gate (13 SKIPPED paths, have/have_go/xll_ready). A sibling gate
 - 2026-12-04T17:29:43Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-1cfedee7b7d04a51979d4cffccec57ab.md.
 - 2026-12-04T17:30:43Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-1cfedee7b7d04a51979d4cffccec57ab.md.
 - 2026-12-04T17:31:43Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/worker-notes/demand-1cfedee7b7d04a51979d4cffccec57ab.md.
+- 2026-12-04T17:34:47Z launcher: no commit for 60 s; 698 s elapsed. Files changed so far: docs/worker-notes/demand-1cfedee7b7d04a51979d4cffccec57ab.md, tools/gate.sh.
