@@ -19,7 +19,7 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 15000,
   });
 }
-await test("Given the head, metadata check succeeds with 31 functions and numeric shapes", async (): Promise<void> => {
+await test("Head metadata and registrations", async (): Promise<void> => {
   const dir = await sandbox();
   assert.equal(run(dir, "functions-json", "--check").status, 0);
   const json = JSON.parse(await readFile(join(dir, "generated/functions.json"), "utf8")) as {
@@ -34,7 +34,7 @@ await test("Given the head, metadata check succeeds with 31 functions and numeri
   const ids = [...source.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), json.functions.map((f) => f.id).sort());
 });
-await test("Given changed or missing JSDoc text, checking fails with the function name", async (): Promise<void> => {
+await test("Changed or missing JSDoc names the function", async (): Promise<void> => {
   const dir = await sandbox();
   const file = join(dir, "src/functions.ts");
   const source = await readFile(file, "utf8");
@@ -53,7 +53,7 @@ await test("Given changed or missing JSDoc text, checking fails with the functio
   );
   assert.match(String(run(dir, "functions-json").stderr), /OUTPUT_LEN/);
 });
-await test("Given a valid manifest it passes; wrong namespace, missing resource or malformed XML fails", async (): Promise<void> => {
+await test("Manifest accepts valid input and rejects invalid input", async (): Promise<void> => {
   const dir = await sandbox();
   assert.equal(run(dir, "check-manifest").status, 0);
   const file = join(dir, "manifest.xml");
@@ -68,7 +68,7 @@ await test("Given a valid manifest it passes; wrong namespace, missing resource 
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
 });
-await test("Given build tools, the output preserves imports and every manifest resource", (): void => {
+await test("Build preserves imports and manifest resources", (): void => {
   const out = join(tmpdir(), `conv-build-${String(process.pid)}`);
   const result = run(fileURLToPath(root), "build", out);
   assert.equal(result.status, 0, String(result.stderr));
@@ -87,7 +87,7 @@ await test("Given build tools, the output preserves imports and every manifest r
     assert.ok(existsSync(join(out, "excel/src/ricemath_conv_wasm.wasm")));
 });
 await test(
-  "Given Office readiness, wasm loads before all functions are associated",
+  "Office readiness loads wasm before associating functions",
   { skip: !process.env.RICEMATH_CONV_WASM },
   async (): Promise<void> => {
     let ready: Promise<void> | undefined;
