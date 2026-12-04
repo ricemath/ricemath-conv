@@ -166,16 +166,18 @@ static mxArray *error_detail(const RmConvErrorDetail *d)
     mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
     mxSetField(result, 0, "status", mxCreateDoubleScalar((double)d->code));
     mxSetField(result, 0, "kind_name", mxCreateString(rm_conv_error_kind_name(d->code)));
-    mxSetField(result, 0, "position", mxCreateDoubleScalar((double)(d->code / 256 - 1)));
+    const int32_t position = d->code / 256 - 1;
+    mxSetField(result, 0, "position", mxCreateDoubleScalar((double)position));
     mxSetField(result, 0, "field", mxCreateString(d->field));
     mxSetField(result, 0, "reason", mxCreateString(d->reason));
+    const uint64_t integers[] = {d->expected, d->found, d->index};
     const char *numeric[] = {"expected", "found", "index", "expected_value", "found_value"};
     for (unsigned int i = 0; i < 5; ++i) {
         if ((d->set & (1U << i)) == 0) { continue; }
         mxArray *value;
         if (i < 3) {
             value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
-            *(uint64_t *)mxGetData(value) = i == 0 ? d->expected : (i == 1 ? d->found : d->index);
+            *(uint64_t *)mxGetData(value) = integers[i];
         } else { value = mxCreateDoubleScalar(i == 3 ? d->expected_value : d->found_value); }
         (void)mxAddField(result, numeric[i]);
         mxSetField(result, 0, numeric[i], value);
