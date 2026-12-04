@@ -189,7 +189,12 @@ export const correlate_auto = (x: Range, k: Range, mode: number): Range =>
 export const method_cost = (method: number, nx: number, nk: number, complex: number): number =>
   call(() =>
     idx(
-      f64().methodCost(idx(method, "method", 0, 2), idx(nx, "nx"), idx(nk, "nk"), idx(complex, "complex", 0, 1)),
+      f64().methodCost(
+        idx(method, "method", 0, 2),
+        idx(nx, "nx"),
+        idx(nk, "nk"),
+        idx(complex, "complex", 0, 1),
+      ),
       "cost",
       0,
       // Costs are even; the odd wasm32 maximum denotes saturation.
