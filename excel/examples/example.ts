@@ -47,13 +47,9 @@ if (wasm === undefined) throw new Error("usage: example.ts <module.wasm>");
 setEngine(await load(readFileSync(wasm)));
 process.stdout.write("formula\tresult\thover\n");
 line("=CONV.OUTPUT_LEN(5,3,2)", () => output_len(5, 3, 2));
-line("=CONV.CONVOLVE({1,2,3,4},{0.5,0.25},0)", () =>
-  convolve([[1, 2, 3, 4]], [[0.5, 0.25]], 0),
-);
+line("=CONV.CONVOLVE({1,2,3,4},{0.5,0.25},0)", () => convolve([[1, 2, 3, 4]], [[0.5, 0.25]], 0));
 line("=CONV.FFTCONVOLVE({1,2,3},{1,2},1)", () => fftconvolve([[1, 2, 3]], [[1, 2]], 1));
-line("=CONV.CIRCULAR_CONVOLVE({1,2,3,4},{1,1})", () =>
-  circular_convolve([[1, 2, 3, 4]], [[1, 1]]),
-);
+line("=CONV.CIRCULAR_CONVOLVE({1,2,3,4},{1,1})", () => circular_convolve([[1, 2, 3, 4]], [[1, 1]]));
 line("=CONV.CHOOSE_METHOD(5,3,0,1)", () => choose_method(5, 3, 0, 1));
 line("=CONV.FFT_LEN(0,2)", () => fft_len(0, 2));
 // A text cell is not a number. The wrapper reports bad_call, which Excel shows as #VALUE!.

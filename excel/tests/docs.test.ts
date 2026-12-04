@@ -80,8 +80,15 @@ await test("Given metadata, every function has an Excel name and Rust target", a
 await test("Given the document, owner steps and required sections are present", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   for (const heading of [
-    "Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example",
-  ]) assert.ok(document.includes(`## ${heading}\n`), heading);
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ])
+    assert.ok(document.includes(`## ${heading}\n`), heading);
   assert.doesNotMatch(document, /TODO/);
   assert.match(document, /Owner steps/);
   assert.match(document, /not run by the gate/);
