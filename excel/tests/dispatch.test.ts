@@ -37,7 +37,7 @@ await test("invalid lengths and modes report NUM with the input name", (): void 
 
 await test("ConvError mapping and injected Excel error factory", (): void => {
   for (const [status, code] of [[STATUS.INVALID_INPUT, "#NUM!"], [STATUS.NO_VALUE, "#NUM!"], [STATUS.PANIC, "#VALUE!"]] as const) {
-    assert.throws((): never => call((): never => { throw new ConvError(status, "failure", "nx", "bad"); }), new RegExp(`${code.replaceAll("!", "!")}.*nx`));
+    assert.throws((): never => call((): never => { throw new ConvError(status, "failure", "nx", "bad"); }), new RegExp(`${code}.*nx`));
   }
   const other = new Error("unrelated");
   assert.throws((): never => call((): never => { throw other; }), (error: unknown): boolean => error === other);
