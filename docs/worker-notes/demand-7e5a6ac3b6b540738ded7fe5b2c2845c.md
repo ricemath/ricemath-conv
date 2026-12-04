@@ -12,3 +12,5 @@ Gate stopped at Go staticcheck because its default cache is read-only; rerunning
 Cache-adjusted gate rerun is progressing; metadata/manifest checks and all available focused tests pass. Strengthened malformed-entity rejection in XML validation.
 Workspace cache override resolved Go staticcheck; Go lint reports zero issues. Prettier and whitespace checks pass; implementation totals 398 lines excluding generated metadata.
 Go race tests and benchmarks pass; gate is cross-compiling Go targets before the remaining wasm and Excel stages. No source changes needed.
+Gate remains running through language target checks; waiting for its final result without changing project files.
+Go cross builds, C checks and Perl tests pass. Wasm target is unavailable, so the gate explicitly skips wasm-dependent execution; focused add-in tests already pass without that target.
