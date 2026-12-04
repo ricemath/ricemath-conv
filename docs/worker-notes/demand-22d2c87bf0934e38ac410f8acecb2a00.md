@@ -7,3 +7,4 @@ The gate has passed prerequisite, fixture/spec, format, Clippy, and C/JavaScript
 Rust workspace tests, no_std tests, docs, validation report, and thumb target build pass; the gate is checking Go. Existing source still needs no correction.
 The full gate stopped because staticcheck cannot write its default cache outside the checkout. I will rerun with XDG_CACHE_HOME in /tmp, leaving all checks unchanged.
 The gate rerun uses a writable temporary cache; prerequisite regression tests passed again. I am waiting for the remaining toolchain checks.
+The writable-cache run passes staticcheck and golangci-lint with zero issues; Go race tests and cross builds are running. No source edits have been needed.
