@@ -44,7 +44,8 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
         else:
             helper_args = f"{length}, nk"
             helper = "oa_scratch_len" if name.startswith("oa") else "fft_scratch_len"
-        guard = "if (detail.code == 0 && longest != 0) " if "batch" in name else "if (detail.code == 0) "
+        guard = ("if (detail.code == 0 && longest != 0) "
+                 if "batch" in name else "if (detail.code == 0) ")
         lines.extend(("    size_t nscratch = 0;",
                       (f"    {guard}{{ (void)rm_conv_{helper}({helper_args}, "
                        "&nscratch, &detail); }")))
