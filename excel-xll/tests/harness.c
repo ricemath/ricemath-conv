@@ -1,6 +1,5 @@
 #include "xll_abi.h"
 #include "ricemath_conv.h"
-#include <windows.h>
 #include <stdint.h>
 #include <stddef.h>
 #include <math.h>
