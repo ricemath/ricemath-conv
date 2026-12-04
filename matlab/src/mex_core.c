@@ -1,6 +1,7 @@
 /* Scalar MEX boundary. Copyright (c) 2026 Kevin J. Rice */
 #include <mex.h>
 #include <stdbool.h>
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -14,8 +15,8 @@ typedef struct {
 
 static double checked(double value, bool size)
 {
-    const double limit = size ? fmin((double)SIZE_MAX, 9007199254740991.0) : 2147483647.0;
-    if (!isfinite(value) || trunc(value) != value || value > limit ||
+    const double limit = size ? ldexp(1.0, (int)(sizeof(size_t) * CHAR_BIT)) : 2147483648.0;
+    if (!isfinite(value) || trunc(value) != value || value >= limit ||
         value < (size ? 0.0 : -2147483648.0)) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Integer argument out of range");
     }
