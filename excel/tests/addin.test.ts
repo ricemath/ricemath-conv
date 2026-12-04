@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { cp, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 async function sandbox(): Promise<string> {
@@ -66,3 +68,58 @@ await test("Given a valid manifest it passes; wrong namespace, missing resource 
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
 });
+await test("Given build tools, the output preserves imports and every manifest resource", (): void => {
+  const out = join(tmpdir(), `conv-build-${String(process.pid)}`);
+  const result = run(fileURLToPath(root), "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/engine.js",
+    "excel/src/functions.js",
+    "wasm/js/conv.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "manifest.xml",
+  ]) {
+    assert.ok(existsSync(join(out, file)), file);
+  }
+  if (process.env.RICEMATH_CONV_WASM)
+    assert.ok(existsSync(join(out, "excel/src/ricemath_conv_wasm.wasm")));
+});
+await test(
+  "Given Office readiness, wasm loads before all functions are associated",
+  { skip: !process.env.RICEMATH_CONV_WASM },
+  async (): Promise<void> => {
+    let ready: Promise<void> | undefined;
+    const associated = new Map<string, (...args: number[]) => number>();
+    const bytes = await readFile(process.env.RICEMATH_CONV_WASM ?? "");
+    const originalFetch = globalThis.fetch;
+    Object.assign(globalThis, {
+      Office: {
+        onReady(callback: () => Promise<void>): void {
+          ready = callback();
+        },
+      },
+      CustomFunctions: {
+        associate(id: string, fn: (...args: number[]) => number): void {
+          associated.set(id, fn);
+        },
+        Error,
+        ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" },
+      },
+    });
+    globalThis.fetch = async (url): Promise<Response> => {
+      assert.match(String(url), /\/excel\/src\/ricemath_conv_wasm.wasm$/);
+      return new Response(bytes);
+    };
+    try {
+      await import("../src/register.ts");
+      await ready;
+      assert.equal(associated.size, 31);
+      assert.equal(associated.get("FFT_LEN")?.(3, 2), 4);
+      assert.throws(() => associated.get("FFT_LEN")?.(0, 1), /NUM/);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  },
+);
