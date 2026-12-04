@@ -44,9 +44,9 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
             helper_args = f"{length}, nk"
             helper = "oa_scratch_len" if name.startswith("oa") else "fft_scratch_len"
         guard = "if (longest != 0) " if "batch" in name else ""
-        lines.append("    size_t nscratch = 0;")
-        lines.append(f"    {guard}{{ check_code(rm_conv_{helper}({helper_args}, "
-                     "&nscratch, &detail), &detail); }")
+        lines.extend(("    size_t nscratch = 0;",
+                      f"    {guard}{{ check_code(rm_conv_{helper}({helper_args}, "
+                      "&nscratch, &detail), &detail); }"))
     elif name == "richardson_lucy":
         lines.append("    const size_t nscratch = mul_size(nx, 2);")
     return lines
@@ -77,10 +77,10 @@ def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
               "    RmConvErrorDetail detail = {0};"]
     call["ny" if "y" in call else "nx"], call["nk"] = "nx", "nk"
     lines += vector_lengths(name, params, call)
-    for arg, count, ctype in [("scratch", "nscratch",
+    for arg, count, ctype in (("scratch", "nscratch",
                                real if name == "richardson_lucy" else complex_type),
                               ("history", "nk == 0 ? 0 : nk - 1", real),
-                              ("lane", "add_size(nx, nout)", real), ("out", "nout", real)]:
+                              ("lane", "add_size(nx, nout)", real), ("out", "nout", real)):
         if not any(p.endswith(f"*{arg}") for p in params):
             continue
         if arg not in {"scratch", "out"}:
@@ -125,10 +125,9 @@ def vector_adapter(name: str, params: list[str]) -> tuple[str, str, int]:
         "%   Work buffers are private; FIR history starts at zero on every call.\n"
         "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
         + COPYRIGHT + f"\n    result = ricemath_conv_call('{name}', {{{arguments}}});\nend\n")
-    bodies = []
-    for suffix, real, complex_type in [("", "double", "RmConvComplex"),
-                                       ("_f32", "float", "RmConvComplex_f32")]:
-        bodies.append(typed_vector(name, params, inputs, (suffix, real, complex_type)))
+    bodies = [typed_vector(name, params, inputs, precision)
+              for precision in (("", "double", "RmConvComplex"),
+                                ("_f32", "float", "RmConvComplex_f32"))]
     bodies.append(f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single) {{\n"
                   f"    return single ? vector_{name}_f32(a) : vector_{name}(a);\n}}\n")
     return "".join(bodies), wrapper, len(inputs)
