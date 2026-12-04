@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { load } from "../../wasm/js/conv.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
+import { fields, fixtureKeys, inputs, numbers } from "./lib/fixtures.ts";
+
+const path = process.env.RICEMATH_CONV_RESULTS;
+assert.ok(path, "RICEMATH_CONV_RESULTS must name the native fixture results");
+const wasm = process.env.RICEMATH_CONV_WASM;
+assert.ok(wasm, "RICEMATH_CONV_WASM must name the wasm module");
+const module = await load(await readFile(wasm));
+setEngine(module);
+const source = await readFile(new URL("../../wasm/js/conv.js", import.meta.url), "utf8");
+const members = [...source.matchAll(/\["(\w+)", "(\w+)", "([\w ]+)"\]/g)];
+const bindings: Record<string, unknown> = functions;
+await test("every named f64 member has an Excel custom function", () => {
+  for (const member of Object.keys(module.f64).filter((m) => m !== "call")) {
+    const row = members.find((m) => m[1] === member);
+    assert.ok(row, `missing signature: ${member}`);
+    assert.equal(typeof bindings[row[2]!], "function", `missing custom function: ${member}`);
+  }
+});
+await test("every f64 fixture result replays through its custom function with equal bits", async () => {
+  const known = await fixtureKeys();
+  const rows = await fields(path);
+  const all = rows.filter((r) => r[0] === "R");
+  assert.equal(Number(rows.at(-1)?.[0]?.split(" ")[1]), all.length, "complete native results");
+  let replayed = 0;
+  let unbound = 0;
+  const seen = new Set<string>();
+  for (const row of all.filter((r) => r[1] === "f64")) {
+    const [, , name, caseName, packed, result, status] = row;
+    assert.ok(name && packed && result && status);
+    const at = `${name}:${caseName}`;
+    assert.ok(known.has(at), `unknown fixture: ${at}`);
+    const member = members.find((m) => m[2] === name);
+    const fn = bindings[name];
+    if (!member || typeof fn !== "function") { unbound++; continue; }
+    const args = inputs(member[3]!.split(" "), numbers(packed));
+    if (status !== "0") {
+      assert.throws(() => Reflect.apply(fn, undefined, args), Number(status) <= 2 ? /#NUM!/ : /#VALUE!/, at);
+    } else {
+      const actual: unknown = Reflect.apply(fn, undefined, args);
+      const values: unknown[] = Array.isArray(actual) ? (actual as unknown[]).flat() : [actual];
+      const expected = numbers(result);
+      assert.equal(values.length, expected.length, at);
+      expected.forEach((v, i) => assert.ok(Object.is(values[i], v), `${at} sample ${String(i)}`));
+    }
+    replayed++;
+    seen.add(name);
+  }
+  console.log(`Excel replay: ${String(replayed)} f64 lines; ${String(unbound)} unbound lines`);
+  assert.ok(replayed > 0);
+  for (const name of module.functionNames) assert.ok(seen.has(name), `no replay: ${name}`);
+  assert.equal(unbound, 0);
+});
