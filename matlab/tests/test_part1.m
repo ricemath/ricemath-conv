@@ -108,4 +108,3 @@ end
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+conv', [name{1}, '.m']), ...
 %!                  'file') == 2);
 %! end
-
