@@ -25,7 +25,8 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
                   ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
                    '"Invalid shape or axis");'),
                   "    }", "    const size_t longest = shape[axis];",
-                  "    const size_t nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);"]
+                  ("    const size_t nout = mul_size(output_size(longest, nk, mode), "
+                   "shape[1 - axis]);")]
         length = "longest"
     elif "mode" in call:
         lines.append("    const size_t nout = output_size(nx, nk, mode);")
