@@ -207,6 +207,7 @@ The package `python/ricemath_conv` gives the C library to Python with `ctypes` a
 It is not published and has no wheel. How to set it up and call it is in [docs/python.md](docs/python.md).
 
 - MATLAB/Octave functions through a MEX gateway: [docs/matlab.md](docs/matlab.md).
+- [Excel XLL](docs/excel-xll.md)
 ## Citations and licence
 
 [The specs](spec/) record every citation as `read: none`, with `locator: missing`:
