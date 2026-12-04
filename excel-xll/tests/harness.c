@@ -19,6 +19,11 @@ static const char *const names[] = {
 #undef UDF
 };
 static unsigned seen[sizeof names / sizeof names[0]];
+static const char *const procedures[] = {
+#define UDF(fn, id, shape, help) "xll_" #fn,
+#include "udf_list.h"
+#undef UDF
+};
 static const char *const types[] = {
 #define LEN2 "QBB$"
 #define LEN3 "QBBB$"
@@ -40,7 +45,7 @@ static void record_registration(XLOPER12 **args, XLOPER12 *result) {
     for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
         if (!text_is(args[3], names[i])) { continue; }
         ++seen[i];
-        if (!text_is(args[2], types[i]) || !text_is(args[6], "ricemath conv")) { ++failures; }
+        if (!text_is(args[2], types[i]) || !text_is(args[6], "ricemath conv") || !text_is(args[1], procedures[i])) { ++failures; }
         result->xltype = xltypeNum; result->val.num = (double)(i + 1); return;
     }
     ++failures;
