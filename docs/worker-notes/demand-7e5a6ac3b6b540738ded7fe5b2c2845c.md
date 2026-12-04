@@ -5,3 +5,4 @@ Run focused tests and tools/gate.sh; preserve the existing plan and generated fi
 Initial failing Node tests established; implemented generator, manifest checks, build layout, page and all 31 registrations. Running focused validation next.
 Focused tests exposed factory-export signatures and a test expectation; corrected both, regenerating metadata and checking compilation/build.
 Metadata, manifest negative cases, compilation and build pass; adding build-output and mocked Office readiness coverage while the full gate runs.
+Added build artifact and mocked Office initialization tests; lint found two test-adapter issues, now corrected. Staying within the 400-line code limit.
