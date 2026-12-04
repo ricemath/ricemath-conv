@@ -5,3 +5,4 @@ The launcher owns commits; I will leave reviewed changes on disk.
 The included earlier commit already implements all 31 UDF rows and replay; I am verifying it and the reported suspicious-include lint failure.
 The Windows Rust target is absent, so the gate will skip wine; standalone clang-tidy is running to reproduce the reported failure before the fix.
 Added the owner-authorized include exception and exact baseline count. GCC and cppcheck checks are running; standalone clang-tidy exposed a macro-location crash in cert-dcl16-c.
+MinGW GCC strict syntax checks and cppcheck both pass. The repository gate has reached Rust tests; I am rerunning clang-tidy against stable files to check the crash.
