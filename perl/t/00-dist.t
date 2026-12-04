@@ -77,7 +77,9 @@ SH
     local $ENV{PERL_GATE_REAL_PERL} = $^X;
     my $program = "set -euo pipefail\n$fail\n$check\necho reached-after-check\n";
     open my $output, '-|', 'bash', '-c', "{\n$program\n} 2>&1";
-    my $text   = do { local $/ = undef; <$output> };
+    my $text = do { local $/ = undef; <$output> };
+
+    # The child must fail; bypass autodie to assert its exit status.
     my $closed = CORE::close $output;
     my $status = $?;
     ok !$closed, 'prerequisite check exits non-zero without Test2';
