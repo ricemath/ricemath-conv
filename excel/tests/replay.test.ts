@@ -14,11 +14,13 @@ setEngine(module);
 const source = await readFile(new URL("../../wasm/js/conv.js", import.meta.url), "utf8");
 const members = [...source.matchAll(/\["(\w+)", "(\w+)", "([\w ]+)"\]/g)];
 const bindings: Record<string, unknown> = functions;
+const docs = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
 await test("every named f64 member has an Excel custom function", () => {
   for (const member of Object.keys(module.f64).filter((m) => m !== "call")) {
     const row = members.find((m) => m[1] === member);
     assert.ok(row, `missing signature: ${member}`);
     assert.equal(typeof bindings[String(row[2])], "function", `missing custom function: ${member}`);
+    assert.equal(docs.split(`@customfunction ${String(row[2]).toUpperCase()}\n`).length, 2, member);
   }
 });
 await test("every f64 fixture result replays through its custom function with equal bits", async () => {
@@ -60,7 +62,6 @@ await test("every f64 fixture result replays through its custom function with eq
     } catch (error: unknown) {
       failures.push(`${at}: ${String(error)}`);
     }
-
     replayed++;
     seen.add(name);
   }
