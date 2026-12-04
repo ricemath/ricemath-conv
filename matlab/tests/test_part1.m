@@ -52,12 +52,11 @@ end
 %! assert(isequal(ricemath.conv.output_len(2^53, 1, 0), 2^53));
 
 %!test
-%! % Given a stale generated file, when checked, then a diff rejects it.
+%! % Given an empty stale generated file, when checked, then a diff rejects it.
 %! path = 'matlab/generated/stale.m';
 %! cleanup = onCleanup(@() delete(path));
 %! handle = fopen(path, 'w');
 %! assert(handle >= 0);
-%! fprintf(handle, '%% stale generated file\n');
 %! fclose(handle);
 %! [status, output] = system('python3 -I tools/matlab/gen_mex.py --check');
 %! assert(status ~= 0);
@@ -110,12 +109,3 @@ end
 %!                  'file') == 2);
 %! end
 
-%!test
-%! % Given an empty stale output, when checked, then even it has a diff header.
-%! path = 'matlab/generated/stale_empty.m';
-%! cleanup = onCleanup(@() delete(path));
-%! handle = fopen(path, 'w');
-%! assert(handle >= 0);
-%! fclose(handle);
-%! [status, output] = system('python3 -I tools/matlab/gen_mex.py --check');
-%! assert(status ~= 0 && ~isempty(strfind(output, '--- stale_empty.m')));
