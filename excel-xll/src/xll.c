@@ -1,5 +1,8 @@
 #include "xll_abi.h"
 #include "ricemath_conv.h"
+#include <windows.h>
+#include <stdint.h>
+#include <stddef.h>
 #include <math.h>
 #include <string.h>
 
@@ -19,20 +22,24 @@ static int integer(double value, size_t *out) {
     if (!(value >= 0 && value < 0x1p64) || floor(value) != value) { return 0; }
     *out = (size_t)value; return 1;
 }
+typedef int32_t (*Length2)(size_t, size_t, size_t *, RmConvErrorDetail *);
+typedef int32_t (*Length3)(size_t, size_t, int32_t, size_t *, RmConvErrorDetail *);
+static XLOPER12 *length2(Length2 fn, double nx, double nk) {
+    size_t x = 0; size_t k = 0; size_t out = 0;
+    if (!integer(nx, &x) || !integer(nk, &k)) { return finish(RM_CONV_INVALID_INPUT, 0); }
+    int32_t code = fn(x, k, &out, NULL); return finish(code, out);
+}
+static XLOPER12 *length3(Length3 fn, double nx, double nk, double mode) {
+    size_t x = 0; size_t k = 0; size_t m = 0; size_t out = 0;
+    if (!integer(nx, &x) || !integer(nk, &k) || !integer(mode, &m) || m > 2) { return finish(RM_CONV_INVALID_INPUT, 0); }
+    int32_t code = fn(x, k, (int32_t)m, &out, NULL); return finish(code, out);
+}
 #define LEN2(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double nx, double nk); \
-    XLOPER12 *WINAPI xll_##fn(double nx, double nk) { \
-        size_t x = 0, k = 0, out = 0; \
-        if (!integer(nx, &x) || !integer(nk, &k)) { return finish(RM_CONV_INVALID_INPUT, 0); } \
-        int32_t code = rm_conv_##fn(x, k, &out, NULL); return finish(code, out); \
-    }
+    XLOPER12 *WINAPI xll_##fn(double nx, double nk) { return length2(rm_conv_##fn, nx, nk); }
 #define LEN3(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double nx, double nk, double mode); \
-    XLOPER12 *WINAPI xll_##fn(double nx, double nk, double mode) { \
-        size_t x = 0, k = 0, m = 0, out = 0; \
-        if (!integer(nx, &x) || !integer(nk, &k) || !integer(mode, &m) || m > 2) { return finish(RM_CONV_INVALID_INPUT, 0); } \
-        int32_t code = rm_conv_##fn(x, k, (int32_t)m, &out, NULL); return finish(code, out); \
-    }
+    XLOPER12 *WINAPI xll_##fn(double nx, double nk, double mode) { return length3(rm_conv_##fn, nx, nk, mode); }
 #define UDF(fn, id, shape, help) shape(fn)
 #include "udf_list.h"
 #undef UDF
@@ -53,8 +60,9 @@ static const struct Row rows[] = {
 #undef LEN3
 };
 static void text(XLOPER12 *value, XCHAR buffer[256], const char *ascii) {
-    size_t n = 0;
-    while (n < 255 && ascii[n] != '\0') { buffer[n + 1] = (unsigned char)ascii[n]; ++n; }
+    size_t n = strlen(ascii);
+    if (n > 255) { n = 255; }
+    for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (unsigned char)ascii[i]; }
     buffer[0] = (XCHAR)n; value->xltype = xltypeStr; value->val.str = buffer;
 }
 int WINAPI xlAutoClose(void) {
@@ -67,7 +75,7 @@ int WINAPI xlAutoClose(void) {
 }
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    memcpy(&excel, &address, sizeof excel);
+    memcpy((void *)&excel, (const void *)&address, sizeof excel);
     if (excel == NULL) { return 0; }
     if (registered != 0) { return 1; }
     XLOPER12 module = {0};
@@ -80,7 +88,7 @@ int WINAPI xlAutoOpen(void) {
         operands[0] = module;
         text(args[1], strings[1], row->procedure); text(args[2], strings[2], row->types);
         text(args[3], strings[3], row->name); text(args[4], strings[4], row->arguments);
-        operands[5].xltype = xltypeNum; operands[5].val.num = 1;
+        args[5]->xltype = xltypeNum; args[5]->val.num = 1;
         text(args[6], strings[6], "ricemath conv"); text(args[9], strings[9], row->help);
         text(args[10], strings[10], "Signal length in samples, nonnegative integer.");
         text(args[11], strings[11], "Kernel length in samples, nonnegative integer.");
