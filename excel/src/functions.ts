@@ -65,6 +65,9 @@ const linear =
   (member: LinearMember): ((x: Range, k: Range, mode: number) => Range) =>
   (x, k, mode) =>
     samples(() => f64()[member](x.flat(), k.flat(), modeCode(mode)));
+const pair = (nx: number, nk: number): [number, number] => [idx(nx, "nx"), idx(nk, "nk")];
+// Costs are even; the odd wasm32 maximum denotes saturation.
+const count = (value: number): number => idx(value, "cost", 0, 4294967294);
 const axisCode = (axis: number): number => idx(axis, "axis", 0, 1);
 const flag = (value: number, name: string): number => idx(value, name, 0, 1);
 const along =
@@ -194,18 +197,7 @@ export const correlate_auto = linear("correlateAuto");
  * @returns Real operation count; counts above 4294967295 give a numeric error. */
 export const method_cost = (method: number, nx: number, nk: number, complex: number): number =>
   call(() =>
-    idx(
-      f64().methodCost(
-        idx(method, "method", 0, 2),
-        idx(nx, "nx"),
-        idx(nk, "nk"),
-        flag(complex, "complex"),
-      ),
-      "cost",
-      0,
-      // Costs are even; the odd wasm32 maximum denotes saturation.
-      4294967294,
-    ),
+    count(f64().methodCost(idx(method, "method", 0, 2), ...pair(nx, nk), flag(complex, "complex"))),
   );
 /** Choose the least-cost method; ties prefer direct, then FFT.
  * @customfunction CHOOSE_METHOD
@@ -215,14 +207,7 @@ export const method_cost = (method: number, nx: number, nk: number, complex: num
  * @param finite Unitless flag: 0 non-finite (chooses direct), 1 finite.
  * @returns Unitless method code: 0 direct, 1 FFT, 2 overlap-add. */
 export const choose_method = (nx: number, nk: number, complex: number, finite: number): number =>
-  call(() =>
-    f64().chooseMethod(
-      idx(nx, "nx"),
-      idx(nk, "nk"),
-      flag(complex, "complex"),
-      flag(finite, "finite"),
-    ),
-  );
+  call(() => f64().chooseMethod(...pair(nx, nk), flag(complex, "complex"), flag(finite, "finite")));
 /** Process concatenated jagged signals.
  * @customfunction CONVOLVE_BATCH
  * @param x Nonempty signal samples in row order, IEEE doubles.
