@@ -1,7 +1,11 @@
 import { readFile, readdir } from "node:fs/promises";
 
 export async function fields(path: string | URL): Promise<string[][]> {
-  return (await readFile(path, "utf8")).trim().split("\n").filter((s) => !s.startsWith("#")).map((s) => s.split("\t"));
+  return (await readFile(path, "utf8"))
+    .trim()
+    .split("\n")
+    .filter((s) => !s.startsWith("#"))
+    .map((s) => s.split("\t"));
 }
 export function numbers(field: string): number[] {
   if (field === "-") return [];
@@ -13,7 +17,14 @@ export function numbers(field: string): number[] {
 }
 export async function fixtureKeys(): Promise<Set<string>> {
   const root = new URL("../../../tests/", import.meta.url);
-  const files = ["fixtures/exact.tsv", "fixtures/values.tsv", "fixtures/values_f32.tsv", ...(await readdir(new URL("data/", root))).filter((f) => f.endsWith(".tsv")).map((f) => `data/${f}`)];
+  const files = [
+    "fixtures/exact.tsv",
+    "fixtures/values.tsv",
+    "fixtures/values_f32.tsv",
+    ...(await readdir(new URL("data/", root)))
+      .filter((f) => f.endsWith(".tsv"))
+      .map((f) => `data/${f}`),
+  ];
   const rows = await Promise.all(files.map((f) => fields(new URL(f, root))));
   return new Set(rows.flatMap((file) => file.slice(1).map((row) => `${row[0]}:${row[1]}`)));
 }
@@ -25,7 +36,8 @@ export function inputs(keys: string[], packed: number[]): (number | number[][])[
   let slice = 0;
   return keys.map((key) => {
     if (!slices.includes(key)) return packed[scalar++]!;
-    const length = slice < slices.length - 1 ? packed[scalarCount + slice]! : packed.length - offset;
+    const length =
+      slice < slices.length - 1 ? packed[scalarCount + slice]! : packed.length - offset;
     slice++;
     const values = packed.slice(offset, offset + length).map((n) => [n]);
     offset += length;
