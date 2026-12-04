@@ -5,3 +5,4 @@ Will make tools/gate.sh fail (exit 1, no SKIPPED) when a required tool or Rust t
 The only new file is .github/workflows/gate-prerequisites.mjs (node:test): one missing tool or target per case, a failing rustup, and workflow `uses:` pin checks. A gate step runs that test right after the block, and another step checks action pins.
 
 Leave file-not-present guards (no C/JS files, excel/manifest.xml, excel/tools/addin.mjs). Drop tool-skip paths and the have/have_go/xll_ready helpers. Office.js tools under RICEMATH_JS_TOOLS become required.
+- 2026-12-04T17:25:40Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-1cfedee7b7d04a51979d4cffccec57ab.md.
