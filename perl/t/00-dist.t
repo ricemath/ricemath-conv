@@ -75,7 +75,9 @@ SH
     local $ENV{PATH}                = "$bin:$ENV{PATH}";
     local $ENV{PERL_GATE_REAL_PERL} = $^X;
     my $program = "set -euo pipefail\n$fail\n$check\necho reached-after-check\n";
-    open my $output, '-|', 'bash', '-c', "$program 2>&1";
+    open my $output, '-|', 'bash', '-c', "{
+$program
+} 2>&1";
     my $text   = do { local $/ = undef; <$output> };
     my $closed = close $output;
     ok !$closed, 'prerequisite check exits non-zero without Test2';
