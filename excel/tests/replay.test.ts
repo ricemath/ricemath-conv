@@ -54,7 +54,6 @@ await test("every f64 fixture result replays through its custom function with eq
   let unbound = 0;
   let oversized = 0;
   const seen = new Set<string>();
-  const failures: string[] = [];
   for (const row of all.filter((r) => r[1] === "f64")) {
     const [, , name, caseName, packed, result, status] = row;
     assert.ok(name && caseName && packed && result && status);
@@ -73,23 +72,16 @@ await test("every f64 fixture result replays through its custom function with eq
       oversized++;
       continue;
     }
-    try {
-      if (status !== "0") {
-        assert.throws(
-          () => Reflect.apply(fn, undefined, args),
-          Number(status) <= 2 ? /#NUM!/ : /#VALUE!/,
-          at,
-        );
-      } else {
-        let actual: unknown;
-        assert.doesNotThrow(() => {
-          actual = Reflect.apply(fn, undefined, args);
-        }, at);
-        const values: unknown[] = Array.isArray(actual) ? (actual as unknown[]).flat() : [actual];
-        assert.equal(values.map((v) => bits(Number(v))).join(",") || "-", result, at);
-      }
-    } catch (error: unknown) {
-      failures.push(`${at}: ${String(error)}`);
+    if (status !== "0") {
+      assert.throws(
+        () => Reflect.apply(fn, undefined, args),
+        Number(status) <= 2 ? /#NUM!/ : /#VALUE!/,
+        at,
+      );
+    } else {
+      const actual: unknown = Reflect.apply(fn, undefined, args);
+      const values: unknown[] = Array.isArray(actual) ? (actual as unknown[]).flat() : [actual];
+      assert.equal(values.map((v) => bits(Number(v))).join(",") || "-", result, at);
     }
     replayed++;
     seen.add(name);
@@ -100,5 +92,4 @@ await test("every f64 fixture result replays through its custom function with eq
   assert.ok(replayed > 0);
   for (const name of module.functionNames) assert.ok(seen.has(name), `no replay: ${name}`);
   assert.equal(unbound, 0);
-  assert.deepEqual(failures, []);
 });
