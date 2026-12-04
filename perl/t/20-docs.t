@@ -27,7 +27,7 @@ subtest 'Given the example, when run, then its output equals the document block'
     my $after = index $doc, $marker;
     ok $after >= 0, 'marker found';
     return if $after < 0;
-    my $rest = substr $doc, $after + length $marker;
+    my $rest       = substr $doc, $after + length $marker;
     my ($expected) = $rest =~ /\A\s*```text\n(.*?)```/sx;
     ok defined $expected, 'text block found after the marker';
     return if !defined $expected;
@@ -37,8 +37,8 @@ subtest 'Given the example, when run, then its output equals the document block'
     my $closed = close $run;
     ok $closed, 'example exits with status 0';
 
-    my @want = split /\n/x, $expected;
-    my @got  = split /\n/x, $actual;
+    my @want        = split /\n/x, $expected;
+    my @got         = split /\n/x, $actual;
     my $final_index = @want > @got ? $#want : $#got;
     for my $i ( 0 .. $final_index ) {
         is $got[$i], $want[$i], 'output line ' . ( $i + 1 ) . ' equals the document';
