@@ -4,7 +4,7 @@ function result = ricemath_conv_call(name, varargin)
 
     if numel(varargin) == 1 && iscell(varargin{1})
         result = ricemath_conv_mex(name, varargin{1}{:});
-        return;
+        return
     end
     shape = 0;
     for index = 1:numel(varargin)
