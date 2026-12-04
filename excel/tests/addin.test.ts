@@ -37,7 +37,7 @@ await test("Given changed or missing JSDoc text, checking fails with the functio
     await writeFile(file, source.replace("nx Signal length in samples, integer 1..4294967295.", replacement));
     const result = run(dir, "functions-json", "--check");
     assert.notEqual(result.status, 0);
-    assert.match(String(result.stderr), /FFT_LEN/);
+    assert.match(String(result.stderr), /OUTPUT_LEN/);
   }
   await writeFile(file, source.replace("Return the output length for the selected convolution mode.", ""));
   assert.match(String(run(dir, "functions-json").stderr), /OUTPUT_LEN/);
