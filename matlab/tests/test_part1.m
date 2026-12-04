@@ -109,3 +109,13 @@ end
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+conv', [name{1}, '.m']), ...
 %!                  'file') == 2);
 %! end
+
+%!test
+%! % Given an empty stale output, when checked, then even it has a diff header.
+%! path = 'matlab/generated/stale_empty.m';
+%! cleanup = onCleanup(@() delete(path));
+%! handle = fopen(path, 'w');
+%! assert(handle >= 0);
+%! fclose(handle);
+%! [status, output] = system('python3 -I tools/matlab/gen_mex.py --check');
+%! assert(status ~= 0 && ~isempty(strfind(output, '--- stale_empty.m')));
