@@ -208,6 +208,7 @@ It is not published. How to build it and call it from Node is in [docs/wasm.md](
 The package `python/ricemath_conv` gives the C library to Python with `ctypes` and the standard library only.
 It is not published and has no wheel. How to set it up and call it is in [docs/python.md](docs/python.md).
 
+- MATLAB/Octave functions through a MEX gateway: [docs/matlab.md](docs/matlab.md).
 ## Citations and licence
 
 [The specs](spec/) record every citation as `read: none`, with `locator: missing`:
