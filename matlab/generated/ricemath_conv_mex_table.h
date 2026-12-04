@@ -41,7 +41,7 @@ static mxArray *vector_circular_convolve(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     double *out = buffer(nout, sizeof(double));
     check_code(rm_conv_circular_convolve(x, nx, k, nk, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
@@ -57,7 +57,7 @@ static mxArray *vector_circular_convolve_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     float *out = buffer(nout, sizeof(float));
     check_code(rm_conv_circular_convolve_f32(x, nx, k, nk, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
@@ -76,7 +76,7 @@ static mxArray *vector_circular_correlate(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     double *out = buffer(nout, sizeof(double));
     check_code(rm_conv_circular_correlate(x, nx, k, nk, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
@@ -92,7 +92,7 @@ static mxArray *vector_circular_correlate_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     float *out = buffer(nout, sizeof(float));
     check_code(rm_conv_circular_correlate_f32(x, nx, k, nk, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
@@ -113,7 +113,7 @@ static mxArray *vector_circular_convolve_2d(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[2]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     double *out = buffer(nout, sizeof(double));
     check_code(rm_conv_circular_convolve_2d(x, nx, rows, k, nk, k_rows, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
@@ -131,7 +131,7 @@ static mxArray *vector_circular_convolve_2d_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[2]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     float *out = buffer(nout, sizeof(float));
     check_code(rm_conv_circular_convolve_2d_f32(x, nx, rows, k, nk, k_rows, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
@@ -152,7 +152,7 @@ static mxArray *vector_circular_correlate_2d(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[2]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     double *out = buffer(nout, sizeof(double));
     check_code(rm_conv_circular_correlate_2d(x, nx, rows, k, nk, k_rows, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
@@ -170,7 +170,7 @@ static mxArray *vector_circular_correlate_2d_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[2]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     float *out = buffer(nout, sizeof(float));
     check_code(rm_conv_circular_correlate_2d_f32(x, nx, rows, k, nk, k_rows, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
@@ -190,8 +190,7 @@ static mxArray *vector_convolve(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    nout = output_size(nx, nk, mode);
+    const size_t nout = output_size(nx, nk, mode);
     double *out = buffer(nout, sizeof(double));
     check_code(rm_conv_convolve(x, nx, k, nk, mode, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
@@ -208,8 +207,7 @@ static mxArray *vector_convolve_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    nout = output_size(nx, nk, mode);
+    const size_t nout = output_size(nx, nk, mode);
     float *out = buffer(nout, sizeof(float));
     check_code(rm_conv_convolve_f32(x, nx, k, nk, mode, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
@@ -229,8 +227,7 @@ static mxArray *vector_correlate(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    nout = output_size(nx, nk, mode);
+    const size_t nout = output_size(nx, nk, mode);
     double *out = buffer(nout, sizeof(double));
     check_code(rm_conv_correlate(x, nx, k, nk, mode, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
@@ -247,8 +244,7 @@ static mxArray *vector_correlate_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    nout = output_size(nx, nk, mode);
+    const size_t nout = output_size(nx, nk, mode);
     float *out = buffer(nout, sizeof(float));
     check_code(rm_conv_correlate_f32(x, nx, k, nk, mode, out, nout, &written, &detail), &detail);
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
@@ -268,9 +264,8 @@ static mxArray *vector_fftconvolve(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
     { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     double *out = buffer(nout, sizeof(double));
@@ -290,9 +285,8 @@ static mxArray *vector_fftconvolve_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
     { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     float *out = buffer(nout, sizeof(float));
@@ -315,9 +309,8 @@ static mxArray *vector_fftcorrelate(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
     { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     double *out = buffer(nout, sizeof(double));
@@ -337,9 +330,8 @@ static mxArray *vector_fftcorrelate_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
     { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     float *out = buffer(nout, sizeof(float));
@@ -380,10 +372,9 @@ static mxArray *vector_oaconvolve(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
-    { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
+    { check_code(rm_conv_oa_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     double *out = buffer(nout, sizeof(double));
     check_code(rm_conv_oaconvolve(x, nx, k, nk, mode, scratch, nscratch, out, nout, &written, &detail), &detail);
@@ -402,10 +393,9 @@ static mxArray *vector_oaconvolve_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
-    { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
+    { check_code(rm_conv_oa_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     float *out = buffer(nout, sizeof(float));
     check_code(rm_conv_oaconvolve_f32(x, nx, k, nk, mode, scratch, nscratch, out, nout, &written, &detail), &detail);
@@ -427,10 +417,9 @@ static mxArray *vector_oacorrelate(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
-    { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
+    { check_code(rm_conv_oa_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     double *out = buffer(nout, sizeof(double));
     check_code(rm_conv_oacorrelate(x, nx, k, nk, mode, scratch, nscratch, out, nout, &written, &detail), &detail);
@@ -449,10 +438,9 @@ static mxArray *vector_oacorrelate_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
-    { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
+    { check_code(rm_conv_oa_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     float *out = buffer(nout, sizeof(float));
     check_code(rm_conv_oacorrelate_f32(x, nx, k, nk, mode, scratch, nscratch, out, nout, &written, &detail), &detail);
@@ -474,9 +462,8 @@ static mxArray *vector_convolve_auto(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
     { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     double *out = buffer(nout, sizeof(double));
@@ -496,9 +483,8 @@ static mxArray *vector_convolve_auto_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
     { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     float *out = buffer(nout, sizeof(float));
@@ -521,9 +507,8 @@ static mxArray *vector_correlate_auto(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
     { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     double *out = buffer(nout, sizeof(double));
@@ -543,9 +528,8 @@ static mxArray *vector_correlate_auto_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, mode);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, mode);
     { check_code(rm_conv_fft_scratch_len(nx, nk, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     float *out = buffer(nout, sizeof(float));
@@ -569,13 +553,12 @@ static mxArray *vector_convolve_batch(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[2]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    size_t nscratch = 0;
-    nout = 0; size_t longest = 0;
+    size_t nout = 0; size_t longest = 0;
     for (size_t i = 0; i < mxGetNumberOfElements(a[1]); ++i) {
         nout = add_size(nout, output_size(lens[i], nk, mode));
         if (lens[i] > longest) { longest = lens[i]; }
     }
+    size_t nscratch = 0;
     if (longest != 0) { check_code(rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     double *out = buffer(nout, sizeof(double));
@@ -597,13 +580,12 @@ static mxArray *vector_convolve_batch_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[2]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    size_t nscratch = 0;
-    nout = 0; size_t longest = 0;
+    size_t nout = 0; size_t longest = 0;
     for (size_t i = 0; i < mxGetNumberOfElements(a[1]); ++i) {
         nout = add_size(nout, output_size(lens[i], nk, mode));
         if (lens[i] > longest) { longest = lens[i]; }
     }
+    size_t nscratch = 0;
     if (longest != 0) { check_code(rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     float *out = buffer(nout, sizeof(float));
@@ -628,13 +610,12 @@ static mxArray *vector_correlate_batch(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[2]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    size_t nscratch = 0;
-    nout = 0; size_t longest = 0;
+    size_t nout = 0; size_t longest = 0;
     for (size_t i = 0; i < mxGetNumberOfElements(a[1]); ++i) {
         nout = add_size(nout, output_size(lens[i], nk, mode));
         if (lens[i] > longest) { longest = lens[i]; }
     }
+    size_t nscratch = 0;
     if (longest != 0) { check_code(rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     double *out = buffer(nout, sizeof(double));
@@ -656,13 +637,12 @@ static mxArray *vector_correlate_batch_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[2]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    size_t nscratch = 0;
-    nout = 0; size_t longest = 0;
+    size_t nout = 0; size_t longest = 0;
     for (size_t i = 0; i < mxGetNumberOfElements(a[1]); ++i) {
         nout = add_size(nout, output_size(lens[i], nk, mode));
         if (lens[i] > longest) { longest = lens[i]; }
     }
+    size_t nscratch = 0;
     if (longest != 0) { check_code(rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     float *out = buffer(nout, sizeof(float));
@@ -688,13 +668,12 @@ static mxArray *vector_convolve_axis(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[3]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    size_t nscratch = 0;
     if (mxGetNumberOfElements(a[1]) != 2 || axis > 1) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Invalid shape or axis");
     }
     const size_t longest = shape[axis];
-    nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);
+    const size_t nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);
+    size_t nscratch = 0;
     { check_code(rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     const size_t nlane = add_size(nx, nout);
@@ -720,13 +699,12 @@ static mxArray *vector_convolve_axis_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[3]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    size_t nscratch = 0;
     if (mxGetNumberOfElements(a[1]) != 2 || axis > 1) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Invalid shape or axis");
     }
     const size_t longest = shape[axis];
-    nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);
+    const size_t nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);
+    size_t nscratch = 0;
     { check_code(rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     const size_t nlane = add_size(nx, nout);
@@ -755,13 +733,12 @@ static mxArray *vector_correlate_axis(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[3]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    size_t nscratch = 0;
     if (mxGetNumberOfElements(a[1]) != 2 || axis > 1) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Invalid shape or axis");
     }
     const size_t longest = shape[axis];
-    nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);
+    const size_t nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);
+    size_t nscratch = 0;
     { check_code(rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     const size_t nlane = add_size(nx, nout);
@@ -787,13 +764,12 @@ static mxArray *vector_correlate_axis_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[3]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    size_t nscratch = 0;
     if (mxGetNumberOfElements(a[1]) != 2 || axis > 1) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Invalid shape or axis");
     }
     const size_t longest = shape[axis];
-    nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);
+    const size_t nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);
+    size_t nscratch = 0;
     { check_code(rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     const size_t nlane = add_size(nx, nout);
@@ -820,9 +796,8 @@ static mxArray *vector_overlap_save(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, 0);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, 0);
     { check_code(rm_conv_stream_scratch_len(nk, block, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
     const size_t nhistory = nk == 0 ? 0 : nk - 1;
@@ -845,9 +820,8 @@ static mxArray *vector_overlap_save_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = output_size(nx, nk, 0);
     size_t nscratch = 0;
-    nout = output_size(nx, nk, 0);
     { check_code(rm_conv_stream_scratch_len(nk, block, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
     const size_t nhistory = nk == 0 ? 0 : nk - 1;
@@ -872,8 +846,7 @@ static mxArray *vector_direct_fir(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    nout = output_size(nx, nk, 0);
+    const size_t nout = output_size(nx, nk, 0);
     const size_t nhistory = nk == 0 ? 0 : nk - 1;
     double *history = buffer(nk == 0 ? 0 : nk - 1, sizeof(double));
     double *out = buffer(nout, sizeof(double));
@@ -892,8 +865,7 @@ static mxArray *vector_direct_fir_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    nout = output_size(nx, nk, 0);
+    const size_t nout = output_size(nx, nk, 0);
     const size_t nhistory = nk == 0 ? 0 : nk - 1;
     float *history = buffer(nk == 0 ? 0 : nk - 1, sizeof(float));
     float *out = buffer(nout, sizeof(float));
@@ -916,7 +888,7 @@ static mxArray *vector_wiener_deconvolve(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     size_t nscratch = 0;
     { check_code(rm_conv_wiener_scratch_len(nx, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
@@ -937,7 +909,7 @@ static mxArray *vector_wiener_deconvolve_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     size_t nscratch = 0;
     { check_code(rm_conv_wiener_scratch_len(nx, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
@@ -961,7 +933,7 @@ static mxArray *vector_wiener_deconvolve_nsr(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     size_t nscratch = 0;
     { check_code(rm_conv_wiener_scratch_len(nx, &nscratch, &detail), &detail); }
     RmConvComplex *scratch = buffer(nscratch, sizeof(RmConvComplex));
@@ -983,7 +955,7 @@ static mxArray *vector_wiener_deconvolve_nsr_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
+    const size_t nout = nx;
     size_t nscratch = 0;
     { check_code(rm_conv_wiener_scratch_len(nx, &nscratch, &detail), &detail); }
     RmConvComplex_f32 *scratch = buffer(nscratch, sizeof(RmConvComplex_f32));
@@ -1014,7 +986,7 @@ static mxArray *vector_tikhonov_gcv(const mxArray **a) {
     double value = 0;
     check_code(rm_conv_tikhonov_gcv(y, nx, k, nk, lambda, scratch, nscratch, &value, &detail), &detail);
     written = 1;
-    double *out = &value;
+    const double *out = &value;
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
     memcpy(mxGetData(result), out, written * sizeof(double));
     mxFree(y);
@@ -1035,7 +1007,7 @@ static mxArray *vector_tikhonov_gcv_f32(const mxArray **a) {
     float value = 0;
     check_code(rm_conv_tikhonov_gcv_f32(y, nx, k, nk, lambda, scratch, nscratch, &value, &detail), &detail);
     written = 1;
-    float *out = &value;
+    const float *out = &value;
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
     memcpy(mxGetData(result), out, written * sizeof(float));
     mxFree(y);
@@ -1053,9 +1025,8 @@ static mxArray *vector_richardson_lucy(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    size_t nscratch = 0;
-    nscratch = mul_size(nx, 2);
+    const size_t nout = nx;
+    const size_t nscratch = mul_size(nx, 2);
     double *scratch = buffer(nscratch, sizeof(double));
     double *out = buffer(nout, sizeof(double));
     check_code(rm_conv_richardson_lucy(y, nx, k, nk, iterations, scratch, nscratch, out, nout, &written, &detail), &detail);
@@ -1074,9 +1045,8 @@ static mxArray *vector_richardson_lucy_f32(const mxArray **a) {
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[1]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    size_t nout = nx;
-    size_t nscratch = 0;
-    nscratch = mul_size(nx, 2);
+    const size_t nout = nx;
+    const size_t nscratch = mul_size(nx, 2);
     float *scratch = buffer(nscratch, sizeof(float));
     float *out = buffer(nout, sizeof(float));
     check_code(rm_conv_richardson_lucy_f32(y, nx, k, nk, iterations, scratch, nscratch, out, nout, &written, &detail), &detail);
