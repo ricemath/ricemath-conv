@@ -32,51 +32,32 @@ static int unpack(const char *shape, double *a, size_t na, struct Operands *o) {
     } else if (strcmp(shape,"BATCH") == 0) { o->z=range(o->cells+head,nz); head+=nz; }
     if (strcmp(shape,"NSR") == 0) { o->k=range(o->cells+head,nk); head+=nk; o->z=range(o->cells+head,na-head); }
     else { o->k=range(o->cells+head,na-head); }
-    return 1;
-}
-#define INVOKE_LEN1 call(o->a)
-#define INVOKE_COST call(o->a, o->b, o->c, o->d)
-#define INVOKE_CHOOSE call(o->a, o->b, o->c, o->d)
-#define INVOKE_CIRC call(&o->x, &o->k)
-#define INVOKE_CIRC2 call(&o->x, o->a, &o->k, o->b)
-#define INVOKE_DIRECT call(&o->x, &o->k, o->a)
-#define INVOKE_FFT call(&o->x, &o->k, o->a)
-#define INVOKE_BATCH call(&o->x, &o->z, &o->k, o->a)
-#define INVOKE_AXIS call(&o->x, &o->z, o->b, &o->k, o->a)
-#define INVOKE_STREAM call(&o->x, &o->k, o->a)
-#define INVOKE_FIR call(&o->x, &o->k)
-#define INVOKE_WIENER call(&o->x, &o->k, o->a)
-#define INVOKE_NSR call(&o->x, &o->k, &o->z)
-#define INVOKE_GCV call(&o->x, &o->k, o->a)
-#define INVOKE_RL call(&o->x, &o->k, o->a)
-#define INVOKE_LEN2 call(o->a, o->b)
-#define INVOKE_LEN3 call(o->a, o->b, o->c)
+    return 1; }
 static XLOPER12 *invoke(HMODULE module, const char *name, struct Operands *o) {
     char procedure[128]; (void)snprintf(procedure,sizeof procedure,"xll_%s",name);
     FARPROC address=GetProcAddress(module,procedure);
     if (address==NULL) { return NULL; }
-#define CALL_LEN1(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(double a); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_LEN1; }
-#define CALL_COST(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_COST; }
-#define CALL_CHOOSE(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_CHOOSE; }
-#define CALL_CIRC(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_CIRC; }
-#define CALL_CIRC2(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, double a, XLOPER12 *k, double b); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_CIRC2; }
-#define CALL_DIRECT(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_DIRECT; }
-#define CALL_FFT(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_FFT; }
-#define CALL_BATCH(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *z, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_BATCH; }
-#define CALL_AXIS(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *z, double b, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_AXIS; }
-#define CALL_STREAM(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_STREAM; }
-#define CALL_FIR(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_FIR; }
-#define CALL_WIENER(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_WIENER; }
-#define CALL_NSR(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, XLOPER12 *z); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_NSR; }
-#define CALL_GCV(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_GCV; }
-#define CALL_RL(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_RL; }
-#define CALL_LEN2(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(double a, double b); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_LEN2; }
-#define CALL_LEN3(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c); Call call=NULL; memcpy(&call,&address,sizeof call); return INVOKE_LEN3; }
+#define CALL_LEN1(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(double a); Call call=NULL; memcpy(&call,&address,sizeof call); return call(o->a); }
+#define CALL_COST(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d); Call call=NULL; memcpy(&call,&address,sizeof call); return call(o->a, o->b, o->c, o->d); }
+#define CALL_CHOOSE(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d); Call call=NULL; memcpy(&call,&address,sizeof call); return call(o->a, o->b, o->c, o->d); }
+#define CALL_CIRC(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->k); }
+#define CALL_CIRC2(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, double a, XLOPER12 *k, double b); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, o->a, &o->k, o->b); }
+#define CALL_DIRECT(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->k, o->a); }
+#define CALL_FFT(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->k, o->a); }
+#define CALL_BATCH(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *z, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->z, &o->k, o->a); }
+#define CALL_AXIS(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *z, double b, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->z, o->b, &o->k, o->a); }
+#define CALL_STREAM(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->k, o->a); }
+#define CALL_FIR(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->k); }
+#define CALL_WIENER(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->k, o->a); }
+#define CALL_NSR(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, XLOPER12 *z); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->k, &o->z); }
+#define CALL_GCV(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->k, o->a); }
+#define CALL_RL(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *x, XLOPER12 *k, double a); Call call=NULL; memcpy(&call,&address,sizeof call); return call(&o->x, &o->k, o->a); }
+#define CALL_LEN2(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(double a, double b); Call call=NULL; memcpy(&call,&address,sizeof call); return call(o->a, o->b); }
+#define CALL_LEN3(fn) if (strcmp(name,#fn)==0) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c); Call call=NULL; memcpy(&call,&address,sizeof call); return call(o->a, o->b, o->c); }
 #define UDF(fn,id,shape,help) CALL_##shape(fn)
 #include "udf_list.h"
 #undef UDF
-    return NULL;
-}
+    return NULL; }
 static int equal_result(const XLOPER12 *got, const double *want, size_t n, int32_t status) {
     if (got==NULL) { return 0; }
     if (status!=0) {
@@ -88,8 +69,7 @@ static int equal_result(const XLOPER12 *got, const double *want, size_t n, int32
     for (size_t i=0;i<n;++i) {
         if (got->val.array.lparray[i].xltype!=xltypeNum || memcmp(&got->val.array.lparray[i].val.num,want+i,sizeof *want)!=0) { return 0; }
     }
-    return 1;
-}
+    return 1; }
 static int hex_list(char *text, double **out, size_t *n) {
     *n=0; if (strcmp(text,"-")==0) { return 1; }
     size_t capacity=strlen(text)/16+1; *out=calloc(capacity,sizeof **out);
@@ -100,14 +80,12 @@ static int hex_list(char *text, double **out, size_t *n) {
         if (strlen(item)!=16 || end==NULL || *end!='\0' || *n>=capacity) { return 0; }
         memcpy(*out+(*n)++,&bits,sizeof bits);
     }
-    return 1;
-}
+    return 1; }
 static const char *shape_of(const char *name) {
 #define UDF(fn,id,shape,help) if (strcmp(name,#fn)==0) { return #shape; }
 #include "udf_list.h"
 #undef UDF
-    return NULL;
-}
+    return NULL; }
 static int replay_line(HMODULE module, char **f) {
     double *args=NULL; double *want=NULL; size_t na=0; size_t nw=0; struct Operands o={0};
     int ok=hex_list(f[4],&args,&na) && hex_list(f[5],&want,&nw);
@@ -133,5 +111,4 @@ static int replay(HMODULE module, const char *path) {
     if (ferror(file)!=0 || rows!=end || replayed==0) { ++diffs; }
     free(line); (void)fclose(file);
     (void)printf("XLL replay: %llu rows, %llu replayed, %llu skipped (f32 or unregistered), %llu differences\n",(unsigned long long)rows,(unsigned long long)replayed,(unsigned long long)skipped,(unsigned long long)diffs);
-    return diffs==0 ? 0 : 1;
-}
+    return diffs==0 ? 0 : 1; }
