@@ -179,7 +179,7 @@ static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *
     XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, XLOPER12 *z) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(NSR, &v, x,k,z,0,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.z, v.nz, v.scratch, v.ns, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
 #define GCV(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); \
-    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(GCV, &v, x,k,NULL,a,0,0); double score = 0; if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, a, v.scratch, v.ns, &score, NULL); } release(&v); (void)finish(code,0); if (code == 0) { result.val.num = score; } return &result; }
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; int32_t code = prepare(GCV, &v, x,k,NULL,a,0,0); double score = 0; if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, a, v.scratch, v.ns, &score, NULL); } release(&v); (void)finish(code,0); if (code == 0) { result.val.num = score; } return &result; }
 #define RL(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); \
     XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(RL, &v, x,k,NULL,a,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.a, v.lane, v.nl, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
