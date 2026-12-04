@@ -4,3 +4,5 @@ I will run focused regression tests and the declared project gate, without git w
 Initial inspection found the prerequisite implementation already present; I am checking Perl regression expectations and the Wine XLL loading failure.
 Focused checks pass: 50 Node prerequisite/XLL regressions and all four Perl dist subtests. All three required Rust targets are installed; the full gate is running.
 The gate has passed prerequisite, fixture/spec, format, Clippy, and C/JavaScript/Python/shell lint checks; Rust workspace tests are compiling. No source change is justified yet.
+Rust workspace tests, no_std tests, docs, validation report, and thumb target build pass; the gate is checking Go. Existing source still needs no correction.
+The full gate stopped because staticcheck cannot write its default cache outside the checkout. I will rerun with XDG_CACHE_HOME in /tmp, leaving all checks unchanged.
