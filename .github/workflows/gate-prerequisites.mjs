@@ -182,8 +182,22 @@ test('Given the XLL harness, when Wine starts it, then LoadLibrary receives a Wi
 });
 
 
-test('Given the XLL link flags, when linked, then the GCC runtime is included statically', () => {
-  const flags = gate.split('\n').find((line) => line.startsWith('XLL_FLAGS='));
-  assert.ok(flags, 'XLL link flags must exist');
-  assert.match(flags, /(?:^|\s)-static-libgcc(?:\s|$)/);
+test('Given an XLL using GCC unwinding, when linked, then no external GCC runtime is imported', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-xll-runtime-'));
+  try {
+    const source = join(dir, 'unwind.c');
+    const module = join(dir, 'unwind.dll');
+    writeFileSync(source, '#include <unwind.h>\nvoid resume_unwind(struct _Unwind_Exception *exception);\nvoid resume_unwind(struct _Unwind_Exception *exception) { _Unwind_Resume(exception); }\n');
+    const flags = gate.split('\n').find((line) => line.startsWith('XLL_FLAGS='));
+    assert.ok(flags, 'XLL link flags must exist');
+    const result = spawnSync('/bin/bash', ['-c', `${flags}\nx86_64-w64-mingw32-gcc $XLL_FLAGS -shared "$1" -o "$2"`, 'gate-xll-runtime', source, module], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(module).includes(Buffer.from('libgcc_s_seh-1.dll')), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
