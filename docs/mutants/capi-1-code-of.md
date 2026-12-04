@@ -41,3 +41,12 @@ The timeout is the `text` mutation described above, so the mutation command
 returns status 3 even though all five original survivors are caught.
 All six new tests passed together in 0.01 seconds in the focused run, and
 passed again in the workspace test run.
+
+The full gate passed the Rust checks (including workspace and no-default-feature
+tests), C checks, WebAssembly example, Go lint/race tests/cross builds, and Perl
+syntax and critic checks. It then failed the existing perltidy comparison for
+`perl/t/20-docs.t` (alignment of `$rest`, `@want` and `@got`), outside this row's
+allowed files. That file is unchanged. The first gate attempt also encountered
+a read-only staticcheck cache; rerunning with `XDG_CACHE_HOME` and
+`GOLANGCI_LINT_CACHE` under `target/` resolved that environment error.
+The gate did not reach `GATE GREEN`; no checks were disabled.
