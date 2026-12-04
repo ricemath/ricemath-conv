@@ -203,6 +203,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     else { plhs[0] = evaluate(entry, nrhs, prhs, &failure); }
     if (nlhs == 2) { plhs[1] = error_detail(&failure); }
     else if (failure.code != 0) {
-        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "%s", failure.reason);
+        char identifier[80];
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:conv:%s",
+            rm_conv_error_kind_name(failure.code));
+        if (rm_conv_error_kind(failure.code) == RM_CONV_INVALID_INPUT) {
+            mexErrMsgIdAndTxt(identifier, "invalid input %s: %s", failure.field, failure.reason);
+        }
+        mexErrMsgIdAndTxt(identifier, "no value: %s", failure.reason);
     }
 }
