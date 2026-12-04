@@ -285,10 +285,12 @@ perl -ne '
   }
   close ARGV if eof;
 ' "${EXCEL_FILES[@]}"
-if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-  if have eslint; then eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests; fi
-else
-  echo "SKIPPED: typescript-eslint is not installed"
+if have eslint; then
+  if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+  else
+    echo "SKIPPED: typescript-eslint is not installed"
+  fi
 fi
 if have prettier; then prettier --config excel/package.json --check excel; fi
 

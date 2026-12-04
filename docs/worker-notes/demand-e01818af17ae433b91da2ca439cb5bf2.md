@@ -7,3 +7,4 @@ Implemented all six offline Excel gate steps and the AGENTS quality item. Runnin
 Focused wasm dispatch tests passed in 0.33 seconds; strict lint found numeric template interpolation and was corrected with explicit string conversion. Added boundary/overflow coverage and started the full gate.
 The missing-tool Excel gate simulation reached GATE GREEN; malformed lint comments reported file and line. The valid-comment control exposed a scanner regex issue, which is being corrected before final gate verification.
 Expanded dispatch tests pass in 0.40 seconds, including invalid integers/enums, wasm32 bounds, core overflow, and error-factory injection. Source/test type checks and strict lint pass; scanner controls now include scoped rules and valid reasons.
+Verified six package files plus only the authorized gate insertion and AGENTS item, apart from required worker notes. Adjusted missing-eslint handling to name eslint explicitly before checking its TypeScript plugin.
