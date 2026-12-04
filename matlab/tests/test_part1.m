@@ -20,6 +20,11 @@ end
 %!     result = feval(['ricemath.conv.', fields{3}], args{:});
 %!     expected = hex2num(fields{6});
 %!     assert(isequal(typecast(result, 'uint64'), typecast(expected, 'uint64')));
+%!     if all(cellfun(@(value) double(single(value)) == value, args))
+%!         narrow = cellfun(@single, args, 'UniformOutput', false);
+%!         result = feval(['ricemath.conv.', fields{3}], narrow{:});
+%!         assert(isequal(typecast(result, 'uint32'), typecast(single(expected), 'uint32')));
+%!     end
 %!     checked{end + 1} = fields{3};
 %! end
 %! assert(numel(unique(checked)) == 3);
@@ -77,6 +82,9 @@ end
 %! assert(isequal(ricemath.conv.fft_len(16777217, single(1)), single(33554432)));
 %! result = ricemath_conv_mex('fft_len', 2, single(1));
 %! assert(isa(result, 'single') && result == single(2));
+%! result = ricemath.conv.fft_len(reshape([2, 4], [1, 1, 2]), [1; 2]);
+%! assert(isequal(size(result), [2, 1, 2]));
+%! assert(isequal(result, reshape([2, 4, 4, 8], [2, 1, 2])));
 
 %!test
 %! % Given invalid mode, when called, then the C error identifier is preserved.
