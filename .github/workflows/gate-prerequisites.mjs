@@ -201,3 +201,23 @@ test('Given an XLL using GCC unwinding, when linked, then no external GCC runtim
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('Given Windows headers before stddef, when XLL lint runs, then size_t has its standard provider', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-xll-headers-'));
+  try {
+    const source = join(dir, 'headers.c');
+    writeFileSync(source, '#include <minwindef.h>\n#include <stddef.h>\nsize_t header_size(void);\nsize_t header_size(void) { return sizeof(DWORD); }\n');
+    const setup = gate.split('\n').find((line) => line.startsWith('XLL_SYSTEM='));
+    const lint = gate.split('\n').find((line) => line.startsWith('clang-tidy --config-file=excel-xll/'));
+    assert.ok(setup && lint, 'XLL header setup and lint command must exist');
+    const command = lint.replace('excel-xll/src/xll.c excel-xll/tests/harness.c', '"$1"');
+    const result = spawnSync('/bin/bash', ['-c', `XLL_CC=x86_64-w64-mingw32-gcc\n${setup}\n${command}`, 'gate-xll-headers', source], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
