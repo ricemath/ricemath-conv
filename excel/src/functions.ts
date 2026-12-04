@@ -52,9 +52,9 @@ const f64 = (): ReturnType<typeof engine>["f64"] => engine().f64;
 type Axis = (x: Range, shape: Range, axis: number, k: Range, mode: number) => Range;
 const idx = integer;
 const dimensions = (shape: Range): [number, number] => {
-  const values = shape.flat().map((n) => idx(n, "shape"));
+  const values = shape.flat();
   idx(values.length, "shape", 2, 2);
-  return [Number(values[0]), Number(values[1])];
+  return [idx(Number(values[0]), "shape"), idx(Number(values[1]), "shape")];
 };
 const lengths = (lens: Range): number[] => lens.flat().map((n) => idx(n, "lens"));
 const samples = (fn: () => number[]): Range => call(() => fn().map((v) => [v]));
