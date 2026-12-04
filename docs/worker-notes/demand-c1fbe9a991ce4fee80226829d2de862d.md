@@ -11,3 +11,4 @@ All native fixture rows now match: 3390 rows across 31 functions, zero differenc
 Focused Octave suite passed all 14 tests in 28.3648 seconds: replay 3390 rows / 31 functions / zero differences. MATLAB style, lint metrics and generator checks pass; waiting for the complete gate.
 Rust default/no_std suites, doctests, documentation and microcontroller build passed in the gate. Gate is now building and checking the Go binding; no source edits needed after the passing Octave replay.
 Gate hit a sandbox-only failure: staticcheck cache under the read-only home cache. Rerunning the unchanged gate with XDG_CACHE_HOME directed to target/cache inside the checkout.
+Gate rerun passed Rust checks again and reached Go lint with a writable cache. No changes to fixtures, core crates, gate configuration or protected service state.
