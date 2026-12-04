@@ -132,6 +132,6 @@ static int replay(HMODULE module, const char *path) {
     }
     if (ferror(file)!=0 || rows!=end || replayed==0) { ++diffs; }
     free(line); (void)fclose(file);
-    (void)printf("XLL replay: %zu rows, %zu replayed, %zu skipped (f32 or unregistered), %zu differences\n",rows,replayed,skipped,diffs);
+    (void)printf("XLL replay: %llu rows, %llu replayed, %llu skipped (f32 or unregistered), %llu differences\n",(unsigned long long)rows,(unsigned long long)replayed,(unsigned long long)skipped,(unsigned long long)diffs);
     return diffs==0 ? 0 : 1;
 }
