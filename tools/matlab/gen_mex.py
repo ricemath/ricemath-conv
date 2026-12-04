@@ -77,9 +77,10 @@ def main() -> int:
         before = path.read_text() if path.exists() else ""
         after = files.get(name, "")
         if args.check and (before != after or name not in files):
-            print("".join(difflib.unified_diff(before.splitlines(keepends=True),
-                                             after.splitlines(keepends=True),
-                                             fromfile=name, tofile=f"generated/{name}")))
+            diff = "".join(difflib.unified_diff(before.splitlines(keepends=True),
+                                              after.splitlines(keepends=True),
+                                              fromfile=name, tofile=f"generated/{name}"))
+            print(diff or f"--- {name}\n+++ /dev/null\n")
             print(f"Generated file differs: {name}")
             failed = True
         elif not args.check and name in files:
