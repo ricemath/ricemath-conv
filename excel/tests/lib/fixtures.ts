@@ -13,18 +13,17 @@ export function numbers(field: string): number[] {
 }
 export async function fixtureKeys(): Promise<Set<string>> {
   const root = new URL("../../../tests/", import.meta.url);
-  const directories = ["fixtures/", "data/"];
-  const paths = await Promise.all(
-    directories.map(async (d) =>
-      (await readdir(new URL(d, root)))
-        .filter((f) => f.endsWith(".tsv"))
-        .map((f) => new URL(d + f, root)),
-    ),
-  );
-  const rows = await Promise.all(paths.flat().map(fields));
-  return new Set(
-    rows.flatMap((file) => file.slice(1).map((row) => `${String(row[0])}:${String(row[1])}`)),
-  );
+  const known = new Set<string>();
+  for (const directory of ["fixtures/", "data/"]) {
+    for (const file of (await readdir(new URL(directory, root))).filter((f) =>
+      f.endsWith(".tsv"),
+    )) {
+      for (const row of (await fields(new URL(directory + file, root))).slice(1)) {
+        known.add(`${String(row[0])}:${String(row[1])}`);
+      }
+    }
+  }
+  return known;
 }
 export function inputs(keys: string[], packed: number[]): (number | number[][])[] {
   const slices = keys.filter((k) => ["x", "y", "k", "lens", "nsr"].includes(k));
