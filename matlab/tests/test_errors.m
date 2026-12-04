@@ -32,3 +32,21 @@ end
 %! assert(isequal(result, single(1)) && isempty(err));
 %! [result, err] = ricemath.conv.version();
 %! assert(ischar(result) && isempty(err));
+
+%!test
+%! % Given each fixture error kind, when both forms run, then details and text agree.
+%! test_replay(true);
+
+%!test
+%! % Given length overflow, when both forms run, then no_value preserves its reason.
+%! [result, err] = ricemath.conv.wiener_scratch_len(2^63);
+%! assert(isempty(result) && err.status == 2 && err.position == -1);
+%! assert(strcmp(err.kind_name, 'no_value') && isempty(err.field));
+%! assert(strcmp(err.message, ['no value: ', err.reason]));
+%! try
+%!     ricemath.conv.wiener_scratch_len(2^63);
+%!     error('test:missing', 'Expected no value');
+%! catch fault
+%!     assert(strcmp(fault.identifier, 'ricemath:conv:no_value'));
+%!     assert(~isempty(strfind(fault.message, err.message)));
+%! end
