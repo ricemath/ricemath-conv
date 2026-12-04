@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_conv.h"
+#include <corecrt.h>
 #include <minwindef.h>
 #include <winnt.h>
 #include <winnls.h>
