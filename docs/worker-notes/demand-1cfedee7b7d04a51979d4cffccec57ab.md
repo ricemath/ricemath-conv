@@ -9,6 +9,8 @@ Leave file-not-present guards (no C/JS files, excel/manifest.xml, excel/tools/ad
 Read the current gate (13 SKIPPED paths, have/have_go/xll_ready). A sibling gate already uses fail/require_tool/require_target before any cargo call. Next: put that block at the top of this gate, drop tool skips, keep file guards, add the node:test.
 
 Edited tools/gate.sh: PATH once, fail/require_tool/require_target, prerequisite block, pin step, file-only SKIPPED guards. Next: write gate-prerequisites.mjs and run it.
+
+node --test .github/workflows/gate-prerequisites.mjs: 47 passed in about 1 s. This box has every required tool except the Rust target x86_64-pc-windows-gnu, so the real gate stops at require_target. Running the body through the Excel steps on a temp copy to check the unwrapped commands.
 - 2026-12-04T17:25:40Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-1cfedee7b7d04a51979d4cffccec57ab.md.
 - 2026-12-04T17:26:41Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-1cfedee7b7d04a51979d4cffccec57ab.md.
 - 2026-12-04T17:27:41Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-1cfedee7b7d04a51979d4cffccec57ab.md.
