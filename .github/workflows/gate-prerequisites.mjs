@@ -308,3 +308,35 @@ test('Given CI, when read, then push and pull requests run setup, tests and the 
   for (const line of uses) assert.match(line, /uses: [\w./-]+@[a-f0-9]{40} # v[\d.]+$/);
   assertPass(runGate({ workflow }));
 });
+
+for (const metadata of [null, [], { creators: [] }]) {
+  test(`Given malformed metadata ${JSON.stringify(metadata)}, when checked, then it fails`, () => {
+    assert.equal(runRelease({ zenodo: JSON.stringify(metadata) }).status, 1);
+  });
+}
+
+test('Given a filled ORCID on a second creator, when checked, then it fails', () => {
+  const metadata = JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8'));
+  metadata.creators.push({ name: 'Rice, Kevin J.', orcid: 'filled' });
+  assert.equal(runRelease({ zenodo: JSON.stringify(metadata) }).status, 1);
+});
+
+test('Given runner setup, when checked, then its shell syntax and pinned prerequisites are present', () => {
+  const path = join(root, '.github/workflows/gate-setup.sh');
+  const setup = readFileSync(path, 'utf8');
+  const result = spawnSync('/bin/bash', ['-n', path], { encoding: 'utf8', timeout: 5000 });
+  assert.equal(result.status, 0, result.stderr);
+  for (const target of targets) assert.ok(setup.includes(target), target);
+  for (const prerequisite of [
+    'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
+    'libffi-platypus-perl', 'liboctave-dev', 'libperl-critic-perl', 'libtest2-suite-perl',
+    'octave', 'perltidy', 'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6',
+    'miss_hit==0.9.44', 'mvdan.cc/gofumpt@v0.8.0',
+    'golang.org/x/tools/cmd/goimports@v0.31.0', 'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
+    'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
+    'eslint@', 'prettier@', 'typescript-eslint@', '@types/node@',
+  ]) assert.ok(setup.includes(prerequisite), prerequisite);
+  assert.match(setup, /^cargo fetch --locked$/m);
+  const manifests = [...gate.matchAll(/--manifest-path ([\w/.-]+)/g)].map((match) => match[1]);
+  for (const manifest of manifests) assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${manifest}`));
+});
