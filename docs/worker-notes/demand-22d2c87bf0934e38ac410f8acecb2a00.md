@@ -11,3 +11,4 @@ The writable-cache run passes staticcheck and golangci-lint with zero issues; Go
 Go race tests and every cross build passed. The gate is validating C, WebAssembly, Perl, MATLAB, Excel, and XLL integration checks.
 All 153 Perl tests pass, including the retained missing-Test2 regression. MATLAB passes with 3390 replay rows and zero differences; Excel and XLL are the remaining stages.
 The gate now fails at XLL clang-tidy: include-cleaner rejects size_t although both files include stddef.h. I am checking the cross-target system-header configuration before changing the gate.
+I am testing clang-tidy with the MinGW compiler builtin headers ahead of the target system headers, to resolve the size_t provider without disabling any lint.
