@@ -49,3 +49,17 @@ export function bits(value: number): string {
   view.setFloat64(0, value);
   return view.getBigUint64(0).toString(16).padStart(16, "0");
 }
+
+/** Native success cannot replay when an integer input or returned count exceeds wasm32. */
+export function exceedsWasmSize(keys: string[], packed: number[], result: number[], status: string): boolean {
+  if (status !== "0") return false;
+  const slices = ["x", "y", "k", "lens", "nsr"];
+  const scalars = keys.filter((key) => !slices.includes(key));
+  const sizes = ["nx", "nk", "ny", "block", "rows", "cols", "k_rows", "iterations"];
+  if (scalars.some((key, i) => sizes.includes(key) && Number(packed[i]) > 4294967295)) return true;
+  if (keys.includes("lens")) {
+    const lens = inputs(keys, packed)[keys.indexOf("lens")];
+    if (Array.isArray(lens) && lens.flat().some((n) => n > 4294967295)) return true;
+  }
+  return keys.every((key) => !slices.includes(key)) && result.some((n) => n > 4294967295);
+}
