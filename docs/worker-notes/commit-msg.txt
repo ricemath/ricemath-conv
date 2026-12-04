@@ -1,9 +1,0 @@
-perl/t/00-dist.t: expect the required Test2::V0 failure, not SKIPPED
-
-The gate now fails when Test2::V0 is missing. The test asserts that
-diagnostic and no SKIPPED output.
-
-Skip guards left as they are: no C files, no JavaScript files,
-excel/manifest.xml and excel/tools/addin.mjs not present.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
