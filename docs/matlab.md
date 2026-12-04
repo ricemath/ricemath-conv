@@ -2,8 +2,7 @@
 
 ## Status
 
-The `ricemath.conv` functions are not published. They call the Rust core through
-one MEX gateway linked to the C static library. Nothing is uploaded to File Exchange.
+The `ricemath.conv` functions are not published. They call the Rust core through one MEX gateway linked to the C static library. Nothing is uploaded to File Exchange.
 The Octave package is a local binary package for the platform and Octave ABI used to build it.
 
 ## Build with Octave
@@ -33,17 +32,14 @@ rmpath('matlab/src', 'matlab/generated', 'target/matlab');
 pkg('load', 'ricemath-conv');
 ```
 
-`build_pkg` copies the source, wrappers, prebuilt MEX, DESCRIPTION, both licence
-files and a generated INDEX into a temporary staging folder under its output folder.
+`build_pkg` copies the source, wrappers, prebuilt MEX, DESCRIPTION, both licence files and a generated INDEX into a temporary staging folder under its output folder.
 It removes staging on success or failure and returns `ricemath-conv-0.1.0.tar.gz`.
 The package installs without compiling; rebuild the MEX and archive for another platform.
-The test uses a temporary `pkg prefix` and `pkg local_list`, loads the installed functions,
-uninstalls, and removes its temporary folders with `onCleanup`.
+The test uses a temporary `pkg prefix` and `pkg local_list`, loads the installed functions, uninstalls, and removes its temporary folders with `onCleanup`.
 
 ## Build with MATLAB
 
-Build the C static library as above, then run this in MATLAB from the repository root
-(on a Unix platform with the corresponding system libraries):
+Build the C static library as above, then run this in MATLAB from the repository root (on a Unix platform with the corresponding system libraries):
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -52,8 +48,7 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-The gate does not run MATLAB: no MATLAB licence is available to it. MATLAB `checkcode`
-is an owner step (D54). The Octave package installer is only for Octave; MATLAB uses `addpath`.
+The gate does not run MATLAB: no MATLAB licence is available to it. MATLAB `checkcode` is an owner step (D54). The Octave package installer is only for Octave; MATLAB uses `addpath`.
 
 ## API
 
@@ -65,10 +60,8 @@ containing finite integers in range. `mode`: 0 full, 1 same, 2 valid; `method`: 
 1 FFT, 2 overlap-add; `complex` and `finite` are flags 0 or 1.
 `same` has the signal length; `valid` rejects a kernel longer than the signal.
 
-With all `double` inputs the gateway calls the C export shown; if any input is `single`,
-it calls the same export with `_f32` and returns `single`. `version` returns text.
-Buffers and sample counts from C are managed by the gateway, so successful results have
-no struct fields. Each row describes `result`; the shared error fields follow the table.
+With all `double` inputs the gateway calls the C export shown; if any input is `single`, it calls the same export with `_f32` and returns `single`. `version` returns text.
+Buffers and sample counts from C are managed by the gateway, so successful results have no struct fields. Each row describes `result`; the shared error fields follow the table.
 
 | C export (double; append `_f32` for single) | MATLAB call and arguments | Result |
 |---|---|---|
@@ -111,9 +104,7 @@ zero history on each invocation; no stream state persists between calls.
 `lens` gives the packed batch lengths. `shape` has two entries and `axis` is zero-based;
 axis and 2-D calls take flattened row-major samples, with `rows` and `k_rows` giving
 signal and kernel row counts. Reshape and transpose MATLAB matrices as needed for that layout.
-`snr` is the scalar signal-to-noise ratio; `nsr` is the spectral noise-to-signal vector;
-`lambda` is the candidate regularization vector for GCV, and `iterations` is the
-Richardson-Lucy iteration count. Work buffers and FIR history are private.
+`snr` is the scalar signal-to-noise ratio; `nsr` is the spectral noise-to-signal vector; `lambda` is the candidate regularization vector for GCV, and `iterations` is the Richardson-Lucy iteration count. Work buffers and FIR history are private.
 
 One-output calls raise `ricemath:conv:<kind_name>` for C failures. Two-output calls return
 `result = []` and an error struct for C failures, or `err = []` on success.
@@ -131,8 +122,7 @@ also include `null_pointer`, `panic`, and `unknown_error`.
 | `expected`, `found`, `index` | Optional uint64 values, only when set by C |
 | `expected_value`, `found_value` | Optional double values, only when set by C |
 
-The C helpers `rm_conv_error_kind` and `rm_conv_error_kind_name` are used internally
-for error handling; they have no standalone MATLAB wrapper. See [c-api.md](c-api.md).
+The C helpers `rm_conv_error_kind` and `rm_conv_error_kind_name` are used internally for error handling; they have no standalone MATLAB wrapper. See [c-api.md](c-api.md).
 
 ## Bits
 
