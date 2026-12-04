@@ -46,7 +46,6 @@ export function fft_scratch_len(nx: number, nk: number): number {
 export function oa_block_len(nx: number, nk: number): number {
   return call(() => engine().f64.oaBlockLen(integer(nx, "nx"), integer(nk, "nk")));
 }
-
 // Excel ranges flatten in row order; sample results spill down a column.
 type Range = number[][];
 const idx = integer;
