@@ -63,7 +63,8 @@ static void validate(const Entry *entry, int nrhs, const mxArray *prhs[])
 static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[])
 {
     validate(entry, nrhs, prhs);
-    const bool single = mxIsSingle(prhs[1]);
+    bool single = false;
+    for (int j = 1; j < nrhs; ++j) { single = single || mxIsSingle(prhs[j]); }
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
         mxGetDimensions(prhs[1]), single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     for (size_t i = 0; i < mxGetNumberOfElements(result); ++i) {
