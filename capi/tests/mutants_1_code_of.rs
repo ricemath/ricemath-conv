@@ -17,6 +17,19 @@ fn assert_failure(code: i32, expected: i32, detail: &c::RmConvErrorDetail, field
     assert_eq!(c::rm_conv_error_kind(code), expected & 255);
     assert_eq!(name(code), c"invalid_input");
     assert_eq!(detail.set, 0);
+    // The conversion error has no numeric payload and a fixed validation reason.
+    let reason = if field == "method" {
+        "must be 0, 1 or 2"
+    } else {
+        "must be 0 or 1"
+    };
+    assert!(
+        detail.reason.iter().copied().eq(reason
+            .bytes()
+            .map(|b| core::ffi::c_char::from_ne_bytes([b]))
+            .chain(core::iter::repeat(0))
+            .take(128))
+    );
     assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
     assert_eq!(detail.expected_value.to_bits(), 0.0_f64.to_bits());
     assert_eq!(detail.found_value.to_bits(), 0.0_f64.to_bits());
@@ -42,9 +55,9 @@ macro_rules! method_tests {
                 for complex in [false, true] {
                     let mut out = usize::MAX;
                     let mut detail = c::RmConvErrorDetail::default();
+                    let flag = i32::from(complex);
                     // SAFETY: output and detail are distinct live writable objects.
-                    let status =
-                        unsafe { c::$cost(code, 59, 5, i32::from(complex), &mut out, &mut detail) };
+                    let status = unsafe { c::$cost(code, 59, 5, flag, &mut out, &mut detail) };
                     assert_eq!(status, 0);
                     assert_eq!(
                         out.to_ne_bytes(),
