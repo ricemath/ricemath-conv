@@ -34,17 +34,175 @@ static XLOPER12 *length3(Length3 fn, double nx, double nk, double mode) {
     if (!integer(nx, &x) || !integer(nk, &k) || !integer(mode, &m) || m > 2) { return finish(RM_CONV_INVALID_INPUT, 0); }
     int32_t code = fn(x, k, (int32_t)m, &out, NULL); return finish(code, out);
 }
+#include <stdlib.h>
+enum Shape { CIRC, CIRC2, DIRECT, FFT, BATCH, AXIS, STREAM, FIR, WIENER, NSR, GCV, RL };
+struct Work {
+    double *x, *k, *z, *out, *lane;
+    size_t *indices;
+    RmConvComplex *scratch;
+    size_t nx, nk, nz, no, ns, nl, a, b;
+};
+static _Thread_local XLOPER12 *cells;
+static int32_t slice(XLOPER12 *arg, double **data, size_t *length) {
+    XLOPER12 multi = {0}; XLOPER12 target = {.xltype = xltypeInt}; target.val.w = xltypeMulti;
+    XLOPER12 *args[] = {arg, &target};
+    if (arg == NULL || excel == NULL || excel(xlCoerce, 2, args, &multi) != xlretSuccess) { return RM_CONV_INVALID_INPUT; }
+    int32_t code = RM_CONV_INVALID_INPUT;
+    if ((multi.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && multi.val.array.rows >= 0 && multi.val.array.columns >= 0) {
+        *length = (size_t)multi.val.array.rows * (size_t)multi.val.array.columns;
+        *data = calloc(*length + 1, sizeof **data);
+        if (*data != NULL && (*length == 0 || multi.val.array.lparray != NULL)) {
+            code = RM_CONV_OK;
+            for (size_t i = 0; i < *length; ++i) {
+                if (multi.val.array.lparray[i].xltype != xltypeNum) { code = RM_CONV_INVALID_INPUT; break; }
+                (*data)[i] = multi.val.array.lparray[i].val.num;
+            }
+        }
+    }
+    XLOPER12 *free_args[] = {&multi}; (void)excel(xlFree, 1, free_args, NULL);
+    return code;
+}
+static void release(struct Work *v) {
+    free(v->x); free(v->k); free(v->z); free(v->out); free(v->lane); free(v->indices); free(v->scratch);
+}
+static XLOPER12 *samples(int32_t code, struct Work *v, size_t n) {
+    free(cells); cells = NULL;
+    if (code == RM_CONV_OK) {
+        if (n > INT32_MAX) { code = RM_CONV_NO_VALUE; }
+        else { cells = calloc(n + 1, sizeof *cells); if (cells == NULL) { code = RM_CONV_NO_VALUE; } }
+    }
+    (void)finish(code, 0);
+    if (code == RM_CONV_OK) {
+        for (size_t i = 0; i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = v->out[i]; }
+        result.xltype = xltypeMulti; result.val.array.lparray = cells;
+        result.val.array.rows = 1; result.val.array.columns = (int32_t)n;
+    }
+    release(v); return &result;
+}
+static int32_t linear_size(struct Work *v, size_t nx) {
+    size_t ns = 0, oa = 0;
+    int32_t code = rm_conv_output_len(nx, v->nk, (int32_t)v->a, &v->no, NULL);
+    if (code == 0) { code = rm_conv_fft_scratch_len(nx, v->nk, &ns, NULL); }
+    if (code == 0) { code = rm_conv_oa_scratch_len(nx, v->nk, &oa, NULL); }
+    if (ns > v->ns) { v->ns = ns; } if (oa > v->ns) { v->ns = oa; }
+    return code;
+}
+static int32_t grouped_size(enum Shape shape, struct Work *v) {
+    v->indices = calloc(v->nz + 2, sizeof *v->indices);
+    if (v->indices == NULL) { return RM_CONV_NO_VALUE; }
+    for (size_t i = 0; i < v->nz; ++i) { if (!integer(v->z[i], &v->indices[i])) { return RM_CONV_INVALID_INPUT; } }
+    if (shape == AXIS) {
+        if (v->nz != 2 || v->b > 1) { return RM_CONV_INVALID_INPUT; }
+        int32_t code = linear_size(v, v->indices[v->b]);
+        v->nl = v->indices[0] + v->no;
+        if (v->no != 0 && v->indices[1 - v->b] > SIZE_MAX / v->no) { return RM_CONV_NO_VALUE; }
+        v->no *= v->indices[1 - v->b]; return code;
+    }
+    size_t total = 0;
+    for (size_t i = 0; i < v->nz; ++i) {
+        int32_t code = linear_size(v, v->indices[i]);
+        if (code != 0) { return code; }
+        if (v->no > SIZE_MAX - total) { return RM_CONV_NO_VALUE; } total += v->no;
+    }
+    v->no = total; return RM_CONV_OK;
+}
+static int32_t size_work(enum Shape shape, struct Work *v) {
+    if (shape == DIRECT || shape == FFT) { return linear_size(v, v->nx); }
+    if (shape == AXIS || shape == BATCH) { return grouped_size(shape, v); }
+    v->no = v->nx;
+    if (shape == STREAM || shape == FIR) {
+        if (v->nk == 0) { return RM_CONV_INVALID_INPUT; }
+        v->nl = v->nk - 1; v->no += v->nl;
+        return shape == STREAM ? rm_conv_stream_scratch_len(v->nk, v->a, &v->ns, NULL) : RM_CONV_OK;
+    }
+    if (shape == RL) { v->nl = 4 * v->nx; return RM_CONV_OK; }
+    if (shape == WIENER || shape == NSR || shape == GCV) { return rm_conv_wiener_scratch_len(v->nx, &v->ns, NULL); }
+    return RM_CONV_OK;
+}
+static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *k, XLOPER12 *z, double a, double b, double unused) {
+    (void)unused;
+    int32_t code = slice(x, &v->x, &v->nx);
+    if (code == 0) { code = slice(k, &v->k, &v->nk); }
+    if (code == 0 && z != NULL) { code = slice(z, &v->z, &v->nz); }
+    if (code == 0 && shape != WIENER && shape != GCV && (!integer(a, &v->a) || !integer(b, &v->b))) { code = RM_CONV_INVALID_INPUT; }
+    if (code == 0 && (shape == DIRECT || shape == FFT || shape == AXIS || shape == BATCH) && v->a > 2) { code = RM_CONV_INVALID_INPUT; }
+    if (code == 0) { code = size_work(shape, v); }
+    if (code != 0) { return code; }
+    if (v->no > INT32_MAX || v->ns > SIZE_MAX / sizeof *v->scratch || v->nl > SIZE_MAX / sizeof *v->lane) { return RM_CONV_NO_VALUE; }
+    v->out = calloc(v->no + 1, sizeof *v->out); v->scratch = calloc(v->ns + 1, sizeof *v->scratch); v->lane = calloc(v->nl + 1, sizeof *v->lane);
+    return v->out != NULL && v->scratch != NULL && v->lane != NULL ? RM_CONV_OK : RM_CONV_NO_VALUE;
+}
 #define LEN2(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double nx, double nk); \
     XLOPER12 *WINAPI xll_##fn(double nx, double nk) { return length2(rm_conv_##fn, nx, nk); }
 #define LEN3(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double nx, double nk, double mode); \
     XLOPER12 *WINAPI xll_##fn(double nx, double nk, double mode) { return length3(rm_conv_##fn, nx, nk, mode); }
+#define LEN1(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a); \
+    XLOPER12 *WINAPI xll_##fn(double a) { size_t value = 0, n = 0; if (!integer(a, &value)) { return finish(RM_CONV_INVALID_INPUT, 0); } int32_t code = rm_conv_##fn(value, &n, NULL); return finish(code, n); }
+#define COST(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d); \
+    XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d) { size_t va=0, vb=0, vc=0, vd=0, n=0; if (!integer(a,&va) || !integer(b,&vb) || !integer(c,&vc) || !integer(d,&vd) || va > 2 || vd > 1) { return finish(RM_CONV_INVALID_INPUT, 0); } int32_t code = rm_conv_##fn((int32_t)va,vb,vc,(int32_t)vd,&n,NULL); return finish(code,n); }
+#define CHOOSE(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d); \
+    XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d) { size_t va=0, vb=0, vc=0, vd=0, n=0; if (!integer(a,&va) || !integer(b,&vb) || !integer(c,&vc) || !integer(d,&vd) || vc > 1 || vd > 1) { return finish(RM_CONV_INVALID_INPUT, 0); } int32_t choice=0; int32_t code = rm_conv_##fn(va,vb,(int32_t)vc,(int32_t)vd,&choice,NULL); n=(size_t)choice; return finish(code,n); }
+#define CIRC(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(CIRC, &v, x,k,NULL,0,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#define CIRC2(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, double a, XLOPER12 *k, double b); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, double a, XLOPER12 *k, double b) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(CIRC2, &v, x,k,NULL,a,b,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.a, v.k, v.nk, v.b, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#define DIRECT(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(DIRECT, &v, x,k,NULL,a,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, (int32_t)v.a, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#define FFT(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(FFT, &v, x,k,NULL,a,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, (int32_t)v.a, v.scratch, v.ns, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#define BATCH(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *z, XLOPER12 *k, double a); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *z, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(BATCH, &v, x,k,z,a,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.indices, v.nz, v.k, v.nk, (int32_t)v.a, v.scratch, v.ns, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#define AXIS(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *z, double b, XLOPER12 *k, double a); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *z, double b, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(AXIS, &v, x,k,z,a,b,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.indices, v.b, v.k, v.nk, (int32_t)v.a, v.scratch, v.ns, v.lane, v.nl, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#define STREAM(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(STREAM, &v, x,k,NULL,a,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.a, v.scratch, v.ns, v.lane, v.nl, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#define FIR(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(FIR, &v, x,k,NULL,0,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.lane, v.nl, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#define WIENER(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(WIENER, &v, x,k,NULL,a,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, a, v.scratch, v.ns, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#define NSR(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, XLOPER12 *z); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, XLOPER12 *z) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(NSR, &v, x,k,z,0,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.z, v.nz, v.scratch, v.ns, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#define GCV(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(GCV, &v, x,k,NULL,a,0,0); double score = 0; if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, a, v.scratch, v.ns, &score, NULL); } release(&v); (void)finish(code,0); if (code == 0) { result.val.num = score; } return &result; }
+#define RL(fn) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); \
+    XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(RL, &v, x,k,NULL,a,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.a, v.lane, v.nl, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
 #define UDF(fn, id, shape, help) shape(fn)
 #include "udf_list.h"
 #undef UDF
 #undef LEN2
 #undef LEN3
+#undef LEN1
+#undef COST
+#undef CHOOSE
+#undef CIRC
+#undef CIRC2
+#undef DIRECT
+#undef FFT
+#undef BATCH
+#undef AXIS
+#undef STREAM
+#undef FIR
+#undef WIENER
+#undef NSR
+#undef GCV
+#undef RL
 struct Row { const char *procedure; const char *types; const char *name; const char *arguments; const char *help; int count; };
 static const struct Row rows[] = {
 #define LEN2 "QBB$"
@@ -53,6 +211,51 @@ static const struct Row rows[] = {
 #define ARGS_LEN3 "nx,nk,mode"
 #define COUNT_LEN2 2
 #define COUNT_LEN3 3
+#define LEN1 "QB$"
+#define ARGS_LEN1 "ny"
+#define COUNT_LEN1 1
+#define COST "QBBBB$"
+#define ARGS_COST "method,nx,nk,complex"
+#define COUNT_COST 4
+#define CHOOSE "QBBBB$"
+#define ARGS_CHOOSE "nx,nk,complex,finite"
+#define COUNT_CHOOSE 4
+#define CIRC "QQQ$"
+#define ARGS_CIRC "x,k"
+#define COUNT_CIRC 2
+#define CIRC2 "QQBQB$"
+#define ARGS_CIRC2 "x,rows,k,k_rows"
+#define COUNT_CIRC2 4
+#define DIRECT "QQQB$"
+#define ARGS_DIRECT "x,k,mode"
+#define COUNT_DIRECT 3
+#define FFT "QQQB$"
+#define ARGS_FFT "x,k,mode"
+#define COUNT_FFT 3
+#define BATCH "QQQQB$"
+#define ARGS_BATCH "x,lens,k,mode"
+#define COUNT_BATCH 4
+#define AXIS "QQQBQB$"
+#define ARGS_AXIS "x,shape,axis,k,mode"
+#define COUNT_AXIS 5
+#define STREAM "QQQB$"
+#define ARGS_STREAM "x,k,block"
+#define COUNT_STREAM 3
+#define FIR "QQQ$"
+#define ARGS_FIR "x,k"
+#define COUNT_FIR 2
+#define WIENER "QQQB$"
+#define ARGS_WIENER "y,k,snr"
+#define COUNT_WIENER 3
+#define NSR "QQQQ$"
+#define ARGS_NSR "y,k,nsr"
+#define COUNT_NSR 3
+#define GCV "QQQB$"
+#define ARGS_GCV "y,k,lambda"
+#define COUNT_GCV 3
+#define RL "QQQB$"
+#define ARGS_RL "y,k,iterations"
+#define COUNT_RL 3
 #define UDF(fn, id, shape, help) {"xll_" #fn, shape, "CONV." #id, ARGS_##shape, help, COUNT_##shape},
 #include "udf_list.h"
 #undef UDF
@@ -83,17 +286,15 @@ int WINAPI xlAutoOpen(void) {
     if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-        const struct Row *row = &rows[i]; XLOPER12 operands[13] = {0};
-        XLOPER12 *args[13]; XCHAR strings[13][256];
-        for (size_t j = 0; j < 13; ++j) { args[j] = &operands[j]; text(args[j], strings[j], ""); }
+        const struct Row *row = &rows[i]; XLOPER12 operands[15] = {0};
+        XLOPER12 *args[15]; XCHAR strings[15][256];
+        for (size_t j = 0; j < 15; ++j) { args[j] = &operands[j]; text(args[j], strings[j], ""); }
         *args[0] = module;
         text(args[1], strings[1], row->procedure); text(args[2], strings[2], row->types);
         text(args[3], strings[3], row->name); text(args[4], strings[4], row->arguments);
         args[5]->xltype = xltypeNum; args[5]->val.num = 1;
         text(args[6], strings[6], "ricemath conv"); text(args[9], strings[9], row->help);
-        text(args[10], strings[10], "Signal length in samples, nonnegative integer.");
-        text(args[11], strings[11], "Kernel length in samples, nonnegative integer.");
-        text(args[12], strings[12], "Mode code: 0 full, 1 same, 2 valid (unitless integer).");
+        for (int j = 0; j < row->count; ++j) { text(args[10 + j], strings[10 + j], "Samples, sample counts, or unitless codes and ratios; see function help."); }
         if (registered >= sizeof registrations / sizeof registrations[0] ||
             excel(xlfRegister, 10 + row->count, args, &registrations[registered]) != xlretSuccess ||
             registrations[registered].xltype != xltypeNum) { ok = 0; break; }
