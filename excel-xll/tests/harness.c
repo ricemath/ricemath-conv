@@ -103,7 +103,7 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
         if (result->xltype != xltypeNum || actual_bits != expected_bits) { ++failures; }
     } else if (result->xltype != xltypeErr || result->val.err != xlerrNum) { ++failures; }
 }
-#include <../tests/replay.c>
+#include "replay.c"
 #define CHECK_LEN2(fn) static void check_##fn(HMODULE module) { \
     typedef XLOPER12 *(WINAPI *Call)(double, double); \
     FARPROC udf_address = GetProcAddress(module, "xll_" #fn); Call call = NULL; \
