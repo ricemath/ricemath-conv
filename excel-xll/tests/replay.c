@@ -27,7 +27,7 @@ static int unpack_scalars(const double *a, size_t na, struct Operands *o) {
     if (na<1 || na>4) { return 0; }
     o->a=a[0]; if (na>1) { o->b=a[1]; } if (na>2) { o->c=a[2]; } if (na>3) { o->d=a[3]; } return 1;
 }
-static int unpack(const char *shape, double *a, size_t na, struct Operands *o) {
+static int unpack(const char *shape, const double *a, size_t na, struct Operands *o) {
     if (strncmp(shape,"LEN",3)==0 || strcmp(shape,"COST")==0 || strcmp(shape,"CHOOSE")==0) { return unpack_scalars(a,na,o); }
     struct Wire w={0}; if (!wire_header(shape,a,na,o,&w)) { return 0; }
     o->cells=calloc(na+3,sizeof *o->cells); if (o->cells==NULL) { return 0; }
@@ -67,16 +67,18 @@ static XLOPER12 *invoke(HMODULE module, const char *name, struct Operands *o) {
     FARPROC address=GetProcAddress(module,procedure); if (address==NULL) { return NULL; }
     for (size_t i=0;i<sizeof calls/sizeof calls[0];++i) { if (strcmp(name,calls[i].name)==0) { return calls[i].call(address,o); } }
     return NULL; }
+static int same_bits(double a, double b) {
+    uint64_t x=0; uint64_t y=0; memcpy(&x,&a,sizeof x); memcpy(&y,&b,sizeof y); return x==y; }
 static int equal_result(const XLOPER12 *got, const double *want, size_t n, int32_t status) {
     if (got==NULL) { return 0; }
     if (status!=0) {
         int32_t kind=rm_conv_error_kind(status);
         return got->xltype==xltypeErr && got->val.err==(kind==RM_CONV_INVALID_INPUT || kind==RM_CONV_NO_VALUE ? xlerrNum : xlerrValue);
     }
-    if (got->xltype==xltypeNum) { return n==1 && memcmp(&got->val.num,want,sizeof *want)==0; }
+    if (got->xltype==xltypeNum) { return n==1 && same_bits(got->val.num,*want); }
     if (got->xltype!=xltypeMulti || got->val.array.rows!=1 || got->val.array.columns<0 || (size_t)got->val.array.columns!=n) { return 0; }
     for (size_t i=0;i<n;++i) {
-        if (got->val.array.lparray[i].xltype!=xltypeNum || memcmp(&got->val.array.lparray[i].val.num,want+i,sizeof *want)!=0) { return 0; }
+        if (got->val.array.lparray[i].xltype!=xltypeNum || !same_bits(got->val.array.lparray[i].val.num,want[i])) { return 0; }
     }
     return 1; }
 static int hex_list(char *text, double **out, size_t *n) {
@@ -91,9 +93,12 @@ static int hex_list(char *text, double **out, size_t *n) {
     }
     return 1; }
 static const char *shape_of(const char *name) {
-#define UDF(fn,id,shape,help) if (strcmp(name,#fn)==0) { return #shape; }
+    static const struct { const char *name; const char *shape; } shapes[]={
+#define UDF(fn,id,shape,help) {#fn,#shape},
 #include "udf_list.h"
 #undef UDF
+    };
+    for (size_t i=0;i<sizeof shapes/sizeof shapes[0];++i) { if (strcmp(name,shapes[i].name)==0) { return shapes[i].shape; } }
     return NULL; }
 static int replay_line(HMODULE module, char **f) {
     double *args=NULL; double *want=NULL; size_t na=0; size_t nw=0; struct Operands o={0};
@@ -102,6 +107,10 @@ static int replay_line(HMODULE module, char **f) {
     if (ok) { ok=equal_result(invoke(module,f[2],&o),want,nw,(int32_t)strtol(f[6],NULL,10)); }
     free(o.cells); free(args); free(want); return ok;
 }
+static int fields(char *line, char **f) {
+    char *context=NULL; size_t n=0;
+    for (char *part=strtok_s(line,"\t\r\n",&context);part!=NULL && n<9;part=strtok_s(NULL,"\t\r\n",&context)) { f[n++]=part; }
+    return n==8 && strcmp(f[0],"R")==0; }
 static int replay(HMODULE module, const char *path) {
     FILE *file=path==NULL ? NULL : fopen(path,"r");
     if (file==NULL) { (void)fprintf(stderr,"XLL: missing results file\n"); return 1; }
@@ -109,9 +118,8 @@ static int replay(HMODULE module, const char *path) {
     size_t rows=0; size_t replayed=0; size_t skipped=0; size_t diffs=0; size_t end=SIZE_MAX;
     while (fgets(line,1048576,file)!=NULL) {
         if (strncmp(line,"END ",4)==0 || strncmp(line,"END\t",4)==0) { end=(size_t)strtoull(line+4,NULL,10); continue; }
-        char *f[9]={0}; char *context=NULL; size_t nf=0;
-        for (char *part=strtok_s(line,"\t\r\n",&context);part!=NULL && nf<9;part=strtok_s(NULL,"\t\r\n",&context)) { f[nf++]=part; }
-        if (nf!=8 || strcmp(f[0],"R")!=0) { ++diffs; continue; }
+        char *f[9]={0};
+        if (!fields(line,f)) { ++diffs; continue; }
         ++rows;
         if (strcmp(f[1],"f64")!=0 || shape_of(f[2])==NULL) { ++skipped; continue; }
         ++replayed;
