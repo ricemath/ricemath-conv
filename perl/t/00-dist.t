@@ -52,7 +52,8 @@ subtest 'Given Cargo.toml, when compared, then VERSION agrees' => sub {
     is $Math::RiceMath::Conv::VERSION, $version, 'Perl and Cargo versions agree';
 };
 
-subtest 'Given missing Test2, when the gate checks prerequisites, then it fails with no SKIPPED' => sub {
+subtest 'Given missing Test2, when the gate checks prerequisites, then it fails with no SKIPPED' =>
+    sub {
     open my $gate, '<', "$dist/../tools/gate.sh";
     my $script = do { local $/ = undef; <$gate> };
     close $gate;
@@ -81,8 +82,9 @@ SH
     my $status = $?;
     ok !$closed, 'prerequisite check exits non-zero without Test2';
     is $status >> 8, 1, 'prerequisite check exits with status 1';
-    like $text, qr/required\sPerl\smodule\sTest2::V0\sis\smissing/x, 'required diagnostic is printed';
+    like $text, qr/required\sPerl\smodule\sTest2::V0\sis\smissing/x,
+        'required diagnostic is printed';
     unlike $text, qr/SKIPPED|reached-after-check/x, 'no SKIPPED output and no further step';
-};
+    };
 
 done_testing;
