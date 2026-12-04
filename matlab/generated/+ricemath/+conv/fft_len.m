@@ -9,3 +9,4 @@ function [result, err] = fft_len(nx, nk)
 
     [result, err] = ricemath_conv_call(nargout, 'fft_len', nx, nk);
 end
+% test edit
