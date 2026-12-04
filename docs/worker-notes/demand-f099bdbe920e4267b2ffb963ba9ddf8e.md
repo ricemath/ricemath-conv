@@ -9,3 +9,4 @@ Add one README bullet for the Excel add-in. Change no other file. Run tools/gate
 - 2026-12-04T16:57:44Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-f099bdbe920e4267b2ffb963ba9ddf8e.md.
 - 2026-12-04T16:58:44Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-f099bdbe920e4267b2ffb963ba9ddf8e.md.
 - 2026-12-04T16:59:44Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-f099bdbe920e4267b2ffb963ba9ddf8e.md.
+- 2026-12-04T17:00:45Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/worker-notes/demand-f099bdbe920e4267b2ffb963ba9ddf8e.md.
