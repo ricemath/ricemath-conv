@@ -56,6 +56,14 @@ end
 %! assert(status ~= 0);
 %! assert(~isempty(strfind(output, '--- stale.m')));
 %! clear cleanup;
+%! path = 'matlab/generated/+ricemath/+conv/fft_len.m';
+%! cleanup = onCleanup(@() system('python3 -I tools/matlab/gen_mex.py'));
+%! handle = fopen(path, 'a');
+%! fprintf(handle, '%% test edit\n');
+%! fclose(handle);
+%! [status, output] = system('python3 -I tools/matlab/gen_mex.py --check');
+%! assert(status ~= 0 && ~isempty(strfind(output, '--- +ricemath/+conv/fft_len.m')));
+%! clear cleanup;
 
 %!test
 %! % Given broadcast inputs, when evaluated, then shape and precision survive.
