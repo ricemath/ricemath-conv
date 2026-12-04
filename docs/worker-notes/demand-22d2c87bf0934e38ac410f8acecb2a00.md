@@ -17,3 +17,4 @@ The focused regression confirms a Clang/MinGW size_t provider problem. Alternati
 Root cause found: -isystem placed MinGW compatibility headers ahead of Clang standard headers. The focused trial passes with -idirafter; I applied that one-flag correction and retained all lint checks.
 All 51 Node regressions pass after the header-order correction, including the new reproducer. The complete gate is rerunning with the same writable-cache environment.
 The corrected gate has passed Rust, Go, C, WebAssembly, Perl, and MATLAB checks again; Excel and XLL validation continue. The focused regression still passes with all original lint checks enabled.
+The corrected full gate passes XLL lint. Wine startup is blocked by a read-only /run/user runtime directory; I will use a private /tmp runtime directory for validation.
