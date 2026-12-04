@@ -7,7 +7,7 @@ static XLOPER12 range(XLOPER12 *cells, size_t n) {
     value.val.array.columns = (int32_t)n; value.val.array.lparray = cells; return value;
 }
 static int unpack(const char *shape, double *a, size_t na, struct Operands *o) {
-    size_t head = 0, nx = 0, nz = 0, nk = 0;
+    size_t head = 0; size_t nx = 0; size_t nz = 0; size_t nk = 0;
     if (strcmp(shape,"LEN1") == 0 || strcmp(shape,"LEN2") == 0 || strcmp(shape,"LEN3") == 0 || strcmp(shape,"COST") == 0 || strcmp(shape,"CHOOSE") == 0) {
         if (na < 1 || na > 4) { return 0; }
         o->a=a[0]; o->b=na>1?a[1]:0; o->c=na>2?a[2]:0; o->d=na>3?a[3]:0; return 1;
@@ -22,7 +22,7 @@ static int unpack(const char *shape, double *a, size_t na, struct Operands *o) {
         if (head>=na || !(a[head]>=0 && a[head]<=(double)na) || floor(a[head])!=a[head]) { return 0; }
         if (strcmp(shape,"NSR") == 0) { nk=(size_t)a[head++]; } else { nz=(size_t)a[head++]; }
     }
-    if (nx>na-head || nz>na-head-nx || nk>na-head-nx) { return 0; }
+    if (nx>na-head || (strcmp(shape,"AXIS")!=0 && nz>na-head-nx) || nk>na-head-nx) { return 0; }
     o->cells=calloc(na+3,sizeof *o->cells); if (o->cells==NULL) { return 0; }
     for (size_t i=0;i<na;++i) { o->cells[i].xltype=xltypeNum; o->cells[i].val.num=a[i]; }
     o->x=range(o->cells+head,nx); head+=nx;
@@ -95,7 +95,7 @@ static int hex_list(char *text, double **out, size_t *n) {
     size_t capacity=strlen(text)/16+1; *out=calloc(capacity,sizeof **out);
     if (*out==NULL) { return 0; }
     char *context=NULL;
-    for (char *item=strtok_s(text,",",&context);item!=NULL;item=strtok_s(NULL,",",&context)) {
+    for (const char *item=strtok_s(text,",",&context);item!=NULL;item=strtok_s(NULL,",",&context)) {
         char *end=NULL; uint64_t bits=strtoull(item,&end,16);
         if (strlen(item)!=16 || end==NULL || *end!='\0' || *n>=capacity) { return 0; }
         memcpy(*out+(*n)++,&bits,sizeof bits);
@@ -109,7 +109,7 @@ static const char *shape_of(const char *name) {
     return NULL;
 }
 static int replay_line(HMODULE module, char **f) {
-    double *args=NULL,*want=NULL; size_t na=0,nw=0; struct Operands o={0};
+    double *args=NULL; double *want=NULL; size_t na=0; size_t nw=0; struct Operands o={0};
     int ok=hex_list(f[4],&args,&na) && hex_list(f[5],&want,&nw);
     if (ok) { ok=unpack(shape_of(f[2]),args,na,&o); }
     if (ok) { ok=equal_result(invoke(module,f[2],&o),want,nw,(int32_t)strtol(f[6],NULL,10)); }
@@ -119,10 +119,10 @@ static int replay(HMODULE module, const char *path) {
     FILE *file=path==NULL ? NULL : fopen(path,"r");
     if (file==NULL) { (void)fprintf(stderr,"XLL: missing results file\n"); return 1; }
     char *line=malloc(1048576); if (line==NULL) { (void)fclose(file); return 1; }
-    size_t rows=0,replayed=0,skipped=0,diffs=0,end=SIZE_MAX;
+    size_t rows=0; size_t replayed=0; size_t skipped=0; size_t diffs=0; size_t end=SIZE_MAX;
     while (fgets(line,1048576,file)!=NULL) {
         if (strncmp(line,"END ",4)==0 || strncmp(line,"END\t",4)==0) { end=(size_t)strtoull(line+4,NULL,10); continue; }
-        char *f[9]={0},*context=NULL; size_t nf=0;
+        char *f[9]={0}; char *context=NULL; size_t nf=0;
         for (char *part=strtok_s(line,"\t\r\n",&context);part!=NULL && nf<9;part=strtok_s(NULL,"\t\r\n",&context)) { f[nf++]=part; }
         if (nf!=8 || strcmp(f[0],"R")!=0) { ++diffs; continue; }
         ++rows;
