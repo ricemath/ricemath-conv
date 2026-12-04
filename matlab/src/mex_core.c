@@ -11,7 +11,7 @@ typedef struct {
     const char *name;
     int nargs;
     int32_t (*call)(const double *, bool, double *, RmConvErrorDetail *);
-    mxArray *(*vector)(const mxArray **, bool);
+    mxArray *(*vector)(const mxArray **, bool, RmConvErrorDetail *);
 } Entry;
 
 static double checked(double value, bool size)
@@ -22,16 +22,6 @@ static double checked(double value, bool size)
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Integer argument out of range");
     }
     return value;
-}
-
-static void check_code(int32_t code, const RmConvErrorDetail *detail)
-{
-    if (code != 0) {
-        char identifier[80];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:conv:%s",
-            rm_conv_error_kind_name(code));
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
-    }
 }
 
 static size_t add_size(size_t a, size_t b)
@@ -88,11 +78,10 @@ static double real_scalar(const mxArray *a)
     return number(a, 0);
 }
 
-static size_t output_size(size_t nx, size_t nk, int32_t mode)
+static size_t output_size(size_t nx, size_t nk, int32_t mode, RmConvErrorDetail *detail)
 {
     size_t count = 0;
-    RmConvErrorDetail detail = {0};
-    check_code(rm_conv_output_len(nx, nk, mode, &count, &detail), &detail);
+    if (detail->code == 0) { (void)rm_conv_output_len(nx, nk, mode, &count, detail); }
     return count;
 }
 
@@ -141,12 +130,13 @@ static void validate(const Entry *entry, int nrhs, const mxArray *prhs[])
     }
 }
 
-static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[])
+static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[],
+    RmConvErrorDetail *failure)
 {
     validate(entry, nrhs, prhs);
     bool single = false;
     for (int j = 1; j < nrhs; ++j) { single = single || mxIsSingle(prhs[j]); }
-    if (entry->vector != NULL) { return entry->vector(prhs + 1, single); }
+    if (entry->vector != NULL) { return entry->vector(prhs + 1, single, failure); }
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
         mxGetDimensions(prhs[1]), single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     for (size_t i = 0; i < mxGetNumberOfElements(result); ++i) {
@@ -159,11 +149,9 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[])
         RmConvErrorDetail detail = {0};
         const int32_t code = entry->call(args, single, &value, &detail);
         if (code != 0) {
-            char identifier[80];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:conv:%s",
-                rm_conv_error_kind_name(code));
+            *failure = detail;
             mxDestroyArray(result);
-            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
         if (single) { ((float *)mxGetData(result))[i] = (float)value; }
         else { mxGetPr(result)[i] = value; }
@@ -171,10 +159,36 @@ static mxArray *evaluate(const Entry *entry, int nrhs, const mxArray *prhs[])
     return result;
 }
 
+static mxArray *error_detail(const RmConvErrorDetail *d)
+{
+    if (d->code == 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    const char *fields[] = {"status", "kind_name", "position", "field", "reason"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 5, fields);
+    mxSetField(result, 0, "status", mxCreateDoubleScalar((double)d->code));
+    mxSetField(result, 0, "kind_name", mxCreateString(rm_conv_error_kind_name(d->code)));
+    const int32_t position = d->code / 256 - 1;
+    mxSetField(result, 0, "position", mxCreateDoubleScalar((double)position));
+    mxSetField(result, 0, "field", mxCreateString(d->field));
+    mxSetField(result, 0, "reason", mxCreateString(d->reason));
+    const uint64_t integers[] = {d->expected, d->found, d->index};
+    const char *numeric[] = {"expected", "found", "index", "expected_value", "found_value"};
+    for (unsigned int i = 0; i < 5; ++i) {
+        if ((d->set & (1U << i)) == 0) { continue; }
+        mxArray *value;
+        if (i < 3) {
+            value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+            *(uint64_t *)mxGetData(value) = integers[i];
+        } else { value = mxCreateDoubleScalar(i == 3 ? d->expected_value : d->found_value); }
+        (void)mxAddField(result, numeric[i]);
+        mxSetField(result, 0, numeric[i], value);
+    }
+    return result;
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0])) {
-        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected a function name and one output");
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0])) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected a function name and at most two outputs");
     }
     char *name = mxArrayToString(prhs[0]);
     const bool version = strcmp(name, "version") == 0;
@@ -185,7 +199,18 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     const Entry *entry = (version || listing) ? NULL : lookup(name);
     mxFree(name);
+    RmConvErrorDetail failure = {0};
     if (version) { plhs[0] = mxCreateString(rm_conv_version()); }
     else if (listing) { plhs[0] = functions(); }
-    else { plhs[0] = evaluate(entry, nrhs, prhs); }
+    else { plhs[0] = evaluate(entry, nrhs, prhs, &failure); }
+    if (nlhs == 2) { plhs[1] = error_detail(&failure); }
+    else if (failure.code != 0) {
+        char identifier[80];
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:conv:%s",
+            rm_conv_error_kind_name(failure.code));
+        if (rm_conv_error_kind(failure.code) == RM_CONV_INVALID_INPUT) {
+            mexErrMsgIdAndTxt(identifier, "invalid input %s: %s", failure.field, failure.reason);
+        }
+        mexErrMsgIdAndTxt(identifier, "no value: %s", failure.reason);
+    }
 }

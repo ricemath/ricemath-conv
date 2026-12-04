@@ -1,4 +1,4 @@
-function result = fftconvolve(x, k, mode)
+function [result, err] = fftconvolve(x, k, mode)
 % FFTCONVOLVE Call the C fftconvolve function.
 %   result = ricemath.conv.fftconvolve(x, k, mode)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = fftconvolve(x, k, mode)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('fftconvolve', {x, k, mode});
+    [result, err] = ricemath_conv_call(nargout, 'fftconvolve', {x, k, mode});
 end
