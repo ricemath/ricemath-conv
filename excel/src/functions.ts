@@ -1,3 +1,4 @@
+import { ConvError, STATUS } from "../../wasm/js/conv.js";
 import { call, engine, integer } from "./engine.ts";
 
 /**
@@ -183,16 +184,21 @@ export const correlate_auto = (x: Range, k: Range, mode: number): Range =>
  * @param nx Signal length in samples, integer 1..4294967295.
  * @param nk Kernel length in samples, integer 1..4294967295.
  * @param complex Unitless flag: 0 real, 1 complex.
- * @returns Real operation count, saturating at wasm32 usize maximum. */
+ * @returns Real operation count; counts above 4294967295 give a numeric error. */
 export const method_cost = (method: number, nx: number, nk: number, complex: number): number =>
-  call(() =>
-    engine().f64.methodCost(
+  call(() => {
+    const cost = engine().f64.methodCost(
       idx(method, "method", 0, 2),
       idx(nx, "nx"),
       idx(nk, "nk"),
       idx(complex, "complex", 0, 1),
-    ),
-  );
+    );
+    // Every exact cost is even; the odd wasm32 maximum denotes saturation.
+    if (cost === 4294967295) {
+      throw new ConvError(STATUS.NO_VALUE, "no_value", "cost", "count exceeds 4294967295");
+    }
+    return cost;
+  });
 /** Choose the least-cost method; ties prefer direct, then FFT.
  * @customfunction CHOOSE_METHOD
  * @param nx Signal length in samples, integer 1..4294967295.
