@@ -54,7 +54,6 @@ function test_pkg(root, mex_file)
     assert(isequal(result, single([1; 2])) && isempty(err));
     pkg('uninstall', '-local', 'ricemath-conv');
 end
-
 %!test
 %! % Given a built MEX, when packaged locally, then loading uses only installed files.
 %! test_pkg();
