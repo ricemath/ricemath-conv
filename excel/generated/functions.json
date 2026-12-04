@@ -1,0 +1,903 @@
+{
+  "functions": [
+    {
+      "id": "OUTPUT_LEN",
+      "name": "OUTPUT_LEN",
+      "description": "Return the output length for the selected convolution mode.",
+      "parameters": [
+        {
+          "name": "nx",
+          "description": "Signal length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nk",
+          "description": "Kernel length in samples, integer 1..4294967295; at most nx for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mode",
+          "description": "Mode code: 0 full, 1 same, 2 valid (unitless integer).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FFT_LEN",
+      "name": "FFT_LEN",
+      "description": "Return the smallest power of two at least nx + nk - 1.",
+      "parameters": [
+        {
+          "name": "nx",
+          "description": "Signal length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nk",
+          "description": "Kernel length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FFT_SCRATCH_LEN",
+      "name": "FFT_SCRATCH_LEN",
+      "description": "Return the FFT scratch length, 2 L + L / 2 for L = fft_len(nx, nk).",
+      "parameters": [
+        {
+          "name": "nx",
+          "description": "Signal length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nk",
+          "description": "Kernel length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OA_BLOCK_LEN",
+      "name": "OA_BLOCK_LEN",
+      "description": "Return the overlap-add FFT length, min(fft_len(nx, nk), next power of two of 8 nk).",
+      "parameters": [
+        {
+          "name": "nx",
+          "description": "Signal length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nk",
+          "description": "Kernel length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OA_SCRATCH_LEN",
+      "name": "OA_SCRATCH_LEN",
+      "description": "Return overlap-add scratch length.",
+      "parameters": [
+        {
+          "name": "nx",
+          "description": "Signal length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nk",
+          "description": "Kernel length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STREAM_SCRATCH_LEN",
+      "name": "STREAM_SCRATCH_LEN",
+      "description": "Return overlap-save scratch length.",
+      "parameters": [
+        {
+          "name": "nk",
+          "description": "Kernel length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "block",
+          "description": "Block size in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WIENER_SCRATCH_LEN",
+      "name": "WIENER_SCRATCH_LEN",
+      "description": "Return Wiener scratch length.",
+      "parameters": [
+        {
+          "name": "ny",
+          "description": "Signal length in samples, power of two in 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CIRCULAR_CONVOLVE",
+      "name": "CIRCULAR_CONVOLVE",
+      "description": "Compute circular convolution.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_CONVOLVE_2D",
+      "name": "CIRCULAR_CONVOLVE_2D",
+      "description": "Compute row-major circular 2-D convolution.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rows",
+          "description": "Signal rows, integer 1..4294967295 dividing x length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples; each dimension at most the signal dimension.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_rows",
+          "description": "Kernel rows, integer 1..4294967295 dividing k length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_CORRELATE",
+      "name": "CIRCULAR_CORRELATE",
+      "description": "Compute circular correlation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_CORRELATE_2D",
+      "name": "CIRCULAR_CORRELATE_2D",
+      "description": "Compute row-major circular 2-D correlation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rows",
+          "description": "Signal rows, integer 1..4294967295 dividing x length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples; each dimension at most the signal dimension.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_rows",
+          "description": "Kernel rows, integer 1..4294967295 dividing k length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONVOLVE",
+      "name": "CONVOLVE",
+      "description": "Compute direct linear convolution.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CORRELATE",
+      "name": "CORRELATE",
+      "description": "Compute direct linear correlation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FFTCONVOLVE",
+      "name": "FFTCONVOLVE",
+      "description": "Compute FFT linear convolution.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FFTCORRELATE",
+      "name": "FFTCORRELATE",
+      "description": "Compute FFT linear correlation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OACONVOLVE",
+      "name": "OACONVOLVE",
+      "description": "Compute overlap-add convolution.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OACORRELATE",
+      "name": "OACORRELATE",
+      "description": "Compute overlap-add correlation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONVOLVE_AUTO",
+      "name": "CONVOLVE_AUTO",
+      "description": "Choose a method and convolve.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CORRELATE_AUTO",
+      "name": "CORRELATE_AUTO",
+      "description": "Choose a method and correlate.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "METHOD_COST",
+      "name": "METHOD_COST",
+      "description": "Return deterministic operation cost.",
+      "parameters": [
+        {
+          "name": "method",
+          "description": "Unitless code: 0 direct, 1 FFT, 2 overlap-add.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nx",
+          "description": "Signal length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nk",
+          "description": "Kernel length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "complex",
+          "description": "Unitless flag: 0 real, 1 complex.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHOOSE_METHOD",
+      "name": "CHOOSE_METHOD",
+      "description": "Choose the least-cost method; ties prefer direct, then FFT.",
+      "parameters": [
+        {
+          "name": "nx",
+          "description": "Signal length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nk",
+          "description": "Kernel length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "complex",
+          "description": "Unitless flag: 0 real, 1 complex.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "finite",
+          "description": "Unitless flag: 0 non-finite (chooses direct), 1 finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONVOLVE_BATCH",
+      "name": "CONVOLVE_BATCH",
+      "description": "Process concatenated jagged signals.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lens",
+          "description": "Signal lengths in samples, positive wasm32 integers summing to x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONVOLVE_AXIS",
+      "name": "CONVOLVE_AXIS",
+      "description": "Process lanes of a row-major matrix.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "shape",
+          "description": "Two positive wasm32 dimensions in samples, product equal to x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "axis",
+          "description": "Unitless axis code: 0 rows, 1 columns.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CORRELATE_BATCH",
+      "name": "CORRELATE_BATCH",
+      "description": "Process concatenated jagged signals.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lens",
+          "description": "Signal lengths in samples, positive wasm32 integers summing to x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CORRELATE_AXIS",
+      "name": "CORRELATE_AXIS",
+      "description": "Process lanes of a row-major matrix.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "shape",
+          "description": "Two positive wasm32 dimensions in samples, product equal to x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "axis",
+          "description": "Unitless axis code: 0 rows, 1 columns.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OVERLAP_SAVE",
+      "name": "OVERLAP_SAVE",
+      "description": "Compute full one-shot overlap-save convolution.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "block",
+          "description": "Block size in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIRECT_FIR",
+      "name": "DIRECT_FIR",
+      "description": "Compute full direct FIR convolution.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIENER_DECONVOLVE",
+      "name": "WIENER_DECONVOLVE",
+      "description": "Estimate a circularly blurred signal.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Observed samples, nonempty power-of-two length, in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "snr",
+          "description": "Signal-to-noise ratio, finite and positive, unitless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIENER_DECONVOLVE_NSR",
+      "name": "WIENER_DECONVOLVE_NSR",
+      "description": "Estimate using noise-to-signal ratios at DFT indices.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Observed samples, nonempty power-of-two length, in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nsr",
+          "description": "Unitless finite positive ratios, exactly y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TIKHONOV_GCV",
+      "name": "TIKHONOV_GCV",
+      "description": "Return the circular Tikhonov GCV score.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Observed samples, nonempty power-of-two length, in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lambda",
+          "description": "Regularization parameter, finite and positive, in squared kernel units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RICHARDSON_LUCY",
+      "name": "RICHARDSON_LUCY",
+      "description": "Estimate by circular Richardson-Lucy iterations.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Nonempty finite nonnegative observed samples in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Finite nonnegative kernel, positive sum, length 1..y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "iterations",
+          "description": "Iteration count, unitless integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
