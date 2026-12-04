@@ -3,3 +3,5 @@ I will add the required UDF and fixture replay coverage within the authorized fi
 I will run focused XLL checks and the repository gate, and record any unavailable checks.
 The launcher owns commits; I will leave reviewed changes on disk.
 The included earlier commit already implements all 31 UDF rows and replay; I am verifying it and the reported suspicious-include lint failure.
+The Windows Rust target is absent, so the gate will skip wine; standalone clang-tidy is running to reproduce the reported failure before the fix.
+Added the owner-authorized include exception and exact baseline count. GCC and cppcheck checks are running; standalone clang-tidy exposed a macro-location crash in cert-dcl16-c.
