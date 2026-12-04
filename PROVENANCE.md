@@ -11,6 +11,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Textbooks of digital signal processing and numerical analysis (for example Oppenheim and Schafer; Higham; Gonzalez and Woods) | - | copyright | not read | the definitions and error bounds as recalled (`read: none`) |
 | J. W. Cooley and J. W. Tukey, the radix-2 FFT (1965) | - | - | not read | the algorithm as recalled (`read: none`) |
 | scipy.signal and numpy.fft source, rustfft, fft-convolver, FFTW, pocketfft, ROOT RooFFTConvPdf | - | BSD-3-Clause, BSD-3-Clause, MIT OR Apache-2.0, MIT, GPL, BSD-3-Clause, LGPL | not read | convolution and FFT libraries: not read, not ported |
+| Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. | - | public interface facts only | recalled, no source read | own interoperability declarations |
 
 Values: mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (Python 3.14.4, the oracle environment of the
 owner). The generator calls these packages for values. Their source code was not read.

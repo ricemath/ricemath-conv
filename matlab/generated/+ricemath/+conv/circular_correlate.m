@@ -1,4 +1,4 @@
-function result = circular_correlate(x, k)
+function [result, err] = circular_correlate(x, k)
 % CIRCULAR_CORRELATE Call the C circular_correlate function.
 %   result = ricemath.conv.circular_correlate(x, k)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = circular_correlate(x, k)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('circular_correlate', {x, k});
+    [result, err] = ricemath_conv_call(nargout, 'circular_correlate', {x, k});
 end

@@ -1,4 +1,4 @@
-function result = oaconvolve(x, k, mode)
+function [result, err] = oaconvolve(x, k, mode)
 % OACONVOLVE Call the C oaconvolve function.
 %   result = ricemath.conv.oaconvolve(x, k, mode)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = oaconvolve(x, k, mode)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('oaconvolve', {x, k, mode});
+    [result, err] = ricemath_conv_call(nargout, 'oaconvolve', {x, k, mode});
 end

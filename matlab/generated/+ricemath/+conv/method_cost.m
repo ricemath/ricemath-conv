@@ -1,4 +1,4 @@
-function result = method_cost(method, nx, nk, complex)
+function [result, err] = method_cost(method, nx, nk, complex)
 % METHOD_COST Call the C method_cost function.
 %   result = ricemath.conv.method_cost(method, nx, nk, complex)
 %   method: real integer array (code).
@@ -9,5 +9,5 @@ function result = method_cost(method, nx, nk, complex)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('method_cost', method, nx, nk, complex);
+    [result, err] = ricemath_conv_call(nargout, 'method_cost', method, nx, nk, complex);
 end

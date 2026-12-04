@@ -1,4 +1,4 @@
-function result = correlate_axis(x, shape, axis, k, mode)
+function [result, err] = correlate_axis(x, shape, axis, k, mode)
 % CORRELATE_AXIS Call the C correlate_axis function.
 %   result = ricemath.conv.correlate_axis(x, shape, axis, k, mode)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = correlate_axis(x, shape, axis, k, mode)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('correlate_axis', {x, shape, axis, k, mode});
+    [result, err] = ricemath_conv_call(nargout, 'correlate_axis', {x, shape, axis, k, mode});
 end

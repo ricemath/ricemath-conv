@@ -1,4 +1,4 @@
-function result = circular_correlate_2d(x, rows, k, k_rows)
+function [result, err] = circular_correlate_2d(x, rows, k, k_rows)
 % CIRCULAR_CORRELATE_2D Call the C circular_correlate_2d function.
 %   result = ricemath.conv.circular_correlate_2d(x, rows, k, k_rows)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = circular_correlate_2d(x, rows, k, k_rows)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('circular_correlate_2d', {x, rows, k, k_rows});
+    [result, err] = ricemath_conv_call(nargout, 'circular_correlate_2d', {x, rows, k, k_rows});
 end

@@ -1,4 +1,4 @@
-function result = convolve_axis(x, shape, axis, k, mode)
+function [result, err] = convolve_axis(x, shape, axis, k, mode)
 % CONVOLVE_AXIS Call the C convolve_axis function.
 %   result = ricemath.conv.convolve_axis(x, shape, axis, k, mode)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = convolve_axis(x, shape, axis, k, mode)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('convolve_axis', {x, shape, axis, k, mode});
+    [result, err] = ricemath_conv_call(nargout, 'convolve_axis', {x, shape, axis, k, mode});
 end
