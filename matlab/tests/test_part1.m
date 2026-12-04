@@ -1,0 +1,56 @@
+function test_part1()
+% TEST_PART1 Check scalar calls, broadcast, errors, and generated wrappers.
+% Copyright (c) 2026 Kevin J. Rice
+
+end
+
+%!test
+%! % Given Rust results, when called through MEX, then the bits agree.
+%! % Expected bits come from one Rust fixture_results run made by the gate.
+%! rows = strsplit(fileread(getenv('RICEMATH_CONV_RESULTS')), '\n');
+%! checked = {};
+%! for row = rows
+%!     fields = strsplit(row{1}, sprintf('\t'));
+%!     if numel(fields) < 8 || ~strcmp(fields{1}, 'R') || ...
+%!             ~any(strcmp(fields{3}, {'output_len', 'fft_len', 'method_cost'})) || ...
+%!             ~strcmp(fields{7}, '0')
+%!         continue;
+%!     end
+%!     args = num2cell(hex2num(strsplit(fields{5}, ',')'));
+%!     result = feval(['ricemath.conv.', fields{3}], args{:});
+%!     expected = hex2num(fields{6});
+%!     assert(isequal(typecast(result, 'uint64'), typecast(expected, 'uint64')));
+%!     checked{end + 1} = fields{3};
+%! end
+%! assert(numel(unique(checked)) == 3);
+
+%!test
+%! % Given broadcast inputs, when evaluated, then shape and precision survive.
+%! result = ricemath.conv.fft_len(single([2; 4]), [1, 2, 3]);
+%! assert(isequal(size(result), [2, 3]));
+%! assert(isa(result, 'single'));
+%! assert(isequal(result, single([2, 4, 4; 4, 8, 8])));
+
+%!test
+%! % Given invalid mode, when called, then the C error identifier is preserved.
+%! try
+%!     ricemath.conv.output_len(2, 1, 9);
+%!     error('test:missing', 'Expected an error');
+%! catch fault
+%!     assert(strcmp(fault.identifier, 'ricemath:conv:invalid_input'));
+%!     assert(~isempty(strfind(fault.message, 'mode')));
+%! end
+
+%!test
+%! % Given the manifest, when queried, then version and wrapper names agree.
+%! manifest = fileread('Cargo.toml');
+%! version = regexp(manifest, 'version = "([^"]+)"', 'tokens', 'once');
+%! assert(strcmp(ricemath.conv.version(), version{1}));
+%! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
+%! assert(status == 0);
+%! names = strsplit(strtrim(names), '\n');
+%! assert(isequal(names(:), ricemath_conv_mex('functions')));
+%! for name = names
+%!     assert(exist(fullfile('matlab/generated/+ricemath/+conv', [name{1}, '.m']), ...
+%!                  'file') == 2);
+%! end
