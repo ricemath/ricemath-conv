@@ -45,7 +45,7 @@ uninstalls, and removes its temporary folders with `onCleanup`.
 Build the C static library as above, then run this in MATLAB from the repository root
 (on a Unix platform with the corresponding system libraries):
 
-```matlab-build
+```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     'matlab/src/mex_core.c', 'target/release/libricemath_conv_capi.a', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_conv_mex');
