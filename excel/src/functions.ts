@@ -50,6 +50,11 @@ export function oa_block_len(nx: number, nk: number): number {
 // Excel ranges flatten in row order; sample results spill down a column.
 type Range = number[][];
 const idx = integer;
+const dimensions = (shape: Range): [number, number] => {
+  const values = shape.flat();
+  idx(values.length, "shape", 2, 2);
+  return [idx(Number(values[0]), "shape"), idx(Number(values[1]), "shape")];
+};
 const lengths = (lens: Range): number[] => lens.flat().map((n) => idx(n, "lens"));
 const samples = (fn: () => number[]): Range => call(() => fn().map((v) => [v]));
 const modeCode = (mode: number): number => idx(mode, "mode", 0, 2);
@@ -217,16 +222,14 @@ export const convolve_batch = (x: Range, lens: Range, k: Range, mode: number): R
 /** Process lanes of a row-major matrix.
  * @customfunction CONVOLVE_AXIS
  * @param x Nonempty signal samples in row order, IEEE doubles.
- * @param rows Signal rows, positive wasm32 integer; rows times cols equals x length.
- * @param cols Signal columns, positive wasm32 integer.
+ * @param shape Two positive wasm32 dimensions in samples, product equal to x length.
  * @param axis Unitless axis code: 0 rows, 1 columns.
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in row order, in sample product units. */
 export const convolve_axis = (
   x: Range,
-  rows: number,
-  cols: number,
+  shape: Range,
   axis: number,
   k: Range,
   mode: number,
@@ -234,8 +237,7 @@ export const convolve_axis = (
   samples(() =>
     engine().f64.convolveAxis(
       x.flat(),
-      idx(rows, "rows"),
-      idx(cols, "cols"),
+      ...dimensions(shape),
       idx(axis, "axis", 0, 1),
       k.flat(),
       modeCode(mode),
@@ -253,16 +255,14 @@ export const correlate_batch = (x: Range, lens: Range, k: Range, mode: number): 
 /** Process lanes of a row-major matrix.
  * @customfunction CORRELATE_AXIS
  * @param x Nonempty signal samples in row order, IEEE doubles.
- * @param rows Signal rows, positive wasm32 integer; rows times cols equals x length.
- * @param cols Signal columns, positive wasm32 integer.
+ * @param shape Two positive wasm32 dimensions in samples, product equal to x length.
  * @param axis Unitless axis code: 0 rows, 1 columns.
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in row order, in sample product units. */
 export const correlate_axis = (
   x: Range,
-  rows: number,
-  cols: number,
+  shape: Range,
   axis: number,
   k: Range,
   mode: number,
@@ -270,8 +270,7 @@ export const correlate_axis = (
   samples(() =>
     engine().f64.correlateAxis(
       x.flat(),
-      idx(rows, "rows"),
-      idx(cols, "cols"),
+      ...dimensions(shape),
       idx(axis, "axis", 0, 1),
       k.flat(),
       modeCode(mode),
