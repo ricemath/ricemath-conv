@@ -21,12 +21,12 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
                   "        if (lens[i] > longest) { longest = lens[i]; }", "    }"]
         length = "longest"
     elif "axis" in name:
-        lines += [f"    if ({call['nshape']} != 2 || axis > 1) {{",
+        lines += [f"    if ({call['nshape']} != 2) {{",
                   ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
                    '"Invalid shape or axis");'),
-                  "    }", "    const size_t longest = shape[axis];",
+                  "    }", "    const size_t longest = axis > 1 ? 0 : shape[axis];",
                   ("    const size_t nout = mul_size(output_size(longest, nk, mode, &detail), "
-                   "shape[1 - axis]);")]
+                   "axis > 1 ? 0 : shape[1 - axis]);")]
         length = "longest"
     elif "mode" in call:
         lines.append("    const size_t nout = output_size(nx, nk, mode, &detail);")
@@ -50,7 +50,9 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
                       (f"    {guard}{{ (void)rm_conv_{helper}({helper_args}, "
                        "&nscratch, &detail); }")))
     elif name == "richardson_lucy":
-        lines.append("    const size_t nscratch = mul_size(nx, 2);")
+        lines.extend(("    const size_t nscratch = mul_size(nx, 2);",
+                      "    size_t checked_length = 0;",
+                      "    (void)rm_conv_wiener_scratch_len(nx, &checked_length, &detail);"))
     return lines
 
 

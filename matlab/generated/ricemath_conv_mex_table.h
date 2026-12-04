@@ -868,11 +868,11 @@ static mxArray *vector_convolve_axis(const mxArray **a, RmConvErrorDetail *failu
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[3]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    if (mxGetNumberOfElements(a[1]) != 2 || axis > 1) {
+    if (mxGetNumberOfElements(a[1]) != 2) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Invalid shape or axis");
     }
-    const size_t longest = shape[axis];
-    const size_t nout = mul_size(output_size(longest, nk, mode, &detail), shape[1 - axis]);
+    const size_t longest = axis > 1 ? 0 : shape[axis];
+    const size_t nout = mul_size(output_size(longest, nk, mode, &detail), axis > 1 ? 0 : shape[1 - axis]);
     size_t nscratch = 0;
     if (detail.code == 0) { (void)rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail); }
     if (detail.code != 0) {
@@ -907,11 +907,11 @@ static mxArray *vector_convolve_axis_f32(const mxArray **a, RmConvErrorDetail *f
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[3]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    if (mxGetNumberOfElements(a[1]) != 2 || axis > 1) {
+    if (mxGetNumberOfElements(a[1]) != 2) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Invalid shape or axis");
     }
-    const size_t longest = shape[axis];
-    const size_t nout = mul_size(output_size(longest, nk, mode, &detail), shape[1 - axis]);
+    const size_t longest = axis > 1 ? 0 : shape[axis];
+    const size_t nout = mul_size(output_size(longest, nk, mode, &detail), axis > 1 ? 0 : shape[1 - axis]);
     size_t nscratch = 0;
     if (detail.code == 0) { (void)rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail); }
     if (detail.code != 0) {
@@ -949,11 +949,11 @@ static mxArray *vector_correlate_axis(const mxArray **a, RmConvErrorDetail *fail
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[3]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    if (mxGetNumberOfElements(a[1]) != 2 || axis > 1) {
+    if (mxGetNumberOfElements(a[1]) != 2) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Invalid shape or axis");
     }
-    const size_t longest = shape[axis];
-    const size_t nout = mul_size(output_size(longest, nk, mode, &detail), shape[1 - axis]);
+    const size_t longest = axis > 1 ? 0 : shape[axis];
+    const size_t nout = mul_size(output_size(longest, nk, mode, &detail), axis > 1 ? 0 : shape[1 - axis]);
     size_t nscratch = 0;
     if (detail.code == 0) { (void)rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail); }
     if (detail.code != 0) {
@@ -988,11 +988,11 @@ static mxArray *vector_correlate_axis_f32(const mxArray **a, RmConvErrorDetail *
     const size_t nx = mxGetNumberOfElements(a[0]), nk = mxGetNumberOfElements(a[3]);
     size_t written = 0;
     RmConvErrorDetail detail = {0};
-    if (mxGetNumberOfElements(a[1]) != 2 || axis > 1) {
+    if (mxGetNumberOfElements(a[1]) != 2) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Invalid shape or axis");
     }
-    const size_t longest = shape[axis];
-    const size_t nout = mul_size(output_size(longest, nk, mode, &detail), shape[1 - axis]);
+    const size_t longest = axis > 1 ? 0 : shape[axis];
+    const size_t nout = mul_size(output_size(longest, nk, mode, &detail), axis > 1 ? 0 : shape[1 - axis]);
     size_t nscratch = 0;
     if (detail.code == 0) { (void)rm_conv_fft_scratch_len(longest, nk, &nscratch, &detail); }
     if (detail.code != 0) {
@@ -1335,6 +1335,8 @@ static mxArray *vector_richardson_lucy(const mxArray **a, RmConvErrorDetail *fai
     RmConvErrorDetail detail = {0};
     const size_t nout = nx;
     const size_t nscratch = mul_size(nx, 2);
+    size_t checked_length = 0;
+    (void)rm_conv_wiener_scratch_len(nx, &checked_length, &detail);
     if (detail.code != 0) {
         *failure = detail;
         mxFree(y);
@@ -1362,6 +1364,8 @@ static mxArray *vector_richardson_lucy_f32(const mxArray **a, RmConvErrorDetail 
     RmConvErrorDetail detail = {0};
     const size_t nout = nx;
     const size_t nscratch = mul_size(nx, 2);
+    size_t checked_length = 0;
+    (void)rm_conv_wiener_scratch_len(nx, &checked_length, &detail);
     if (detail.code != 0) {
         *failure = detail;
         mxFree(y);
