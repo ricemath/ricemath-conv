@@ -14,3 +14,4 @@ Gate stopped at staticcheck because its default cache is read-only. I will rerun
 - 2026-12-04T14:39:41Z launcher: no commit for 60 s; 336 s elapsed. Files changed so far: docs/worker-notes/demand-7187c3bf51b647b98bd163ea6fba59bc.md, excel-xll/tests/harness.c, tools/lint/baseline.txt.
 Gate retry is running with a writable /tmp cache. The patch remains one local include suppression plus its baseline entry; no gate changes.
 Staticcheck and golangci-lint pass with the writable cache; the gate is continuing language-binding tests.
+Go race tests and benchmarks pass; the unchanged gate is running its cross-build and remaining binding checks.
