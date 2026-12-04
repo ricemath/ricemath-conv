@@ -1,4 +1,4 @@
-"""Generate scalar MEX adapters and namespace wrappers from the C header."""
+"""Generate MEX adapters and namespace wrappers from the C header."""
 
 import argparse
 import difflib
@@ -8,6 +8,129 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "matlab/generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
+
+
+def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[str]:
+    """Size output and workspace through the core length helpers."""
+    lines = []
+    length = "nx"
+    if "batch" in name:
+        lines += ["    size_t nout = 0; size_t longest = 0;",
+                  f"    for (size_t i = 0; i < {call['nlens']}; ++i) {{",
+                  "        nout = add_size(nout, output_size(lens[i], nk, mode));",
+                  "        if (lens[i] > longest) { longest = lens[i]; }", "    }"]
+        length = "longest"
+    elif "axis" in name:
+        lines += [f"    if ({call['nshape']} != 2 || axis > 1) {{",
+                  ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                   '"Invalid shape or axis");'),
+                  "    }", "    const size_t longest = shape[axis];",
+                  ("    const size_t nout = mul_size(output_size(longest, nk, mode), "
+                   "shape[1 - axis]);")]
+        length = "longest"
+    elif "mode" in call:
+        lines.append("    const size_t nout = output_size(nx, nk, mode);")
+    elif name in {"overlap_save", "direct_fir"}:
+        lines.append("    const size_t nout = output_size(nx, nk, 0);")
+    elif "double *out" in params:
+        lines.append("    const size_t nout = nx;")
+    if "RmConvComplex *scratch" in params:
+        if name == "overlap_save":
+            helper_args = "nk, block"
+            helper = "stream_scratch_len"
+        elif "y" in call:
+            helper_args, helper = "nx", "wiener_scratch_len"
+        else:
+            helper_args = f"{length}, nk"
+            helper = "oa_scratch_len" if name.startswith("oa") else "fft_scratch_len"
+        guard = "if (longest != 0) " if "batch" in name else ""
+        lines.extend(("    size_t nscratch = 0;",
+                      (f"    {guard}{{ check_code(rm_conv_{helper}({helper_args}, "
+                       "&nscratch, &detail), &detail); }")))
+    elif name == "richardson_lucy":
+        lines.append("    const size_t nscratch = mul_size(nx, 2);")
+    return lines
+
+
+def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
+                 precision: tuple[str, str, str]) -> str:
+    """Render one precision of a vector adapter."""
+    suffix, real, complex_type = precision
+    lines, call, free = [], {}, []
+    for i, (kind, arg) in enumerate(inputs):
+        if "const" in kind:
+            ctype = "size_t" if "size_t" in kind else real
+            lines.append(f"    {ctype} *{arg} = input(a[{i}], {str(bool(suffix)).lower()}, "
+                         f"{str(ctype == 'size_t').lower()});")
+            free.append(arg)
+            call[arg] = arg
+            call[f"n{arg}"] = f"mxGetNumberOfElements(a[{i}])"
+        else:
+            value = (f"scalar(a[{i}], {str(kind == 'size_t').lower()})"
+                     if kind in {"size_t", "int32_t"} else f"real_scalar(a[{i}])")
+            ctype = real if kind == "double" else kind
+            cast = "" if ctype == "double" else f"({ctype})"
+            lines.append(f"    const {ctype} {arg} = {cast}{value};")
+            call[arg] = arg
+    nx, nk = call.get("nx", call.get("ny")), call["nk"]
+    lines += [f"    const size_t nx = {nx}, nk = {nk};", "    size_t written = 0;",
+              "    RmConvErrorDetail detail = {0};"]
+    call["ny" if "y" in call else "nx"], call["nk"] = "nx", "nk"
+    lines += vector_lengths(name, params, call)
+    for arg, count, ctype in (("scratch", "nscratch",
+                               real if name == "richardson_lucy" else complex_type),
+                              ("history", "nk == 0 ? 0 : nk - 1", real),
+                              ("lane", "add_size(nx, nout)", real), ("out", "nout", real)):
+        if not any(p.endswith(f"*{arg}") for p in params):
+            continue
+        if arg not in {"scratch", "out"}:
+            lines.append(f"    const size_t n{arg} = {count};")
+        lines.append(f"    {ctype} *{arg} = buffer({count}, sizeof({ctype}));")
+        call[arg], call[f"n{arg}"] = arg, f"n{arg}"
+        free.append(arg)
+    call.update(written="&value" if name == "tikhonov_gcv" else "&written", detail="&detail")
+    if name == "tikhonov_gcv":
+        lines.append(f"    {real} value = 0;")
+    args = ", ".join(call[p.rsplit(" ", 1)[1].lstrip("*")] for p in params)
+    lines += [f"    check_code(rm_conv_{name}{suffix}({args}), &detail);"]
+    if name == "tikhonov_gcv":
+        lines += ["    written = 1;", f"    const {real} *out = &value;"]
+    lines += [(f"    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, "
+              f"{'mxSINGLE_CLASS' if suffix else 'mxDOUBLE_CLASS'}, mxREAL);"),
+              f"    memcpy(mxGetData(result), out, written * sizeof({real}));"]
+    lines += [f"    mxFree({arg});" for arg in free]
+    lines.append("    return result;")
+    return (f"static mxArray *vector_{name}{suffix}(const mxArray **a) {{\n"
+                  + "\n".join(lines) + "\n}\n")
+
+
+def vector_adapter(name: str, params: list[str]) -> tuple[str, str, int]:
+    """Build typed slice adapters, with private caller-owned work buffers."""
+    inputs = []
+    for param in params:
+        kind, arg = param.rsplit(" ", 1)
+        arg = arg.lstrip("*")
+        if arg in {"detail", "written", "out", "scratch", "history", "lane"}:
+            continue
+        if arg.startswith("n") and arg != "nsr":
+            continue
+        inputs.append((kind, arg))
+    arguments = ", ".join(arg for _, arg in inputs)
+    wrapper = (
+        f"function result = {name}({arguments})\n% {name.upper()} Call the C {name} function.\n"
+        f"%   result = ricemath.conv.{name}({arguments})\n"
+        "%   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.\n"
+        "%   lens and shape contain integer lengths; shape has two entries; axis is zero-based.\n"
+        "%   Output: column vector, single if any input is single; GCV returns a scalar.\n"
+        "%   Work buffers are private; FIR history starts at zero on every call.\n"
+        "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
+        + COPYRIGHT + f"\n    result = ricemath_conv_call('{name}', {{{arguments}}});\nend\n")
+    bodies = [typed_vector(name, params, inputs, precision)
+              for precision in (("", "double", "RmConvComplex"),
+                                ("_f32", "float", "RmConvComplex_f32"))]
+    bodies.append(f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single) {{\n"
+                  f"    return single ? vector_{name}_f32(a) : vector_{name}(a);\n}}\n")
+    return "".join(bodies), wrapper, len(inputs)
 
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
@@ -20,7 +143,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             continue
         params = signature.split(", ")
         if len(re.findall(r"\*", signature)) != 2 or "const " in signature:
-            skipped.append(name)
+            adapter, wrapper, count = vector_adapter(name, params)
+            adapters.append(adapter)
+            files[f"+ricemath/+conv/{name}.m"] = wrapper
+            entries.append(f'    {{"{name}", {count}, NULL, vector_{name}_dispatch}},\n')
             continue
         inputs = [param.rsplit(" ", 1) for param in params[:-2]]
         output_type = params[-2].split(" *")[0]
@@ -34,7 +160,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"    int32_t code = single ? rm_conv_{name}_f32({call}) "
             f": rm_conv_{name}({call});\n"
             "    *out = (double)value;\n    return code;\n}\n")
-        entries.append(f'    {{"{name}", {len(inputs)}, call_{name}}},\n')
+        entries.append(f'    {{"{name}", {len(inputs)}, call_{name}, NULL}},\n')
         arguments = ", ".join(item[1] for item in inputs)
         help_inputs = "".join(
             f"%   {param}: real integer array ({'samples' if kind == 'size_t' else 'code'}).\n"
@@ -68,7 +194,8 @@ def main() -> int:
     args = parser.parse_args()
     files, names, skipped = generate()
     if args.list or args.list_skipped:
-        print("\n".join(skipped if args.list_skipped else names))
+        for name in skipped if args.list_skipped else names:
+            print(name)
         return 0
     paths = {str(path.relative_to(OUTPUT)) for path in OUTPUT.rglob("*") if path.is_file()}
     failed = False
