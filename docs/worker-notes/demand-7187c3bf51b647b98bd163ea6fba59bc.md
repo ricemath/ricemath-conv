@@ -15,3 +15,5 @@ Gate stopped at staticcheck because its default cache is read-only. I will rerun
 Gate retry is running with a writable /tmp cache. The patch remains one local include suppression plus its baseline entry; no gate changes.
 Staticcheck and golangci-lint pass with the writable cache; the gate is continuing language-binding tests.
 Go race tests and benchmarks pass; the unchanged gate is running its cross-build and remaining binding checks.
+Cross builds passed and the gate reached Perl checks. I am waiting for the remaining checks without changing the implementation.
+Perl and MATLAB/Octave passed; the gate reached Excel checks. The Windows-target-dependent XLL replay cannot run in this environment.
