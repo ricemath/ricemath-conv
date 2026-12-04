@@ -1,5 +1,10 @@
 #include "xll_abi.h"
 #include "ricemath_conv.h"
+#include <minwindef.h>
+#include <winnt.h>
+#include <winnls.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
 #include <stdint.h>
 #include <stddef.h>
 #include <math.h>

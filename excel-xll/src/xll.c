@@ -1,5 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_conv.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <stdint.h>
 #include <stddef.h>
 #include <math.h>
