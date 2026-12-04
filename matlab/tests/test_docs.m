@@ -1,7 +1,6 @@
 function test_docs(document)
     % TEST_DOCS Check the script, output lines, and exported function names.
     % Copyright (c) 2026 Kevin J. Rice
-
     if nargin == 0
         document = fileread('docs/matlab.md');
     end
@@ -28,11 +27,9 @@ function test_docs(document)
                'Missing API function %s', name{1});
     end
 end
-
 %!test
 %! % Given the document, when the example runs, then code, output and API agree.
 %! test_docs();
-
 %!test
 %! % Given an altered output line, when checked, then the failure names that line.
 %! document = fileread('docs/matlab.md');
