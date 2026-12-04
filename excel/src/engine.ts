@@ -29,8 +29,10 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof ConvError)) throw error;
-    const code = error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
-      ? ExcelErrorCode.NUM : ExcelErrorCode.VALUE;
+    const code =
+      error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
+        ? ExcelErrorCode.NUM
+        : ExcelErrorCode.VALUE;
     throw errorFactory(code, `${error.input || "length"}: ${error.reason || error.code}`);
   }
 }
@@ -38,7 +40,12 @@ export function call<T>(fn: () => T): T {
 /** Check a whole number before passing it to the wasm32 wrapper. */
 export function integer(value: number, name: string, min = 1, max = 2 ** 32 - 1): number {
   if (!Number.isInteger(value) || value < min || value > max) {
-    throw new ConvError(STATUS.INVALID_INPUT, "invalid_input", name, `expected integer ${min}..${max}`);
+    throw new ConvError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      name,
+      `expected integer ${min}..${max}`,
+    );
   }
   return value;
 }

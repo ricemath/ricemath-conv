@@ -9,7 +9,9 @@ import { call, engine, integer } from "./engine.ts";
  * @returns Output length in samples.
  */
 export function output_len(nx: number, nk: number, mode: number): number {
-  return call(() => engine().f64.outputLen(integer(nx, "nx"), integer(nk, "nk"), integer(mode, "mode", 0, 2)));
+  return call(() =>
+    engine().f64.outputLen(integer(nx, "nx"), integer(nk, "nk"), integer(mode, "mode", 0, 2)),
+  );
 }
 
 /**
