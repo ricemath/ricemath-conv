@@ -43,6 +43,7 @@ end
 %!     end
 %! end
 %! assert(isempty(ricemath.conv.fft_len(zeros(0, 3), 2)));
+%! assert(isequal(ricemath.conv.output_len(2^53, 1, 0), 2^53));
 
 %!test
 %! % Given a stale generated file, when checked, then a diff rejects it.
