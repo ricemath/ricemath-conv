@@ -26,7 +26,9 @@ export async function fixtureKeys(): Promise<Set<string>> {
       .map((f) => `data/${f}`),
   ];
   const rows = await Promise.all(files.map((f) => fields(new URL(f, root))));
-  return new Set(rows.flatMap((file) => file.slice(1).map((row) => `${row[0]}:${row[1]}`)));
+  return new Set(
+    rows.flatMap((file) => file.slice(1).map((row) => `${String(row[0])}:${String(row[1])}`)),
+  );
 }
 export function inputs(keys: string[], packed: number[]): (number | number[][])[] {
   const slices = keys.filter((k) => ["x", "y", "k", "lens", "nsr"].includes(k));
@@ -35,9 +37,9 @@ export function inputs(keys: string[], packed: number[]): (number | number[][])[
   let offset = scalarCount + Math.max(0, slices.length - 1);
   let slice = 0;
   return keys.map((key) => {
-    if (!slices.includes(key)) return packed[scalar++]!;
+    if (!slices.includes(key)) return Number(packed[scalar++]);
     const length =
-      slice < slices.length - 1 ? packed[scalarCount + slice]! : packed.length - offset;
+      slice < slices.length - 1 ? Number(packed[scalarCount + slice]) : packed.length - offset;
     slice++;
     const values = packed.slice(offset, offset + length).map((n) => [n]);
     offset += length;

@@ -19,7 +19,7 @@ await test("every named f64 member has an Excel custom function", () => {
   for (const member of Object.keys(module.f64).filter((m) => m !== "call")) {
     const row = members.find((m) => m[1] === member);
     assert.ok(row, `missing signature: ${member}`);
-    assert.equal(typeof bindings[row[2]!], "function", `missing custom function: ${member}`);
+    assert.equal(typeof bindings[String(row[2])], "function", `missing custom function: ${member}`);
   }
 });
 await test("every f64 fixture result replays through its custom function with equal bits", async () => {
@@ -32,7 +32,7 @@ await test("every f64 fixture result replays through its custom function with eq
   const seen = new Set<string>();
   for (const row of all.filter((r) => r[1] === "f64")) {
     const [, , name, caseName, packed, result, status] = row;
-    assert.ok(name && packed && result && status);
+    assert.ok(name && caseName && packed && result && status);
     const at = `${name}:${caseName}`;
     assert.ok(known.has(at), `unknown fixture: ${at}`);
     const member = members.find((m) => m[2] === name);
@@ -41,7 +41,7 @@ await test("every f64 fixture result replays through its custom function with eq
       unbound++;
       continue;
     }
-    const args = inputs(member[3]!.split(" "), numbers(packed));
+    const args = inputs(String(member[3]).split(" "), numbers(packed));
     if (status !== "0") {
       assert.throws(
         () => Reflect.apply(fn, undefined, args),
@@ -49,11 +49,16 @@ await test("every f64 fixture result replays through its custom function with eq
         at,
       );
     } else {
-      const actual: unknown = Reflect.apply(fn, undefined, args);
+      let actual: unknown;
+      assert.doesNotThrow(() => {
+        actual = Reflect.apply(fn, undefined, args);
+      }, at);
       const values: unknown[] = Array.isArray(actual) ? (actual as unknown[]).flat() : [actual];
       const expected = numbers(result);
       assert.equal(values.length, expected.length, at);
-      expected.forEach((v, i) => assert.ok(Object.is(values[i], v), `${at} sample ${String(i)}`));
+      expected.forEach((v, i) => {
+        assert.ok(Object.is(values[i], v), `${at} sample ${String(i)}`);
+      });
     }
     replayed++;
     seen.add(name);
