@@ -146,3 +146,10 @@ test('Given the gate text, when read, then a SKIPPED line names only a missing r
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|if rustup target|command -v cc/);
   assert.equal((gate.match(/rustup target list --installed/g) ?? []).length, 1);
 });
+
+test('Given a hash without a tag, when pin validation runs, then it fails', () => {
+  assertFailure(
+    runGate({ workflow: `    - uses: actions/checkout@${'a'.repeat(40)}\n` }),
+    'workflow action must use a full commit hash and tag comment',
+  );
+});
