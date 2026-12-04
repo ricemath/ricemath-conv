@@ -16,3 +16,4 @@ A new focused XLL header regression reproduces the include-cleaner failure. Addi
 The focused regression confirms a Clang/MinGW size_t provider problem. Alternative target-header options have not fixed it; I am testing direct standard-header order without weakening lint.
 Root cause found: -isystem placed MinGW compatibility headers ahead of Clang standard headers. The focused trial passes with -idirafter; I applied that one-flag correction and retained all lint checks.
 All 51 Node regressions pass after the header-order correction, including the new reproducer. The complete gate is rerunning with the same writable-cache environment.
+The corrected gate has passed Rust, Go, C, WebAssembly, Perl, and MATLAB checks again; Excel and XLL validation continue. The focused regression still passes with all original lint checks enabled.
