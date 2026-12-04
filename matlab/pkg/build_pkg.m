@@ -1,7 +1,6 @@
 function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG Stage a binary Octave package outside the source checkout.
     % Copyright (c) 2026 Kevin J. Rice
-
     repo = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     assert(exist(mex_file, 'file') ~= 0, 'MEX file does not exist');
     candidate = make_absolute_filename(out_dir);
