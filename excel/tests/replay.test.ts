@@ -74,15 +74,11 @@ await test("every f64 fixture result replays through its custom function with eq
       excluded++;
       continue;
     }
+    const invoke = (): unknown => Reflect.apply(fn, undefined, args);
     if (status !== "0") {
-      assert.throws(
-        () => Reflect.apply(fn, undefined, args),
-        Number(status) <= 2 ? /#NUM!/ : /#VALUE!/,
-        at,
-      );
+      assert.throws(invoke, Number(status) <= 2 ? /#NUM!/ : /#VALUE!/, at);
     } else {
-      const actual: unknown = Reflect.apply(fn, undefined, args);
-      const values: unknown[] = Array.isArray(actual) ? (actual as unknown[]).flat() : [actual];
+      const values = [invoke()].flat(2);
       assert.equal(values.map((v) => bits(Number(v))).join(",") || "-", result, at);
     }
     replayed++;

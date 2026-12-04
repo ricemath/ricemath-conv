@@ -59,6 +59,32 @@ const dimensions = (shape: Range): [number, number] => {
 const lengths = (lens: Range): number[] => lens.flat().map((n) => idx(n, "lens"));
 const samples = (fn: () => number[]): Range => call(() => fn().map((v) => [v]));
 const modeCode = (mode: number): number => idx(mode, "mode", 0, 2);
+const linear =
+  (
+    member:
+      | "convolve"
+      | "correlate"
+      | "fftconvolve"
+      | "fftcorrelate"
+      | "oaconvolve"
+      | "oacorrelate"
+      | "convolveAuto"
+      | "correlateAuto",
+  ) =>
+  (x: Range, k: Range, mode: number): Range =>
+    samples(() => f64()[member](x.flat(), k.flat(), modeCode(mode)));
+const along =
+  (member: "convolveAxis" | "correlateAxis"): Axis =>
+  (x, shape, axis, k, mode) =>
+    samples(() =>
+      f64()[member](
+        x.flat(),
+        ...dimensions(shape),
+        idx(axis, "axis", 0, 1),
+        k.flat(),
+        modeCode(mode),
+      ),
+    );
 /** Return overlap-add scratch length.
  * @customfunction OA_SCRATCH_LEN
  * @param nx Signal length in samples, integer 1..4294967295.
@@ -121,64 +147,56 @@ export const circular_correlate_2d = (x: Range, rows: number, k: Range, k_rows: 
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in sample product units. */
-export const convolve = (x: Range, k: Range, mode: number): Range =>
-  samples(() => f64().convolve(x.flat(), k.flat(), modeCode(mode)));
+export const convolve = linear("convolve");
 /** Compute direct linear correlation.
  * @customfunction CORRELATE
  * @param x Nonempty signal samples in row order, IEEE doubles.
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in sample product units. */
-export const correlate = (x: Range, k: Range, mode: number): Range =>
-  samples(() => f64().correlate(x.flat(), k.flat(), modeCode(mode)));
+export const correlate = linear("correlate");
 /** Compute FFT linear convolution.
  * @customfunction FFTCONVOLVE
  * @param x Nonempty signal samples in row order, IEEE doubles.
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in sample product units. */
-export const fftconvolve = (x: Range, k: Range, mode: number): Range =>
-  samples(() => f64().fftconvolve(x.flat(), k.flat(), modeCode(mode)));
+export const fftconvolve = linear("fftconvolve");
 /** Compute FFT linear correlation.
  * @customfunction FFTCORRELATE
  * @param x Nonempty signal samples in row order, IEEE doubles.
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in sample product units. */
-export const fftcorrelate = (x: Range, k: Range, mode: number): Range =>
-  samples(() => f64().fftcorrelate(x.flat(), k.flat(), modeCode(mode)));
+export const fftcorrelate = linear("fftcorrelate");
 /** Compute overlap-add convolution.
  * @customfunction OACONVOLVE
  * @param x Nonempty signal samples in row order, IEEE doubles.
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in sample product units. */
-export const oaconvolve = (x: Range, k: Range, mode: number): Range =>
-  samples(() => f64().oaconvolve(x.flat(), k.flat(), modeCode(mode)));
+export const oaconvolve = linear("oaconvolve");
 /** Compute overlap-add correlation.
  * @customfunction OACORRELATE
  * @param x Nonempty signal samples in row order, IEEE doubles.
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in sample product units. */
-export const oacorrelate = (x: Range, k: Range, mode: number): Range =>
-  samples(() => f64().oacorrelate(x.flat(), k.flat(), modeCode(mode)));
+export const oacorrelate = linear("oacorrelate");
 /** Choose a method and convolve.
  * @customfunction CONVOLVE_AUTO
  * @param x Nonempty signal samples in row order, IEEE doubles.
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in sample product units. */
-export const convolve_auto = (x: Range, k: Range, mode: number): Range =>
-  samples(() => f64().convolveAuto(x.flat(), k.flat(), modeCode(mode)));
+export const convolve_auto = linear("convolveAuto");
 /** Choose a method and correlate.
  * @customfunction CORRELATE_AUTO
  * @param x Nonempty signal samples in row order, IEEE doubles.
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in sample product units. */
-export const correlate_auto = (x: Range, k: Range, mode: number): Range =>
-  samples(() => f64().correlateAuto(x.flat(), k.flat(), modeCode(mode)));
+export const correlate_auto = linear("correlateAuto");
 /** Return deterministic operation cost.
  * @customfunction METHOD_COST
  * @param method Unitless code: 0 direct, 1 FFT, 2 overlap-add.
@@ -234,16 +252,7 @@ export const convolve_batch = (x: Range, lens: Range, k: Range, mode: number): R
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in row order, in sample product units. */
-export const convolve_axis: Axis = (x, shape, axis, k, mode) =>
-  samples(() =>
-    f64().convolveAxis(
-      x.flat(),
-      ...dimensions(shape),
-      idx(axis, "axis", 0, 1),
-      k.flat(),
-      modeCode(mode),
-    ),
-  );
+export const convolve_axis = along("convolveAxis");
 /** Process concatenated jagged signals.
  * @customfunction CORRELATE_BATCH
  * @param x Nonempty signal samples in row order, IEEE doubles.
@@ -261,16 +270,7 @@ export const correlate_batch = (x: Range, lens: Range, k: Range, mode: number): 
  * @param k Nonempty kernel samples in row order, IEEE doubles.
  * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
  * @returns Column in row order, in sample product units. */
-export const correlate_axis: Axis = (x, shape, axis, k, mode) =>
-  samples(() =>
-    f64().correlateAxis(
-      x.flat(),
-      ...dimensions(shape),
-      idx(axis, "axis", 0, 1),
-      k.flat(),
-      modeCode(mode),
-    ),
-  );
+export const correlate_axis = along("correlateAxis");
 /** Compute full one-shot overlap-save convolution.
  * @customfunction OVERLAP_SAVE
  * @param x Nonempty signal samples in row order, IEEE doubles.
