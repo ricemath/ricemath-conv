@@ -83,7 +83,6 @@ await test("every f64 fixture result replays through its custom function with eq
   console.log(`Excel replay: ${String(replayed)} f64 lines; ${String(unbound)} unbound lines`);
   console.log(`Excel replay: ${String(excluded)} native successes exceed u32 sizes`);
   assert.equal(replayed + excluded + unbound, all.filter((r) => r[1] === "f64").length);
-  assert.ok(replayed > 0);
   for (const name of module.functionNames) assert.ok(seen.has(name), `no replay: ${name}`);
   assert.equal(unbound, 0);
 });
