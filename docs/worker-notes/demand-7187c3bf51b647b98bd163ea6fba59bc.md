@@ -17,3 +17,4 @@ Staticcheck and golangci-lint pass with the writable cache; the gate is continui
 Go race tests and benchmarks pass; the unchanged gate is running its cross-build and remaining binding checks.
 Cross builds passed and the gate reached Perl checks. I am waiting for the remaining checks without changing the implementation.
 Perl and MATLAB/Octave passed; the gate reached Excel checks. The Windows-target-dependent XLL replay cannot run in this environment.
+Final: gate exits 0 and ends GATE GREEN with XDG_CACHE_HOME=/tmp/conv-xll-cache. MinGW strict GCC, full clang-tidy, cppcheck, and lint baseline pass. Unsuppressed include fails as expected. XLL wine replay was skipped because x86_64-pc-windows-gnu is not installed; no replayed-line count is claimed.
