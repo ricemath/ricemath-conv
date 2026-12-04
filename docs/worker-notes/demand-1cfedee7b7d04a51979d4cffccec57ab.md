@@ -6,3 +6,4 @@ The only new file is .github/workflows/gate-prerequisites.mjs (node:test): one m
 
 Leave file-not-present guards (no C/JS files, excel/manifest.xml, excel/tools/addin.mjs). Drop tool-skip paths and the have/have_go/xll_ready helpers. Office.js tools under RICEMATH_JS_TOOLS become required.
 - 2026-12-04T17:25:40Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-1cfedee7b7d04a51979d4cffccec57ab.md.
+- 2026-12-04T17:26:41Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-1cfedee7b7d04a51979d4cffccec57ab.md.
