@@ -1,4 +1,4 @@
-function result = choose_method(nx, nk, complex, finite)
+function [result, err] = choose_method(nx, nk, complex, finite)
 % CHOOSE_METHOD Call the C choose_method function.
 %   result = ricemath.conv.choose_method(nx, nk, complex, finite)
 %   nx: real integer array (samples).
@@ -9,5 +9,5 @@ function result = choose_method(nx, nk, complex, finite)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('choose_method', nx, nk, complex, finite);
+    [result, err] = ricemath_conv_call(nargout, 'choose_method', nx, nk, complex, finite);
 end

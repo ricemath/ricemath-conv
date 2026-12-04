@@ -1,4 +1,4 @@
-function result = fftcorrelate(x, k, mode)
+function [result, err] = fftcorrelate(x, k, mode)
 % FFTCORRELATE Call the C fftcorrelate function.
 %   result = ricemath.conv.fftcorrelate(x, k, mode)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = fftcorrelate(x, k, mode)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('fftcorrelate', {x, k, mode});
+    [result, err] = ricemath_conv_call(nargout, 'fftcorrelate', {x, k, mode});
 end

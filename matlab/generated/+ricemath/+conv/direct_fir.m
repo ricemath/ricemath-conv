@@ -1,4 +1,4 @@
-function result = direct_fir(x, k)
+function [result, err] = direct_fir(x, k)
 % DIRECT_FIR Call the C direct_fir function.
 %   result = ricemath.conv.direct_fir(x, k)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = direct_fir(x, k)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('direct_fir', {x, k});
+    [result, err] = ricemath_conv_call(nargout, 'direct_fir', {x, k});
 end
