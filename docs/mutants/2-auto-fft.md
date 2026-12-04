@@ -58,3 +58,6 @@ features and finish in 0.00 seconds. The checkout's Perl example does not pass
 the committed file: `my @full` needs one extra alignment space before `=`.
 That example is outside this row's permitted test and documentation paths;
 correcting it requires an owner-approved scope exception.
+The retained-review gate rerun exited 1; `GATE GREEN` is not established for
+this checkout. The independent formatter comparison above reproduces the
+reviewed failure without changing the protected example.
