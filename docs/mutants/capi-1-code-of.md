@@ -50,3 +50,5 @@ allowed files. That file is unchanged. The first gate attempt also encountered
 a read-only staticcheck cache; rerunning with `XDG_CACHE_HOME` and
 `GOLANGCI_LINT_CACHE` under `target/` resolved that environment error.
 The gate did not reach `GATE GREEN`; no checks were disabled.
+The remaining declared Perl runtime test step was checked separately and
+reported SKIPPED because `FFI::Platypus=2.00` is not installed.
