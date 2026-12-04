@@ -1,5 +1,6 @@
 Name: ricemath-conv
 Version: 0.1.0
+Date: 2026-12-04
 Author: Copyright (c) 2026 Kevin J. Rice
 Maintainer: Copyright (c) 2026 Kevin J. Rice
 Title: Convolution and deconvolution through the RiceMath C library

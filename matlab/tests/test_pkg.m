@@ -1,20 +1,32 @@
-function test_pkg()
-    % TEST_PKG Install and exercise a package without the checkout on the path.
+function test_pkg(root, mex_file)
+    % TEST_PKG Isolate pkg settings in a child Octave process.
     % Copyright (c) 2026 Kevin J. Rice
 
-    root = tempname();
-    mkdir(root);
-    old_path = path();
-    [prefix, archprefix] = pkg('prefix');
-    list = pkg('local_list');
-    cleanup = onCleanup(@() restore_package(root, old_path, prefix, archprefix, list));
-    addpath('matlab/pkg');
-    archive = build_pkg(fullfile(root, 'build'), which('ricemath_conv_mex'));
+    if nargin == 0
+        root = tempname();
+        mkdir(root);
+        cleanup = onCleanup(@() rmdir(root, 's'));
+        tests = fullfile(pwd(), 'matlab', 'tests');
+        expression = sprintf(['addpath(''%s''); try; test_pkg(''%s'', ''%s''); ', ...
+                              'catch fault; disp(fault.message); exit(1); end; exit(0);'], ...
+                             strrep(tests, '''', ''''''), root, ...
+                             strrep(which('ricemath_conv_mex'), '''', ''''''));
+        quoted = strrep(expression, '''', '''"''"''');
+        [status, output] = system(['octave --no-gui --norc --quiet --eval ''', quoted, '''']);
+        assert(status == 0, '%s', output);
+        return
+    end
+    checkout = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    addpath(fullfile(checkout, 'matlab', 'pkg'));
+    archive = build_pkg(fullfile(root, 'build'), mex_file);
     assert(exist(archive, 'file') == 2);
     pkg('prefix', fullfile(root, 'install'), fullfile(root, 'arch'));
     pkg('local_list', fullfile(root, 'packages'));
     pkg('install', '-local', archive);
-    rmpath('matlab/src', 'matlab/generated', 'target/matlab');
+    addpath(fullfile(checkout, 'matlab', 'src'), fullfile(checkout, 'matlab', 'generated'), ...
+            fullfile(checkout, 'target', 'matlab'));
+    rmpath(fullfile(checkout, 'matlab', 'src'), fullfile(checkout, 'matlab', 'generated'), ...
+           fullfile(checkout, 'target', 'matlab'));
     clear ricemath_conv_mex;
     pkg('load', 'ricemath-conv');
     assert(strncmp(which('ricemath_conv_mex'), root, numel(root)));
@@ -22,19 +34,6 @@ function test_pkg()
     [result, err] = ricemath.conv.convolve(single([1, 2]), single(1), 0);
     assert(isequal(result, single([1; 2])) && isempty(err));
     pkg('uninstall', '-local', 'ricemath-conv');
-    clear cleanup;
-    assert(exist(root, 'dir') == 0);
-end
-
-function restore_package(root, old_path, prefix, archprefix, list)
-    % Restore caller package settings even after an assertion failure.
-    clear ricemath_conv_mex;
-    path(old_path);
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', list);
-    if exist(root, 'dir')
-        rmdir(root, 's');
-    end
 end
 
 %!test
