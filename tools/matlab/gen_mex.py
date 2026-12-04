@@ -15,7 +15,7 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
     lines = []
     length = "nx"
     if "batch" in name:
-        lines += ["    nout = 0; size_t longest = 0;",
+        lines += ["    size_t nout = 0; size_t longest = 0;",
                   f"    for (size_t i = 0; i < {call['nlens']}; ++i) {{",
                   "        nout = add_size(nout, output_size(lens[i], nk, mode));",
                   "        if (lens[i] > longest) { longest = lens[i]; }", "    }"]
@@ -25,12 +25,14 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
                   ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
                    '"Invalid shape or axis");'),
                   "    }", "    const size_t longest = shape[axis];",
-                  "    nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);"]
+                  "    const size_t nout = mul_size(output_size(longest, nk, mode), shape[1 - axis]);"]
         length = "longest"
     elif "mode" in call:
-        lines.append("    nout = output_size(nx, nk, mode);")
+        lines.append("    const size_t nout = output_size(nx, nk, mode);")
     elif name in {"overlap_save", "direct_fir"}:
-        lines.append("    nout = output_size(nx, nk, 0);")
+        lines.append("    const size_t nout = output_size(nx, nk, 0);")
+    elif "double *out" in params:
+        lines.append("    const size_t nout = nx;")
     if "RmConvComplex *scratch" in params:
         if name == "overlap_save":
             helper_args = "nk, block"
@@ -38,12 +40,14 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
         elif "y" in call:
             helper_args, helper = "nx", "wiener_scratch_len"
         else:
-            helper_args, helper = f"{length}, nk", "fft_scratch_len"
+            helper_args = f"{length}, nk"
+            helper = "oa_scratch_len" if name.startswith("oa") else "fft_scratch_len"
         guard = "if (longest != 0) " if "batch" in name else ""
+        lines.append("    size_t nscratch = 0;")
         lines.append(f"    {guard}{{ check_code(rm_conv_{helper}({helper_args}, "
                      "&nscratch, &detail), &detail); }")
     elif name == "richardson_lucy":
-        lines.append("    nscratch = mul_size(nx, 2);")
+        lines.append("    const size_t nscratch = mul_size(nx, 2);")
     return lines
 
 
@@ -71,8 +75,6 @@ def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
     lines += [f"    const size_t nx = {nx}, nk = {nk};", "    size_t written = 0;",
               "    RmConvErrorDetail detail = {0};"]
     call["ny" if "y" in call else "nx"], call["nk"] = "nx", "nk"
-    lines += ["    size_t nout = nx;"] if "double *out" in params else []
-    lines += ["    size_t nscratch = 0;"] if "size_t nscratch" in params else []
     lines += vector_lengths(name, params, call)
     for arg, count, ctype in [("scratch", "nscratch",
                                real if name == "richardson_lucy" else complex_type),
@@ -91,7 +93,7 @@ def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
     args = ", ".join(call[p.rsplit(" ", 1)[1].lstrip("*")] for p in params)
     lines += [f"    check_code(rm_conv_{name}{suffix}({args}), &detail);"]
     if name == "tikhonov_gcv":
-        lines += ["    written = 1;", f"    {real} *out = &value;"]
+        lines += ["    written = 1;", f"    const {real} *out = &value;"]
     lines += [(f"    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, "
               f"{'mxSINGLE_CLASS' if suffix else 'mxDOUBLE_CLASS'}, mxREAL);"),
               f"    memcpy(mxGetData(result), out, written * sizeof({real}));"]
