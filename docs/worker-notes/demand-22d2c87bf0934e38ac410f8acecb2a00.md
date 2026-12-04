@@ -13,3 +13,4 @@ All 153 Perl tests pass, including the retained missing-Test2 regression. MATLAB
 The gate now fails at XLL clang-tidy: include-cleaner rejects size_t although both files include stddef.h. I am checking the cross-target system-header configuration before changing the gate.
 I am testing clang-tidy with the MinGW compiler builtin headers ahead of the target system headers, to resolve the size_t provider without disabling any lint.
 A new focused XLL header regression reproduces the include-cleaner failure. Adding GCC intrinsic headers introduces compiler errors, so I rejected that approach and am checking Clang target-header options.
+The focused regression confirms a Clang/MinGW size_t provider problem. Alternative target-header options have not fixed it; I am testing direct standard-header order without weakening lint.
