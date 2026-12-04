@@ -85,13 +85,11 @@ function xmlTags(xml) {
     tags = [];
   let roots = 0;
   const clean = xml.replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>/g, "");
+  if (/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(clean))
+    fail("Malformed XML entity");
   for (const part of clean.split(/(<[^>]*>)/).filter(Boolean)) {
     if (!part.startsWith("<")) {
-      if (
-        (!stack.length && part.trim()) ||
-        /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(part)
-      )
-        fail("Malformed XML text");
+      if (!stack.length && part.trim()) fail("Malformed XML text");
       continue;
     }
     const match = /^<(\/?)([\w:.-]+)((?:\s+[\w:.-]+="[^"<>]*")*)\s*(\/?)>$/.exec(part);
