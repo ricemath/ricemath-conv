@@ -1,6 +1,6 @@
 function result = ricemath_conv_call(name, varargin)
-% RICEMATH_CONV_CALL Broadcast real arrays and call the MEX gateway.
-% Copyright (c) 2026 Kevin J. Rice
+    % RICEMATH_CONV_CALL Broadcast real arrays and call the MEX gateway.
+    % Copyright (c) 2026 Kevin J. Rice
 
     shape = 0;
     use_single = false;

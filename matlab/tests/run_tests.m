@@ -1,6 +1,6 @@
 function failures = run_tests()
-% RUN_TESTS Run every Octave test block and return the failure count.
-% Copyright (c) 2026 Kevin J. Rice
+    % RUN_TESTS Run every Octave test block and return the failure count.
+    % Copyright (c) 2026 Kevin J. Rice
 
     failures = 0;
     files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));
