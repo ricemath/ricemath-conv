@@ -51,7 +51,12 @@ export function bits(value: number): string {
 }
 
 /** Native success cannot replay when an integer input or returned count exceeds wasm32. */
-export function exceedsWasmSize(keys: string[], packed: number[], result: number[], status: string): boolean {
+export function exceedsWasmSize(
+  keys: string[],
+  packed: number[],
+  result: number[],
+  status: string,
+): boolean {
   if (status !== "0") return false;
   const slices = ["x", "y", "k", "lens", "nsr"];
   const scalars = keys.filter((key) => !slices.includes(key));
