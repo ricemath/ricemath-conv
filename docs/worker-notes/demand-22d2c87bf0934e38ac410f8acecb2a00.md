@@ -8,3 +8,4 @@ Rust workspace tests, no_std tests, docs, validation report, and thumb target bu
 The full gate stopped because staticcheck cannot write its default cache outside the checkout. I will rerun with XDG_CACHE_HOME in /tmp, leaving all checks unchanged.
 The gate rerun uses a writable temporary cache; prerequisite regression tests passed again. I am waiting for the remaining toolchain checks.
 The writable-cache run passes staticcheck and golangci-lint with zero issues; Go race tests and cross builds are running. No source edits have been needed.
+Go race tests and every cross build passed. The gate is validating C, WebAssembly, Perl, MATLAB, Excel, and XLL integration checks.
