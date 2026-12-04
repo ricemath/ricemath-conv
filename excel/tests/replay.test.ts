@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/conv.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { bits, exceedsWasmSize, fields, fixtureKeys, inputs, numbers } from "./lib/fixtures.ts";
+import { bits, oversized, fields, fixtureKeys, inputs, numbers } from "./lib/fixtures.ts";
 const path = process.env.RICEMATH_CONV_RESULTS;
 assert.ok(path, "RICEMATH_CONV_RESULTS must name the native fixture results");
 const wasm = process.env.RICEMATH_CONV_WASM;
@@ -27,15 +27,15 @@ await test("method_cost rejects counts above u32 instead of saturating", () => {
 });
 await test("only successful native rows with oversized integer sizes are excluded", () => {
   const max = 4294967295;
-  assert.equal(exceedsWasmSize(["nx", "nk"], [max, 1], [max], "0"), false);
-  assert.equal(exceedsWasmSize(["nx", "nk"], [max + 1, 1], [max + 1], "0"), true);
-  assert.equal(exceedsWasmSize(["nx", "nk"], [max + 1, 1], [], "1"), false);
+  assert.equal(oversized(["nx", "nk"], [max, 1], [max], "0"), false);
+  assert.equal(oversized(["nx", "nk"], [max + 1, 1], [max + 1], "0"), true);
+  assert.equal(oversized(["nx", "nk"], [max + 1, 1], [], "1"), false);
   assert.equal(
-    exceedsWasmSize(["method", "nx", "nk", "complex"], [0, 65537, 65537, 0], [2 * 65537 ** 2], "0"),
+    oversized(["method", "nx", "nk", "complex"], [0, 65537, 65537, 0], [2 * 65537 ** 2], "0"),
     true,
   );
-  assert.equal(exceedsWasmSize(["x", "k"], [1, max + 1, 1], [max + 1], "0"), false);
-  assert.equal(exceedsWasmSize(["y", "k", "lambda"], [max + 1, 1, 1, 1], [max + 1], "0"), false);
+  assert.equal(oversized(["x", "k"], [1, max + 1, 1], [max + 1], "0"), false);
+  assert.equal(oversized(["y", "k", "lambda"], [max + 1, 1, 1, 1], [max + 1], "0"), false);
 });
 await test("every named f64 member has an Excel custom function", () => {
   for (const member of Object.keys(module.f64).filter((m) => m !== "call")) {
@@ -52,7 +52,7 @@ await test("every f64 fixture result replays through its custom function with eq
   assert.equal(Number(rows.at(-1)?.[0]?.split(" ")[1]), all.length, "complete native results");
   let replayed = 0;
   let unbound = 0;
-  let oversized = 0;
+  let excluded = 0;
   const seen = new Set<string>();
   for (const row of all.filter((r) => r[1] === "f64")) {
     const [, , name, caseName, packed, result, status] = row;
@@ -67,9 +67,9 @@ await test("every f64 fixture result replays through its custom function with eq
     }
     const keys = String(member[3]).split(" ");
     const args = inputs(keys, numbers(packed));
-    if (exceedsWasmSize(keys, numbers(packed), numbers(result), status)) {
+    if (oversized(keys, numbers(packed), numbers(result), status)) {
       assert.throws(() => Reflect.apply(fn, undefined, args), /#NUM!/, at);
-      oversized++;
+      excluded++;
       continue;
     }
     if (status !== "0") {
@@ -87,8 +87,8 @@ await test("every f64 fixture result replays through its custom function with eq
     seen.add(name);
   }
   console.log(`Excel replay: ${String(replayed)} f64 lines; ${String(unbound)} unbound lines`);
-  console.log(`Excel replay: ${String(oversized)} native successes exceed u32 sizes`);
-  assert.equal(replayed + oversized + unbound, all.filter((r) => r[1] === "f64").length);
+  console.log(`Excel replay: ${String(excluded)} native successes exceed u32 sizes`);
+  assert.equal(replayed + excluded + unbound, all.filter((r) => r[1] === "f64").length);
   assert.ok(replayed > 0);
   for (const name of module.functionNames) assert.ok(seen.has(name), `no replay: ${name}`);
   assert.equal(unbound, 0);
