@@ -56,3 +56,6 @@ Retained-review correction: the owner authorized the Perl formatting change.
 `perl/examples/example.pl` now has the extra alignment space before `=` on
 `my @full`, as required by perltidy. Both regression tests pass again with
 the default features and finish in 0.00 seconds.
+The corrected checkout's `tools/gate.sh` exited 0 with final line `GATE GREEN`.
+This run skipped perltidy because it was not installed and skipped the Perl
+runtime tests because FFI::Platypus 2.00 was unavailable.
