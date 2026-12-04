@@ -29,11 +29,41 @@ static const char *const procedures[] = {
 static const char *const types[] = {
 #define LEN2 "QBB$"
 #define LEN3 "QBBB$"
+#define LEN1 "QB$"
+#define COST "QBBBB$"
+#define CHOOSE "QBBBB$"
+#define CIRC "QQQ$"
+#define CIRC2 "QQBQB$"
+#define DIRECT "QQQB$"
+#define FFT "QQQB$"
+#define BATCH "QQQQB$"
+#define AXIS "QQQBQB$"
+#define STREAM "QQQB$"
+#define FIR "QQQ$"
+#define WIENER "QQQB$"
+#define NSR "QQQQ$"
+#define GCV "QQQB$"
+#define RL "QQQB$"
 #define UDF(fn, id, shape, help) shape,
 #include "udf_list.h"
 #undef UDF
 #undef LEN2
 #undef LEN3
+#undef LEN1
+#undef COST
+#undef CHOOSE
+#undef CIRC
+#undef CIRC2
+#undef DIRECT
+#undef FFT
+#undef BATCH
+#undef AXIS
+#undef STREAM
+#undef FIR
+#undef WIENER
+#undef NSR
+#undef GCV
+#undef RL
 };
 static int text_is(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);
@@ -73,6 +103,7 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
         if (result->xltype != xltypeNum || actual_bits != expected_bits) { ++failures; }
     } else if (result->xltype != xltypeErr || result->val.err != xlerrNum) { ++failures; }
 }
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness helpers in this translation unit.
 #define CHECK_LEN2(fn) static void check_##fn(HMODULE module) { \
     typedef XLOPER12 *(WINAPI *Call)(double, double); \
     FARPROC udf_address = GetProcAddress(module, "xll_" #fn); Call call = NULL; \
@@ -104,10 +135,37 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
     check_result(call(10, 4, 0.5), RM_CONV_INVALID_INPUT, 0); \
     check_result(call(10, 4, INFINITY), RM_CONV_INVALID_INPUT, 0); \
 }
+#define CHECK_LEN1(fn) static void check_##fn(HMODULE module) { size_t n=0; int32_t code=rm_conv_##fn(4,&n,NULL); double wire[]={ 4 }; double want[8]={0}; want[0]=(double)n; n=1; struct Operands o={0}; if (code!=0 || !unpack("LEN1",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } free(o.cells); }
+#define CHECK_COST(fn) static void check_##fn(HMODULE module) { size_t n=0; int32_t code=rm_conv_##fn(0,4,1,0,&n,NULL); double wire[]={ 0,4,1,0 }; double want[8]={0}; want[0]=(double)n; n=1; struct Operands o={0}; if (code!=0 || !unpack("COST",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } free(o.cells); }
+#define CHECK_CHOOSE(fn) static void check_##fn(HMODULE module) { size_t n=0; int32_t choice=0; int32_t code=rm_conv_##fn(4,1,0,1,&choice,NULL); double wire[]={ 4,1,0,1 }; double want[8]={0}; want[0]=(double)choice; n=1; struct Operands o={0}; if (code!=0 || !unpack("CHOOSE",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } free(o.cells); }
+#define CHECK_CIRC(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.out, v.no, &n, NULL); double wire[]={ 4,1,2,3,4,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("CIRC",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_CIRC2(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; v.a=2; v.b=1; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.a, v.k, v.nk, v.b, v.out, v.no, &n, NULL); double wire[]={ 2,1,4,1,2,3,4,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("CIRC2",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_DIRECT(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, (int32_t)v.a, v.out, v.no, &n, NULL); double wire[]={ 0,4,1,2,3,4,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("DIRECT",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_FFT(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, (int32_t)v.a, v.scratch, v.ns, v.out, v.no, &n, NULL); double wire[]={ 0,4,1,2,3,4,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("FFT",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_BATCH(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.indices, v.nz, v.k, v.nk, (int32_t)v.a, v.scratch, v.ns, v.out, v.no, &n, NULL); double wire[]={ 0,4,2,1,2,3,4,2,2,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("BATCH",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_AXIS(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.indices, v.b, v.k, v.nk, (int32_t)v.a, v.scratch, v.ns, v.lane, v.nl, v.out, v.no, &n, NULL); double wire[]={ 2,2,1,0,4,1,2,3,4,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("AXIS",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_STREAM(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; v.a=2; v.nl=0; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.a, v.scratch, v.ns, v.lane, v.nl, v.out, v.no, &n, NULL); double wire[]={ 2,4,1,2,3,4,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("STREAM",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_FIR(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; v.nl=0; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.lane, v.nl, v.out, v.no, &n, NULL); double wire[]={ 4,1,2,3,4,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("FIR",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_WIENER(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, 1, v.scratch, v.ns, v.out, v.no, &n, NULL); double wire[]={ 1,4,1,2,3,4,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("WIENER",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_NSR(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; v.nz=4; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.z, v.nz, v.scratch, v.ns, v.out, v.no, &n, NULL); double wire[]={ 4,1,1,2,3,4,1,1,1,1,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("NSR",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_GCV(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; (void)v; size_t n=0; double score=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, 1, v.scratch, v.ns, &score, NULL); double wire[]={ 1,4,1,2,3,4,1 }; double want[8]={0}; want[0]=score; n=1; struct Operands o={0}; if (code!=0 || !unpack("GCV",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#define CHECK_RL(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; v.a=1; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.a, v.lane, v.nl, v.out, v.no, &n, NULL); double wire[]={ 1,4,1,2,3,4,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("RL",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
 #define UDF(fn, id, shape, help) CHECK_##shape(fn)
 #include "udf_list.h"
 #undef UDF
+static int export_coverage(void) {
+    FILE *file=fopen("capi/include/ricemath_conv.h","r");
+    if (file==NULL) { return 1; }
+    char line[2048]; int missing=0;
+    while (fgets(line,sizeof line,file)!=NULL) {
+        char name[128]={0};
+        if (sscanf(line,"int32_t rm_conv_%127[a-zA-Z0-9_]",name)!=1 || strstr(name,"_f32")!=NULL || strcmp(name,"error_kind")==0) { continue; }
+        if (shape_of(name)==NULL) { (void)fprintf(stderr,"XLL missing UDF: rm_conv_%s\n",name); ++missing; }
+    }
+    (void)fclose(file); return missing;
+}
 int main(int argc, char **argv) {
+    failures += export_coverage();
     if (argc < 2) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
@@ -121,10 +179,11 @@ int main(int argc, char **argv) {
 #define UDF(fn, id, shape, help) check_##fn(module);
 #include "udf_list.h"
 #undef UDF
+    failures += replay(module, argc > 2 ? argv[2] : NULL);
     address = GetProcAddress(module, "xlAutoClose"); Lifecycle close = NULL;
     memcpy((void *)&close, (const void *)&address, sizeof close);
     if (close == NULL || close() != 1) { ++failures; }
     (void)FreeLibrary(module);
-    (void)printf("XLL: four registrations and UDF checks, %d failures\n", failures);
+    (void)printf("XLL: 31 registrations and UDF checks, %d failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
