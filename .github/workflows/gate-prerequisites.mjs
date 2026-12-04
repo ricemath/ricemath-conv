@@ -180,3 +180,10 @@ test('Given the XLL harness, when Wine starts it, then LoadLibrary receives a Wi
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+test('Given the XLL link flags, when linked, then the GCC runtime is included statically', () => {
+  const flags = gate.split('\n').find((line) => line.startsWith('XLL_FLAGS='));
+  assert.ok(flags, 'XLL link flags must exist');
+  assert.match(flags, /(?:^|\s)-static-libgcc(?:\s|$)/);
+});
