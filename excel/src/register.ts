@@ -1,0 +1,57 @@
+import { load } from "../../wasm/js/conv.js";
+import { setEngine, setErrorFactory } from "./engine.ts";
+import * as functions from "./functions.ts";
+
+declare const Office: { onReady(callback: () => Promise<void>): void };
+declare const CustomFunctions: {
+  associate(id: string, fn: (typeof functions)[keyof typeof functions]): void;
+  Error: new (code: string, message: string) => Error;
+  ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
+};
+
+export const registrations = {
+  OUTPUT_LEN: functions.output_len,
+  FFT_LEN: functions.fft_len,
+  FFT_SCRATCH_LEN: functions.fft_scratch_len,
+  OA_BLOCK_LEN: functions.oa_block_len,
+  OA_SCRATCH_LEN: functions.oa_scratch_len,
+  STREAM_SCRATCH_LEN: functions.stream_scratch_len,
+  WIENER_SCRATCH_LEN: functions.wiener_scratch_len,
+  CIRCULAR_CONVOLVE: functions.circular_convolve,
+  CIRCULAR_CONVOLVE_2D: functions.circular_convolve_2d,
+  CIRCULAR_CORRELATE: functions.circular_correlate,
+  CIRCULAR_CORRELATE_2D: functions.circular_correlate_2d,
+  CONVOLVE: functions.convolve,
+  CORRELATE: functions.correlate,
+  FFTCONVOLVE: functions.fftconvolve,
+  FFTCORRELATE: functions.fftcorrelate,
+  OACONVOLVE: functions.oaconvolve,
+  OACORRELATE: functions.oacorrelate,
+  CONVOLVE_AUTO: functions.convolve_auto,
+  CORRELATE_AUTO: functions.correlate_auto,
+  METHOD_COST: functions.method_cost,
+  CHOOSE_METHOD: functions.choose_method,
+  CONVOLVE_BATCH: functions.convolve_batch,
+  CONVOLVE_AXIS: functions.convolve_axis,
+  CORRELATE_BATCH: functions.correlate_batch,
+  CORRELATE_AXIS: functions.correlate_axis,
+  OVERLAP_SAVE: functions.overlap_save,
+  DIRECT_FIR: functions.direct_fir,
+  WIENER_DECONVOLVE: functions.wiener_deconvolve,
+  WIENER_DECONVOLVE_NSR: functions.wiener_deconvolve_nsr,
+  TIKHONOV_GCV: functions.tikhonov_gcv,
+  RICHARDSON_LUCY: functions.richardson_lucy,
+};
+
+Office.onReady(async (): Promise<void> => {
+  const response = await fetch(new URL("./ricemath_conv_wasm.wasm", import.meta.url));
+  if (!response.ok) throw new Error(`Module fetch failed: ${String(response.status)}`);
+  setEngine(await load(await response.arrayBuffer()));
+  const codes = {
+    "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
+    "#N/A": CustomFunctions.ErrorCode.notAvailable,
+    "#VALUE!": CustomFunctions.ErrorCode.invalidValue,
+  };
+  setErrorFactory((code, message): Error => new CustomFunctions.Error(codes[code], message));
+  for (const [id, fn] of Object.entries(registrations)) CustomFunctions.associate(id, fn);
+});
