@@ -1,4 +1,4 @@
-function result = overlap_save(x, k, block)
+function [result, err] = overlap_save(x, k, block)
 % OVERLAP_SAVE Call the C overlap_save function.
 %   result = ricemath.conv.overlap_save(x, k, block)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,5 @@ function result = overlap_save(x, k, block)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('overlap_save', {x, k, block});
+    [result, err] = ricemath_conv_call(nargout, 'overlap_save', {x, k, block});
 end

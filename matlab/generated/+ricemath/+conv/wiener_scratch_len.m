@@ -1,4 +1,4 @@
-function result = wiener_scratch_len(ny)
+function [result, err] = wiener_scratch_len(ny)
 % WIENER_SCRATCH_LEN Call the C wiener_scratch_len function.
 %   result = ricemath.conv.wiener_scratch_len(ny)
 %   ny: real integer array (samples).
@@ -6,5 +6,5 @@ function result = wiener_scratch_len(ny)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_conv_call('wiener_scratch_len', ny);
+    [result, err] = ricemath_conv_call(nargout, 'wiener_scratch_len', ny);
 end
