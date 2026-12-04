@@ -79,6 +79,22 @@ static void *input(const mxArray *a, bool single, bool integer)
     return data;
 }
 
+static double real_scalar(const mxArray *a)
+{
+    if (mxGetNumberOfElements(a) != 1) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected a scalar");
+    }
+    return number(a, 0);
+}
+
+static size_t output_size(size_t nx, size_t nk, int32_t mode)
+{
+    size_t count = 0;
+    RmConvErrorDetail detail = {0};
+    check_code(rm_conv_output_len(nx, nk, mode, &count, &detail), &detail);
+    return count;
+}
+
 #include "ricemath_conv_mex_table.h"
 
 static const Entry *lookup(const char *name)
