@@ -69,7 +69,8 @@ static double scalar(const mxArray *a, bool size)
 static void *input(const mxArray *a, bool single, bool integer)
 {
     const size_t count = mxGetNumberOfElements(a);
-    void *data = buffer(count, integer ? sizeof(size_t) : single ? sizeof(float) : sizeof(double));
+    const size_t width = single ? sizeof(float) : sizeof(double);
+    void *data = buffer(count, integer ? sizeof(size_t) : width);
     for (size_t i = 0; i < count; ++i) {
         const double value = number(a, i);
         if (integer) { ((size_t *)data)[i] = (size_t)checked(value, true); }

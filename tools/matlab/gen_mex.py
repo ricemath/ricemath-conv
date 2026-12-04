@@ -39,8 +39,9 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
             helper_args, helper = "nx", "wiener_scratch_len"
         else:
             helper_args, helper = f"{length}, nk", "fft_scratch_len"
-        lines.append(f"    check_code(rm_conv_{helper}({helper_args}, "
-                     "&nscratch, &detail), &detail);")
+        guard = "if (longest != 0) " if "batch" in name else ""
+        lines.append(f"    {guard}{{ check_code(rm_conv_{helper}({helper_args}, "
+                     "&nscratch, &detail), &detail); }")
     elif name == "richardson_lucy":
         lines.append("    nscratch = mul_size(nx, 2);")
     return lines
@@ -63,12 +64,15 @@ def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
             value = (f"scalar(a[{i}], {str(kind == 'size_t').lower()})"
                      if kind in {"size_t", "int32_t"} else f"real_scalar(a[{i}])")
             ctype = real if kind == "double" else kind
-            lines.append(f"    const {ctype} {arg} = ({ctype}){value};")
+            cast = "" if ctype == "double" else f"({ctype})"
+            lines.append(f"    const {ctype} {arg} = {cast}{value};")
             call[arg] = arg
     nx, nk = call.get("nx", call.get("ny")), call["nk"]
-    lines += [f"    const size_t nx = {nx}, nk = {nk};",
-              "    size_t nout = nx, nscratch = 0, written = 0;",
+    lines += [f"    const size_t nx = {nx}, nk = {nk};", "    size_t written = 0;",
               "    RmConvErrorDetail detail = {0};"]
+    call["ny" if "y" in call else "nx"], call["nk"] = "nx", "nk"
+    lines += ["    size_t nout = nx;"] if "double *out" in params else []
+    lines += ["    size_t nscratch = 0;"] if "size_t nscratch" in params else []
     lines += vector_lengths(name, params, call)
     for arg, count, ctype in [("scratch", "nscratch",
                                real if name == "richardson_lucy" else complex_type),
