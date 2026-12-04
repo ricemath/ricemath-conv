@@ -9,3 +9,5 @@ The full gate stopped because staticcheck cannot write its default cache outside
 The gate rerun uses a writable temporary cache; prerequisite regression tests passed again. I am waiting for the remaining toolchain checks.
 The writable-cache run passes staticcheck and golangci-lint with zero issues; Go race tests and cross builds are running. No source edits have been needed.
 Go race tests and every cross build passed. The gate is validating C, WebAssembly, Perl, MATLAB, Excel, and XLL integration checks.
+All 153 Perl tests pass, including the retained missing-Test2 regression. MATLAB passes with 3390 replay rows and zero differences; Excel and XLL are the remaining stages.
+The gate now fails at XLL clang-tidy: include-cleaner rejects size_t although both files include stddef.h. I am checking the cross-target system-header configuration before changing the gate.
