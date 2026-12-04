@@ -108,9 +108,10 @@ await test(
         ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" },
       },
     });
-    globalThis.fetch = async (url): Promise<Response> => {
-      assert.match(String(url), /\/excel\/src\/ricemath_conv_wasm.wasm$/);
-      return new Response(bytes);
+    globalThis.fetch = (url): Promise<Response> => {
+      assert.ok(url instanceof URL);
+      assert.match(url.href, /\/excel\/src\/ricemath_conv_wasm.wasm$/);
+      return Promise.resolve(new Response(bytes));
     };
     try {
       await import("../src/register.ts");
