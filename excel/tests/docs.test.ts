@@ -59,11 +59,18 @@ await test("Given example output, changing any documented line names it", async 
     changed[index] = `${line} changed`;
     const altered = document.replace(expected, `${changed.join("\n")}\n`);
     const lineNumber = document.slice(0, document.indexOf(expected)).split("\n").length + index;
-    assert.throws(() => compareOutput(altered, output), {
-      message: new RegExp(`docs/excel\\.md line ${String(lineNumber)}\\b`),
-    });
+    assert.throws(
+      (): void => {
+        compareOutput(altered, output);
+      },
+      {
+        message: new RegExp(`docs/excel\\.md line ${String(lineNumber)}\\b`),
+      },
+    );
   }
-  assert.throws(() => compareOutput(document.replace(marker, ""), output), /Missing marker/);
+  assert.throws((): void => {
+    compareOutput(document.replace(marker, ""), output);
+  }, /Missing marker/);
 });
 
 await test("Given metadata, every function has an Excel name and Rust target", async (): Promise<void> => {
