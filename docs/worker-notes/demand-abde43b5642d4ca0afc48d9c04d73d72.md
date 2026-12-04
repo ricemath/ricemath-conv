@@ -5,3 +5,4 @@ Intent: make `tools/gate.sh` fail closed on a missing tool or Rust target (no SK
 Review still fails: gate exits 1. Findings name `perl/t/00-dist.t` test 4, missing target `x86_64-pc-windows-gnu`, and XLL `LoadLibrary failed: 126`. Owner authorized a narrow assertion update in `perl/t/00-dist.t`.
 
 Next: read AGENTS.md, PLAN.md, and the current gate, then fix the retained failures without adding a workflow.
+- 2026-12-04T19:54:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-abde43b5642d4ca0afc48d9c04d73d72.md.
