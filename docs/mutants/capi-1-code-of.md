@@ -38,7 +38,7 @@ With cargo-mutants 27.1.0, the required full-file command tested 57 mutants.
 Before the new tests it reported 5 missed, 45 caught, 6 unviable and 1 timeout.
 With the new tests it reported 0 missed, 50 caught, 6 unviable and 1 timeout.
 Revalidation of the existing tests with the same command again tested 57
-mutants in four minutes: 0 missed, 50 caught, 6 unviable and 1 timeout.
+mutants in three minutes: 0 missed, 50 caught, 6 unviable and 1 timeout.
 The timeout is the `text` mutation described above, so the mutation command
 returns status 3 even though all five original survivors are caught.
 All six regression tests passed together in under 0.01 seconds in the focused
