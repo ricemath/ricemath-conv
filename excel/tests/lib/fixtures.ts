@@ -1,11 +1,12 @@
 import { readFile, readdir } from "node:fs/promises";
+const view = new DataView(new ArrayBuffer(8));
+const slices = ["x", "y", "k", "lens", "nsr"];
 export async function fields(path: string | URL): Promise<string[][]> {
   const lines = (await readFile(path, "utf8")).trim().split("\n");
   return lines.filter((s) => !s.startsWith("#")).map((s) => s.split("\t"));
 }
 export function numbers(field: string): number[] {
   if (field === "-") return [];
-  const view = new DataView(new ArrayBuffer(8));
   return field.split(",").map((hex) => {
     view.setBigUint64(0, BigInt(`0x${hex}`));
     return view.getFloat64(0);
@@ -25,15 +26,15 @@ export async function fixtureKeys(): Promise<Set<string>> {
   return known;
 }
 export function inputs(keys: string[], packed: number[]): (number | number[][])[] {
-  const slices = keys.filter((k) => ["x", "y", "k", "lens", "nsr"].includes(k));
-  const scalarCount = keys.length - slices.length;
+  const vectors = keys.filter((k) => slices.includes(k));
+  const scalarCount = keys.length - vectors.length;
   let scalar = 0;
-  let offset = scalarCount + Math.max(0, slices.length - 1);
+  let offset = scalarCount + Math.max(0, vectors.length - 1);
   let slice = 0;
   const args = keys.map((key) => {
-    if (!slices.includes(key)) return Number(packed[scalar++]);
+    if (!vectors.includes(key)) return Number(packed[scalar++]);
     const length =
-      slice < slices.length - 1 ? Number(packed[scalarCount + slice]) : packed.length - offset;
+      slice < vectors.length - 1 ? Number(packed[scalarCount + slice]) : packed.length - offset;
     slice++;
     const values = packed.slice(offset, offset + length);
     offset += length;
@@ -43,7 +44,6 @@ export function inputs(keys: string[], packed: number[]): (number | number[][])[
   return args;
 }
 export function bits(value: number): string {
-  const view = new DataView(new ArrayBuffer(8));
   view.setFloat64(0, value);
   return view.getBigUint64(0).toString(16).padStart(16, "0");
 }
@@ -51,7 +51,6 @@ export function bits(value: number): string {
 /** Native success cannot replay when an integer input or returned count exceeds wasm32. */
 export function oversized(keys: string[], data: number[], out: number[], code: string): boolean {
   if (code !== "0") return false;
-  const slices = ["x", "y", "k", "lens", "nsr"];
   const scalars = keys.filter((key) => !slices.includes(key));
   const sizes = ["nx", "nk", "ny", "block", "rows", "cols", "k_rows", "iterations"];
   if (scalars.some((key, i) => sizes.includes(key) && Number(data[i]) > 4294967295)) return true;

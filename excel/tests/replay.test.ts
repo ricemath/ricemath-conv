@@ -27,17 +27,13 @@ await test("method_cost rejects counts above u32 instead of saturating", () => {
 });
 await test("only successful native rows with oversized integer sizes are excluded", () => {
   const max = 4294967295;
-  assert.deepEqual(
-    [
-      oversized(["nx", "nk"], [max, 1], [max], "0"),
-      oversized(["nx", "nk"], [max + 1, 1], [max + 1], "0"),
-      oversized(["nx", "nk"], [max + 1, 1], [], "1"),
-      oversized(["nx", "nk"], [65537, 65537], [2 * 65537 ** 2], "0"),
-      oversized(["x", "k"], [1, max + 1, 1], [max + 1], "0"),
-      oversized(["y", "k", "lambda"], [max + 1, 1, 1, 1], [max + 1], "0"),
-    ],
-    [false, true, false, true, false, false],
-  );
+  const check = oversized;
+  assert.equal(check(["nx", "nk"], [max, 1], [max], "0"), false);
+  assert.equal(check(["nx", "nk"], [max + 1, 1], [max + 1], "0"), true);
+  assert.equal(check(["nx", "nk"], [max + 1, 1], [], "1"), false);
+  assert.equal(check(["nx", "nk"], [65537, 65537], [2 * 65537 ** 2], "0"), true);
+  assert.equal(check(["x", "k"], [1, max + 1, 1], [max + 1], "0"), false);
+  assert.equal(check(["y", "k", "lambda"], [max + 1, 1, 1, 1], [max + 1], "0"), false);
 });
 await test("every named f64 member has an Excel custom function", () => {
   for (const member of Object.keys(module.f64).filter((m) => m !== "call")) {
