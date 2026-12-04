@@ -57,6 +57,7 @@ const dimensions = (shape: Grid): [number, number] => {
 };
 const lengths = (lens: Grid): number[] => lens.flat().map((n) => idx(n, "lens"));
 const samples = (fn: () => number[]): Grid => call(() => fn().map((v) => [v]));
+const axisCode = (axis: number): number => idx(axis, "axis", 0, 1);
 const modeCode = (mode: number): number => idx(mode, "mode", 0, 2);
 /** Return overlap-add scratch length.
  * @customfunction OA_SCRATCH_LEN
@@ -237,7 +238,7 @@ export const convolve_axis = (x: Grid, shape: Grid, axis: number, k: Grid, mode:
     engine().f64.convolveAxis(
       x.flat(),
       ...dimensions(shape),
-      idx(axis, "axis", 0, 1),
+      axisCode(axis),
       k.flat(),
       modeCode(mode),
     ),
@@ -264,7 +265,7 @@ export const correlate_axis = (x: Grid, shape: Grid, axis: number, k: Grid, mode
     engine().f64.correlateAxis(
       x.flat(),
       ...dimensions(shape),
-      idx(axis, "axis", 0, 1),
+      axisCode(axis),
       k.flat(),
       modeCode(mode),
     ),
