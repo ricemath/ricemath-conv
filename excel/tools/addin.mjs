@@ -1,4 +1,11 @@
-import { readFileSync, readdirSync, mkdirSync, writeFileSync, copyFileSync, existsSync } from "node:fs";
+import {
+  readFileSync,
+  readdirSync,
+  mkdirSync,
+  writeFileSync,
+  copyFileSync,
+  existsSync,
+} from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -6,36 +13,55 @@ import { spawnSync } from "node:child_process";
 const excel = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(excel, "..");
 const read = (path) => readFileSync(join(excel, path), "utf8");
-const fail = (message) => { throw new Error(message); };
+const fail = (message) => {
+  throw new Error(message);
+};
 const shape = (type) => {
   if (!["number", "Range", "number[][]"].includes(type.trim())) fail(`Unsupported type ${type}`);
   return { type: "number", dimensionality: type.trim() === "number" ? "scalar" : "matrix" };
 };
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(join(excel, "src")).filter((f) => f.endsWith(".ts")).sort()) {
+  for (const file of readdirSync(join(excel, "src"))
+    .filter((f) => f.endsWith(".ts"))
+    .sort()) {
     const source = read(`src/${file}`);
-    const blocks = /\/\*\*([\s\S]*?)\*\/\s*export\s+(?:function\s+(\w+)\s*\(([^)]*)\)\s*:\s*([^\s{]+)|const\s+(\w+)\s*=\s*\(([^)]*)\)\s*:\s*([^\s=]+)|const\s+(\w+)\s*=\s*(linear|along)\()/g;
+    const blocks =
+      /\/\*\*([\s\S]*?)\*\/\s*export\s+(?:function\s+(\w+)\s*\(([^)]*)\)\s*:\s*([^\s{]+)|const\s+(\w+)\s*=\s*\(([^)]*)\)\s*:\s*([^\s=]+)|const\s+(\w+)\s*=\s*(linear|along)\()/g;
     for (const match of source.matchAll(blocks)) {
-      const doc = match[1].split("\n").map((l) => l.replace(/^\s*\*?\s?/, "")).join("\n").trim();
+      const doc = match[1]
+        .split("\n")
+        .map((l) => l.replace(/^\s*\*?\s?/, ""))
+        .join("\n")
+        .trim();
       const id = /@customfunction\s+(\w+)/.exec(doc)?.[1];
       if (!id) continue;
       const description = doc.split("@")[0].trim();
       if (!description) fail(`${id}: missing description`);
       // Factory exports inherit the call signature declared by their helper.
-      const factory = match[9] === "linear"
-        ? /\(\(([^)]*)\) => (\w+)\)/.exec(source)
-        : /type Axis = \(([^)]*)\) => (\w+)/.exec(source);
+      const factory =
+        match[9] === "linear"
+          ? /\(\(([^)]*)\) => (\w+)\)/.exec(source)
+          : /type Axis = \(([^)]*)\) => (\w+)/.exec(source);
       const params = match[3] ?? match[6] ?? factory?.[1];
       if (params === undefined) fail(`${id}: missing call signature`);
-      const parameters = params.split(",").filter((p) => p.trim()).map((p) => {
-        const [name, type] = p.trim().split(/\s*:\s*/);
-        const text = new RegExp(`@param\\s+${name}([^\\n]*)`).exec(doc)?.[1]?.trim();
-        if (!text) fail(`${id}: @param ${name} missing text`);
-        return { name, description: text, ...shape(type) };
-      });
+      const parameters = params
+        .split(",")
+        .filter((p) => p.trim())
+        .map((p) => {
+          const [name, type] = p.trim().split(/\s*:\s*/);
+          const text = new RegExp(`@param\\s+${name}([^\\n]*)`).exec(doc)?.[1]?.trim();
+          if (!text) fail(`${id}: @param ${name} missing text`);
+          return { name, description: text, ...shape(type) };
+        });
       if (functions.some((f) => f.id === id)) fail(`${id}: duplicate id`);
-      functions.push({ id, name: id, description, parameters, result: shape(match[4] ?? match[7] ?? factory?.[2]) });
+      functions.push({
+        id,
+        name: id,
+        description,
+        parameters,
+        result: shape(match[4] ?? match[7] ?? factory?.[2]),
+      });
     }
   }
   return { functions };
@@ -47,9 +73,11 @@ function functionsJson(check) {
   if (check) {
     const old = existsSync(path) ? readFileSync(path, "utf8") : "";
     if (text !== old) {
-      const lines = text.split("\n"), previous = old.split("\n");
+      const lines = text.split("\n"),
+        previous = old.split("\n");
       const line = lines.findIndex((value, i) => value !== previous[i]);
-      const id = [...lines.slice(0, line + 1)].reverse().find((l) => /"id":/.test(l)) ?? "functions";
+      const id =
+        [...lines.slice(0, line + 1)].reverse().find((l) => /"id":/.test(l)) ?? "functions";
       fail(`functions.json differs at line ${line + 1} (${id.trim()})`);
     }
   } else {
@@ -59,12 +87,17 @@ function functionsJson(check) {
 }
 // Validate the restricted XML vocabulary used by this manifest without an XML dependency.
 function xmlTags(xml) {
-  const stack = [], tags = [];
+  const stack = [],
+    tags = [];
   let roots = 0;
   const clean = xml.replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>/g, "");
   for (const part of clean.split(/(<[^>]*>)/).filter(Boolean)) {
     if (!part.startsWith("<")) {
-      if ((!stack.length && part.trim()) || /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(part)) fail("Malformed XML text");
+      if (
+        (!stack.length && part.trim()) ||
+        /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(part)
+      )
+        fail("Malformed XML text");
       continue;
     }
     const match = /^<(\/?)([\w:.-]+)((?:\s+[\w:.-]+="[^"<>]*")*)\s*(\/?)>$/.exec(part);
@@ -89,13 +122,20 @@ const assets = {
   "excel/generated/functions.json": "generated/functions.json",
 };
 function checkManifest() {
-  const xml = read("manifest.xml"), tags = xmlTags(xml);
-  if (!/<Id>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}<\/Id>/i.test(xml)) fail("Manifest Id must be a GUID");
+  const xml = read("manifest.xml"),
+    tags = xmlTags(xml);
+  if (!/<Id>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}<\/Id>/i.test(xml))
+    fail("Manifest Id must be a GUID");
   const version = JSON.parse(read("package.json")).version;
   if (!xml.includes(`<Version>${version}.0</Version>`)) fail("Manifest Version mismatch");
   if (!/<Namespace\s+resid="([^"]+)"\s*\/>/.test(xml)) fail("Manifest Namespace missing");
   const resid = /<Namespace\s+resid="([^"]+)"/.exec(xml)[1];
-  if (!tags.some((t) => t.name === "bt:String" && t.attrs.id === resid && t.attrs.DefaultValue === "CONV")) fail("Manifest namespace must be CONV");
+  if (
+    !tags.some(
+      (t) => t.name === "bt:String" && t.attrs.id === resid && t.attrs.DefaultValue === "CONV",
+    )
+  )
+    fail("Manifest namespace must be CONV");
   for (const tag of tags) {
     for (const ref of [tag.attrs.resid].filter(Boolean)) {
       if (!tags.some((t) => t.attrs.id === ref)) fail(`Missing manifest resource ${ref}`);
@@ -103,14 +143,19 @@ function checkManifest() {
     const url = tag.attrs.DefaultValue ?? tag.attrs.DefaultSourceLocation;
     if (!url?.startsWith("https://")) continue;
     const path = url.replace(/^https:\/\/localhost:3000\//, "");
-    if (!assets[path] || !existsSync(join(excel, assets[path]))) fail(`Missing manifest file ${url}`);
+    if (!assets[path] || !existsSync(join(excel, assets[path])))
+      fail(`Missing manifest file ${url}`);
   }
 }
 function build(out) {
   checkManifest();
   functionsJson(true);
   const dest = resolve(out);
-  const result = spawnSync("tsc", ["-p", join(excel, "tsconfig.json"), "--rootDir", repo, "--outDir", dest], { stdio: "inherit" });
+  const result = spawnSync(
+    "tsc",
+    ["-p", join(excel, "tsconfig.json"), "--rootDir", repo, "--outDir", dest],
+    { stdio: "inherit" },
+  );
   if (result.error || result.status !== 0) fail("tsc failed");
   const files = { ...assets, "manifest.xml": "manifest.xml" };
   for (const [target, source] of Object.entries(files)) {

@@ -24,7 +24,10 @@ await test("Given the head, metadata check succeeds with 31 functions and numeri
     functions: { id: string; parameters: { dimensionality: string }[] }[];
   };
   assert.equal(json.functions.length, 31);
-  assert.equal(json.functions.find((f) => f.id === "CONVOLVE")?.parameters[0]?.dimensionality, "matrix");
+  assert.equal(
+    json.functions.find((f) => f.id === "CONVOLVE")?.parameters[0]?.dimensionality,
+    "matrix",
+  );
   const source = await readFile(join(dir, "src/register.ts"), "utf8");
   const ids = [...source.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), json.functions.map((f) => f.id).sort());
@@ -34,12 +37,18 @@ await test("Given changed or missing JSDoc text, checking fails with the functio
   const file = join(dir, "src/functions.ts");
   const source = await readFile(file, "utf8");
   for (const replacement of ["nx Changed description.", "nx"]) {
-    await writeFile(file, source.replace("nx Signal length in samples, integer 1..4294967295.", replacement));
+    await writeFile(
+      file,
+      source.replace("nx Signal length in samples, integer 1..4294967295.", replacement),
+    );
     const result = run(dir, "functions-json", "--check");
     assert.notEqual(result.status, 0);
     assert.match(String(result.stderr), /OUTPUT_LEN/);
   }
-  await writeFile(file, source.replace("Return the output length for the selected convolution mode.", ""));
+  await writeFile(
+    file,
+    source.replace("Return the output length for the selected convolution mode.", ""),
+  );
   assert.match(String(run(dir, "functions-json").stderr), /OUTPUT_LEN/);
 });
 await test("Given a valid manifest it passes; wrong namespace, missing resource or malformed XML fails", async (): Promise<void> => {
