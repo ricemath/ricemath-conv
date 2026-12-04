@@ -13,6 +13,8 @@
 #include <string.h>
 
 static int failures;
+_Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "special callback numbers");
+_Static_assert(xlfRegister == 149 && xlerrNum == 36 && xlerrValue == 15, "registration and error numbers");
 static const char *const names[] = {
 #define UDF(fn, id, shape, help) "CONV." #id,
 #include "udf_list.h"
