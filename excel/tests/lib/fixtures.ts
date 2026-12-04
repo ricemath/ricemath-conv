@@ -15,9 +15,8 @@ export async function fixtureKeys(): Promise<Set<string>> {
   const root = new URL("../../../tests/", import.meta.url);
   const known = new Set<string>();
   for (const directory of ["fixtures/", "data/"]) {
-    for (const file of (await readdir(new URL(directory, root))).filter((f) =>
-      f.endsWith(".tsv"),
-    )) {
+    const files = await readdir(new URL(directory, root));
+    for (const file of files.filter((f) => f.endsWith(".tsv"))) {
       for (const row of (await fields(new URL(directory + file, root))).slice(1)) {
         known.add(`${String(row[0])}:${String(row[1])}`);
       }
@@ -50,20 +49,15 @@ export function bits(value: number): string {
 }
 
 /** Native success cannot replay when an integer input or returned count exceeds wasm32. */
-export function exceedsWasmSize(
-  keys: string[],
-  packed: number[],
-  result: number[],
-  status: string,
-): boolean {
-  if (status !== "0") return false;
+export function oversized(keys: string[], data: number[], out: number[], code: string): boolean {
+  if (code !== "0") return false;
   const slices = ["x", "y", "k", "lens", "nsr"];
   const scalars = keys.filter((key) => !slices.includes(key));
   const sizes = ["nx", "nk", "ny", "block", "rows", "cols", "k_rows", "iterations"];
-  if (scalars.some((key, i) => sizes.includes(key) && Number(packed[i]) > 4294967295)) return true;
+  if (scalars.some((key, i) => sizes.includes(key) && Number(data[i]) > 4294967295)) return true;
   if (keys.includes("lens")) {
-    const lens = inputs(keys, packed)[keys.indexOf("lens")];
+    const lens = inputs(keys, data)[keys.indexOf("lens")];
     if (Array.isArray(lens) && lens.flat().some((n) => n > 4294967295)) return true;
   }
-  return keys.every((key) => !slices.includes(key)) && result.some((n) => n > 4294967295);
+  return keys.every((key) => !slices.includes(key)) && out.some((n) => n > 4294967295);
 }
