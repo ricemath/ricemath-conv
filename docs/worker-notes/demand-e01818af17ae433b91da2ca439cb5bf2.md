@@ -16,3 +16,4 @@ The first full gate exited 1 while all Excel checks passed independently. Re-run
 Direct gate rerun has passed Rust formatting, clippy, lint checks, the full Rust suite, no_std tests, and doctests. Continuing to the language binding and Excel steps to identify the prior failure.
 Identified full-gate failure: existing Go staticcheck cache under the home directory is read-only. Re-running the unchanged gate with XDG and golangci cache locations under target/, without editing existing steps.
 The cache-adjusted full gate is running; all Excel implementation and verification work is complete, with no source changes needed for the host cache restriction.
+Cache-adjusted gate reached Go staticcheck after passing all core checks again. Waiting on the existing multi-language checks before final handoff.
