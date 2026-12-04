@@ -55,6 +55,10 @@ end
 %!     assert(isequal(size(result), [numel(expected), 1]));
 %!     row_args = cellfun(@transpose, args, 'UniformOutput', false);
 %!     assert(isequaln(feval(['ricemath.conv.', name], row_args{:}), result));
+%!     if strcmp(f{2}, 'f32')
+%!         row_args{1} = double(row_args{1});
+%!         assert(isequaln(feval(['ricemath.conv.', name], row_args{:}), result));
+%!     end
 %!     args{1} = [];
 %!     try
 %!         feval(['ricemath.conv.', name], args{:});
@@ -68,6 +72,8 @@ end
 
 %!test
 %! % Given a bad length, when called, then the wrapper preserves its identifier.
+%! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+%! assert(status == 0 && isempty(skipped));
 %! calls = {@() ricemath.conv.convolve(ones(2), 1, 0), ...
 %!          @() ricemath.conv.convolve(1i, 1, 0), ...
 %!          @() ricemath.conv.convolve(sparse(1), 1, 0), ...
