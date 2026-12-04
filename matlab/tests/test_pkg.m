@@ -1,7 +1,6 @@
 function test_pkg(root, mex_file)
     % TEST_PKG Isolate pkg settings in a child Octave process.
     % Copyright (c) 2026 Kevin J. Rice
-
     if nargin == 0
         root = tempname();
         mkdir(root);
@@ -54,6 +53,7 @@ function test_pkg(root, mex_file)
     assert(isequal(result, single([1; 2])) && isempty(err));
     pkg('uninstall', '-local', 'ricemath-conv');
 end
+
 %!test
 %! % Given a built MEX, when packaged locally, then loading uses only installed files.
 %! test_pkg();

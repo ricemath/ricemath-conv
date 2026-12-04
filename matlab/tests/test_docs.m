@@ -27,6 +27,7 @@ function test_docs(document)
                'Missing API function %s', name{1});
     end
 end
+
 %!test
 %! % Given the document, when the example runs, then code, output and API agree.
 %! test_docs();
