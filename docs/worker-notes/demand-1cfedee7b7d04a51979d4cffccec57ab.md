@@ -1,0 +1,7 @@
+# CONV-OWNER-FIX-CI-RUNS-THE-GATE-SCRIPT
+
+Will make tools/gate.sh fail (exit 1, no SKIPPED) when a required tool or Rust target is missing, put tool folders on PATH once at the top, and add fail/require_tool/require_target plus one prerequisite block before any build.
+
+The only new file is .github/workflows/gate-prerequisites.mjs (node:test): one missing tool or target per case, a failing rustup, and workflow `uses:` pin checks. A gate step runs that test right after the block, and another step checks action pins.
+
+Leave file-not-present guards (no C/JS files, excel/manifest.xml, excel/tools/addin.mjs). Drop tool-skip paths and the have/have_go/xll_ready helpers. Office.js tools under RICEMATH_JS_TOOLS become required.
