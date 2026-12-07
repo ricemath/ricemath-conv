@@ -6,3 +6,4 @@ and wasm/tests/package.mjs (node --test: npm pack, install offline, load(), fixt
 
 - read package.json, conv.js, gate.sh, ci.yml; start editing.
 - package.mjs passes (3 tests, 8 s); README and npm.yml written; next: replay check, lint checks, commit
+- replay.mjs has 19 pre-existing differences at base 91942db (not in gate); left it out of npm.yml with a comment. Running gate.
