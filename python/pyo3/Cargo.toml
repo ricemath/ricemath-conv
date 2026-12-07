@@ -13,7 +13,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ricemath-conv = { path = "../.." }
-pyo3 = { version = "=0.27.1", features = ["abi3-py311", "extension-module"] }
+pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
 
 # Its own workspace: a copy of the [workspace.lints.*] tables of the root Cargo.toml (lint standard v1).
 # The root workspace excludes this package; tests/manifest.rs keeps the tables equal.
