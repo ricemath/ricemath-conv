@@ -92,8 +92,8 @@ func wienerProperties[T Float, S Sample[T, S]](t *testing.T, y, k []S, sc []Comp
 	for i, v := range y {
 		nsr[i], doubled[i] = T(1)/T(8), v.Scale(T(2))
 	}
-	must(WienerDeconvolve(y, k, T(8), a, sc))
-	must(WienerDeconvolveNsr(y, k, nsr, b, sc))
+	_ = must(WienerDeconvolve(y, k, T(8), a, sc))
+	_ = must(WienerDeconvolveNsr(y, k, nsr, b, sc))
 	requireWiener(t, reflect.DeepEqual(outputsOf[T](a), outputsOf[T](b)), "constant NSR")
 	g, g2 := must(TikhonovGcv(y, k, T(8), sc)), must(TikhonovGcv(doubled, k, T(8), sc))
 	requireWiener(t, math.Float64bits(float64(g2)) == math.Float64bits(float64(g*T(4))), "GCV scaling")
