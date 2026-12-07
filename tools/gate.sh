@@ -314,8 +314,8 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   (
     cd target/wheel-run
     unset RICEMATH_CONV_LIB PYTHONPATH
-    ../wheel-venv/bin/python -I -c 'import pyrmconv._native as n, sys; p = str(n.library_path()); print(p); sys.exit(0 if "wheel-venv" in p and "_lib" in p else 1)'
-    RICEMATH_CONV_RESULTS="$OLDPWD/target/perl/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py"
+    "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmconv._native as n, sys; p = str(n.library_path()); print(p); sys.exit(0 if "wheel-venv" in p and "_lib" in p else 1)'
+    RICEMATH_CONV_RESULTS="$OLDPWD/target/perl/fixture_results.tsv" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py"
   )
 else
   fail "the wheel step needs the Python packages setuptools and wheel"
