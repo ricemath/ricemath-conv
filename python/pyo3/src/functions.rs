@@ -141,10 +141,15 @@ impl Bytes {
     }
 }
 
+/// The parameters that are slices: in C each has a length argument after it.
+const SLICES: [&str; 9] = [
+    "x", "k", "y", "nsr", "lens", "out", "scratch", "lane", "history",
+];
+
 /// The exception of a core error, with the C position of the parameter that it names.
 ///
 /// `params` are the C parameters in C order, with no length parameters; the length `n<name>` of
-/// a slice belongs to the position of the slice.
+/// a slice is the C argument after the slice.
 fn fail(py: Python<'_>, params: &[&str], error: &Error) -> PyErr {
     let module = match py.import(super::MODULE) {
         Ok(module) => module,
@@ -152,9 +157,20 @@ fn fail(py: Python<'_>, params: &[&str], error: &Error) -> PyErr {
     };
     let (name, reason) = super::text_of(error);
     let kind = super::status_of(error);
-    let position = params.iter().position(|param| {
-        !name.is_empty() && (*param == name || name.strip_prefix('n') == Some(*param))
-    });
+    // The C arguments: each slice is followed by its length `n<slice>`.
+    let mut position = None;
+    let mut index = 0_usize;
+    for param in params {
+        if !name.is_empty() && *param == name {
+            position = Some(index);
+        } else if SLICES.contains(param) && name.strip_prefix('n') == Some(*param) {
+            position = Some(index + 1);
+        }
+        if position.is_some() {
+            break;
+        }
+        index += if SLICES.contains(param) { 2 } else { 1 };
+    }
     let status = position
         .and_then(|p| i64::try_from(p).ok())
         .and_then(|p| p.checked_add(1))
