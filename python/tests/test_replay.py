@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import pyrmconv as rc
 import pytest
+from pyrmconv import _native_pyo3
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -297,6 +298,23 @@ def test_fixture_rows_replay() -> None:
         if difference and len(differences) < 10:
             differences.append(difference)
     assert not differences, "\n".join(differences)
+
+
+def test_replay_runs_through_pyo3() -> None:
+    """Given the installed wheel, the public names are the functions of the pyo3 module."""
+    for name in FUNCTIONS:
+        for suffix in ("", "_f32"):
+            assert getattr(rc, name + suffix) is getattr(_native_pyo3, name + suffix), name + suffix
+    assert rc.ConvError is _native_pyo3.ConvError
+
+
+@pytest.mark.parametrize("precision", ["f64", "f32"])
+def test_pyo3_replay_equal_bits(precision: str) -> None:
+    """Given native results, every row of one precision replays through pyo3 with equal bits."""
+    rows = [row for row in read_results()[0] if row.precision == precision]
+    assert rows, f"no {precision} rows"
+    differences = [difference for row in rows if (difference := compare_call(row))]
+    assert not differences, "\n".join(differences[:10])
 
 
 def test_missing_results_variable_fails() -> None:
