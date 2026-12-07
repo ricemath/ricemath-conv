@@ -1,0 +1,500 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: Given no c++, when the gate runs, then it fails before cargo
+ok 1 - Given no c++, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 26.067675
+  type: 'test'
+  ...
+# Subtest: Given no cargo, when the gate runs, then it fails before cargo
+ok 2 - Given no cargo, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.066491
+  type: 'test'
+  ...
+# Subtest: Given no cc, when the gate runs, then it fails before cargo
+ok 3 - Given no cc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 8.209727
+  type: 'test'
+  ...
+# Subtest: Given no clang-tidy, when the gate runs, then it fails before cargo
+ok 4 - Given no clang-tidy, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.359671
+  type: 'test'
+  ...
+# Subtest: Given no cppcheck, when the gate runs, then it fails before cargo
+ok 5 - Given no cppcheck, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.181266
+  type: 'test'
+  ...
+# Subtest: Given no g++, when the gate runs, then it fails before cargo
+ok 6 - Given no g++, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 9.760994
+  type: 'test'
+  ...
+# Subtest: Given no gcc, when the gate runs, then it fails before cargo
+ok 7 - Given no gcc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.643144
+  type: 'test'
+  ...
+# Subtest: Given no go, when the gate runs, then it fails before cargo
+ok 8 - Given no go, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.629183
+  type: 'test'
+  ...
+# Subtest: Given no gofumpt, when the gate runs, then it fails before cargo
+ok 9 - Given no gofumpt, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.301005
+  type: 'test'
+  ...
+# Subtest: Given no goimports, when the gate runs, then it fails before cargo
+ok 10 - Given no goimports, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.978703
+  type: 'test'
+  ...
+# Subtest: Given no golangci-lint, when the gate runs, then it fails before cargo
+ok 11 - Given no golangci-lint, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.182126
+  type: 'test'
+  ...
+# Subtest: Given no mh_lint, when the gate runs, then it fails before cargo
+ok 12 - Given no mh_lint, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.269367
+  type: 'test'
+  ...
+# Subtest: Given no mh_metric, when the gate runs, then it fails before cargo
+ok 13 - Given no mh_metric, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 12.814111
+  type: 'test'
+  ...
+# Subtest: Given no mh_style, when the gate runs, then it fails before cargo
+ok 14 - Given no mh_style, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.293303
+  type: 'test'
+  ...
+# Subtest: Given no mkoctfile, when the gate runs, then it fails before cargo
+ok 15 - Given no mkoctfile, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.478797
+  type: 'test'
+  ...
+# Subtest: Given no nm, when the gate runs, then it fails before cargo
+ok 16 - Given no nm, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.184733
+  type: 'test'
+  ...
+# Subtest: Given no node, when the gate runs, then it fails before cargo
+ok 17 - Given no node, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.025828
+  type: 'test'
+  ...
+# Subtest: Given no octave, when the gate runs, then it fails before cargo
+ok 18 - Given no octave, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 10.651617
+  type: 'test'
+  ...
+# Subtest: Given no perl, when the gate runs, then it fails before cargo
+ok 19 - Given no perl, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 13.796001
+  type: 'test'
+  ...
+# Subtest: Given no perlcritic, when the gate runs, then it fails before cargo
+ok 20 - Given no perlcritic, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.840956
+  type: 'test'
+  ...
+# Subtest: Given no perltidy, when the gate runs, then it fails before cargo
+ok 21 - Given no perltidy, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.681993
+  type: 'test'
+  ...
+# Subtest: Given no podchecker, when the gate runs, then it fails before cargo
+ok 22 - Given no podchecker, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.68348
+  type: 'test'
+  ...
+# Subtest: Given no prove, when the gate runs, then it fails before cargo
+ok 23 - Given no prove, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 8.858395
+  type: 'test'
+  ...
+# Subtest: Given no ruff, when the gate runs, then it fails before cargo
+ok 24 - Given no ruff, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 7.858245
+  type: 'test'
+  ...
+# Subtest: Given no rustup, when the gate runs, then it fails before cargo
+ok 25 - Given no rustup, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 9.60237
+  type: 'test'
+  ...
+# Subtest: Given no staticcheck, when the gate runs, then it fails before cargo
+ok 26 - Given no staticcheck, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 7.63854
+  type: 'test'
+  ...
+# Subtest: Given no tsc, when the gate runs, then it fails before cargo
+ok 27 - Given no tsc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 8.899604
+  type: 'test'
+  ...
+# Subtest: Given no wine, when the gate runs, then it fails before cargo
+ok 28 - Given no wine, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.177129
+  type: 'test'
+  ...
+# Subtest: Given no x86_64-w64-mingw32-gcc, when the gate runs, then it fails before cargo
+ok 29 - Given no x86_64-w64-mingw32-gcc, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.075758
+  type: 'test'
+  ...
+# Subtest: Given no eslint, when the gate runs, then it fails before cargo
+ok 30 - Given no eslint, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.86746
+  type: 'test'
+  ...
+# Subtest: Given no prettier, when the gate runs, then it fails before cargo
+ok 31 - Given no prettier, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 11.958687
+  type: 'test'
+  ...
+# Subtest: Given no thumbv7em-none-eabihf, when the gate runs, then it fails before cargo
+ok 32 - Given no thumbv7em-none-eabihf, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 14.684169
+  type: 'test'
+  ...
+# Subtest: Given no wasm32-unknown-unknown, when the gate runs, then it fails before cargo
+ok 33 - Given no wasm32-unknown-unknown, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 15.454936
+  type: 'test'
+  ...
+# Subtest: Given no x86_64-pc-windows-gnu, when the gate runs, then it fails before cargo
+ok 34 - Given no x86_64-pc-windows-gnu, when the gate runs, then it fails before cargo
+  ---
+  duration_ms: 22.391234
+  type: 'test'
+  ...
+# Subtest: Given failing rustup, when the gate runs, then it reports the target-list failure
+ok 35 - Given failing rustup, when the gate runs, then it reports the target-list failure
+  ---
+  duration_ms: 13.654271
+  type: 'test'
+  ...
+# Subtest: Given no FFI::Platypus, when the gate runs, then it reports the missing module
+ok 36 - Given no FFI::Platypus, when the gate runs, then it reports the missing module
+  ---
+  duration_ms: 21.073835
+  type: 'test'
+  ...
+# Subtest: Given no Test2::V0, when the gate runs, then it reports the missing module
+ok 37 - Given no Test2::V0, when the gate runs, then it reports the missing module
+  ---
+  duration_ms: 32.326747
+  type: 'test'
+  ...
+# Subtest: Given no rustfmt, when the gate runs, then it reports the missing component
+ok 38 - Given no rustfmt, when the gate runs, then it reports the missing component
+  ---
+  duration_ms: 30.522377
+  type: 'test'
+  ...
+# Subtest: Given no clippy, when the gate runs, then it reports the missing component
+ok 39 - Given no clippy, when the gate runs, then it reports the missing component
+  ---
+  duration_ms: 28.273192
+  type: 'test'
+  ...
+# Subtest: Given no @types/node, when the gate runs, then it reports the missing package
+ok 40 - Given no @types/node, when the gate runs, then it reports the missing package
+  ---
+  duration_ms: 20.039525
+  type: 'test'
+  ...
+# Subtest: Given no typescript-eslint, when the gate runs, then it reports the missing package
+ok 41 - Given no typescript-eslint, when the gate runs, then it reports the missing package
+  ---
+  duration_ms: 23.491357
+  type: 'test'
+  ...
+# Subtest: Given an unpinned action, when pin validation runs, then it fails
+ok 42 - Given an unpinned action, when pin validation runs, then it fails
+  ---
+  duration_ms: 35.71105
+  type: 'test'
+  ...
+# Subtest: Given a pinned action, when pin validation runs, then it passes
+ok 43 - Given a pinned action, when pin validation runs, then it passes
+  ---
+  duration_ms: 34.236393
+  type: 'test'
+  ...
+# Subtest: Given a pinned action subpath without a final newline, when checked, then it passes
+ok 44 - Given a pinned action subpath without a final newline, when checked, then it passes
+  ---
+  duration_ms: 28.908593
+  type: 'test'
+  ...
+# Subtest: Given a short hash, when pin validation runs, then it fails
+ok 45 - Given a short hash, when pin validation runs, then it fails
+  ---
+  duration_ms: 35.669449
+  type: 'test'
+  ...
+# Subtest: Given no workflow folder, when pin validation runs, then it passes
+ok 46 - Given no workflow folder, when pin validation runs, then it passes
+  ---
+  duration_ms: 38.545393
+  type: 'test'
+  ...
+# Subtest: Given the gate text, when read, then a SKIPPED line names only a missing repository file
+ok 47 - Given the gate text, when read, then a SKIPPED line names only a missing repository file
+  ---
+  duration_ms: 1.267531
+  type: 'test'
+  ...
+# Subtest: Given a hash without a tag, when pin validation runs, then it fails
+ok 48 - Given a hash without a tag, when pin validation runs, then it fails
+  ---
+  duration_ms: 27.621839
+  type: 'test'
+  ...
+# Subtest: Given the XLL harness, when Wine starts it, then LoadLibrary receives a Windows path
+ok 49 - Given the XLL harness, when Wine starts it, then LoadLibrary receives a Windows path
+  ---
+  duration_ms: 71.029363
+  type: 'test'
+  ...
+# Subtest: Given an XLL using GCC unwinding, when linked, then no external GCC runtime is imported
+ok 50 - Given an XLL using GCC unwinding, when linked, then no external GCC runtime is imported
+  ---
+  duration_ms: 1035.332932
+  type: 'test'
+  ...
+# Subtest: Given Windows headers before stddef, when XLL lint runs, then size_t has its standard provider
+ok 51 - Given Windows headers before stddef, when XLL lint runs, then size_t has its standard provider
+  ---
+  duration_ms: 7195.853593
+  type: 'test'
+  ...
+# Subtest: Given real release files, when the release step runs, then empty owner fields pass
+ok 52 - Given real release files, when the release step runs, then empty owner fields pass
+  ---
+  duration_ms: 73.043685
+  type: 'test'
+  ...
+# Subtest: Given a filled or incorrect Zenodo doi, when checked, then it fails
+ok 53 - Given a filled or incorrect Zenodo doi, when checked, then it fails
+  ---
+  duration_ms: 80.45832
+  type: 'test'
+  ...
+# Subtest: Given a filled or incorrect Zenodo publication_date, when checked, then it fails
+ok 54 - Given a filled or incorrect Zenodo publication_date, when checked, then it fails
+  ---
+  duration_ms: 85.935337
+  type: 'test'
+  ...
+# Subtest: Given a filled or incorrect Zenodo orcid, when checked, then it fails
+ok 55 - Given a filled or incorrect Zenodo orcid, when checked, then it fails
+  ---
+  duration_ms: 51.439433
+  type: 'test'
+  ...
+# Subtest: Given a filled or incorrect Zenodo title, when checked, then it fails
+ok 56 - Given a filled or incorrect Zenodo title, when checked, then it fails
+  ---
+  duration_ms: 61.113236
+  type: 'test'
+  ...
+# Subtest: Given a filled or incorrect Zenodo license, when checked, then it fails
+ok 57 - Given a filled or incorrect Zenodo license, when checked, then it fails
+  ---
+  duration_ms: 114.959057
+  type: 'test'
+  ...
+# Subtest: Given a filled CITATION doi, when checked, then it fails
+ok 58 - Given a filled CITATION doi, when checked, then it fails
+  ---
+  duration_ms: 59.854823
+  type: 'test'
+  ...
+# Subtest: Given a filled CITATION date-released, when checked, then it fails
+ok 59 - Given a filled CITATION date-released, when checked, then it fails
+  ---
+  duration_ms: 70.613889
+  type: 'test'
+  ...
+# Subtest: Given a filled CITATION orcid, when checked, then it fails
+ok 60 - Given a filled CITATION orcid, when checked, then it fails
+  ---
+  duration_ms: 56.546417
+  type: 'test'
+  ...
+# Subtest: Given explicitly empty CITATION owner fields, when checked, then they pass
+ok 61 - Given explicitly empty CITATION owner fields, when checked, then they pass
+  ---
+  duration_ms: 58.158996
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo JSON, when checked, then it fails
+ok 62 - Given invalid Zenodo JSON, when checked, then it fails
+  ---
+  duration_ms: 61.623293
+  type: 'test'
+  ...
+# Subtest: Given no CITATION cff-version, when checked, then it fails
+ok 63 - Given no CITATION cff-version, when checked, then it fails
+  ---
+  duration_ms: 63.835198
+  type: 'test'
+  ...
+# Subtest: Given no CITATION title, when checked, then it fails
+ok 64 - Given no CITATION title, when checked, then it fails
+  ---
+  duration_ms: 51.181538
+  type: 'test'
+  ...
+# Subtest: Given no CITATION license, when checked, then it fails
+ok 65 - Given no CITATION license, when checked, then it fails
+  ---
+  duration_ms: 49.424394
+  type: 'test'
+  ...
+# Subtest: Given the package list of this repository, when the package step runs, then it passes
+ok 66 - Given the package list of this repository, when the package step runs, then it passes
+  ---
+  duration_ms: 90.898779
+  type: 'test'
+  ...
+# Subtest: Given an extra path tools/gate.sh, when the package step runs, then it fails and names it
+ok 67 - Given an extra path tools/gate.sh, when the package step runs, then it fails and names it
+  ---
+  duration_ms: 99.707586
+  type: 'test'
+  ...
+# Subtest: Given a list without LICENSE-MIT, when the package step runs, then it fails
+ok 68 - Given a list without LICENSE-MIT, when the package step runs, then it fails
+  ---
+  duration_ms: 108.335688
+  type: 'test'
+  ...
+# Subtest: Given a cargo that exits 1, when the package step runs, then it fails
+ok 69 - Given a cargo that exits 1, when the package step runs, then it fails
+  ---
+  duration_ms: 93.583191
+  type: 'test'
+  ...
+# Subtest: Given the release workflow, when read, then only a v tag triggers it and only publish-crate has id-token
+ok 70 - Given the release workflow, when read, then only a v tag triggers it and only publish-crate has id-token
+  ---
+  duration_ms: 1.445067
+  type: 'test'
+  ...
+# Subtest: Given CI, when read, then push and pull requests run setup, tests and the gate with pinned actions
+ok 71 - Given CI, when read, then push and pull requests run setup, tests and the gate with pinned actions
+  ---
+  duration_ms: 37.305398
+  type: 'test'
+  ...
+# Subtest: Given malformed metadata null, when checked, then it fails
+ok 72 - Given malformed metadata null, when checked, then it fails
+  ---
+  duration_ms: 68.76596
+  type: 'test'
+  ...
+# Subtest: Given malformed metadata [], when checked, then it fails
+ok 73 - Given malformed metadata [], when checked, then it fails
+  ---
+  duration_ms: 50.321345
+  type: 'test'
+  ...
+# Subtest: Given malformed metadata {"creators":[]}, when checked, then it fails
+ok 74 - Given malformed metadata {"creators":[]}, when checked, then it fails
+  ---
+  duration_ms: 66.979923
+  type: 'test'
+  ...
+# Subtest: Given a filled ORCID on a second creator, when checked, then it fails
+ok 75 - Given a filled ORCID on a second creator, when checked, then it fails
+  ---
+  duration_ms: 60.087417
+  type: 'test'
+  ...
+# Subtest: Given runner setup, when checked, then its shell syntax and pinned prerequisites are present
+ok 76 - Given runner setup, when checked, then its shell syntax and pinned prerequisites are present
+  ---
+  duration_ms: 5.67366
+  type: 'test'
+  ...
+1..76
+# tests 76
+# suites 0
+# pass 76
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10952.240396
+
+== workflow actions are pinned by full commit hash
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 61 files, archive 1230196 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 6 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 15 specs, 31 functions, 31 implemented, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-conv v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work)
+    Checking ricemath-conv-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/capi)
+    Checking ricemath-conv-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.83s
+
+== lint standard v1
+lint standard v1: ok, 5 baseline exceptions
+lint standard v1: ok, 5 baseline exceptions
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-conv v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work)
+   Compiling ricemath-conv-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/capi)
+    Finished `release` profile [optimized] target(s) in 8.00s
