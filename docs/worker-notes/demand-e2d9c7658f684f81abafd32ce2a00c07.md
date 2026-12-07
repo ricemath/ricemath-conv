@@ -18,3 +18,4 @@ and wasm/tests/package.mjs (node --test: npm pack, install offline, load(), fixt
 - 2026-12-07T23:15:13Z launcher: no commit for 60 s; 739 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/worker-notes/demand-e2d9c7658f684f81abafd32ce2a00c07.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/conv.d.ts, wasm/js/conv.js, wasm/js/package.json, wasm/tests/package.mjs.
 - gate running (49 steps done, at XLL); about 5 min of budget left after it; final commit next
 - final: all work written; package.mjs passes; gate at last step (XLL wine) when committing
+- 2026-12-07T23:17:54Z launcher: no commit for 60 s; 900 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/worker-notes/demand-e2d9c7658f684f81abafd32ce2a00c07.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/conv.d.ts, wasm/js/conv.js, wasm/js/package.json, wasm/tests/package.mjs.
