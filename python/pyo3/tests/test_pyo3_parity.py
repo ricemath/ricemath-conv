@@ -8,7 +8,6 @@ import ast
 import importlib
 import inspect
 import math
-import subprocess
 import sys
 import threading
 import time
@@ -16,7 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from pyrmconv import _functions
+from pyrmconv import _errors, _functions
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -76,7 +75,7 @@ def outcome(function: Callable[..., object], args: dict[str, object]) -> tuple[o
     """Return the result and the written buffers, or the class name and status of the error."""
     try:
         result = function(**args)
-    except Exception as error:  # noqa: BLE001 - every outcome is compared, not handled
+    except (_errors.ConvError, ValueError, ArithmeticError, TypeError, BufferError) as error:
         return ("error", type(error).__name__, getattr(error, "status", None))
     written = tuple(bytes(args[p]) for p in sorted(args) if p in BUFFERS)  # type: ignore[arg-type]
     return ("ok", result, written)
@@ -143,11 +142,15 @@ def test_buffer_inputs_match_the_ctypes_layer(pyo3: ModuleType, name: str, kind:
         if kind == "memoryview" and "out" in args:
             args["out"] = memoryview(args["out"])  # type: ignore[arg-type]
         results.append(outcome(function, args))
-        written = [array.array(code, bytes(b)) for b in results[-1][2]] if results[-1][0] == "ok" else []
+        written = (
+            [array.array(code, bytes(b)) for b in results[-1][2]] if results[-1][0] == "ok" else []
+        )
         results[-1] = (*results[-1][:2], written)
     assert_same(results[0], results[1])
     for want, got in zip(results[0][2], results[1][2], strict=True):  # type: ignore[call-overload]
-        assert all(math.isclose(a, b, rel_tol=1e-4, abs_tol=1e-4) for a, b in zip(want, got, strict=True)), name
+        assert all(
+            math.isclose(a, b, rel_tol=1e-4, abs_tol=1e-4) for a, b in zip(want, got, strict=True)
+        ), name
 
 
 @pytest.mark.parametrize("name", SLICE_NAMES)
@@ -203,15 +206,22 @@ def test_gil_is_released_around_pure_math(pyo3: ModuleType) -> None:
     assert gaps_after < took / 2, (gaps_after, took)
 
 
-def selected(hide: bool) -> str:
-    """Return which layer `import pyrmconv` picks, in a new interpreter."""
-    hider = "import sys; sys.modules['pyrmconv._native_pyo3'] = None; " if hide else ""
-    script = (
-        hider + "import pyrmconv, pyrmconv._functions as f; "
-        "print('ctypes' if pyrmconv.convolve is f.PUBLIC['convolve'] else pyrmconv.convolve.__module__)"
-    )
-    run = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True)  # noqa: S603
-    return run.stdout.strip()
+def selected(*, hide: bool) -> str:
+    """Return which layer a fresh `import pyrmconv` picks; the old modules come back after."""
+    saved = {n: m for n, m in sys.modules.items() if n == "pyrmconv" or n.startswith("pyrmconv.")}
+    for name in saved:
+        del sys.modules[name]
+    if hide:
+        sys.modules["pyrmconv._native_pyo3"] = None  # type: ignore[assignment]
+    try:
+        package = importlib.import_module("pyrmconv")
+        public = importlib.import_module("pyrmconv._functions").PUBLIC
+        convolve = package.convolve
+        return "ctypes" if convolve is public["convolve"] else convolve.__module__
+    finally:
+        for name in [n for n in sys.modules if n == "pyrmconv" or n.startswith("pyrmconv.")]:
+            del sys.modules[name]
+        sys.modules.update(saved)
 
 
 def test_pyo3_is_used_when_present() -> None:
@@ -228,6 +238,8 @@ def test_stubs_match_the_module(pyo3: ModuleType) -> None:
     """Given the .pyi stub of the pyo3 module, each public name has the module's parameters."""
     stub = Path(_functions.__file__).with_name("_native_pyo3.pyi")
     tree = ast.parse(stub.read_text(encoding="utf-8"))
-    defs = {n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)}
+    defs = {
+        n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
+    }
     for name in NAMES:
         assert defs[name] == list(inspect.signature(getattr(pyo3, name)).parameters), name
