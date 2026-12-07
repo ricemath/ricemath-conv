@@ -2,14 +2,48 @@
 
 ## Status
 
-The package `ricemath_conv` in `python/` is not published. There is no wheel and no upload to PyPI.
-You use it from this repository.
+The package `pyrmconv` in `python/` is not published. There is no upload to PyPI. You build the wheel
+from this repository, or take it from the artifact of the `wheels` workflow.
+
+## Wheel: the compiled pyo3 module
+
+The wheel is built with maturin (`python/pyproject.toml`: bindings `pyo3`, module name
+`pyrmconv._native_pyo3`). It is an abi3 wheel (tag `cp311-abi3`): one wheel per platform serves
+CPython 3.11 and later. The wheel uses the compiled module `pyrmconv._native_pyo3`: after
+`import pyrmconv`, every public function and every error class comes from that module. The wheel also
+holds the ctypes layer (`pyrmconv/_native.py`, `pyrmconv/_functions.py`) with the C library in
+`pyrmconv/_lib/`, and the stubs `__init__.pyi` and `_native_pyo3.pyi`. Without the compiled module (a
+source checkout on `PYTHONPATH`), `import pyrmconv` uses the ctypes layer, with the same names,
+parameters and error classes.
+
+Build the wheel:
+
+1. `cargo build --release -p ricemath-conv-capi`, then copy `target/release/libricemath_conv_capi.so`
+   (or the `.dylib` or `.dll`) to `python/pyrmconv/_lib/`.
+2. `cd python && maturin build --release --locked -o ../target/wheels`.
+
+The `.github/workflows/wheels.yml` workflow does these steps with maturin-action for Linux (x86_64,
+aarch64), macOS (x86_64, arm64) and Windows (AMD64). It has no publish step and uses no secret.
+
+### Call overhead: ctypes vs pyo3
+
+The pyo3 module calls the Rust library directly. The ctypes layer converts each argument through
+ctypes, makes a C `detail` struct and calls the C library. On one x86_64 Linux box (CPython 3.14,
+best of 5 runs of 50,000 calls) a call took:
+
+| Call | ctypes | pyo3 |
+|---|---|---|
+| `output_len(8, 3, 0)` | 12.5 us | 0.9 us |
+| `convolve(x, k, 0, out)`, 8 and 3 samples | 25.8 us | 3.5 us |
+
+For long signals the work of the convolution is larger than either overhead. The results are the same
+bits: the fixture replay (`python/tests/test_replay.py`) passes through both layers.
 
 ## Why ctypes
 
-The package uses only the Python standard library. It loads the C library of `capi/` with `ctypes`
-and adds no compiled Python extension. One table of the C prototypes in `python/ricemath_conv/_native.py`
-gives every function, so the Python names follow the C names without the prefix `rm_conv_`.
+The ctypes layer uses only the Python standard library. It loads the C library of `capi/` with
+`ctypes`. One table of the C prototypes in `python/pyrmconv/_native.py` gives every function, so the
+Python names follow the C names without the prefix `rm_conv_`.
 
 ## Setup
 
