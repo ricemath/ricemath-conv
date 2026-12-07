@@ -1171,3 +1171,67 @@ ok  	github.com/ricemath/ricemath-conv-rust/go	0.007s
 ?   	github.com/ricemath/ricemath-conv-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.18s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 198
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+   Compiling libm v0.2.16
+   Compiling ricemath-conv v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work)
+   Compiling ricemath-conv-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/capi)
+   Compiling ricemath-conv-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/wasm)
+    Finished `release` profile [optimized] target(s) in 8.47s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Conv/Error.pm syntax OK
+perl/lib/Math/RiceMath/Conv/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Conv/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Conv/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Conv.pm syntax OK
+perl/lib/Math/RiceMath/Conv.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Conv/Error.pm source OK
+perl/lib/Math/RiceMath/Conv/FFI.pm source OK
+perl/lib/Math/RiceMath/Conv.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+fixture_results: 319 rows left out (complex or index above 2^53)
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
