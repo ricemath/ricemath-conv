@@ -198,7 +198,13 @@ fn flag_of(value: i32, name: &'static str) -> Result<bool, Error> {
 type LengthHelper = fn(usize, usize) -> Result<usize, Error>;
 
 /// Call a two-argument length helper.
-fn length(py: Python<'_>, params: &[&str], helper: LengthHelper, a: usize, b: usize) -> PyResult<usize> {
+fn length(
+    py: Python<'_>,
+    params: &[&str],
+    helper: LengthHelper,
+    a: usize,
+    b: usize,
+) -> PyResult<usize> {
     finish(py, params, helper(a, b))
 }
 
@@ -211,8 +217,7 @@ type Scratched<T> = fn(&[T], &[T], Mode, &mut [T], &mut [Complex<T>]) -> Result<
 /// A core function of the form `f(x, rows, k, k_rows, out)`.
 type Plane<T> = fn(&[T], usize, &[T], usize, &mut [T]) -> Result<usize, Error>;
 /// A core function of the form `f(x, lens, k, mode, out, scratch)`.
-type Batch<T> =
-    fn(&[T], &[usize], &[T], Mode, &mut [T], &mut [Complex<T>]) -> Result<usize, Error>;
+type Batch<T> = fn(&[T], &[usize], &[T], Mode, &mut [T], &mut [Complex<T>]) -> Result<usize, Error>;
 /// A core function of the form `f(x, shape, axis, k, mode, out, scratch, lane)`.
 type Axis<T> = fn(
     &[T],
@@ -226,7 +231,12 @@ type Axis<T> = fn(
 ) -> Result<usize, Error>;
 
 /// `f(x, k, out)` with the GIL released.
-fn plain<T: Real>(core: Plain<T>, x: &Bound<'_, PyAny>, k: &Bound<'_, PyAny>, out: &Bound<'_, PyAny>) -> PyResult<usize> {
+fn plain<T: Real>(
+    core: Plain<T>,
+    x: &Bound<'_, PyAny>,
+    k: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<usize> {
     let py = x.py();
     let (x, k) = (values::<T>(x)?, values::<T>(k)?);
     let mut out = Bytes::open(out)?;
@@ -336,7 +346,9 @@ fn axis<T: Real>(x: &Bound<'_, PyAny>, args: AxisArgs<'_, '_, T>) -> PyResult<us
     let params = ["x", "shape", "axis", "k", "mode", "scratch", "lane", "out"];
     let shape = sizes(shape)?;
     let [rows, cols] = shape.as_slice() else {
-        return Err(PyValueError::new_err("shape must contain exactly two dimensions"));
+        return Err(PyValueError::new_err(
+            "shape must contain exactly two dimensions",
+        ));
     };
     let shape = [*rows, *cols];
     let (x, k, mode) = (values::<T>(x)?, values::<T>(k)?, code(mode)?);
@@ -347,7 +359,16 @@ fn axis<T: Real>(x: &Bound<'_, PyAny>, args: AxisArgs<'_, '_, T>) -> PyResult<us
     let mut work = scratch.complexes::<T>();
     let mut lanes = lane.reals::<T>();
     let result = py.detach(|| {
-        core(&x, shape, axis, &k, mode_of(mode)?, &mut samples, &mut work, &mut lanes)
+        core(
+            &x,
+            shape,
+            axis,
+            &k,
+            mode_of(mode)?,
+            &mut samples,
+            &mut work,
+            &mut lanes,
+        )
     });
     out.store_reals(py, &samples)?;
     scratch.store_complexes(py, &work)?;
@@ -396,8 +417,7 @@ fn direct_fir_of<T: Real>(
     let mut history = Bytes::open(history)?;
     let mut samples = out.reals::<T>();
     let mut past = history.reals::<T>();
-    let result =
-        py.detach(|| ricemath_conv::stream::direct_fir(&x, &k, &mut samples, &mut past));
+    let result = py.detach(|| ricemath_conv::stream::direct_fir(&x, &k, &mut samples, &mut past));
     out.store_reals(py, &samples)?;
     history.store_reals(py, &past)?;
     finish(py, &params, result)
@@ -418,9 +438,8 @@ fn wiener_of<T: Real>(
     let mut scratch = Bytes::open(scratch)?;
     let mut samples = out.reals::<T>();
     let mut work = scratch.complexes::<T>();
-    let result = py.detach(|| {
-        ricemath_conv::wiener::wiener_deconvolve(&y, &k, snr, &mut samples, &mut work)
-    });
+    let result = py
+        .detach(|| ricemath_conv::wiener::wiener_deconvolve(&y, &k, snr, &mut samples, &mut work));
     out.store_reals(py, &samples)?;
     scratch.store_complexes(py, &work)?;
     finish(py, &params, result)
