@@ -8,3 +8,4 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+python/pyrmconv/_lib/
