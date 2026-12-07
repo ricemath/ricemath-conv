@@ -8,3 +8,4 @@ and wasm/tests/package.mjs (node --test: npm pack, install offline, load(), fixt
 - package.mjs passes (3 tests, 8 s); README and npm.yml written; next: replay check, lint checks, commit
 - replay.mjs has 19 pre-existing differences at base 91942db (not in gate); left it out of npm.yml with a comment. Running gate.
 - 2026-12-07T23:06:58Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/worker-notes/demand-e2d9c7658f684f81abafd32ce2a00c07.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/conv.d.ts, wasm/js/conv.js, wasm/js/package.json, wasm/tests/package.mjs.
+- 2026-12-07T23:07:59Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/worker-notes/demand-e2d9c7658f684f81abafd32ce2a00c07.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/conv.d.ts, wasm/js/conv.js, wasm/js/package.json, wasm/tests/package.mjs.
