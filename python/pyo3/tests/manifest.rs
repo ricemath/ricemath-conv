@@ -94,8 +94,8 @@ fn pyo3_package_manifest_is_pinned_and_linted() -> Outcome {
     );
     let root_manifest = read(&root().join("Cargo.toml"))?;
     for (ours, theirs) in [
-        ("[lints.rust]", "[workspace.lints.rust]"),
-        ("[lints.clippy]", "[workspace.lints.clippy]"),
+        ("[workspace.lints.rust]", "[workspace.lints.rust]"),
+        ("[workspace.lints.clippy]", "[workspace.lints.clippy]"),
     ] {
         let copy = table(&manifest, ours);
         assert!(!copy.is_empty(), "{ours} is empty");

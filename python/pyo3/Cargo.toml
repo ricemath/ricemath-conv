@@ -15,9 +15,13 @@ crate-type = ["cdylib"]
 ricemath-conv = { path = "../.." }
 pyo3 = { version = "=0.27.1", features = ["abi3-py311", "extension-module"] }
 
-# A copy of the [workspace.lints.*] tables of the root Cargo.toml (lint standard v1). This package
-# is not in the root workspace, so it holds the tables itself; tests/manifest.rs keeps them equal.
-[lints.rust]
+# Its own workspace: a copy of the [workspace.lints.*] tables of the root Cargo.toml (lint standard v1).
+# The root workspace excludes this package; tests/manifest.rs keeps the tables equal.
+[lints]
+workspace = true
+
+[workspace]
+[workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
 missing_debug_implementations = "deny"
@@ -27,7 +31,7 @@ trivial_numeric_casts = "deny"
 unused_qualifications = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 many_single_char_names = "allow"
