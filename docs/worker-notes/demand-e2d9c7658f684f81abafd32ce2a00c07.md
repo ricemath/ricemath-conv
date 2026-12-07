@@ -5,3 +5,4 @@ wasm/build-npm.sh builds and copies wasm + licences (git-ignored), README, .gith
 and wasm/tests/package.mjs (node --test: npm pack, install offline, load(), fixture value). Why: owner order 2026-12-07.
 
 - read package.json, conv.js, gate.sh, ci.yml; start editing.
+- package.mjs passes (3 tests, 8 s); README and npm.yml written; next: replay check, lint checks, commit
