@@ -9,8 +9,8 @@ import inspect
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmconv as rc
+import pytest
 
 X, K = [0.5, 1.0, 1.5, 2.0], [0.5, 0.25]
 LINEAR = ("oaconvolve", "oacorrelate", "convolve_auto", "correlate_auto")

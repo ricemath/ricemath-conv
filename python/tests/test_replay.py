@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import patch
 
-import pytest
 import pyrmconv as rc
+import pytest
 
 if TYPE_CHECKING:
     from collections.abc import Callable
