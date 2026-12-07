@@ -9,18 +9,13 @@ readme = "README.md"
 keywords = ["convolution", "correlation", "fft", "deconvolution", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-conv-rust"
-# Files of the crates.io package. The paths after `/Cargo.toml` are read by tests:
-# docs/guide, docs/metadata.toml, PLAN.md, spec and the docs pages by tests/doc_examples.rs (the
-# README and guide links must resolve), docs/validation-report.json by
-# examples/validation_report.rs, tools/lint/check_lints.py by tests/lint_standard.rs.
+# Files of the crates.io package. The `!` entries leave out tests and examples that check the
+# repository (documents, tools), not the crate; docs/release-checklist-0.1.md names each reason.
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "/docs/guide/**", "/docs/metadata.toml", "/docs/validation-report.json",
-    "/tools/lint/check_lints.py", "/PLAN.md", "/spec/**", "/docs/c-api.md", "/docs/wasm.md",
-    "/docs/python.md", "/docs/matlab.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md",
-    "/docs/perl.md",
+    "!/tests/doc_examples.rs", "!/tests/lint_standard.rs", "!/examples/validation_report.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
