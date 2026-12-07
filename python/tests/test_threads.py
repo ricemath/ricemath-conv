@@ -7,7 +7,7 @@ import struct
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-import ricemath_conv as rc
+import pyrmconv as rc
 
 from .test_replay import FUNCTIONS, Row, call_row, read_results
 

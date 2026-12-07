@@ -1,0 +1,5 @@
+/LICENSE-MIT
+/LICENSE-APACHE
+/build/
+/*.egg-info/
+/pyrmconv/_lib/

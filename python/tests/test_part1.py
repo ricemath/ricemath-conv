@@ -13,11 +13,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmconv as rc
 import pytest
-import ricemath_conv as rc
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "python" / "ricemath_conv"
+PACKAGE = ROOT / "python" / "pyrmconv"
 XA, KA = [0.5, 1.0, 1.5], [0.5, 0.25]
 XB, KB = [1.0, -2.0, 0.75, 3.0], [0.125, 1.0, -0.5]
 LEN_FUNCTIONS = ("fft_len", "fft_scratch_len", "oa_block_len", "oa_scratch_len")
@@ -115,9 +115,7 @@ def stub_signatures() -> dict[str, list[str]]:
     """Return the parameter names of each function of the stub file."""
     tree = ast.parse((PACKAGE / "__init__.pyi").read_text())
     return {
-        n.name: [a.arg for a in n.args.args]
-        for n in tree.body
-        if isinstance(n, ast.FunctionDef)
+        n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
 
 
@@ -144,7 +142,7 @@ def test_missing_library_fails_the_import(tmp_path: Path) -> None:
     """A missing RICEMATH_CONV_LIB file makes the import fail with LibraryNotFoundError."""
     env = {**os.environ, "RICEMATH_CONV_LIB": str(tmp_path / "none.so"), "PYTHONPATH": "python"}
     done = subprocess.run(
-        [sys.executable, "-c", "import ricemath_conv"],
+        [sys.executable, "-c", "import pyrmconv"],
         env=env,
         cwd=ROOT,
         capture_output=True,

@@ -298,6 +298,29 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-conv-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so" RICEMATH_CONV_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/build python/pyrmconv.egg-info
+  CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  set -- target/wheels/pyrmconv-0.1.0-py3-none-*.whl
+  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmconv-0.1.0-py3-none-*.whl in target/wheels"
+  case "$1" in *-any.whl) fail "the wheel $1 is not a platform wheel" ;; esac
+  WHEEL=$PWD/$1
+  python3 -m zipfile -l "$WHEEL" > target/wheel-list.txt
+  grep -q 'pyrmconv/_lib/libricemath_conv_capi\.so' target/wheel-list.txt || fail "the wheel holds no pyrmconv/_lib/ library"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index "$WHEEL"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_CONV_LIB PYTHONPATH
+    "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmconv._native as n, sys; p = str(n.library_path()); print(p); sys.exit(0 if "wheel-venv" in p and "_lib" in p else 1)'
+    RICEMATH_CONV_RESULTS="$OLDPWD/target/perl/fixture_results.tsv" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  fail "the wheel step needs the Python packages setuptools and wheel"
+fi
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

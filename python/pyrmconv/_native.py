@@ -125,11 +125,17 @@ def library_path() -> Path:
         name = "ricemath_conv_capi.dll"
     else:
         name = "libricemath_conv_capi.so"
+    bundled = Path(__file__).resolve().parent / "_lib" / name
     default = ROOT / "target" / "release" / name
     given = os.environ.get(ENV_VAR)
-    path = Path(given) if given else default
+    if given:
+        path = Path(given)
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = default
     if not path.is_file():
-        msg = f"library not found: {ENV_VAR}={given!r} or {default}"
+        msg = f"library not found: {ENV_VAR}={given!r}, {bundled} or {default}"
         raise LibraryNotFoundError(msg)
     return path
 
