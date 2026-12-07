@@ -321,6 +321,22 @@ else
   fail "the wheel step needs the Python packages setuptools and wheel"
 fi
 
+step "Python: pyo3 module pyrmconv._native_pyo3 (build, lint, tests)"
+PYO3_CARGO=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3)
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy "${PYO3_CARGO[@]}" --release --all-targets -- -D warnings
+cargo build "${PYO3_CARGO[@]}" --release
+cargo test "${PYO3_CARGO[@]}" --release --test manifest
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/test_pyo3_errors.py
+# Develop mode: the built module goes next to the installed pyrmconv package of the wheel step.
+PYO3_SITE=$(target/wheel-venv/bin/python -I -c 'import pathlib, pyrmconv; print(pathlib.Path(pyrmconv.__file__).parent)')
+cp target/pyo3/release/libpyrmconv_native_pyo3.so "$PYO3_SITE/_native_pyo3.abi3.so"
+(
+  cd target/wheel-run
+  unset RICEMATH_CONV_LIB PYTHONPATH
+  "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/pyo3/tests/test_pyo3_errors.py"
+)
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

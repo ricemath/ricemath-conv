@@ -1,7 +1,7 @@
 //! Checks of the pyo3 package files: the root workspace leaves it out, its manifest is pinned and
 //! linted like the root, and its source has no `unsafe` and no numpy.
 
-use std::error::Error;
+use core::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -37,13 +37,25 @@ fn table(text: &str, header: &str) -> Vec<String> {
 #[test]
 fn pyo3_package_is_excluded_from_the_root_workspace() -> Outcome {
     let output = Command::new(env!("CARGO"))
-        .args(["metadata", "--offline", "--no-deps", "--format-version", "1"])
+        .args([
+            "metadata",
+            "--offline",
+            "--no-deps",
+            "--format-version",
+            "1",
+        ])
         .current_dir(root())
         .output()?;
     assert!(output.status.success(), "cargo metadata failed");
     let metadata = String::from_utf8(output.stdout)?;
-    assert!(metadata.contains("\"ricemath-conv\""), "metadata names no root package");
-    assert!(!metadata.contains("pyrmconv-native-pyo3"), "pyo3 package is in the root workspace");
+    assert!(
+        metadata.contains("\"ricemath-conv\""),
+        "metadata names no root package"
+    );
+    assert!(
+        !metadata.contains("pyrmconv-native-pyo3"),
+        "pyo3 package is in the root workspace"
+    );
     let workspace = table(&read(&root().join("Cargo.toml"))?, "[workspace]");
     assert!(
         workspace.contains(&"exclude = [\"python/pyo3\"]".to_owned()),
@@ -59,17 +71,25 @@ fn pyo3_package_is_excluded_from_the_root_workspace() -> Outcome {
 fn pyo3_package_manifest_is_pinned_and_linted() -> Outcome {
     let manifest = read(&package().join("Cargo.toml"))?;
     let lib = table(&manifest, "[lib]");
-    assert!(lib.contains(&"crate-type = [\"cdylib\"]".to_owned()), "{lib:?}");
+    assert!(
+        lib.contains(&"crate-type = [\"cdylib\"]".to_owned()),
+        "{lib:?}"
+    );
     let dependencies = table(&manifest, "[dependencies]");
     let pyo3 = dependencies
         .iter()
         .find(|line| line.starts_with("pyo3 "))
         .ok_or("no pyo3 dependency")?;
-    assert!(pyo3.contains("version = \"="), "pyo3 is not pinned exactly: {pyo3}");
+    assert!(
+        pyo3.contains("version = \"="),
+        "pyo3 is not pinned exactly: {pyo3}"
+    );
     assert!(pyo3.contains("\"abi3-py311\""), "{pyo3}");
     assert!(pyo3.contains("\"extension-module\""), "{pyo3}");
     assert!(
-        dependencies.iter().any(|line| line.starts_with("ricemath-conv = { path = \"../..\"")),
+        dependencies
+            .iter()
+            .any(|line| line.starts_with("ricemath-conv = { path = \"../..\"")),
         "no path dependency on the crate: {dependencies:?}"
     );
     let root_manifest = read(&root().join("Cargo.toml"))?;
@@ -79,9 +99,16 @@ fn pyo3_package_manifest_is_pinned_and_linted() -> Outcome {
     ] {
         let copy = table(&manifest, ours);
         assert!(!copy.is_empty(), "{ours} is empty");
-        assert_eq!(copy, table(&root_manifest, theirs), "{ours} differs from {theirs}");
+        assert_eq!(
+            copy,
+            table(&root_manifest, theirs),
+            "{ours} differs from {theirs}"
+        );
     }
-    assert!(package().join("Cargo.lock").is_file(), "the package has no Cargo.lock");
+    assert!(
+        package().join("Cargo.lock").is_file(),
+        "the package has no Cargo.lock"
+    );
     Ok(())
 }
 
