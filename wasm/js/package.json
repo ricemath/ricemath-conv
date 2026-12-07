@@ -1,9 +1,18 @@
 {
   "name": "@ricemath/conv",
-  "private": true,
+  "version": "0.1.0",
+  "description": "WebAssembly module of ricemath-conv (convolution, correlation, deconvolution) with a small JavaScript wrapper",
   "type": "module",
   "main": "./conv.js",
   "types": "./conv.d.ts",
   "exports": { ".": { "types": "./conv.d.ts", "import": "./conv.js" } },
+  "files": ["conv.js", "conv.d.ts", "conv.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-conv-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }
