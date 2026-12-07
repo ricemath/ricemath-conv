@@ -1418,3 +1418,18 @@ Excel steps: 27 seconds
 == XLL: cross build with -Werror
 
 == XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/excel-xll/src/xll.c.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/excel-xll/tests/harness.c.
+
+== XLL: UDF harness under wine
+fixture_results: 319 rows left out (complex or index above 2^53)
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/target/xll/wine'
+convolve: 0.5 1.25 2 2.75 1
+circular_correlate: 1 1.75 2.5 2.25
+wiener_deconvolve: 0.5 1 1.5 2
+convolve: #NUM!
+XLL replay: 3390 rows, 2634 replayed, 756 skipped (f32 or unregistered), 0 differences
+XLL: 31 registrations and UDF checks, 0 failures
+XLL steps: 53 seconds
+
+GATE GREEN
