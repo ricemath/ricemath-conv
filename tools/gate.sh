@@ -318,7 +318,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
     RICEMATH_CONV_RESULTS="$OLDPWD/target/perl/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py"
   )
 else
-  echo "SKIPPED: setuptools or wheel is not installed"
+  fail "the wheel step needs the Python packages setuptools and wheel"
 fi
 
 step "MATLAB: generated files match the C header"
