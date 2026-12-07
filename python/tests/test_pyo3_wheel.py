@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 import re
 import tomllib
@@ -10,8 +11,10 @@ import zipfile
 from pathlib import Path
 
 import pyrmconv as rc
-from pyrmconv import _functions, _native_pyo3
+from pyrmconv import _functions
 
+# The compiled module has only a .pyi stub in the source tree, so import it by name at run time.
+_native_pyo3 = importlib.import_module("pyrmconv._native_pyo3")
 REPO = Path(__file__).resolve().parents[2]
 WHEEL_VAR = "RICEMATH_CONV_WHEEL"
 # The platforms of the wheels workflow before the switch to maturin: (runner, architecture).

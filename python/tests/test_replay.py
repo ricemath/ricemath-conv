@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import array
+import importlib
 import os
 import struct
 from pathlib import Path
@@ -12,10 +13,12 @@ from unittest.mock import patch
 
 import pyrmconv as rc
 import pytest
-from pyrmconv import _native_pyo3
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+# The compiled module has only a .pyi stub in the source tree, so import it by name at run time.
+_native_pyo3 = importlib.import_module("pyrmconv._native_pyo3")
 
 
 class Row(NamedTuple):
