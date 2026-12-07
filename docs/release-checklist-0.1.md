@@ -102,7 +102,7 @@ packaged crate needs the fixtures and fails without them).
 
 Gate step `crates.io package: file list and size` (output on this repository):
 
-    crates.io package: 97 files, archive 1285393 bytes
+    crates.io package: 61 files, archive 1230177 bytes
 
 Extra paths of the `include` list in `Cargo.toml` (tuple `EXTRA` of the gate step): none. The data
 files of the function tests are in `tests/data/` and `tests/fixtures/`, inside `/tests/**`.
