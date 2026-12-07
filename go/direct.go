@@ -4,10 +4,10 @@ package conv
 // order: x and k not empty; k not longer than x for ModeValid (name "k"); the
 // full length fits in uint (NoValueError); out holds n samples (name "out").
 func checkLinear(nx, nk int, mode Mode, nout int) (start, n int, err error) {
-	if err := notEmpty("x", nx); err != nil {
+	if err = notEmpty("x", nx); err != nil {
 		return 0, 0, err
 	}
-	if err := notEmpty("k", nk); err != nil {
+	if err = notEmpty("k", nk); err != nil {
 		return 0, 0, err
 	}
 	if mode == ModeValid && nk > nx {
@@ -17,7 +17,7 @@ func checkLinear(nx, nk int, mode Mode, nout int) (start, n int, err error) {
 	if err != nil {
 		return 0, 0, err
 	}
-	if err := atLeast("out", nout, int(l)); err != nil {
+	if err = atLeast("out", nout, int(l)); err != nil {
 		return 0, 0, err
 	}
 	return int(s), int(l), nil
