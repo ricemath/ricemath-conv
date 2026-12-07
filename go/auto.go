@@ -95,9 +95,9 @@ func batchRun5[T Float, S Sample[T, S]](x []S, lens []int, k []S, mode Mode, out
 		return 0, e
 	}
 	for _, n := range lens {
-		m, e := OutputLen(uint(n), uint(len(k)), mode)
-		if e != nil {
-			return 0, e
+		m, oe := OutputLen(uint(n), uint(len(k)), mode)
+		if oe != nil {
+			return 0, oe
 		}
 		if _, e = autoRun(x[:n], k, mode, out[:m], scratch, corr); e != nil {
 			return 0, e
