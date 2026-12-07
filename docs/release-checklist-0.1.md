@@ -98,6 +98,44 @@ the package. Tests and the gate need them. The owner decides whether the package
 files; to leave them out, add an `exclude` or `include` list to `Cargo.toml` (then `cargo test` of the
 packaged crate needs the fixtures and fails without them).
 
+## crates.io package
+
+Gate step `crates.io package: file list and size` (output on this repository):
+
+    crates.io package: 97 files, archive 1285393 bytes
+
+Extra paths of the `include` list in `Cargo.toml` (tuple `EXTRA` of the gate step), and the test that
+reads each:
+
+- `docs/guide/**`, `docs/metadata.toml`: `tests/doc_examples.rs` (guide pages by `include_str!` and
+  `read_dir`, metadata by `read_to_string`).
+- `PLAN.md`, `spec/**`, `docs/c-api.md`, `docs/wasm.md`, `docs/python.md`, `docs/matlab.md`,
+  `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/perl.md`: `tests/doc_examples.rs`,
+  `readme_and_guide_links_resolve_and_index_lists_every_page` (each link of `README.md` must exist).
+- `docs/validation-report.json`: `examples/validation_report.rs` (`include_bytes!`).
+- `tools/lint/check_lints.py`: `tests/lint_standard.rs`.
+
+Trusted publishing, owner steps after the first publish by hand:
+
+1. crates.io: crate `ricemath-conv`, Settings, Trusted Publishing, add a GitHub publisher:
+   repository `ricemath/ricemath-conv-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository settings, Environments, add `crates-io` with required reviewers.
+3. Later versions: push a tag `v<version>`; `.github/workflows/release.yml` runs the gate, checks the
+   tag against `Cargo.toml`, and publishes only a version that is not on crates.io.
+
+Proof (run once, not a gate step), last line of each command:
+
+- `cargo package --allow-dirty --offline`:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s``
+- `cargo test --offline` in a copy of `package/ricemath-conv-0.1.0/` in a temporary folder outside
+  the repository: ``error: test failed, to rerun pass `--test lint_standard` `` (exit 101). All other
+  test targets pass. The failing test is
+  `given_valid_repository_when_checker_self_test_runs_then_mutations_are_rejected`:
+  `tools/lint/check_lints.py --self-test` checks the whole repository (workspace lint tables of
+  `Cargo.toml`, `.cargo/config.toml`), and `cargo package` writes a normalized `Cargo.toml` without
+  the `[workspace]` tables. No `include` list corrects this; it is an open owner point. The temporary
+  folder is removed.
+
 ## Open points (PLAN.md, "Not measured or not done in the seed")
 
 - No book or paper was read: the citations are `read: none` with locator `missing`.
