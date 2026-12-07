@@ -229,7 +229,7 @@ const releaseMarker = 'step "release files: CITATION.cff and .zenodo.json"';
 function runRelease({ citation, zenodo } = {}) {
   const start = gate.indexOf(releaseMarker);
   assert.ok(start > 0, 'release metadata step must exist');
-  const end = gate.indexOf('step "fixtures match', start);
+  const end = gate.indexOf('step "crates.io package: file list and size"', start);
   assert.ok(end > start, 'release metadata must be checked before builds');
   const dir = mkdtempSync(join(tmpdir(), 'gate-release-'));
   try {
