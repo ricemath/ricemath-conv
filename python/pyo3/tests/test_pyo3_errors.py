@@ -4,11 +4,13 @@
 from __future__ import annotations
 
 import importlib
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import pytest
-
 from pyrmconv import _errors, _native
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 CLASS_NAMES = [
     "ConvError",
@@ -50,7 +52,7 @@ def test_native_module_imports(pyo3: ModuleType) -> None:
 def test_exception_classes_match_the_ctypes_layer(pyo3: ModuleType) -> None:
     """Names, base classes, field names and status numbers equal those of _errors.py."""
     for name in CLASS_NAMES:
-        ours, theirs = getattr(pyo3: ModuleType, name), getattr(_errors, name)
+        ours, theirs = getattr(pyo3, name), getattr(_errors, name)
         assert ours.__name__ == theirs.__name__
         assert ours.__module__ == "pyrmconv._native_pyo3"
         assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
@@ -62,13 +64,13 @@ def test_exception_classes_match_the_ctypes_layer(pyo3: ModuleType) -> None:
     }
     assert pyo3.KIND_MASK == _errors.KIND_MASK
     assert pyo3.SET_BITS == _errors.SET_BITS
-    assert sorted(vars(pyo3_error(pyo3: ModuleType, 1))) == sorted(vars(ctypes_error(1)))
+    assert sorted(vars(pyo3_error(pyo3, 1))) == sorted(vars(ctypes_error(1)))
 
 
 @pytest.mark.parametrize("status", STATUSES)
 def test_status_maps_to_the_same_exception_class(pyo3: ModuleType, status: int) -> None:
     """Each status, an unknown one included, raises the class the ctypes layer raises."""
-    ours, theirs = pyo3_error(pyo3: ModuleType, status), ctypes_error(status)
+    ours, theirs = pyo3_error(pyo3, status), ctypes_error(status)
     assert type(ours).__name__ == type(theirs).__name__
     for field in ["status", "kind", "kind_name", "position", *_errors.SET_BITS]:
         assert getattr(ours, field) == getattr(theirs, field), field
@@ -86,7 +88,9 @@ def test_status_zero_raises_nothing(pyo3: ModuleType) -> None:
     ("kind", "status", "name"),
     [("invalid_input", 1, "InvalidInputError"), ("no_value", 2, "NoValueError")],
 )
-def test_core_error_maps_to_the_class_of_its_c_status(pyo3: ModuleType, kind: str, status: int, name: str) -> None:
+def test_core_error_maps_to_the_class_of_its_c_status(
+    pyo3: ModuleType, kind: str, status: int, name: str
+) -> None:
     """A Rust core error raises the class that the ctypes layer raises for its C status."""
     with pytest.raises(pyo3.ConvError) as info:
         pyo3.raise_core_error(kind)
