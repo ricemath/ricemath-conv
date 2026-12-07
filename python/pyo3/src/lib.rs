@@ -16,6 +16,8 @@ const MODULE: &str = "pyrmconv._native_pyo3";
 /// The low byte of a status is the kind; the bytes above it are the position plus one.
 const KIND_MASK: i64 = 0xFF;
 
+/// C kind of success; a status of kind 0 with a position above it still raises.
+const OK: i64 = 0;
 /// C status of `Error::InvalidInput`.
 const INVALID_INPUT: i64 = 1;
 /// C status of `Error::NoValue`.
@@ -47,6 +49,7 @@ const KINDS: [(i64, &str); 4] = [
 /// The kind name of the C library (`rm_conv_error_kind_name`) for a status.
 fn kind_name(status: i64) -> &'static str {
     match status & KIND_MASK {
+        OK => "ok",
         INVALID_INPUT => "invalid_input",
         NO_VALUE => "no_value",
         NULL_POINTER => "null_pointer",
