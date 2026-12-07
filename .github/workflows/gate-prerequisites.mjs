@@ -289,16 +289,15 @@ const packageMarker = 'step "crates.io package: file list and size"';
 
 function repositoryList() {
   const list = ['Cargo.toml', 'Cargo.toml.orig', 'Cargo.lock', '.cargo_vcs_info.json', 'README.md',
-    'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'PROVENANCE.md', 'CHANGELOG.md', 'CITATION.cff',
-    'docs/metadata.toml', 'docs/validation-report.json', 'tools/lint/check_lints.py', 'PLAN.md',
-    'docs/c-api.md', 'docs/wasm.md', 'docs/python.md', 'docs/matlab.md', 'docs/excel.md',
-    'docs/excel-xll.md', 'docs/go.md', 'docs/perl.md'];
-  for (const folder of ['src', 'tests', 'examples', 'docs/guide', 'spec']) {
+    'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'PROVENANCE.md', 'CHANGELOG.md', 'CITATION.cff'];
+  for (const folder of ['src', 'tests', 'examples']) {
     for (const entry of readdirSync(join(root, folder), { recursive: true, withFileTypes: true })) {
       if (entry.isFile()) list.push(relative(root, join(entry.parentPath, entry.name)));
     }
   }
-  return list;
+  // The `!` entries of the Cargo.toml include list.
+  const left = new Set(['tests/doc_examples.rs', 'tests/lint_standard.rs', 'examples/validation_report.rs']);
+  return list.filter((path) => !left.has(path));
 }
 
 function runPackage({ list = repositoryList(), cargoFails = false } = {}) {

@@ -104,16 +104,18 @@ Gate step `crates.io package: file list and size` (output on this repository):
 
     crates.io package: 97 files, archive 1285393 bytes
 
-Extra paths of the `include` list in `Cargo.toml` (tuple `EXTRA` of the gate step), and the test that
-reads each:
+Extra paths of the `include` list in `Cargo.toml` (tuple `EXTRA` of the gate step): none. The data
+files of the function tests are in `tests/data/` and `tests/fixtures/`, inside `/tests/**`.
 
-- `docs/guide/**`, `docs/metadata.toml`: `tests/doc_examples.rs` (guide pages by `include_str!` and
-  `read_dir`, metadata by `read_to_string`).
-- `PLAN.md`, `spec/**`, `docs/c-api.md`, `docs/wasm.md`, `docs/python.md`, `docs/matlab.md`,
-  `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/perl.md`: `tests/doc_examples.rs`,
-  `readme_and_guide_links_resolve_and_index_lists_every_page` (each link of `README.md` must exist).
-- `docs/validation-report.json`: `examples/validation_report.rs` (`include_bytes!`).
-- `tools/lint/check_lints.py`: `tests/lint_standard.rs`.
+Left out of the package by `!` entries at the end of `include` (owner answer 2026-12-07: the package
+holds the crate and the tests of its functions, not the tests of the repository):
+
+- `tests/doc_examples.rs`: reads `docs/guide/`, `docs/metadata.toml`, and checks that each link of
+  `README.md` (to `PLAN.md`, `spec/`, the `docs/` pages) resolves.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py --self-test`, which reads the workspace
+  lint tables of the repository `Cargo.toml` (cargo writes a normalized `Cargo.toml` in the package).
+- `examples/validation_report.rs`: compares its output with `docs/validation-report.json`
+  (`include_bytes!`).
 
 Trusted publishing, owner steps after the first publish by hand:
 
@@ -129,12 +131,14 @@ Proof (run once, not a gate step), last line of each command:
   ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s``
 - `cargo test --offline` in a copy of `package/ricemath-conv-0.1.0/` in a temporary folder outside
   the repository: ``error: test failed, to rerun pass `--test lint_standard` `` (exit 101). All other
-  test targets pass. The failing test is
-  `given_valid_repository_when_checker_self_test_runs_then_mutations_are_rejected`:
-  `tools/lint/check_lints.py --self-test` checks the whole repository (workspace lint tables of
-  `Cargo.toml`, `.cargo/config.toml`), and `cargo package` writes a normalized `Cargo.toml` without
-  the `[workspace]` tables. No `include` list corrects this; it is an open owner point. The temporary
-  folder is removed.
+  test targets passed, `tests/doc_examples.rs` included (the earlier list held the documents).
+  The temporary folder is removed.
+
+These two lines are from the first run, with the earlier `include` list that held the documents,
+`tools/lint/check_lints.py` and `PLAN.md`. The current list leaves out `tests/lint_standard.rs`, the
+only failing target, and the two repository checks above. OPEN: run both commands again with the
+current list and write their last lines here; the second run could not call `cargo` outside
+`tools/gate.sh`.
 
 ## Open points (PLAN.md, "Not measured or not done in the seed")
 
