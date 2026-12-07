@@ -17,8 +17,9 @@ from pyrmconv._native import LibraryNotFoundError
 
 globals().update(PUBLIC)
 __version__ = (_native.load().rm_conv_version() or b"").decode()
-__all__ = list(PUBLIC)
-__all__ += [
+# The functions are bound at run time; __init__.pyi declares them and the literal __all__.
+globals()["__all__"] = [
+    *PUBLIC,
     "Complex",
     "ConvError",
     "InvalidInputError",

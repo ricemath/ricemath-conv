@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -58,7 +59,7 @@ class BuildPyWithLibrary(build_py):
         super().run()
         target = Path(self.build_lib) / "pyrmconv" / "_lib"
         target.mkdir(parents=True, exist_ok=True)
-        self.spawn(cargo_command())
+        subprocess.run(cargo_command(), cwd=REPO, check=True)
         shutil.copy2(built_library(), target / library_name())
 
 
