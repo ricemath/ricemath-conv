@@ -101,7 +101,9 @@ import tarfile
 import tempfile
 
 # Paths of the Cargo.toml include list that tests read, outside src/, tests/ and examples/.
-EXTRA = ("docs/guide/", "docs/metadata.toml", "docs/validation-report.json", "tools/lint/check_lints.py")
+EXTRA = ("docs/guide/", "docs/metadata.toml", "docs/validation-report.json", "tools/lint/check_lints.py",
+         "PLAN.md", "spec/", "docs/c-api.md", "docs/wasm.md", "docs/python.md", "docs/matlab.md",
+         "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/perl.md")
 FILES = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
          "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff"}
 FOLDERS = ("src/", "tests/", "examples/")
