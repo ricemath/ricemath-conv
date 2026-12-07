@@ -10,6 +10,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_conv::Error;
 
+mod functions;
+
 /// The full name of the module.
 const MODULE: &str = "pyrmconv._native_pyo3";
 
@@ -215,5 +217,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("SET_BITS", set_bits)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
+    functions::add(module)?;
     Ok(())
 }
