@@ -37,7 +37,7 @@ def test_installed_wheel_uses_compiled_module() -> None:
 
 
 def test_wheel_contents_and_abi3_tag() -> None:
-    """Given the built wheel, it holds the pyo3 module, the ctypes layer and the stubs; tag cp311-abi3."""
+    """Given the wheel, it holds the pyo3 module, the ctypes layer and the stubs (cp311-abi3)."""
     given = os.environ.get(WHEEL_VAR)
     assert given, f"{WHEEL_VAR} must name the built wheel"
     wheel = Path(given)
@@ -45,7 +45,9 @@ def test_wheel_contents_and_abi3_tag() -> None:
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
         tags = archive.read("pyrmconv-0.1.0.dist-info/WHEEL").decode()
-    assert any(re.fullmatch(r"pyrmconv/_native_pyo3\.(abi3\.so|pyd)", name) for name in names), names
+    assert any(re.fullmatch(r"pyrmconv/_native_pyo3\.(abi3\.so|pyd)", name) for name in names), (
+        names
+    )
     for name in (
         "pyrmconv/__init__.py",
         "pyrmconv/_native.py",
@@ -56,12 +58,14 @@ def test_wheel_contents_and_abi3_tag() -> None:
         "pyrmconv/py.typed",
     ):
         assert name in names, name
-    assert any(name.startswith("pyrmconv/_lib/") for name in names), "no C library for the ctypes layer"
+    assert any(name.startswith("pyrmconv/_lib/") for name in names), (
+        "no C library for the ctypes layer"
+    )
     assert "Tag: cp311-abi3-" in tags, tags
 
 
 def test_pyproject_builds_with_maturin() -> None:
-    """Given python/pyproject.toml, the backend is maturin with pyo3 bindings and the module name."""
+    """Given python/pyproject.toml, the backend is maturin with pyo3 bindings and module name."""
     data = tomllib.loads((REPO / "python" / "pyproject.toml").read_text(encoding="utf-8"))
     assert data["build-system"]["build-backend"] == "maturin"
     assert any(req.startswith("maturin") for req in data["build-system"]["requires"])
@@ -74,7 +78,7 @@ def test_pyproject_builds_with_maturin() -> None:
 
 
 def test_wheels_workflow_builds_without_publishing() -> None:
-    """Given the wheels workflow, it uses maturin-action on the same platforms, with no publish or secret."""
+    """Given wheels.yml, it uses maturin-action on the same platforms, no publish, no secret."""
     text = (REPO / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
