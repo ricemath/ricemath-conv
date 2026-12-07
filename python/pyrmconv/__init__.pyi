@@ -3,7 +3,7 @@ import enum
 from collections.abc import Sequence
 from typing import Final
 
-from ricemath_conv._native import Detail
+from pyrmconv._native import Detail
 
 __version__: Final[str]
 

@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import patch
 
 import pytest
-import ricemath_conv as rc
+import pyrmconv as rc
 
 if TYPE_CHECKING:
     from collections.abc import Callable

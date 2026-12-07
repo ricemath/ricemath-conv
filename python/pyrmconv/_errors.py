@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from ricemath_conv import _native
+from pyrmconv import _native
 
 KIND_MASK = 0xFF
 SET_BITS = {

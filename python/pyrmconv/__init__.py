@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
-from ricemath_conv import _native
-from ricemath_conv._errors import (
+from pyrmconv import _native
+from pyrmconv._errors import (
     ConvError,
     InvalidInputError,
     NoValueError,
@@ -12,8 +12,8 @@ from ricemath_conv._errors import (
     PanicError,
     UnknownConvError,
 )
-from ricemath_conv._functions import PUBLIC, Complex, Method, Mode
-from ricemath_conv._native import LibraryNotFoundError
+from pyrmconv._functions import PUBLIC, Complex, Method, Mode
+from pyrmconv._native import LibraryNotFoundError
 
 globals().update(PUBLIC)
 __version__ = (_native.load().rm_conv_version() or b"").decode()
