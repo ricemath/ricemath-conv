@@ -133,9 +133,7 @@ def _axis(
     m = rc.output_len(length, len(k), mode)
     out = buffer(m * cols if axis == 0 else rows * m)
     size = scratch_len(length, len(k))
-    count = function(
-        x, (rows, cols), axis, k, mode, out, buffer(2 * size), buffer(rows + m)
-    )
+    count = function(x, (rows, cols), axis, k, mode, out, buffer(2 * size), buffer(rows + m))
     return list(out[: int(count)])
 
 

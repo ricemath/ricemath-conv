@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -27,7 +26,7 @@ def library_name() -> str:
     return "libricemath_conv_capi.so"
 
 
-def cargo_command() -> list[str]:
+def cargo_command() -> list[str | os.PathLike[str] | bytes]:
     """Return the release build command of the C library in the repository root."""
     cargo = shutil.which("cargo")
     if cargo is None:
@@ -59,7 +58,7 @@ class BuildPyWithLibrary(build_py):
         super().run()
         target = Path(self.build_lib) / "pyrmconv" / "_lib"
         target.mkdir(parents=True, exist_ok=True)
-        subprocess.run(cargo_command(), cwd=REPO, check=True)
+        self.spawn(cargo_command())
         shutil.copy2(built_library(), target / library_name())
 
 

@@ -115,9 +115,7 @@ def stub_signatures() -> dict[str, list[str]]:
     """Return the parameter names of each function of the stub file."""
     tree = ast.parse((PACKAGE / "__init__.pyi").read_text())
     return {
-        n.name: [a.arg for a in n.args.args]
-        for n in tree.body
-        if isinstance(n, ast.FunctionDef)
+        n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
 
 
