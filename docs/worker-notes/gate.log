@@ -1146,3 +1146,93 @@ all doctests ran in 0.82s; merged doctests compilation took 0.78s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-conv-rust/go	4.992s
+?   	github.com/ricemath/ricemath-conv-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-conv-rust/go	0.009s
+?   	github.com/ricemath/ricemath-conv-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 198
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Conv/Error.pm syntax OK
+perl/lib/Math/RiceMath/Conv/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Conv/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Conv/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Conv.pm syntax OK
+perl/lib/Math/RiceMath/Conv.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Conv/Error.pm source OK
+perl/lib/Math/RiceMath/Conv/FFI.pm source OK
+perl/lib/Math/RiceMath/Conv.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+fixture_results: 319 rows left out (complex or index above 2^53)
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=153,  3 wallclock secs ( 0.08 usr  0.01 sys +  2.65 cusr  0.36 csys =  3.10 CPU)
+Result: PASS
+
+== Python: wheel build, install and replay
+Processing ./python
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: pyrmconv
+  Building wheel for pyrmconv (pyproject.toml): started
+  Building wheel for pyrmconv (pyproject.toml): finished with status 'done'
+  Created wheel for pyrmconv: filename=pyrmconv-0.1.0-py3-none-linux_x86_64.whl size=242750 sha256=e024481f460db2122dced9f4a5fa9a9be73a9d91a4b9abf1c21209866355fbac
+  Stored in directory: /tmp/skybuild-worker-demand-3283d08c195c44d3a64681d75d8cfa2c/pip-ephem-wheel-cache-rkavq8kt/wheels/4d/39/6b/d950a6cc42f2ee854bdcb1e8e86c6cdd47bb618bcd355716f0
+Successfully built pyrmconv
+Processing ./target/wheels/pyrmconv-0.1.0-py3-none-linux_x86_64.whl
+Installing collected packages: pyrmconv
+Successfully installed pyrmconv-0.1.0
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/target/wheel-run/../wheel-venv
+/home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/target/wheel-venv/lib/python3.14/site-packages/pyrmconv/_lib/libricemath_conv_capi.so
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/target/wheel-run/../wheel-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/target/wheel-venv, got /home/kevin/.cache/skybuild-keeper-runs/run-102475-2fe00be6eb4c4b1b9ad13f91b59c8894/demand-3283d08c195c44d3a64681d75d8cfa2c-20261207-132953/work/target/wheel-run/../wheel-venv
