@@ -148,7 +148,11 @@ fn raise_core_error(module: &Bound<'_, PyModule>, kind: &str) -> PyResult<()> {
         "no_value" => Error::NoValue {
             reason: "a length does not fit in usize",
         },
-        _ => return Err(PyValueError::new_err("kind must be invalid_input or no_value")),
+        _ => {
+            return Err(PyValueError::new_err(
+                "kind must be invalid_input or no_value",
+            ));
+        }
     };
     Err(error_from_core(module, &error))
 }
@@ -166,10 +170,26 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     )?;
     module.add("ConvError", &conv)?;
     let classes = [
-        ("InvalidInputError", Some(py.get_type::<PyValueError>()), "Kind 1: an input is invalid."),
-        ("NoValueError", Some(py.get_type::<PyArithmeticError>()), "Kind 2: the numeric result does not exist."),
-        ("NullPointerError", Some(py.get_type::<PyValueError>()), "Kind 3: a required pointer is null."),
-        ("PanicError", Some(py.get_type::<PyRuntimeError>()), "Kind 4: an internal panic was caught."),
+        (
+            "InvalidInputError",
+            Some(py.get_type::<PyValueError>()),
+            "Kind 1: an input is invalid.",
+        ),
+        (
+            "NoValueError",
+            Some(py.get_type::<PyArithmeticError>()),
+            "Kind 2: the numeric result does not exist.",
+        ),
+        (
+            "NullPointerError",
+            Some(py.get_type::<PyValueError>()),
+            "Kind 3: a required pointer is null.",
+        ),
+        (
+            "PanicError",
+            Some(py.get_type::<PyRuntimeError>()),
+            "Kind 4: an internal panic was caught.",
+        ),
         ("UnknownConvError", None, "Kind 5 or any other kind."),
     ];
     for (name, base, doc) in classes {
