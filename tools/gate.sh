@@ -93,6 +93,58 @@ for creator in creators:
             ".zenodo.json creator orcid must be empty")
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import subprocess
+import tarfile
+import tempfile
+
+# Paths of the Cargo.toml include list that tests read, outside src/, tests/ and examples/.
+EXTRA = ("docs/guide/", "docs/metadata.toml", "docs/validation-report.json", "tools/lint/check_lints.py")
+FILES = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+         "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff"}
+FOLDERS = ("src/", "tests/", "examples/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    raise SystemExit("crates.io package: " + message)
+
+
+def allowed(path):
+    if path in FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+result = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                        capture_output=True, text=True, check=False)
+if result.returncode != 0:
+    fail("cargo package --list failed (exit " + str(result.returncode) + "): " + result.stderr.strip())
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail("path not allowed in the package: " + path)
+for path in REQUIRED:
+    if path not in paths:
+        fail("required path missing from the package: " + path)
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail("archive is " + str(size) + " bytes, more than " + str(LIMIT))
+print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
