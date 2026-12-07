@@ -98,6 +98,48 @@ the package. Tests and the gate need them. The owner decides whether the package
 files; to leave them out, add an `exclude` or `include` list to `Cargo.toml` (then `cargo test` of the
 packaged crate needs the fixtures and fails without them).
 
+## crates.io package
+
+Gate step `crates.io package: file list and size` (output on this repository):
+
+    crates.io package: 61 files, archive 1230177 bytes
+
+Extra paths of the `include` list in `Cargo.toml` (tuple `EXTRA` of the gate step): none. The data
+files of the function tests are in `tests/data/` and `tests/fixtures/`, inside `/tests/**`.
+
+Left out of the package by `!` entries at the end of `include` (owner answer 2026-12-07: the package
+holds the crate and the tests of its functions, not the tests of the repository):
+
+- `tests/doc_examples.rs`: reads `docs/guide/`, `docs/metadata.toml`, and checks that each link of
+  `README.md` (to `PLAN.md`, `spec/`, the `docs/` pages) resolves.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py --self-test`, which reads the workspace
+  lint tables of the repository `Cargo.toml` (cargo writes a normalized `Cargo.toml` in the package).
+- `examples/validation_report.rs`: compares its output with `docs/validation-report.json`
+  (`include_bytes!`).
+
+Trusted publishing, owner steps after the first publish by hand:
+
+1. crates.io: crate `ricemath-conv`, Settings, Trusted Publishing, add a GitHub publisher:
+   repository `ricemath/ricemath-conv-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository settings, Environments, add `crates-io` with required reviewers.
+3. Later versions: push a tag `v<version>`; `.github/workflows/release.yml` runs the gate, checks the
+   tag against `Cargo.toml`, and publishes only a version that is not on crates.io.
+
+Proof (run once, not a gate step), last line of each command:
+
+- `cargo package --allow-dirty --offline`:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s``
+- `cargo test --offline` in a copy of `package/ricemath-conv-0.1.0/` in a temporary folder outside
+  the repository: ``error: test failed, to rerun pass `--test lint_standard` `` (exit 101). All other
+  test targets passed, `tests/doc_examples.rs` included (the earlier list held the documents).
+  The temporary folder is removed.
+
+These two lines are from the first run, with the earlier `include` list that held the documents,
+`tools/lint/check_lints.py` and `PLAN.md`. The current list leaves out `tests/lint_standard.rs`, the
+only failing target, and the two repository checks above. OPEN: run both commands again with the
+current list and write their last lines here; the second run could not call `cargo` outside
+`tools/gate.sh`.
+
 ## Open points (PLAN.md, "Not measured or not done in the seed")
 
 - No book or paper was read: the citations are `read: none` with locator `missing`.
