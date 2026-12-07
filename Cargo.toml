@@ -9,6 +9,16 @@ readme = "README.md"
 keywords = ["convolution", "correlation", "fft", "deconvolution", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-conv-rust"
+# Files of the crates.io package. The paths after `/Cargo.toml` are read by tests:
+# docs/guide and docs/metadata.toml by tests/doc_examples.rs, docs/validation-report.json by
+# examples/validation_report.rs, tools/lint/check_lints.py by tests/lint_standard.rs.
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/guide/**", "/docs/metadata.toml", "/docs/validation-report.json",
+    "/tools/lint/check_lints.py",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
