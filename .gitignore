@@ -8,4 +8,9 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+# npm package files that wasm/build-npm.sh copies; never commit a built .wasm
+/wasm/js/conv.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE
 python/pyrmconv/_lib/

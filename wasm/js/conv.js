@@ -57,12 +57,38 @@ function bad(reason) {
   throw new ConvError(STATUS.BAD_CALL, "bad_call", "call", reason);
 }
 
+/** File name of the module that wasm/build-npm.sh packages next to this file. */
+const PACKAGED_WASM = "conv.wasm";
+
 /**
- * Instantiate caller-supplied bytes or a compiled module, without imports or I/O.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: node:fs/promises for a file: URL (Node), fetch otherwise (browser).
+ * @returns {Promise<ArrayBuffer | Uint8Array>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  if (url.protocol === "file:") {
+    // Specifiers in variables: the wrapper type-checks without the Node type declarations.
+    const fsName = "node:fs/promises";
+    const urlName = "node:url";
+    /** @type {{ readFile(path: string): Promise<Uint8Array> }} */
+    const fs = await import(fsName);
+    /** @type {{ fileURLToPath(url: URL): string }} */
+    const nodeUrl = await import(urlName);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) bad(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiate caller-supplied bytes or a compiled module, without imports.
+ * With no argument, read the conv.wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<import('./conv.d.ts').ConvModule>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const bytes = ArrayBuffer.isView(source)
     ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
   const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
