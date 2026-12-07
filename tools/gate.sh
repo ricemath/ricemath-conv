@@ -254,7 +254,8 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmconv-0.1.0-py3-none-*.whl in target/wheels"
   case "$1" in *-any.whl) fail "the wheel $1 is not a platform wheel" ;; esac
   WHEEL=$PWD/$1
-  python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmconv/_lib/libricemath_conv_capi\.so' || fail "the wheel holds no pyrmconv/_lib/ library"
+  python3 -m zipfile -l "$WHEEL" > target/wheel-list.txt
+  grep -q 'pyrmconv/_lib/libricemath_conv_capi\.so' target/wheel-list.txt || fail "the wheel holds no pyrmconv/_lib/ library"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --no-deps --no-index "$WHEEL"
   mkdir -p target/wheel-run
