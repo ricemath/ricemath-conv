@@ -247,7 +247,7 @@ fn axis_run<S: Sample>(
 ) -> Result<usize, Error> {
     not_empty("x", x.len())?;
     let [rows, cols] = shape;
-    if rows == 0 || cols == 0 || rows.checked_mul(cols) != Some(x.len()) {
+    if rows == 0 && cols == 0 || rows.checked_mul(cols) != Some(x.len()) {
         return Err(invalid("shape", "dimensions must multiply to x.len()"));
     }
     if axis > 1 {
