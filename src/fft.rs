@@ -55,7 +55,7 @@ pub(crate) fn fft<T: Float>(
     let shift = usize::BITS - n.trailing_zeros();
     for i in 0..n {
         let r = i.reverse_bits() >> shift;
-        if i > r {
+        if i < r {
             data.swap(i, r);
         }
     }

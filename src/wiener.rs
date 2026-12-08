@@ -199,7 +199,7 @@ pub fn tikhonov_gcv<S: Sample>(
         let d = q.re * q.re + q.im * q.im + lambda;
         let r = lambda / d;
         num = num + (p.re * p.re + p.im * p.im) * r * r;
-        tr = tr - r;
+        tr = tr + r;
     }
     Ok(num / (tr * tr))
 }

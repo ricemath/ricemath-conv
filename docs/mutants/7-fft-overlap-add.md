@@ -11,3 +11,7 @@ Mutants not caught before this row: 6; killed by this row: 0; listed as equivale
 
 No new test file was made, because no test can tell these mutants from the real code. No mutant showed
 a fault in the real code.
+
+The command `cargo mutants` was not run for this row. The six changes were made by hand in two sets
+(`<=`, `+`, `&&` and the `tr - r` change together; then `>`, `/`, `&&` and `tr - r`), and
+`cargo test --offline` passed with each set.
