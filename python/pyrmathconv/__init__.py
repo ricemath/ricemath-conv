@@ -3,33 +3,33 @@
 
 from __future__ import annotations
 
-from pyrmconv import _native
-from pyrmconv._errors import (
+from pyrmathconv import _native
+from pyrmathconv._errors import (
     ConvError as ConvError,
 )
-from pyrmconv._errors import (
+from pyrmathconv._errors import (
     InvalidInputError as InvalidInputError,
 )
-from pyrmconv._errors import (
+from pyrmathconv._errors import (
     NoValueError as NoValueError,
 )
-from pyrmconv._errors import (
+from pyrmathconv._errors import (
     NullPointerError as NullPointerError,
 )
-from pyrmconv._errors import (
+from pyrmathconv._errors import (
     PanicError as PanicError,
 )
-from pyrmconv._errors import (
+from pyrmathconv._errors import (
     UnknownConvError as UnknownConvError,
 )
-from pyrmconv._functions import PUBLIC
-from pyrmconv._functions import Complex as Complex
-from pyrmconv._functions import Method as Method
-from pyrmconv._functions import Mode as Mode
-from pyrmconv._native import LibraryNotFoundError as LibraryNotFoundError
+from pyrmathconv._functions import PUBLIC
+from pyrmathconv._functions import Complex as Complex
+from pyrmathconv._functions import Method as Method
+from pyrmathconv._functions import Mode as Mode
+from pyrmathconv._native import LibraryNotFoundError as LibraryNotFoundError
 
 try:
-    from pyrmconv import _native_pyo3
+    from pyrmathconv import _native_pyo3
 except ImportError:
     _native_pyo3 = None
 if _native_pyo3 is None:

@@ -53,6 +53,13 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -300,35 +307,35 @@ RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so" RICEMATH_CONV_R
 
 step "Python: maturin wheel build, install, pyo3 import and replay"
 command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin"
-# The C library of the ctypes layer goes in pyrmconv/_lib/ (git-ignored); maturin adds the pyo3 module.
-rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmconv/_lib
-mkdir -p python/pyrmconv/_lib
-cp target/release/libricemath_conv_capi.so python/pyrmconv/_lib/
+# The C library of the ctypes layer goes in pyrmathconv/_lib/ (git-ignored); maturin adds the pyo3 module.
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathconv/_lib
+mkdir -p python/pyrmathconv/_lib
+cp target/release/libricemath_conv_capi.so python/pyrmathconv/_lib/
 (cd python && maturin build --quiet --release --locked --offline -i python3 --target-dir ../target/pyo3 -o ../target/wheels)
-set -- target/wheels/pyrmconv-0.1.0-cp311-abi3-*.whl
-[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmconv-0.1.0-cp311-abi3-*.whl in target/wheels"
+set -- target/wheels/pyrmathconv-0.1.0-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathconv-0.1.0-cp311-abi3-*.whl in target/wheels"
 WHEEL=$PWD/$1
 python3 -m zipfile -l "$WHEEL" > target/wheel-list.txt
-grep -q 'pyrmconv/_lib/libricemath_conv_capi\.so' target/wheel-list.txt || fail "the wheel holds no pyrmconv/_lib/ library"
-grep -q 'pyrmconv/_native_pyo3\.abi3\.so' target/wheel-list.txt || fail "the wheel holds no pyo3 module"
+grep -q 'pyrmathconv/_lib/libricemath_conv_capi\.so' target/wheel-list.txt || fail "the wheel holds no pyrmathconv/_lib/ library"
+grep -q 'pyrmathconv/_native_pyo3\.abi3\.so' target/wheel-list.txt || fail "the wheel holds no pyo3 module"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
 mkdir -p target/wheel-run
 (
   cd target/wheel-run
   unset RICEMATH_CONV_LIB PYTHONPATH
-  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmconv._native as n, sys; p = str(n.library_path()); print(p); sys.exit(0 if "wheel-venv" in p and "_lib" in p else 1)'
-  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmconv, sys; m = pyrmconv._native_pyo3; print(m.__file__); sys.exit(0 if "wheel-venv" in m.__file__ and pyrmconv.convolve is m.convolve else 1)'
+  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmathconv._native as n, sys; p = str(n.library_path()); print(p); sys.exit(0 if "wheel-venv" in p and "_lib" in p else 1)'
+  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmathconv, sys; m = pyrmathconv._native_pyo3; print(m.__file__); sys.exit(0 if "wheel-venv" in m.__file__ and pyrmathconv.convolve is m.convolve else 1)'
   RICEMATH_CONV_RESULTS="$OLDPWD/target/perl/fixture_results.tsv" RICEMATH_CONV_WHEEL="$WHEEL" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
 )
 
-step "Python: pyo3 module pyrmconv._native_pyo3 (build, lint, tests)"
+step "Python: pyo3 module pyrmathconv._native_pyo3 (build, lint, tests)"
 PYO3_CARGO=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3)
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy "${PYO3_CARGO[@]}" --release --all-targets -- -D warnings
 cargo build "${PYO3_CARGO[@]}" --release
 cargo test "${PYO3_CARGO[@]}" --release --test manifest
-ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/test_pyo3_errors.py python/pyo3/tests/test_pyo3_parity.py python/pyrmconv/__init__.py python/tests/test_replay.py python/tests/test_pyo3_wheel.py
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/test_pyo3_errors.py python/pyo3/tests/test_pyo3_parity.py python/pyrmathconv/__init__.py python/tests/test_replay.py python/tests/test_pyo3_wheel.py
 # The installed wheel of the wheel step holds the pyo3 module; these tests run against it.
 (
   cd target/wheel-run

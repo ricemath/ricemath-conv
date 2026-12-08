@@ -2,4 +2,4 @@
 /LICENSE-APACHE
 /build/
 /*.egg-info/
-/pyrmconv/_lib/
+/pyrmathconv/_lib/

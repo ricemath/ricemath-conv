@@ -9,8 +9,8 @@ import enum
 import inspect
 from typing import TYPE_CHECKING
 
-from pyrmconv import _native
-from pyrmconv._errors import check
+from pyrmathconv import _native
+from pyrmathconv._errors import check
 
 if TYPE_CHECKING:
     from collections.abc import Callable

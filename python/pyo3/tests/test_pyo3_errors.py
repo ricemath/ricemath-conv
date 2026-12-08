@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The pyo3 module pyrmconv._native_pyo3 against the ctypes layer pyrmconv._errors."""
+"""The pyo3 module pyrmathconv._native_pyo3 against the ctypes layer pyrmathconv._errors."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import importlib
 from typing import TYPE_CHECKING
 
 import pytest
-from pyrmconv import _errors, _native
+from pyrmathconv import _errors, _native
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -27,7 +27,7 @@ STATUSES = [1, 2, 3, 4, 5, 0x0103, 0x0201, 6, 99, 0xFF, 0x0100]
 @pytest.fixture(scope="module")
 def pyo3() -> ModuleType:
     """Import the pyo3 module."""
-    return importlib.import_module("pyrmconv._native_pyo3")
+    return importlib.import_module("pyrmathconv._native_pyo3")
 
 
 def ctypes_error(status: int) -> _errors.ConvError:
@@ -46,7 +46,7 @@ def pyo3_error(pyo3: ModuleType, status: int) -> Exception:
 
 def test_native_module_imports(pyo3: ModuleType) -> None:
     """Given the built package, when it is imported, then __name__ is the full module name."""
-    assert pyo3.__name__ == "pyrmconv._native_pyo3"
+    assert pyo3.__name__ == "pyrmathconv._native_pyo3"
 
 
 def test_exception_classes_match_the_ctypes_layer(pyo3: ModuleType) -> None:
@@ -54,7 +54,7 @@ def test_exception_classes_match_the_ctypes_layer(pyo3: ModuleType) -> None:
     for name in CLASS_NAMES:
         ours, theirs = getattr(pyo3, name), getattr(_errors, name)
         assert ours.__name__ == theirs.__name__
-        assert ours.__module__ == "pyrmconv._native_pyo3"
+        assert ours.__module__ == "pyrmathconv._native_pyo3"
         assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
         assert [b for b in ours.__bases__ if b.__module__ == "builtins"] == [
             b for b in theirs.__bases__ if b.__module__ == "builtins"

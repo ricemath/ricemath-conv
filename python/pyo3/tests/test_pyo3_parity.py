@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The public functions of pyrmconv._native_pyo3 against the ctypes layer pyrmconv._functions."""
+"""The public functions of pyrmathconv._native_pyo3 against the ctypes layer pyrmathconv._functions."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from pyrmconv import _errors, _functions
+from pyrmathconv import _errors, _functions
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -30,7 +30,7 @@ BUFFERS = {"out", "scratch", "lane", "history"}
 @pytest.fixture(scope="module")
 def pyo3() -> ModuleType:
     """Import the pyo3 module."""
-    return importlib.import_module("pyrmconv._native_pyo3")
+    return importlib.import_module("pyrmathconv._native_pyo3")
 
 
 def ctypes_function(name: str) -> Callable[..., object]:
@@ -119,7 +119,7 @@ def test_error_classes_match(pyo3: ModuleType, name: str) -> None:
 
 def test_error_classes_have_the_ctypes_bases(pyo3: ModuleType) -> None:
     """Each pyo3 class has the builtin bases of the ctypes class of the same name."""
-    errors = importlib.import_module("pyrmconv._errors")
+    errors = importlib.import_module("pyrmathconv._errors")
     for cls in errors.KINDS.values():
         mine = getattr(pyo3, cls.__name__)
         builtin = [b for b in cls.__mro__ if b.__module__ == "builtins"]
@@ -207,30 +207,30 @@ def test_gil_is_released_around_pure_math(pyo3: ModuleType) -> None:
 
 
 def selected(*, hide: bool) -> str:
-    """Return which layer a fresh `import pyrmconv` picks; the old modules come back after."""
-    saved = {n: m for n, m in sys.modules.items() if n == "pyrmconv" or n.startswith("pyrmconv.")}
+    """Return which layer a fresh `import pyrmathconv` picks; the old modules come back after."""
+    saved = {n: m for n, m in sys.modules.items() if n == "pyrmathconv" or n.startswith("pyrmathconv.")}
     for name in saved:
         del sys.modules[name]
     if hide:
-        sys.modules["pyrmconv._native_pyo3"] = None  # type: ignore[assignment]
+        sys.modules["pyrmathconv._native_pyo3"] = None  # type: ignore[assignment]
     try:
-        package = importlib.import_module("pyrmconv")
-        public = importlib.import_module("pyrmconv._functions").PUBLIC
+        package = importlib.import_module("pyrmathconv")
+        public = importlib.import_module("pyrmathconv._functions").PUBLIC
         convolve = package.convolve
         return "ctypes" if convolve is public["convolve"] else convolve.__module__
     finally:
-        for name in [n for n in sys.modules if n == "pyrmconv" or n.startswith("pyrmconv.")]:
+        for name in [n for n in sys.modules if n == "pyrmathconv" or n.startswith("pyrmathconv.")]:
             del sys.modules[name]
         sys.modules.update(saved)
 
 
 def test_pyo3_is_used_when_present() -> None:
-    """Given the pyo3 module, `import pyrmconv` takes the functions from it."""
-    assert selected(hide=False) == "pyrmconv._native_pyo3"
+    """Given the pyo3 module, `import pyrmathconv` takes the functions from it."""
+    assert selected(hide=False) == "pyrmathconv._native_pyo3"
 
 
 def test_ctypes_is_used_as_fallback() -> None:
-    """Given the pyo3 module is hidden, `import pyrmconv` takes the ctypes functions."""
+    """Given the pyo3 module is hidden, `import pyrmathconv` takes the ctypes functions."""
     assert selected(hide=True) == "ctypes"
 
 
