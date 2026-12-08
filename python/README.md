@@ -15,6 +15,10 @@ pip install pyrmathconv
 - Wheels: Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
 - A wheel has no runtime dependency. It holds the compiled module and the C library of the Rust core.
 
+Read the [install guide](https://github.com/ricemath/ricemath-conv/blob/main/docs/python-install.md),
+the [wheel notes](https://github.com/ricemath/ricemath-conv/blob/main/docs/python-wheels.md) and the
+[notes for Python users](https://github.com/ricemath/ricemath-conv/blob/main/docs/python-notes.md) for more help.
+
 ## Example
 
 ```python
