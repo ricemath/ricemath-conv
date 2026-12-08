@@ -1,9 +1,0 @@
-CONV-README-FOR-RUST-USERS: README for Rust users, gate green
-
-Rewrite README.md for the crates.io page: plain introduction and properties,
-Install (cargo add, "0.1", no_std), Example, guides, function tables,
-Other languages (one header per language with status and link), Citations.
-Remove the publish-state text. Add tests/readme_for_users.rs and update the
-README heading order in tests/doc_examples.rs.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
