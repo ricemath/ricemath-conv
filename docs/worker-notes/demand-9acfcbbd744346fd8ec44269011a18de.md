@@ -1,0 +1,3 @@
+- Plan: check gate.sh failure (lint errors), apply the pyrm->pyrmath rename script, add the prefix gate step, run tools/gate.sh.
+- Started at turn 1.
+- Ran rename script (git mv + perl).
