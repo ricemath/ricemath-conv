@@ -33,7 +33,7 @@ def test_example_output_equals_readme_block() -> None:
     """Given the README example, when it runs, then its output equals the block after it."""
     code, expected = example_and_output()
     assert expected.strip()
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     done = subprocess.run(
         [sys.executable, "-c", code],
         cwd=ROOT,
