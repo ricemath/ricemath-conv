@@ -1,5 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The public functions of pyrmathconv._native_pyo3 against the ctypes layer pyrmathconv._functions."""
+"""The public functions of pyrmathconv._native_pyo3 against the ctypes layer.
+
+pyrmathconv._functions is the reference.
+"""
 
 from __future__ import annotations
 
@@ -208,7 +211,11 @@ def test_gil_is_released_around_pure_math(pyo3: ModuleType) -> None:
 
 def selected(*, hide: bool) -> str:
     """Return which layer a fresh `import pyrmathconv` picks; the old modules come back after."""
-    saved = {n: m for n, m in sys.modules.items() if n == "pyrmathconv" or n.startswith("pyrmathconv.")}
+    saved = {
+        n: m
+        for n, m in sys.modules.items()
+        if n == "pyrmathconv" or n.startswith("pyrmathconv.")
+    }
     for name in saved:
         del sys.modules[name]
     if hide:

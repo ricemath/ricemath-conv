@@ -28,7 +28,10 @@ PLATFORMS = {
 
 
 def test_installed_wheel_uses_compiled_module() -> None:
-    """Given the installed wheel, `import pyrmathconv` uses the compiled pyrmathconv._native_pyo3."""
+    """Given the installed wheel, the compiled module is used.
+
+    `import pyrmathconv` loads pyrmathconv._native_pyo3.
+    """
     path = Path(_native_pyo3.__file__ or "")
     assert path.parent == Path(rc.__file__ or "").parent, path
     assert ".abi3." in path.name, path
@@ -44,7 +47,8 @@ def test_wheel_contents_and_abi3_tag() -> None:
     given = os.environ.get(WHEEL_VAR)
     assert given, f"{WHEEL_VAR} must name the built wheel"
     wheel = Path(given)
-    assert re.fullmatch(r"pyrmathconv-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name), wheel.name
+    pattern = r"pyrmathconv-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl"
+    assert re.fullmatch(pattern, wheel.name), wheel.name
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
         tags = archive.read("pyrmathconv-0.1.0.dist-info/WHEEL").decode()
