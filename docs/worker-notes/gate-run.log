@@ -1169,3 +1169,13 @@ all doctests ran in 0.62s; merged doctests compilation took 0.61s
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-conv-rust/go	4.607s
+?   	github.com/ricemath/ricemath-conv-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-conv-rust/go	0.005s
+?   	github.com/ricemath/ricemath-conv-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
