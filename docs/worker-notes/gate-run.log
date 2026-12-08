@@ -492,3 +492,680 @@ check_specs: 15 specs, 31 functions, 31 implemented, all consistent
 
 == lint standard v1
 lint standard v1: ok, 5 baseline exceptions
+lint standard v1: ok, 5 baseline exceptions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.05s
+checks: 198
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109631-94f2de77ba074c00ac855aaebf799cc2/demand-7e6e95f3915b493f962f09609ac5fbf7-20261208-133515/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109631-94f2de77ba074c00ac855aaebf799cc2/demand-7e6e95f3915b493f962f09609ac5fbf7-20261208-133515/work/capi/tests/smoke.c.
+5573 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-conv/a52f8ebf716f7f90/out/ricemath_conv-a52f8ebf716f7f90)
+
+running 17 tests
+test complex::tests::arithmetic ... ok
+test direct::tests::sums_use_the_terms_in_range ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test fft::tests::rejects_bad_lengths ... ok
+test fft::tests::round_trip_and_delta ... ok
+test fft::tests::matches_the_naive_dft_within_the_norm_bound ... ok
+test fftconv::tests::load_pads_and_reverses ... ok
+test fftconv::tests::scratch_is_split_and_checked ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::indices_convert_exactly ... ok
+test float::tests::libm_functions_are_used ... ok
+test mode::tests::checks_and_overflow ... ok
+test mode::tests::windows ... ok
+test sample::tests::complex_samples ... ok
+test sample::tests::real_samples ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/auto.rs (target/debug/build/ricemath-conv/7e37595ef42f629a/out/auto-7e37595ef42f629a)
+
+running 5 tests
+test input_checks_precede_dispatch_and_leave_output_unchanged ... ok
+test convolve_auto_replays_its_rows ... ok
+test correlate_auto_replays_its_rows ... ok
+test equals_chosen_method_bit_for_bit ... ok
+test nonfinite_inputs_use_direct_and_stay_local ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+     Running tests/axis.rs (target/debug/build/ricemath-conv/b416eaf2ec87d3b7/out/axis-b416eaf2ec87d3b7)
+
+running 1 test
+test reference_rows_and_axis_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-conv/578522b4cb956eef/out/batch-578522b4cb956eef)
+
+running 1 test
+test reference_rows_and_batch_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/circular.rs (target/debug/build/ricemath-conv/cb3ee3f1be0090c6/out/circular-cb3ee3f1be0090c6)
+
+running 9 tests
+test correlation_uses_the_circular_conjugate_kernel ... ok
+test equal_length_convolution_commutes ... ok
+test delta_kernel_is_the_identity_and_shift ... ok
+test sum_of_outputs_is_the_product_of_sums ... ok
+test linear_output_folded_modulo_n_equals_circular ... ok
+test input_rules_in_order_leave_output_untouched ... ok
+test nan_stays_local_across_the_wrap ... ok
+test correlate_replays_its_rows ... ok
+test convolve_replays_its_rows ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/circular_2d.rs (target/debug/build/ricemath-conv/8c2e71bf03aa1e54/out/circular_2d-8c2e71bf03aa1e54)
+
+running 2 tests
+test one_row_shift_sum_and_nan_locality ... ok
+test reference_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/direct.rs (target/debug/build/ricemath-conv/87dbd5cbbff08eb7/out/direct-87dbd5cbbff08eb7)
+
+running 8 tests
+test convolution_commutes_and_is_linear ... ok
+test correlate_is_convolve_with_the_reversed_conjugate_kernel ... ok
+test input_rules_in_order ... ok
+test delta_kernel_is_the_identity_and_shift ... ok
+test nan_stays_local ... ok
+test sum_of_outputs_is_the_product_of_sums ... ok
+test correlate_replays_its_rows ... ok
+test convolve_replays_its_rows ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/direct_fir.rs (target/debug/build/ricemath-conv/974b74dae89931bf/out/direct_fir-974b74dae89931bf)
+
+running 1 test
+test reference_rows_splits_and_edge_cases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-conv/774995d4893af6fe/out/doc_examples-774995d4893af6fe)
+
+running 12 tests
+test guide_choose_convolution_method_and_size_buffers_block_1 ... ok
+test guide_convolve_and_correlate_periodic_signals_block_1 ... ok
+test guide_convolve_and_correlate_signals_block_1 ... ok
+test guide_recover_signal_with_wiener_deconvolution_block_1 ... ok
+test guide_stream_convolution_with_overlap_save_block_1 ... ok
+test package_and_repository_metadata_have_search_fields ... ok
+test readme_convolve_auto_block ... ok
+test readme_quick_start_block_1 ... ok
+test readme_streaming_block ... ok
+test guide_pages_have_sections_and_runnable_blocks ... ok
+test readme_and_guide_links_resolve_and_index_lists_every_page ... ok
+test readme_indexes_root_functions_and_runs_each_rust_block ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fftconv.rs (target/debug/build/ricemath-conv/eff4292db60488c0/out/fftconv-eff4292db60488c0)
+
+running 5 tests
+test nan_spreads_to_every_output ... ok
+test scratch_rule ... ok
+test equals_the_direct_method_within_the_norm_bound ... ok
+test fftconvolve_replays_its_rows ... ok
+test fftcorrelate_replays_its_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-conv/f16f1bce7f12d573/out/lint_standard-f16f1bce7f12d573)
+
+running 2 tests
+test given_reason_strings_when_counting_exceptions_then_only_lint_names_count ... ok
+test given_valid_repository_when_checker_self_test_runs_then_mutations_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/method.rs (target/debug/build/ricemath-conv/962b0269f661ef8b/out/method-962b0269f661ef8b)
+
+running 8 tests
+test empty_lengths_are_rejected_in_order_even_for_non_finite_inputs ... ok
+test overlap_add_cost_can_fall_when_the_fft_block_length_changes ... ok
+test saturated_ties_keep_direct_and_unavailable_lengths_are_skipped ... ok
+test non_finite_inputs_always_choose_direct ... ok
+test method_cost_replays_all_rows ... ok
+test choose_method_replays_all_rows ... ok
+test choice_has_least_cost_and_is_deterministic ... ok
+test costs_do_not_fall_as_either_length_rises_with_fixed_oa_length ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/mode.rs (target/debug/build/ricemath-conv/20135b130306a9ad/out/mode-20135b130306a9ad)
+
+running 2 tests
+test lengths_follow_their_definitions ... ok
+test length_helpers_replay_their_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/mutants_1_fft_overlap_add.rs (target/debug/build/ricemath-conv/0c04d4c881b6eb24/out/mutants_1_fft_overlap_add-0c04d4c881b6eb24)
+
+running 2 tests
+test one_non_finite_input_makes_every_output_nan ... ok
+test overlap_add_keeps_the_tail_of_every_block ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_auto_fft.rs (target/debug/build/ricemath-conv/a29f3c94dfbfd2e1/out/mutants_2_auto_fft-a29f3c94dfbfd2e1)
+
+running 2 tests
+test singleton_fft_poisoning_checks_each_input_independently ... ok
+test valid_axis_accepts_a_kernel_exactly_as_long_as_the_axis ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/overlap_add.rs (target/debug/build/ricemath-conv/38b36b4af4412c82/out/overlap_add-38b36b4af4412c82)
+
+running 5 tests
+test nonfinite_inputs_make_every_output_nan_and_scratch_is_checked_first ... ok
+test correlation_is_reversed_conjugate_convolution_bit_for_bit ... ok
+test oacorrelate_replays_its_rows ... ok
+test oaconvolve_replays_its_rows ... ok
+test equals_fft_and_direct_for_one_to_five_blocks ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-conv/dc29d91bf8abcb76/out/readme_for_users-dc29d91bf8abcb76)
+
+running 5 tests
+test first_line_is_the_crate_name ... ok
+test introduction_describes_what_the_crate_calculates ... ok
+test install_example_and_citations_come_in_order ... ok
+test other_languages_follow_the_example_with_status_and_link ... ok
+test no_factory_or_publish_state_text ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-conv/73a79166d3296618/out/replay_guard-73a79166d3296618)
+
+running 9 tests
+test replay_rejects_a_wrong_exact_value - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_fft_method_on_the_direct_rows - should panic ... ok
+test helper_accepts_the_exact_oracle ... ok
+test helper_accepts_the_f32_oracle ... ok
+test helper_accepts_the_f64_oracle ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+     Running tests/richardson_lucy.rs (target/debug/build/ricemath-conv/9f9a592ee6826aa8/out/richardson_lucy-9f9a592ee6826aa8)
+
+running 2 tests
+test single_sample_runs ... ok
+test both_data_files_pass_bounds_errors_and_properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/stream.rs (target/debug/build/ricemath-conv/72b74bcd56827b16/out/stream-72b74bcd56827b16)
+
+running 6 tests
+test input_rules ... ok
+test a_second_stream_after_flush_repeats_the_first ... ok
+test a_kernel_longer_than_the_block_works ... ok
+test equals_fftconvolve_within_the_norm_bound ... ok
+test block_splits_equal_the_one_shot_bit_for_bit ... ok
+test overlap_save_replays_its_rows ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/wiener.rs (target/debug/build/ricemath-conv/c78d31d8dd9d61d0/out/wiener-c78d31d8dd9d61d0)
+
+running 5 tests
+test input_rules_are_checked_in_order_before_writing ... ok
+test recovers_a_known_signal ... ok
+test zero_kernel_gives_zero_and_preserves_output_tail ... ok
+test larger_snr_does_not_increase_recovery_error ... ok
+test wiener_deconvolve_replays_its_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/wiener_nsr.rs (target/debug/build/ricemath-conv/90ab92dcaf4a28fc/out/wiener_nsr-90ab92dcaf4a28fc)
+
+running 1 test
+test both_data_files_pass_bounds_errors_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-conv-capi/4c4bbe6cee1d1eb2/out/ricemath_conv_capi-4c4bbe6cee1d1eb2)
+
+running 17 tests
+test tests::boundary_f32 ... ok
+test tests::detail_layout_and_text ... ok
+test tests::boundary_f64 ... ok
+test tests::fixed_functions ... ok
+test tests::panic_is_a_fault ... ok
+test tests::part3_f32::batch_and_axis ... ok
+test tests::part3_f64::batch_and_axis ... ok
+test tests::part3_f32::method_functions ... ok
+test tests::part3_f64::method_functions ... ok
+test tests::part3_f32::stream_functions ... ok
+test tests::part3_f32::wiener_functions ... ok
+test tests::part3_f64::stream_functions ... ok
+test tests::part3_f64::wiener_functions ... ok
+test tests::part3_f32::overlap_add_and_auto ... ok
+test tests::part3_f64::overlap_add_and_auto ... ok
+test tests::row_f32 ... ok
+test tests::row_f64 ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_1_code_of.rs (target/debug/build/ricemath-conv-capi/b1dbf32b8aa3e95b/out/mutants_1_code_of-b1dbf32b8aa3e95b)
+
+running 6 tests
+test chosen_method_codes ... ok
+test chosen_method_codes_f32 ... ok
+test every_kind_and_position_has_exact_name ... ok
+test detail_text_truncates_at_utf8_boundary_and_terminates ... ok
+test method_cost_codes ... ok
+test method_cost_codes_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-conv-capi/9b4617beae789fb9/out/replay-9b4617beae789fb9)
+
+running 3 tests
+test a_wrong_binding_is_reported_with_its_name ... ok
+test every_row_gives_the_core_bits_or_the_expected_code ... ok
+test four_threads_give_the_serial_codes_and_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-conv-wasm/27d152d669deb5bc/out/ricemath_conv_wasm-27d152d669deb5bc)
+
+running 5 tests
+test tests::core_error_gives_its_code_and_field ... ok
+test tests::wrong_count_or_number_is_bad_call ... ok
+test tests::function_names_count ... ok
+test tests::every_function_gives_the_core_bits_f64 ... ok
+test tests::every_function_gives_the_core_bits_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_conv
+
+running 37 tests
+test src/auto.rs - auto::correlate_axis (line 327) ... ok
+test src/auto.rs - auto::convolve_axis (line 304) ... ok
+test src/auto.rs - auto::convolve_auto (line 70) ... ok
+test src/auto.rs - auto::convolve_batch (line 180) ... ok
+test src/auto.rs - auto::correlate_auto (line 107) ... ok
+test src/auto.rs - auto::correlate_batch (line 213) ... ok
+test src/circular.rs - circular::circular_convolve (line 77) ... ok
+test src/circular.rs - circular::circular_convolve_2d (line 158) ... ok
+test src/circular.rs - circular::circular_correlate (line 102) ... ok
+test src/circular.rs - circular::circular_correlate_2d (line 177) ... ok
+test src/fftconv.rs - fftconv::fftconvolve (line 123) ... ok
+test src/direct.rs - direct::correlate (line 100) ... ok
+test src/lib.rs - (line 10) ... ok
+test src/direct.rs - direct::convolve (line 76) ... ok
+test src/fftconv.rs - fftconv::fftcorrelate (line 154) ... ok
+test src/method.rs - method::choose_method (line 121) ... ok
+test src/lib.rs - (line 26) ... ok
+test src/mode.rs - mode::fft_len (line 120) ... ok
+test src/mode.rs - mode::oa_block_len (line 154) ... ok
+test src/mode.rs - mode::fft_scratch_len (line 137) ... ok
+test src/mode.rs - mode::output_len (line 47) ... ok
+test src/mode.rs - mode::wiener_scratch_len (line 215) ... ok
+test src/method.rs - method::method_cost (line 67) ... ok
+test src/mode.rs - mode::oa_scratch_len (line 175) ... ok
+test src/overlap_add.rs - overlap_add::oaconvolve (line 105) ... ok
+test src/overlap_add.rs - overlap_add::oacorrelate (line 138) ... ok
+test src/mode.rs - mode::stream_scratch_len (line 192) ... ok
+test src/stream.rs - stream::DirectFir<'a,S>::new (line 308) ... ok
+test src/stream.rs - stream::OverlapSave<'a,S>::flush (line 213) ... ok
+test src/stream.rs - stream::OverlapSave<'a,S>::new (line 87) ... ok
+test src/stream.rs - stream::direct_fir (line 377) ... ok
+test src/stream.rs - stream::OverlapSave<'a,S>::process (line 182) ... ok
+test src/stream.rs - stream::overlap_save (line 256) ... ok
+test src/wiener.rs - wiener::tikhonov_gcv (line 175) ... ok
+test src/wiener.rs - wiener::wiener_deconvolve_nsr (line 127) ... ok
+test src/wiener.rs - wiener::richardson_lucy (line 234) ... ok
+test src/wiener.rs - wiener::wiener_deconvolve (line 72) ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.66s; merged doctests compilation took 0.65s
+   Doc-tests ricemath_conv_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_conv_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report matches committed output
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/build/ricemath-conv/c91b4d05672a25d2/out/ricemath_conv-c91b4d05672a25d2)
+
+running 16 tests
+test complex::tests::arithmetic ... ok
+test direct::tests::sums_use_the_terms_in_range ... ok
+test fft::tests::rejects_bad_lengths ... ok
+test fft::tests::round_trip_and_delta ... ok
+test error::tests::checks ... ok
+test fftconv::tests::load_pads_and_reverses ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test fft::tests::matches_the_naive_dft_within_the_norm_bound ... ok
+test float::tests::indices_convert_exactly ... ok
+test mode::tests::checks_and_overflow ... ok
+test mode::tests::windows ... ok
+test float::tests::libm_functions_are_used ... ok
+test sample::tests::real_samples ... ok
+test fftconv::tests::scratch_is_split_and_checked ... ok
+test sample::tests::complex_samples ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/auto.rs (target/debug/build/ricemath-conv/0780b825d09207e6/out/auto-0780b825d09207e6)
+
+running 5 tests
+test input_checks_precede_dispatch_and_leave_output_unchanged ... ok
+test convolve_auto_replays_its_rows ... ok
+test correlate_auto_replays_its_rows ... ok
+test equals_chosen_method_bit_for_bit ... ok
+test nonfinite_inputs_use_direct_and_stay_local ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+     Running tests/axis.rs (target/debug/build/ricemath-conv/22350d16015a4eb5/out/axis-22350d16015a4eb5)
+
+running 1 test
+test reference_rows_and_axis_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-conv/5fc2f7c8fdc6e949/out/batch-5fc2f7c8fdc6e949)
+
+running 1 test
+test reference_rows_and_batch_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/circular.rs (target/debug/build/ricemath-conv/00c0d52a495f2a2f/out/circular-00c0d52a495f2a2f)
+
+running 9 tests
+test correlation_uses_the_circular_conjugate_kernel ... ok
+test delta_kernel_is_the_identity_and_shift ... ok
+test input_rules_in_order_leave_output_untouched ... ok
+test equal_length_convolution_commutes ... ok
+test linear_output_folded_modulo_n_equals_circular ... ok
+test sum_of_outputs_is_the_product_of_sums ... ok
+test nan_stays_local_across_the_wrap ... ok
+test convolve_replays_its_rows ... ok
+test correlate_replays_its_rows ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/circular_2d.rs (target/debug/build/ricemath-conv/24f4ffc06106d60f/out/circular_2d-24f4ffc06106d60f)
+
+running 2 tests
+test one_row_shift_sum_and_nan_locality ... ok
+test reference_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/direct.rs (target/debug/build/ricemath-conv/f1cc69483f3c72ee/out/direct-f1cc69483f3c72ee)
+
+running 8 tests
+test correlate_is_convolve_with_the_reversed_conjugate_kernel ... ok
+test convolution_commutes_and_is_linear ... ok
+test input_rules_in_order ... ok
+test nan_stays_local ... ok
+test delta_kernel_is_the_identity_and_shift ... ok
+test sum_of_outputs_is_the_product_of_sums ... ok
+test correlate_replays_its_rows ... ok
+test convolve_replays_its_rows ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/direct_fir.rs (target/debug/build/ricemath-conv/fd3488c109c2b094/out/direct_fir-fd3488c109c2b094)
+
+running 1 test
+test reference_rows_splits_and_edge_cases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-conv/3d909bf9d6f0f640/out/doc_examples-3d909bf9d6f0f640)
+
+running 12 tests
+test guide_convolve_and_correlate_periodic_signals_block_1 ... ok
+test guide_choose_convolution_method_and_size_buffers_block_1 ... ok
+test guide_recover_signal_with_wiener_deconvolution_block_1 ... ok
+test guide_stream_convolution_with_overlap_save_block_1 ... ok
+test package_and_repository_metadata_have_search_fields ... ok
+test readme_convolve_auto_block ... ok
+test guide_convolve_and_correlate_signals_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test readme_streaming_block ... ok
+test guide_pages_have_sections_and_runnable_blocks ... ok
+test readme_and_guide_links_resolve_and_index_lists_every_page ... ok
+test readme_indexes_root_functions_and_runs_each_rust_block ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fftconv.rs (target/debug/build/ricemath-conv/2a59800e22cee302/out/fftconv-2a59800e22cee302)
+
+running 5 tests
+test nan_spreads_to_every_output ... ok
+test scratch_rule ... ok
+test equals_the_direct_method_within_the_norm_bound ... ok
+test fftcorrelate_replays_its_rows ... ok
+test fftconvolve_replays_its_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-conv/e70f16690e25e906/out/lint_standard-e70f16690e25e906)
+
+running 2 tests
+test given_reason_strings_when_counting_exceptions_then_only_lint_names_count ... ok
+test given_valid_repository_when_checker_self_test_runs_then_mutations_are_rejected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running tests/method.rs (target/debug/build/ricemath-conv/bf18fa0329083d98/out/method-bf18fa0329083d98)
+
+running 8 tests
+test empty_lengths_are_rejected_in_order_even_for_non_finite_inputs ... ok
+test saturated_ties_keep_direct_and_unavailable_lengths_are_skipped ... ok
+test overlap_add_cost_can_fall_when_the_fft_block_length_changes ... ok
+test non_finite_inputs_always_choose_direct ... ok
+test method_cost_replays_all_rows ... ok
+test choose_method_replays_all_rows ... ok
+test choice_has_least_cost_and_is_deterministic ... ok
+test costs_do_not_fall_as_either_length_rises_with_fixed_oa_length ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/mode.rs (target/debug/build/ricemath-conv/38154e224632b846/out/mode-38154e224632b846)
+
+running 2 tests
+test lengths_follow_their_definitions ... ok
+test length_helpers_replay_their_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/mutants_1_fft_overlap_add.rs (target/debug/build/ricemath-conv/257a3830bd9127a1/out/mutants_1_fft_overlap_add-257a3830bd9127a1)
+
+running 2 tests
+test one_non_finite_input_makes_every_output_nan ... ok
+test overlap_add_keeps_the_tail_of_every_block ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_auto_fft.rs (target/debug/build/ricemath-conv/1401276ff756518c/out/mutants_2_auto_fft-1401276ff756518c)
+
+running 2 tests
+test singleton_fft_poisoning_checks_each_input_independently ... ok
+test valid_axis_accepts_a_kernel_exactly_as_long_as_the_axis ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/overlap_add.rs (target/debug/build/ricemath-conv/5b8e7e6d072429fb/out/overlap_add-5b8e7e6d072429fb)
+
+running 5 tests
+test nonfinite_inputs_make_every_output_nan_and_scratch_is_checked_first ... ok
+test correlation_is_reversed_conjugate_convolution_bit_for_bit ... ok
+test oacorrelate_replays_its_rows ... ok
+test oaconvolve_replays_its_rows ... ok
+test equals_fft_and_direct_for_one_to_five_blocks ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-conv/f03ad304acb63259/out/readme_for_users-f03ad304acb63259)
+
+running 5 tests
+test first_line_is_the_crate_name ... ok
+test install_example_and_citations_come_in_order ... ok
+test introduction_describes_what_the_crate_calculates ... ok
+test other_languages_follow_the_example_with_status_and_link ... ok
+test no_factory_or_publish_state_text ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-conv/3335df999e081c9d/out/replay_guard-3335df999e081c9d)
+
+running 9 tests
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_exact_value - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_fft_method_on_the_direct_rows - should panic ... ok
+test helper_accepts_the_exact_oracle ... ok
+test helper_accepts_the_f64_oracle ... ok
+test helper_accepts_the_f32_oracle ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests/richardson_lucy.rs (target/debug/build/ricemath-conv/03ffe6fc60e34428/out/richardson_lucy-03ffe6fc60e34428)
+
+running 2 tests
+test single_sample_runs ... ok
+test both_data_files_pass_bounds_errors_and_properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/stream.rs (target/debug/build/ricemath-conv/91e50836f79a0439/out/stream-91e50836f79a0439)
+
+running 6 tests
+test input_rules ... ok
+test a_second_stream_after_flush_repeats_the_first ... ok
+test a_kernel_longer_than_the_block_works ... ok
+test equals_fftconvolve_within_the_norm_bound ... ok
+test block_splits_equal_the_one_shot_bit_for_bit ... ok
+test overlap_save_replays_its_rows ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/wiener.rs (target/debug/build/ricemath-conv/392a054b8d8f2ff2/out/wiener-392a054b8d8f2ff2)
+
+running 5 tests
+test input_rules_are_checked_in_order_before_writing ... ok
+test recovers_a_known_signal ... ok
+test larger_snr_does_not_increase_recovery_error ... ok
+test zero_kernel_gives_zero_and_preserves_output_tail ... ok
+test wiener_deconvolve_replays_its_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/wiener_nsr.rs (target/debug/build/ricemath-conv/91c07834b7e74c49/out/wiener_nsr-91c07834b7e74c49)
+
+running 1 test
+test both_data_files_pass_bounds_errors_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_conv
+
+running 37 tests
+test src/auto.rs - auto::convolve_auto (line 70) ... ok
+test src/auto.rs - auto::convolve_axis (line 304) ... ok
+test src/circular.rs - circular::circular_convolve (line 77) ... ok
+test src/auto.rs - auto::convolve_batch (line 180) ... ok
+test src/circular.rs - circular::circular_convolve_2d (line 158) ... ok
+test src/auto.rs - auto::correlate_axis (line 327) ... ok
+test src/auto.rs - auto::correlate_batch (line 213) ... ok
+test src/auto.rs - auto::correlate_auto (line 107) ... ok
+test src/circular.rs - circular::circular_correlate (line 102) ... ok
+test src/circular.rs - circular::circular_correlate_2d (line 177) ... ok
+test src/direct.rs - direct::convolve (line 76) ... ok
+test src/direct.rs - direct::correlate (line 100) ... ok
+test src/lib.rs - (line 10) ... ok
+test src/fftconv.rs - fftconv::fftconvolve (line 123) ... ok
+test src/fftconv.rs - fftconv::fftcorrelate (line 154) ... ok
+test src/lib.rs - (line 26) ... ok
+test src/method.rs - method::choose_method (line 121) ... ok
+test src/mode.rs - mode::fft_scratch_len (line 137) ... ok
+test src/mode.rs - mode::fft_len (line 120) ... ok
+test src/method.rs - method::method_cost (line 67) ... ok
+test src/mode.rs - mode::oa_block_len (line 154) ... ok
+test src/mode.rs - mode::oa_scratch_len (line 175) ... ok
+test src/mode.rs - mode::stream_scratch_len (line 192) ... ok
+test src/mode.rs - mode::output_len (line 47) ... ok
+test src/mode.rs - mode::wiener_scratch_len (line 215) ... ok
+test src/stream.rs - stream::OverlapSave<'a,S>::flush (line 213) ... ok
+test src/overlap_add.rs - overlap_add::oaconvolve (line 105) ... ok
+test src/stream.rs - stream::DirectFir<'a,S>::new (line 308) ... ok
+test src/stream.rs - stream::OverlapSave<'a,S>::process (line 182) ... ok
+test src/overlap_add.rs - overlap_add::oacorrelate (line 138) ... ok
+test src/stream.rs - stream::OverlapSave<'a,S>::new (line 87) ... ok
+test src/stream.rs - stream::direct_fir (line 377) ... ok
+test src/stream.rs - stream::overlap_save (line 256) ... ok
+test src/wiener.rs - wiener::tikhonov_gcv (line 175) ... ok
+test src/wiener.rs - wiener::wiener_deconvolve (line 72) ... ok
+test src/wiener.rs - wiener::richardson_lucy (line 234) ... ok
+test src/wiener.rs - wiener::wiener_deconvolve_nsr (line 127) ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.62s; merged doctests compilation took 0.61s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-109631-94f2de77ba074c00ac855aaebf799cc2/demand-7e6e95f3915b493f962f09609ac5fbf7-20261208-133515/work/target/doc/ricemath_conv/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
