@@ -1,0 +1,5 @@
+CONV-PYTHON-README-FOR-PYPI: fix FURB173 in test_readme.py
+
+Use `os.environ | {...}` for the subprocess environment. Gate green.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
