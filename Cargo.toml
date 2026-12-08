@@ -9,20 +9,17 @@ readme = "README.md"
 keywords = ["convolution", "correlation", "fft", "deconvolution", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-conv-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# Files of the crates.io package. The `!` entries leave out tests and examples that check the
+# repository (documents, tools), not the crate; docs/release-checklist-0.1.md names each reason.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "!/tests/doc_examples.rs", "!/tests/lint_standard.rs", "!/examples/validation_report.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_conv"
 
@@ -40,6 +37,7 @@ workspace = true
 
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

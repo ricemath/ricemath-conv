@@ -56,4 +56,5 @@ export interface ConvModule {
   f64: Functions;
   f32: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ConvModule>;
+/** With no argument, loads the conv.wasm file packaged next to conv.js. */
+export function load(source?:ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ConvModule>;

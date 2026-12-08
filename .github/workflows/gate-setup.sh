@@ -24,3 +24,4 @@ nice -n 10 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.
 
 cargo fetch --locked
 cargo fetch --locked --manifest-path capi/Cargo.toml
+cargo fetch --locked --manifest-path python/pyo3/Cargo.toml

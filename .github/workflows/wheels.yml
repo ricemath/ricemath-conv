@@ -1,0 +1,70 @@
+# Build the platform wheels of the Python package pyrmconv with maturin (maturin-action).
+# Each wheel is abi3 (CPython 3.11 and later) and holds the pyo3 module pyrmconv._native_pyo3 and the
+# ctypes layer with its C library in pyrmconv/_lib/. The wheels are kept as a workflow artifact.
+# This workflow has no publish step and uses no secret.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x86_64, target: x86_64-unknown-linux-gnu, lib: libricemath_conv_capi.so }
+          - { os: ubuntu-24.04-arm, arch: aarch64, target: aarch64-unknown-linux-gnu, lib: libricemath_conv_capi.so }
+          - { os: macos-13, arch: x86_64, target: x86_64-apple-darwin, lib: libricemath_conv_capi.dylib }
+          - { os: macos-14, arch: arm64, target: aarch64-apple-darwin, lib: libricemath_conv_capi.dylib }
+          - { os: windows-2022, arch: AMD64, target: x86_64-pc-windows-msvc, lib: ricemath_conv_capi.dll }
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+      # Build the C library of capi/ and put it in pyrmconv/_lib/ before maturin packs the wheel.
+      CAPI_BUILD: >-
+        cargo build --release --locked -p ricemath-conv-capi &&
+        mkdir -p python/pyrmconv/_lib &&
+        cp target/release/${{ matrix.lib }} python/pyrmconv/_lib/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: C library for the ctypes layer (macOS and Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: rustup show && eval "$CAPI_BUILD"
+      - name: Build the wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: build
+          target: ${{ matrix.target }}
+          working-directory: python
+          manylinux: auto
+          # Linux: the C library is built in the manylinux container, so it links the same glibc.
+          before-script-linux: ${{ env.CAPI_BUILD }}
+          args: --release --locked --out ../wheelhouse
+      - name: Install the wheel and replay the fixture results through the pyo3 module
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then PY=$PWD/wheel-venv/Scripts/python.exe; else PY=$PWD/wheel-venv/bin/python; fi
+          "$PY" -m pip install pytest
+          WHEEL=$(ls wheelhouse/pyrmconv-0.1.0-cp311-abi3-*.whl)
+          "$PY" -m pip install --no-deps "$WHEEL"
+          cargo run --release --locked --quiet -p ricemath-conv-wasm --example fixture_results > fixture_results.tsv
+          mkdir -p wheel-run && cd wheel-run
+          RICEMATH_CONV_RESULTS=../fixture_results.tsv RICEMATH_CONV_WHEEL="../$WHEEL" "$PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. ../python/tests/test_replay.py ../python/tests/test_pyo3_wheel.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl

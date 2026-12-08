@@ -93,6 +93,58 @@ for creator in creators:
             ".zenodo.json creator orcid must be empty")
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import subprocess
+import tarfile
+import tempfile
+
+# Paths of the Cargo.toml include list that tests read, outside src/, tests/ and examples/.
+EXTRA = ()
+FILES = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+         "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff"}
+FOLDERS = ("src/", "tests/", "examples/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    raise SystemExit("crates.io package: " + message)
+
+
+def allowed(path):
+    if path in FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+result = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                        capture_output=True, text=True, check=False)
+if result.returncode != 0:
+    fail("cargo package --list failed (exit " + str(result.returncode) + "): " + result.stderr.strip())
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail("path not allowed in the package: " + path)
+for path in REQUIRED:
+    if path not in paths:
+        fail("required path missing from the package: " + path)
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail("archive is " + str(size) + " bytes, more than " + str(LIMIT))
+print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -245,6 +297,44 @@ cargo build --offline --locked $J --release -p ricemath-conv-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-conv-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so" RICEMATH_CONV_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Python: maturin wheel build, install, pyo3 import and replay"
+command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin"
+# The C library of the ctypes layer goes in pyrmconv/_lib/ (git-ignored); maturin adds the pyo3 module.
+rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmconv/_lib
+mkdir -p python/pyrmconv/_lib
+cp target/release/libricemath_conv_capi.so python/pyrmconv/_lib/
+(cd python && maturin build --quiet --release --locked --offline -i python3 --target-dir ../target/pyo3 -o ../target/wheels)
+set -- target/wheels/pyrmconv-0.1.0-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmconv-0.1.0-cp311-abi3-*.whl in target/wheels"
+WHEEL=$PWD/$1
+python3 -m zipfile -l "$WHEEL" > target/wheel-list.txt
+grep -q 'pyrmconv/_lib/libricemath_conv_capi\.so' target/wheel-list.txt || fail "the wheel holds no pyrmconv/_lib/ library"
+grep -q 'pyrmconv/_native_pyo3\.abi3\.so' target/wheel-list.txt || fail "the wheel holds no pyo3 module"
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  unset RICEMATH_CONV_LIB PYTHONPATH
+  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmconv._native as n, sys; p = str(n.library_path()); print(p); sys.exit(0 if "wheel-venv" in p and "_lib" in p else 1)'
+  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmconv, sys; m = pyrmconv._native_pyo3; print(m.__file__); sys.exit(0 if "wheel-venv" in m.__file__ and pyrmconv.convolve is m.convolve else 1)'
+  RICEMATH_CONV_RESULTS="$OLDPWD/target/perl/fixture_results.tsv" RICEMATH_CONV_WHEEL="$WHEEL" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+)
+
+step "Python: pyo3 module pyrmconv._native_pyo3 (build, lint, tests)"
+PYO3_CARGO=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3)
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy "${PYO3_CARGO[@]}" --release --all-targets -- -D warnings
+cargo build "${PYO3_CARGO[@]}" --release
+cargo test "${PYO3_CARGO[@]}" --release --test manifest
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/test_pyo3_errors.py python/pyo3/tests/test_pyo3_parity.py python/pyrmconv/__init__.py python/tests/test_replay.py python/tests/test_pyo3_wheel.py
+# The installed wheel of the wheel step holds the pyo3 module; these tests run against it.
+(
+  cd target/wheel-run
+  unset RICEMATH_CONV_LIB PYTHONPATH
+  "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/pyo3/tests/test_pyo3_errors.py" "$OLDPWD/python/pyo3/tests/test_pyo3_parity.py"
+)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

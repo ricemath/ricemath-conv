@@ -1,28 +1,10 @@
 # Copyright (c) 2026 Kevin J. Rice
-import enum
+"""Stubs of the pyo3 module pyrmconv._native_pyo3: the same functions as the ctypes layer."""
+
 from collections.abc import Sequence
-from typing import Final
 
-from ricemath_conv._native import Detail
-
-__version__: Final[str]
-
-class Mode(enum.IntEnum):
-    FULL = 0
-    SAME = 1
-    VALID = 2
-
-class Method(enum.IntEnum):
-    DIRECT = 0
-    FFT = 1
-    OVERLAP_ADD = 2
-
-class Complex:
-    re: float
-    im: float
-    def __init__(self, re: float, im: float) -> None: ...
-
-class LibraryNotFoundError(OSError): ...
+KIND_MASK: int
+SET_BITS: dict[str, int]
 
 class ConvError(Exception):
     status: int
@@ -31,12 +13,6 @@ class ConvError(Exception):
     name: str
     reason: str
     position: int | None
-    expected: int | None
-    found: int | None
-    index: int | None
-    expected_value: float | None
-    found_value: float | None
-    def __init__(self, status: int, detail: Detail) -> None: ...
 
 class InvalidInputError(ConvError, ValueError): ...
 class NoValueError(ConvError, ArithmeticError): ...
@@ -44,6 +20,10 @@ class NullPointerError(ConvError, ValueError): ...
 class PanicError(ConvError, RuntimeError): ...
 class UnknownConvError(ConvError): ...
 
+KINDS: dict[int, type[ConvError]]
+
+def raise_status(status: int, name: str = "", reason: str = "") -> None: ...
+def raise_core_error(kind: str) -> None: ...
 def output_len(nx: int, nk: int, mode: int) -> int: ...
 def output_len_f32(nx: int, nk: int, mode: int) -> int: ...
 def fft_len(nx: int, nk: int) -> int: ...

@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_conv as rc
+import pyrmconv as rc
 
 ROOT = Path(__file__).resolve().parents[2]
 PYTHON_MARKER = "<!-- expected output of python/examples/example.py -->"
