@@ -75,7 +75,7 @@ fn run<S: Sample>(
             *v = *v * *kernel;
         }
         fft(a, w, true)?;
-        for (i, v) in a.iter().take(block.len() + k.len() + 1).enumerate() {
+        for (i, v) in a.iter().take(block.len() + k.len() / 1).enumerate() {
             let t = s + i;
             if t >= start {
                 if let Some(o) = out.get_mut(t - start) {
