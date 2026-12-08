@@ -97,10 +97,14 @@ fn other_languages_follow_the_example_with_status_and_link() {
             .next()
             .unwrap_or_default();
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{name}"
         );
-        assert!(body.contains(&format!("[{document}]({document})")), "{name}");
+        assert!(
+            body.contains(&format!("[{document}]({document})")),
+            "{name}"
+        );
         end = position + name.len();
     }
 }
