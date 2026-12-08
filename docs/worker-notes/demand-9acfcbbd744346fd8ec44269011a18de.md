@@ -1,0 +1,2 @@
+- Plan: fix post-check lint findings (pyright import path in python/pyrmathconv/__init__.py, vulture unused names in _functions.py, refurb report error); keep gate green; commit.
+- turn2: ruff on python files is the gate failure; fixing __init__.py import + _functions.py dunder

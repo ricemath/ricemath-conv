@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import importlib
+
 from pyrmathconv import _native
 from pyrmathconv._errors import (
     ConvError as ConvError,
@@ -29,7 +31,8 @@ from pyrmathconv._functions import Mode as Mode
 from pyrmathconv._native import LibraryNotFoundError as LibraryNotFoundError
 
 try:
-    from pyrmathconv import _native_pyo3
+    # Imported by name at run time: the compiled module has no source for static checkers.
+    _native_pyo3 = importlib.import_module("pyrmathconv._native_pyo3")
 except ImportError:
     _native_pyo3 = None
 if _native_pyo3 is None:

@@ -136,7 +136,7 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
     )
-    call.__name__ = call.__qualname__ = public
+    call.__name__ = public
     call.__doc__ = f"Call `{c_name}`; return its scalar result. Use lambda_ for Rust lambda."
     call.__signature__ = signature  # type: ignore[attr-defined]
     return call
