@@ -1230,3 +1230,56 @@ perl/t/21-dist.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+fixture_results: 319 rows left out (complex or index above 2^53)
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=153,  3 wallclock secs ( 0.09 usr  0.01 sys +  2.32 cusr  0.37 csys =  2.79 CPU)
+Result: PASS
+
+== Python: maturin wheel build, install, pyo3 import and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+📦 Including files matching "pyrmathconv/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathconv-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+/home/kevin/.cache/skybuild-keeper-runs/run-109631-94f2de77ba074c00ac855aaebf799cc2/demand-7e6e95f3915b493f962f09609ac5fbf7-20261208-133515/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathconv/_lib/libricemath_conv_capi.so
+/home/kevin/.cache/skybuild-keeper-runs/run-109631-94f2de77ba074c00ac855aaebf799cc2/demand-7e6e95f3915b493f962f09609ac5fbf7-20261208-133515/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathconv/_native_pyo3.abi3.so
+...........F.                                                            [100%]
+=================================== FAILURES ===================================
+________________ test_wheels_workflow_builds_without_publishing ________________
+
+    def test_wheels_workflow_builds_without_publishing() -> None:
+        """Given wheels.yml, it uses maturin-action on the same platforms, no publish, no secret."""
+        text = (REPO / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
+        assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+        assert "cibuildwheel" not in text
+        found = set(re.findall(r"- \{ os: ([\w.-]+), arch: (\w+)", text))
+        assert found == PLATFORMS, found
+        lowered = text.lower()
+        for word in ("publish", "secrets.", "upload_url", "twine", "pypi"):
+>           assert word not in lowered.replace("no publish step", ""), word
+E           AssertionError: publish
+E           assert 'publish' not in '# build the...-dir: dist\n'
+E             
+E             'publish' is contained here:
+E               tion) and publish
+E             ?           +++++++
+E               # them to pypi on a py-v* tag. each wheel is abi3 (cpython 3.11 and later) and holds the pyo3 module
+E               # pyrmathconv._native_pyo3 and the ctypes layer with its c library in pyrmathconv/_lib/.
+E               # the publish job runs only for a tag py-v<version>; it uses pypi trusted publishing (oidc) and no secret....
+E             
+E             ...Full output truncated (113 lines hidden), use '-vv' to show
+
+../../python/tests/test_pyo3_wheel.py:96: AssertionError
+=========================== short test summary info ============================
+FAILED ::test_wheels_workflow_builds_without_publishing - AssertionError: pub...
+1 failed, 12 passed in 0.60s
