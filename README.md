@@ -230,6 +230,8 @@ Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
 The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly binding.
 Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
 
+- [Excel add-in](docs/excel.md)
+
 ### Excel (XLL add-in)
 
 The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows desktop.
