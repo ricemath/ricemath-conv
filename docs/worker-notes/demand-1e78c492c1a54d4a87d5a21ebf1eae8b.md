@@ -5,3 +5,4 @@ Plan: read the 4 mutant sites (auto.rs axis_run, fft.rs fft, overlap_add.rs run,
 - 2026-12-08T09:49:10Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-1e78c492c1a54d4a87d5a21ebf1eae8b.md.
 - First filtered run: auto.rs:250 and both fft.rs:58 MISSED, then interrupted; rerun in background. Wrote docs/mutants/6-fft-overlap-add.md (6 equivalent, 0 killed).
 - 2026-12-08T09:50:41Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/mutants/6-fft-overlap-add.md, docs/worker-notes/demand-1e78c492c1a54d4a87d5a21ebf1eae8b.md.
+- Filtered rerun: 14 tested, 8 caught, the same 6 MISSED; all in the doc. Running tools/gate.sh.

@@ -11,3 +11,7 @@ Mutants not caught before this row: 6; killed by this row: 0; listed as equivale
 
 No new test file was made: no test can tell these mutants from the real code, and the mutants on these
 four lines that a test can see were already caught. No mutant showed a fault in the real code.
+
+The tool `cargo mutants` (27.1.0) was run with the command of the row plus `--timeout 120 --re
+'fft.rs:58:|overlap_add.rs:78:|auto.rs:250:|wiener.rs:202:'`: it tested the 14 mutants on these four
+lines, caught 8 and reported these 6 as MISSED.
