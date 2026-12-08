@@ -13,11 +13,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmconv as rc
+import pyrmathconv as rc
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "python" / "pyrmconv"
+PACKAGE = ROOT / "python" / "pyrmathconv"
 XA, KA = [0.5, 1.0, 1.5], [0.5, 0.25]
 XB, KB = [1.0, -2.0, 0.75, 3.0], [0.125, 1.0, -0.5]
 LEN_FUNCTIONS = ("fft_len", "fft_scratch_len", "oa_block_len", "oa_scratch_len")
@@ -142,7 +142,7 @@ def test_missing_library_fails_the_import(tmp_path: Path) -> None:
     """A missing RICEMATH_CONV_LIB file makes the import fail with LibraryNotFoundError."""
     env = {**os.environ, "RICEMATH_CONV_LIB": str(tmp_path / "none.so"), "PYTHONPATH": "python"}
     done = subprocess.run(
-        [sys.executable, "-c", "import pyrmconv"],
+        [sys.executable, "-c", "import pyrmathconv"],
         env=env,
         cwd=ROOT,
         capture_output=True,

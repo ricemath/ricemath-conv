@@ -3,9 +3,9 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmconv"
+name = "pyrmathconv"
 version = "0.1.0"
-description = "Discrete convolution, correlation, FFT and Wiener deconvolution through the ricemath-conv C library."
+description = "Discrete convolution, correlation, FFT and Wiener deconvolution for Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
@@ -24,15 +24,18 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-conv-rust"
+Homepage = "https://github.com/ricemath/ricemath-conv"
+Documentation = "https://github.com/ricemath/ricemath-conv/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-conv"
+Issues = "https://github.com/ricemath/ricemath-conv/issues"
 
-# The wheel holds the pyo3 module pyrmconv._native_pyo3 (abi3, CPython 3.11 and later) and the ctypes
-# layer with its C library in pyrmconv/_lib/ (built by cargo before maturin runs; tools/gate.sh and
+# The wheel holds the pyo3 module pyrmathconv._native_pyo3 (abi3, CPython 3.11 and later) and the ctypes
+# layer with its C library in pyrmathconv/_lib/ (built by cargo before maturin runs; tools/gate.sh and
 # .github/workflows/wheels.yml do this).
 [tool.maturin]
 bindings = "pyo3"
-module-name = "pyrmconv._native_pyo3"
+module-name = "pyrmathconv._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmconv"]
-include = [{ path = "pyrmconv/_lib/*", format = "wheel" }]
+python-packages = ["pyrmathconv"]
+include = [{ path = "pyrmathconv/_lib/*", format = "wheel" }]

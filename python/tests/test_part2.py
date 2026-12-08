@@ -9,7 +9,7 @@ import inspect
 import struct
 from pathlib import Path
 
-import pyrmconv as rc
+import pyrmathconv as rc
 import pytest
 
 X, K = [0.5, 1.0, 1.5, 2.0], [0.5, 0.25]

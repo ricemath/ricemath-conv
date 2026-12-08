@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Example of the pyrmconv package: typical calls and one failed call."""
+"""Example of the pyrmathconv package: typical calls and one failed call."""
 
 import sys
 
-import pyrmconv as rc
+import pyrmathconv as rc
 
 
 def show(label: str, values: memoryview, count: int) -> None:

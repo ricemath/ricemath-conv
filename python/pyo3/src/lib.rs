@@ -1,7 +1,7 @@
-//! The pyo3 module `pyrmconv._native_pyo3`.
+//! The pyo3 module `pyrmathconv._native_pyo3`.
 //!
-//! It holds the exception classes of `pyrmconv`, with the names, bases, fields and status numbers
-//! of the ctypes layer (`python/pyrmconv/_errors.py`), and maps each error of `ricemath-conv` to
+//! It holds the exception classes of `pyrmathconv`, with the names, bases, fields and status numbers
+//! of the ctypes layer (`python/pyrmathconv/_errors.py`), and maps each error of `ricemath-conv` to
 //! the class that the ctypes layer raises for the same C status.
 #![forbid(unsafe_code)]
 
@@ -13,7 +13,7 @@ use ricemath_conv::Error;
 mod functions;
 
 /// The full name of the module.
-const MODULE: &str = "pyrmconv._native_pyo3";
+const MODULE: &str = "pyrmathconv._native_pyo3";
 
 /// The low byte of a status is the kind; the bytes above it are the position plus one.
 const KIND_MASK: i64 = 0xFF;
@@ -126,7 +126,7 @@ fn error_from_core(module: &Bound<'_, PyModule>, error: &Error) -> PyErr {
     error_for(module, status_of(error), name, reason).unwrap_or_else(|failure| failure)
 }
 
-/// Raise the exception of the C status `status`, as `pyrmconv._errors.check` does.
+/// Raise the exception of the C status `status`, as `pyrmathconv._errors.check` does.
 #[pyfunction]
 #[pyo3(pass_module, signature = (status, name = "", reason = ""))]
 fn raise_status(
@@ -162,7 +162,7 @@ fn raise_core_error(module: &Bound<'_, PyModule>, kind: &str) -> PyResult<()> {
     Err(error_from_core(module, &error))
 }
 
-/// The module `pyrmconv._native_pyo3`.
+/// The module `pyrmathconv._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
