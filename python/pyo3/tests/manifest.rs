@@ -53,7 +53,7 @@ fn pyo3_package_is_excluded_from_the_root_workspace() -> Outcome {
         "metadata names no root package"
     );
     assert!(
-        !metadata.contains("pyrmconv-native-pyo3"),
+        !metadata.contains("pyrmathconv-native-pyo3"),
         "pyo3 package is in the root workspace"
     );
     let workspace = table(&read(&root().join("Cargo.toml"))?, "[workspace]");

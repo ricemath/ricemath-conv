@@ -1,104 +1,10 @@
 # Copyright (c) 2026 Kevin J. Rice
-import enum
+"""Stubs of the pyo3 module pyrmathconv._native_pyo3: the same functions as the ctypes layer."""
+
 from collections.abc import Sequence
-from typing import Final
 
-from pyrmconv._native import Detail
-
-__version__: Final[str]
-
-__all__ = [
-    "Complex",
-    "ConvError",
-    "InvalidInputError",
-    "LibraryNotFoundError",
-    "Method",
-    "Mode",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "UnknownConvError",
-    "__version__",
-    "choose_method",
-    "choose_method_f32",
-    "circular_convolve",
-    "circular_convolve_2d",
-    "circular_convolve_2d_f32",
-    "circular_convolve_f32",
-    "circular_correlate",
-    "circular_correlate_2d",
-    "circular_correlate_2d_f32",
-    "circular_correlate_f32",
-    "convolve",
-    "convolve_auto",
-    "convolve_auto_f32",
-    "convolve_axis",
-    "convolve_axis_f32",
-    "convolve_batch",
-    "convolve_batch_f32",
-    "convolve_f32",
-    "correlate",
-    "correlate_auto",
-    "correlate_auto_f32",
-    "correlate_axis",
-    "correlate_axis_f32",
-    "correlate_batch",
-    "correlate_batch_f32",
-    "correlate_f32",
-    "direct_fir",
-    "direct_fir_f32",
-    "fft_len",
-    "fft_len_f32",
-    "fft_scratch_len",
-    "fft_scratch_len_f32",
-    "fftconvolve",
-    "fftconvolve_f32",
-    "fftcorrelate",
-    "fftcorrelate_f32",
-    "method_cost",
-    "method_cost_f32",
-    "oa_block_len",
-    "oa_block_len_f32",
-    "oa_scratch_len",
-    "oa_scratch_len_f32",
-    "oaconvolve",
-    "oaconvolve_f32",
-    "oacorrelate",
-    "oacorrelate_f32",
-    "output_len",
-    "output_len_f32",
-    "overlap_save",
-    "overlap_save_f32",
-    "richardson_lucy",
-    "richardson_lucy_f32",
-    "stream_scratch_len",
-    "stream_scratch_len_f32",
-    "tikhonov_gcv",
-    "tikhonov_gcv_f32",
-    "wiener_deconvolve",
-    "wiener_deconvolve_f32",
-    "wiener_deconvolve_nsr",
-    "wiener_deconvolve_nsr_f32",
-    "wiener_scratch_len",
-    "wiener_scratch_len_f32",
-]
-
-class Mode(enum.IntEnum):
-    FULL = 0
-    SAME = 1
-    VALID = 2
-
-class Method(enum.IntEnum):
-    DIRECT = 0
-    FFT = 1
-    OVERLAP_ADD = 2
-
-class Complex:
-    re: float
-    im: float
-    def __init__(self, re: float, im: float) -> None: ...
-
-class LibraryNotFoundError(OSError): ...
+KIND_MASK: int
+SET_BITS: dict[str, int]
 
 class ConvError(Exception):
     status: int
@@ -107,12 +13,6 @@ class ConvError(Exception):
     name: str
     reason: str
     position: int | None
-    expected: int | None
-    found: int | None
-    index: int | None
-    expected_value: float | None
-    found_value: float | None
-    def __init__(self, status: int, detail: Detail) -> None: ...
 
 class InvalidInputError(ConvError, ValueError): ...
 class NoValueError(ConvError, ArithmeticError): ...
@@ -120,6 +20,10 @@ class NullPointerError(ConvError, ValueError): ...
 class PanicError(ConvError, RuntimeError): ...
 class UnknownConvError(ConvError): ...
 
+KINDS: dict[int, type[ConvError]]
+
+def raise_status(status: int, name: str = "", reason: str = "") -> None: ...
+def raise_core_error(kind: str) -> None: ...
 def output_len(nx: int, nk: int, mode: int) -> int: ...
 def output_len_f32(nx: int, nk: int, mode: int) -> int: ...
 def fft_len(nx: int, nk: int) -> int: ...

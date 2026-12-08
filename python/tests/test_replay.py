@@ -11,14 +11,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import patch
 
-import pyrmconv as rc
+import pyrmathconv as rc
 import pytest
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
 # The compiled module has only a .pyi stub in the source tree, so import it by name at run time.
-_native_pyo3 = importlib.import_module("pyrmconv._native_pyo3")
+_native_pyo3 = importlib.import_module("pyrmathconv._native_pyo3")
 
 
 class Row(NamedTuple):

@@ -9,8 +9,8 @@ import enum
 import inspect
 from typing import TYPE_CHECKING
 
-from pyrmconv import _native
-from pyrmconv._errors import check
+from pyrmathconv import _native
+from pyrmathconv._errors import check
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -136,7 +136,7 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
     )
-    call.__name__ = call.__qualname__ = public
+    call.__name__ = public
     call.__doc__ = f"Call `{c_name}`; return its scalar result. Use lambda_ for Rust lambda."
     call.__signature__ = signature  # type: ignore[attr-defined]
     return call

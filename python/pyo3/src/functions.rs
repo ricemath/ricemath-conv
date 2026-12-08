@@ -1,5 +1,5 @@
-//! The public functions of `pyrmconv`, with the names, parameter names and f64 and f32 forms of
-//! the ctypes layer (`python/pyrmconv/_functions.py`).
+//! The public functions of `pyrmathconv`, with the names, parameter names and f64 and f32 forms of
+//! the ctypes layer (`python/pyrmathconv/_functions.py`).
 //!
 //! A sequence input (`x`, `k`, `y`, `nsr`, `lens`, `shape`) is any sized iterable of numbers. An
 //! output, history, lane or scratch argument is a writable bytes-like buffer: its bytes are read as

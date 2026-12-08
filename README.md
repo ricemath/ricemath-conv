@@ -202,7 +202,7 @@ Bounds and scales are specified in [PLAN.md](PLAN.md) and [the specs](spec/); ag
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmconv`).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathconv`).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
