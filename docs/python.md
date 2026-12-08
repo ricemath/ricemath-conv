@@ -1,9 +1,23 @@
 # Python package
 
-## Status
+## Install
 
-The package `pyrmathconv` in `python/` is not published. There is no upload to PyPI. You build the wheel
-from this repository, or take it from the artifact of the `wheels` workflow.
+Install the package from PyPI:
+
+```sh
+pip install pyrmathconv
+```
+
+- Python: CPython 3.11 and later (`requires-python = ">=3.11"`, one abi3 wheel for each platform).
+- Wheels: Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (AMD64).
+- A wheel has no runtime dependency.
+
+Build from source (Rust and maturin are necessary):
+
+1. `cargo build --release -p ricemath-conv-capi`, then copy `target/release/libricemath_conv_capi.so`
+   (or the `.dylib` or `.dll`) to `python/pyrmathconv/_lib/`.
+2. `cd python && maturin build --release --locked -o ../target/wheels`.
+3. `pip install target/wheels/pyrmathconv-*.whl`.
 
 ## Wheel: the compiled pyo3 module
 
@@ -16,13 +30,7 @@ holds the ctypes layer (`pyrmathconv/_native.py`, `pyrmathconv/_functions.py`) w
 source checkout on `PYTHONPATH`), `import pyrmathconv` uses the ctypes layer, with the same names,
 parameters and error classes.
 
-Build the wheel:
-
-1. `cargo build --release -p ricemath-conv-capi`, then copy `target/release/libricemath_conv_capi.so`
-   (or the `.dylib` or `.dll`) to `python/pyrmathconv/_lib/`.
-2. `cd python && maturin build --release --locked -o ../target/wheels`.
-
-The `.github/workflows/wheels.yml` workflow does these steps with maturin-action for Linux (x86_64,
+The steps of "Build from source" in the Install section make the wheel. The `.github/workflows/wheels.yml` workflow does these steps with maturin-action for Linux (x86_64,
 aarch64), macOS (x86_64, arm64) and Windows (AMD64). It has no publish step and uses no secret.
 
 ### Call overhead: ctypes vs pyo3
