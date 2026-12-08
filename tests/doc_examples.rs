@@ -85,8 +85,9 @@ fn readme_indexes_root_functions_and_runs_each_rust_block() {
     assert_eq!(blocks, 3);
     let mut end = 0;
     for heading in [
-        "## What you can compute",
-        "## Install and convolve a signal",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function",
         "## Handle errors and choose sample types",
         "## Accuracy and validation",

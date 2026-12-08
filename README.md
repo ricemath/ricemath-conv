@@ -1,42 +1,37 @@
 # ricemath-conv
 
-Compute one-dimensional discrete convolution, correlation and Wiener deconvolution in Rust for scientific and engineering signals, using direct sums, the Cooley–Tukey radix-2 FFT, overlap-add or streaming overlap-save.
+This crate calculates one-dimensional discrete convolution, correlation and Wiener deconvolution.
+It is for Rust users who process scientific and engineering signals.
+It uses direct sums, the Cooley–Tukey radix-2 FFT, overlap-add or streaming overlap-save.
+A deterministic cost model can choose the method for you.
 
-A pure Go port of every function is in `go/` (package `conv`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+- `no_std`: set `default-features = false` to use it without the standard library.
+- No allocation: you supply the output, scratch and history buffers.
+- No unsafe code (`#![forbid(unsafe_code)]`).
+- Samples are `f32`, `f64`, `Complex<f32>` or `Complex<f64>`.
+- Same bits on every platform: all floating-point math beyond plain arithmetic uses `libm`.
+- Linear modes `full`, `same` and `valid`, and circular convolution and correlation.
+- Scope is 1-D. See [PLAN.md](PLAN.md) for decisions and later work.
 
-A Perl dist `perl/` (Math::RiceMath::Conv, not on CPAN) binds the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
+## Install
 
-## Status: release 0.1 is ready for the owner's decision
-
-All rows of release 0.1 are done: the modes and length helpers, the direct, FFT, overlap-add and
-overlap-save methods, the automatic choice, circular convolution and Wiener deconvolution, with the
-oracle fixtures and the validation report. The owner decides on release 0.1 and does the first
-publish (`docs/release-checklist-0.1.md`). Nothing is on crates.io yet; the crate has `publish = false`.
-
-## What you can compute
-
-- [Convolve and correlate signals](docs/guide/convolve-and-correlate-signals.md): direct sums, FFT, overlap-add, automatic method choice; `full`, `same`, `valid` modes.
-- [Convolve and correlate periodic signals](docs/guide/convolve-and-correlate-periodic-signals.md): circular sums with a zero-padded kernel.
-- [Stream convolution with overlap-save](docs/guide/stream-convolution-with-overlap-save.md): caller-owned history and scratch.
-- [Recover a signal with Wiener deconvolution](docs/guide/recover-signal-with-wiener-deconvolution.md): circular blur with a constant signal-to-noise ratio.
-- [Choose a convolution method and size buffers](docs/guide/choose-convolution-method-and-size-buffers.md): deterministic costs and checked length helpers.
-
-See the [guide index](docs/guide/index.md) for a "Which function do I need?" map.
-The function index below covers the implemented API. Scope is 1-D; see [PLAN.md](PLAN.md) for decisions and later work.
-
-## Install and convolve a signal
-
-The package is `ricemath-conv`; Rust imports use `ricemath_conv`.
-This checkout is version `0.0.0`, unpublished, with `publish = false`.
-After cloning it, add this local dependency to your application's `Cargo.toml`, adjusting the path:
-
-```toml
-[dependencies]
-ricemath-conv = { path = "../ricemath-conv-rust" }
+```sh
+cargo add ricemath-conv
 ```
 
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+
+```toml
+ricemath-conv = "0.1"
+```
+
+For `no_std`, use `ricemath-conv = { version = "0.1", default-features = false }`.
+The package is `ricemath-conv`. Rust code imports it as `ricemath_conv`.
+
+## Example
+
 Apply a smoothing kernel with direct sums. These are test numbers, not physical measurements.
-The example body belongs in a function returning `Result<(), Box<dyn std::error::Error>>`.
+Put the example body in a function that returns `Result<(), Box<dyn std::error::Error>>`.
 
 ```rust
 use ricemath_conv::{Mode, convolve, output_len};
@@ -51,7 +46,19 @@ assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
 assert_eq!(n, x.len());
 ```
 
-Streaming a signal through `OverlapSave` in blocks (test numbers: a 2-tap average, blocks of 4):
+## What you can calculate
+
+- [Convolve and correlate signals](docs/guide/convolve-and-correlate-signals.md): direct sums, FFT, overlap-add, automatic method choice; `full`, `same`, `valid` modes.
+- [Convolve and correlate periodic signals](docs/guide/convolve-and-correlate-periodic-signals.md): circular sums with a zero-padded kernel.
+- [Stream convolution with overlap-save](docs/guide/stream-convolution-with-overlap-save.md): caller-owned history and scratch.
+- [Recover a signal with Wiener deconvolution](docs/guide/recover-signal-with-wiener-deconvolution.md): circular blur with a constant signal-to-noise ratio.
+- [Choose a convolution method and size buffers](docs/guide/choose-convolution-method-and-size-buffers.md): deterministic costs and checked length helpers.
+
+See the [guide index](docs/guide/index.md) for a "Which function do I need?" map.
+
+### Stream a signal and let the crate choose the method
+
+Stream a signal through `OverlapSave` in blocks (test numbers: a 2-tap average, blocks of 4):
 
 ```rust
 use ricemath_conv::{Complex, OverlapSave, stream_scratch_len};
@@ -72,7 +79,7 @@ let want = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 4.0];
 assert!(y.iter().zip(&want).all(|(a, b)| (a - b).abs() < 1e-14));
 ```
 
-The method choice with `convolve_auto` (test numbers as above):
+Let `convolve_auto` choose the method (test numbers as in the example):
 
 ```rust
 use ricemath_conv::{Complex, Mode, convolve_auto, fft_scratch_len};
@@ -92,8 +99,8 @@ assert!(
 );
 ```
 
-Scope of release 0.1: 1-D only. N-d convolution, batches, the exact integer (NTT) path, Tikhonov and
-Richardson-Lucy deconvolution are planned for 0.2 (`PLAN.md`, section "Later").
+Release 0.1 is 1-D only. Version 0.2 will add N-d convolution, batches and the exact integer (NTT) path.
+It will also add Tikhonov and Richardson-Lucy deconvolution (`PLAN.md`, section "Later").
 
 ## Error of each function
 
@@ -191,24 +198,48 @@ Route X compares retained results from SciPy signal operations or NumPy FFT oper
 Direct sums use per-output elementwise bounds; FFT methods use norm bounds. Report `worst` is error in units of `eps * scale + tiny`, before the row's tolerance factor, not a relative-error percentage.
 Bounds and scales are specified in [PLAN.md](PLAN.md) and [the specs](spec/); agreement covers these test cases, and the cost model is not a speed measurement.
 
-## C library
+## Other languages
 
-The crate `capi/` gives 65 functions of this crate to C, as a static and a shared library with a generated header.
-It is not published. How to build, link and call it is in [docs/c-api.md](docs/c-api.md).
+### Python
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding over the C library for Python (package `pyrmconv`).
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-The crate `wasm/` gives 31 functions of this crate to JavaScript as a WebAssembly module with an ES module wrapper.
-It is not published. How to build it and call it from Node is in [docs/wasm.md](docs/wasm.md).
+### C
 
-## Python
+The repository of this crate also contains a C library over this crate (`capi/`, 65 functions, static and shared, with a header).
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-The package `python/ricemath_conv` gives the C library to Python with `ctypes` and the standard library only.
-It is not published and has no wheel. How to set it up and call it is in [docs/python.md](docs/python.md).
+### WebAssembly and JavaScript
 
-- MATLAB/Octave functions through a MEX gateway: [docs/matlab.md](docs/matlab.md).
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
+The repository of this crate also contains a WebAssembly binding with an ES module wrapper (`wasm/`, 31 functions).
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `conv`, standard library only).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Conv`, FFI::Platypus).
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly binding.
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows desktop.
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (one MEX gateway).
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 [The specs](spec/) record every citation as `read: none`, with `locator: missing`:
