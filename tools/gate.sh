@@ -53,62 +53,6 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
-step "wheels.yml: publish job runs on py-v tags only, with trusted publishing"
-# Text check (standard library): the trigger, the publish job, the id-token scope and the version check.
-# An optional argument names another workflow file; the default is the release workflow.
-python3 -I - "${1:-.github/workflows/wheels.yml}" <<'PY_WHEELS'
-import re
-import sys
-from pathlib import Path
-
-PATH = sys.argv[1]
-
-
-def require(condition, message):
-    if not condition:
-        raise SystemExit("wheels publish: " + PATH + ": " + message)
-
-
-lines = Path(PATH).read_text(encoding="utf-8").splitlines()
-top = [i for i, line in enumerate(lines) if line and not line.startswith((" ", "#"))]
-keys = {lines[i].split(":", 1)[0]: i for i in top}
-require("on" in keys and "jobs" in keys, "needs the keys on and jobs")
-on_end = next(i for i in top if i > keys["on"])
-on_text = "\n".join(lines[keys["on"]:on_end])
-require('tags: ["py-v*"]' in on_text, "the push trigger must be tags py-v*")
-require("workflow_dispatch" in on_text, "workflow_dispatch must stay")
-require(re.search(r"(?<![\w-])v\*", on_text) is None, "a v* tag trigger must not remain")
-jobs_start = keys["jobs"]
-jobs = {}
-starts = [i for i in range(jobs_start + 1, len(lines))
-          if re.fullmatch(r"  [A-Za-z0-9_-]+:", lines[i])]
-for number, start in enumerate(starts):
-    end = starts[number + 1] if number + 1 < len(starts) else len(lines)
-    jobs[lines[start].strip().rstrip(":")] = "\n".join(lines[start:end])
-require("publish" in jobs, "no job publish")
-publish = jobs["publish"]
-build_jobs = [name for name in jobs if name != "publish"]
-require(build_jobs, "no build job")
-require(re.search(r"^    needs: wheels$", publish, re.M) is not None, "publish must need the build job wheels")
-require(re.search(r"^    if: startsWith\(github\.ref, 'refs/tags/py-v'\)$", publish, re.M) is not None,
-        "publish must run only for refs/tags/py-v")
-require("name: pypi" in publish and "url: https://pypi.org/p/pyrmathconv" in publish,
-        "publish must use environment pypi with the pyrmathconv url")
-require("id-token: write" in publish, "publish must have id-token: write")
-require(publish.count("id-token") == 1 and "id-token" not in "\n".join(lines[:jobs_start]),
-        "id-token may appear only in publish")
-for name, body in jobs.items():
-    if name != "publish":
-        require("id-token" not in body, "job " + name + " must not have id-token")
-require("python/pyproject.toml" in publish and "GITHUB_REF_NAME" in publish
-        and 'py-v}"' in publish and "exit 1" in publish, "publish needs the version check against the tag")
-require("pattern: wheels-*" in publish and "merge-multiple: true" in publish, "publish must download wheels-*")
-require("pyrmathconv-*" in publish, "publish must check that dist holds only pyrmathconv files")
-require("pypa/gh-action-pypi-publish@" in publish and "packages-dir: dist" in publish,
-        "publish must use pypa/gh-action-pypi-publish with packages-dir dist")
-print("wheels publish: " + PATH + " ok")
-PY_WHEELS
-
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
@@ -210,6 +154,63 @@ PY_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+
+step "wheels.yml: publish job runs on py-v tags only, with trusted publishing"
+# Text check (standard library): the trigger, the publish job, the id-token scope and the version check.
+# An optional argument names another workflow file; the default is the release workflow.
+# This step sits after the package step so the prerequisite block stays free of Python.
+python3 -I - "${1:-.github/workflows/wheels.yml}" <<'PY_WHEELS'
+import re
+import sys
+from pathlib import Path
+
+PATH = sys.argv[1]
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("wheels publish: " + PATH + ": " + message)
+
+
+lines = Path(PATH).read_text(encoding="utf-8").splitlines()
+top = [i for i, line in enumerate(lines) if line and not line.startswith((" ", "#"))]
+keys = {lines[i].split(":", 1)[0]: i for i in top}
+require("on" in keys and "jobs" in keys, "needs the keys on and jobs")
+on_end = next(i for i in top if i > keys["on"])
+on_text = "\n".join(lines[keys["on"]:on_end])
+require('tags: ["py-v*"]' in on_text, "the push trigger must be tags py-v*")
+require("workflow_dispatch" in on_text, "workflow_dispatch must stay")
+require(re.search(r"(?<![\w-])v\*", on_text) is None, "a v* tag trigger must not remain")
+jobs_start = keys["jobs"]
+jobs = {}
+starts = [i for i in range(jobs_start + 1, len(lines))
+          if re.fullmatch(r"  [A-Za-z0-9_-]+:", lines[i])]
+for number, start in enumerate(starts):
+    end = starts[number + 1] if number + 1 < len(starts) else len(lines)
+    jobs[lines[start].strip().rstrip(":")] = "\n".join(lines[start:end])
+require("publish" in jobs, "no job publish")
+publish = jobs["publish"]
+build_jobs = [name for name in jobs if name != "publish"]
+require(build_jobs, "no build job")
+require(re.search(r"^    needs: wheels$", publish, re.M) is not None, "publish must need the build job wheels")
+require(re.search(r"^    if: startsWith\(github\.ref, 'refs/tags/py-v'\)$", publish, re.M) is not None,
+        "publish must run only for refs/tags/py-v")
+require("name: pypi" in publish and "url: https://pypi.org/p/pyrmathconv" in publish,
+        "publish must use environment pypi with the pyrmathconv url")
+require("id-token: write" in publish, "publish must set id-token: write")
+require(publish.count("id-token") == 1 and "id-token" not in "\n".join(lines[:jobs_start]),
+        "id-token may appear only in publish")
+for name, body in jobs.items():
+    if name != "publish":
+        require("id-token" not in body, "job " + name + " must not set id-token")
+require("python/pyproject.toml" in publish and "GITHUB_REF_NAME" in publish
+        and 'py-v}"' in publish and "exit 1" in publish, "publish needs the version check against the tag")
+require("pattern: wheels-*" in publish and "merge-multiple: true" in publish, "publish must download wheels-*")
+require("pyrmathconv-*" in publish, "publish must check that dist holds only pyrmathconv files")
+require("pypa/gh-action-pypi-publish@" in publish and "packages-dir: dist" in publish,
+        "publish must use pypa/gh-action-pypi-publish with packages-dir dist")
+print("wheels publish: " + PATH + " ok")
+PY_WHEELS
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
