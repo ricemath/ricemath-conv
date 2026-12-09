@@ -24,7 +24,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker \
-  prove ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
+  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -53,6 +53,7 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+<<<<<<< HEAD
 step "wheels.yml: publish job runs on py-v tags only, with trusted publishing"
 # Text check (standard library): the trigger, the publish job, the id-token scope and the version check.
 # An optional argument names another workflow file; the default is the release workflow.
@@ -108,6 +109,11 @@ require("pypa/gh-action-pypi-publish@" in publish and "packages-dir: dist" in pu
         "publish must use pypa/gh-action-pypi-publish with packages-dir dist")
 print("wheels publish: " + PATH + " ok")
 PY_WHEELS
+=======
+step "npm workflow: publish only on tag npm-v*, a manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+>>>>>>> d64caefdc5abc6b67442b40038442cdcb43d12e9
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'
