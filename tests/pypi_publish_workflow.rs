@@ -13,7 +13,10 @@ fn read(rel: &str) -> String {
 /// Every `uses:` value of a workflow text, without the local reusable-workflow call.
 fn remote_uses(text: &str) -> Vec<String> {
     text.lines()
-        .filter_map(|line| line.split_once("uses:").map(|(_, rest)| rest.trim().to_string()))
+        .filter_map(|line| {
+            line.split_once("uses:")
+                .map(|(_, rest)| rest.trim().to_string())
+        })
         .filter(|value| !value.starts_with("./"))
         .collect()
 }
@@ -22,7 +25,10 @@ fn is_pinned(value: &str) -> bool {
     match value.split_once('@') {
         Some((_, rest)) => {
             let sha: String = rest.chars().take_while(|c| !c.is_whitespace()).collect();
-            sha.len() == 40 && sha.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+            sha.len() == 40
+                && sha
+                    .chars()
+                    .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
         }
         None => false,
     }
@@ -37,7 +43,10 @@ fn publish_workflow_is_tag_gated_and_wheels_workflow_stays_build_only() {
     // Then wheels.yml triggers on workflow_dispatch and workflow_call only.
     assert!(wheels.contains("\n  workflow_dispatch:"));
     assert!(wheels.contains("\n  workflow_call:"));
-    assert!(!wheels.contains("\n  push:"), "wheels.yml must have no tag trigger");
+    assert!(
+        !wheels.contains("\n  push:"),
+        "wheels.yml must have no tag trigger"
+    );
     let lower = wheels.to_lowercase();
     for word in ["publish", "pypi", "twine", "secrets"] {
         assert!(!lower.contains(word), "wheels.yml contains {word}");
@@ -88,7 +97,13 @@ fn release_document_names_the_steps_and_the_trusted_publisher_fields() {
     let doc = read("docs/python-release.md");
 
     // Then it names the trusted publisher fields and the workflow and environment.
-    for field in ["`pyrmathconv`", "`ricemath`", "`ricemath-conv`", "`pypi-publish.yml`", "`pypi`"] {
+    for field in [
+        "`pyrmathconv`",
+        "`ricemath`",
+        "`ricemath-conv`",
+        "`pypi-publish.yml`",
+        "`pypi`",
+    ] {
         assert!(doc.contains(field), "release doc lacks {field}");
     }
     assert!(doc.contains("py-v<version>"));
@@ -97,7 +112,11 @@ fn release_document_names_the_steps_and_the_trusted_publisher_fields() {
 
 #[test]
 fn pin_check_rejects_a_short_or_uppercase_sha() {
-    assert!(is_pinned("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"));
+    assert!(is_pinned(
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
+    ));
     assert!(!is_pinned("actions/checkout@v4"));
-    assert!(!is_pinned("actions/checkout@3D3C42E5AAC5BA805825DA76410C181273BA90B1 # v7.0.1"));
+    assert!(!is_pinned(
+        "actions/checkout@3D3C42E5AAC5BA805825DA76410C181273BA90B1 # v7.0.1"
+    ));
 }
