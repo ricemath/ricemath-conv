@@ -47,7 +47,7 @@ def test_wheel_contents_and_abi3_tag() -> None:
     given = os.environ.get(WHEEL_VAR)
     assert given, f"{WHEEL_VAR} must name the built wheel"
     wheel = Path(given)
-    pattern = r"pyrmathconv-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl"
+    pattern = r"pyrmathconv-0\.1\.1-cp311-abi3-[A-Za-z0-9_.]+\.whl"
     assert re.fullmatch(pattern, wheel.name), wheel.name
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
