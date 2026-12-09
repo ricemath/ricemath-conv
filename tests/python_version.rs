@@ -9,7 +9,11 @@ fn run(cargo: &str, py: &str, tag: &str) -> bool {
     fs::create_dir_all(&dir).unwrap();
     let c = dir.join("Cargo.toml");
     let p = dir.join("pyproject.toml");
-    fs::write(&c, format!("[package]\nname = \"x\"\nversion = \"{cargo}\"\n")).unwrap();
+    fs::write(
+        &c,
+        format!("[package]\nname = \"x\"\nversion = \"{cargo}\"\n"),
+    )
+    .unwrap();
     fs::write(&p, format!("[project]\nname = \"y\"\nversion = \"{py}\"\n")).unwrap();
     let ok = Command::new("bash")
         .arg("tools/check_python_version.sh")
@@ -39,5 +43,11 @@ fn repository_versions_agree_and_are_0_1_1() {
     assert!(root.contains("publish = false"));
     let py = fs::read_to_string("python/pyproject.toml").unwrap();
     assert!(py.contains("version = \"0.1.1\""));
-    assert!(Command::new("bash").arg("tools/check_python_version.sh").status().unwrap().success());
+    assert!(
+        Command::new("bash")
+            .arg("tools/check_python_version.sh")
+            .status()
+            .unwrap()
+            .success()
+    );
 }
