@@ -53,6 +53,10 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "npm workflow: publish only on tag npm-v*, a manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
