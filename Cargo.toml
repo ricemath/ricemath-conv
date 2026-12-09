@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["convolution", "correlation", "fft", "deconvolution", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-conv-rust"
+repository = "https://github.com/ricemath/ricemath-conv"
 # Files of the crates.io package. The `!` entries leave out tests and examples that check the
 # repository (documents, tools), not the crate; docs/release-checklist-0.1.md names each reason.
 include = [
