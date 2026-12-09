@@ -3,3 +3,4 @@
 - Add checks to wasm/tests/package.mjs for repository, homepage, bugs, version, and no ricemath-conv-rust in tarball.
 - Run node --test wasm/tests/package.mjs, then tools/gate.sh.
 - Edited Cargo.toml repository and package.json fields. Next: package.mjs checks.
+- build-npm.sh and shell pipes need approval; conv.wasm missing so pack test fails. Trying gate.
