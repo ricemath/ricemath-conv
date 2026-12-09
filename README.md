@@ -214,6 +214,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a WebAssembly binding with an ES module wrapper (`wasm/`, 31 functions).
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+Install for JavaScript: `npm install @ricemath/conv`. The package is on npm at https://www.npmjs.com/package/@ricemath/conv; see [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
