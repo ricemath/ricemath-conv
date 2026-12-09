@@ -2,7 +2,7 @@
 
 ## Status
 
-The dist `perl/` (module `Math::RiceMath::Conv`, version `0.1.0`) is not on CPAN and is not published.
+The dist `perl/` (module `Math::RiceMath::Conv`, version `0.1.1`) is not on CPAN and is not published.
 Use it from this checkout.
 
 ## Why this route

@@ -51,7 +51,7 @@ def test_wheel_contents_and_abi3_tag() -> None:
     assert re.fullmatch(pattern, wheel.name), wheel.name
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
-        tags = archive.read("pyrmathconv-0.1.0.dist-info/WHEEL").decode()
+        tags = archive.read("pyrmathconv-0.1.1.dist-info/WHEEL").decode()
     assert any(re.fullmatch(r"pyrmathconv/_native_pyo3\.(abi3\.so|pyd)", name) for name in names), (
         names
     )

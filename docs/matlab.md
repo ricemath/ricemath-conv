@@ -33,7 +33,7 @@ pkg('load', 'ricemath-conv');
 ```
 
 `build_pkg` copies the source, wrappers, prebuilt MEX, DESCRIPTION, both licence files and a generated INDEX into a temporary staging folder under its output folder.
-It removes staging on success or failure and returns `ricemath-conv-0.1.0.tar.gz`.
+It removes staging on success or failure and returns `ricemath-conv-0.1.1.tar.gz`.
 The package installs without compiling; rebuild the MEX and archive for another platform.
 The test uses a temporary `pkg prefix` and `pkg local_list`, loads the installed functions, uninstalls, and removes its temporary folders with `onCleanup`.
 
@@ -188,7 +188,7 @@ fprintf('output_len status %.12g: %s\n', err.status, err.message);
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-version 0.1.0
+version 0.1.1
 convolve: 0.5 1.25 2 2.75 1
 fftconvolve same: 0.5 1.25 2 2.75
 circular_correlate: 1 1.75 2.5 2.25

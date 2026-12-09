@@ -62,7 +62,7 @@ await test("Manifest accepts valid input and rejects invalid input", async (): P
     source.replace('DefaultValue="CONV"', 'DefaultValue="WRONG"'),
     source.replace("excel/src/functions.html", "absent.html"),
     source.replace("</OfficeApp>", "</Broken>"),
-    source.replace("0.1.0.0", "0.2.0.0"),
+    source.replace("0.1.1.0", "0.2.1.0"),
   ]) {
     await writeFile(file, changed);
     assert.notEqual(run(dir, "check-manifest").status, 0);
