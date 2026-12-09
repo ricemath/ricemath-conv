@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathconv"
-version = "0.1.0"
+version = "0.1.1"
 description = "Discrete convolution, correlation, FFT and Wiener deconvolution for Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

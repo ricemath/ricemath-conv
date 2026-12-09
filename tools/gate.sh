@@ -24,7 +24,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker \
-  prove ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
+  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -44,7 +44,7 @@ step "workflow actions are pinned by full commit hash"
 shopt -s nullglob
 for workflow in .github/workflows/*.yml; do
   while IFS= read -r line || [ -n "$line" ]; do
-    if [[ "$line" =~ ^[[:space:]]*(-[[:space:]]+)?uses: ]]; then
+    if [[ "$line" =~ ^[[:space:]]*(-[[:space:]]+)?uses: ]] && [[ ! "$line" =~ uses:[[:space:]]+\./ ]]; then
       if [[ ! "$line" =~ ^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+[[:alnum:]_.-]+/[[:alnum:]_.-]+(/[[:alnum:]_./-]+)?@[[:xdigit:]]{40}[[:space:]]+#[[:space:]]+[^[:space:]].*$ ]]; then
         fail "workflow action must use a full commit hash and tag comment: $workflow: $line"
       fi
@@ -52,6 +52,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 shopt -u nullglob
+
+step "npm workflow: publish only on tag npm-v*, a manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
 step "Python: package name prefix is pyrmath"
 a='py''rm'
@@ -306,14 +310,15 @@ cargo run --offline --locked $J --quiet -p ricemath-conv-wasm --example fixture_
 RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so" RICEMATH_CONV_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "Python: maturin wheel build, install, pyo3 import and replay"
+bash tools/check_python_version.sh || fail "python/pyproject.toml version differs from the root Cargo.toml"
 command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin"
 # The C library of the ctypes layer goes in pyrmathconv/_lib/ (git-ignored); maturin adds the pyo3 module.
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathconv/_lib
 mkdir -p python/pyrmathconv/_lib
 cp target/release/libricemath_conv_capi.so python/pyrmathconv/_lib/
 (cd python && maturin build --quiet --release --locked --offline -i python3 --target-dir ../target/pyo3 -o ../target/wheels)
-set -- target/wheels/pyrmathconv-0.1.0-cp311-abi3-*.whl
-[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathconv-0.1.0-cp311-abi3-*.whl in target/wheels"
+set -- target/wheels/pyrmathconv-0.1.1-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathconv-0.1.1-cp311-abi3-*.whl in target/wheels"
 WHEEL=$PWD/$1
 python3 -m zipfile -l "$WHEEL" > target/wheel-list.txt
 grep -q 'pyrmathconv/_lib/libricemath_conv_capi\.so' target/wheel-list.txt || fail "the wheel holds no pyrmathconv/_lib/ library"
@@ -440,5 +445,67 @@ step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-conv-wasm --example fixture_results > target/xll/fixture_results.tsv
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe "target\\xll\\ricemath_conv.xll" target/xll/fixture_results.tsv tests/fixtures
 printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_started))"
+
+step "pypi publish workflow: publish on py-v tags only, wheels.yml build-only (plain text check)"
+pypi_pub=.github/workflows/pypi-publish.yml
+pypi_wheels=.github/workflows/wheels.yml
+# Bash-only checks (no grep, sed or awk): the gate must not depend on them for this step.
+pypi_fail() { echo "check_pypi_publish_workflow: $*" >&2; exit 1; }
+[ -f "$pypi_pub" ] || pypi_fail "missing $pypi_pub"
+[ -f "$pypi_wheels" ] || pypi_fail "missing $pypi_wheels"
+pub_text=$(<"$pypi_pub")
+whl_text=$(<"$pypi_wheels")
+# has_line RE TEXT: some whole line of TEXT matches the ERE RE
+has_line() { [[ $'\n'"$2"$'\n' =~ $'\n'$1$'\n' ]]; }
+# has_fixed STR TEXT: STR occurs in TEXT literally
+has_fixed() { [[ "$2" == *"$1"* ]]; }
+# wheels.yml: build only; no tag trigger; none of the publish words
+has_line '  workflow_dispatch:.*' "$whl_text" || pypi_fail "wheels.yml lacks workflow_dispatch"
+has_line '  workflow_call:.*' "$whl_text" || pypi_fail "wheels.yml lacks workflow_call"
+has_line '  push:.*' "$whl_text" && pypi_fail "wheels.yml has a push trigger"
+[[ "${whl_text,,}" =~ publish|pypi|twine|secrets ]] && pypi_fail "wheels.yml contains publish, pypi, twine or secrets"
+# pypi-publish.yml: triggers on py-v* only, no v* tag trigger
+has_line '[[:space:]]+tags: \["py-v\*"\]' "$pub_text" || pypi_fail "pypi-publish.yml does not trigger on py-v* only"
+has_line '[[:space:]]+tags: \["v\*"\]' "$pub_text" && pypi_fail "pypi-publish.yml has a v* tag trigger"
+has_fixed 'uses: ./.github/workflows/wheels.yml' "$pub_text" || pypi_fail "job build does not call ./.github/workflows/wheels.yml"
+has_line '    needs: build' "$pub_text" || pypi_fail "job publish does not need build"
+has_fixed 'url: https://pypi.org/p/pyrmathconv' "$pub_text" || pypi_fail "environment url does not name pyrmathconv"
+has_fixed 'packages-dir: dist' "$pub_text" || pypi_fail "publish step lacks packages-dir: dist"
+has_fixed 'pattern: wheels-*' "$pub_text" || pypi_fail "download step lacks pattern wheels-*"
+has_fixed 'python/pyproject.toml' "$pub_text" || pypi_fail "no version check against python/pyproject.toml"
+has_fixed 'GITHUB_REF_NAME#py-v' "$pub_text" || pypi_fail "version check does not strip py-v from the tag"
+# id-token: write only in publish: exactly one occurrence, in pypi-publish.yml; none in wheels.yml
+has_fixed 'id-token: write' "$pub_text" || pypi_fail "id-token: write missing in publish"
+rest=${pub_text#*id-token: write}
+has_fixed 'id-token: write' "$rest" && pypi_fail "id-token: write must appear once, in publish"
+has_fixed 'id-token' "$whl_text" && pypi_fail "wheels.yml has id-token"
+# every remote uses: pinned to a 40-hex commit (the local wheels.yml call is exempt)
+for f in "$pypi_pub" "$pypi_wheels"; do
+  while IFS= read -r line || [ -n "$line" ]; do
+    has_fixed 'uses:' "$line" || continue
+    has_fixed 'uses: ./.github/workflows/wheels.yml' "$line" && continue
+    [[ "$line" =~ uses:[[:space:]]+[^[:space:]]+@[0-9a-f]{40}([[:space:]]|$) ]] || pypi_fail "unpinned uses in $f: $line"
+  done < "$f"
+done
+echo "check_pypi_publish_workflow: pypi-publish.yml and wheels.yml pass"
+
+step "wheels workflows name no retired macOS runner (macos-13, macos-14)"
+retired_runner_check() {
+  local dir=$1 file
+  shopt -s nullglob
+  for file in "$dir"/*.yml; do
+    if grep -q -E 'macos-1[34]' "$file"; then
+      fail "retired macOS runner in $file: use macos-15-intel or macos-15"
+    fi
+  done
+  shopt -u nullglob
+}
+retired_dir=$(mktemp -d)
+printf 'runs-on: macos-13\n' > "$retired_dir/self-test.yml"
+if ( retired_runner_check "$retired_dir" ) 2>/dev/null; then
+  rm -rf "$retired_dir"; fail "self-test: retired runner name was not rejected"
+fi
+rm -rf "$retired_dir"
+retired_runner_check .github/workflows
 
 printf '\nGATE GREEN\n'

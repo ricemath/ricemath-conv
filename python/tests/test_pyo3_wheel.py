@@ -21,8 +21,8 @@ WHEEL_VAR = "RICEMATH_CONV_WHEEL"
 PLATFORMS = {
     ("ubuntu-24.04", "x86_64"),
     ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-13", "x86_64"),
-    ("macos-14", "arm64"),
+    ("macos-15-intel", "x86_64"),
+    ("macos-15", "arm64"),
     ("windows-2022", "AMD64"),
 }
 
@@ -47,11 +47,11 @@ def test_wheel_contents_and_abi3_tag() -> None:
     given = os.environ.get(WHEEL_VAR)
     assert given, f"{WHEEL_VAR} must name the built wheel"
     wheel = Path(given)
-    pattern = r"pyrmathconv-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl"
+    pattern = r"pyrmathconv-0\.1\.1-cp311-abi3-[A-Za-z0-9_.]+\.whl"
     assert re.fullmatch(pattern, wheel.name), wheel.name
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
-        tags = archive.read("pyrmathconv-0.1.0.dist-info/WHEEL").decode()
+        tags = archive.read("pyrmathconv-0.1.1.dist-info/WHEEL").decode()
     assert any(re.fullmatch(r"pyrmathconv/_native_pyo3\.(abi3\.so|pyd)", name) for name in names), (
         names
     )

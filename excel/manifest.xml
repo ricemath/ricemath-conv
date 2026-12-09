@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="TaskPaneApp">
   <Id>fb148c10-3d83-43b1-8a53-c6114b55fe77</Id>
-  <Version>0.1.0.0</Version><ProviderName>ricemath</ProviderName>
+  <Version>0.1.1.0</Version><ProviderName>ricemath</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>  <DisplayName DefaultValue="ricemath convolution" />
   <Description DefaultValue="Convolution and deconvolution custom functions." />
   <Hosts><Host Name="Workbook" /></Hosts>

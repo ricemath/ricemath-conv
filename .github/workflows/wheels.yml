@@ -1,13 +1,12 @@
-# Build the platform wheels of the Python package pyrmathconv with maturin (maturin-action).
-# Each wheel is abi3 (CPython 3.11 and later) and holds the pyo3 module pyrmathconv._native_pyo3 and the
-# ctypes layer with its C library in pyrmathconv/_lib/. The wheels are kept as a workflow artifact.
-# This workflow has no publish step and uses no secret.
+# This workflow builds the wheels of the Python package pyrmathconv with maturin (maturin-action) on
+# Linux, macOS and Windows. Each wheel is abi3 (CPython 3.11 and later) and holds the pyo3 module
+# pyrmathconv._native_pyo3 and the ctypes layer with its C library in pyrmathconv/_lib/.
+# It is called by the tag-gated release workflow in this folder and can be started by hand.
 name: wheels
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -22,8 +21,8 @@ jobs:
         include:
           - { os: ubuntu-24.04, arch: x86_64, target: x86_64-unknown-linux-gnu, lib: libricemath_conv_capi.so }
           - { os: ubuntu-24.04-arm, arch: aarch64, target: aarch64-unknown-linux-gnu, lib: libricemath_conv_capi.so }
-          - { os: macos-13, arch: x86_64, target: x86_64-apple-darwin, lib: libricemath_conv_capi.dylib }
-          - { os: macos-14, arch: arm64, target: aarch64-apple-darwin, lib: libricemath_conv_capi.dylib }
+          - { os: macos-15-intel, arch: x86_64, target: x86_64-apple-darwin, lib: libricemath_conv_capi.dylib }
+          - { os: macos-15, arch: arm64, target: aarch64-apple-darwin, lib: libricemath_conv_capi.dylib }
           - { os: windows-2022, arch: AMD64, target: x86_64-pc-windows-msvc, lib: ricemath_conv_capi.dll }
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -59,7 +58,7 @@ jobs:
           python -m venv wheel-venv
           if [ -x wheel-venv/Scripts/python.exe ]; then PY=$PWD/wheel-venv/Scripts/python.exe; else PY=$PWD/wheel-venv/bin/python; fi
           "$PY" -m pip install pytest
-          WHEEL=$(ls wheelhouse/pyrmathconv-0.1.0-cp311-abi3-*.whl)
+          WHEEL=$(ls wheelhouse/pyrmathconv-*-cp311-abi3-*.whl)
           "$PY" -m pip install --no-deps "$WHEEL"
           cargo run --release --locked --quiet -p ricemath-conv-wasm --example fixture_results > fixture_results.tsv
           mkdir -p wheel-run && cd wheel-run
