@@ -1,0 +1,1 @@
+- Plan: find gate tests (no c++/cargo/cc/clang-tidy), read tools/gate.sh, fix so tests pass.
