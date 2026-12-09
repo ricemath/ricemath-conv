@@ -21,7 +21,11 @@ Create the trusted publisher on PyPI for the project `pyrmathconv` before the fi
 
 1. Bump `version` in `python/pyproject.toml` (the publish job stops when it does not equal the tag version).
 2. Merge the change to the main branch.
-3. Push the tag `py-v<version>` on the main branch, for example `py-v0.1.0` for version `0.1.0`.
+3. Push the tag `py-v<version>` on the main branch, for example `py-v0.1.1` for version `0.1.1`.
+
+The Python version follows the crate version: `version` in `python/pyproject.toml` equals `version` in the
+root `Cargo.toml`, and the gate fails when they differ. The first PyPI release is 0.1.1 and its tag is
+`py-v0.1.1`.
 4. The workflow builds the wheels on Linux, macOS and Windows, checks that every file in `dist` is a
    `pyrmathconv-` distribution, and publishes them with `pypa/gh-action-pypi-publish`.
 

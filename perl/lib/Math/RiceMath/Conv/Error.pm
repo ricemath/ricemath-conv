@@ -6,7 +6,7 @@ use warnings;
 use Symbol qw(qualify_to_ref);
 use overload q{""} => \&message, fallback => 1;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 my @KINDS = qw(ok invalid_input no_value null_pointer panic unknown_error);
 my @CLASS = ( undef, qw(InvalidInput NoValue NullPointer Panic UnknownError) );
 my @FIELDS

@@ -143,7 +143,7 @@ block with the C example block of [c-api.md](c-api.md).
 
 <!-- expected output of python/examples/example.py -->
 ```text
-version 0.1.0
+version 0.1.1
 convolve code 0
 convolve: 0.5 1.25 2 2.75 1
 fftconvolve code 0

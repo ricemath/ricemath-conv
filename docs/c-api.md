@@ -105,7 +105,7 @@ it against the static and the shared library and compares its output with the bl
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-version 0.1.0
+version 0.1.1
 convolve code 0
 convolve: 0.5 1.25 2 2.75 1
 fftconvolve code 0

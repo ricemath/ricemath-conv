@@ -34,7 +34,7 @@ end
 %!test
 %! % Given an altered output line, when checked, then the failure names that line.
 %! document = fileread('docs/matlab.md');
-%! document = strrep(document, 'version 0.1.0', 'version changed');
+%! document = strrep(document, 'version 0.1.1', 'version changed');
 %! try
 %!     test_docs(document);
 %!     error('test:missing', 'Expected documentation failure');

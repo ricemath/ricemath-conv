@@ -222,7 +222,7 @@ and `reason`.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version: "0.1.0"
+version: "0.1.1"
 f64.fftLen(3, 2): 4
 f32.convolve([1, 2, 3], [1, 2], full): [1,4,7,6]
 f64.correlate([1, 2, 3], [0, 1], same): [1,2,3]

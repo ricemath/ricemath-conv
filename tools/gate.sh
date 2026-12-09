@@ -310,14 +310,15 @@ cargo run --offline --locked $J --quiet -p ricemath-conv-wasm --example fixture_
 RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so" RICEMATH_CONV_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "Python: maturin wheel build, install, pyo3 import and replay"
+bash tools/check_python_version.sh || fail "python/pyproject.toml version differs from the root Cargo.toml"
 command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin"
 # The C library of the ctypes layer goes in pyrmathconv/_lib/ (git-ignored); maturin adds the pyo3 module.
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathconv/_lib
 mkdir -p python/pyrmathconv/_lib
 cp target/release/libricemath_conv_capi.so python/pyrmathconv/_lib/
 (cd python && maturin build --quiet --release --locked --offline -i python3 --target-dir ../target/pyo3 -o ../target/wheels)
-set -- target/wheels/pyrmathconv-0.1.0-cp311-abi3-*.whl
-[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathconv-0.1.0-cp311-abi3-*.whl in target/wheels"
+set -- target/wheels/pyrmathconv-0.1.1-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathconv-0.1.1-cp311-abi3-*.whl in target/wheels"
 WHEEL=$PWD/$1
 python3 -m zipfile -l "$WHEEL" > target/wheel-list.txt
 grep -q 'pyrmathconv/_lib/libricemath_conv_capi\.so' target/wheel-list.txt || fail "the wheel holds no pyrmathconv/_lib/ library"
