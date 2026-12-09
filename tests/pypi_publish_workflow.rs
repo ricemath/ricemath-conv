@@ -1,4 +1,4 @@
-//! Proves the PyPI publish workflow rules of the owner row CONV-PYPI-PUBLISH-JOB in plain Rust.
+//! Proves the `PyPI` publish workflow rules of the owner row CONV-PYPI-PUBLISH-JOB in plain Rust.
 //! Feature (Given / When / Then) and scenario names are kept in the test names below.
 //! This project has no Python tests, so these criteria are proved here, not with pytest-bdd.
 
@@ -80,7 +80,7 @@ fn every_remote_action_is_pinned_and_only_publish_has_id_token() {
     // Then every remote uses: line is pinned to a 40-hex commit.
     for text in [&wheels, &publish] {
         let remotes = remote_uses(text);
-        assert!(!remotes.is_empty());
+        assert_ne!(remotes.len(), 0);
         for value in &remotes {
             assert!(is_pinned(value), "unpinned uses: {value}");
         }
