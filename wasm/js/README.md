@@ -26,7 +26,7 @@ try {
 In a browser, `load()` fetches `conv.wasm` next to `conv.js`.
 
 The functions, modes and status codes are in
-[docs/wasm.md](https://github.com/ricemath/ricemath-conv-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-conv/blob/main/docs/wasm.md).
 
 ## Licence
 
