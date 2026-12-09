@@ -1,4 +1,0 @@
-- Plan: find gate tests (no c++/cargo/cc/clang-tidy), read tools/gate.sh, fix so tests pass.
-- Cause: 4 failing tests (pinned-action pass cases, CI pass case) reach the npm step which runs python3; test PATH stubs omit python3 and gate.sh's require_tool list omits it too (AGENTS says gate needs python3). Fix: add python3 to both lists.
-- Result: gate-prerequisites.mjs now 77 ok / 0 fail. Committing. Full gate cannot run here (no cargo toolchain check).
-- Last: done; committed 02e08d3. Not verified: full tools/gate.sh (needs the full toolchain).
