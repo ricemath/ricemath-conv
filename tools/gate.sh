@@ -488,4 +488,23 @@ for f in "$pypi_pub" "$pypi_wheels"; do
 done
 echo "check_pypi_publish_workflow: pypi-publish.yml and wheels.yml pass"
 
+step "wheels workflows name no retired macOS runner (macos-13, macos-14)"
+retired_runner_check() {
+  local dir=$1 file
+  shopt -s nullglob
+  for file in "$dir"/*.yml; do
+    if grep -q -E 'macos-1[34]' "$file"; then
+      fail "retired macOS runner in $file: use macos-15-intel or macos-15"
+    fi
+  done
+  shopt -u nullglob
+}
+retired_dir=$(mktemp -d)
+printf 'runs-on: macos-13\n' > "$retired_dir/self-test.yml"
+if ( retired_runner_check "$retired_dir" ) 2>/dev/null; then
+  rm -rf "$retired_dir"; fail "self-test: retired runner name was not rejected"
+fi
+rm -rf "$retired_dir"
+retired_runner_check .github/workflows
+
 printf '\nGATE GREEN\n'
