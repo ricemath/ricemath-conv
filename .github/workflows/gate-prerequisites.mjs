@@ -423,7 +423,7 @@ test('Given runner setup, when checked, then its shell syntax and pinned prerequ
   for (const target of targets) assert.ok(setup.includes(target), target);
   for (const prerequisite of [
     'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
-    'libffi-platypus-perl', 'liboctave-dev', 'libperl-critic-perl', 'libtest2-suite-perl',
+    'libffi-platypus-perl', 'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl',
     'octave', 'perltidy', 'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6',
     'miss_hit==0.9.44', 'mvdan.cc/gofumpt@v0.8.0',
     'golang.org/x/tools/cmd/goimports@v0.31.0', 'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
