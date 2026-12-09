@@ -1,8 +1,9 @@
 # Release pyrmathconv to PyPI
 
-The workflow `.github/workflows/wheels.yml` builds the wheels and publishes them to PyPI when a tag
-`py-v<version>` is pushed. It uses PyPI trusted publishing (OIDC): no token and no secret is stored in the
-repository. Nothing is uploaded by a commit or by a merge; only the pushed tag starts the publish job.
+The workflow `.github/workflows/pypi-publish.yml` publishes the package when a tag `py-v<version>` is pushed.
+Its job `build` calls `.github/workflows/wheels.yml`, which builds the wheels (that file only builds).
+Its job `publish` uploads them to PyPI with trusted publishing (OIDC): no token and no secret is stored in
+the repository. Nothing is uploaded by a commit or by a merge; only the pushed tag starts the publish job.
 
 ## One-time setup: the trusted publisher
 
@@ -13,7 +14,7 @@ Create the trusted publisher on PyPI for the project `pyrmathconv` before the fi
 | PyPI project | `pyrmathconv` |
 | Owner | `ricemath` |
 | Repository | `ricemath-conv` |
-| Workflow | `wheels.yml` |
+| Workflow | `pypi-publish.yml` |
 | Environment | `pypi` |
 
 ## Release steps
@@ -24,5 +25,5 @@ Create the trusted publisher on PyPI for the project `pyrmathconv` before the fi
 4. The workflow builds the wheels on Linux, macOS and Windows, checks that every file in `dist` is a
    `pyrmathconv-` distribution, and publishes them with `pypa/gh-action-pypi-publish`.
 
-A tag `v*` (the Rust release) does not start this workflow. A manual run (`workflow_dispatch`) builds the
-wheels only; the publish job runs only for a `py-v*` tag.
+A tag `v*` (the Rust release) does not start this workflow. A manual run (`workflow_dispatch`) of
+`wheels.yml` builds the wheels only; it never publishes.

@@ -1,7 +1,7 @@
 # This workflow builds the wheels of the Python package pyrmathconv with maturin (maturin-action) on
 # Linux, macOS and Windows. Each wheel is abi3 (CPython 3.11 and later) and holds the pyo3 module
 # pyrmathconv._native_pyo3 and the ctypes layer with its C library in pyrmathconv/_lib/.
-# It is called by .github/workflows/pypi-publish.yml and can be started by hand (workflow_dispatch).
+# It is called by the tag-gated release workflow in this folder and can be started by hand.
 name: wheels
 
 on:
