@@ -19,6 +19,7 @@ Exit status: 0 when the file passes, 1 when a rule fails. Each failure names the
 
 import re
 import sys
+from pathlib import Path
 
 DEFAULT_FILE = ".github/workflows/npm.yml"
 JOB_HEADER = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
@@ -187,7 +188,8 @@ def self_test() -> int:
             GOOD, "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
             "actions/checkout@v4"), "not pinned by a 40-character sha"),
         ("manual run has no dry run", replace_once(
-            GOOD, "        run: npm publish --dry-run --access public\n", "        run: echo skipped\n"),
+            GOOD, "        run: npm publish --dry-run --access public\n",
+            "        run: echo skipped\n"),
          "does not run npm publish --dry-run"),
     ]
     for label, text, expected in cases:
@@ -211,8 +213,7 @@ def main(argv: list[str]) -> int:
     if argv[1:] == ["--self-test"]:
         return self_test()
     path = argv[1] if len(argv) > 1 else DEFAULT_FILE
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
+    text = Path(path).read_text(encoding="utf-8")
     failures = check_text(text, path)
     for failure in failures:
         print(failure, file=sys.stderr)
