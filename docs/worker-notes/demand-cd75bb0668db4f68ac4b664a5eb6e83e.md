@@ -1,0 +1,5 @@
+# Worker notes demand-cd75bb0668db4f68ac4b664a5eb6e83e
+- Plan: point repository/homepage/bugs at ricemath/ricemath-conv in Cargo.toml files and wasm/js/package.json.
+- Add checks to wasm/tests/package.mjs for repository, homepage, bugs, version, and no ricemath-conv-rust in tarball.
+- Run node --test wasm/tests/package.mjs, then tools/gate.sh.
+- Edited Cargo.toml repository and package.json fields. Next: package.mjs checks.
