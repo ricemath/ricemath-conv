@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the npm publish workflow (.github/workflows/npm.yml).
 
 The check reads the file as text. It uses only the standard library.
@@ -33,7 +32,7 @@ VERSION_CHECK = re.compile(r'require\("\./wasm/js/package\.json"\)\.version')
 TAG_NAME_CHECK = re.compile(r'"npm-v\$\{v\}"')
 
 
-def job_bounds(lines, index):
+def job_bounds(lines: list[str], index: int) -> tuple[int, int]:
     """Return (start, end) line indexes of the job that holds line index."""
     start = 0
     for number in range(index, -1, -1):
@@ -48,47 +47,81 @@ def job_bounds(lines, index):
     return start, end
 
 
-def check_text(text, name):
-    """Return a list of failure messages for the workflow text."""
-    lines = text.splitlines()
+def check_tags(lines: list[str], name: str) -> list[str]:
+    """Rule 1: every tag trigger must be the pattern npm-v*."""
     failures = []
-
     tag_lines = [n for n, line in enumerate(lines) if TAGS.match(line)]
     if not tag_lines:
         failures.append(name + ": no tags trigger; the tag pattern must be npm-v*")
     for number in tag_lines:
-        value = TAGS.match(lines[number]).group(1).strip()
+        match = TAGS.match(lines[number])
+        value = match.group(1).strip() if match else ""
         if not TAG_PATTERN.match(value):
-            failures.append("%s:%d: tag pattern is not npm-v*: %s"
-                            % (name, number + 1, lines[number].strip()))
+            failures.append(
+                f"{name}:{number + 1}: tag pattern is not npm-v*: {lines[number].strip()}"
+            )
+    return failures
 
+
+def check_pins(lines: list[str], name: str) -> list[str]:
+    """Rule 5: every uses: line pins its action by a full commit sha."""
+    failures = []
     for number, line in enumerate(lines):
         uses = USES.match(line)
         if uses and not PINNED.search(uses.group(1)):
-            failures.append("%s:%d: action is not pinned by a 40-character sha: %s"
-                            % (name, number + 1, uses.group(1)))
+            failures.append(
+                f"{name}:{number + 1}: action is not pinned by a 40-character sha: "
+                f"{uses.group(1)}"
+            )
+    return failures
 
+
+def check_publish_jobs(lines: list[str], name: str) -> list[str]:
+    """Rules 2 and 4: each publish without --dry-run is guarded by environment and tag."""
+    failures = []
     for number, line in enumerate(lines):
         if "npm publish" not in line or "--dry-run" in line:
             continue
         start, end = job_bounds(lines, number)
         block = lines[start:end]
         if not any(ENVIRONMENT.match(item) for item in block):
-            failures.append("%s:%d: publish has no environment: npm" % (name, number + 1))
-        job_if = [JOB_IF.match(item).group(1) for item in block if JOB_IF.match(item)]
-        guarded = any("github.ref_type == 'tag'" in cond and "startsWith(github.ref_name, 'npm-v')"
-                      in cond for cond in job_if)
+            failures.append(f"{name}:{number + 1}: publish has no environment: npm")
+        job_if = [match.group(1) for item in block if (match := JOB_IF.match(item))]
+        guarded = any(
+            "github.ref_type == 'tag'" in cond and "startsWith(github.ref_name, 'npm-v')" in cond
+            for cond in job_if
+        )
         if not guarded:
-            failures.append("%s:%d: npm publish without --dry-run can run on workflow_dispatch "
-                            "(the job needs if: ref_type tag and npm-v tag)" % (name, number + 1))
+            failures.append(
+                f"{name}:{number + 1}: npm publish without --dry-run can run on "
+                "workflow_dispatch (the job needs if: ref_type tag and npm-v tag)"
+            )
+    return failures
 
+
+def check_manual_and_version(lines: list[str], name: str) -> list[str]:
+    """Rules 3 and 4: the manual run is a dry run and the tag/version check exists."""
+    failures = []
     if not any("npm publish --dry-run" in line for line in lines):
         failures.append(name + ": a manual run does not run npm publish --dry-run")
-
-    if not any(VERSION_CHECK.search(line) for line in lines) or \
-            not any(TAG_NAME_CHECK.search(line) for line in lines):
-        failures.append(name + ": the tag/version check (npm-v + wasm/js/package.json version) is missing")
+    if not any(VERSION_CHECK.search(line) for line in lines) or not any(
+        TAG_NAME_CHECK.search(line) for line in lines
+    ):
+        failures.append(
+            name + ": the tag/version check (npm-v + wasm/js/package.json version) is missing"
+        )
     return failures
+
+
+def check_text(text: str, name: str) -> list[str]:
+    """Return a list of failure messages for the workflow text."""
+    lines = text.splitlines()
+    return (
+        check_tags(lines, name)
+        + check_pins(lines, name)
+        + check_publish_jobs(lines, name)
+        + check_manual_and_version(lines, name)
+    )
 
 
 GOOD = """name: npm
@@ -128,13 +161,15 @@ jobs:
 """
 
 
-def replace_once(text, old, new):
+def replace_once(text: str, old: str, new: str) -> str:
+    """Replace the first occurrence of a fixture line; fail loudly when it is absent."""
     if old not in text:
         raise SystemExit("self-test: fixture line not found: " + old)
     return text.replace(old, new, 1)
 
 
-def self_test():
+def self_test() -> int:
+    """Run the failure cases and the good file; return the exit status."""
     cases = [
         ("no environment: npm on the publish job", replace_once(GOOD, "    environment: npm\n", ""),
          "publish has no environment: npm"),
@@ -167,11 +202,12 @@ def self_test():
     if failures:
         print("self-test FAILED: the good file fails: " + repr(failures))
         return 1
-    print("check_npm_workflow self-test: %d failure cases and one good file: OK" % len(cases))
+    print(f"check_npm_workflow self-test: {len(cases)} failure cases and one good file: OK")
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the named workflow file (default: the npm workflow) or run the self-test."""
     if argv[1:] == ["--self-test"]:
         return self_test()
     path = argv[1] if len(argv) > 1 else DEFAULT_FILE
