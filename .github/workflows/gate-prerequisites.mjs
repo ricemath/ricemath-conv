@@ -14,7 +14,7 @@ const tools = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt',
   'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'nm',
   'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove', 'ruff',
-  'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc', 'eslint', 'prettier',
+  'python3', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc', 'eslint', 'prettier',
 ];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const packages = ['@types/node', 'typescript-eslint'];
