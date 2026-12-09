@@ -1,3 +1,4 @@
 - Plan: find why gate is red (fact shows check_lints: ruff-baseline Python pairs differ from ruff); fix cause in tools/lint or related, not weaken gate.
 - Next: run tools/gate.sh, read the failing check, fix, commit.
 - Cause: ruff (standard config) reports 26 findings in tools/check_npm_workflow.py (annotations, docstrings, C901, %-format, E501, EXE001). Fix: rewrite it to pass ruff, same behavior and messages; no baseline exceptions added.
+- 2026-12-09T04:20:10Z launcher: no commit for 61 s; 187 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-ea6a9894e4da4bc780fbe3e5bc6aa224.md, tools/check_npm_workflow.py, tools/gate.sh.
