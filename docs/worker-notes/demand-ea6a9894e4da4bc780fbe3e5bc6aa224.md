@@ -1,0 +1,2 @@
+- Plan: find why gate is red (fact shows check_lints: ruff-baseline Python pairs differ from ruff); fix cause in tools/lint or related, not weaken gate.
+- Next: run tools/gate.sh, read the failing check, fix, commit.
