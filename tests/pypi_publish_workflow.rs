@@ -64,9 +64,9 @@ fn publish_workflow_is_tag_gated_and_wheels_workflow_stays_build_only() {
     // And publish uses the pypi environment, the project url and the publish action.
     assert!(publish.contains("url: https://pypi.org/p/pyrmathconv"));
     assert!(publish.contains("pypa/gh-action-pypi-publish@"));
-    assert!(publish.contains(
-        "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086"
-    ));
+    assert!(
+        publish.contains("pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086")
+    );
     assert!(!publish.contains("aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"));
     assert!(publish.contains("packages-dir: dist"));
 
