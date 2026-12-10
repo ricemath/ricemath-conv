@@ -1345,3 +1345,29 @@ perl/t/00-dist.t .... ok
 perl/t/02-part2.t ... ok
 perl/t/03-part3.t ... ok
 perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=153,  3 wallclock secs ( 0.10 usr  0.02 sys +  2.31 cusr  0.37 csys =  2.80 CPU)
+Result: PASS
+
+== Python: maturin wheel build, install, pyo3 import and replay
+check_python_version: python version 0.1.1 equals crate version
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+📦 Including files matching "pyrmathconv/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathconv-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathconv/_lib/libricemath_conv_capi.so
+/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathconv/_native_pyo3.abi3.so
+.............                                                            [100%]
+13 passed in 0.68s
+
+== Python: pyo3 module pyrmathconv._native_pyo3 (build, lint, tests)
+   Compiling pyo3-ffi v0.30.1
+    Checking libc v0.2.191
+   Compiling pyo3 v0.30.1
+    Checking libm v0.2.16
+    Checking once_cell v1.21.4
+    Checking ricemath-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work)
