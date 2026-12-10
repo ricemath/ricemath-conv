@@ -1564,3 +1564,14 @@ ok 18 - every f64 fixture result replays through its custom function with equal 
 # duration_ms 2699.141872
 
 == Excel: add-in build
+Excel steps: 16 seconds
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work)
+   Compiling ricemath-conv-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.89s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
