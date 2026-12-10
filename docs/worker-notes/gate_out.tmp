@@ -496,3 +496,34 @@ check_specs: 15 specs, 31 functions, 31 implemented, all consistent
 
 == cargo clippy -D warnings
     Checking libm v0.2.16
+    Checking ricemath-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work)
+    Checking ricemath-conv-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/capi)
+    Checking ricemath-conv-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.85s
+
+== lint standard v1
+lint standard v1: ok, 5 baseline exceptions
+lint standard v1: ok, 5 baseline exceptions
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work)
+   Compiling ricemath-conv-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.69s
+checks: 198
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/capi/tests/smoke.c.
+5573 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-conv-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/capi)
+   Compiling ricemath-conv v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work)
+   Compiling ricemath-conv-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/wasm)
