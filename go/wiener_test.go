@@ -11,6 +11,15 @@ import (
 	"testing"
 )
 
+// assertAs converts v to X and fails loudly when it is not an X.
+func assertAs[X any](v any) X {
+	r, ok := v.(X)
+	if !ok {
+		panic("wiener_test: unexpected sample type")
+	}
+	return r
+}
+
 func requireWiener(t *testing.T, ok bool, context ...any) {
 	t.Helper()
 	if !ok {
@@ -123,7 +132,7 @@ func replayWienerRow[T Float, S Sample[T, S]](t *testing.T, c []string, rl bool)
 	switch c[0] {
 	case "richardson_lucy":
 		scratch := slices.Repeat([]Real[T]{{Value: T(7)}}, ns)
-		n, err = RichardsonLucy(any(y).([]Real[T]), any(k).([]Real[T]), usizeOf(c[3]), any(out[:no]).([]Real[T]), scratch)
+		n, err = RichardsonLucy(assertAs[[]Real[T]](y), assertAs[[]Real[T]](k), usizeOf(c[3]), assertAs[[]Real[T]](out[:no]), scratch)
 		requireWiener(t, err == nil || reflect.DeepEqual(scratch, slices.Repeat([]Real[T]{{Value: T(7)}}, ns)), "RL error wrote scratch")
 	case "wiener_deconvolve_nsr":
 		n, err = WienerDeconvolveNsr(y, k, p, out[:no], sc)
