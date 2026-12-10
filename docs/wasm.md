@@ -191,7 +191,15 @@ node --input-type=module -e 'import assert from "node:assert/strict"; import {re
 nice -n 10 tools/gate.sh
 ```
 
-## Build
+## Install from npm
+
+```sh
+npm install @ricemath/conv
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/conv
+
+## Build from source
 
 Owner step, once per machine: `rustup target add wasm32-unknown-unknown`. Then, from the repository root:
 

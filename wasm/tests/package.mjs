@@ -70,6 +70,53 @@ test("package.json is publishable and its version equals the root Cargo.toml ver
   assert.equal(pkg.repository.directory, "wasm/js");
 });
 
+/** The repository URL of the root Cargo.toml, the first `repository` line of the file. */
+const cargoRepository = () => {
+  const cargo = readFileSync(join(root, "Cargo.toml"), "utf8");
+  const m = /^repository\s*=\s*"([^"]+)"/m.exec(cargo);
+  assert.ok(m, "no repository in the root Cargo.toml");
+  return m[1];
+};
+
+/**
+ * The problems of the repository fields of a package.json object.
+ * Each problem names the field. An empty list means the fields are right.
+ * @param {any} p parsed package.json
+ * @param {string} repo the repository URL of the root Cargo.toml
+ * @returns {string[]}
+ */
+function repositoryProblems(p, repo) {
+  const problems = [];
+  if (p?.repository?.url !== `git+${repo}.git`) {
+    problems.push(`repository.url must be "git+${repo}.git"`);
+  }
+  if (typeof p?.homepage !== "string" || !p.homepage.startsWith(repo)) {
+    problems.push(`homepage must start with "${repo}"`);
+  }
+  if (typeof p?.bugs?.url !== "string" || !p.bugs.url.startsWith(repo)) {
+    problems.push(`bugs.url must start with "${repo}"`);
+  }
+  if (!Array.isArray(p?.keywords) || !p.keywords.includes("webassembly") || !p.keywords.includes("wasm")) {
+    problems.push(`keywords must include "webassembly" and "wasm"`);
+  }
+  return problems;
+}
+
+test("package.json names the root repository in repository.url, homepage and bugs.url", () => {
+  const repo = cargoRepository();
+  assert.deepEqual(repositoryProblems(pkg, repo), []);
+  assert.equal(pkg.repository.url, `git+${repo}.git`, "repository.url");
+  assert.equal(pkg.version, /^version\s*=\s*"([^"]+)"/m.exec(readFileSync(join(root, "Cargo.toml"), "utf8"))?.[1], "version differs from the root Cargo.toml");
+});
+
+test("repositoryProblems names repository.url when the URL names ricemath-conv-rust", () => {
+  const repo = cargoRepository();
+  const bad = structuredClone(pkg);
+  bad.repository.url = "git+https://github.com/ricemath/ricemath-conv-rust.git";
+  const problems = repositoryProblems(bad, repo);
+  assert.ok(problems.some((x) => x.includes("repository.url")), `no problem names repository.url: ${problems}`);
+});
+
 test("npm pack tarball installs offline; load() and load(bytes) give the fixture value", async () => {
   const packed = JSON.parse(execFileSync("npm", ["pack", "--json", "--pack-destination", workDir], { cwd: jsDir, env: npmEnv, encoding: "utf8" }));
   const entry = packed[0];
@@ -78,6 +125,14 @@ test("npm pack tarball installs offline; load() and load(bytes) give the fixture
   const allowed = new Set([...pkg.files, "package.json"]);
   for (const p of listed) assert.ok(allowed.has(p), `file outside the "files" list: ${p}`);
   assert.deepEqual(listed, [...allowed].sort());
+
+  const extracted = join(workDir, "extracted");
+  mkdirSync(extracted);
+  execFileSync("tar", ["-xzf", join(workDir, entry.filename), "-C", extracted], { encoding: "utf8" });
+  for (const p of listed) {
+    const text = readFileSync(join(extracted, "package", p), "latin1");
+    assert.ok(!text.includes("ricemath-conv-rust"), `the tarball file ${p} names ricemath-conv-rust`);
+  }
 
   const app = join(workDir, "app");
   mkdirSync(app);

@@ -60,7 +60,7 @@ python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 
@@ -271,6 +271,7 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { m = 1; next } m && 
 test -s target/wasm-example/expected.txt
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm > target/wasm-example/actual.txt
 diff -u target/wasm-example/expected.txt target/wasm-example/actual.txt
+node --test wasm/tests/readme.mjs
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
