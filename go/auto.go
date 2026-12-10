@@ -24,8 +24,8 @@ func autoRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, scratch []Co
 	if _, _, e := checkLinear(len(x), len(k), mode, len(out)); e != nil {
 		return 0, e
 	}
-	if e := buffers5(uint(len(x)), uint(len(k)), 0, len(out), len(scratch)); e != nil {
-		return 0, e
+	if err := buffers5(uint(len(x)), uint(len(k)), 0, len(out), len(scratch)); err != nil {
+		return 0, err
 	}
 	m, e := ChooseMethod(uint(len(x)), uint(len(k)), isComplex5[T, S](), allFinite(x) && allFinite(k))
 	if e != nil {
@@ -139,7 +139,7 @@ func axisRun5[T Float, S Sample[T, S]](x []S, shape [2]int, axis int, k []S, mod
 		return 0, tooLarge()
 	}
 	total := uint(m) * uint(other)
-	if e := buffers5(uint(n), uint(len(k)), total, len(out), len(scratch)); e != nil {
+	if e = buffers5(uint(n), uint(len(k)), total, len(out), len(scratch)); e != nil {
 		return 0, e
 	}
 	if axis == 0 && uint(len(lane)) < uint(n)+uint(m) {
