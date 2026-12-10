@@ -3,10 +3,13 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import re
-import subprocess
+import runpy
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -33,18 +36,17 @@ def test_example_output_equals_readme_block() -> None:
     """Given the README example, when it runs, then its output equals the block after it."""
     code, expected = example_and_output()
     assert expected.strip()
-    env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
-    done = subprocess.run(
-        [sys.executable, "-c", code],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        env=env,
-        check=False,
-        timeout=20,
-    )
-    assert done.returncode == 0, done.stderr
-    assert done.stdout == expected
+    buffer = io.StringIO()
+    sys.path.insert(0, str(ROOT / "python"))
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "readme_example.py"
+            script.write_text(code, encoding="utf-8")
+            with contextlib.redirect_stdout(buffer):
+                runpy.run_path(str(script), run_name="__main__")
+    finally:
+        sys.path.remove(str(ROOT / "python"))
+    assert buffer.getvalue() == expected
 
 
 def test_readme_sections_in_order() -> None:
@@ -98,7 +100,7 @@ def test_pyproject_readme_description_and_urls() -> None:
 
 
 def test_docs_install_section() -> None:
-    """Given docs/python.md, then Install has pip and a build from source, and no 'not published'."""
+    """Given docs/python.md, then Install has pip, a source build, and no 'not published'."""
     text = DOCS.read_text(encoding="utf-8")
     install = text.split("## Install", 1)[1].split("\n## ", 1)[0]
     assert "pip install pyrmathconv" in install
