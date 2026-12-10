@@ -1412,3 +1412,155 @@ fixture_results: 319 rows left out (complex or index above 2^53)
 test_docs.m: 2/2 tests passed
 MATLAB replay: 3390 rows, 31 functions, 0 differences
 test_errors.m: 4/4 tests passed
+test_part1.m: 6/6 tests passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_conv_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 43 column 5
+
+test_pkg.m: 1/1 tests passed
+MATLAB replay: 3390 rows, 31 functions, 0 differences
+test_replay.m: 2/2 tests passed
+test_shapes.m: 2/2 tests passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+fixture_results: 319 rows left out (complex or index above 2^53)
+TAP version 13
+# Subtest: Head metadata and registrations
+ok 1 - Head metadata and registrations
+  ---
+  duration_ms: 100.233177
+  type: 'test'
+  ...
+# Subtest: Changed or missing JSDoc names the function
+ok 2 - Changed or missing JSDoc names the function
+  ---
+  duration_ms: 231.632699
+  type: 'test'
+  ...
+# Subtest: Manifest accepts valid input and rejects invalid input
+ok 3 - Manifest accepts valid input and rejects invalid input
+  ---
+  duration_ms: 274.247727
+  type: 'test'
+  ...
+# Subtest: Build preserves imports and manifest resources
+ok 4 - Build preserves imports and manifest resources
+  ---
+  duration_ms: 1861.397624
+  type: 'test'
+  ...
+# Subtest: Office readiness loads wasm before associating functions
+ok 5 - Office readiness loads wasm before associating functions
+  ---
+  duration_ms: 62.327411
+  type: 'test'
+  ...
+# Subtest: engine must be set before use
+ok 6 - engine must be set before use
+  ---
+  duration_ms: 2.823344
+  type: 'test'
+  ...
+# Subtest: four length functions equal f64 wrapper results bit for bit
+ok 7 - four length functions equal f64 wrapper results bit for bit
+  ---
+  duration_ms: 5.136431
+  type: 'test'
+  ...
+# Subtest: invalid lengths and modes report NUM with the input name
+ok 8 - invalid lengths and modes report NUM with the input name
+  ---
+  duration_ms: 2.855181
+  type: 'test'
+  ...
+# Subtest: ConvError mapping and injected Excel error factory
+ok 9 - ConvError mapping and injected Excel error factory
+  ---
+  duration_ms: 1.077789
+  type: 'test'
+  ...
+# Subtest: Given the document, the example source is reproduced exactly
+ok 10 - Given the document, the example source is reproduced exactly
+  ---
+  duration_ms: 11.068699
+  type: 'test'
+  ...
+# Subtest: Given the wasm module, the example matches the document
+ok 11 - Given the wasm module, the example matches the document
+  ---
+  duration_ms: 149.739454
+  type: 'test'
+  ...
+# Subtest: Given example output, changing any documented line names it
+ok 12 - Given example output, changing any documented line names it
+  ---
+  duration_ms: 158.831495
+  type: 'test'
+  ...
+# Subtest: Given metadata, every function has an Excel name and Rust target
+ok 13 - Given metadata, every function has an Excel name and Rust target
+  ---
+  duration_ms: 3.136766
+  type: 'test'
+  ...
+# Subtest: Given the document, owner steps and required sections are present
+ok 14 - Given the document, owner steps and required sections are present
+  ---
+  duration_ms: 4.480499
+  type: 'test'
+  ...
+# Subtest: method_cost rejects counts above u32 instead of saturating
+ok 15 - method_cost rejects counts above u32 instead of saturating
+  ---
+  duration_ms: 4.792177
+  type: 'test'
+  ...
+# Subtest: only successful native rows with oversized integer sizes are excluded
+ok 16 - only successful native rows with oversized integer sizes are excluded
+  ---
+  duration_ms: 1.799561
+  type: 'test'
+  ...
+# Subtest: every named f64 member has an Excel custom function
+ok 17 - every named f64 member has an Excel custom function
+  ---
+  duration_ms: 0.792262
+  type: 'test'
+  ...
+# Excel replay: 2615 f64 lines; 0 unbound lines
+# Excel replay: 19 native successes exceed u32 sizes
+# Subtest: every f64 fixture result replays through its custom function with equal bits
+ok 18 - every f64 fixture result replays through its custom function with equal bits
+  ---
+  duration_ms: 260.462432
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2699.141872
+
+== Excel: add-in build
