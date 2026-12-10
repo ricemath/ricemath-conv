@@ -1348,3 +1348,42 @@ check_python_version: python version 0.1.1 equals crate version
 == Python: pyo3 module pyrmathconv._native_pyo3 (build, lint, tests)
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+    Checking pyrmathconv-native-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 5.21s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathconv-native-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 13.04s
+   Compiling pyrmathconv-native-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120494-dfa31bae19944b94864d177f118aa8f5/demand-95a1b741881b47b1abd1fcc5941e07b0-20261209-232846/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 0.83s
+     Running tests/manifest.rs (target/pyo3/release/build/pyrmathconv-native-pyo3/45523f9973be34c3/out/manifest-45523f9973be34c3)
+
+running 3 tests
+test pyo3_package_manifest_is_pinned_and_linted ... ok
+test no_unsafe_and_no_numpy ... ok
+test pyo3_package_is_excluded_from_the_root_workspace ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+All checks passed!
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 61%]
+...................................ss................................... [ 82%]
+.......ss..........................................ss........            [100%]
+343 passed, 6 skipped in 1.41s
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 32 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 32 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 32 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4524 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+fixture_results: 319 rows left out (complex or index above 2^53)
+test_docs.m: 2/2 tests passed
