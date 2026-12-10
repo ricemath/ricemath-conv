@@ -1387,3 +1387,28 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 32 file(s) 
     Finished `release` profile [optimized] target(s) in 0.02s
 fixture_results: 319 rows left out (complex or index above 2^53)
 test_docs.m: 2/2 tests passed
+MATLAB replay: 3390 rows, 31 functions, 0 differences
+test_errors.m: 4/4 tests passed
+test_part1.m: 6/6 tests passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_conv_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 43 column 5
+
+test_pkg.m: 1/1 tests passed
+MATLAB replay: 3390 rows, 31 functions, 0 differences
+test_replay.m: 2/2 tests passed
+test_shapes.m: 2/2 tests passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
