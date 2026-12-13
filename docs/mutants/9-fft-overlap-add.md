@@ -41,8 +41,7 @@ full no_std test build because the session time limit approached; no
 `GATE GREEN` result is claimed. The complete unrestricted mutation scan remains
 unverified; its incomplete runs must not be treated as a full mutation report.
 
-Before the session limit, the clean selected-test scan reported `MISSED` for
-both FFT comparisons, the axis disjunction, and overlap-add subtraction changed
-to addition, consistent with the proofs. The overlap-add division and GCV
-subtraction checks did not finish; their classification here rests on the code
-proofs, not a claimed completed mutation run.
+The clean selected-test scan completed all six listed mutations in 19 minutes:
+6 tested, 6 `MISSED`, no timeout or build failure, consistent with the six
+equivalence proofs above. Its exit code was 2 because these equivalent mutants
+survive. This was a focused six-mutant run, not a completed unrestricted scan.
