@@ -139,8 +139,8 @@ func axisRun5[T Float, S Sample[T, S]](x []S, shape [2]int, axis int, k []S, mod
 		return 0, tooLarge()
 	}
 	total := uint(m) * uint(other)
-	if e = buffers5(uint(n), uint(len(k)), total, len(out), len(scratch)); e != nil {
-		return 0, e
+	if be := buffers5(uint(n), uint(len(k)), total, len(out), len(scratch)); be != nil {
+		return 0, be
 	}
 	if axis == 0 && uint(len(lane)) < uint(n)+uint(m) {
 		return 0, invalid("lane", "slice is too short")
