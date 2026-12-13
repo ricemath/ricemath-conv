@@ -6,7 +6,7 @@ Previously uncaught: 6; killed by this row: 0; equivalent: 6.
 | `src/fft.rs:58`, `fft` | `<` to `<=` | The only extra swaps have `i == r`, and swapping an element with itself leaves its bits unchanged. |
 | `src/fft.rs:58`, `fft` | `<` to `>` | Bit reversal is an involution, so the loop still swaps each distinct reversal pair exactly once, at its larger index instead of its smaller index, before any butterfly runs. |
 | `src/overlap_add.rs:78`, `run` | `-` to `+` | Every nonfinal block already takes the entire FFT buffer, while extra final-block indices lie beyond the full convolution length and therefore outside every mode's trimmed output slice. |
-| `src/overlap_add.rs:78`, `run` | `-` to `/` | Dividing the literal `1` into the kernel length extends the take limit by one, which is clipped by the FFT buffer for nonfinal blocks and by the trimmed output window for the final block. |
+| `src/overlap_add.rs:78`, `run` | `-` to `/` | Replacing subtraction of `1` with division by `1` extends the take limit by one, which is clipped by the FFT buffer for nonfinal blocks and by the trimmed output window for the final block. |
 | `src/wiener.rs:202`, `tikhonov_gcv` | `+` to `-` | Subtracting each residual weight accumulates the negative of the original trace in the same order, and the trace is used only as `tr * tr`, which removes its sign. |
 
 The overlap-add argument uses `P = N - nk + 1`: a full block has

@@ -47,7 +47,6 @@ fn overlap_add_full_and_partial_blocks_preserve_the_output_tail() {
                 Mode::Full => (0, nx + 1),
                 Mode::Same => (0, nx),
                 Mode::Valid => (1, nx - 1),
-                _ => unreachable!(),
             };
             for run in [oaconvolve::<f64>, oacorrelate::<f64>] {
                 let mut out = vec![7.0_f64; n + 2];
