@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check shared user-page text and public function coverage without dependencies."""
 
 import argparse
@@ -9,9 +8,11 @@ BASE = "https://github.com/ricemath/ricemath-conv/blob/main/"
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{label}]({BASE}{path})"
     for label, path in (
-        ("Rust", "README.md"), ("Go", "go/README.md"),
+        ("Rust", "README.md"),
+        ("Go", "go/README.md"),
         ("Python", "python/README.md"),
-        ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+        ("JavaScript and TypeScript", "wasm/js/README.md"),
+        ("C", "docs/c-api.md"),
         ("R (under construction)", "docs/pages/under-construction.md#r"),
         ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
@@ -37,13 +38,15 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 LABELS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
-def public_names(root):
+def public_names(root: Path) -> set[str]:
     """Read declarations, including methods of public types and sealed traits."""
     names = set()
     for path in sorted((root / "src").glob("*.rs")):
         owner = ""
         for line in path.read_text(encoding="utf-8").splitlines():
-            match = re.match(r"(?:impl.*?\b(Complex|OverlapSave|DirectFir)\b|pub trait (Float|Sample))", line)
+            match = re.match(
+                r"(?:impl.*?\b(Complex|OverlapSave|DirectFir)\b|pub trait (Float|Sample))", line
+            )
             if match:
                 owner = next(group for group in match.groups() if group)
             if line == "}":
@@ -54,23 +57,31 @@ def public_names(root):
     return names
 
 
-def normalize(name):
+def normalize(name: str) -> str:
     """Match spelling conventions; Go constructors can start with New."""
     return re.sub(r"[^a-z0-9]", "", name.lower().removeprefix("new"))
 
 
-def sections(text):
+def sections(text: str) -> dict[str, list[tuple[str, str]]]:
     """Collect function headings and their first plain-language paragraph."""
     found = {}
-    for match in re.finditer(r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.M | re.S):
+    for match in re.finditer(
+        r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL
+    ):
         name, body = match.groups()
-        plain = re.search(r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body)
+        plain = re.search(
+            r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body
+        )
         key = normalize(name.strip("` ").removesuffix("()"))
         found.setdefault(key, []).append((plain[1].strip() if plain else "", body))
     return found
 
 
-def check_page(path, text, canonical):
+def check_page(
+    path: Path,
+    text: str,
+    canonical: dict[str, list[tuple[str, str]]],
+) -> list[str]:
     """Return page faults; technical notes are exempt only as a final section."""
     faults = []
     if "<!-- user-page -->" not in text.splitlines():
@@ -80,17 +91,30 @@ def check_page(path, text, canonical):
     if FOOTER not in text:
         faults.append("missing footer")
     content, separator, notes = text.partition("\n## Technical notes\n")
-    if separator and re.search(r"^## ", notes, re.M):
+    if separator and re.search(r"^## ", notes, re.MULTILINE):
         faults.append("Technical notes must be the last section")
         content = text
     faults.extend(f"banned text: {word}" for word in BANNED if word.lower() in content.lower())
-    if path.name not in {"functions.md", "under-construction.md"} and "## Release notes" not in text.splitlines():
+    if (
+        path.name not in {"functions.md", "under-construction.md"}
+        and "## Release notes" not in text.splitlines()
+    ):
         faults.append("missing Release notes")
     if path.name == "under-construction.md":
         return faults
-    omitted = {normalize(name) for row in re.findall(r"^Not in this language: (.+)$", content, re.M)
-               for name in re.split(r"[,\s]+", row) if name}
-    actual = sections(content)
+    return faults + check_functions(content, canonical)
+
+
+def check_functions(text: str, canonical: dict[str, list[tuple[str, str]]]) -> list[str]:
+    """Compare documented function paragraphs and explicit language omissions."""
+    faults = []
+    omitted = {
+        normalize(name)
+        for row in re.findall(r"^Not in this language: (.+)$", text, re.MULTILINE)
+        for name in re.split(r"[,\s]+", row)
+        if name
+    }
+    actual = sections(text)
     for name, entries in canonical.items():
         if name not in actual and name not in omitted:
             faults.append(f"missing function section: {name}")
@@ -102,26 +126,38 @@ def check_page(path, text, canonical):
     return faults
 
 
-def check(root):
+def check(root: Path) -> list[str]:
     """Check the canonical guide and all marked pages in the declared locations."""
     guide = root / "docs/pages/functions.md"
     if not guide.is_file():
         return [f"{guide}: missing function guide"]
     canonical = sections(guide.read_text(encoding="utf-8"))
-    faults = [f"{guide}: missing public function: {name}" for name in sorted(public_names(root))
-              if normalize(name) not in canonical]
+    faults = [
+        f"{guide}: missing public function: {name}"
+        for name in sorted(public_names(root))
+        if normalize(name) not in canonical
+    ]
     for name, entries in canonical.items():
-        faults.extend(f"{guide}: {name}: missing {label}" for label in LABELS
-                      if f"**{label}:**" not in entries[0][1])
-    paths = [root / name for name in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+        faults.extend(
+            f"{guide}: {name}: missing {label}"
+            for label in LABELS
+            if f"**{label}:**" not in entries[0][1]
+        )
+    paths = [
+        root / name
+        for name in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
+    ]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in paths:
         if path.is_file():
-            faults.extend(f"{path}: {fault}" for fault in check_page(path, path.read_text(encoding="utf-8"), canonical))
+            faults.extend(
+                f"{path}: {fault}"
+                for fault in check_page(path, path.read_text(encoding="utf-8"), canonical)
+            )
     return faults
 
 
-def self_test():
+def self_test() -> None:
     """Given marked pages, reject omissions, changed words, footer loss and banned text."""
     plain = "Tells you how much space to provide."
     section = f"### fft_len\n\n**In plain words:** {plain}\n\n"
@@ -147,7 +183,7 @@ def self_test():
     print("page checker self-test passed")
 
 
-def main():
+def main() -> None:
     """Run the self-test or validate this checkout."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
