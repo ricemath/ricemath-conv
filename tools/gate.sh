@@ -447,48 +447,50 @@ cargo run --offline --locked $J --quiet -p ricemath-conv-wasm --example fixture_
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe "target\\xll\\ricemath_conv.xll" target/xll/fixture_results.tsv tests/fixtures
 printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_started))"
 
-step "pypi publish workflow: publish on py-v tags only, wheels.yml build-only (plain text check)"
-pypi_pub=.github/workflows/pypi-publish.yml
+step "pypi publish: wheels.yml publishes on a py-v tag only, with trusted publishing (plain text check)"
 pypi_wheels=.github/workflows/wheels.yml
 # Bash-only checks (no grep, sed or awk): the gate must not depend on them for this step.
 pypi_fail() { echo "check_pypi_publish_workflow: $*" >&2; exit 1; }
-[ -f "$pypi_pub" ] || pypi_fail "missing $pypi_pub"
 [ -f "$pypi_wheels" ] || pypi_fail "missing $pypi_wheels"
-pub_text=$(<"$pypi_pub")
 whl_text=$(<"$pypi_wheels")
 # has_line RE TEXT: some whole line of TEXT matches the ERE RE
 has_line() { [[ $'\n'"$2"$'\n' =~ $'\n'$1$'\n' ]]; }
 # has_fixed STR TEXT: STR occurs in TEXT literally
 has_fixed() { [[ "$2" == *"$1"* ]]; }
-# wheels.yml: build only; no tag trigger; none of the publish words
-has_line '  workflow_dispatch:.*' "$whl_text" || pypi_fail "wheels.yml lacks workflow_dispatch"
-has_line '  workflow_call:.*' "$whl_text" || pypi_fail "wheels.yml lacks workflow_call"
-has_line '  push:.*' "$whl_text" && pypi_fail "wheels.yml has a push trigger"
-[[ "${whl_text,,}" =~ publish|pypi|twine|secrets ]] && pypi_fail "wheels.yml contains publish, pypi, twine or secrets"
-# pypi-publish.yml: triggers on py-v* only, no v* tag trigger
-has_line '[[:space:]]+tags: \["py-v\*"\]' "$pub_text" || pypi_fail "pypi-publish.yml does not trigger on py-v* only"
-has_line '[[:space:]]+tags: \["v\*"\]' "$pub_text" && pypi_fail "pypi-publish.yml has a v* tag trigger"
-has_fixed 'uses: ./.github/workflows/wheels.yml' "$pub_text" || pypi_fail "job build does not call ./.github/workflows/wheels.yml"
-has_line '    needs: build' "$pub_text" || pypi_fail "job publish does not need build"
-has_fixed 'url: https://pypi.org/p/pyrmathconv' "$pub_text" || pypi_fail "environment url does not name pyrmathconv"
+# wheels.yml is the only workflow with a publish job
+for f in .github/workflows/*; do
+  [ "$f" = "$pypi_wheels" ] && continue
+  has_fixed 'gh-action-pypi-publish' "$(<"$f")" && pypi_fail "$f publishes: the publish job belongs in wheels.yml"
+done
+# the triggers are exactly a py-v* tag push and a manual run
+has_fixed $'\non:\n  push:\n    tags: ["py-v*"]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n' "$whl_text" || pypi_fail "the triggers must be tags py-v* and workflow_dispatch only, with contents: read"
+[[ "${whl_text,,}" =~ twine|secrets|password: ]] && pypi_fail "wheels.yml contains twine, secrets or password"
+# the publish job is the last job: split the text there
+has_line '  publish:' "$whl_text" || pypi_fail "wheels.yml has no job publish"
+build_text=${whl_text%%$'\n  publish:\n'*}
+pub_text=${whl_text#*$'\n  publish:\n'}
+has_fixed 'gh-action-pypi-publish' "$build_text" && pypi_fail "a job other than publish uploads"
+has_line '    needs: wheels' "$pub_text" || pypi_fail "job publish does not need wheels"
+has_fixed $'\n    if: startsWith(github.ref, \'refs/tags/py-v\')\n' "$pub_text" || pypi_fail "job publish is not limited to refs/tags/py-v"
+has_fixed $'\n    environment:\n      name: pypi\n      url: https://pypi.org/p/pyrmathconv\n' "$pub_text" || pypi_fail "environment is not pypi with the url of pyrmathconv"
+has_fixed 'pypa/gh-action-pypi-publish@' "$pub_text" || pypi_fail "job publish lacks the publish action"
 has_fixed 'packages-dir: dist' "$pub_text" || pypi_fail "publish step lacks packages-dir: dist"
 has_fixed 'pattern: wheels-*' "$pub_text" || pypi_fail "download step lacks pattern wheels-*"
 has_fixed 'python/pyproject.toml' "$pub_text" || pypi_fail "no version check against python/pyproject.toml"
 has_fixed 'GITHUB_REF_NAME#py-v' "$pub_text" || pypi_fail "version check does not strip py-v from the tag"
-# id-token: write only in publish: exactly one occurrence, in pypi-publish.yml; none in wheels.yml
+# the checkout empties the folder, so it comes before the download
+has_fixed 'actions/checkout@' "${pub_text%%actions/download-artifact@*}" || pypi_fail "the checkout must come before the download"
+# id-token: write exactly once, in publish
+has_fixed 'id-token' "$build_text" && pypi_fail "id-token outside job publish"
 has_fixed 'id-token: write' "$pub_text" || pypi_fail "id-token: write missing in publish"
 rest=${pub_text#*id-token: write}
 has_fixed 'id-token: write' "$rest" && pypi_fail "id-token: write must appear once, in publish"
-has_fixed 'id-token' "$whl_text" && pypi_fail "wheels.yml has id-token"
-# every remote uses: pinned to a 40-hex commit (the local wheels.yml call is exempt)
-for f in "$pypi_pub" "$pypi_wheels"; do
-  while IFS= read -r line || [ -n "$line" ]; do
-    has_fixed 'uses:' "$line" || continue
-    has_fixed 'uses: ./.github/workflows/wheels.yml' "$line" && continue
-    [[ "$line" =~ uses:[[:space:]]+[^[:space:]]+@[0-9a-f]{40}([[:space:]]|$) ]] || pypi_fail "unpinned uses in $f: $line"
-  done < "$f"
-done
-echo "check_pypi_publish_workflow: pypi-publish.yml and wheels.yml pass"
+# every uses: pinned to a 40-hex commit
+while IFS= read -r line || [ -n "$line" ]; do
+  has_fixed 'uses:' "$line" || continue
+  [[ "$line" =~ uses:[[:space:]]+[^[:space:]]+@[0-9a-f]{40}([[:space:]]|$) ]] || pypi_fail "unpinned uses in $pypi_wheels: $line"
+done < "$pypi_wheels"
+echo "check_pypi_publish_workflow: wheels.yml passes"
 
 step "wheels workflows name no retired macOS runner (macos-13, macos-14)"
 retired_runner_check() {

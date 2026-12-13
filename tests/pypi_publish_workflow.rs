@@ -10,14 +10,13 @@ fn read(rel: &str) -> String {
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {rel}: {e}"))
 }
 
-/// Every `uses:` value of a workflow text, without the local reusable-workflow call.
+/// Every `uses:` value of a workflow text.
 fn remote_uses(text: &str) -> Vec<String> {
     text.lines()
         .filter_map(|line| {
             line.split_once("uses:")
                 .map(|(_, rest)| rest.trim().to_string())
         })
-        .filter(|value| !value.starts_with("./"))
         .collect()
 }
 
@@ -34,40 +33,60 @@ fn is_pinned(value: &str) -> bool {
     }
 }
 
-#[test]
-fn publish_workflow_is_tag_gated_and_wheels_workflow_stays_build_only() {
-    // Given the head, when the two workflow files are read.
-    let wheels = read(".github/workflows/wheels.yml");
-    let publish = read(".github/workflows/pypi-publish.yml");
+/// The workflow text before the publish job, and the publish job (the last job of the file).
+fn split_publish_job(text: &str) -> (&str, &str) {
+    text.split_once("\n  publish:\n")
+        .expect("wheels.yml has no publish job")
+}
 
-    // Then wheels.yml triggers on workflow_dispatch and workflow_call only.
-    assert!(wheels.contains("\n  workflow_dispatch:"));
-    assert!(wheels.contains("\n  workflow_call:"));
-    assert!(
-        !wheels.contains("\n  push:"),
-        "wheels.yml must have no tag trigger"
-    );
-    let lower = wheels.to_lowercase();
-    for word in ["publish", "pypi", "twine", "secrets"] {
-        assert!(!lower.contains(word), "wheels.yml contains {word}");
+#[test]
+fn wheels_workflow_publishes_only_on_a_py_v_tag() {
+    // Given the head, when wheels.yml is read, then it is the only workflow with a publish job.
+    let wheels = read(".github/workflows/wheels.yml");
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
+    let publishers: Vec<String> = fs::read_dir(&dir)
+        .expect("cannot read the workflow folder")
+        .map(|entry| entry.expect("cannot read a folder entry").path())
+        .filter(|path| {
+            fs::read_to_string(path).is_ok_and(|text| text.contains("gh-action-pypi-publish"))
+        })
+        .filter_map(|path| Some(path.file_name()?.to_string_lossy().into_owned()))
+        .collect();
+    assert_eq!(publishers, ["wheels.yml"]);
+
+    // And the triggers are exactly a py-v* tag push and a manual run.
+    assert!(wheels.contains(
+        "\non:\n  push:\n    tags: [\"py-v*\"]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n"
+    ));
+
+    // And the build part does not upload, and no part uses a secret or a token.
+    let (build, publish) = split_publish_job(&wheels);
+    for word in ["gh-action-pypi-publish", "twine", "environment:"] {
+        assert!(!build.contains(word), "the build part contains {word}");
+    }
+    for word in ["secrets", "password:", "twine"] {
+        assert!(!wheels.contains(word), "wheels.yml contains {word}");
     }
 
-    // And pypi-publish.yml triggers on py-v* tags only.
-    assert!(publish.contains(r#"tags: ["py-v*"]"#));
-    assert!(!publish.contains(r#"tags: ["v*"]"#));
-
-    // And job build calls wheels.yml without secrets, and publish needs build.
-    assert!(publish.contains("uses: ./.github/workflows/wheels.yml"));
-    assert!(!publish.contains("secrets:"));
-    assert!(publish.contains("\n    needs: build\n"));
+    // And publish needs the wheels and runs only for a py-v tag.
+    assert!(publish.contains("\n    needs: wheels\n"));
+    assert!(publish.contains("\n    if: startsWith(github.ref, 'refs/tags/py-v')\n"));
 
     // And publish uses the pypi environment, the project url and the publish action.
-    assert!(publish.contains("url: https://pypi.org/p/pyrmathconv"));
-    assert!(publish.contains("pypa/gh-action-pypi-publish@"));
+    assert!(publish.contains(
+        "\n    environment:\n      name: pypi\n      url: https://pypi.org/p/pyrmathconv\n"
+    ));
     assert!(
         publish.contains("pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086")
     );
     assert!(publish.contains("packages-dir: dist"));
+
+    // And the checkout is before the download, because a checkout empties the folder.
+    let checkout = publish.find("actions/checkout@").expect("no checkout");
+    let download = publish
+        .find("actions/download-artifact@")
+        .expect("no download");
+    assert!(checkout < download);
 
     // And the version check strips py-v from the tag and reads python/pyproject.toml.
     assert!(publish.contains("GITHUB_REF_NAME#py-v"));
@@ -75,23 +94,21 @@ fn publish_workflow_is_tag_gated_and_wheels_workflow_stays_build_only() {
 }
 
 #[test]
-fn every_remote_action_is_pinned_and_only_publish_has_id_token() {
-    // Given the head, when wheels.yml and pypi-publish.yml are read.
+fn every_action_is_pinned_and_only_publish_has_id_token() {
+    // Given the head, when wheels.yml is read.
     let wheels = read(".github/workflows/wheels.yml");
-    let publish = read(".github/workflows/pypi-publish.yml");
 
-    // Then every remote uses: line is pinned to a 40-hex commit.
-    for text in [&wheels, &publish] {
-        let remotes = remote_uses(text);
-        assert_ne!(remotes.len(), 0);
-        for value in &remotes {
-            assert!(is_pinned(value), "unpinned uses: {value}");
-        }
+    // Then every uses: line is pinned to a 40-hex commit.
+    let uses = remote_uses(&wheels);
+    assert_ne!(uses.len(), 0);
+    for value in &uses {
+        assert!(is_pinned(value), "unpinned uses: {value}");
     }
 
     // And the only id-token permission is in the publish job.
+    let (build, publish) = split_publish_job(&wheels);
     assert_eq!(publish.matches("id-token: write").count(), 1);
-    assert!(!wheels.contains("id-token"));
+    assert!(!build.contains("id-token"));
 }
 
 #[test]
@@ -104,7 +121,7 @@ fn release_document_names_the_steps_and_the_trusted_publisher_fields() {
         "`pyrmathconv`",
         "`ricemath`",
         "`ricemath-conv`",
-        "`pypi-publish.yml`",
+        "`wheels.yml`",
         "`pypi`",
     ] {
         assert!(doc.contains(field), "release doc lacks {field}");
