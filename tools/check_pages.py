@@ -8,11 +8,8 @@ BASE = "https://github.com/ricemath/ricemath-conv/blob/main/"
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{label}]({BASE}{path})"
     for label, path in (
-        ("Rust", "README.md"),
-        ("Go", "go/README.md"),
-        ("Python", "python/README.md"),
-        ("JavaScript and TypeScript", "wasm/js/README.md"),
-        ("C", "docs/c-api.md"),
+        ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
+        ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
         ("R (under construction)", "docs/pages/under-construction.md#r"),
         ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
@@ -58,16 +55,15 @@ def public_names(root: Path) -> set[str]:
 
 
 def normalize(name: str) -> str:
-    """Match spelling conventions; Go constructors can start with New."""
-    return re.sub(r"[^a-z0-9]", "", name.lower().removeprefix("new"))
+    """Match spelling conventions, including Type::new and Go NewType."""
+    return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
 def sections(text: str) -> dict[str, list[tuple[str, str]]]:
     """Collect function headings and their first plain-language paragraph."""
     found = {}
-    for match in re.finditer(
-        r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL
-    ):
+    pattern = r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)"
+    for match in re.finditer(pattern, text, re.MULTILINE | re.DOTALL):
         name, body = match.groups()
         plain = re.search(
             r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body
@@ -77,14 +73,11 @@ def sections(text: str) -> dict[str, list[tuple[str, str]]]:
     return found
 
 
-def check_page(
-    path: Path,
-    text: str,
-    canonical: dict[str, list[tuple[str, str]]],
-) -> list[str]:
+def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]]) -> list[str]:
     """Return page faults; technical notes are exempt only as a final section."""
     faults = []
-    if "<!-- user-page -->" not in text.splitlines():
+    marked = "<!-- user-page -->" in text.splitlines()
+    if path.name not in {"functions.md", "under-construction.md"} and not marked:
         return faults
     if LANGUAGES not in text.splitlines():
         faults.append("missing Languages line")
@@ -116,12 +109,14 @@ def check_functions(text: str, canonical: dict[str, list[tuple[str, str]]]) -> l
     }
     actual = sections(text)
     for name, entries in canonical.items():
-        if name not in actual and name not in omitted:
+        aliases = (name, "new" + name, "new" + name[:-3] if name.endswith("new") else name)
+        matches = [entry for alias in set(aliases) for entry in actual.get(alias, [])]
+        if not matches and not omitted.intersection(aliases):
             faults.append(f"missing function section: {name}")
-        elif name in actual:
-            if len(actual[name]) != 1:
+        elif matches:
+            if len(matches) != 1:
                 faults.append(f"duplicate function section: {name}")
-            if actual[name][0][0] != entries[0][0] or not actual[name][0][0]:
+            if matches[0][0] != entries[0][0] or not matches[0][0]:
                 faults.append(f"changed or missing In plain words: {name}")
     return faults
 
@@ -177,9 +172,15 @@ def self_test() -> None:
     assert not check_page(path, page.replace(section, "Not in this language: fft_len\n"), canonical)
     assert not check_page(path, page.replace("fft_len", "FftLen"), canonical)
     assert not check_page(path, page.replace("fft_len", "NewFftLen"), canonical)
+    ctor = section.replace("fft_len", "Complex::new")
+    assert not check_functions(ctor.replace("Complex::new", "NewComplex"), sections(ctor))
+    assert check_page(path, page.replace(section, section + section), canonical)
+    assert check_page(path, page.replace(plain, ""), canonical)
     assert not check_page(path, page + "\n## Technical notes\nfixture", canonical)
     assert check_page(path, page + "\n## Technical notes\nfixture\n## More\n", canonical)
     assert not check_page(path, "Unmarked page", canonical)
+    for guide in ("functions.md", "under-construction.md"):
+        assert check_page(Path(guide), "", canonical)
     print("page checker self-test passed")
 
 
@@ -194,7 +195,6 @@ def main() -> None:
     if faults:
         raise SystemExit("\n".join(faults))
     print("user pages checked")
-
 
 if __name__ == "__main__":
     main()
