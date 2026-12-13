@@ -84,7 +84,7 @@ def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]
     if FOOTER not in text:
         faults.append("missing footer")
     content, separator, notes = text.partition("\n## Technical notes\n")
-    if separator and re.search(r"^## ", notes, re.MULTILINE):
+    if separator and re.search(r"^#{1,2} ", notes, re.MULTILINE):
         faults.append("Technical notes must be the last section")
         content = text
     faults.extend(f"banned text: {word}" for word in BANNED if word.lower() in content.lower())
@@ -180,7 +180,7 @@ def self_test() -> None:
     assert check_page(path, page.replace(section, section + section), canonical)
     assert check_page(path, page.replace(plain, ""), canonical)
     assert not check_page(path, page + "\n## Technical notes\nfixture", canonical)
-    assert check_page(path, page + "\n## Technical notes\nfixture\n## More\n", canonical)
+    assert check_page(path, page + "\n## Technical notes\nfixture\n# More\n", canonical)
     assert not check_page(path, "Unmarked page", canonical)
     assert check_page(Path("functions.md"), "", canonical)
     print("page checker self-test passed")
