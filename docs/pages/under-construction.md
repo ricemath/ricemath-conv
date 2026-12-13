@@ -7,7 +7,7 @@
 ## R
 
 Under construction.
-The planned package will let a R program filter measurements, find pattern matches, and estimate a signal before filtering.
+The planned package will let an R program filter measurements, find pattern matches, and estimate a signal before filtering.
 For now, use the [C page](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md) to build and call the library from a checkout.
 
 <a id="java"></a>
@@ -23,7 +23,7 @@ For now, use the [C page](https://github.com/ricemath/ricemath-conv/blob/main/do
 ## Ada
 
 Under construction.
-The planned package will let a Ada program filter measurements, find pattern matches, and estimate a signal before filtering.
+The planned package will let an Ada program filter measurements, find pattern matches, and estimate a signal before filtering.
 For now, use the [C page](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md) to build and call the library from a checkout.
 
 <a id="kotlin"></a>
