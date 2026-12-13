@@ -27,3 +27,9 @@ identity smoother with an exact GCV score. The test
 `fft::tests::four_point_impulse_has_exact_spectrum_in_both_directions` exercises
 both fixed points and a distinct bit-reversal pair. These tests support the
 invariants above; they do not distinguish equivalent implementations.
+
+Validation uses cargo-mutants 27.1.0 with two workers, following the repository
+CPU limit. The initial unrestricted scan was interrupted after temporary-storage
+build failures; a retry also encountered a transient index-file copy failure.
+The six listed mutations are checked from an index-free copy under `target/`
+with the library tests and this row's integration test selected.
