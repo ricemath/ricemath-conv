@@ -1,5 +1,11 @@
 # Release notes
 
+For packages built from this checkout, use the build steps on the
+[Go](docs/go.md), [C](docs/c-api.md), [Perl](docs/perl.md),
+[MATLAB and Octave](docs/matlab.md), or [Excel](docs/excel.md) page.
+These packages have no registry release listed here.
+Go is not released: `go get` does not work yet.
+
 ## Python 0.1.1 — 2026-12-13
 
 - Install the Python package as `pyrmathconv` from PyPI.
