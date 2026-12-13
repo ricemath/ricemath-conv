@@ -40,3 +40,9 @@ library suite also passed separately. The full gate was interrupted during the
 full no_std test build because the session time limit approached; no
 `GATE GREEN` result is claimed. The complete unrestricted mutation scan remains
 unverified; its incomplete runs must not be treated as a full mutation report.
+
+Before the session limit, the clean selected-test scan reported `MISSED` for
+both FFT comparisons, the axis disjunction, and overlap-add subtraction changed
+to addition, consistent with the proofs. The overlap-add division and GCV
+subtraction checks did not finish; their classification here rests on the code
+proofs, not a claimed completed mutation run.
