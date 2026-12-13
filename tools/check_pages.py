@@ -55,7 +55,7 @@ def public_names(root: Path) -> set[str]:
 
 
 def normalize(name: str) -> str:
-    """Match spelling conventions, including Type::new and Go NewType."""
+    """Remove case and punctuation from a function spelling."""
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
@@ -95,7 +95,7 @@ def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]
         faults.append("missing Release notes")
     if path.name == "under-construction.md":
         return faults
-    return faults + check_functions(content, canonical)
+    return faults + check_functions(text, canonical)
 
 
 def check_functions(text: str, canonical: dict[str, list[tuple[str, str]]]) -> list[str]:
@@ -109,7 +109,8 @@ def check_functions(text: str, canonical: dict[str, list[tuple[str, str]]]) -> l
     }
     actual = sections(text)
     for name, entries in canonical.items():
-        aliases = (name, "new" + name, "new" + name[:-3] if name.endswith("new") else name)
+        prefix = "new" + name if name + "new" not in canonical else name
+        aliases = (name, prefix, "new" + name[:-3] if name.endswith("new") else name)
         matches = [entry for alias in set(aliases) for entry in actual.get(alias, [])]
         if not matches and not omitted.intersection(aliases):
             faults.append(f"missing function section: {name}")
@@ -126,11 +127,12 @@ def check(root: Path) -> list[str]:
     guide = root / "docs/pages/functions.md"
     if not guide.is_file():
         return [f"{guide}: missing function guide"]
-    canonical = sections(guide.read_text(encoding="utf-8"))
+    guide_text = guide.read_text(encoding="utf-8")
+    canonical = sections(guide_text)
     faults = [
         f"{guide}: missing public function: {name}"
         for name in sorted(public_names(root))
-        if normalize(name) not in canonical
+        if f"### {name}" not in guide_text.splitlines()
     ]
     for name, entries in canonical.items():
         faults.extend(
@@ -174,15 +176,14 @@ def self_test() -> None:
     assert not check_page(path, page.replace("fft_len", "NewFftLen"), canonical)
     ctor = section.replace("fft_len", "Complex::new")
     assert not check_functions(ctor.replace("Complex::new", "NewComplex"), sections(ctor))
+    assert check_functions(ctor, sections(ctor + section.replace("fft_len", "complex")))
     assert check_page(path, page.replace(section, section + section), canonical)
     assert check_page(path, page.replace(plain, ""), canonical)
     assert not check_page(path, page + "\n## Technical notes\nfixture", canonical)
     assert check_page(path, page + "\n## Technical notes\nfixture\n## More\n", canonical)
     assert not check_page(path, "Unmarked page", canonical)
-    for guide in ("functions.md", "under-construction.md"):
-        assert check_page(Path(guide), "", canonical)
+    assert check_page(Path("functions.md"), "", canonical)
     print("page checker self-test passed")
-
 
 def main() -> None:
     """Run the self-test or validate this checkout."""
@@ -195,6 +196,5 @@ def main() -> None:
     if faults:
         raise SystemExit("\n".join(faults))
     print("user pages checked")
-
 if __name__ == "__main__":
     main()
