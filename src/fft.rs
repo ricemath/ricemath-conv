@@ -159,6 +159,29 @@ mod tests {
     }
 
     #[test]
+    fn four_point_impulse_has_exact_spectrum_in_both_directions() {
+        // Given an impulse at index 1, reversal exchanges indices 1 and 2;
+        // indices 0 and 3 are fixed points. The DFT is [1, -i, -1, i].
+        for inverse in [false, true] {
+            let mut data = [Complex::ZERO; 4];
+            data[1] = Complex::new(1.0_f64, 0.0);
+            let w = [Complex::new(1.0, 0.0), Complex::new(0.0, -1.0)];
+            // When transforming, then both fixed points and the exchanged pair agree.
+            assert_eq!(fft(&mut data, &w, inverse), Ok(()));
+            let sign = if inverse { 1.0 } else { -1.0 };
+            let expected = [
+                Complex::new(1.0, 0.0),
+                Complex::new(0.0, sign),
+                Complex::new(-1.0, 0.0),
+                Complex::new(0.0, -sign),
+            ];
+            for (actual, expected) in data.iter().zip(expected) {
+                assert!((*actual - expected).norm_sqr() <= f64::EPSILON);
+            }
+        }
+    }
+
+    #[test]
     fn rejects_bad_lengths() {
         let mut d = [Complex::<f64>::ZERO; 6];
         let w = [Complex::<f64>::ZERO; 3];
