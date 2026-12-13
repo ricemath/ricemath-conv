@@ -33,3 +33,10 @@ CPU limit. The initial unrestricted scan was interrupted after temporary-storage
 build failures; a retry also encountered a transient index-file copy failure.
 The six listed mutations are checked from an index-free copy under `target/`
 with the library tests and this row's integration test selected.
+
+The workspace Rust tests and doctests, Clippy with warnings denied, fixture and
+spec checks, formatting, and validation-report comparison passed. The no_std
+library suite also passed separately. The full gate was interrupted during the
+full no_std test build because the session time limit approached; no
+`GATE GREEN` result is claimed. The complete unrestricted mutation scan remains
+unverified; its incomplete runs must not be treated as a full mutation report.
