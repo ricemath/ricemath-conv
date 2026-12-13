@@ -29,15 +29,19 @@ People who write measurement, sound, and control programs can use it.
 - A **complex number** has a real part and an imaginary part.
 - A **conjugate** changes the sign of a complex number's imaginary part.
 - A **magnitude** is a number's distance from zero.
+- A **real number** has no imaginary part.
 - A **floating-point number** stores an approximate real value with limited precision.
 - **NaN** means that a floating-point value is not a number.
 - A **finite** value is neither NaN nor positive or negative infinity.
 - An **FFT**, or fast Fourier transform, separates a signal into frequency parts.
+- **Frequency** says how often a change repeats.
 - A **frequency bin** is one position in the transform's list of frequency parts.
 - **Overlap-add** filters blocks with an FFT and adds their shared output parts.
 - **Overlap-save** filters blocks with an FFT and discards their repeated output parts.
 - A **FIR**, or finite impulse response filter, uses a fixed, finite list of weights.
 - **Regularization** limits the effect of noise when a filter is undone.
+- A **signal-to-noise power ratio** compares the wanted signal power with the unwanted noise power.
+- A **noise-to-signal power ratio** compares the same powers in the opposite order.
 - A **Wiener filter** undoes a circular filter with a supplied signal-to-noise estimate.
 - **Tikhonov smoothing** limits unstable changes with a positive strength setting.
 - **GCV**, or generalized cross-validation, gives a score to compare smoothing settings.
@@ -46,12 +50,18 @@ People who write measurement, sound, and control programs can use it.
 - An **axis** selects rows or columns of a grid.
 - A **trait** is a Rust set of operations that a type must provide.
 - A **sealed trait** permits only the implementations supplied by this library.
+- A **power of two** is a whole number made by starting at 1 and repeatedly doubling it.
+- A **rotation factor** is a complex weight used within a transform.
+- A **residual** is the part left after an estimate is removed.
+- A **gain** is a factor that changes a sample's size.
 - **Overflow** occurs when a result is too large for its number type.
 - `usize` is Rust's unsigned integer type for buffer lengths.
 
 ## Input and output rules
 
 Sample values can be `f32`, `f64`, `Complex<f32>`, or `Complex<f64>` unless stated otherwise.
+`f32` stores a real value in 32 bits; `f64` uses 64 bits for more precision.
+A bit is one binary digit.
 Use the same sample type throughout a call.
 Let `U` be the signal unit and `V` be the kernel unit.
 A convolution or correlation output has unit `U·V`.
@@ -574,7 +584,7 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **It fails when:** A sample or length violates the stated range, the kernel sum is not positive, the iteration count is zero, or a buffer is too short. Work length can exceed `usize`.
 
-**Method:** It starts with the observations and repeats direct circular filtering and multiplicative correction.
+**Method:** It starts with the observations and repeats direct circular filtering with corrections made by multiplication.
 
 ## Choose a method and reserve space
 
@@ -813,7 +823,7 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 - `v`: any `f64` value in `U`; target type is `f32` or `f64`.
 
-**Result:** Returns the nearest target value in `U`, with ties rounded to even; narrowing can give infinity.
+**Result:** Returns the nearest target value in `U`, with a halfway case rounded to the value whose last binary digit is even; conversion to `f32` can give infinity.
 
 **It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
 
