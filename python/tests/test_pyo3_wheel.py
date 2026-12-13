@@ -84,17 +84,24 @@ def test_pyproject_builds_with_maturin() -> None:
     assert 'features = ["abi3-py311", "extension-module"]' in manifest
 
 
-def test_wheels_workflow_builds_without_publishing() -> None:
-    """Given wheels.yml, it uses maturin-action on the same platforms, no publish, no secret."""
+def test_wheels_workflow_publishes_only_on_tag() -> None:
+    """Given wheels.yml, it builds with maturin-action and uploads only in the tag-gated job."""
     text = (REPO / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
     found = set(re.findall(r"- \{ os: ([\w.-]+), arch: (\w+)", text))
     assert found == PLATFORMS, found
-    lowered = text.lower()
-    for word in ("publish", "secrets.", "upload_url", "twine", "pypi"):
-        assert word not in lowered.replace("no publish step", ""), word
     assert "command: build" in text
+    assert '\non:\n  push:\n    tags: ["py-v*"]\n  workflow_dispatch:\n\n' in text
+    build, marker, publish = text.partition("\n  publish:\n")
+    assert marker, "no publish job"
+    assert "\n    needs: wheels\n" in publish
+    assert "\n    if: startsWith(github.ref, 'refs/tags/py-v')\n" in publish
+    assert publish.count("id-token: write") == 1
+    for word in ("gh-action-pypi-publish", "id-token", "upload_url"):
+        assert word not in build, word
+    for word in ("secrets", "twine", "password:"):
+        assert word not in text.lower(), word
 
 
 def test_docs_name_the_compiled_module() -> None:
