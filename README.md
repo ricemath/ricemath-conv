@@ -182,12 +182,12 @@ For repeated blocks, use the type `OverlapSave`: `new` borrows scratch and histo
 - **Call:**
 
 ```rust
-pub fn convolve<S: Sample>(x: &[S],
+pub fn convolve<S: Sample>(
+    x: &[S],
     k: &[S],
     mode: Mode,
-    out: &mut [S]
-) -> Result<usize,
-    Error>
+    out: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -231,12 +231,12 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn correlate<S: Sample>(x: &[S],
+pub fn correlate<S: Sample>(
+    x: &[S],
     k: &[S],
     mode: Mode,
-    out: &mut [S]
-) -> Result<usize,
-    Error>
+    out: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -278,13 +278,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn fftconvolve<S: Sample>(x: &[S],
+pub fn fftconvolve<S: Sample>(
+    x: &[S],
     k: &[S],
     mode: Mode,
     out: &mut [S],
-    scratch: &mut [Complex<S::Real>]
-) -> Result<usize,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -331,13 +331,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn fftcorrelate<S: Sample>(x: &[S],
+pub fn fftcorrelate<S: Sample>(
+    x: &[S],
     k: &[S],
     mode: Mode,
     out: &mut [S],
-    scratch: &mut [Complex<S::Real>]
-) -> Result<usize,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -382,13 +382,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn oaconvolve<S: Sample>(x: &[S],
+pub fn oaconvolve<S: Sample>(
+    x: &[S],
     k: &[S],
     mode: Mode,
     out: &mut [S],
-    scratch: &mut [Complex<S::Real>]
-) -> Result<usize,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -433,13 +433,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn oacorrelate<S: Sample>(x: &[S],
+pub fn oacorrelate<S: Sample>(
+    x: &[S],
     k: &[S],
     mode: Mode,
     out: &mut [S],
-    scratch: &mut [Complex<S::Real>]
-) -> Result<usize,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -484,13 +484,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn convolve_auto<S: Sample>(x: &[S],
+pub fn convolve_auto<S: Sample>(
+    x: &[S],
     k: &[S],
     mode: Mode,
     out: &mut [S],
-    scratch: &mut [Complex<S::Real>]
-) -> Result<usize,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -535,13 +535,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn correlate_auto<S: Sample>(x: &[S],
+pub fn correlate_auto<S: Sample>(
+    x: &[S],
     k: &[S],
     mode: Mode,
     out: &mut [S],
-    scratch: &mut [Complex<S::Real>]
-) -> Result<usize,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -586,11 +586,11 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn circular_convolve<S: Sample>(x: &[S],
+pub fn circular_convolve<S: Sample>(
+    x: &[S],
     k: &[S],
-    out: &mut [S]
-) -> Result<usize,
-    Error>
+    out: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -631,11 +631,11 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn circular_correlate<S: Sample>(x: &[S],
+pub fn circular_correlate<S: Sample>(
+    x: &[S],
     k: &[S],
-    out: &mut [S]
-) -> Result<usize,
-    Error>
+    out: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -676,13 +676,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn circular_convolve_2d<S: Sample>(x: &[S],
+pub fn circular_convolve_2d<S: Sample>(
+    x: &[S],
     rows: usize,
     k: &[S],
     k_rows: usize,
-    out: &mut [S]
-) -> Result<usize,
-    Error>
+    out: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -725,13 +725,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn circular_correlate_2d<S: Sample>(x: &[S],
+pub fn circular_correlate_2d<S: Sample>(
+    x: &[S],
     rows: usize,
     k: &[S],
     k_rows: usize,
-    out: &mut [S]
-) -> Result<usize,
-    Error>
+    out: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -774,14 +774,14 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn convolve_batch<S: Sample>(x: &[S],
+pub fn convolve_batch<S: Sample>(
+    x: &[S],
     lens: &[usize],
     k: &[S],
     mode: Mode,
     out: &mut [S],
-    scratch: &mut [Complex<S::Real>]
-) -> Result<usize,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -827,14 +827,14 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn correlate_batch<S: Sample>(x: &[S],
+pub fn correlate_batch<S: Sample>(
+    x: &[S],
     lens: &[usize],
     k: &[S],
     mode: Mode,
     out: &mut [S],
-    scratch: &mut [Complex<S::Real>]
-) -> Result<usize,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -880,16 +880,16 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn convolve_axis<S: Sample>(x: &[S],
+pub fn convolve_axis<S: Sample>(
+    x: &[S],
     shape: [usize; 2],
     axis: usize,
     k: &[S],
     mode: Mode,
     out: &mut [S],
     scratch: &mut [Complex<S::Real>],
-    lane: &mut [S]
-) -> Result<usize,
-    Error>
+    lane: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -938,16 +938,16 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn correlate_axis<S: Sample>(x: &[S],
+pub fn correlate_axis<S: Sample>(
+    x: &[S],
     shape: [usize; 2],
     axis: usize,
     k: &[S],
     mode: Mode,
     out: &mut [S],
     scratch: &mut [Complex<S::Real>],
-    lane: &mut [S]
-) -> Result<usize,
-    Error>
+    lane: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -996,12 +996,12 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn new(k: &[S],
+pub fn new(
+    k: &[S],
     block: usize,
     scratch: &'a mut [Complex<S::Real>],
-    history: &'a mut [S]
-) -> Result<Self,
-    Error>
+    history: &'a mut [S],
+) -> Result<Self, Error>
 ```
 
 - **Inputs:**
@@ -1264,14 +1264,14 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn overlap_save<S: Sample>(x: &[S],
+pub fn overlap_save<S: Sample>(
+    x: &[S],
     k: &[S],
     block: usize,
     out: &mut [S],
     scratch: &mut [Complex<S::Real>],
-    history: &mut [S]
-) -> Result<usize,
-    Error>
+    history: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -1318,12 +1318,12 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn direct_fir<S: Sample>(x: &[S],
+pub fn direct_fir<S: Sample>(
+    x: &[S],
     k: &[S],
     out: &mut [S],
-    history: &mut [S]
-) -> Result<usize,
-    Error>
+    history: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -1366,13 +1366,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn wiener_deconvolve<S: Sample>(y: &[S],
+pub fn wiener_deconvolve<S: Sample>(
+    y: &[S],
     k: &[S],
     snr: S::Real,
     out: &mut [S],
-    scratch: &mut [Complex<S::Real>]
-) -> Result<usize,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -1417,13 +1417,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn wiener_deconvolve_nsr<S: Sample>(y: &[S],
+pub fn wiener_deconvolve_nsr<S: Sample>(
+    y: &[S],
     k: &[S],
     nsr: &[S::Real],
     out: &mut [S],
-    scratch: &mut [Complex<S::Real>]
-) -> Result<usize,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -1470,12 +1470,12 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn tikhonov_gcv<S: Sample>(y: &[S],
+pub fn tikhonov_gcv<S: Sample>(
+    y: &[S],
     k: &[S],
     lambda: S::Real,
-    scratch: &mut [Complex<S::Real>]
-) -> Result<S::Real,
-    Error>
+    scratch: &mut [Complex<S::Real>],
+) -> Result<S::Real, Error>
 ```
 
 - **Inputs:**
@@ -1518,13 +1518,13 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn richardson_lucy<S: Sample<Real = S>>(y: &[S],
+pub fn richardson_lucy<S: Sample<Real = S>>(
+    y: &[S],
     k: &[S],
     iterations: usize,
     out: &mut [S],
-    scratch: &mut [S]
-) -> Result<usize,
-    Error>
+    scratch: &mut [S],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -1569,12 +1569,12 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn method_cost(method: Method,
+pub fn method_cost(
+    method: Method,
     nx: usize,
     nk: usize,
-    complex: bool
-) -> Result<usize,
-    Error>
+    complex: bool,
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -1616,12 +1616,12 @@ direct 100000, fft 350208
 - **Call:**
 
 ```rust
-pub fn choose_method(nx: usize,
+pub fn choose_method(
+    nx: usize,
     nk: usize,
     complex: bool,
-    finite: bool
-) -> Result<Method,
-    Error>
+    finite: bool,
+) -> Result<Method, Error>
 ```
 
 - **Inputs:**
