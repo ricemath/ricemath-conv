@@ -181,6 +181,14 @@ Nothing is exported by default. Select names from C<@Math::RiceMath::Conv::EXPOR
 
 =head1 FUNCTIONS
 
+=over 4
+
+=item convolve(\@x, \@k, $mode, \@out), correlate(\@x, \@k, $mode, \@out), fftconvolve(\@x, \@k, $mode, \@out, \@scratch), fftcorrelate(\@x, \@k, $mode, \@out, \@scratch), oaconvolve(\@x, \@k, $mode, \@out, \@scratch), oacorrelate(\@x, \@k, <<cut 1161 chars by kit>>
+
+The call forms above use Perl argument order. The sections below give their domains and examples.
+
+=back
+
 C<x> is the signal. C<y> is the observed signal. C<k> is the kernel. C<nx>, C<nk> and C<ny> are their sample counts. C<lens> lists consecutive record lengths within C<x>. C<snr> is a signal-to-noise power ratio. C<nsr> lists noise-to-signal ratios by frequency. C<lambda> is the Tikhonov smoothing strength. C<rows> and C<k_rows> are row counts for flattened row-major grids. C<U> is the signal unit. C<V> is the kernel unit.
 
 List arguments are array references. Lengths and counts are native unsigned C<size_t> whole numbers. Modes are C<0> (full), C<1> (same), and C<2> (valid). Full returns all samples. Same keeps the signal length, starting at C<int((nk - 1) / 2)> in the full result. Valid requires the kernel to fit. Allocate C<out>, C<scratch>, C<history> and C<lane> before the call. On success, C<out> is replaced with exactly the written samples. Scratch and lane contents have no specified meaning after a call. Scratch lengths count complex cells, except for C<richardson_lucy>. The Perl sample arrays contain real numbers only. C<U> is the sample unit. C<V> is the kernel unit.
