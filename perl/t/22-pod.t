@@ -29,7 +29,6 @@ my $module = slurp("$lib/Math/RiceMath/Conv.pm");
 my ( undef, $pod ) = split /\n__END__\n/x, $module, 2;
 $pod //= q{};
 
-subtest 'Given all modules, when Pod::Checker runs, then errors and warnings are zero' => sub {
     my @modules;
     find(
         {   no_chdir => 1,
@@ -47,9 +46,7 @@ subtest 'Given all modules, when Pod::Checker runs, then errors and warnings are
         is $checker->num_errors,   0, "$path has no errors"   or diag $diagnostics;
         is $checker->num_warnings, 0, "$path has no warnings" or diag $diagnostics;
     }
-};
 
-subtest 'Given the main POD, when inspected, then CPAN sections are complete and ordered' => sub {
     my @required = (
         'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
         'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
@@ -59,20 +56,15 @@ subtest 'Given the main POD, when inspected, then CPAN sections are complete and
     my @headings = $pod =~ /^=head1\s+([^\n]+)$/gmx;
     is \@headings, \@required, 'all 13 sections in order';
     like $pod, qr{https://justanyone\.com}x, 'author home page is present';
-};
 
-subtest 'Given exports, when POD is checked, then each function has documentation' => sub {
     my %sections = $pod =~ /^=head2\s+(\w+)\s*\n(.*?)(?=^=head[12]\s|^=cut\b|\z)/gmsx;
     ok scalar @Math::RiceMath::Conv::EXPORT_OK, 'exports found';
     for my $name (@Math::RiceMath::Conv::EXPORT_OK) {
         like $sections{$name} // q{}, qr/\S/x, "$name has a non-empty head2 section";
     }
-};
 
-subtest 'Given the SYNOPSIS, when executed, then it prints calculated results' => sub {
     my ($section) = $pod =~ /^=head1\s+SYNOPSIS\s*\n(.*?)(?=^=head1\s|\z)/msx;
     ok defined $section, 'SYNOPSIS found';
-    return if !defined $section;
     my @blocks = $section =~ /((?:^[ \t]+[^\n]*\n|^\n)+)/gmx;
     my $code   = join q{}, grep {/\S/x} @blocks;
     $code =~ s/^[ \t]{4}//gmx;
@@ -83,11 +75,12 @@ subtest 'Given the SYNOPSIS, when executed, then it prints calculated results' =
     my @calls = grep { $code =~ /\b\Q$_\E\s*\(/x } @Math::RiceMath::Conv::EXPORT_OK;
     ok @calls >= 2, 'at least two public functions are called';
 
+{
     my $found = eval { Math::RiceMath::Conv::FFI::library_path() };
     if ( !defined $found && !length( $ENV{RICEMATH_CONV_LIB} // q{} ) ) {
     SKIP: { skip 'no native library on this machine', 2; }
-        return;
     }
+    else {
     my ( $script, $path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$script} $code;
     close $script;
@@ -95,13 +88,11 @@ subtest 'Given the SYNOPSIS, when executed, then it prints calculated results' =
         = run( command => [ $^X, "-I$lib", $path ], timeout => 20 );
     ok $success, 'SYNOPSIS exits zero' or diag join q{}, $error // q{}, @{ $stderr // [] };
     like join( q{}, @{ $stdout // [] } ), qr/\S/x, 'SYNOPSIS prints results';
-};
+    }
+}
 
-subtest 'Given Changes, when read, then it records the current version' => sub {
     ok -f "$dist/Changes", 'Changes exists';
-    return if !-f "$dist/Changes";
     my $version = $Math::RiceMath::Conv::VERSION =~ s/\Av//rx;
     like slurp("$dist/Changes"), qr/^v?\Q$version\E(?:\s|\z)/mx, 'current version is recorded';
-};
 
 done_testing;

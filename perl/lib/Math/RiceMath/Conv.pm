@@ -168,19 +168,15 @@ This prints C<convolve (5): 0 1 2.5 4 1.5> and C<correlate (5): 0.5 2 3.5 3 0> o
 
 =head1 DESCRIPTION
 
-This module filters lists of real measurements with discrete convolution. It finds pattern matches with correlation. It estimates signals before filtering with regularized deconvolution. It supports repeating signals,
-grids, batches and one-shot stream filters. The functions call the verified Rust core through the C shared library C<ricemath-conv-capi> via L<FFI::Platypus>. Get prebuilt libraries from
-L<https://github.com/ricemath/ricemath- conv/releases>. Set C<RICEMATH_CONV_LIB> to select a library file.
+This module filters lists of real measurements with discrete convolution. It finds pattern matches with correlation. It estimates signals before filtering with regularized deconvolution. It supports repeating signals, grids, batches and one-shot stream filters. The functions call the verified Rust core through the C shared library C<ricemath-conv-capi> via L<FFI::Platypus>. Get prebuilt libraries from L<https://github.com/ricemath/ricemath-conv/releases>. Set C<RICEMATH_CONV_LIB> to select a library file.
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or newer and FFI::Platypus 2.00 or newer. Install a prebuilt C<ricemath-conv-capi> shared library from L<https://github.com/ricemath/ricemath-conv/releases>. Make it available to the system library loader.
-Alternatively, set C<RICEMATH_CONV_LIB> to its file path. Then install the Perl module:
+Use Perl 5.20 or newer and FFI::Platypus 2.00 or newer. Install a prebuilt C<ricemath-conv-capi> shared library from L<https://github.com/ricemath/ricemath-conv/releases>. Make it available to the system library loader. Alternatively, set C<RICEMATH_CONV_LIB> to its file path. Then install the Perl module:
 
     cpanm Math::RiceMath::Conv
 
-The library names are C<libricemath_conv_capi.so> on Linux, C<libricemath_conv_capi.dylib> on macOS, and C<ricemath_conv_capi.dll> or C<libricemath_conv_capi.dll> on Windows. To build the native library from a checkout,
-run:
+The library names are C<libricemath_conv_capi.so> on Linux, C<libricemath_conv_capi.dylib> on macOS, and C<ricemath_conv_capi.dll> or C<libricemath_conv_capi.dll> on Windows. To build the native library from a checkout, run:
 
     cargo build --release -p ricemath-conv-capi
 
@@ -192,619 +188,286 @@ Nothing is exported by default. Select names from C<@Math::RiceMath::Conv::EXPOR
 
 =head1 FUNCTIONS
 
-=over 4
+C<x> is the signal. C<y> is the observed signal. C<k> is the kernel. C<nx>, C<nk> and C<ny> are their sample counts. C<lens> lists consecutive record lengths within C<x>. C<snr> is a signal-to-noise power ratio. C<nsr> lists noise-to-signal ratios by frequency. C<lambda> is the Tikhonov smoothing strength. C<rows> and C<k_rows> are row counts for flattened row-major grids. C<U> is the signal unit. C<V> is the kernel unit.
 
-=item convolve(\@x, \@k, $mode, \@out), correlate(\@x, \@k, $mode, \@out), fftconvolve(\@x, \@k, $mode, \@out, \@scratch), fftcorrelate(\@x, \@k, $mode, \@out, \@scratch), oaconvolve(\@x, \@k, $mode, \@out, \@scratch), oacorrelate(\@x, \@k, $mode, \@out, \@scratch), convolve_auto(\@x, \@k, $mode, \@out, \@scratch), correlate_auto(\@x, \@k, $mode, \@out, \@scratch), circular_convolve(\@x, \@k, \@out), circular_correlate(\@x, \@k, \@out), circular_convolve_2d(\@x, $rows, \@k, $k_rows, \@out), circular_correlate_2d(\@x, $rows, \@k, $k_rows, \@out), convolve_batch(\@x, \@lens, \@k, $mode, \@out, \@scratch), correlate_batch(\@x, \@lens, \@k, $mode, \@out, \@scratch), convolve_axis(\@x, \@shape, $axis, \@k, $mode, \@out, \@scratch, \@lane), correlate_axis(\@x, \@shape, $axis, \@k, $mode, \@out, \@scratch, \@lane), overlap_save(\@x, \@k, $block, \@out, \@scratch, \@history), direct_fir(\@x, \@k, \@out, \@history), wiener_deconvolve(\@y, \@k, $snr, \@out, \@scratch), wiener_deconvolve_nsr(\@y, \@k, \@nsr, \@out, \@scratch), tikhonov_gcv(\@y, \@k, $lambda, \@scratch), richardson_lucy(\@y, \@k, $iterations, \@out, \@scratch), method_cost($method, $nx, $nk, $complex), choose_method($nx, $nk, $complex, $finite), output_len($nx, $nk, $mode), fft_len($nx, $nk), fft_scratch_len($nx, $nk), oa_block_len($nx, $nk), oa_scratch_len($nx, $nk), stream_scratch_len($nk, $block), wiener_scratch_len($ny)
+List arguments are array references. Lengths and counts are native unsigned C<size_t> whole numbers. Modes are C<0> (full), C<1> (same), and C<2> (valid). Full returns all samples. Same keeps the signal length, starting at C<int((nk - 1) / 2)> in the full result. Valid requires the kernel to fit. Allocate C<out>, C<scratch>, C<history> and C<lane> before the call. On success, C<out> is replaced with exactly the written samples. Scratch and lane contents have no specified meaning after a call. Scratch lengths count complex cells, except for C<richardson_lucy>. The Perl sample arrays contain real numbers only. C<U> is the sample unit. C<V> is the kernel unit.
 
-The call forms above use Perl argument order. The sections below give their domains and examples.
+Each function below throws C<Math::RiceMath::Conv::Error::InvalidInput> for a violated domain or a short buffer. A required length beyond C<size_t> throws C<Math::RiceMath::Conv::Error::NoValue>. These rules apply to the C<_f32> variants too. See L</ERRORS> for loader errors, other C failures and Perl argument errors. Each C<_f32> section inherits the named base function's domains and errors. The base examples use the imports they name. Examples use the arrays below unless a section gives its own setup. Import each function used in an example with C<use Math::RiceMath::Conv qw(...)>. Each C<_f32> example uses its base function's setup and return type. The suffix changes samples and real parameters to C<float>; integer answers stay integers.
 
-=back
-
-C<x> is the signal. C<y> is the observed signal. C<k> is the kernel. C<nx>, C<nk> and C<ny> are their sample counts. C<lens> lists consecutive record lengths within C<x>. C<snr> is a signal- to-noise power ratio. C<nsr>
-lists noise-to-signal ratios by frequency. C<lambda> is the Tikhonov smoothing strength. C<rows> and C<k_rows> are row counts for flattened row-major grids. C<U> is the signal unit. C<V> is the kernel unit.
-
-List arguments are array references. Lengths and counts are native unsigned C<size_t> whole numbers. Modes are C<0> (full), C<1> (same), and C<2> (valid). Full returns all samples. Same keeps the signal length, starting
-at C<int((nk - 1) / 2)> in the full result. Valid requires the kernel to fit. Allocate C<out>, C<scratch>, C<history> and C<lane> before the call. On success, C<out> is replaced with exactly the written samples. Scratch
-and lane contents have no specified meaning after a call. Scratch lengths count complex cells, except for C<richardson_lucy>. The Perl sample arrays contain real numbers only. C<U> is the sample unit. C<V> is the kernel
-unit.
-
-Each function below throws C<Math::RiceMath::Conv::Error::InvalidInput> for a violated domain or a short buffer. A required length beyond C<size_t> throws C<Math::RiceMath::Conv::Error::NoValue>. These rules apply to the
-C<_f32> variants too. See L</ERRORS> for loader errors, other C failures and Perl argument errors. Each C<_f32> section inherits the named base function's domains and errors. The base examples use the imports they name.
-Variant examples use the base example arrays. The sample examples use C<show> to print the count and samples:
-
-    use 5.020;
-    sub show { my ($n, $out) = @_; say "$n: ", join ' ', @{$out}; }
+    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5;
+    my @scratch = (0) x Math::RiceMath::Conv::fft_scratch_len(3, 3);
 
 =head2 convolve
 
-Combines nearby measurements with your chosen weights. Returns the number of samples written to C<out>, for the chosen mode.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar
-@k, mode)> samples. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(convolve);
-    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5;
-    my $n = convolve(\@x, \@k, 0, \@out);
-    show($n, \@out);
+Combines nearby measurements with your chosen weights. Returns the number of samples written to C<out>, for the chosen mode. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. Example: C<< my $n = convolve(\@x, \@k, 0, \@out); >>.
 
 =head2 convolve_f32
 
-Same inputs, limits, return type, errors and example setup as L</convolve>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::convolve_f32(\@x, \@k, 0, \@out);
+Same operation, inputs, limits, return type and errors as L</convolve>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::convolve_f32(\@x, \@k, 0, \@out); >>.
 
 =head2 correlate
 
-Shows where a known pattern matches your measurements. Returns the number of samples written to C<out>, for the chosen mode.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar
-@k, mode)> samples. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(correlate);
-    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5;
-    my $n = correlate(\@x, \@k, 0, \@out);
-    show($n, \@out);
+Shows where a known pattern matches your measurements. Returns the number of samples written to C<out>, for the chosen mode. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. Example: C<< my $n = correlate(\@x, \@k, 0, \@out); >>.
 
 =head2 correlate_f32
 
-Same inputs, limits, return type, errors and example setup as L</correlate>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::correlate_f32(\@x, \@k, 0, \@out);
+Same operation, inputs, limits, return type and errors as L</correlate>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::correlate_f32(\@x, \@k, 0, \@out); >>.
 
 =head2 fftconvolve
 
-Applies your filter to a whole signal with a fast transform. Returns the number of samples written to C<out>, for the chosen mode.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar
-@k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(fftconvolve fft_scratch_len);
-    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x fft_scratch_len(3, 3);
-    my $n = fftconvolve(\@x, \@k, 0, \@out, \@scratch);
-    show($n, \@out);
+Applies your filter to a whole signal with a fast transform. Returns the number of samples written to C<out>, for the chosen mode. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>. Example: C<< my $n = fftconvolve(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 fftconvolve_f32
 
-Same inputs, limits, return type, errors and example setup as L</fftconvolve>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::fftconvolve_f32(\@x, \@k, 0, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</fftconvolve>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::fftconvolve_f32(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 fftcorrelate
 
-Compares a pattern with a whole signal with a fast transform. Returns the number of samples written to C<out>, for the chosen mode.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar
-@k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(fftcorrelate fft_scratch_len);
-    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x fft_scratch_len(3, 3);
-    my $n = fftcorrelate(\@x, \@k, 0, \@out, \@scratch);
-    show($n, \@out);
+Compares a pattern with a whole signal with a fast transform. Returns the number of samples written to C<out>, for the chosen mode. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>. Example: C<< my $n = fftcorrelate(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 fftcorrelate_f32
 
-Same inputs, limits, return type, errors and example setup as L</fftcorrelate>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::fftcorrelate_f32(\@x, \@k, 0, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</fftcorrelate>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::fftcorrelate_f32(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 oaconvolve
 
-Filters a long record in smaller pieces. Returns the number of samples written to C<out>, for the chosen mode.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar
-@k, mode)> samples. C<scratch>: at least C<oa_scratch_len(scalar @x, scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(oaconvolve oa_scratch_len);
-    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x oa_scratch_len(3, 3);
-    my $n = oaconvolve(\@x, \@k, 0, \@out, \@scratch);
-    show($n, \@out);
+Filters a long record in smaller pieces. Returns the number of samples written to C<out>, for the chosen mode. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<oa_scratch_len(scalar @x, scalar @k)>. Example: C<< my @scratch = (0) x Math::RiceMath::Conv::oa_scratch_len(3, 3); my $n = oaconvolve(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 oaconvolve_f32
 
-Same inputs, limits, return type, errors and example setup as L</oaconvolve>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::oaconvolve_f32(\@x, \@k, 0, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</oaconvolve>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::oaconvolve_f32(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 oacorrelate
 
-Searches a long record for a short pattern in smaller pieces. Returns the number of samples written to C<out>, for the chosen mode.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar
-@k, mode)> samples. C<scratch>: at least C<oa_scratch_len(scalar @x, scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(oacorrelate oa_scratch_len);
-    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x oa_scratch_len(3, 3);
-    my $n = oacorrelate(\@x, \@k, 0, \@out, \@scratch);
-    show($n, \@out);
+Searches a long record for a short pattern in smaller pieces. Returns the number of samples written to C<out>, for the chosen mode. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<oa_scratch_len(scalar @x, scalar @k)>. Example: C<< my @scratch = (0) x Math::RiceMath::Conv::oa_scratch_len(3, 3); my $n = oacorrelate(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 oacorrelate_f32
 
-Same inputs, limits, return type, errors and example setup as L</oacorrelate>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::oacorrelate_f32(\@x, \@k, 0, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</oacorrelate>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::oacorrelate_f32(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 convolve_auto
 
-Applies your filter and chooses how to do the work. Returns the number of samples written to C<out>, for the chosen mode.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar
-@k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>; required even for a direct choice. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(convolve_auto fft_scratch_len);
-    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x fft_scratch_len(3, 3);
-    my $n = convolve_auto(\@x, \@k, 0, \@out, \@scratch);
-    show($n, \@out);
+Applies your filter and chooses how to do the work. Returns the number of samples written to C<out>, for the chosen mode. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>; required even for a direct choice. Example: C<< my $n = convolve_auto(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 convolve_auto_f32
 
-Same inputs, limits, return type, errors and example setup as L</convolve_auto>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::convolve_auto_f32(\@x, \@k, 0, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</convolve_auto>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::convolve_auto_f32(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 correlate_auto
 
-Finds pattern matches and chooses how to do the work. Returns the number of samples written to C<out>, for the chosen mode.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar
-@k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>; required even for a direct choice. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(correlate_auto fft_scratch_len);
-    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x fft_scratch_len(3, 3);
-    my $n = correlate_auto(\@x, \@k, 0, \@out, \@scratch);
-    show($n, \@out);
+Finds pattern matches and chooses how to do the work. Returns the number of samples written to C<out>, for the chosen mode. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>; required even for a direct choice. Example: C<< my $n = correlate_auto(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 correlate_auto_f32
 
-Same inputs, limits, return type, errors and example setup as L</correlate_auto>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::correlate_auto_f32(\@x, \@k, 0, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</correlate_auto>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::correlate_auto_f32(\@x, \@k, 0, \@out, \@scratch); >>.
 
 =head2 circular_convolve
 
-Filters a repeating record. Writes and returns C<scalar @x> samples in C<U·V>.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: nonempty and no longer than C<x>. C<out>: at least C<scalar @x> samples. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(circular_convolve);
-    my @x = (1, 2, 3, 4); my @k = (1, 1, 0, 0); my @out = (0) x 4;
-    my $n = circular_convolve(\@x, \@k, \@out);
-    show($n, \@out);
+Filters a repeating record. Writes and returns C<scalar @x> samples in C<U·V>. C<x>: at least one sample; sample values are not restricted. C<k>: nonempty and no longer than C<x>. C<out>: at least C<scalar @x> samples. Example: C<< my @x = (1, 2, 3, 4); my @k = (1, 1, 0, 0); my @out = (0) x 4; my $n = circular_convolve(\@x, \@k, \@out); >>.
 
 =head2 circular_convolve_f32
 
-Same inputs, limits, return type, errors and example setup as L</circular_convolve>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::circular_convolve_f32(\@x, \@k, \@out);
+Same operation, inputs, limits, return type and errors as L</circular_convolve>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::circular_convolve_f32(\@x, \@k, \@out); >>.
 
 =head2 circular_correlate
 
-Finds pattern matches in a repeating record. It also compares positions that cross the end of the record. Writes and returns C<scalar @x> samples in C<U·V>.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: nonempty and no longer than C<x>. C<out>: at least C<scalar @x> samples. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(circular_correlate);
-    my @x = (1, 2, 3, 4); my @k = (1, 1, 0, 0); my @out = (0) x 4;
-    my $n = circular_correlate(\@x, \@k, \@out);
-    show($n, \@out);
+Finds pattern matches in a repeating record. It also compares positions that cross the end of the record. Writes and returns C<scalar @x> samples in C<U·V>. C<x>: at least one sample; sample values are not restricted. C<k>: nonempty and no longer than C<x>. C<out>: at least C<scalar @x> samples. Example: C<< my @x = (1, 2, 3, 4); my @k = (1, 1, 0, 0); my @out = (0) x 4; my $n = circular_correlate(\@x, \@k, \@out); >>.
 
 =head2 circular_correlate_f32
 
-Same inputs, limits, return type, errors and example setup as L</circular_correlate>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::circular_correlate_f32(\@x, \@k, \@out);
+Same operation, inputs, limits, return type and errors as L</circular_correlate>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::circular_correlate_f32(\@x, \@k, \@out); >>.
 
 =head2 circular_convolve_2d
 
-Filters a grid whose opposite edges join. Writes and returns C<scalar @x> samples in C<U·V>.
-
-C<x>: a nonempty row-major grid; sample values are not restricted. C<k>: a nonempty row-major grid; each grid dimension must fit inside the corresponding signal dimension. C<out>: at least C<scalar @x> samples. C<rows>:
-positive and divides C<scalar @x> exactly. C<k_rows>: positive and divides C<scalar @k> exactly. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(circular_convolve_2d);
-    my @x = (1, 2, 3, 4); my @k = (1, 1, 0, 0); my @out = (0) x 4;
-    my $n = circular_convolve_2d(\@x, 2, \@k, 2, \@out);
-    show($n, \@out);
+Filters a grid whose opposite edges join. Writes and returns C<scalar @x> samples in C<U·V>. C<x>: a nonempty row-major grid; sample values are not restricted. C<k>: a nonempty row-major grid; each grid dimension must fit inside the corresponding signal dimension. C<out>: at least C<scalar @x> samples. C<rows>: positive and divides C<scalar @x> exactly. C<k_rows>: positive and divides C<scalar @k> exactly. Example: C<< my @x = (1, 2, 3, 4); my @k = (1, 1, 0, 0); my @out = (0) x 4; my $n = circular_convolve_2d(\@x, 2, \@k, 2, \@out); >>.
 
 =head2 circular_convolve_2d_f32
 
-Same inputs, limits, return type, errors and example setup as L</circular_convolve_2d>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::circular_convolve_2d_f32(\@x, 2, \@k, 2, \@out);
+Same operation, inputs, limits, return type and errors as L</circular_convolve_2d>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::circular_convolve_2d_f32(\@x, 2, \@k, 2, \@out); >>.
 
 =head2 circular_correlate_2d
 
-Finds where a small pattern matches a repeating grid. Matches can cross either pair of opposite edges. Writes and returns C<scalar @x> samples in C<U·V>.
-
-C<x>: a nonempty row-major grid; sample values are not restricted. C<k>: a nonempty row-major grid; each grid dimension must fit inside the corresponding signal dimension. C<out>: at least C<scalar @x> samples. C<rows>:
-positive and divides C<scalar @x> exactly. C<k_rows>: positive and divides C<scalar @k> exactly. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(circular_correlate_2d);
-    my @x = (1, 2, 3, 4); my @k = (1, 1, 0, 0); my @out = (0) x 4;
-    my $n = circular_correlate_2d(\@x, 2, \@k, 2, \@out);
-    show($n, \@out);
+Finds where a small pattern matches a repeating grid. Matches can cross either pair of opposite edges. Writes and returns C<scalar @x> samples in C<U·V>. C<x>: a nonempty row-major grid; sample values are not restricted. C<k>: a nonempty row-major grid; each grid dimension must fit inside the corresponding signal dimension. C<out>: at least C<scalar @x> samples. C<rows>: positive and divides C<scalar @x> exactly. C<k_rows>: positive and divides C<scalar @k> exactly. Example: C<< my @x = (1, 2, 3, 4); my @k = (1, 1, 0, 0); my @out = (0) x 4; my $n = circular_correlate_2d(\@x, 2, \@k, 2, \@out); >>.
 
 =head2 circular_correlate_2d_f32
 
-Same inputs, limits, return type, errors and example setup as L</circular_correlate_2d>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::circular_correlate_2d_f32(\@x, 2, \@k, 2, \@out);
+Same operation, inputs, limits, return type and errors as L</circular_correlate_2d>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::circular_correlate_2d_f32(\@x, 2, \@k, 2, \@out); >>.
 
 =head2 convolve_batch
 
-Filters several separate records with one set of weights. Writes each record result in record order and returns their total sample count.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit every record. C<out>: space for the sum of C<output_len>
-over all records. C<lens>: nonempty, all positive, with a checked sum equal to C<scalar @x>. C<scratch>: at least C<fft_scratch_len(max(lens), scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(convolve_batch fft_scratch_len);
-    my @x = (1, 2, 3, 4, 5); my @k = (0, 1, 0.5); my @out = (0) x 9;
-    my @scratch = (0) x fft_scratch_len(3, 3);
-    my $n = convolve_batch(\@x, [3, 2], \@k, 0, \@out, \@scratch);
-    show($n, \@out);
+Filters several separate records with one set of weights. Writes each record result in record order and returns their total sample count. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit every record. C<out>: space for the sum of C<output_len> over all records. C<lens>: nonempty, all positive, with a checked sum equal to C<scalar @x>. C<scratch>: at least C<fft_scratch_len(max(lens), scalar @k)>. Example: C<< my @x = (1, 2, 3, 4, 5); my @k = (0, 1, 0.5); my @out = (0) x 9; my @scratch = (0) x fft_scratch_len(3, 3); my $n = convolve_batch(\@x, [3, 2], \@k, 0, \@out, \@scratch); >>.
 
 =head2 convolve_batch_f32
 
-Same inputs, limits, return type, errors and example setup as L</convolve_batch>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::convolve_batch_f32(\@x, [3, 2], \@k, 0, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</convolve_batch>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::convolve_batch_f32(\@x, [3, 2], \@k, 0, \@out, \@scratch); >>.
 
 =head2 correlate_batch
 
-Finds pattern matches in several separate records with one set of weights. Writes each record result in record order and returns their total sample count.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit every record. C<out>: space for the sum of C<output_len>
-over all records. C<lens>: nonempty, all positive, with a checked sum equal to C<scalar @x>. C<scratch>: at least C<fft_scratch_len(max(lens), scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(correlate_batch fft_scratch_len);
-    my @x = (1, 2, 3, 4, 5); my @k = (0, 1, 0.5); my @out = (0) x 9;
-    my @scratch = (0) x fft_scratch_len(3, 3);
-    my $n = correlate_batch(\@x, [3, 2], \@k, 0, \@out, \@scratch);
-    show($n, \@out);
+Finds pattern matches in several separate records with one set of weights. Writes each record result in record order and returns their total sample count. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit every record. C<out>: space for the sum of C<output_len> over all records. C<lens>: nonempty, all positive, with a checked sum equal to C<scalar @x>. C<scratch>: at least C<fft_scratch_len(max(lens), scalar @k)>. Example: C<< my @x = (1, 2, 3, 4, 5); my @k = (0, 1, 0.5); my @out = (0) x 9; my @scratch = (0) x fft_scratch_len(3, 3); my $n = correlate_batch(\@x, [3, 2], \@k, 0, \@out, \@scratch); >>.
 
 =head2 correlate_batch_f32
 
-Same inputs, limits, return type, errors and example setup as L</correlate_batch>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::correlate_batch_f32(\@x, [3, 2], \@k, 0, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</correlate_batch>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::correlate_batch_f32(\@x, [3, 2], \@k, 0, \@out, \@scratch); >>.
 
 =head2 convolve_axis
 
-Filters each row or column of a grid separately. Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit the selected axis. C<out>: at least the product of the
-unchanged dimension and C<output_len(shape[axis], scalar @k, mode)>. C<shape>: exactly C<[rows, cols]>, both positive; their checked product equals C<scalar @x>. C<axis>: C<0> for columns or C<1> for rows. C<scratch>: at
-least C<fft_scratch_len(shape[axis], scalar @k)>. C<lane>: for axis 0, at least C<shape[0] + m>, where C<m = output_len(shape[0], scalar @k, mode)>; axis 1 accepts an empty buffer. Errors: C<InvalidInput> or C<NoValue>,
-as defined above.
-
-    use Math::RiceMath::Conv qw(convolve_axis fft_scratch_len);
-    my @x = (1, 2, 3, 4, 5, 6); my @k = (1, 1); my @out = (0) x 6;
-    my @scratch = (0) x fft_scratch_len(3, 2); my @lane = (0) x 3;
-    my $n = convolve_axis(\@x, [2, 3], 1, \@k, 1, \@out, \@scratch, \@lane);
-    show($n, \@out);
+Filters each row or column of a grid separately. Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit the selected axis. C<out>: at least the product of the unchanged dimension and C<output_len(shape[axis], scalar @k, mode)>. C<shape>: exactly C<[rows, cols]>, both positive; their checked product equals C<scalar @x>. C<axis>: C<0> for columns or C<1> for rows. C<scratch>: at least C<fft_scratch_len(shape[axis], scalar @k)>. C<lane>: for axis 0, at least C<shape[0] + m>, where C<m = output_len(shape[0], scalar @k, mode)>; axis 1 accepts an empty buffer. Example: C<< my @x = (1, 2, 3, 4, 5, 6); my @k = (1, 1); my @out = (0) x 6; my @scratch = (0) x fft_scratch_len(3, 2); my @lane = (0) x 3; my $n = convolve_axis(\@x, [2, 3], 1, \@k, 1, \@out, \@scratch, \@lane); >>.
 
 =head2 convolve_axis_f32
 
-Same inputs, limits, return type, errors and example setup as L</convolve_axis>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::convolve_axis_f32(\@x, [2, 3], 1, \@k, 1, \@out, \@scratch, \@lane);
+Same operation, inputs, limits, return type and errors as L</convolve_axis>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::convolve_axis_f32(\@x, [2, 3], 1, \@k, 1, \@out, \@scratch, \@lane); >>.
 
 =head2 correlate_axis
 
-Finds pattern matches in each row or column of a grid separately. Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit the selected axis. C<out>: at least the product of the
-unchanged dimension and C<output_len(shape[axis], scalar @k, mode)>. C<shape>: exactly C<[rows, cols]>, both positive; their checked product equals C<scalar @x>. C<axis>: C<0> for columns or C<1> for rows. C<scratch>: at
-least C<fft_scratch_len(shape[axis], scalar @k)>. C<lane>: for axis 0, at least C<shape[0] + m>, where C<m = output_len(shape[0], scalar @k, mode)>; axis 1 accepts an empty buffer. Errors: C<InvalidInput> or C<NoValue>,
-as defined above.
-
-    use Math::RiceMath::Conv qw(correlate_axis fft_scratch_len);
-    my @x = (1, 2, 3, 4, 5, 6); my @k = (1, 1); my @out = (0) x 6;
-    my @scratch = (0) x fft_scratch_len(3, 2); my @lane = (0) x 3;
-    my $n = correlate_axis(\@x, [2, 3], 1, \@k, 1, \@out, \@scratch, \@lane);
-    show($n, \@out);
+Finds pattern matches in each row or column of a grid separately. Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit the selected axis. C<out>: at least the product of the unchanged dimension and C<output_len(shape[axis], scalar @k, mode)>. C<shape>: exactly C<[rows, cols]>, both positive; their checked product equals C<scalar @x>. C<axis>: C<0> for columns or C<1> for rows. C<scratch>: at least C<fft_scratch_len(shape[axis], scalar @k)>. C<lane>: for axis 0, at least C<shape[0] + m>, where C<m = output_len(shape[0], scalar @k, mode)>; axis 1 accepts an empty buffer. Example: C<< my @x = (1, 2, 3, 4, 5, 6); my @k = (1, 1); my @out = (0) x 6; my @scratch = (0) x fft_scratch_len(3, 2); my @lane = (0) x 3; my $n = correlate_axis(\@x, [2, 3], 1, \@k, 1, \@out, \@scratch, \@lane); >>.
 
 =head2 correlate_axis_f32
 
-Same inputs, limits, return type, errors and example setup as L</correlate_axis>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::correlate_axis_f32(\@x, [2, 3], 1, \@k, 1, \@out, \@scratch, \@lane);
+Same operation, inputs, limits, return type and errors as L</correlate_axis>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::correlate_axis_f32(\@x, [2, 3], 1, \@k, 1, \@out, \@scratch, \@lane); >>.
 
 =head2 overlap_save
 
-Filters a complete record with the stream filter. Writes and returns C<scalar @x + scalar @k - 1> samples and resets history.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<out>: at least C<scalar @x + scalar @k - 1> samples. C<history>: exactly C<scalar @k - 1>
-elements. C<block>: at least 1. C<scratch>: at least C<stream_scratch_len(scalar @k, block)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(overlap_save stream_scratch_len);
-    my @x = (1, 2, 3, 4, 5); my @k = (0, 1, 0.5); my @out = (0) x 7;
-    my @scratch = (0) x stream_scratch_len(3, 4); my @history = (0, 0);
-    my $n = overlap_save(\@x, \@k, 4, \@out, \@scratch, \@history);
-    show($n, \@out);
+Filters a complete record with the stream filter. Writes and returns C<scalar @x + scalar @k - 1> samples and resets history. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<out>: at least C<scalar @x + scalar @k - 1> samples. C<history>: exactly C<scalar @k - 1> elements. C<block>: at least 1. C<scratch>: at least C<stream_scratch_len(scalar @k, block)>. Example: C<< my @x = (1, 2, 3, 4, 5); my @k = (0, 1, 0.5); my @out = (0) x 7; my @scratch = (0) x stream_scratch_len(3, 4); my @history = (0, 0); my $n = overlap_save(\@x, \@k, 4, \@out, \@scratch, \@history); >>.
 
 =head2 overlap_save_f32
 
-Same inputs, limits, return type, errors and example setup as L</overlap_save>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::overlap_save_f32(\@x, \@k, 4, \@out, \@scratch, \@history);
+Same operation, inputs, limits, return type and errors as L</overlap_save>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::overlap_save_f32(\@x, \@k, 4, \@out, \@scratch, \@history); >>.
 
 =head2 direct_fir
 
-Filters a complete record with the stream filter. Writes and returns C<scalar @x + scalar @k - 1> samples and resets history.
-
-C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<out>: at least C<scalar @x + scalar @k - 1> samples. C<history>: exactly C<scalar @k - 1>
-elements. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(direct_fir);
-    my @x = (1, 2, 3, 4, 5); my @k = (0, 1, 0.5); my @out = (0) x 7; my @history = (0, 0);
-    my $n = direct_fir(\@x, \@k, \@out, \@history);
-    show($n, \@out);
+Filters a complete record with the stream filter. Writes and returns C<scalar @x + scalar @k - 1> samples and resets history. C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<out>: at least C<scalar @x + scalar @k - 1> samples. C<history>: exactly C<scalar @k - 1> elements. Example: C<< my @x = (1, 2, 3, 4, 5); my @k = (0, 1, 0.5); my @out = (0) x 7; my @history = (0, 0); my $n = direct_fir(\@x, \@k, \@out, \@history); >>.
 
 =head2 direct_fir_f32
 
-Same inputs, limits, return type, errors and example setup as L</direct_fir>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::direct_fir_f32(\@x, \@k, \@out, \@history);
+Same operation, inputs, limits, return type and errors as L</direct_fir>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::direct_fir_f32(\@x, \@k, \@out, \@history); >>.
 
 =head2 wiener_deconvolve
 
-Estimates a record before a known filter changed it. Writes and returns C<scalar @y> estimated samples in C<U>; the model joins the end to the start.
-
-C<y>: length is a nonzero power of two; sample values are not restricted. C<k>: between 1 and C<scalar @y> elements; sample values are not restricted. C<snr>: no unit; finite and greater than zero. C<out>: at least
-C<scalar @y> samples. C<scratch>: at least C<wiener_scratch_len(scalar @y)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(wiener_deconvolve wiener_scratch_len);
-    my @y = (1, 2, 3, 4); my @k = (1, 0.5, 0, 0); my @out = (0) x 4;
-    my @scratch = (0) x wiener_scratch_len(4);
-    my $n = wiener_deconvolve(\@y, \@k, 100, \@out, \@scratch);
-    show($n, \@out);
+Estimates a record before a known filter changed it. Writes and returns C<scalar @y> estimated samples in C<U>; the model joins the end to the start. C<y>: length is a nonzero power of two; sample values are not restricted. C<k>: between 1 and C<scalar @y> elements; sample values are not restricted. C<snr>: no unit; finite and greater than zero. C<out>: at least C<scalar @y> samples. C<scratch>: at least C<wiener_scratch_len(scalar @y)>. Example: C<< my @y = (1, 2, 3, 4); my @k = (1, 0.5, 0, 0); my @out = (0) x 4; my @scratch = (0) x wiener_scratch_len(4); my $n = wiener_deconvolve(\@y, \@k, 100, \@out, \@scratch); >>.
 
 =head2 wiener_deconvolve_f32
 
-Same inputs, limits, return type, errors and example setup as L</wiener_deconvolve>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::wiener_deconvolve_f32(\@y, \@k, 100, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</wiener_deconvolve>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::wiener_deconvolve_f32(\@y, \@k, 100, \@out, \@scratch); >>.
 
 =head2 wiener_deconvolve_nsr
 
-Estimates a record before filtering with a different noise level for each frequency. Writes and returns C<scalar @y> estimated samples in C<U>; the model joins the end to the start.
-
-C<y>: length is a nonzero power of two; sample values are not restricted. C<k>: between 1 and C<scalar @y> elements; sample values are not restricted. C<nsr>: no unit; exactly C<scalar @y> finite positive values in FFT
-bin order. C<out>: at least C<scalar @y> samples. C<scratch>: at least C<wiener_scratch_len(scalar @y)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(wiener_deconvolve_nsr wiener_scratch_len);
-    my @y = (1, 2, 3, 4); my @k = (1, 0.5, 0, 0); my @out = (0) x 4;
-    my @scratch = (0) x wiener_scratch_len(4); my @nsr = (0.01, 0.01, 0.01, 0.01);
-    my $n = wiener_deconvolve_nsr(\@y, \@k, \@nsr, \@out, \@scratch);
-    show($n, \@out);
+Estimates a record before filtering with a different noise level for each frequency. Writes and returns C<scalar @y> estimated samples in C<U>; the model joins the end to the start. C<y>: length is a nonzero power of two; sample values are not restricted. C<k>: between 1 and C<scalar @y> elements; sample values are not restricted. C<nsr>: no unit; exactly C<scalar @y> finite positive values in FFT bin order. C<out>: at least C<scalar @y> samples. C<scratch>: at least C<wiener_scratch_len(scalar @y)>. Example: C<< my @y = (1, 2, 3, 4); my @k = (1, 0.5, 0, 0); my @out = (0) x 4; my @scratch = (0) x wiener_scratch_len(4); my @nsr = (0.01, 0.01, 0.01, 0.01); my $n = wiener_deconvolve_nsr(\@y, \@k, \@nsr, \@out, \@scratch); >>.
 
 =head2 wiener_deconvolve_nsr_f32
 
-Same inputs, limits, return type, errors and example setup as L</wiener_deconvolve_nsr>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::wiener_deconvolve_nsr_f32(\@y, \@k, \@nsr, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</wiener_deconvolve_nsr>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::wiener_deconvolve_nsr_f32(\@y, \@k, \@nsr, \@out, \@scratch); >>.
 
 =head2 tikhonov_gcv
 
-Scores a smoothing setting for a blurred record. Compare scores for several settings when you need help choosing a strength. Returns one GCV score in squared observation units (C<U²>); smaller scores indicate a better
-setting by this rule.
-
-C<y>: length is a nonzero power of two; sample values are not restricted. C<k>: between 1 and C<scalar @y> elements; sample values are not restricted. C<lambda>: no unit; finite and greater than zero. C<scratch>: at
-least C<wiener_scratch_len(scalar @y)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(tikhonov_gcv wiener_scratch_len);
-    my @y = (1, 2, 3, 4); my @k = (1, 0.5, 0, 0); my @scratch = (0) x wiener_scratch_len(4);
-    printf "%.6g\n", tikhonov_gcv(\@y, \@k, 0.1, \@scratch);
+Scores a smoothing setting for a blurred record. Compare scores for several settings when you need help choosing a strength. Returns one GCV score in squared observation units (C<U²>); smaller scores indicate a better setting by this rule. C<y>: length is a nonzero power of two; sample values are not restricted. C<k>: between 1 and C<scalar @y> elements; sample values are not restricted. C<lambda>: no unit; finite and greater than zero. C<scratch>: at least C<wiener_scratch_len(scalar @y)>. Example: C<< my @y = (1, 2, 3, 4); my @k = (1, 0.5, 0, 0); my @scratch = (0) x wiener_scratch_len(4); printf "%.6g\n", tikhonov_gcv(\@y, \@k, 0.1, \@scratch); >>.
 
 =head2 tikhonov_gcv_f32
 
-Same inputs, limits, return type, errors and example setup as L</tikhonov_gcv>. Samples and real results use C<float>.
-
-    printf "%.6g\n", Math::RiceMath::Conv::tikhonov_gcv_f32(\@y, \@k, 0.1, \@scratch);
+Same operation, inputs, limits, return type and errors as L</tikhonov_gcv>. Uses C<float> for real values. Example: C<< printf "%.6g\n", Math::RiceMath::Conv::tikhonov_gcv_f32(\@y, \@k, 0.1, \@scratch); >>.
 
 =head2 richardson_lucy
 
-Estimates a nonnegative record before a known filter spread it out. Writes and returns C<scalar @y> estimated samples in C<U> for a circular filter model.
-
-C<y>: nonempty, finite, and nonnegative. C<k>: nonempty, finite, nonnegative, no longer than C<y>, and with sum greater than zero. C<iterations>: at least 1; no unit. C<out>: at least C<scalar @y> samples. C<scratch>: at
-least C<2 * scalar @y> samples. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(richardson_lucy);
-    my @y = (1, 2, 3, 2, 1); my @k = (0.25, 0.5, 0.25); my @out = (0) x 5; my @scratch = (0) x 15;
-    my $n = richardson_lucy(\@y, \@k, 5, \@out, \@scratch);
-    show($n, \@out);
+Estimates a nonnegative record before a known filter spread it out. Writes and returns C<scalar @y> estimated samples in C<U> for a circular filter model. C<y>: nonempty, finite, and nonnegative. C<k>: nonempty, finite, nonnegative, no longer than C<y>, and with sum greater than zero. C<iterations>: at least 1; no unit. C<out>: at least C<scalar @y> samples. C<scratch>: at least C<2 * scalar @y> samples. Example: C<< my @y = (1, 2, 3, 2, 1); my @k = (0.25, 0.5, 0.25); my @out = (0) x 5; my @scratch = (0) x 15; my $n = richardson_lucy(\@y, \@k, 5, \@out, \@scratch); >>.
 
 =head2 richardson_lucy_f32
 
-Same inputs, limits, return type, errors and example setup as L</richardson_lucy>. Samples and real results use C<float>.
-
-    my $n = Math::RiceMath::Conv::richardson_lucy_f32(\@y, \@k, 5, \@out, \@scratch);
+Same operation, inputs, limits, return type and errors as L</richardson_lucy>. Uses C<float> for real values. Example: C<< my $n = Math::RiceMath::Conv::richardson_lucy_f32(\@y, \@k, 5, \@out, \@scratch); >>.
 
 =head2 method_cost
 
-Estimates how much arithmetic a filter method will need. Returns an estimated real-operation count, capped at C<size_t maximum>; it is not a time in seconds. Direct counts saturate without failure.
-
-C<method>: C<0> direct, C<1> FFT, or C<2> overlap-add. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. Errors: C<InvalidInput> or C<NoValue>,
-as defined above.
-
-    use Math::RiceMath::Conv qw(method_cost);
-    say method_cost(0, 3, 3, 0);
+Estimates how much arithmetic a filter method will need. Returns an estimated real-operation count, capped at C<size_t maximum>; it is not a time in seconds. Direct counts saturate without failure. C<method>: C<0> direct, C<1> FFT, or C<2> overlap-add. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. Example: C<< say method_cost(0, 3, 3, 0); >>.
 
 =head2 method_cost_f32
 
-Same inputs, limits, return type, errors and example setup as L</method_cost>. Samples and real results use C<float>.
-
-    say Math::RiceMath::Conv::method_cost_f32(0, 3, 3, 0);
+Same operation, inputs, limits, return type and errors as L</method_cost>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::method_cost_f32(0, 3, 3, 0); >>.
 
 =head2 choose_method
 
-Suggests a filter method from the record and filter sizes. Returns integer code C<0> (direct), C<1> (FFT), or C<2> (overlap- add); ties prefer them in that order. A false C<finite> selects C<0>. Unavailable transform
-sizes are skipped.
-
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. C<finite>: C<0> if any sample is not finite, otherwise C<1>. Errors: C<InvalidInput> or
-C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(choose_method);
-    say choose_method(3, 3, 0, 1);
+Suggests a filter method from the record and filter sizes. Returns integer code C<0> (direct), C<1> (FFT), or C<2> (overlap-add); ties prefer them in that order. A false C<finite> selects C<0>. Unavailable transform sizes are skipped. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. C<finite>: C<0> if any sample is not finite, otherwise C<1>. Example: C<< say choose_method(3, 3, 0, 1); >>.
 
 =head2 choose_method_f32
 
-Same inputs, limits, return type, errors and example setup as L</choose_method>. Samples and real results use C<float>.
-
-    say Math::RiceMath::Conv::choose_method_f32(3, 3, 0, 1);
+Same operation, inputs, limits, return type and errors as L</choose_method>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::choose_method_f32(3, 3, 0, 1); >>.
 
 =head2 output_len
 
-Tells you how much output space your chosen part of the result needs. Returns a sample count: C<nx + nk - 1> for Full, C<nx> for Same, or C<nx - nk + 1> for Valid.
-
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<mode>: C<Valid> requires C<nk <= nx>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(output_len);
-    say output_len(3, 3, 0);
+Tells you how much output space your chosen part of the result needs. Returns a sample count: C<nx + nk - 1> for Full, C<nx> for Same, or C<nx - nk + 1> for Valid. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<mode>: C<Valid> requires C<nk <= nx>. Example: C<< say output_len(3, 3, 0); >>.
 
 =head2 output_len_f32
 
-Same inputs, limits, return type, errors and example setup as L</output_len>. Samples and real results use C<float>.
-
-    say Math::RiceMath::Conv::output_len_f32(3, 3, 0);
+Same operation, inputs, limits, return type and errors as L</output_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::output_len_f32(3, 3, 0); >>.
 
 =head2 fft_len
 
-Tells you how long a transform must be to filter the whole record. Returns the smallest power of two at least C<nx + nk - 1>, in samples.
-
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(fft_len);
-    say fft_len(3, 3);
+Tells you how long a transform must be to filter the whole record. Returns the smallest power of two at least C<nx + nk - 1>, in samples. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< say fft_len(3, 3); >>.
 
 =head2 fft_len_f32
 
-Same inputs, limits, return type, errors and example setup as L</fft_len>. Samples and real results use C<float>.
-
-    say Math::RiceMath::Conv::fft_len_f32(3, 3);
+Same operation, inputs, limits, return type and errors as L</fft_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::fft_len_f32(3, 3); >>.
 
 =head2 fft_scratch_len
 
-Tells you how much work space a whole-record transform needs. Returns C<2 * L + L / 2> complex elements, where C<L = fft_len(nx, nk)>.
-
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(fft_scratch_len);
-    say fft_scratch_len(3, 3);
+Tells you how much work space a whole-record transform needs. Returns C<2 * L + L / 2> complex elements, where C<L = fft_len(nx, nk)>. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< say fft_scratch_len(3, 3); >>.
 
 =head2 fft_scratch_len_f32
 
-Same inputs, limits, return type, errors and example setup as L</fft_scratch_len>. Samples and real results use C<float>.
-
-    say Math::RiceMath::Conv::fft_scratch_len_f32(3, 3);
+Same operation, inputs, limits, return type and errors as L</fft_scratch_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::fft_scratch_len_f32(3, 3); >>.
 
 =head2 oa_block_len
 
-Tells you the transform size for filtering in smaller pieces. Returns an FFT length C<N> in samples. It is the smaller of C<fft_len(nx, nk)> and the next power of two at least C<8 * nk>; if the latter cannot fit, it uses
-the full FFT length. Each block holds C<N - nk + 1> input samples.
-
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(oa_block_len);
-    say oa_block_len(3, 3);
+Tells you the transform size for filtering in smaller pieces. Returns an FFT length C<N> in samples. It is the smaller of C<fft_len(nx, nk)> and the next power of two at least C<8 * nk>; if the latter cannot fit, it uses the full FFT length. Each block holds C<N - nk + 1> input samples. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< say oa_block_len(3, 3); >>.
 
 =head2 oa_block_len_f32
 
-Same inputs, limits, return type, errors and example setup as L</oa_block_len>. Samples and real results use C<float>.
-
-    say Math::RiceMath::Conv::oa_block_len_f32(3, 3);
+Same operation, inputs, limits, return type and errors as L</oa_block_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::oa_block_len_f32(3, 3); >>.
 
 =head2 oa_scratch_len
 
-Tells you how much work space piece-by-piece filtering needs. Returns C<2 * N + N / 2> complex elements, where C<N = oa_block_len(nx, nk)>.
-
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(oa_scratch_len);
-    say oa_scratch_len(3, 3);
+Tells you how much work space piece-by-piece filtering needs. Returns C<2 * N + N / 2> complex elements, where C<N = oa_block_len(nx, nk)>. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< say oa_scratch_len(3, 3); >>.
 
 =head2 oa_scratch_len_f32
 
-Same inputs, limits, return type, errors and example setup as L</oa_scratch_len>. Samples and real results use C<float>.
-
-    say Math::RiceMath::Conv::oa_scratch_len_f32(3, 3);
+Same operation, inputs, limits, return type and errors as L</oa_scratch_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::oa_scratch_len_f32(3, 3); >>.
 
 =head2 stream_scratch_len
 
-Tells you how much work space a stream filter needs. Returns C<2 * N + N / 2> complex elements, where C<N> is the smallest power of two at least C<block + nk - 1>.
-
-C<nk>: at least 1. C<block>: at least 1. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(stream_scratch_len);
-    say stream_scratch_len(3, 4);
+Tells you how much work space a stream filter needs. Returns C<2 * N + N / 2> complex elements, where C<N> is the smallest power of two at least C<block + nk - 1>. C<nk>: at least 1. C<block>: at least 1. Example: C<< say stream_scratch_len(3, 4); >>.
 
 =head2 stream_scratch_len_f32
 
-Same inputs, limits, return type, errors and example setup as L</stream_scratch_len>. Samples and real results use C<float>.
-
-    say Math::RiceMath::Conv::stream_scratch_len_f32(3, 4);
+Same operation, inputs, limits, return type and errors as L</stream_scratch_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::stream_scratch_len_f32(3, 4); >>.
 
 =head2 wiener_scratch_len
 
-Tells you how much work space transform-based signal recovery needs. Returns C<2 * ny + ny / 2> complex elements.
-
-C<ny>: a nonzero power of two. Errors: C<InvalidInput> or C<NoValue>, as defined above.
-
-    use Math::RiceMath::Conv qw(wiener_scratch_len);
-    say wiener_scratch_len(4);
+Tells you how much work space transform-based signal recovery needs. Returns C<2 * ny + ny / 2> complex elements. C<ny>: a nonzero power of two. Example: C<< say wiener_scratch_len(4); >>.
 
 =head2 wiener_scratch_len_f32
 
-Same inputs, limits, return type, errors and example setup as L</wiener_scratch_len>. Samples and real results use C<float>.
-
-    say Math::RiceMath::Conv::wiener_scratch_len_f32(4);
+Same operation, inputs, limits, return type and errors as L</wiener_scratch_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::wiener_scratch_len_f32(4); >>.
 
 =head1 ERRORS
 
 Catch an exception with C<eval>. Test C<ref $@> and C<< $@->isa('Math::RiceMath::Conv::Error') >>. Each class below inherits from L<Math::RiceMath::Conv::Error>:
 
-=over 4
+C<Math::RiceMath::Conv::Error::InvalidInput>: An argument violates a function's domain, mode rule or buffer length. The C error kind is C<1> (C<invalid_input>).
 
-=item Math::RiceMath::Conv::Error::InvalidInput
+C<Math::RiceMath::Conv::Error::NoValue>: A required length cannot fit in C<size_t>. The C error kind is C<2> (C<no_value>).
 
-An argument violates a function's domain, mode rule or buffer length. The C error kind is C<1> (C<invalid_input>).
+C<Math::RiceMath::Conv::Error::NullPointer>: A required C pointer is null. The C error kind is C<3> (C<null_pointer>). The Perl binding normally supplies the pointers itself.
 
-=item Math::RiceMath::Conv::Error::NoValue
+C<Math::RiceMath::Conv::Error::Panic>: The Rust call panicked. The C error kind is C<4> (C<panic>).
 
-A required length cannot fit in C<size_t>. The C error kind is C<2> (C<no_value>).
+C<Math::RiceMath::Conv::Error::UnknownError>: The C library reports an unknown error. The kind is C<5> (C<unknown_error>).
 
-=item Math::RiceMath::Conv::Error::NullPointer
+C<Math::RiceMath::Conv::Error::LibraryNotFound>: The loader cannot find the shared library. An explicit C<RICEMATH_CONV_LIB> path must name an existing file. This error has a message, without C status or detail fields.
 
-A required C pointer is null. The C error kind is C<3> (C<null_pointer>). The Perl binding normally supplies the pointers itself.
-
-=item Math::RiceMath::Conv::Error::Panic
-
-The Rust call panicked. The C error kind is C<4> (C<panic>).
-
-=item Math::RiceMath::Conv::Error::UnknownError
-
-The C library reports an unknown error. The kind is C<5> (C<unknown_error>).
-
-=item Math::RiceMath::Conv::Error::LibraryNotFound
-
-The loader cannot find the shared library. An explicit C<RICEMATH_CONV_LIB> path must name an existing file. This error has a message, without C status or detail fields.
-
-=back
-
-The C error objects provide C<status> (the full C code), C<kind> (the low byte), C<kind_name>, C<field> (argument name), and C<reason> (the C explanation). C<position> is the zero-based C argument position when the code
-includes one. It can differ from the Perl argument position. C<expected>, C<found> and C<index> hold integer detail values when present. C<expected_value> and C<found_value> hold real detail values when present. Absent
-numeric details are C<undef>. C<message> returns readable text. String use calls C<message>. C<throw(%fields)> constructs and throws an error object. A wrong argument count uses plain C<croak> text. A C<shape> array
-without exactly two elements also uses plain C<croak> text. FFI loading and conversion failures can also raise Perl errors.
+The C error objects provide C<status> (the full C code), C<kind> (the low byte), C<kind_name>, C<field> (argument name), and C<reason> (the C explanation). C<position> is the zero-based C argument position when the code includes one. It can differ from the Perl argument position. C<expected>, C<found> and C<index> hold integer detail values when present. C<expected_value> and C<found_value> hold real detail values when present. Absent numeric details are C<undef>. C<message> returns readable text. String use calls C<message>. C<throw(%fields)> constructs and throws an error object. A wrong argument count uses plain C<croak> text. A C<shape> array without exactly two elements also uses plain C<croak> text. FFI loading and conversion failures can also raise Perl errors.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Inputs are Perl numbers. Samples and real parameters pass as C<double>. Names ending in C<_f32> pass them as C<float>. Lengths, modes, methods, flags, block sizes and iteration counts are whole numbers. Lengths use
-native C<size_t>; mode, method and flag codes use signed 32-bit integers. The binding does not supply an exact integer convolution or a complex sample type. Numeric strings use Perl and FFI numeric conversion. They do
-not request exact decimal or arbitrary precision arithmetic. Floating conversion can round a value before the core sees it. Use whole numbers that fit the native integer type for lengths and counts.
+Inputs are Perl numbers. Samples and real parameters pass as C<double>. Names ending in C<_f32> pass them as C<float>. Lengths, modes, methods, flags, block sizes and iteration counts are whole numbers. Lengths use native C<size_t>; mode, method and flag codes use signed 32-bit integers. The binding does not supply an exact integer convolution or a complex sample type. Numeric strings use Perl and FFI numeric conversion. They do not request exact decimal or arbitrary precision arithmetic. Floating conversion can round a value before the core sees it. Use whole numbers that fit the native integer type for lengths and counts.
 
-Length and method answers are checked for exact equality. Sample results are checked against high-precision and independent reference values. The Rust validation covers 3395 cases, including expected errors. The largest
-observed error is C<4.050e+00> for C<convolve_auto> with C<f32>. Its unit is C<eps * scale + tiny>, not a percentage. Every reference case meets its stated tolerance. These observations are not a bound for every possible
-input. For the same converted inputs, the binding returns the Rust core's result bits. See L<https://github.com/ricemath/ricemath- conv/blob/HEAD/docs/perl.md> for accuracy details.
+Length and method answers are checked for exact equality. Sample results are checked against high-precision and independent reference values. The Rust validation covers 3395 cases, including expected errors. The largest observed error is C<4.050e+00> for C<convolve_auto> with C<f32>. Its unit is C<eps * scale + tiny>, not a percentage. Every reference case meets its stated tolerance. These observations are not a bound for every possible input. For the same converted inputs, the binding returns the Rust core's result bits. See L<https://github.com/ricemath/ricemath-conv/blob/HEAD/docs/perl.md> for accuracy details.
 
 =head1 SEE ALSO
 
