@@ -5,10 +5,10 @@ use strict;
 use warnings;
 use autodie;
 use Test2::V0;
-use File::Find qw(find);
-use File::Temp qw(tempfile);
-use FindBin    qw($RealBin);
-use IPC::Cmd   qw(run);
+use File::Find   qw(find);
+use File::Temp   qw(tempfile);
+use FindBin      qw($RealBin);
+use IPC::Cmd     qw(run);
 use Pod::Checker ();
 use lib "$RealBin/../lib";
 use Math::RiceMath::Conv      ();
@@ -51,9 +51,10 @@ subtest 'Given all modules, when Pod::Checker runs, then errors and warnings are
 
 subtest 'Given the main POD, when inspected, then CPAN sections are complete and ordered' => sub {
     my @required = (
-        'NAME',         'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION',
-        'EXPORTS',      'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY',
-        'SEE ALSO',     'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+        'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+        'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+        'COPYRIGHT AND LICENSE',
     );
     my @headings = $pod =~ /^=head1\s+([^\n]+)$/gmx;
     is \@headings, \@required, 'all 13 sections in order';
@@ -73,12 +74,12 @@ subtest 'Given the SYNOPSIS, when executed, then it prints calculated results' =
     ok defined $section, 'SYNOPSIS found';
     return if !defined $section;
     my @blocks = $section =~ /((?:^[ \t]+[^\n]*\n|^\n)+)/gmx;
-    my $code = join q{}, grep { /\S/x } @blocks;
+    my $code   = join q{}, grep {/\S/x} @blocks;
     $code =~ s/^[ \t]{4}//gmx;
-    like $code, qr/use\s+strict\s*;/x, 'strict is enabled';
-    like $code, qr/use\s+warnings\s*;/x, 'warnings are enabled';
-    like $code, qr/use\s+Math::RiceMath::Conv\s+qw\(/x, 'functions are imported';
-    unlike $code, qr/\$VERSION/x, 'example does not just print VERSION';
+    like $code,   qr/use\s+strict\s*;/x,                  'strict is enabled';
+    like $code,   qr/use\s+warnings\s*;/x,                'warnings are enabled';
+    like $code,   qr/use\s+Math::RiceMath::Conv\s+qw\(/x, 'functions are imported';
+    unlike $code, qr/\$VERSION/x,                         'example does not just print VERSION';
     my @calls = grep { $code =~ /\b\Q$_\E\s*\(/x } @Math::RiceMath::Conv::EXPORT_OK;
     ok @calls >= 2, 'at least two public functions are called';
 
