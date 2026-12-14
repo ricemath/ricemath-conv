@@ -266,6 +266,7 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/exampl
 target/capi/example-static > target/capi/example.static.out
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example.shared.out
 diff -u target/capi/example.expected target/capi/example.static.out
+node --test capi/tests/page_examples.mjs
 diff -u target/capi/example.expected target/capi/example.shared.out
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
