@@ -10,14 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-conv-rust/go/internal/fixture"
+	"ricemath.com/conv/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	for line := range strings.SplitSeq(string(data), "\n") {
 		if strings.HasPrefix(line, "version = ") {
 			if strings.TrimPrefix(line, "version = ") != `"`+Version+`"` {
@@ -64,7 +61,7 @@ func TestFixtureTables(t *testing.T) {
 		{"values_f32.tsv", "function case kind mode param x k out error o tol scale xr", 702},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			table, err := fixture.Read("../tests/fixtures/" + tc.name)
+			table, err := fixture.Read("testdata/fixtures/" + tc.name)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -41,8 +41,8 @@ func goRun(t *testing.T, source string) string {
 	t.Helper()
 	root := must(os.Getwd())
 	dir := t.TempDir()
-	module := "module example\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-conv-rust/go v0.0.0\n\n" +
-		"replace github.com/ricemath/ricemath-conv-rust/go => " + root + "\n"
+	module := "module example\n\ngo 1.24\n\nrequire ricemath.com/conv v0.0.0\n\n" +
+		"replace ricemath.com/conv => " + root + "\n"
 	for name, text := range map[string]string{"go.mod": module, "main.go": source} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
 			t.Fatal(err)
@@ -62,7 +62,7 @@ func goRun(t *testing.T, source string) string {
 func exampleProgram(helpers string, examples []pageExample) string {
 	var b strings.Builder
 	b.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n\n" +
-		"\tconv \"github.com/ricemath/ricemath-conv-rust/go\"\n)\n\n" +
+		"\tconv \"ricemath.com/conv\"\n)\n\n" +
 		"var (\n\t_ = errors.Is\n\t_ = os.Exit\n\t_ = strings.Join\n)\n\n")
 	b.WriteString(helpers + "\n\n")
 	for i, e := range examples {
@@ -143,7 +143,7 @@ func perlHeading(name string) string {
 // TestPerlPageMatchesGoReplay replays each Perl example through the Go port: the same
 // call with the same numbers must print the same text as docs/perl.md shows.
 func TestPerlPageMatchesGoReplay(t *testing.T) {
-	perl := pageExamples(string(must(os.ReadFile("../docs/perl.md"))))
+	perl := pageExamples(string(repoFile(t, "docs/perl.md")))
 	goPage := pageExamples(string(must(os.ReadFile("README.md"))))
 	byName := map[string]string{}
 	for _, e := range goPage {

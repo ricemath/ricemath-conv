@@ -19,15 +19,15 @@ The Go package `conv` is not released today. `go get` does not work yet. Build i
 - Step 2: in the `go.mod` file of your program, add a `require` line and a local `replace` line. Change the path to your clone:
 
 ```go
-require github.com/ricemath/ricemath-conv-rust/go v0.0.0
+require ricemath.com/conv v0.0.0
 
-replace github.com/ricemath/ricemath-conv-rust/go => ../ricemath-conv-rust/go
+replace ricemath.com/conv => ../ricemath-conv-rust/go
 ```
 
 - Step 3: import it. The package name is `conv`:
 
 ```go
-import conv "github.com/ricemath/ricemath-conv-rust/go"
+import conv "ricemath.com/conv"
 ```
 
 ## Quick start
@@ -40,7 +40,7 @@ package main
 import (
 	"fmt"
 
-	conv "github.com/ricemath/ricemath-conv-rust/go"
+	conv "ricemath.com/conv"
 )
 
 func main() {
@@ -70,7 +70,7 @@ import (
 	"errors"
 	"fmt"
 
-	conv "github.com/ricemath/ricemath-conv-rust/go"
+	conv "ricemath.com/conv"
 )
 
 func main() {

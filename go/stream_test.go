@@ -2,8 +2,6 @@ package conv
 
 import (
 	"math"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -60,7 +58,7 @@ func replayStream[T Float](t *testing.T) {
 	wantCounts(t, "overlap_save", r, 20, 4, 16)
 	name := strings.Replace(fileOf[T](), "values", "direct_fir", 1)
 	var all []floatRow
-	for _, line := range strings.Split(string(must(os.ReadFile(filepath.Clean("../tests/data/"+name)))), "\n") {
+	for _, line := range strings.Split(string(repoFile(t, "tests/data/"+name)), "\n") {
 		if line != "" && !strings.HasPrefix(line, "#") {
 			all = append(all, floatRowOf(strings.Split(line, "\t")))
 		}

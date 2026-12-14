@@ -8,11 +8,10 @@ import (
 	"errors"
 	"math"
 	"math/bits"
-	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-conv-rust/go/internal/fixture"
+	"ricemath.com/conv/internal/fixture"
 )
 
 type rf = Real[float64]
@@ -351,7 +350,7 @@ func TestCircularConvolve2dReferenceRows(t *testing.T) {
 		if small {
 			name = "circular_2d_f32.tsv"
 		}
-		tab := must(fixture.Read(filepath.Join("..", "tests", "data", name)))
+		tab := must(fixture.Read(repoPath(t, "tests/data/"+name)))
 		// The file has no column line: its first data row is read as one.
 		all := append([][]string{tab.Columns}, tab.Rows...)
 		counts := [3]int{}

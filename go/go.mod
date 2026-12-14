@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-conv-rust/go
+module ricemath.com/conv
 
 go 1.24
