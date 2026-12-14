@@ -117,8 +117,8 @@ func TestReadmeGoExamplesRunAndMatch(t *testing.T) {
 func TestReadmeGoQuickStartProgramsRunAndMatch(t *testing.T) {
 	page := string(must(os.ReadFile("README.md")))
 	programs := programPattern.FindAllStringSubmatch(page, -1)
-	if len(programs) != 2 {
-		t.Fatalf("want two complete programs, found %d", len(programs))
+	if len(programs) != 3 {
+		t.Fatalf("want three complete programs, found %d", len(programs))
 	}
 	for _, program := range programs {
 		got := strings.TrimRight(goRun(t, program[1]), "\n")

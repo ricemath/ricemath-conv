@@ -17,13 +17,13 @@ The pure Go port covers every public Rust function in this checkout.
 
 ## Use
 
-The module path is `ricemath.com/conv`; its package name is `conv`. It requires Go 1.24 or newer and uses the standard library only. It is not published. Clone the repository, then add a local `replace` line in your application's `go.mod`, adjusting the clone path:
+The module path is `ricemath.com/conv`; its package name is `conv`. It requires Go 1.24 or newer and uses the standard library only. Install it from the module proxy:
 
-```go
-require ricemath.com/conv v0.0.0
-
-replace ricemath.com/conv => ../ricemath-conv-rust/go
+```sh
+go get ricemath.com/conv@latest
 ```
+
+The README of the module is in [go/README.md](../go/README.md).
 
 Import it with:
 

@@ -1,8 +1,10 @@
-# conv, for Go
+# conv
+
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/conv.svg)](https://pkg.go.dev/ricemath.com/conv)
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-conv/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-conv/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#vb)
 
-This library helps a program work with a list of measurements.
+This library is a Go port of the Rust crate of this repository. It helps a program work with a list of measurements.
 It can smooth sudden changes in the list.
 It can find where a known pattern best matches the measurements.
 It can also estimate the original measurements after a known effect has spread them out.
@@ -11,23 +13,48 @@ People who write measurement, sound, and control programs can use it.
 
 ## Install
 
-The Go package `conv` is not released today. `go get` does not work yet. Build it from a checkout of the repository.
+Run this command in your module:
 
-- Go version: 1.24 or newer.
-- Platforms: any platform that Go supports. The package uses only the Go standard library. It is built and tested for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
-- Step 1: clone the repository.
-- Step 2: in the `go.mod` file of your program, add a `require` line and a local `replace` line. Change the path to your clone:
-
-```go
-require ricemath.com/conv v0.0.0
-
-replace ricemath.com/conv => ../ricemath-conv-rust/go
+```sh
+go get ricemath.com/conv@latest
 ```
 
-- Step 3: import it. The package name is `conv`:
+- Go version: 1.24 or newer.
+- No cgo and no other module is needed. The package uses only the Go standard library. It is built and tested for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
+- Import it. The package name is `conv`:
 
 ```go
-import conv "ricemath.com/conv"
+import "ricemath.com/conv"
+```
+
+More steps are in [INSTALL.md](INSTALL.md).
+
+## Example
+
+This program sizes a full output:
+
+```go
+package main
+
+import (
+	"fmt"
+
+	conv "ricemath.com/conv"
+)
+
+func main() {
+	n, err := conv.OutputLen(1, 1, conv.ModeFull)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("samples=%d\n", n)
+}
+```
+
+Printed result:
+
+```text
+samples=1
 ```
 
 ## Quick start
@@ -2030,11 +2057,13 @@ The largest error that was seen is 4.050e+00. It is for `convolve_auto` with `f3
 
 The Go package follows the steps of the Rust code, but it can differ from Rust in the last bits. Go computes `float32` results in `float64` and then rounds them. The Go tests replay the same cases and keep every result inside its tolerance.
 
+## Versions
+
+Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate that this module ports. Version 0 makes no stability promise: the API can change before version 1. The list of changes is in [CHANGELOG.md](CHANGELOG.md).
+
 ## Release notes
 
-The Go package is not released. `go get` does not work yet. Build from a checkout as the Install section shows.
-
-The Go package has these features of the library, as first released in the Rust crate 0.1.0 (2026-12-07):
+The Go package has these features of the library:
 
 - The library filters a signal with direct sums, a fast Fourier transform (FFT), or overlap-add, which filters smaller blocks.
 - It finds where a known pattern matches a signal with correlation.
@@ -2043,11 +2072,19 @@ The Go package has these features of the library, as first released in the Rust 
 - It estimates a signal before a known circular filter with a Wiener filter and a supplied signal-to-noise ratio.
 - It has helper functions that tell you how much output and scratch space to supply.
 
-The full list of releases for all languages is in [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blob/main/CHANGELOG.md).
-
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conv/issues).
+
+## Documentation
+
+- API reference: https://pkg.go.dev/ricemath.com/conv
+- Guide: https://github.com/ricemath/ricemath-conv/blob/HEAD/docs/go.md
+- How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md)
+
+## Licence
+
+The licence is MIT OR Apache-2.0, at your option. The texts are in [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 
 ## Technical notes
 
