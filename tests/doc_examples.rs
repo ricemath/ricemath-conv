@@ -329,7 +329,7 @@ fn readme_example_overlapsave_new() -> Result<(), Box<dyn Error>> {
     let k = [0.5_f64, 0.5];
     let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), 4)?];
     let mut history = [0.0_f64; 1];
-    let os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
+    let _os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
     println!("filter ready, history length {}", history.len());
     check_readme_example("### `OverlapSave::new`", 0);
     Ok(())
@@ -373,7 +373,7 @@ fn readme_example_directfir_new() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::stream::DirectFir;
     let k = [0.5_f64, 0.5];
     let mut history = [0.0_f64; 1];
-    let fir = DirectFir::new(&k, &mut history)?;
+    let _fir = DirectFir::new(&k, &mut history)?;
     println!("filter ready, history length {}", history.len());
     check_readme_example("### `DirectFir::new`", 0);
     Ok(())
