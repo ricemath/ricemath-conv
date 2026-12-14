@@ -73,15 +73,15 @@ subtest 'Given the CPAN workflow, when inspected, then release uploads are tag-o
     my $text = do { local $/ = undef; <$handle> };
     close $handle;
 
-    like $text, qr/tags:\s*\[[^\]]*v\*[^\]]*perl-v\*/s, 'v* and perl-v* tags trigger the workflow';
-    like $text, qr/^\s*workflow_dispatch:\s*$/m, 'manual runs are available';
-    like $text, qr/environment:\s*cpan/, 'publish uses the cpan environment';
-    like $text, qr/fastapi\.metacpan\.org\/v1\/release\/Math-RiceMath-Conv-/,
+    like $text, qr{tags:\s*\[[^\]]*v\*[^\]]*perl-v\*}xs, 'v* and perl-v* tags trigger the workflow';
+    like $text, qr{^\s*workflow_dispatch:\s*$}xm, 'manual runs are available';
+    like $text, qr{environment:\s*cpan}x, 'publish uses the cpan environment';
+    like $text, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-Conv-}x,
         'publish checks MetaCPAN for duplicates';
     like $text,
-        qr/if:\s*github\.event_name\s*==\s*'push'.*?cpan-upload/s,
+        qr{if:\s*github\.event_name\s*==\s*'push'.*?cpan-upload}xs,
         'cpan-upload is inside a push-gated publish job';
-    unlike $text, qr/if:\s*github\.event_name\s*==\s*'workflow_dispatch'.*?cpan-upload/s,
+    unlike $text, qr{if:\s*github\.event_name\s*==\s*'workflow_dispatch'.*?cpan-upload}xs,
         'manual runs do not upload';
 };
 

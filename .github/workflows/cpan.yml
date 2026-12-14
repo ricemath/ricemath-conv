@@ -58,22 +58,27 @@ jobs:
             echo "tag version '$want' does not match distribution version '$have'" >&2
             exit 1
           fi
-      - name: Skip if MetaCPAN already has this release
+      - name: Check MetaCPAN for an existing release
+        id: metacpan
         shell: bash
         run: |
           version=$(basename dist/Math-RiceMath-Conv-*.tar.gz | sed -E 's/^Math-RiceMath-Conv-(.*)\.tar\.gz$/\1/')
           status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Conv-$version")
           if [ "$status" = 200 ]; then
-            echo "Math::RiceMath::Conv $version already exists on MetaCPAN"
+            echo "Math::RiceMath::Conv $version already exists on MetaCPAN; skipping upload"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [ "$status" != 404 ]; then
             echo "MetaCPAN returned HTTP $status" >&2
             exit 1
           fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
       - name: Install CPAN uploader
+        if: steps.metacpan.outputs.skip != 'true'
         run: cpanm --notest CPAN::Uploader
       - name: Upload to CPAN
+        if: steps.metacpan.outputs.skip != 'true'
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
