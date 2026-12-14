@@ -19,11 +19,7 @@ The Perl module `Math::RiceMath::Conv` (version 0.1.1) is not on CPAN. Build it 
 - Step 2: install `FFI::Platypus` (version 2.00 or newer). It is the only run-time dependency. The tests also need `Test2::V0`.
 - Step 3: run a script with `perl -Iperl/lib script.pl`.
 - To use another library file, set the variable `RICEMATH_CONV_LIB` to its path. A missing library throws `Math::RiceMath::Conv::Error::LibraryNotFound`.
-- Import the names that you need:
-
-```perl
-use Math::RiceMath::Conv qw(convolve);
-```
+- Import the names that you need, for example `use Math::RiceMath::Conv qw(convolve);`.
 
 ## Quick start
 
