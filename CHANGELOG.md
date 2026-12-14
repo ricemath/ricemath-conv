@@ -1,26 +1,38 @@
-# Changelog
+# Release notes
 
-## Unreleased
+For packages built from this checkout, use the build steps on the
+[Go](docs/go.md), [C](docs/c-api.md), [Perl](docs/perl.md),
+[MATLAB and Octave](docs/matlab.md), or [Excel](docs/excel.md) page.
+These packages have no registry release listed here.
+Go is not released: `go get` does not work yet.
 
-- `capi/`: a C library of 65 functions (static and shared library, generated header, example), described in `docs/c-api.md`; not published.
-- `wasm/`: a WebAssembly module of 31 functions with a JavaScript wrapper and a Node example, described in `docs/wasm.md`; not published.
-- `python/`: a ctypes package over the C library with tests (fixture replay, threads) and an example, described in `docs/python.md`; not published.
+## Python 0.1.1 — 2026-12-13
 
-## 0.1.0 (not yet published)
+- Install the Python package as `pyrmathconv` from PyPI.
+- Filter signals, find pattern matches, and estimate a signal before filtering through the C library.
+- Use real or complex samples. Supply Python lists or compatible arrays.
+- See [the Python guide](docs/python.md) for use and error handling.
 
-- Repository seeded (gate, rules, licences, lint standard v1).
-- Shared API: the sealed `Float` trait (f32, f64, libm `sqrt`, `hypot`), `Complex`, the sealed `Sample`
-  trait (f32, f64, `Complex<f32>`, `Complex<f64>`), `Error`, `Mode`, `Method`, the length helpers
-  (`output_len`, `fft_len`, `fft_scratch_len`, `oa_block_len`, `oa_scratch_len`, `stream_scratch_len`,
-  `wiener_scratch_len`) and a private iterative radix-2 FFT.
-- `direct`: `convolve`, `correlate`; `fftconv`: `fftconvolve`, `fftcorrelate`; unit tests and the replay
-  of every fixture row.
-- Stub modules and specs for the other 10 functions; fixtures for all 21 functions from an mpmath and
-  `Fraction` oracle with an independent second route; fixture and spec checks in the gate.
-- Release 0.1 functions: `convolve`, `correlate`, `fftconvolve`, `fftcorrelate`, `circular_convolve`,
-  `circular_correlate`, `oaconvolve`, `oacorrelate`, `OverlapSave` and `overlap_save`, `convolve_auto`,
-  `correlate_auto`, `method_cost`, `choose_method`, `wiener_deconvolve`, and the length helpers; all
-  at the crate root.
-- Validation report `docs/validation-report.json` (made by `examples/validation_report.rs`, compared by
-  the gate): the largest route O error of each function for f64 and f32.
-- Version 0.1.0; `publish = false` stays until the owner publishes.
+## JavaScript 0.1.1 — 2026-12-10
+
+- Install `@ricemath/conv` from npm for JavaScript or TypeScript.
+- Use the WebAssembly module through the JavaScript wrapper for signal filtering and recovery.
+- See [the JavaScript guide](wasm/js/README.md) for setup and an example.
+
+## Rust 0.1.1 — 2026-12-08
+
+- Use the `ricemath-conv` crate from crates.io.
+- This patch release keeps the convolution, correlation, streaming, and recovery API of 0.1.0.
+
+## Rust 0.1.0 — 2026-12-07
+
+- Filter a signal with direct sums, a fast Fourier transform (FFT), or overlap-add, which filters smaller blocks.
+- Find where a known pattern matches a signal with correlation.
+- Select all outputs with `Full`, keep the signal length with `Same`, or keep only positions where the kernel fits with `Valid`.
+- Filter or compare repeating signals with circular convolution and correlation.
+- Filter incoming blocks with `OverlapSave`, or call `overlap_save` for a complete record.
+- Let `convolve_auto` or `correlate_auto` choose a method from a fixed estimate of the work.
+- Estimate a signal before a known circular filter with `wiener_deconvolve` and a supplied signal-to-noise ratio.
+- Use length helpers to reserve output and temporary work space. All main functions are available at the crate root.
+- Use `f32`, `f64`, or complex samples. The library allocates no memory and supports `no_std` without the default `std` feature.
+- Check `Error::InvalidInput` for an invalid argument or `Error::NoValue` for a length that is too large.
