@@ -1,7 +1,7 @@
 //! README examples and documentation acceptance checks.
 
+use core::cell::RefCell;
 use core::error::Error;
-use std::cell::RefCell;
 use std::fs;
 
 thread_local! {
@@ -12,7 +12,7 @@ thread_local! {
 macro_rules! println {
     ($($t:tt)*) => {
         PRINTED.with(|p| {
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             let _ = writeln!(p.borrow_mut(), $($t)*);
         })
     };
@@ -330,7 +330,6 @@ fn readme_example_overlapsave_new() -> Result<(), Box<dyn Error>> {
     let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), 4)?];
     let mut history = [0.0_f64; 1];
     let os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
-    drop(os);
     println!("filter ready, history length {}", history.len());
     check_readme_example("### `OverlapSave::new`", 0);
     Ok(())
@@ -375,7 +374,6 @@ fn readme_example_directfir_new() -> Result<(), Box<dyn Error>> {
     let k = [0.5_f64, 0.5];
     let mut history = [0.0_f64; 1];
     let fir = DirectFir::new(&k, &mut history)?;
-    drop(fir);
     println!("filter ready, history length {}", history.len());
     check_readme_example("### `DirectFir::new`", 0);
     Ok(())
