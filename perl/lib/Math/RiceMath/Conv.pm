@@ -219,7 +219,7 @@ count and samples:
 
 =head2 convolve
 
-Combines nearby measurements with your chosen weights. Use it to smooth a record or apply a known filter. Returns the number of samples written to C<out>, for the chosen mode.
+Combines nearby measurements with your chosen weights. Returns the number of samples written to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least
 C<output_len(scalar @x, scalar @k, mode)> samples. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -237,7 +237,7 @@ Same inputs, limits, return type, errors and example setup as L</convolve>. Samp
 
 =head2 correlate
 
-Shows where a known pattern matches your measurements. Use it to compare the pattern at each possible shift. Returns the number of samples written to C<out>, for the chosen mode.
+Shows where a known pattern matches your measurements. Returns the number of samples written to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least
 C<output_len(scalar @x, scalar @k, mode)> samples. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -255,7 +255,7 @@ Same inputs, limits, return type, errors and example setup as L</correlate>. Sam
 
 =head2 fftconvolve
 
-Applies your filter to a whole signal with a fast transform. Use it when direct filtering would need too many sums. Returns the number of samples written to C<out>, for the chosen mode.
+Applies your filter to a whole signal with a fast transform. Returns the number of samples written to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least
 C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -273,7 +273,7 @@ Same inputs, limits, return type, errors and example setup as L</fftconvolve>. S
 
 =head2 fftcorrelate
 
-Compares a pattern with a whole signal with a fast transform. Use it to search a long record for a match. Returns the number of samples written to C<out>, for the chosen mode.
+Compares a pattern with a whole signal with a fast transform. Returns the number of samples written to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least
 C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -291,7 +291,7 @@ Same inputs, limits, return type, errors and example setup as L</fftcorrelate>. 
 
 =head2 oaconvolve
 
-Filters a long record in smaller pieces. Use it when the filter is short compared with the record. Returns the number of samples written to C<out>, for the chosen mode.
+Filters a long record in smaller pieces. Returns the number of samples written to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least
 C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<oa_scratch_len(scalar @x, scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -309,7 +309,7 @@ Same inputs, limits, return type, errors and example setup as L</oaconvolve>. Sa
 
 =head2 oacorrelate
 
-Searches a long record for a short pattern in smaller pieces. Use it to avoid one transform of the whole record. Returns the number of samples written to C<out>, for the chosen mode.
+Searches a long record for a short pattern in smaller pieces. Returns the number of samples written to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least
 C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<oa_scratch_len(scalar @x, scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -327,8 +327,7 @@ Same inputs, limits, return type, errors and example setup as L</oacorrelate>. S
 
 =head2 convolve_auto
 
-Applies your filter and chooses how to do the work. Use it when you want the library to choose a method from the input sizes. Returns the number of samples written to C<out>, for the chosen
-mode.
+Applies your filter and chooses how to do the work. Returns the number of samples written to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least
 C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>; required even for a direct choice. Errors: C<InvalidInput> or C<NoValue>, as
@@ -347,7 +346,7 @@ Same inputs, limits, return type, errors and example setup as L</convolve_auto>.
 
 =head2 correlate_auto
 
-Finds pattern matches and chooses how to do the work. Use it when you do not want to choose a comparison method. Returns the number of samples written to C<out>, for the chosen mode.
+Finds pattern matches and chooses how to do the work. Returns the number of samples written to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs C<scalar @k <= scalar @x>. C<out>: at least
 C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x, scalar @k)>; required even for a direct choice. Errors: C<InvalidInput> or C<NoValue>, as
@@ -366,7 +365,7 @@ Same inputs, limits, return type, errors and example setup as L</correlate_auto>
 
 =head2 circular_convolve
 
-Filters a repeating record. Use it when the end of the record must join its start. Writes and returns C<scalar @x> samples in C<U·V>.
+Filters a repeating record. Writes and returns C<scalar @x> samples in C<U·V>.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: nonempty and no longer than C<x>. C<out>: at least C<scalar @x> samples. Errors: C<InvalidInput> or C<NoValue>, as defined
 above.
@@ -402,7 +401,7 @@ Same inputs, limits, return type, errors and example setup as L</circular_correl
 
 =head2 circular_convolve_2d
 
-Filters a grid whose opposite edges join. Use it for a repeating surface or image. Writes and returns C<scalar @x> samples in C<U·V>.
+Filters a grid whose opposite edges join. Writes and returns C<scalar @x> samples in C<U·V>.
 
 C<x>: a nonempty row-major grid; sample values are not restricted. C<k>: a nonempty row-major grid; each grid dimension must fit inside the corresponding signal dimension. C<out>: at least
 C<scalar @x> samples. C<rows>: positive and divides C<scalar @x> exactly. C<k_rows>: positive and divides C<scalar @k> exactly. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -438,7 +437,7 @@ Same inputs, limits, return type, errors and example setup as L</circular_correl
 
 =head2 convolve_batch
 
-Filters several separate records with one set of weights. Use it when the records have different lengths. Writes each record result in record order and returns their total sample count.
+Filters several separate records with one set of weights. Writes each record result in record order and returns their total sample count.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit every record. C<out>:
 space for the sum of C<output_len> over all records. C<lens>: nonempty, all positive, with a checked sum equal to C<scalar @x>. C<scratch>: at least C<fft_scratch_len(max(lens), scalar @k)>.
@@ -458,8 +457,7 @@ Same inputs, limits, return type, errors and example setup as L</convolve_batch>
 
 =head2 correlate_batch
 
-Finds pattern matches in several separate records with one set of weights. Use it when the records have different lengths. Writes each record result in record order and returns their total
-sample count.
+Finds pattern matches in several separate records with one set of weights. Writes each record result in record order and returns their total sample count.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit every record. C<out>:
 space for the sum of C<output_len> over all records. C<lens>: nonempty, all positive, with a checked sum equal to C<scalar @x>. C<scratch>: at least C<fft_scratch_len(max(lens), scalar @k)>.
@@ -479,8 +477,7 @@ Same inputs, limits, return type, errors and example setup as L</correlate_batch
 
 =head2 convolve_axis
 
-Filters each row or column of a grid separately. Use it when you want to work in only one direction. Writes a row-major grid with the selected dimension replaced by its output length;
-returns the total sample count.
+Filters each row or column of a grid separately. Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit the selected axis. C<out>:
 at least the product of the unchanged dimension and C<output_len(shape[axis], scalar @k, mode)>. C<shape>: exactly C<[rows, cols]>, both positive; their checked product equals C<scalar @x>.
@@ -501,8 +498,7 @@ Same inputs, limits, return type, errors and example setup as L</convolve_axis>.
 
 =head2 correlate_axis
 
-Finds pattern matches in each row or column of a grid separately. Use it when you want to work in only one direction. Writes a row-major grid with the selected dimension replaced by its
-output length; returns the total sample count.
+Finds pattern matches in each row or column of a grid separately. Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs the kernel to fit the selected axis. C<out>:
 at least the product of the unchanged dimension and C<output_len(shape[axis], scalar @k, mode)>. C<shape>: exactly C<[rows, cols]>, both positive; their checked product equals C<scalar @x>.
@@ -523,7 +519,7 @@ Same inputs, limits, return type, errors and example setup as L</correlate_axis>
 
 =head2 overlap_save
 
-Filters a complete record with the stream filter. Use it when you need the full result in one call. Writes and returns C<scalar @x + scalar @k - 1> samples and resets history.
+Filters a complete record with the stream filter. Writes and returns C<scalar @x + scalar @k - 1> samples and resets history.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<out>: at least C<scalar @x + scalar @k - 1> samples. C<history>:
 exactly C<scalar @k - 1> elements. C<block>: at least 1. C<scratch>: at least C<stream_scratch_len(scalar @k, block)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -542,7 +538,7 @@ Same inputs, limits, return type, errors and example setup as L</overlap_save>. 
 
 =head2 direct_fir
 
-Filters a complete record with the stream filter. Use it when you need the full result in one call. Writes and returns C<scalar @x + scalar @k - 1> samples and resets history.
+Filters a complete record with the stream filter. Writes and returns C<scalar @x + scalar @k - 1> samples and resets history.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<out>: at least C<scalar @x + scalar @k - 1> samples. C<history>:
 exactly C<scalar @k - 1> elements. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -560,8 +556,7 @@ Same inputs, limits, return type, errors and example setup as L</direct_fir>. Sa
 
 =head2 wiener_deconvolve
 
-Estimates a record before a known filter changed it. Use it when you know one noise level for the whole repeating record. Writes and returns C<scalar @y> estimated samples in C<U>; the model
-joins the end to the start.
+Estimates a record before a known filter changed it. Writes and returns C<scalar @y> estimated samples in C<U>; the model joins the end to the start.
 
 C<y>: length is a nonzero power of two; sample values are not restricted. C<k>: between 1 and C<scalar @y> elements; sample values are not restricted. C<snr>: no unit; finite and greater
 than zero. C<out>: at least C<scalar @y> samples. C<scratch>: at least C<wiener_scratch_len(scalar @y)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -580,8 +575,7 @@ Same inputs, limits, return type, errors and example setup as L</wiener_deconvol
 
 =head2 wiener_deconvolve_nsr
 
-Estimates a record before filtering with a different noise level for each frequency. Use it when some frequency ranges are noisier than others. Writes and returns C<scalar @y> estimated
-samples in C<U>; the model joins the end to the start.
+Estimates a record before filtering with a different noise level for each frequency. Writes and returns C<scalar @y> estimated samples in C<U>; the model joins the end to the start.
 
 C<y>: length is a nonzero power of two; sample values are not restricted. C<k>: between 1 and C<scalar @y> elements; sample values are not restricted. C<nsr>: no unit; exactly C<scalar @y>
 finite positive values in FFT bin order. C<out>: at least C<scalar @y> samples. C<scratch>: at least C<wiener_scratch_len(scalar @y)>. Errors: C<InvalidInput> or C<NoValue>, as defined
@@ -619,8 +613,7 @@ Same inputs, limits, return type, errors and example setup as L</tikhonov_gcv>. 
 
 =head2 richardson_lucy
 
-Estimates a nonnegative record before a known filter spread it out. Use it when negative measurements have no meaning and you want repeated corrections. Writes and returns C<scalar @y>
-estimated samples in C<U> for a circular filter model.
+Estimates a nonnegative record before a known filter spread it out. Writes and returns C<scalar @y> estimated samples in C<U> for a circular filter model.
 
 C<y>: nonempty, finite, and nonnegative. C<k>: nonempty, finite, nonnegative, no longer than C<y>, and with sum greater than zero. C<iterations>: at least 1; no unit. C<out>: at least
 C<scalar @y> samples. C<scratch>: at least C<2 * scalar @y> samples. Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -638,8 +631,8 @@ Same inputs, limits, return type, errors and example setup as L</richardson_lucy
 
 =head2 method_cost
 
-Estimates how much arithmetic a filter method will need. Use it to compare methods before you reserve work space. Returns an estimated real-operation count, capped at C<size_t maximum>; it
-is not a time in seconds. Direct counts saturate without failure.
+Estimates how much arithmetic a filter method will need. Returns an estimated real-operation count, capped at C<size_t maximum>; it is not a time in seconds. Direct counts saturate without
+failure.
 
 C<method>: C<0> direct, C<1> FFT, or C<2> overlap-add. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. Errors:
 C<InvalidInput> or C<NoValue>, as defined above.
@@ -655,8 +648,8 @@ Same inputs, limits, return type, errors and example setup as L</method_cost>. S
 
 =head2 choose_method
 
-Suggests a filter method from the record and filter sizes. Use it when you want a repeatable choice without timing runs. Returns integer code C<0> (direct), C<1> (FFT), or C<2> (overlap-
-add); ties prefer them in that order. A false C<finite> selects C<0>. Unavailable transform sizes are skipped.
+Suggests a filter method from the record and filter sizes. Returns integer code C<0> (direct), C<1> (FFT), or C<2> (overlap- add); ties prefer them in that order. A false C<finite> selects
+C<0>. Unavailable transform sizes are skipped.
 
 C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. C<finite>: C<0> if any sample is not finite, otherwise C<1>.
 Errors: C<InvalidInput> or C<NoValue>, as defined above.
@@ -672,8 +665,7 @@ Same inputs, limits, return type, errors and example setup as L</choose_method>.
 
 =head2 output_len
 
-Tells you how much output space your chosen part of the result needs. Call it before you make the output buffer. Returns a sample count: C<nx + nk - 1> for Full, C<nx> for Same, or C<nx - nk
-+ 1> for Valid.
+Tells you how much output space your chosen part of the result needs. Returns a sample count: C<nx + nk - 1> for Full, C<nx> for Same, or C<nx - nk + 1> for Valid.
 
 C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<mode>: C<Valid> requires C<nk <= nx>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
@@ -688,8 +680,7 @@ Same inputs, limits, return type, errors and example setup as L</output_len>. Sa
 
 =head2 fft_len
 
-Tells you how long a transform must be to filter the whole record. Use it to understand the transform size before processing. Returns the smallest power of two at least C<nx + nk - 1>, in
-samples.
+Tells you how long a transform must be to filter the whole record. Returns the smallest power of two at least C<nx + nk - 1>, in samples.
 
 C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
@@ -704,7 +695,7 @@ Same inputs, limits, return type, errors and example setup as L</fft_len>. Sampl
 
 =head2 fft_scratch_len
 
-Tells you how much work space a whole-record transform needs. Use it before FFT or automatic filtering. Returns C<2 * L + L / 2> complex elements, where C<L = fft_len(nx, nk)>.
+Tells you how much work space a whole-record transform needs. Returns C<2 * L + L / 2> complex elements, where C<L = fft_len(nx, nk)>.
 
 C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
@@ -719,8 +710,8 @@ Same inputs, limits, return type, errors and example setup as L</fft_scratch_len
 
 =head2 oa_block_len
 
-Tells you the transform size for filtering in smaller pieces. Use it when you need to plan overlap-add work. Returns an FFT length C<N> in samples. It is the smaller of C<fft_len(nx, nk)>
-and the next power of two at least C<8 * nk>; if the latter cannot fit, it uses the full FFT length. Each block holds C<N - nk + 1> input samples.
+Tells you the transform size for filtering in smaller pieces. Returns an FFT length C<N> in samples. It is the smaller of C<fft_len(nx, nk)> and the next power of two at least C<8 * nk>; if
+the latter cannot fit, it uses the full FFT length. Each block holds C<N - nk + 1> input samples.
 
 C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
@@ -735,7 +726,7 @@ Same inputs, limits, return type, errors and example setup as L</oa_block_len>. 
 
 =head2 oa_scratch_len
 
-Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add filtering. Returns C<2 * N + N / 2> complex elements, where C<N = oa_block_len(nx, nk)>.
+Tells you how much work space piece-by-piece filtering needs. Returns C<2 * N + N / 2> complex elements, where C<N = oa_block_len(nx, nk)>.
 
 C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
@@ -750,8 +741,7 @@ Same inputs, limits, return type, errors and example setup as L</oa_scratch_len>
 
 =head2 stream_scratch_len
 
-Tells you how much work space a stream filter needs. Use it when you choose the largest input group you will send. Returns C<2 * N + N / 2> complex elements, where C<N> is the smallest power
-of two at least C<block + nk - 1>.
+Tells you how much work space a stream filter needs. Returns C<2 * N + N / 2> complex elements, where C<N> is the smallest power of two at least C<block + nk - 1>.
 
 C<nk>: at least 1. C<block>: at least 1. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
@@ -766,7 +756,7 @@ Same inputs, limits, return type, errors and example setup as L</stream_scratch_
 
 =head2 wiener_scratch_len
 
-Tells you how much work space transform-based signal recovery needs. Call it before you reserve the recovery buffer. Returns C<2 * ny + ny / 2> complex elements.
+Tells you how much work space transform-based signal recovery needs. Returns C<2 * ny + ny / 2> complex elements.
 
 C<ny>: a nonzero power of two. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
