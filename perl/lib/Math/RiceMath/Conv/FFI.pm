@@ -138,8 +138,13 @@ Math::RiceMath::Conv::FFI - Internal FFI::Platypus loader of Math::RiceMath::Con
 
 =head1 DESCRIPTION
 
-Internal. Loads the C library from C<RICEMATH_CONV_LIB>, else from
-C<target/release/libricemath_conv_capi.so> under the repository root, or throws
-C<Math::RiceMath::Conv::Error::LibraryNotFound>.
+This is the internal loader. Public callers use L<Math::RiceMath::Conv>.
+An explicit C<RICEMATH_CONV_LIB> selects the library file.
+Otherwise, the loader checks an optional C<Alien::RiceMath>, distribution
+share directories, system library paths, and the repository's C<target/release>.
+It uses the shared library name for Linux, macOS or Windows.
+An absent library throws C<Math::RiceMath::Conv::Error::LibraryNotFound>.
+The error message links to L<https://github.com/ricemath/ricemath-conv/releases>.
+L<FFI::Platypus> 2.00 or newer loads the library on the first function call.
 
 =cut
