@@ -81,7 +81,8 @@ subtest 'Given the CPAN workflow, when inspected, then release uploads are tag-o
     like $text,
         qr{if:\s*github\.event_name\s*==\s*'push'.*?cpan-upload}xs,
         'cpan-upload is inside a push-gated publish job';
-    unlike $text, qr{if:\s*github\.event_name\s*==\s*'workflow_dispatch'.*?cpan-upload}xs,
+    my $manual = qr{if:\s*github\.event_name\s*==\s*'workflow_dispatch'}x;
+    unlike $text, qr{$manual.*?cpan-upload}xs,
         'manual runs do not upload';
 };
 
