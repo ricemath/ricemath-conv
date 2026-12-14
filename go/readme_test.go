@@ -58,7 +58,7 @@ func goRun(t *testing.T, source string) string {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command(goTool(t), "run", ".")
+	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOWORK=off")
 	out, err := cmd.CombinedOutput()
