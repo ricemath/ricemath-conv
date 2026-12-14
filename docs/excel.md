@@ -1125,7 +1125,7 @@ Printed:
 |---|---|---|---|---|
 | `y` | numeric range or array constant | U | Observed samples, nonempty power-of-two length, in row order. | Observed samples, nonempty power-of-two length, in row order. Only numeric cells; omit blank and text cells. |
 | `k` | numeric range or array constant | none | Kernel samples, length 1..y length. | Kernel samples, length 1..y length. Only numeric cells; omit blank and text cells. |
-| `lambda` | numeric cell or constant | V² | Regularization parameter, finite and positive, in squared kernel units. | Regularization parameter, finite and positive, in squared kernel units. |
+| `lambda` | numeric cell or constant | squared kernel units (none for a unitless kernel) | Regularization parameter, finite and positive, in squared kernel units. | Regularization parameter, finite and positive, in squared kernel units. |
 
 **Result:** One numeric cell, in squared observation units (U²). GCV score in squared observed sample units.
 
@@ -1265,7 +1265,7 @@ dependency. Run `tools/gate.sh` from the repository root; its last line must be
   generated fixture results (`RICEMATH_CONV_WASM` and `RICEMATH_CONV_RESULTS`).
 - Build the add-in with `node excel/tools/addin.mjs build target/excel/dist`.
 
-Missing optional tools produce `SKIPPED` messages. The gate never runs `npm install`
+The gate requires its listed build and lint tools. The gate never runs `npm install`
 or the online manifest validation. Lint exceptions use only
 `// eslint-disable-next-line <rule> -- <reason>`; the gate checks the syntax.
 No exception is needed by the example or documentation tests.
