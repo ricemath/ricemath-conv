@@ -68,6 +68,8 @@ subtest 'Given the version, when checked, then it is a strict CPAN version' => s
 
 subtest 'Given the CPAN workflow, when inspected, then release uploads are tag-only' => sub {
     my $workflow = "$dist/../.github/workflows/cpan.yml";
+    return ok 1, 'workflow checks run only in the repository'
+        if !-f "$dist/../tools/gate.sh";
     ok -f $workflow, 'CPAN workflow exists';
     return if !-f $workflow;
     open my $handle, '<', $workflow;
