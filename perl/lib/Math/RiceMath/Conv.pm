@@ -176,15 +176,9 @@ Use Perl 5.20 or newer and FFI::Platypus 2.00 or newer. Install a prebuilt C<ric
 
     cpanm Math::RiceMath::Conv
 
-The library names are C<libricemath_conv_capi.so> on Linux, C<libricemath_conv_capi.dylib> on macOS, and C<ricemath_conv_capi.dll> or C<libricemath_conv_capi.dll> on Windows. To build the native library from a checkout, run:
-
-    cargo build --release -p ricemath-conv-capi
-
 =head1 EXPORTS
 
-Nothing is exported by default. Select names from C<@Math::RiceMath::Conv::EXPORT_OK>:
-
-    use Math::RiceMath::Conv qw(convolve convolve_f32 output_len);
+Nothing is exported by default. Select names from C<@Math::RiceMath::Conv::EXPORT_OK>, for example C<use Math::RiceMath::Conv qw(convolve output_len)>; see the SYNOPSIS.
 
 =head1 FUNCTIONS
 

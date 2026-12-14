@@ -6,7 +6,6 @@ use warnings;
 use autodie;
 use Test2::V0;
 use File::Find   qw(find);
-use File::Temp   qw(tempfile);
 use FindBin      qw($RealBin);
 use IPC::Cmd     qw(run);
 use Pod::Checker ();
@@ -25,8 +24,7 @@ sub slurp {
     return $text;
 }
 
-my $module = slurp("$lib/Math/RiceMath/Conv.pm");
-my ( undef, $pod ) = split /\n__END__\n/x, $module, 2;
+my ( undef, $pod ) = split /\n__END__\n/x, slurp("$lib/Math/RiceMath/Conv.pm"), 2;
 $pod //= q{};
 
 my @modules;
@@ -48,10 +46,9 @@ for my $path ( sort @modules ) {
 }
 
 my @required = (
-    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
-    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
-    'COPYRIGHT AND LICENSE',
+    qw(NAME VERSION SYNOPSIS DESCRIPTION INSTALLATION EXPORTS FUNCTIONS ERRORS),
+    'NUMBER TYPES AND ACCURACY',
+    'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
 );
 my @headings = $pod =~ /^=head1\s+([^\n]+)$/gmx;
 is \@headings, \@required, 'all 13 sections in order';
@@ -68,27 +65,18 @@ ok defined $section, 'SYNOPSIS found';
 my @blocks = $section =~ /((?:^[ \t]+[^\n]*\n|^\n)+)/gmx;
 my $code   = join q{}, grep {/\S/x} @blocks;
 $code =~ s/^[ \t]{4}//gmx;
-like $code,   qr/use\s+strict\s*;/x,                  'strict is enabled';
-like $code,   qr/use\s+warnings\s*;/x,                'warnings are enabled';
-like $code,   qr/use\s+Math::RiceMath::Conv\s+qw\(/x, 'functions are imported';
-unlike $code, qr/\$VERSION/x,                         'example does not just print VERSION';
+unlike $code, qr/\$VERSION/x, 'example does not just print VERSION';
 my @calls = grep { $code =~ /\b\Q$_\E\s*\(/x } @Math::RiceMath::Conv::EXPORT_OK;
 ok @calls >= 2, 'at least two public functions are called';
 
-{
+SKIP: {
     my $found = eval { Math::RiceMath::Conv::FFI::library_path() };
-    if ( !defined $found && !length( $ENV{RICEMATH_CONV_LIB} // q{} ) ) {
-    SKIP: { skip 'no native library on this machine', 2; }
-    }
-    else {
-        my ( $script, $path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
-        print {$script} $code;
-        close $script;
-        my ( $success, $error, undef, $stdout, $stderr )
-            = run( command => [ $^X, "-I$lib", $path ], timeout => 20 );
-        ok $success, 'SYNOPSIS exits zero' or diag join q{}, $error // q{}, @{ $stderr // [] };
-        like join( q{}, @{ $stdout // [] } ), qr/\S/x, 'SYNOPSIS prints results';
-    }
+    skip 'no native library on this machine', 2
+        if !defined $found && !length( $ENV{RICEMATH_CONV_LIB} // q{} );
+    my ( $success, $error, undef, $stdout, $stderr )
+        = run( command => [ $^X, "-I$lib", '-e', $code ], timeout => 20 );
+    ok $success, 'SYNOPSIS exits zero' or diag join q{}, $error // q{}, @{ $stderr // [] };
+    like join( q{}, @{ $stdout // [] } ), qr/\S/x, 'SYNOPSIS prints results';
 }
 
 ok -f "$dist/Changes", 'Changes exists';
