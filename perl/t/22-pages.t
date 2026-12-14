@@ -49,7 +49,7 @@ my $ERROR_RE   = qr/```perl\n($PRELUDE $USE_CONV.*?)$PRINTED/sx;
 
 # One function section of the page: its name, its example code and its printed result.
 my @examples;
-for my $chunk ( split /\n\#\#\# /x, $doc ) {
+for my $chunk ( split /\n\#\#\#[ ]/x, $doc ) {
     my ($name) = $chunk =~ /\A`([^`]+)`\n/x or next;
     my ( $code, $want ) = $chunk =~ $EXAMPLE_RE or next;
     push @examples, { name => $name, code => $code, want => $want };
