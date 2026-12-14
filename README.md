@@ -307,7 +307,7 @@ pub fn fftconvolve<S: Sample>(
 - **Example:**
 
 ```rust
-use ricemath_conv::{Complex, Mode, fftconvolve, fft_scratch_len};
+use ricemath_conv::{Complex, Mode, fft_scratch_len, fftconvolve};
 let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25_f64, 0.5, 0.25];
 let mut out = [0.0_f64; 6];
@@ -358,7 +358,7 @@ pub fn fftcorrelate<S: Sample>(
 - **Example:**
 
 ```rust
-use ricemath_conv::{Complex, Mode, fftcorrelate, fft_scratch_len};
+use ricemath_conv::{Complex, Mode, fft_scratch_len, fftcorrelate};
 let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25_f64, 0.5, 0.25];
 let mut out = [0.0_f64; 6];
@@ -409,7 +409,7 @@ pub fn oaconvolve<S: Sample>(
 - **Example:**
 
 ```rust
-use ricemath_conv::{Complex, Mode, oaconvolve, oa_scratch_len};
+use ricemath_conv::{Complex, Mode, oa_scratch_len, oaconvolve};
 let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25_f64, 0.5, 0.25];
 let mut out = [0.0_f64; 6];
@@ -460,7 +460,7 @@ pub fn oacorrelate<S: Sample>(
 - **Example:**
 
 ```rust
-use ricemath_conv::{Complex, Mode, oacorrelate, oa_scratch_len};
+use ricemath_conv::{Complex, Mode, oa_scratch_len, oacorrelate};
 let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25_f64, 0.5, 0.25];
 let mut out = [0.0_f64; 6];
@@ -919,7 +919,16 @@ let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
 let k = [0.5_f64, 0.5];
 let mut out = [0.0_f64; 8];
 let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
-let n = convolve_axis(&x, [2, 3], 1, &k, Mode::Full, &mut out, &mut scratch, &mut [])?;
+let n = convolve_axis(
+    &x,
+    [2, 3],
+    1,
+    &k,
+    Mode::Full,
+    &mut out,
+    &mut scratch,
+    &mut [],
+)?;
 let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
@@ -977,7 +986,16 @@ let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
 let k = [0.5_f64, 0.5];
 let mut out = [0.0_f64; 8];
 let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
-let n = correlate_axis(&x, [2, 3], 1, &k, Mode::Full, &mut out, &mut scratch, &mut [])?;
+let n = correlate_axis(
+    &x,
+    [2, 3],
+    1,
+    &k,
+    Mode::Full,
+    &mut out,
+    &mut scratch,
+    &mut [],
+)?;
 let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
@@ -2125,7 +2143,11 @@ pub fn is_finite(self) -> bool
 ```rust
 use ricemath_conv::Complex;
 let z = Complex::new(3.0_f64, -4.0);
-println!("{} {}", z.is_finite(), Complex::new(f64::NAN, 0.0).is_finite());
+println!(
+    "{} {}",
+    z.is_finite(),
+    Complex::new(f64::NAN, 0.0).is_finite()
+);
 ```
 
 The program prints:
@@ -2341,7 +2363,11 @@ pub fn is_finite(self) -> bool
 
 ```rust
 use ricemath_conv::Float;
-println!("{} {}", Float::is_finite(1.0_f64), Float::is_finite(f64::INFINITY));
+println!(
+    "{} {}",
+    Float::is_finite(1.0_f64),
+    Float::is_finite(f64::INFINITY)
+);
 ```
 
 The program prints:
@@ -2558,7 +2584,11 @@ pub fn is_finite(self) -> bool
 
 ```rust
 use ricemath_conv::{Complex, Sample};
-println!("{} {}", Sample::is_finite(1.0_f64), Sample::is_finite(Complex::new(f64::NAN, 0.0)));
+println!(
+    "{} {}",
+    Sample::is_finite(1.0_f64),
+    Sample::is_finite(Complex::new(f64::NAN, 0.0))
+);
 ```
 
 The program prints:

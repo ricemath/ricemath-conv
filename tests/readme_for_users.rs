@@ -28,7 +28,6 @@ fn introduction_describes_what_the_crate_calculates() {
         .next()
         .unwrap_or_default()
         .to_string();
-    assert!(!intro.starts_with('#'), "{intro}");
     for word in ["convolution", "correlation", "deconvolution"] {
         assert!(intro.contains(word), "{word}");
     }

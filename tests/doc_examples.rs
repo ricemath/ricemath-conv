@@ -117,7 +117,7 @@ fn readme_example_correlate() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn readme_example_fftconvolve() -> Result<(), Box<dyn Error>> {
-    use ricemath_conv::{Complex, Mode, fftconvolve, fft_scratch_len};
+    use ricemath_conv::{Complex, Mode, fft_scratch_len, fftconvolve};
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25_f64, 0.5, 0.25];
     let mut out = [0.0_f64; 6];
@@ -131,7 +131,7 @@ fn readme_example_fftconvolve() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn readme_example_fftcorrelate() -> Result<(), Box<dyn Error>> {
-    use ricemath_conv::{Complex, Mode, fftcorrelate, fft_scratch_len};
+    use ricemath_conv::{Complex, Mode, fft_scratch_len, fftcorrelate};
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25_f64, 0.5, 0.25];
     let mut out = [0.0_f64; 6];
@@ -145,7 +145,7 @@ fn readme_example_fftcorrelate() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn readme_example_oaconvolve() -> Result<(), Box<dyn Error>> {
-    use ricemath_conv::{Complex, Mode, oaconvolve, oa_scratch_len};
+    use ricemath_conv::{Complex, Mode, oa_scratch_len, oaconvolve};
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25_f64, 0.5, 0.25];
     let mut out = [0.0_f64; 6];
@@ -159,7 +159,7 @@ fn readme_example_oaconvolve() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn readme_example_oacorrelate() -> Result<(), Box<dyn Error>> {
-    use ricemath_conv::{Complex, Mode, oacorrelate, oa_scratch_len};
+    use ricemath_conv::{Complex, Mode, oa_scratch_len, oacorrelate};
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25_f64, 0.5, 0.25];
     let mut out = [0.0_f64; 6];
@@ -283,7 +283,16 @@ fn readme_example_convolve_axis() -> Result<(), Box<dyn Error>> {
     let k = [0.5_f64, 0.5];
     let mut out = [0.0_f64; 8];
     let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
-    let n = convolve_axis(&x, [2, 3], 1, &k, Mode::Full, &mut out, &mut scratch, &mut [])?;
+    let n = convolve_axis(
+        &x,
+        [2, 3],
+        1,
+        &k,
+        Mode::Full,
+        &mut out,
+        &mut scratch,
+        &mut [],
+    )?;
     let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `convolve_axis`", 0);
@@ -298,7 +307,16 @@ fn readme_example_correlate_axis() -> Result<(), Box<dyn Error>> {
     let k = [0.5_f64, 0.5];
     let mut out = [0.0_f64; 8];
     let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
-    let n = correlate_axis(&x, [2, 3], 1, &k, Mode::Full, &mut out, &mut scratch, &mut [])?;
+    let n = correlate_axis(
+        &x,
+        [2, 3],
+        1,
+        &k,
+        Mode::Full,
+        &mut out,
+        &mut scratch,
+        &mut [],
+    )?;
     let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `correlate_axis`", 0);
@@ -613,7 +631,11 @@ fn readme_example_complex_abs() -> Result<(), Box<dyn Error>> {
 fn readme_example_complex_is_finite() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::Complex;
     let z = Complex::new(3.0_f64, -4.0);
-    println!("{} {}", z.is_finite(), Complex::new(f64::NAN, 0.0).is_finite());
+    println!(
+        "{} {}",
+        z.is_finite(),
+        Complex::new(f64::NAN, 0.0).is_finite()
+    );
     check_readme_example("### `Complex::is_finite`", 0);
     Ok(())
 }
@@ -666,7 +688,11 @@ fn readme_example_float_hypot() -> Result<(), Box<dyn Error>> {
 #[test]
 fn readme_example_float_is_finite() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::Float;
-    println!("{} {}", Float::is_finite(1.0_f64), Float::is_finite(f64::INFINITY));
+    println!(
+        "{} {}",
+        Float::is_finite(1.0_f64),
+        Float::is_finite(f64::INFINITY)
+    );
     check_readme_example("### `Float::is_finite`", 0);
     Ok(())
 }
@@ -720,7 +746,11 @@ fn readme_example_sample_modulus() -> Result<(), Box<dyn Error>> {
 #[test]
 fn readme_example_sample_is_finite() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, Sample};
-    println!("{} {}", Sample::is_finite(1.0_f64), Sample::is_finite(Complex::new(f64::NAN, 0.0)));
+    println!(
+        "{} {}",
+        Sample::is_finite(1.0_f64),
+        Sample::is_finite(Complex::new(f64::NAN, 0.0))
+    );
     check_readme_example("### `Sample::is_finite`", 0);
     Ok(())
 }
