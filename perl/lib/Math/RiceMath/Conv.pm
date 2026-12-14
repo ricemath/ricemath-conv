@@ -156,8 +156,7 @@ Version v0.1.1.
     use warnings;
     use Math::RiceMath::Conv qw(output_len convolve correlate);
 
-    my @x = (1, 2, 3);
-    my @k = (0, 1, 0.5);
+    my @x = (1, 2, 3); my @k = (0, 1, 0.5);
     my @out = (0) x output_len(scalar @x, scalar @k, 0);
     my $n = convolve(\@x, \@k, 0, \@out);
     print "convolve ($n): @out\n";
@@ -188,8 +187,7 @@ List arguments are array references. Lengths and counts are native unsigned C<si
 
 Each function below throws C<Math::RiceMath::Conv::Error::InvalidInput> for a violated domain or a short buffer. A required length beyond C<size_t> throws C<Math::RiceMath::Conv::Error::NoValue>. These rules apply to the C<_f32> variants too. See L</ERRORS> for loader errors, other C failures and Perl argument errors. Each C<_f32> section inherits the named base function's domains and errors. The base examples use the imports they name. Examples use the arrays below unless a section gives its own setup. Import each function used in an example with C<use Math::RiceMath::Conv qw(...)>. Each C<_f32> example uses its base function's setup and return type. The suffix changes samples and real parameters to C<float>; integer answers stay integers.
 
-    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5;
-    my @scratch = (0) x Math::RiceMath::Conv::fft_scratch_len(3, 3);
+    my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x Math::RiceMath::Conv::fft_scratch_len(3, 3);
 
 =head2 convolve
 

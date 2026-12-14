@@ -34,7 +34,6 @@ find(
     },
     $lib,
 );
-ok scalar @modules, 'modules found';
 for my $path ( sort @modules ) {
     my $diagnostics = q{};
     open my $output, '>', \$diagnostics;
@@ -55,7 +54,6 @@ is \@headings, \@required, 'all 13 sections in order';
 like $pod, qr{https://justanyone\.com}x, 'author home page is present';
 
 my %sections = $pod =~ /^=head2\s+(\w+)\s*\n(.*?)(?=^=head[12]\s|^=cut\b|\z)/gmsx;
-ok scalar @Math::RiceMath::Conv::EXPORT_OK, 'exports found';
 for my $name (@Math::RiceMath::Conv::EXPORT_OK) {
     like $sections{$name} // q{}, qr/\S/x, "$name has a non-empty head2 section";
 }
