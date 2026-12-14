@@ -1662,6 +1662,27 @@ The tests compare each function with a reference calculation that uses 50 digits
 
 The length and cost functions give exact whole numbers. The numbers are test results, not a speed measurement.
 
+## Prebuilt archives
+
+Prebuilt archives are on the release page: `https://github.com/ricemath/ricemath-conv/releases`.
+A release has one archive for each target.
+The name is `ricemath-conv-capi-<version>-<target>.tar.gz`.
+On Windows the name ends in `.zip`.
+
+The supported targets are:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds `include/ricemath_conv.h`, the shared and static libraries in `lib/`, and the licence files.
+
+Each release also has a `SHA256SUMS.txt` file.
+Download it with the archives.
+Then run `sha256sum -c SHA256SUMS.txt`.
+
 ## Release notes
 
 The C library has no registry release. It is built from a checkout. The library version (`rm_conv_version`) is `0.1.1`. The change log has no entry that is only about C. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blob/main/CHANGELOG.md).
