@@ -20,7 +20,7 @@ function test_docs(document)
                'Example output line %d: expected <%s>, got <%s>', ...
                index, want{index}, got{index});
     end
-    pattern = '```matlab\n([\s\S]*?)```\n\nPrinted:\n\n```text\n([\s\S]*?)```';
+    pattern = '```matlab\n([^`]*?)```\n\nPrinted:\n\n```text\n([^`]*?)```';
     pairs = regexp(document, pattern, 'tokens');
     assert(numel(pairs) >= 32, 'Expected an example for each function');
     for index = 1:numel(pairs)
