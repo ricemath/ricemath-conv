@@ -74,7 +74,7 @@ fn readme_quick_start_result() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn readme_quick_start_error() -> Result<(), Box<dyn Error>> {
+fn readme_quick_start_error() {
     use ricemath_conv::{Mode, convolve};
 
     fn main() {
@@ -88,7 +88,6 @@ fn readme_quick_start_error() -> Result<(), Box<dyn Error>> {
     }
     main();
     check_readme_example("## Quick start", 1);
-    Ok(())
 }
 
 #[test]
@@ -579,54 +578,49 @@ fn readme_example_wiener_scratch_len() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn readme_example_complex_new() -> Result<(), Box<dyn Error>> {
+fn readme_example_complex_new() {
     use ricemath_conv::Complex;
     let z = Complex::new(3.0_f64, -4.0);
     println!("{} {}", z.re, z.im);
     check_readme_example("### `Complex::new`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_complex_conj() -> Result<(), Box<dyn Error>> {
+fn readme_example_complex_conj() {
     use ricemath_conv::Complex;
     let z = Complex::new(3.0_f64, -4.0);
     let c = z.conj();
     println!("{} {}", c.re, c.im);
     check_readme_example("### `Complex::conj`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_complex_scale() -> Result<(), Box<dyn Error>> {
+fn readme_example_complex_scale() {
     use ricemath_conv::Complex;
     let z = Complex::new(3.0_f64, -4.0);
     let s = z.scale(2.0);
     println!("{} {}", s.re, s.im);
     check_readme_example("### `Complex::scale`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_complex_norm_sqr() -> Result<(), Box<dyn Error>> {
+fn readme_example_complex_norm_sqr() {
     use ricemath_conv::Complex;
     let z = Complex::new(3.0_f64, -4.0);
     println!("{}", z.norm_sqr());
     check_readme_example("### `Complex::norm_sqr`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_complex_abs() -> Result<(), Box<dyn Error>> {
+fn readme_example_complex_abs() {
     use ricemath_conv::Complex;
     let z = Complex::new(3.0_f64, -4.0);
     println!("{}", z.abs());
     check_readme_example("### `Complex::abs`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_complex_is_finite() -> Result<(), Box<dyn Error>> {
+fn readme_example_complex_is_finite() {
     use ricemath_conv::Complex;
     let z = Complex::new(3.0_f64, -4.0);
     println!(
@@ -635,56 +629,50 @@ fn readme_example_complex_is_finite() -> Result<(), Box<dyn Error>> {
         Complex::new(f64::NAN, 0.0).is_finite()
     );
     check_readme_example("### `Complex::is_finite`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_float_from_f64() -> Result<(), Box<dyn Error>> {
+fn readme_example_float_from_f64() {
     use ricemath_conv::Float;
     let v = <f32 as Float>::from_f64(0.1);
     println!("{v}");
     check_readme_example("### `Float::from_f64`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_float_to_f64() -> Result<(), Box<dyn Error>> {
+fn readme_example_float_to_f64() {
     use ricemath_conv::Float;
     let v = Float::to_f64(0.5_f32);
     println!("{v}");
     check_readme_example("### `Float::to_f64`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_float_abs() -> Result<(), Box<dyn Error>> {
+fn readme_example_float_abs() {
     use ricemath_conv::Float;
     let v = Float::abs(-2.5_f64);
     println!("{v}");
     check_readme_example("### `Float::abs`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_float_sqrt() -> Result<(), Box<dyn Error>> {
+fn readme_example_float_sqrt() {
     use ricemath_conv::Float;
     let v = Float::sqrt(2.25_f64);
     println!("{v}");
     check_readme_example("### `Float::sqrt`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_float_hypot() -> Result<(), Box<dyn Error>> {
+fn readme_example_float_hypot() {
     use ricemath_conv::Float;
     let v = Float::hypot(3.0_f64, 4.0);
     println!("{v}");
     check_readme_example("### `Float::hypot`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_float_is_finite() -> Result<(), Box<dyn Error>> {
+fn readme_example_float_is_finite() {
     use ricemath_conv::Float;
     println!(
         "{} {}",
@@ -692,57 +680,51 @@ fn readme_example_float_is_finite() -> Result<(), Box<dyn Error>> {
         Float::is_finite(f64::INFINITY)
     );
     check_readme_example("### `Float::is_finite`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_sample_conj() -> Result<(), Box<dyn Error>> {
+fn readme_example_sample_conj() {
     use ricemath_conv::{Complex, Sample};
     let r = Sample::conj(2.0_f64);
     let c = Sample::conj(Complex::new(1.0_f64, 2.0));
     println!("{r} {} {}", c.re, c.im);
     check_readme_example("### `Sample::conj`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_sample_to_complex() -> Result<(), Box<dyn Error>> {
+fn readme_example_sample_to_complex() {
     use ricemath_conv::Sample;
     let c = Sample::to_complex(2.0_f64);
     println!("{} {}", c.re, c.im);
     check_readme_example("### `Sample::to_complex`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_sample_from_complex() -> Result<(), Box<dyn Error>> {
+fn readme_example_sample_from_complex() {
     use ricemath_conv::{Complex, Sample};
     let r = <f64 as Sample>::from_complex(Complex::new(1.0, 2.0));
     println!("{r}");
     check_readme_example("### `Sample::from_complex`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_sample_scale() -> Result<(), Box<dyn Error>> {
+fn readme_example_sample_scale() {
     use ricemath_conv::{Complex, Sample};
     let c = Sample::scale(Complex::new(1.0_f64, 2.0), 3.0);
     println!("{} {}", c.re, c.im);
     check_readme_example("### `Sample::scale`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_sample_modulus() -> Result<(), Box<dyn Error>> {
+fn readme_example_sample_modulus() {
     use ricemath_conv::{Complex, Sample};
     let m = Sample::modulus(Complex::new(3.0_f64, 4.0));
     println!("{m}");
     check_readme_example("### `Sample::modulus`", 0);
-    Ok(())
 }
 
 #[test]
-fn readme_example_sample_is_finite() -> Result<(), Box<dyn Error>> {
+fn readme_example_sample_is_finite() {
     use ricemath_conv::{Complex, Sample};
     println!(
         "{} {}",
@@ -750,7 +732,6 @@ fn readme_example_sample_is_finite() -> Result<(), Box<dyn Error>> {
         Sample::is_finite(Complex::new(f64::NAN, 0.0))
     );
     check_readme_example("### `Sample::is_finite`", 0);
-    Ok(())
 }
 
 // Given root exports, when reading the README, then every function has an index row and a section.
