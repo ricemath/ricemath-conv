@@ -17,7 +17,7 @@ type pageExample struct {
 }
 
 var (
-	sectionPattern = regexp.MustCompile("(?s)\n### `([^`]+)`\n(.*?)(?:\n### |\n## |\\z)")
+	headingPattern = regexp.MustCompile("^`([^`]+)`\n")
 	examplePattern = regexp.MustCompile("(?s)\\*\\*Example:\\*\\*\n\n```(?:go|perl)\n(.*?)\n```\n\nPrinted result:\n\n```text\n(.*?)\n```")
 	programPattern = regexp.MustCompile("(?s)```go\n(package main\n.*?)\n```\n\nPrinted result:\n\n```text\n(.*?)\n```")
 	helperPattern  = regexp.MustCompile("(?s)```go\n(func reals\\(.*?)\n```")
