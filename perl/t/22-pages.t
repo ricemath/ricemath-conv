@@ -38,15 +38,21 @@ sub run_script {
 
 my $doc = slurp($doc_path);
 
+my $FENCE_END  = qr/\n```/x;
+my $PRELUDE    = qr/use\ 5\.020;\nuse\ strict;\nuse\ warnings;\n/x;
+my $PRINTED    = qr/\n```\n\nPrinted\ result:\n\n```text\n(.*?)\n```/x;
+my $EXAMPLE_RE = qr/\*\*Example:\*\*\n\n```perl\n(.*?)$PRINTED/sx;
+my $HELPERS_RE = qr/```perl\n($PRELUDE BEGIN.*?)$FENCE_END/sx;
+my $ERROR_RE   = qr/```perl\n($PRELUDE use\ Math::RiceMath::Conv\ qw\(convolve\);.*?)$PRINTED/sx;
+
 # One function section of the page: its name, its example code and its printed result.
 my @examples;
 for my $chunk ( split /\n\#\#\# /x, $doc ) {
     my ($name) = $chunk =~ /\A`([^`]+)`\n/x or next;
-    my ( $code, $want ) = $chunk =~ /\*\*Example:\*\*\n\n```perl\n(.*?)\n```\n\nPrinted\ result:\n\n```text\n(.*?)\n```/sx
-        or next;
+    my ( $code, $want ) = $chunk =~ $EXAMPLE_RE or next;
     push @examples, { name => $name, code => $code, want => $want };
 }
-my ($helpers) = $doc =~ /```perl\n(use\ 5\.020;\nuse\ strict;\nuse\ warnings;\nBEGIN.*?)\n```/sx;
+my ($helpers) = $doc =~ $HELPERS_RE;
 
 subtest 'Given the page, when read, then every function has an example' => sub {
     ok defined $helpers, 'helper block found';
@@ -76,8 +82,7 @@ subtest 'Given the examples, when run, then each output equals the page' => sub 
 };
 
 subtest 'Given the error program, when run, then its output equals the page' => sub {
-    my ( $program, $want ) =
-        $doc =~ /```perl\n(use\ 5\.020;\nuse\ strict;\nuse\ warnings;\nuse\ Math::RiceMath::Conv\ qw\(convolve\);.*?)\n```\n\nPrinted\ result:\n\n```text\n(.*?)\n```/sx;
+    my ( $program, $want ) = $doc =~ $ERROR_RE;
     ok defined $program, 'error program found';
     return if !defined $program;
     my ( $ok, $text ) = run_script($program);
