@@ -136,6 +136,7 @@ invalid input mode: must be 0, 1 or 2
 ### `choose_method`
 
 - **In plain words:** Suggests a filter method from the record and filter sizes. Use it when you want a repeatable choice without timing runs.
+
 - **Call:** `ricemath.conv.choose_method(nx, nk, complex, finite)`
   
   Two-output form: `[result, err] = ricemath.conv.choose_method(nx, nk, complex, finite)`.
@@ -168,6 +169,7 @@ Printed:
 ### `circular_convolve`
 
 - **In plain words:** Filters a repeating record. Use it when the end of the record must join its start.
+
 - **Call:** `ricemath.conv.circular_convolve(x, k)`
   
   Two-output form: `[result, err] = ricemath.conv.circular_convolve(x, k)`.
@@ -200,6 +202,7 @@ Printed:
 ### `circular_convolve_2d`
 
 - **In plain words:** Filters a grid whose opposite edges join. Use it for a repeating surface or image.
+
 - **Call:** `ricemath.conv.circular_convolve_2d(x, rows, k, k_rows)`
   
   Two-output form: `[result, err] = ricemath.conv.circular_convolve_2d(x, rows, k, k_rows)`.
@@ -234,6 +237,7 @@ Printed:
 ### `circular_correlate`
 
 - **In plain words:** Finds pattern matches in a repeating record. It also compares positions that cross the end of the record.
+
 - **Call:** `ricemath.conv.circular_correlate(x, k)`
   
   Two-output form: `[result, err] = ricemath.conv.circular_correlate(x, k)`.
@@ -266,6 +270,7 @@ Printed:
 ### `circular_correlate_2d`
 
 - **In plain words:** Finds where a small pattern matches a repeating grid. Matches can cross either pair of opposite edges.
+
 - **Call:** `ricemath.conv.circular_correlate_2d(x, rows, k, k_rows)`
   
   Two-output form: `[result, err] = ricemath.conv.circular_correlate_2d(x, rows, k, k_rows)`.
@@ -300,6 +305,7 @@ Printed:
 ### `convolve`
 
 - **In plain words:** Combines nearby measurements with your chosen weights. Use it to smooth a record or apply a known filter.
+
 - **Call:** `ricemath.conv.convolve(x, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.convolve(x, k, mode)`.
@@ -333,6 +339,7 @@ Printed:
 ### `convolve_auto`
 
 - **In plain words:** Applies your filter and chooses how to do the work. Use it when you want the library to choose a method from the input sizes.
+
 - **Call:** `ricemath.conv.convolve_auto(x, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.convolve_auto(x, k, mode)`.
@@ -366,6 +373,7 @@ Printed:
 ### `convolve_axis`
 
 - **In plain words:** Filters each row or column of a grid separately. Use it when you want to work in only one direction.
+
 - **Call:** `ricemath.conv.convolve_axis(x, shape, axis, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.convolve_axis(x, shape, axis, k, mode)`.
@@ -401,6 +409,7 @@ Printed:
 ### `convolve_batch`
 
 - **In plain words:** Filters several separate records with one set of weights. Use it when the records have different lengths.
+
 - **Call:** `ricemath.conv.convolve_batch(x, lens, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.convolve_batch(x, lens, k, mode)`.
@@ -435,6 +444,7 @@ Printed:
 ### `correlate`
 
 - **In plain words:** Shows where a known pattern matches your measurements. Use it to compare the pattern at each possible shift.
+
 - **Call:** `ricemath.conv.correlate(x, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.correlate(x, k, mode)`.
@@ -468,6 +478,7 @@ Printed:
 ### `correlate_auto`
 
 - **In plain words:** Finds pattern matches and chooses how to do the work. Use it when you do not want to choose a comparison method.
+
 - **Call:** `ricemath.conv.correlate_auto(x, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.correlate_auto(x, k, mode)`.
@@ -501,6 +512,7 @@ Printed:
 ### `correlate_axis`
 
 - **In plain words:** Finds pattern matches in each row or column of a grid separately. Use it when you want to work in only one direction.
+
 - **Call:** `ricemath.conv.correlate_axis(x, shape, axis, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.correlate_axis(x, shape, axis, k, mode)`.
@@ -536,6 +548,7 @@ Printed:
 ### `correlate_batch`
 
 - **In plain words:** Finds pattern matches in several separate records with one set of weights. Use it when the records have different lengths.
+
 - **Call:** `ricemath.conv.correlate_batch(x, lens, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.correlate_batch(x, lens, k, mode)`.
@@ -570,6 +583,7 @@ Printed:
 ### `direct_fir`
 
 - **In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
 - **Call:** `ricemath.conv.direct_fir(x, k)`
   
   Two-output form: `[result, err] = ricemath.conv.direct_fir(x, k)`.
@@ -602,6 +616,7 @@ Printed:
 ### `fft_len`
 
 - **In plain words:** Tells you how long a transform must be to filter the whole record. Use it to understand the transform size before processing.
+
 - **Call:** `ricemath.conv.fft_len(nx, nk)`
   
   Two-output form: `[result, err] = ricemath.conv.fft_len(nx, nk)`.
@@ -632,6 +647,7 @@ Printed:
 ### `fft_scratch_len`
 
 - **In plain words:** Tells you how much work space a whole-record transform needs. Use it before FFT or automatic filtering.
+
 - **Call:** `ricemath.conv.fft_scratch_len(nx, nk)`
   
   Two-output form: `[result, err] = ricemath.conv.fft_scratch_len(nx, nk)`.
@@ -662,6 +678,7 @@ Printed:
 ### `fftconvolve`
 
 - **In plain words:** Applies your filter to a whole signal with a fast transform. Use it when direct filtering would need too many sums.
+
 - **Call:** `ricemath.conv.fftconvolve(x, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.fftconvolve(x, k, mode)`.
@@ -695,6 +712,7 @@ Printed:
 ### `fftcorrelate`
 
 - **In plain words:** Compares a pattern with a whole signal with a fast transform. Use it to search a long record for a match.
+
 - **Call:** `ricemath.conv.fftcorrelate(x, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.fftcorrelate(x, k, mode)`.
@@ -728,6 +746,7 @@ Printed:
 ### `method_cost`
 
 - **In plain words:** Estimates how much arithmetic a filter method will need. Use it to compare methods before you reserve work space.
+
 - **Call:** `ricemath.conv.method_cost(method, nx, nk, complex)`
   
   Two-output form: `[result, err] = ricemath.conv.method_cost(method, nx, nk, complex)`.
@@ -760,6 +779,7 @@ Printed:
 ### `oa_block_len`
 
 - **In plain words:** Tells you the transform size for filtering in smaller pieces. Use it when you need to plan overlap-add work.
+
 - **Call:** `ricemath.conv.oa_block_len(nx, nk)`
   
   Two-output form: `[result, err] = ricemath.conv.oa_block_len(nx, nk)`.
@@ -790,6 +810,7 @@ Printed:
 ### `oa_scratch_len`
 
 - **In plain words:** Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add filtering.
+
 - **Call:** `ricemath.conv.oa_scratch_len(nx, nk)`
   
   Two-output form: `[result, err] = ricemath.conv.oa_scratch_len(nx, nk)`.
@@ -820,6 +841,7 @@ Printed:
 ### `oaconvolve`
 
 - **In plain words:** Filters a long record in smaller pieces. Use it when the filter is short compared with the record.
+
 - **Call:** `ricemath.conv.oaconvolve(x, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.oaconvolve(x, k, mode)`.
@@ -853,6 +875,7 @@ Printed:
 ### `oacorrelate`
 
 - **In plain words:** Searches a long record for a short pattern in smaller pieces. Use it to avoid one transform of the whole record.
+
 - **Call:** `ricemath.conv.oacorrelate(x, k, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.oacorrelate(x, k, mode)`.
@@ -886,6 +909,7 @@ Printed:
 ### `output_len`
 
 - **In plain words:** Tells you how much output space your chosen part of the result needs. Call it before you make the output buffer.
+
 - **Call:** `ricemath.conv.output_len(nx, nk, mode)`
   
   Two-output form: `[result, err] = ricemath.conv.output_len(nx, nk, mode)`.
@@ -917,6 +941,7 @@ Printed:
 ### `overlap_save`
 
 - **In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
 - **Call:** `ricemath.conv.overlap_save(x, k, block)`
   
   Two-output form: `[result, err] = ricemath.conv.overlap_save(x, k, block)`.
@@ -950,6 +975,7 @@ Printed:
 ### `richardson_lucy`
 
 - **In plain words:** Estimates a nonnegative record before a known filter spread it out. Use it when negative measurements have no meaning and you want repeated corrections.
+
 - **Call:** `ricemath.conv.richardson_lucy(y, k, iterations)`
   
   Two-output form: `[result, err] = ricemath.conv.richardson_lucy(y, k, iterations)`.
@@ -983,6 +1009,7 @@ Printed:
 ### `stream_scratch_len`
 
 - **In plain words:** Tells you how much work space a stream filter needs. Use it when you choose the largest input group you will send.
+
 - **Call:** `ricemath.conv.stream_scratch_len(nk, block)`
   
   Two-output form: `[result, err] = ricemath.conv.stream_scratch_len(nk, block)`.
@@ -1013,6 +1040,7 @@ Printed:
 ### `tikhonov_gcv`
 
 - **In plain words:** Scores a smoothing setting for a blurred record. Compare scores for several settings when you need help choosing a strength.
+
 - **Call:** `ricemath.conv.tikhonov_gcv(y, k, lambda)`
   
   Two-output form: `[result, err] = ricemath.conv.tikhonov_gcv(y, k, lambda)`.
@@ -1046,6 +1074,7 @@ Printed:
 ### `version`
 
 - **In plain words:** Tells you the version of the library that the MEX file contains. Use it to check an installation.
+
 - **Call:** `ricemath.conv.version()`
   
   Two-output form: `[result, err] = ricemath.conv.version()`.
@@ -1072,6 +1101,7 @@ Printed:
 ### `wiener_deconvolve`
 
 - **In plain words:** Estimates a record before a known filter changed it. Use it when you know one noise level for the whole repeating record.
+
 - **Call:** `ricemath.conv.wiener_deconvolve(y, k, snr)`
   
   Two-output form: `[result, err] = ricemath.conv.wiener_deconvolve(y, k, snr)`.
@@ -1105,6 +1135,7 @@ Printed:
 ### `wiener_deconvolve_nsr`
 
 - **In plain words:** Estimates a record before filtering with a different noise level for each frequency. Use it when some frequency ranges are noisier than others.
+
 - **Call:** `ricemath.conv.wiener_deconvolve_nsr(y, k, nsr)`
   
   Two-output form: `[result, err] = ricemath.conv.wiener_deconvolve_nsr(y, k, nsr)`.
@@ -1138,6 +1169,7 @@ Printed:
 ### `wiener_scratch_len`
 
 - **In plain words:** Tells you how much work space transform-based signal recovery needs. Call it before you reserve the recovery buffer.
+
 - **Call:** `ricemath.conv.wiener_scratch_len(ny)`
   
   Two-output form: `[result, err] = ricemath.conv.wiener_scratch_len(ny)`.
