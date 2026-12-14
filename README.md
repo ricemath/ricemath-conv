@@ -1045,8 +1045,7 @@ use ricemath_conv::{Complex, OverlapSave, stream_scratch_len};
 let k = [0.5_f64, 0.5];
 let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), 4)?];
 let mut history = [0.0_f64; 1];
-let os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
-drop(os);
+let _os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
 println!("filter ready, history length {}", history.len());
 ```
 
@@ -1177,8 +1176,7 @@ pub fn new(k: &'a [S], history: &'a mut [S]) -> Result<Self, Error>
 use ricemath_conv::stream::DirectFir;
 let k = [0.5_f64, 0.5];
 let mut history = [0.0_f64; 1];
-let fir = DirectFir::new(&k, &mut history)?;
-drop(fir);
+let _fir = DirectFir::new(&k, &mut history)?;
 println!("filter ready, history length {}", history.len());
 ```
 
