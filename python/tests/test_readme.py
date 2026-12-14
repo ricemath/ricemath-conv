@@ -24,7 +24,7 @@ def readme() -> str:
     return README.read_text(encoding="utf-8")
 
 
-EXAMPLE = re.compile(r"```python\n(.*?)```\n\nOutput:\n\n```text\n(.*?)```", re.DOTALL)
+EXAMPLE = re.compile(r"```python\n([^`]*)```\n\nOutput:\n\n```text\n([^`]*)```", re.DOTALL)
 
 
 def examples() -> list[tuple[str, str]]:
