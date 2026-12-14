@@ -74,7 +74,7 @@ subtest 'Given the CPAN workflow, when inspected, then release uploads are tag-o
     close $handle;
 
     like $text, qr/tags:\s*\[[^\]]*v\*[^\]]*perl-v\*/s, 'v* and perl-v* tags trigger the workflow';
-    like $text, qr/^\s*workflow_dispatch\s*$/m, 'manual runs are available';
+    like $text, qr/^\s*workflow_dispatch:\s*$/m, 'manual runs are available';
     like $text, qr/environment:\s*cpan/, 'publish uses the cpan environment';
     like $text, qr/fastapi\.metacpan\.org\/v1\/release\/Math-RiceMath-Conv-/,
         'publish checks MetaCPAN for duplicates';
