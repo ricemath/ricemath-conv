@@ -6,11 +6,12 @@ use warnings;
 use autodie;
 use Test2::V0;
 use File::Temp qw(tempdir);
-use FindBin qw($RealBin);
+use FindBin    qw($RealBin);
 
 BEGIN {
     my $loaded = eval { require Math::RiceMath::Conv; 1 };
-    skip_all('Math::RiceMath::Conv cannot load (FFI::Platypus or the C library is missing)') if !$loaded;
+    skip_all('Math::RiceMath::Conv cannot load (FFI::Platypus or the C library is missing)')
+        if !$loaded;
 }
 
 my $doc_path = "$RealBin/../../docs/perl.md";
@@ -25,8 +26,8 @@ sub slurp {
 
 sub run_script {
     my ($source) = @_;
-    my $dir  = tempdir( CLEANUP => 1 );
-    my $path = "$dir/script.pl";
+    my $dir      = tempdir( CLEANUP => 1 );
+    my $path     = "$dir/script.pl";
     open my $out, '>', $path;
     print {$out} $source;
     close $out;
