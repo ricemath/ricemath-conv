@@ -20,6 +20,7 @@ subtest 'Given the dist, when inventoried, then MANIFEST is exact' => sub {
     my @listed = <$manifest>;
     close $manifest;
     chomp @listed;
+    s{\s.*}{}x for @listed;
     my @actual;
     find(
         {   no_chdir => 1,
@@ -32,6 +33,11 @@ subtest 'Given the dist, when inventoried, then MANIFEST is exact' => sub {
         },
         $dist,
     );
+    my $built     = qr{\A(?:blib/|Makefile(?:\.old)?\z|pm_to_blib|MANIFEST\.bak\z)}x;
+    my $meta      = qr{\A(?:MYMETA\.|META\.(?:yml|json)\z)}x;
+    my $generated = qr{$built|$meta}x;
+    @listed = grep { !/$generated/x } @listed;
+    @actual = grep { !/$generated/x } @actual;
     is [ sort @listed ], [ sort @actual ], 'every file is listed exactly once';
     for my $name (@listed) {
         ok -f "$dist/$name", "$name exists";
@@ -39,6 +45,7 @@ subtest 'Given the dist, when inventoried, then MANIFEST is exact' => sub {
 };
 
 subtest 'Given Cargo.toml, when compared, then VERSION agrees' => sub {
+    return ok 1, 'no Cargo.toml in a standalone tarball' if !-f "$dist/../Cargo.toml";
     open my $cargo, '<', "$dist/../Cargo.toml";
     my $version;
     while ( my $line = <$cargo> ) {
@@ -49,11 +56,18 @@ subtest 'Given Cargo.toml, when compared, then VERSION agrees' => sub {
     }
     close $cargo;
     ok defined $version, 'Cargo version found';
-    is $Math::RiceMath::Conv::VERSION, $version, 'Perl and Cargo versions agree';
+    is $Math::RiceMath::Conv::VERSION =~ s/\Av//rx, $version, 'Perl and Cargo versions agree';
+};
+
+subtest 'Given the version, when checked, then it is a strict CPAN version' => sub {
+    require version;
+    ok version::is_strict($Math::RiceMath::Conv::VERSION), 'version::is_strict is true';
+    is $Math::RiceMath::Conv::VERSION, 'v0.1.1', 'version is v0.1.1';
 };
 
 subtest 'Given missing Test2, when the gate checks prerequisites, then it fails with no SKIPPED' =>
     sub {
+    return ok 1, 'no tools/gate.sh in a standalone tarball' if !-f "$dist/../tools/gate.sh";
     open my $gate, '<', "$dist/../tools/gate.sh";
     my $script = do { local $/ = undef; <$gate> };
     close $gate;

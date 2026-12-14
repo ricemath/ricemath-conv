@@ -7,6 +7,8 @@ use autodie;
 use Test2::V0;
 use FindBin qw($RealBin);
 
+plan( skip_all => 'repository checkout required' ) if !-e "$RealBin/../../.git";
+
 require Math::RiceMath::Conv;
 
 my $script_path = "$RealBin/../examples/example.pl";

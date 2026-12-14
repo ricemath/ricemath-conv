@@ -12,11 +12,13 @@ use File::Path qw(make_path);
 use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    qw($RealBin);
-use IPC::Cmd   qw(can_run run);
+
+plan( skip_all => 'repository checkout required' ) if !-e "$RealBin/../../.git";
+use IPC::Cmd qw(can_run run);
 
 my $dist = File::Spec->rel2abs("$RealBin/..");
 
-skip_all 'make is not installed' if !can_run('make');
+plan( skip_all => 'make is not installed' ) if !can_run('make');
 
 my $work = tempdir( CLEANUP => 1 );
 my $copy = "$work/perl";
@@ -50,6 +52,7 @@ subtest 'Given a copy of the dist, when built, then the dist checks pass' => sub
     }
     my @tarballs = glob "$copy/Math-RiceMath-Conv-*.tar.gz";
     is scalar @tarballs, 1, 'make dist wrote one tarball';
+    like $tarballs[0], qr{/Math-RiceMath-Conv-v0\.1\.1\.tar\.gz\z}x, 'tarball is named for v0.1.1';
 };
 
 done_testing;
