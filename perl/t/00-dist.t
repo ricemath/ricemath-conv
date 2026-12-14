@@ -65,6 +65,26 @@ subtest 'Given the version, when checked, then it is a strict CPAN version' => s
     is $Math::RiceMath::Conv::VERSION, 'v0.1.1', 'version is v0.1.1';
 };
 
+subtest 'Given the CPAN workflow, when inspected, then release uploads are tag-only' => sub {
+    my $workflow = "$dist/../.github/workflows/cpan.yml";
+    ok -f $workflow, 'CPAN workflow exists';
+    return if !-f $workflow;
+    open my $handle, '<', $workflow;
+    my $text = do { local $/ = undef; <$handle> };
+    close $handle;
+
+    like $text, qr/tags:\s*\[[^\]]*v\*[^\]]*perl-v\*/s, 'v* and perl-v* tags trigger the workflow';
+    like $text, qr/^\s*workflow_dispatch\s*$/m, 'manual runs are available';
+    like $text, qr/environment:\s*cpan/, 'publish uses the cpan environment';
+    like $text, qr/fastapi\.metacpan\.org\/v1\/release\/Math-RiceMath-Conv-/,
+        'publish checks MetaCPAN for duplicates';
+    like $text,
+        qr/if:\s*github\.event_name\s*==\s*'push'.*?cpan-upload/s,
+        'cpan-upload is inside a push-gated publish job';
+    unlike $text, qr/if:\s*github\.event_name\s*==\s*'workflow_dispatch'.*?cpan-upload/s,
+        'manual runs do not upload';
+};
+
 subtest 'Given missing Test2, when the gate checks prerequisites, then it fails with no SKIPPED' =>
     sub {
     return ok 1, 'no tools/gate.sh in a standalone tarball' if !-f "$dist/../tools/gate.sh";

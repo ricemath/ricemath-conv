@@ -11,7 +11,11 @@ People who write measurement, sound, and control programs can use it.
 
 ## Install
 
-The Perl module `Math::RiceMath::Conv` (version 0.1.1) is not on CPAN. Build it from a checkout of the repository.
+Install `Math::RiceMath::Conv` from CPAN with `cpanm Math::RiceMath::Conv`. Read the [module reference](https://metacpan.org/pod/Math::RiceMath::Conv).
+
+Download the prebuilt C library from [the releases page](https://github.com/ricemath/ricemath-conv/releases). Set `RICEMATH_CONV_LIB` to its path. You can also install the C library on your system and make it available to the dynamic linker.
+
+You can build the module from a checkout of the repository.
 
 - Perl version: 5.20 or newer.
 - Platform: Linux, where Rust can build the C library `libricemath_conv_capi.so`.
