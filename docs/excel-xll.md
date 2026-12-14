@@ -12,7 +12,7 @@ Use the Office.js add-in where it exists for Excel on the web, Mac and Windows.
 Use this XLL for Windows desktop without a web server. The native route is intended
 to be faster on large sheets; this repository does not provide a measured speedup.
 Both routes use the same names, `CONV.<ID>`. Load only one route at a time.
-The Office.js document is not present in this checkout.
+See the [Excel user guide](https://github.com/ricemath/ricemath-conv/blob/main/docs/excel.md) for each function, worksheet formulas, and the Office add-in install steps.
 
 ## Functions
 
@@ -34,7 +34,7 @@ samples even though the worksheet sample functions take real ranges. `snr` is a
 positive signal-to-noise power ratio; `nsr` is a nonnegative noise-to-signal power
 ratio range, one entry per frequency bin. `lambda` is nonnegative regularization;
 `iterations` is a positive integer. The C column names the f64 entry point in the
-[C library](c-api.md), whose buffers are supplied by the XLL.
+[C library](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md), whose buffers are supplied by the XLL.
 
 | Excel name | Arguments, in order (units as above) | C function |
 |---|---|---|
@@ -104,9 +104,7 @@ nice -n 10 cargo build --offline --locked -j 2 --release \
 
 The gate links `excel-xll/src/xll.c` to that static library and its Rust native
 system libraries, producing **`target/xll/ricemath_conv.xll`**. It also builds
-`target/xll/harness.exe`. There is no publish or signing operation. Missing optional
-tools or the Rust target cause the corresponding stages to report `SKIPPED`; a
-complete XLL check needs mingw-w64, that target, Wine and the lint tools below.
+`target/xll/harness.exe`. There is no publish or signing operation. A complete XLL check needs mingw-w64, that target, Wine and the lint tools below.
 
 ## Install and unblock (owner steps)
 
@@ -127,7 +125,7 @@ These are manual owner steps on Windows, after reviewing the build and source:
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains our own interoperability declarations, based on
-public Excel C API interface facts as recorded in [PROVENANCE.md](../PROVENANCE.md).
+public Excel C API interface facts as recorded in [PROVENANCE.md](https://github.com/ricemath/ricemath-conv/blob/main/PROVENANCE.md).
 No Microsoft SDK file, header or sample code is in the tree or fetched by the build.
 No Microsoft documentation text is copied. These declarations are original project
 text under the project's MIT OR Apache-2.0 licence; no Microsoft SDK licence is
