@@ -138,7 +138,7 @@ for my $module (qw(mode circular direct fftconv)) {
         is $error->position, $position,                       'position';
     };
 }
-subtest 'Given a missing library, when looked up, then LibraryNotFound names the variable and releases' => sub {
+subtest 'Given a missing library, when looked up, then LibraryNotFound names the fix' => sub {
     local $ENV{RICEMATH_CONV_LIB} = '/nonexistent/libricemath_conv_capi.so';
     my $error = dies { Math::RiceMath::Conv::FFI::library_path() };
     isa_ok $error, ['Math::RiceMath::Conv::Error::LibraryNotFound'];
