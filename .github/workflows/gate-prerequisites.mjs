@@ -434,3 +434,9 @@ test('Given runner setup, when checked, then its shell syntax and pinned prerequ
   const manifests = [...gate.matchAll(/--manifest-path ([\w/.-]+)/g)].map((match) => match[1]);
   for (const manifest of manifests) assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${manifest}`));
 });
+
+test('Given runner setup, when Perl::Tidy is set up, then one fixed version is installed and not the apt package', () => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  assert.match(setup, /^sudo cpanm --notest Perl::Tidy@\d{8}$/m, 'Perl::Tidy');
+  assert.doesNotMatch(setup, /\bperltidy\b/, 'perltidy');
+});
