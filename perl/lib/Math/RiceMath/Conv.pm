@@ -183,9 +183,9 @@ Nothing is exported by default. Select names from C<@Math::RiceMath::Conv::EXPOR
 
 =over 4
 
-=item convolve(\@x, \@k, $mode, \@out), correlate(\@x, \@k, $mode, \@out), fftconvolve(\@x, \@k, $mode, \@out, \@scratch), fftcorrelate(\@x, \@k, $mode, \@out, \@scratch), oaconvolve(\@x, \@k, $mode, \@out, \@scratch), oacorrelate(\@x, \@k, <<cut 1161 chars by kit>>
+=item output_len(nx, nk, mode), fft_len(nx, nk), fft_scratch_len(nx, nk), oa_block_len(nx, nk), oa_scratch_len(nx, nk), stream_scratch_len(nk, block), wiener_scratch_len(ny), circular_convolve(x, k, out), circular_correlate(x, k, out), circular_convolve_2d(x, rows, k, k_rows, out), circular_correlate_2d(x, rows, k, k_rows, out), convolve(x, k, mode, out), correlate(x, k, mode, out), fftconvolve(x, k, mode, out, scratch), fftcorrelate(x, k, mode, out, scratch), method_cost(method, nx, nk, complex), choose_method(nx, nk, complex, finite), oaconvolve(x, k, mode, out, scratch), oacorrelate(x, k, mode, out, scratch), convolve_auto(x, k, mode, out, scratch), correlate_auto(x, k, mode, out, scratch), convolve_batch(x, lens, k, mode, out, scratch), correlate_batch(x, lens, k, mode, out, scratch), convolve_axis(x, shape, axis, k, mode, out, scratch, lane), correlate_axis(x, shape, axis, k, mode, out, scratch, lane), overlap_save(x, k, block, out, scratch, history), direct_fir(x, k, out, history), wiener_deconvolve(y, k, snr, out, scratch), wiener_deconvolve_nsr(y, k, nsr, out, scratch), tikhonov_gcv(y, k, lambda, scratch), richardson_lucy(y, k, iterations, out, scratch)
 
-The call forms above use Perl argument order. The sections below give their domains and examples.
+Call forms use Perl argument order. Domains and examples follow.
 
 =back
 
