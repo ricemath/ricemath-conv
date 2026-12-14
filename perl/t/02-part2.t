@@ -138,12 +138,13 @@ for my $module (qw(mode circular direct fftconv)) {
         is $error->position, $position,                       'position';
     };
 }
-subtest 'Given a missing library, when looked up, then LibraryNotFound names both places' => sub {
+subtest 'Given a missing library, when looked up, then LibraryNotFound names the variable and releases' => sub {
     local $ENV{RICEMATH_CONV_LIB} = '/nonexistent/libricemath_conv_capi.so';
     my $error = dies { Math::RiceMath::Conv::FFI::library_path() };
     isa_ok $error, ['Math::RiceMath::Conv::Error::LibraryNotFound'];
     like "$error", qr{/nonexistent/libricemath_conv_capi[.]so}x, 'names the variable path';
-    like "$error", qr{target/release/libricemath_conv_capi}x,    'names the default path';
+    like "$error", qr{RICEMATH_CONV_LIB}x,                       'names the variable';
+    like "$error", qr{github[.]com/ricemath/ricemath-conv/releases}x, 'names the releases URL';
 };
 subtest 'Given the export list, when read, then every name has POD' => sub {
     my $text  = do { local ( @ARGV, $/ ) = $INC{'Math/RiceMath/Conv.pm'}; <> };
