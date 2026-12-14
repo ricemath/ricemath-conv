@@ -155,7 +155,11 @@ func checkReadmeExample(readme string, code, output []string) error {
 		return fmt.Errorf("README.md: no Example section")
 	}
 	section, _, _ = strings.Cut(section, "\n## ")
-	goBlock, rest, ok := strings.Cut(strings.TrimPrefix(section[strings.Index(section, "```go\n"):], "```go\n"), "\n```")
+	_, afterGo, ok := strings.Cut(section, "```go\n")
+	if !ok {
+		return fmt.Errorf("README.md: no go block in Example")
+	}
+	goBlock, rest, ok := strings.Cut(afterGo, "\n```")
 	if !ok {
 		return fmt.Errorf("README.md: no go block in Example")
 	}
@@ -233,7 +237,7 @@ var linkPattern = regexp.MustCompile(`\]\(([^)\s]+)\)`)
 
 func TestDocLinksAreRelativeOrHTTPS(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		text := string(must(os.ReadFile(name)))
+		text := string(must(fs.ReadFile(os.DirFS("."), name)))
 		for _, m := range linkPattern.FindAllStringSubmatch(text, -1) {
 			link := m[1]
 			if strings.HasPrefix(link, "https://") || strings.HasPrefix(link, "#") {
@@ -244,7 +248,7 @@ func TestDocLinksAreRelativeOrHTTPS(t *testing.T) {
 				continue
 			}
 			file, _, _ := strings.Cut(link, "#")
-			if _, err := os.Stat(file); err != nil {
+			if _, err := fs.Stat(os.DirFS("."), file); err != nil {
 				t.Errorf("%s: link %q: %v", name, link, err)
 			}
 		}
@@ -278,7 +282,7 @@ func TestNoReplaceLineInGoFolder(t *testing.T) {
 		if strings.HasSuffix(path, "_test.go") {
 			return nil
 		}
-		for i, line := range strings.Split(string(must(os.ReadFile(path))), "\n") {
+		for i, line := range strings.Split(string(must(fs.ReadFile(os.DirFS("."), path))), "\n") {
 			if strings.Contains(line, oldPath) || (strings.Contains(line, "replace") && strings.Contains(line, module)) {
 				t.Errorf("%s line %d names a replace line or the old path", path, i+1)
 			}
