@@ -51,7 +51,7 @@ func main() {
 }
 ```
 
-Output:
+Printed result:
 
 ```text
 samples=1

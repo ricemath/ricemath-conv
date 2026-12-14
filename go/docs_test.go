@@ -2,13 +2,13 @@ package conv
 
 import (
 	"fmt"
-	"io/fs"
-	"path/filepath"
-	"regexp"
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -269,9 +269,13 @@ func TestNoReplaceLineInGoFolder(t *testing.T) {
 		if err != nil || d.IsDir() {
 			return err
 		}
+		// Test files may write a temporary go.mod for a program they run.
 		switch filepath.Ext(path) {
 		case ".md", ".go", ".mod", ".yml":
 		default:
+			return nil
+		}
+		if strings.HasSuffix(path, "_test.go") {
 			return nil
 		}
 		for i, line := range strings.Split(string(must(os.ReadFile(path))), "\n") {
