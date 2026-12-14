@@ -3,6 +3,9 @@ import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { load } from "../../wasm/js/conv.js";
+import { setEngine } from "../src/engine.ts";
+import { replayFormula } from "./page-formulas.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 const exampleUrl = new URL("../examples/example.ts", import.meta.url);
@@ -80,24 +83,42 @@ await test("Given metadata, every function has an Excel name and Rust target", a
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) {
     assert.ok(document.includes(`| \`CONV.${id}\` |`), id);
-    assert.ok(document.includes(`\`${id.toLowerCase()}\``), `${id} Rust target`);
+    const name = id.toLowerCase();
+    const heading = `### \`${name}\`\n`;
+    assert.equal(document.split(heading).length, 2, `${id} has one section`);
+    const section = document.split(heading)[1]?.split("\n### ")[0] ?? "";
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
+      assert.ok(section.includes(`**${label}:**`), `${id}: ${label}`);
+    }
+    assert.ok(section.includes(`=CONV.${id}(`), `${id} worksheet call`);
+    assert.ok(document.includes(`](#${name})`), `${id} index link`);
   }
 });
 
 await test("Given the document, owner steps and required sections are present", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   for (const heading of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ])
     assert.ok(document.includes(`## ${heading}\n`), heading);
   assert.doesNotMatch(document, /TODO/);
-  assert.match(document, /Owner steps/);
+  assert.match(document, /Build from a checkout/);
   assert.match(document, /not run by the gate/);
   assert.match(document, /office-addin-manifest validate/);
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
@@ -106,4 +127,18 @@ await test("Given the document, owner steps and required sections are present", 
       .length - 1,
     1,
   );
+});
+
+await test("Given page formulas, when replayed, then every printed result agrees", async (): Promise<void> => {
+  const path = process.env.RICEMATH_CONV_WASM;
+  assert.ok(path);
+  setEngine(await load(await readFile(path)));
+  const document = await readFile(documentUrl, "utf8");
+  const pairs = [...document.matchAll(/```excel\n([^`]+)```\n\nPrinted:\n\n```text\n([^`]+)```/gu)];
+  assert.equal(pairs.length, 33, "31 functions and two quick start formulas");
+  for (const pair of pairs) {
+    assert.equal(`${replayFormula(pair[1] ?? "")}\n`, pair[2], pair[1]);
+  }
+  assert.notEqual(replayFormula("=CONV.FFT_LEN(4,2)"), "999");
+  assert.throws(() => replayFormula("=CONV.UNKNOWN(1)"));
 });

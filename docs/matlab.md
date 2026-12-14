@@ -1,28 +1,39 @@
-# MATLAB and Octave functions
+# ricemath.conv, for MATLAB and Octave
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-conv/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-conv/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#vb)
 
-The `ricemath.conv` functions are not published. They call the Rust core through one MEX gateway linked to the C static library. Nothing is uploaded to File Exchange.
-The Octave package is a local binary package for the platform and Octave ABI used to build it.
+This library helps a program work with a list of measurements.
+It can smooth sudden changes in the list.
+It can find where a known pattern best matches the measurements.
+It can also estimate the original measurements after a known effect has spread them out.
+For example, a program can smooth a room temperature record to make a daily trend easier to see.
+People who write measurement, sound, and control programs can use it.
 
-## Build with Octave
+In MATLAB and Octave, the functions live in the package `ricemath.conv`. A call looks like `ricemath.conv.convolve(x, k, 0)`.
+A MEX file is a compiled program that MATLAB or Octave can call like a function. This library uses one MEX file.
+The MEX file links the C library, which holds the real work.
 
-Run from the repository root with Rust, Python 3, Octave >= 8.0.0 and `mkoctfile` installed:
+## Install
+
+This library is in this repository only. No package registry has it. You build it from a checkout.
+Supported: Linux or another Unix system, Octave 8.0.0 or later, or MATLAB with the `-R2018a` MEX interface. Octave also needs `mkoctfile`.
+You need Rust and Python 3 to build.
+
+Build the C library, then the MEX file. Run these steps from the repository root:
 
 ```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-conv-capi
+cargo build --offline --locked --release -p ricemath-conv-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_conv_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_conv_mex.mex
 ```
 
-In Octave, use the checkout directly:
+**Octave.** Add the folders to the path. This is the import line:
 
 ```octave
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
-eval(fileread('matlab/examples/example.m'));
 ```
 
-Or build and install a package. The output folder must be outside the checkout:
+You can also build an Octave package. Choose an output folder outside the checkout:
 
 ```octave
 addpath('matlab/pkg');
@@ -32,14 +43,9 @@ rmpath('matlab/src', 'matlab/generated', 'target/matlab');
 pkg('load', 'ricemath-conv');
 ```
 
-`build_pkg` copies the source, wrappers, prebuilt MEX, DESCRIPTION, both licence files and a generated INDEX into a temporary staging folder under its output folder.
-It removes staging on success or failure and returns `ricemath-conv-0.1.1.tar.gz`.
-The package installs without compiling; rebuild the MEX and archive for another platform.
-The test uses a temporary `pkg prefix` and `pkg local_list`, loads the installed functions, uninstalls, and removes its temporary folders with `onCleanup`.
+The package is a binary package. It works only for the platform and Octave version that built it. Build it again for another platform.
 
-## Build with MATLAB
-
-Build the C static library as above, then run this in MATLAB from the repository root (on a Unix platform with the corresponding system libraries):
+**MATLAB.** Build the MEX file with `mex`, then add the folders to the path:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -48,115 +54,1241 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-The gate does not run MATLAB: no MATLAB licence is available to it. MATLAB `checkcode` is an owner step (D54). The Octave package installer is only for Octave; MATLAB uses `addpath`.
+**What differs between MATLAB and Octave:**
 
-## API
+- Octave builds with `mkoctfile --mex`. MATLAB builds with `mex`.
+- Only Octave can install the `.tar.gz` package with `pkg`. MATLAB uses `addpath`.
+- The automatic tests run in Octave only. MATLAB has not been tested by the automatic checks.
+- The call syntax, the error identifiers and the printed results are the same in both.
 
-Every table call returns `result`; every call also accepts `[result, err] = ...`.
-Sample functions accept full real row or column vectors and return a column vector.
-Complex, sparse and integer-class arrays are rejected. Scalar helpers broadcast compatible
-real arrays and return the broadcast shape. Integer-valued parameters use floating arrays
-containing finite integers in range. `mode`: 0 full, 1 same, 2 valid; `method`: 0 direct,
-1 FFT, 2 overlap-add; `complex` and `finite` are flags 0 or 1.
-`same` has the signal length; `valid` rejects a kernel longer than the signal.
+## Quick start
 
-With all `double` inputs the gateway calls the C export shown; if any input is `single`, it calls the same export with `_f32` and returns `single`. `version` returns text.
-Buffers and sample counts from C are managed by the gateway, so successful results have no struct fields. Each row describes `result`; the shared error fields follow the table.
+This program gets a result:
 
-| C export (double; append `_f32` for single) | MATLAB call and arguments | Result |
-|---|---|---|
-| `rm_conv_choose_method` | `ricemath.conv.choose_method(nx, nk, complex, finite)` | Method code array, broadcast shape |
-| `rm_conv_circular_convolve` | `ricemath.conv.circular_convolve(x, k)` | Sample column vector |
-| `rm_conv_circular_convolve_2d` | `ricemath.conv.circular_convolve_2d(x, rows, k, k_rows)` | Sample column vector |
-| `rm_conv_circular_correlate` | `ricemath.conv.circular_correlate(x, k)` | Sample column vector |
-| `rm_conv_circular_correlate_2d` | `ricemath.conv.circular_correlate_2d(x, rows, k, k_rows)` | Sample column vector |
-| `rm_conv_convolve` | `ricemath.conv.convolve(x, k, mode)` | Sample column vector |
-| `rm_conv_convolve_auto` | `ricemath.conv.convolve_auto(x, k, mode)` | Sample column vector |
-| `rm_conv_convolve_axis` | `ricemath.conv.convolve_axis(x, shape, axis, k, mode)` | Sample column vector |
-| `rm_conv_convolve_batch` | `ricemath.conv.convolve_batch(x, lens, k, mode)` | Sample column vector |
-| `rm_conv_correlate` | `ricemath.conv.correlate(x, k, mode)` | Sample column vector |
-| `rm_conv_correlate_auto` | `ricemath.conv.correlate_auto(x, k, mode)` | Sample column vector |
-| `rm_conv_correlate_axis` | `ricemath.conv.correlate_axis(x, shape, axis, k, mode)` | Sample column vector |
-| `rm_conv_correlate_batch` | `ricemath.conv.correlate_batch(x, lens, k, mode)` | Sample column vector |
-| `rm_conv_direct_fir` | `ricemath.conv.direct_fir(x, k)` | Sample column vector |
-| `rm_conv_fft_len` | `ricemath.conv.fft_len(nx, nk)` | Length array, broadcast shape |
-| `rm_conv_fft_scratch_len` | `ricemath.conv.fft_scratch_len(nx, nk)` | Length array, broadcast shape |
-| `rm_conv_fftconvolve` | `ricemath.conv.fftconvolve(x, k, mode)` | Sample column vector |
-| `rm_conv_fftcorrelate` | `ricemath.conv.fftcorrelate(x, k, mode)` | Sample column vector |
-| `rm_conv_method_cost` | `ricemath.conv.method_cost(method, nx, nk, complex)` | Cost array, broadcast shape |
-| `rm_conv_oa_block_len` | `ricemath.conv.oa_block_len(nx, nk)` | Length array, broadcast shape |
-| `rm_conv_oa_scratch_len` | `ricemath.conv.oa_scratch_len(nx, nk)` | Length array, broadcast shape |
-| `rm_conv_oaconvolve` | `ricemath.conv.oaconvolve(x, k, mode)` | Sample column vector |
-| `rm_conv_oacorrelate` | `ricemath.conv.oacorrelate(x, k, mode)` | Sample column vector |
-| `rm_conv_output_len` | `ricemath.conv.output_len(nx, nk, mode)` | Length array, broadcast shape |
-| `rm_conv_overlap_save` | `ricemath.conv.overlap_save(x, k, block)` | Sample column vector |
-| `rm_conv_richardson_lucy` | `ricemath.conv.richardson_lucy(y, k, iterations)` | Sample column vector |
-| `rm_conv_stream_scratch_len` | `ricemath.conv.stream_scratch_len(nk, block)` | Length array, broadcast shape |
-| `rm_conv_tikhonov_gcv` | `ricemath.conv.tikhonov_gcv(y, k, lambda)` | Selected regularization scalar |
-| `rm_conv_version` | `ricemath.conv.version()` | Version text (no precision suffix) |
-| `rm_conv_wiener_deconvolve` | `ricemath.conv.wiener_deconvolve(y, k, snr)` | Sample column vector |
-| `rm_conv_wiener_deconvolve_nsr` | `ricemath.conv.wiener_deconvolve_nsr(y, k, nsr)` | Sample column vector |
-| `rm_conv_wiener_scratch_len` | `ricemath.conv.wiener_scratch_len(ny)` | Length array, broadcast shape |
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.convolve(x, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
 
-`x` is the signal and `k` the kernel; `y` is observed data for deconvolution.
-`nx`, `nk`, `ny` are lengths; `block` is a stream block size. Streaming calls start with
-zero history on each invocation; no stream state persists between calls.
-`lens` gives the packed batch lengths. `shape` has two entries and `axis` is zero-based;
-axis and 2-D calls take flattened row-major samples, with `rows` and `k_rows` giving
-signal and kernel row counts. Reshape and transpose MATLAB matrices as needed for that layout.
-`snr` is the scalar signal-to-noise ratio; `nsr` is the spectral noise-to-signal vector; `lambda` is the candidate regularization vector for GCV, and `iterations` is the Richardson-Lucy iteration count. Work buffers and FIR history are private.
+Printed:
 
-One-output calls raise `ricemath:conv:<kind_name>` for C failures. Two-output calls return
-`result = []` and an error struct for C failures, or `err = []` on success.
-Shape, type, argument-count and integer-range validation errors still raise in both forms.
-Identifiers include `ricemath:conv:invalid_input` and `ricemath:conv:no_value`; C kinds
-also include `null_pointer`, `panic`, and `unknown_error`.
+```text
+[0.5 1.25 2 2.75 1]
+```
 
-| Error field | Meaning |
+This program shows an error. Mode 9 does not exist:
+
+```matlab
+try
+    ricemath.conv.output_len(2, 1, 9);
+catch caught
+    fprintf('%s\n', caught.identifier);
+    fprintf('%s\n', caught.message);
+end
+```
+
+Printed:
+
+```text
+ricemath:conv:invalid_input
+invalid input mode: must be 0, 1 or 2
+```
+
+## Functions
+
+| Function | What it does |
 |---|---|
-| `status` | Full C status code, including argument position |
-| `kind_name` | C kind name; the suffix of the exception identifier |
-| `position` | Zero-based C argument position, or -1 when absent |
-| `field`, `reason` | C detail text |
-| `message` | Core display text: `invalid input <field>: <reason>` or `<kind>: <reason>` |
-| `expected`, `found`, `index` | Optional uint64 values, only when set by C |
-| `expected_value`, `found_value` | Optional double values, only when set by C |
+| [`choose_method`](#choose_method) | Suggests a filter method from the record and filter sizes. |
+| [`circular_convolve`](#circular_convolve) | Filters a repeating record. |
+| [`circular_convolve_2d`](#circular_convolve_2d) | Filters a grid whose opposite edges join. |
+| [`circular_correlate`](#circular_correlate) | Finds pattern matches in a repeating record. |
+| [`circular_correlate_2d`](#circular_correlate_2d) | Finds where a small pattern matches a repeating grid. |
+| [`convolve`](#convolve) | Combines nearby measurements with your chosen weights. |
+| [`convolve_auto`](#convolve_auto) | Applies your filter and chooses how to do the work. |
+| [`convolve_axis`](#convolve_axis) | Filters each row or column of a grid separately. |
+| [`convolve_batch`](#convolve_batch) | Filters several separate records with one set of weights. |
+| [`correlate`](#correlate) | Shows where a known pattern matches your measurements. |
+| [`correlate_auto`](#correlate_auto) | Finds pattern matches and chooses how to do the work. |
+| [`correlate_axis`](#correlate_axis) | Finds pattern matches in each row or column of a grid separately. |
+| [`correlate_batch`](#correlate_batch) | Finds pattern matches in several separate records with one set of weights. |
+| [`direct_fir`](#direct_fir) | Filters a complete record with the stream filter. |
+| [`fft_len`](#fft_len) | Tells you how long a transform must be to filter the whole record. |
+| [`fft_scratch_len`](#fft_scratch_len) | Tells you how much work space a whole-record transform needs. |
+| [`fftconvolve`](#fftconvolve) | Applies your filter to a whole signal with a fast transform. |
+| [`fftcorrelate`](#fftcorrelate) | Compares a pattern with a whole signal with a fast transform. |
+| [`method_cost`](#method_cost) | Estimates how much arithmetic a filter method will need. |
+| [`oa_block_len`](#oa_block_len) | Tells you the transform size for filtering in smaller pieces. |
+| [`oa_scratch_len`](#oa_scratch_len) | Tells you how much work space piece-by-piece filtering needs. |
+| [`oaconvolve`](#oaconvolve) | Filters a long record in smaller pieces. |
+| [`oacorrelate`](#oacorrelate) | Searches a long record for a short pattern in smaller pieces. |
+| [`output_len`](#output_len) | Tells you how much output space your chosen part of the result needs. |
+| [`overlap_save`](#overlap_save) | Filters a complete record with the stream filter. |
+| [`richardson_lucy`](#richardson_lucy) | Estimates a nonnegative record before a known filter spread it out. |
+| [`stream_scratch_len`](#stream_scratch_len) | Tells you how much work space a stream filter needs. |
+| [`tikhonov_gcv`](#tikhonov_gcv) | Scores a smoothing setting for a blurred record. |
+| [`version`](#version) | Returns the library version. |
+| [`wiener_deconvolve`](#wiener_deconvolve) | Estimates a record before a known filter changed it. |
+| [`wiener_deconvolve_nsr`](#wiener_deconvolve_nsr) | Estimates a record before filtering with a different noise level for each frequency. |
+| [`wiener_scratch_len`](#wiener_scratch_len) | Tells you how much work space transform-based signal recovery needs. |
 
-The C helpers `rm_conv_error_kind` and `rm_conv_error_kind_name` are used internally for error handling; they have no standalone MATLAB wrapper. See [c-api.md](c-api.md).
+### `choose_method`
 
-## Bits
+- **In plain words:** Suggests a filter method from the record and filter sizes. Use it when you want a repeatable choice without timing runs.
 
-The gateway passes samples to the same C functions as the other bindings. Native fixture
-replay compares exact output bits in both precisions, including NaN cases, and checks
-error codes and detail fields. Direct non-finite values stay local; FFT methods spread NaN
-across the result, and automatic selection uses direct sums for non-finite inputs.
-The wrapper accepts real samples only. Integer helper results are returned as floating values;
-large integers may round when represented as double or single.
+- **Call:** `ricemath.conv.choose_method(nx, nk, complex, finite)`
+  
+  Two-output form: `[result, err] = ricemath.conv.choose_method(nx, nk, complex, finite)`.
+- **Inputs:**
 
-## Lint and tests
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
+| `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
+| `complex` | flag 0 or 1 | none | true for complex samples, false for real samples. | no unit. |
+| `finite` | flag 0 or 1 | none | true only when all input samples are finite. | no unit. |
 
-`nice -n 10 tools/gate.sh` checks generated wrappers with
-`python3 -I tools/matlab/gen_mex.py --check`, runs `mh_style matlab/`, `mh_lint matlab/`
-and `mh_metric --ci matlab/`, and lints the MEX C gateway with the available C tools.
-Generated files must never be hand edited. MATLAB lint exceptions use only
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+- **Result:** An array of method codes: 0 direct, 1 FFT, 2 overlap-add. Ties prefer that order. A zero `finite` flag selects direct. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** Either input length is zero; unavailable transform sizes are skipped. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
 
-The gate builds the MEX and native reference output, then runs every `test_*.m` through:
+```matlab
+y = ricemath.conv.choose_method(1024, 64, 0, 1);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+0
+```
+
+- **Method:** It compares fixed operation estimates and chooses the least cost.
+
+### `circular_convolve`
+
+- **In plain words:** Filters a repeating record. Use it when the end of the record must join its start.
+
+- **Call:** `ricemath.conv.circular_convolve(x, k)`
+  
+  Two-output form: `[result, err] = ricemath.conv.circular_convolve(x, k)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | nonempty and no longer than `x`. |
+
+- **Result:** A sample column vector in U·V. The output has the same number of samples as `x`. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, the kernel is longer than the signal, or output space is too short. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.circular_convolve(x, k);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[1.5 1.25 2 2.75]
+```
+
+- **Method:** It sums wrapped input positions in kernel order.
+
+### `circular_convolve_2d`
+
+- **In plain words:** Filters a grid whose opposite edges join. Use it for a repeating surface or image.
+
+- **Call:** `ricemath.conv.circular_convolve_2d(x, rows, k, k_rows)`
+  
+  Two-output form: `[result, err] = ricemath.conv.circular_convolve_2d(x, rows, k, k_rows)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | nonempty row-major grid in `U`. | sample values are not restricted. |
+| `rows` | real scalar or array holding whole numbers | none | signal row count. | positive and divides `x.len()` exactly. |
+| `k` | real `double` or `single` vector | V | nonempty row-major weights in `V`. | each grid dimension must fit inside the corresponding signal dimension. |
+| `k_rows` | real scalar or array holding whole numbers | none | kernel row count. | positive and divides `k.len()` exactly. |
+
+- **Result:** A sample column vector in U·V. The output has the same number of samples as `x`. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, a row count is zero or does not divide its input length, the kernel exceeds either signal dimension, or output space is too short. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4, 5, 6];
+k = [1, 0.5];
+y = ricemath.conv.circular_convolve_2d(x, 2, k, 1);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[2.5 2.5 4 7 7 8.5]
+```
+
+- **Method:** It sums wrapped input positions in kernel order.
+
+### `circular_correlate`
+
+- **In plain words:** Finds pattern matches in a repeating record. It also compares positions that cross the end of the record.
+
+- **Call:** `ricemath.conv.circular_correlate(x, k)`
+  
+  Two-output form: `[result, err] = ricemath.conv.circular_correlate(x, k)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | nonempty and no longer than `x`. |
+
+- **Result:** A sample column vector in U·V. The output has the same number of samples as `x`. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, the kernel is longer than the signal, or output space is too short. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.circular_correlate(x, k);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[1 1.75 2.5 2.25]
+```
+
+- **Method:** It sums wrapped input positions in kernel order with conjugated weights.
+
+### `circular_correlate_2d`
+
+- **In plain words:** Finds where a small pattern matches a repeating grid. Matches can cross either pair of opposite edges.
+
+- **Call:** `ricemath.conv.circular_correlate_2d(x, rows, k, k_rows)`
+  
+  Two-output form: `[result, err] = ricemath.conv.circular_correlate_2d(x, rows, k, k_rows)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | nonempty row-major grid in `U`. | sample values are not restricted. |
+| `rows` | real scalar or array holding whole numbers | none | signal row count. | positive and divides `x.len()` exactly. |
+| `k` | real `double` or `single` vector | V | nonempty row-major weights in `V`. | each grid dimension must fit inside the corresponding signal dimension. |
+| `k_rows` | real scalar or array holding whole numbers | none | kernel row count. | positive and divides `k.len()` exactly. |
+
+- **Result:** A sample column vector in U·V. The output has the same number of samples as `x`. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, a row count is zero or does not divide its input length, the kernel exceeds either signal dimension, or output space is too short. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4, 5, 6];
+k = [1, 0.5];
+y = ricemath.conv.circular_correlate_2d(x, 2, k, 1);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[2 3.5 3.5 6.5 8 8]
+```
+
+- **Method:** It sums wrapped input positions in kernel order with conjugated weights.
+
+### `convolve`
+
+- **In plain words:** Combines nearby measurements with your chosen weights. Use it to smooth a record or apply a known filter.
+
+- **Call:** `ricemath.conv.convolve(x, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.convolve(x, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
+
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.convolve(x, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.5 1.25 2 2.75 1]
+```
+
+- **Method:** It sums weighted input samples in increasing kernel order.
+
+### `convolve_auto`
+
+- **In plain words:** Applies your filter and chooses how to do the work. Use it when you want the library to choose a method from the input sizes.
+
+- **Call:** `ricemath.conv.convolve_auto(x, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.convolve_auto(x, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
+
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.convolve_auto(x, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.5 1.25 2 2.75 1]
+```
+
+- **Method:** It chooses direct sums, FFT, or overlap-add from estimated operation counts.
+
+### `convolve_axis`
+
+- **In plain words:** Filters each row or column of a grid separately. Use it when you want to work in only one direction.
+
+- **Call:** `ricemath.conv.convolve_axis(x, shape, axis, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.convolve_axis(x, shape, axis, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `shape` | real scalar or array holding whole numbers | none | `[rows, cols]`, in samples. | both positive; their checked product equals `x.len()`. |
+| `axis` | real scalar or array holding whole numbers | none | `0` for columns or `1` for rows.. | none |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs the kernel to fit the selected axis. |
+
+- **Result:** A sample column vector in U·V. The output is a grid flattened in row order. The selected dimension follows the mode; the other dimension stays the same. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.len()` or overflows; axis is outside 0 to 1; the kernel is too long for `Valid`; or a required buffer is too short. A required buffer length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4, 5, 6];
+k = [0.5, 0.25];
+y = ricemath.conv.convolve_axis(x, [2, 3], 1, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.5 1.25 2 0.75 2 3.5 4.25 1.5]
+```
+
+- **Method:** It applies automatic convolution separately to each record or lane.
+
+### `convolve_batch`
+
+- **In plain words:** Filters several separate records with one set of weights. Use it when the records have different lengths.
+
+- **Call:** `ricemath.conv.convolve_batch(x, lens, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.convolve_batch(x, lens, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `lens` | real scalar or array holding whole numbers | none | sample counts for consecutive records within `x`. | nonempty, all positive, with a checked sum equal to `x.len()`. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs the kernel to fit every record. |
+
+- **Result:** A sample column vector in U·V. The output joins the filtered records in their input order. The mode sets each record length. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.len()` or overflows; the kernel is too long for any record in `Valid`; or a buffer is too short. A required output or scratch length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4, 5];
+k = [0.5, 0.25];
+y = ricemath.conv.convolve_batch(x, [2, 3], k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.5 1.25 0.5 1.5 2.75 3.5 1.25]
+```
+
+- **Method:** It applies automatic convolution separately to each record or lane.
+
+### `correlate`
+
+- **In plain words:** Shows where a known pattern matches your measurements. Use it to compare the pattern at each possible shift.
+
+- **Call:** `ricemath.conv.correlate(x, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.correlate(x, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
+
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.correlate(x, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.25 1 1.75 2.5 2]
+```
+
+- **Method:** It uses direct sums with the reversed conjugate kernel.
+
+### `correlate_auto`
+
+- **In plain words:** Finds pattern matches and chooses how to do the work. Use it when you do not want to choose a comparison method.
+
+- **Call:** `ricemath.conv.correlate_auto(x, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.correlate_auto(x, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
+
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.correlate_auto(x, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.25 1 1.75 2.5 2]
+```
+
+- **Method:** It chooses direct, FFT, or overlap-add correlation from estimated operation counts.
+
+### `correlate_axis`
+
+- **In plain words:** Finds pattern matches in each row or column of a grid separately. Use it when you want to work in only one direction.
+
+- **Call:** `ricemath.conv.correlate_axis(x, shape, axis, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.correlate_axis(x, shape, axis, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `shape` | real scalar or array holding whole numbers | none | `[rows, cols]`, in samples. | both positive; their checked product equals `x.len()`. |
+| `axis` | real scalar or array holding whole numbers | none | `0` for columns or `1` for rows.. | none |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs the kernel to fit the selected axis. |
+
+- **Result:** A sample column vector in U·V. The output is a grid flattened in row order. The selected dimension follows the mode; the other dimension stays the same. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.len()` or overflows; axis is outside 0 to 1; the kernel is too long for `Valid`; or a required buffer is too short. A required buffer length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4, 5, 6];
+k = [0.5, 0.25];
+y = ricemath.conv.correlate_axis(x, [2, 3], 1, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.25 1 1.75 1.5 1 3.25 4 3]
+```
+
+- **Method:** It applies automatic correlation separately to each record or lane.
+
+### `correlate_batch`
+
+- **In plain words:** Finds pattern matches in several separate records with one set of weights. Use it when the records have different lengths.
+
+- **Call:** `ricemath.conv.correlate_batch(x, lens, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.correlate_batch(x, lens, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `lens` | real scalar or array holding whole numbers | none | sample counts for consecutive records within `x`. | nonempty, all positive, with a checked sum equal to `x.len()`. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs the kernel to fit every record. |
+
+- **Result:** A sample column vector in U·V. The output joins the filtered records in their input order. The mode sets each record length. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.len()` or overflows; the kernel is too long for any record in `Valid`; or a buffer is too short. A required output or scratch length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4, 5];
+k = [0.5, 0.25];
+y = ricemath.conv.correlate_batch(x, [2, 3], k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.25 1 1 0.75 2.5 3.25 2.5]
+```
+
+- **Method:** It applies automatic correlation separately to each record or lane.
+
+### `direct_fir`
+
+- **In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
+- **Call:** `ricemath.conv.direct_fir(x, k)`
+  
+  Two-output form: `[result, err] = ricemath.conv.direct_fir(x, k)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+
+- **Result:** A sample column vector in U·V. The output has `numel(x) + numel(k) - 1` samples. Each call starts with zero history. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, history has the wrong length, or output space is too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.direct_fir(x, k);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.5 1.25 2 2.75 1]
+```
+
+- **Method:** It constructs a direct stream filter, processes the input, and flushes the tail.
+
+### `fft_len`
+
+- **In plain words:** Tells you how long a transform must be to filter the whole record. Use it to understand the transform size before processing.
+
+- **Call:** `ricemath.conv.fft_len(nx, nk)`
+  
+  Two-output form: `[result, err] = ricemath.conv.fft_len(nx, nk)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
+| `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
+
+- **Result:** Returns the smallest power of two at least `nx + nk - 1`, in samples. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** Either length is zero or the full length or its next power of two exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.fft_len(4, 2);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+8
+```
+
+- **Method:** It rounds the full output length up to a power of two.
+
+### `fft_scratch_len`
+
+- **In plain words:** Tells you how much work space a whole-record transform needs. Use it before FFT or automatic filtering.
+
+- **Call:** `ricemath.conv.fft_scratch_len(nx, nk)`
+  
+  Two-output form: `[result, err] = ricemath.conv.fft_scratch_len(nx, nk)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
+| `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
+
+- **Result:** Returns `2 * L + L / 2` complex elements, where `L = fft_len(nx, nk)`. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** Either length is zero or the transform or work length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.fft_scratch_len(4, 2);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+20
+```
+
+- **Method:** It counts two transform buffers and their shared rotation factors.
+
+### `fftconvolve`
+
+- **In plain words:** Applies your filter to a whole signal with a fast transform. Use it when direct filtering would need too many sums.
+
+- **Call:** `ricemath.conv.fftconvolve(x, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.fftconvolve(x, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
+
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.fftconvolve(x, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.5 1.25 2 2.75 1]
+```
+
+- **Method:** It pads both inputs with zeros and uses FFT multiplication.
+
+### `fftcorrelate`
+
+- **In plain words:** Compares a pattern with a whole signal with a fast transform. Use it to search a long record for a match.
+
+- **Call:** `ricemath.conv.fftcorrelate(x, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.fftcorrelate(x, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
+
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.fftcorrelate(x, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.25 1 1.75 2.5 2]
+```
+
+- **Method:** It uses FFT multiplication with the reversed conjugate kernel.
+
+### `method_cost`
+
+- **In plain words:** Estimates how much arithmetic a filter method will need. Use it to compare methods before you reserve work space.
+
+- **Call:** `ricemath.conv.method_cost(method, nx, nk, complex)`
+  
+  Two-output form: `[result, err] = ricemath.conv.method_cost(method, nx, nk, complex)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `method` | real scalar or array holding whole numbers | none | `Direct`, `Fft`, or `OverlapAdd`. | no unit. |
+| `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
+| `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
+| `complex` | flag 0 or 1 | none | true for complex samples, false for real samples. | no unit. |
+
+- **Result:** An array of estimated operation counts, with no unit. A count is an estimate of work, not a time in seconds. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** Either input length is zero, or the selected transform method needs a transform length that exceeds `usize`. Direct counts saturate without failure. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.method_cost(1, 1024, 64, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+350208
+```
+
+- **Method:** It counts operations with a fixed cost model.
+
+### `oa_block_len`
+
+- **In plain words:** Tells you the transform size for filtering in smaller pieces. Use it when you need to plan overlap-add work.
+
+- **Call:** `ricemath.conv.oa_block_len(nx, nk)`
+  
+  Two-output form: `[result, err] = ricemath.conv.oa_block_len(nx, nk)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
+| `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
+
+- **Result:** Returns an FFT length `N` in samples. It is the smaller of `fft_len(nx, nk)` and the next power of two at least `8 * nk`; if the latter cannot fit, it uses the full FFT length. Each block holds `N - nk + 1` input samples. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** Either length is zero or the full transform length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.oa_block_len(1024, 64);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+512
+```
+
+- **Method:** It chooses a power-of-two transform length from the kernel size and full length.
+
+### `oa_scratch_len`
+
+- **In plain words:** Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add filtering.
+
+- **Call:** `ricemath.conv.oa_scratch_len(nx, nk)`
+  
+  Two-output form: `[result, err] = ricemath.conv.oa_scratch_len(nx, nk)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
+| `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
+
+- **Result:** Returns `2 * N + N / 2` complex elements, where `N = oa_block_len(nx, nk)`. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** Either length is zero or a required transform or work length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.oa_scratch_len(1024, 64);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+1280
+```
+
+- **Method:** It counts the overlap-add transform buffers and rotation factors.
+
+### `oaconvolve`
+
+- **In plain words:** Filters a long record in smaller pieces. Use it when the filter is short compared with the record.
+
+- **Call:** `ricemath.conv.oaconvolve(x, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.oaconvolve(x, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
+
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.oaconvolve(x, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.5 1.25 2 2.75 1]
+```
+
+- **Method:** It transforms blocks and adds their shared output parts.
+
+### `oacorrelate`
+
+- **In plain words:** Searches a long record for a short pattern in smaller pieces. Use it to avoid one transform of the whole record.
+
+- **Call:** `ricemath.conv.oacorrelate(x, k, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.oacorrelate(x, k, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
+
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.oacorrelate(x, k, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.25 1 1.75 2.5 2]
+```
+
+- **Method:** It uses overlap-add with the reversed conjugate kernel.
+
+### `output_len`
+
+- **In plain words:** Tells you how much output space your chosen part of the result needs. Call it before you make the output buffer.
+
+- **Call:** `ricemath.conv.output_len(nx, nk, mode)`
+  
+  Two-output form: `[result, err] = ricemath.conv.output_len(nx, nk, mode)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
+| `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
+| `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` requires `nk <= nx`. |
+
+- **Result:** Returns a sample count: `nx + nk - 1` for Full, `nx` for Same, or `nx - nk + 1` for Valid. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** Either length is zero, Valid has `nk > nx`, or the Full length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.output_len(4, 2, 0);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+5
+```
+
+- **Method:** It selects the requested output window with checked integer arithmetic.
+
+### `overlap_save`
+
+- **In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
+- **Call:** `ricemath.conv.overlap_save(x, k, block)`
+  
+  Two-output form: `[result, err] = ricemath.conv.overlap_save(x, k, block)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
+| `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
+| `block` | real scalar or array holding whole numbers | none | input group length in samples. | at least 1. |
+
+- **Result:** A sample column vector in U·V. The output has `numel(x) + numel(k) - 1` samples. Each call starts with zero history. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** An input is empty, history has the wrong length, or output space is too short. Block can be zero or scratch can be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.overlap_save(x, k, 4);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.5 1.25 2 2.75 1]
+```
+
+- **Method:** It constructs a transform stream filter, processes the input, and flushes the tail.
+
+### `richardson_lucy`
+
+- **In plain words:** Estimates a nonnegative record before a known filter spread it out. Use it when negative measurements have no meaning and you want repeated corrections.
+
+- **Call:** `ricemath.conv.richardson_lucy(y, k, iterations)`
+  
+  Two-output form: `[result, err] = ricemath.conv.richardson_lucy(y, k, iterations)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | real `double` or `single` vector | U | real `f32` or `f64` samples in `U`. | nonempty, finite, and nonnegative. |
+| `k` | real `double` or `single` vector | none | real weights with no unit. | nonempty, finite, nonnegative, no longer than `y`, and with sum greater than zero. |
+| `iterations` | real scalar or array holding whole numbers | none | correction count. | at least 1; no unit. |
+
+- **Result:** A sample column vector in U. The output has the same number of samples as `y`. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** A sample or length violates the stated range, the kernel sum is not positive, the iteration count is zero, or a buffer is too short. Work length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.richardson_lucy(y, k, 10);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[0.139137881081 2.8034801111 3.44276653068 3.61461547714]
+```
+
+- **Method:** It starts with the observations and repeats direct circular filtering with corrections made by multiplication.
+
+### `stream_scratch_len`
+
+- **In plain words:** Tells you how much work space a stream filter needs. Use it when you choose the largest input group you will send.
+
+- **Call:** `ricemath.conv.stream_scratch_len(nk, block)`
+  
+  Two-output form: `[result, err] = ricemath.conv.stream_scratch_len(nk, block)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | at least 1. |
+| `block` | real scalar or array holding whole numbers | none | maximum group length in samples. | at least 1. |
+
+- **Result:** Returns `2 * N + N / 2` complex elements, where `N` is the smallest power of two at least `block + nk - 1`. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** Either input is zero or a required length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.stream_scratch_len(2, 4);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+20
+```
+
+- **Method:** It rounds the combined group and history length up and counts transform work space.
+
+### `tikhonov_gcv`
+
+- **In plain words:** Scores a smoothing setting for a blurred record. Compare scores for several settings when you need help choosing a strength.
+
+- **Call:** `ricemath.conv.tikhonov_gcv(y, k, lambda)`
+  
+  Two-output form: `[result, err] = ricemath.conv.tikhonov_gcv(y, k, lambda)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | real `double` or `single` vector | U | observations in `U`. | length is a nonzero power of two; sample values are not restricted. |
+| `k` | real `double` or `single` vector | none | weights with no unit. | between 1 and `y.len()` elements; sample values are not restricted. |
+| `lambda` | real scalar | none | smoothing strength. | no unit; finite and greater than zero. |
+
+- **Result:** One GCV score in squared observation units (U²). A smaller score indicates a better strength by this rule. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range. Scratch length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.tikhonov_gcv(y, k, 0.1);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+3.02374288422
+```
+
+- **Method:** It transforms the inputs and sums residual weights in frequency order to compute a GCV score.
+
+### `version`
+
+- **In plain words:** Tells you the version of the library that the MEX file contains. Use it to check an installation.
+
+- **Call:** `ricemath.conv.version()`
+  
+  Two-output form: `[result, err] = ricemath.conv.version()`.
+- **Inputs:**
+
+This function has no inputs.
+
+- **Result:** A character row vector with the core version. This function has no precision suffix.
+- **Errors:** It does not fail. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+fprintf('%s\n', ricemath.conv.version());
+```
+
+Printed:
+
+```text
+0.1.1
+```
+
+- **Method:** It returns the version text of the C library.
+
+### `wiener_deconvolve`
+
+- **In plain words:** Estimates a record before a known filter changed it. Use it when you know one noise level for the whole repeating record.
+
+- **Call:** `ricemath.conv.wiener_deconvolve(y, k, snr)`
+  
+  Two-output form: `[result, err] = ricemath.conv.wiener_deconvolve(y, k, snr)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | real `double` or `single` vector | U | observations in `U`. | length is a nonzero power of two; sample values are not restricted. |
+| `k` | real `double` or `single` vector | none | weights with no unit. | between 1 and `y.len()` elements; sample values are not restricted. |
+| `snr` | real scalar | none | signal-to-noise power ratio. | no unit; finite and greater than zero. |
+
+- **Result:** A sample column vector in U. The output has the same number of samples as `y`. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range. Scratch length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.wiener_deconvolve(y, k, 100);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[-0.774610156078 4.22405330289 3.87655263462 5.77444089979]
+```
+
+- **Method:** It applies a Wiener filter in frequency space with the reciprocal of `snr` as noise strength.
+
+### `wiener_deconvolve_nsr`
+
+- **In plain words:** Estimates a record before filtering with a different noise level for each frequency. Use it when some frequency ranges are noisier than others.
+
+- **Call:** `ricemath.conv.wiener_deconvolve_nsr(y, k, nsr)`
+  
+  Two-output form: `[result, err] = ricemath.conv.wiener_deconvolve_nsr(y, k, nsr)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | real `double` or `single` vector | U | observations in `U`. | length is a nonzero power of two; sample values are not restricted. |
+| `k` | real `double` or `single` vector | none | weights with no unit. | between 1 and `y.len()` elements; sample values are not restricted. |
+| `nsr` | real `double` or `single` vector | none | noise-to-signal power ratios. | no unit; exactly `y.len()` finite positive values in FFT bin order. |
+
+- **Result:** A sample column vector in U. The output has the same number of samples as `y`. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range and array length. Scratch length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = [1, 2, 3, 4];
+k = [0.5, 0.25];
+y = ricemath.conv.wiener_deconvolve_nsr(y, k, [0.01, 0.01, 0.01, 0.01]);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[-0.774610156078 4.22405330289 3.87655263462 5.77444089979]
+```
+
+- **Method:** It applies a Wiener filter with one noise strength per frequency bin.
+
+### `wiener_scratch_len`
+
+- **In plain words:** Tells you how much work space transform-based signal recovery needs. Call it before you reserve the recovery buffer.
+
+- **Call:** `ricemath.conv.wiener_scratch_len(ny)`
+  
+  Two-output form: `[result, err] = ricemath.conv.wiener_scratch_len(ny)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ny` | real scalar or array holding whole numbers | none | observed signal length in samples. | a nonzero power of two. |
+
+- **Result:** Returns `2 * ny + ny / 2` complex elements. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
+- **Errors:** The length is zero, is not a power of two, or the work length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.wiener_scratch_len(4);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+10
+```
+
+- **Method:** It counts two transform buffers and rotation factors.
+
+Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite
+
+## Errors
+
+Each function has two forms:
+
+- `result = ricemath.conv.NAME(...)` raises an error when the C library fails. Catch it with `try` and `catch`.
+- `[result, err] = ricemath.conv.NAME(...)` does not raise for a C failure. It returns `result = []` and an error struct in `err`. On success `err` is `[]`.
+
+The error identifier is `ricemath:conv:<kind_name>`. These identifiers exist:
+
+| Identifier | Cause |
+|---|---|
+| `ricemath:conv:invalid_input` | An argument fails a check, for example a mode that is not 0, 1 or 2. |
+| `ricemath:conv:no_value` | A required length is too large to represent. |
+| `ricemath:conv:null_pointer` | The gateway passed an empty pointer. Report this as a fault. |
+| `ricemath:conv:panic` | The core stopped on an internal fault. Report this as a fault. |
+| `ricemath:conv:unknown_error` | The C library returned a code that is not known. |
+
+A wrong shape, class, argument count or out-of-range whole number always raises an error, in both forms.
+The error struct has these fields:
+
+| Field | Meaning |
+|---|---|
+| `status` | Full C status code, including the argument position |
+| `kind_name` | Kind name; it is the end of the identifier |
+| `position` | Zero-based argument position, or -1 when none |
+| `field`, `reason` | Name of the argument and the reason |
+| `message` | Display text: `invalid input <field>: <reason>` or `<kind>: <reason>` |
+| `expected`, `found`, `index` | Optional whole numbers, present only when the C library sets them |
+| `expected_value`, `found_value` | Optional `double` values, present only when the C library sets them |
+
+Catch an error like this:
+
+```matlab
+try
+    ricemath.conv.convolve([1, 2, 3], [1, 2, 3, 4], 2);
+catch caught
+    fprintf('%s\n', caught.identifier);
+end
+```
+
+Printed:
+
+```text
+ricemath:conv:invalid_input
+```
+
+## Number types
+
+- Inputs are real `double` or `single` arrays. A call with all `double` inputs uses the 64-bit C function and returns `double`.
+- If any input is `single`, the call uses the 32-bit C function and returns `single`.
+- Complex, sparse and integer-class arrays (such as `int32`) are rejected.
+- Whole-number arguments (lengths, modes, counts) are given as floating-point values that hold finite whole numbers in range.
+- `mode`: 0 is full, 1 is same, 2 is valid. `method`: 0 is direct, 1 is FFT, 2 is overlap-add. `complex` and `finite` are flags 0 or 1.
+- `full` keeps every output. `same` keeps the signal length. `valid` keeps the positions where the whole kernel fits, and it rejects a kernel longer than the signal.
+- Sample functions accept row or column vectors and return a column vector. Length helpers broadcast compatible arrays and return the broadcast shape.
+- Grid and axis calls take samples flattened in row-major order. Reshape and transpose MATLAB matrices to that layout.
+- Large whole numbers can round when they are stored as `double` or `single`.
+
+## Accuracy
+
+The checks compared the MEX output with the output of the Rust core for the same fixed test cases, in both `double` and `single`. They compared the exact bits of every output value, including NaN cases, and the error codes and detail fields. The largest difference was 0 bits: the results are identical.
+Direct sums keep a non-finite input in the outputs that use it. FFT methods spread NaN across the whole result. Automatic selection uses direct sums for non-finite input.
+
+## Release notes
+
+No registry release exists for this language. The notes below are what a MATLAB or Octave user can see, newest first.
+
+- Core 0.1.1 (2026-12-08): keeps the convolution, correlation, streaming, and recovery API of 0.1.0.
+- Core 0.1.0 (2026-12-07): adds direct, FFT, overlap-add, circular, automatic, and Wiener functions and length helpers. MATLAB and Octave support real double and single precision.
+
+Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conv/issues).
+
+## Technical notes
+
+The gateway passes samples to the same C functions as the other bindings. See the [C page](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md).
+Buffers and sample counts from C are managed by the gateway. Streaming calls start with zero history on each call. No stream state stays between calls.
+`build_pkg` copies the source, wrappers, prebuilt MEX file, DESCRIPTION, both licence files and an INDEX into a staging folder. It removes the staging folder on success or failure and returns `ricemath-conv-0.1.1.tar.gz`.
+Generated files in `matlab/generated` must never be hand edited. `python3 -I tools/matlab/gen_mex.py --check` checks them. MATLAB lint exceptions use only `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+The gate does not run MATLAB. It builds the MEX file and runs every `matlab/tests/test_*.m` in Octave:
 
 ```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-conv-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_CONV_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-The `%!test` blocks in `test_docs.m` compare the example script and its output with this
-page, detect an altered output line with a line-specific failure, and check every name
-from the generator's `--list`. `test_pkg.m` builds, installs and exercises the package
-in a child process with temporary package settings and verifies installed paths.
+`test_docs.m` runs each example of this page and compares its printed output with the page. It also checks the script below and every function name that the generator lists. `test_pkg.m` builds, installs and uses the package in a child process.
 
-## Example
-
-Run `matlab/examples/example.m` after adding the checkout paths above.
-Its fixed `%.12g` output uses test numbers, not measured data.
+Run `matlab/examples/example.m` after adding the paths. Its output uses `%.12g` formatting.
 
 ```matlab
 % Typical real-valued calls through the MEX gateway.
@@ -195,3 +1327,10 @@ circular_correlate: 1 1.75 2.5 2.25
 direct_fir single: 0.5 1.25 2 2.75 1
 output_len status 769: invalid input mode: must be 0, 1 or 2
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
