@@ -330,6 +330,16 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-conv-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so" RICEMATH_CONV_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball smoke test outside the repository"
+PERL_LIB_PATH="$PWD/target/release/libricemath_conv_capi.so"
+PERL_BUILD_DIR="$(mktemp -d)"
+PERL_UNPACK_DIR="$(mktemp -d)"
+cp -R perl "$PERL_BUILD_DIR/perl"
+(cd "$PERL_BUILD_DIR/perl" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_BUILD_DIR/perl/Math-RiceMath-Conv-v0.1.1.tar.gz" -C "$PERL_UNPACK_DIR"
+(cd "$PERL_UNPACK_DIR/Math-RiceMath-Conv-v0.1.1" && env -u RICEMATH_CONV_RESULTS RICEMATH_CONV_LIB="$PERL_LIB_PATH" perl Makefile.PL && env -u RICEMATH_CONV_RESULTS RICEMATH_CONV_LIB="$PERL_LIB_PATH" make test)
+rm -rf "$PERL_BUILD_DIR" "$PERL_UNPACK_DIR"
+
 step "Python: maturin wheel build, install, pyo3 import and replay"
 bash tools/check_python_version.sh || fail "python/pyproject.toml version differs from the root Cargo.toml"
 command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin"
