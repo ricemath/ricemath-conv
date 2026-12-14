@@ -30,6 +30,9 @@ fn check_readme_example(heading: &str, index: usize) {
         .unwrap_or_default()
         .split("\n### ")
         .next()
+        .unwrap_or_default()
+        .rsplit("- **Example:**")
+        .next()
         .unwrap_or_default();
     let body = section
         .split("```rust\n")

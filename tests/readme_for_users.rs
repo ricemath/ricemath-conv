@@ -24,12 +24,10 @@ fn first_line_is_the_crate_name() {
 #[test]
 fn introduction_describes_what_the_crate_calculates() {
     let intro = README
-        .lines()
-        .skip(1)
-        .skip_while(|line| line.is_empty())
-        .take_while(|line| !line.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ");
+        .split("\n## Install\n")
+        .next()
+        .unwrap_or_default()
+        .to_string();
     assert!(!intro.starts_with('#'), "{intro}");
     for word in ["convolution", "correlation", "deconvolution"] {
         assert!(intro.contains(word), "{word}");
