@@ -83,7 +83,23 @@ await test("Given metadata, every function has an Excel name and Rust target", a
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) {
     assert.ok(document.includes(`| \`CONV.${id}\` |`), id);
-    assert.ok(document.includes(`\`${id.toLowerCase()}\``), `${id} Rust target`);
+    const name = id.toLowerCase();
+    const heading = `### \`${name}\`\n`;
+    assert.equal(document.split(heading).length, 2, `${id} has one section`);
+    const section = document.split(heading)[1]?.split("\n### ")[0] ?? "";
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
+      assert.ok(section.includes(`**${label}:**`), `${id}: ${label}`);
+    }
+    assert.ok(section.includes(`=CONV.${id}(`), `${id} worksheet call`);
+    assert.ok(document.includes(`](#${name})`), `${id} index link`);
   }
 });
 

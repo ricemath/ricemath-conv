@@ -149,7 +149,7 @@ invalid input mode: must be 0, 1 or 2
 | `complex` | flag 0 or 1 | none | true for complex samples, false for real samples. | no unit. |
 | `finite` | flag 0 or 1 | none | true only when all input samples are finite. | no unit. |
 
-- **Result:** Returns `Direct`, `Fft`, or `OverlapAdd`; ties prefer them in that order. A false `finite` selects `Direct`. In MATLAB: method code array, broadcast shape. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** An array of method codes: 0 direct, 1 FFT, 2 overlap-add. Ties prefer that order. A zero `finite` flag selects direct. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** Either input length is zero; unavailable transform sizes are skipped. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -180,7 +180,7 @@ Printed:
 | `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
 | `k` | real `double` or `single` vector | V | weights in `V`. | nonempty and no longer than `x`. |
 
-- **Result:** Writes and returns `x.len()` samples in `U·V`. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The output has the same number of samples as `x`. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, the kernel is longer than the signal, or output space is too short. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -215,7 +215,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | nonempty row-major weights in `V`. | each grid dimension must fit inside the corresponding signal dimension. |
 | `k_rows` | real scalar or array holding whole numbers | none | kernel row count. | positive and divides `k.len()` exactly. |
 
-- **Result:** Writes and returns `x.len()` samples in `U·V`. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The output has the same number of samples as `x`. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, a row count is zero or does not divide its input length, the kernel exceeds either signal dimension, or output space is too short. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -248,7 +248,7 @@ Printed:
 | `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
 | `k` | real `double` or `single` vector | V | weights in `V`. | nonempty and no longer than `x`. |
 
-- **Result:** Writes and returns `x.len()` samples in `U·V`. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The output has the same number of samples as `x`. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, the kernel is longer than the signal, or output space is too short. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -283,7 +283,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | nonempty row-major weights in `V`. | each grid dimension must fit inside the corresponding signal dimension. |
 | `k_rows` | real scalar or array holding whole numbers | none | kernel row count. | positive and divides `k.len()` exactly. |
 
-- **Result:** Writes and returns `x.len()` samples in `U·V`. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The output has the same number of samples as `x`. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, a row count is zero or does not divide its input length, the kernel exceeds either signal dimension, or output space is too short. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -317,7 +317,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
 
-- **Result:** Returns the number of samples written to `out`, for the chosen mode. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -351,7 +351,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
 
-- **Result:** Returns the number of samples written to `out`, for the chosen mode. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -387,7 +387,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs the kernel to fit the selected axis. |
 
-- **Result:** Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The output is a grid flattened in row order. The selected dimension follows the mode; the other dimension stays the same. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.len()` or overflows; axis is outside 0 to 1; the kernel is too long for `Valid`; or a required buffer is too short. A required buffer length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -422,7 +422,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs the kernel to fit every record. |
 
-- **Result:** Writes each record result in record order and returns their total sample count. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The output joins the filtered records in their input order. The mode sets each record length. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.len()` or overflows; the kernel is too long for any record in `Valid`; or a buffer is too short. A required output or scratch length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -456,7 +456,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
 
-- **Result:** Returns the number of samples written to `out`, for the chosen mode. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -490,7 +490,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
 
-- **Result:** Returns the number of samples written to `out`, for the chosen mode. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -526,7 +526,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs the kernel to fit the selected axis. |
 
-- **Result:** Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The output is a grid flattened in row order. The selected dimension follows the mode; the other dimension stays the same. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.len()` or overflows; axis is outside 0 to 1; the kernel is too long for `Valid`; or a required buffer is too short. A required buffer length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -561,7 +561,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs the kernel to fit every record. |
 
-- **Result:** Writes each record result in record order and returns their total sample count. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The output joins the filtered records in their input order. The mode sets each record length. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.len()` or overflows; the kernel is too long for any record in `Valid`; or a buffer is too short. A required output or scratch length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -594,7 +594,7 @@ Printed:
 | `x` | real `double` or `single` vector | U | signal samples in `U`. | at least one sample; sample values are not restricted. |
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 
-- **Result:** Writes and returns `x.len() + k.len() - 1` samples and resets history. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The output has `numel(x) + numel(k) - 1` samples. Each call starts with zero history. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, history has the wrong length, or output space is too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -627,7 +627,7 @@ Printed:
 | `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
 | `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
 
-- **Result:** Returns the smallest power of two at least `nx + nk - 1`, in samples. In MATLAB: length array, broadcast shape. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** Returns the smallest power of two at least `nx + nk - 1`, in samples. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** Either length is zero or the full length or its next power of two exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -658,7 +658,7 @@ Printed:
 | `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
 | `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
 
-- **Result:** Returns `2 * L + L / 2` complex elements, where `L = fft_len(nx, nk)`. In MATLAB: length array, broadcast shape. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** Returns `2 * L + L / 2` complex elements, where `L = fft_len(nx, nk)`. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** Either length is zero or the transform or work length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -690,7 +690,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
 
-- **Result:** Returns the number of samples written to `out`, for the chosen mode. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -724,7 +724,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
 
-- **Result:** Returns the number of samples written to `out`, for the chosen mode. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -759,7 +759,7 @@ Printed:
 | `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
 | `complex` | flag 0 or 1 | none | true for complex samples, false for real samples. | no unit. |
 
-- **Result:** Returns an estimated real-operation count, capped at `usize::MAX`; it is not a time in seconds. In MATLAB: cost array, broadcast shape. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** An array of estimated operation counts, with no unit. A count is an estimate of work, not a time in seconds. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** Either input length is zero, or the selected transform method needs a transform length that exceeds `usize`. Direct counts saturate without failure. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -790,7 +790,7 @@ Printed:
 | `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
 | `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
 
-- **Result:** Returns an FFT length `N` in samples. It is the smaller of `fft_len(nx, nk)` and the next power of two at least `8 * nk`; if the latter cannot fit, it uses the full FFT length. Each block holds `N - nk + 1` input samples. In MATLAB: length array, broadcast shape. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** Returns an FFT length `N` in samples. It is the smaller of `fft_len(nx, nk)` and the next power of two at least `8 * nk`; if the latter cannot fit, it uses the full FFT length. Each block holds `N - nk + 1` input samples. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** Either length is zero or the full transform length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -821,7 +821,7 @@ Printed:
 | `nx` | real scalar or array holding whole numbers | none | signal length in samples. | 1 to `usize::MAX`. |
 | `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
 
-- **Result:** Returns `2 * N + N / 2` complex elements, where `N = oa_block_len(nx, nk)`. In MATLAB: length array, broadcast shape. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** Returns `2 * N + N / 2` complex elements, where `N = oa_block_len(nx, nk)`. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** Either length is zero or a required transform or work length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -853,7 +853,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
 
-- **Result:** Returns the number of samples written to `out`, for the chosen mode. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -887,7 +887,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` needs `k.len() <= x.len()`. |
 
-- **Result:** Returns the number of samples written to `out`, for the chosen mode. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The length follows the selected mode. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -921,7 +921,7 @@ Printed:
 | `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | 1 to `usize::MAX`. |
 | `mode` | real scalar or array holding whole numbers | none | `Full`, `Same`, or `Valid`. | `Valid` requires `nk <= nx`. |
 
-- **Result:** Returns a sample count: `nx + nk - 1` for Full, `nx` for Same, or `nx - nk + 1` for Valid. In MATLAB: length array, broadcast shape. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** Returns a sample count: `nx + nk - 1` for Full, `nx` for Same, or `nx - nk + 1` for Valid. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** Either length is zero, Valid has `nk > nx`, or the Full length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -953,7 +953,7 @@ Printed:
 | `k` | real `double` or `single` vector | V | weights in `V`. | at least one weight; sample values are not restricted. |
 | `block` | real scalar or array holding whole numbers | none | input group length in samples. | at least 1. |
 
-- **Result:** Writes and returns `x.len() + k.len() - 1` samples and resets history. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U·V. The output has `numel(x) + numel(k) - 1` samples. Each call starts with zero history. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** An input is empty, history has the wrong length, or output space is too short. Block can be zero or scratch can be too short. A required length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -987,7 +987,7 @@ Printed:
 | `k` | real `double` or `single` vector | none | real weights with no unit. | nonempty, finite, nonnegative, no longer than `y`, and with sum greater than zero. |
 | `iterations` | real scalar or array holding whole numbers | none | correction count. | at least 1; no unit. |
 
-- **Result:** Writes and returns `y.len()` estimated samples in `U` for a circular filter model. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U. The output has the same number of samples as `y`. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** A sample or length violates the stated range, the kernel sum is not positive, the iteration count is zero, or a buffer is too short. Work length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -1020,7 +1020,7 @@ Printed:
 | `nk` | real scalar or array holding whole numbers | none | kernel length in samples. | at least 1. |
 | `block` | real scalar or array holding whole numbers | none | maximum group length in samples. | at least 1. |
 
-- **Result:** Returns `2 * N + N / 2` complex elements, where `N` is the smallest power of two at least `block + nk - 1`. In MATLAB: length array, broadcast shape. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** Returns `2 * N + N / 2` complex elements, where `N` is the smallest power of two at least `block + nk - 1`. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** Either input is zero or a required length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -1052,7 +1052,7 @@ Printed:
 | `k` | real `double` or `single` vector | none | weights with no unit. | between 1 and `y.len()` elements; sample values are not restricted. |
 | `lambda` | real scalar | none | smoothing strength. | no unit; finite and greater than zero. |
 
-- **Result:** Returns one GCV score in squared observation units (`U²`); smaller scores indicate a better setting by this rule. In MATLAB: selected regularization scalar. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** One GCV score in squared observation units (U²). A smaller score indicates a better strength by this rule. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range. Scratch length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -1082,7 +1082,7 @@ Printed:
 
 This function has no inputs.
 
-- **Result:** Returns the version text. In MATLAB: version text (no precision suffix). The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A character row vector with the core version. This function has no precision suffix.
 - **Errors:** It does not fail. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -1113,7 +1113,7 @@ Printed:
 | `k` | real `double` or `single` vector | none | weights with no unit. | between 1 and `y.len()` elements; sample values are not restricted. |
 | `snr` | real scalar | none | signal-to-noise power ratio. | no unit; finite and greater than zero. |
 
-- **Result:** Writes and returns `y.len()` estimated samples in `U`; the model joins the end to the start. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U. The output has the same number of samples as `y`. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range. Scratch length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -1147,7 +1147,7 @@ Printed:
 | `k` | real `double` or `single` vector | none | weights with no unit. | between 1 and `y.len()` elements; sample values are not restricted. |
 | `nsr` | real `double` or `single` vector | none | noise-to-signal power ratios. | no unit; exactly `y.len()` finite positive values in FFT bin order. |
 
-- **Result:** Writes and returns `y.len()` estimated samples in `U`; the model joins the end to the start. In MATLAB: sample column vector. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** A sample column vector in U. The output has the same number of samples as `y`. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range and array length. Scratch length can exceed `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -1179,7 +1179,7 @@ Printed:
 |---|---|---|---|---|
 | `ny` | real scalar or array holding whole numbers | none | observed signal length in samples. | a nonzero power of two. |
 
-- **Result:** Returns `2 * ny + ny / 2` complex elements. In MATLAB: length array, broadcast shape. The class is `double` (`single` when any input is `single`), except for the version text.
+- **Result:** Returns `2 * ny + ny / 2` complex elements. The result has the broadcast shape of the inputs. The result is `double`. If any numeric input is `single`, the result is `single`.
 - **Errors:** The length is zero, is not a power of two, or the work length exceeds `usize`. The call raises `ricemath:conv:invalid_input` (or `ricemath:conv:no_value` for a length that is too large). Correct the argument named in `err.field`.
 - **Example:**
 
@@ -1265,8 +1265,8 @@ Direct sums keep a non-finite input in the outputs that use it. FFT methods spre
 
 No registry release exists for this language. The notes below are what a MATLAB or Octave user can see, newest first.
 
-- 0.1.1: the MEX gateway and the `ricemath.conv` package of 32 functions, with the Octave package builder. The core version is 0.1.1.
-- 0.1.0: the first core release, with convolution, correlation, streaming, and recovery functions.
+- Core 0.1.1 (2026-12-08): keeps the convolution, correlation, streaming, and recovery API of 0.1.0.
+- Core 0.1.0 (2026-12-07): adds direct, FFT, overlap-add, circular, automatic, and Wiener functions and length helpers. MATLAB and Octave support real double and single precision.
 
 Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blob/main/CHANGELOG.md).
 
