@@ -361,8 +361,8 @@ fn dump_23() -> Result<(), Box<dyn std::error::Error>> {
 #[test]
 fn dump_24() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_conv::{Complex, wiener_deconvolve, wiener_scratch_len};
-    let y = [1.5_f64, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 4.0];
-    let k = [0.5_f64, 0.5];
+    let y = [2.75_f64, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75];
+    let k = [0.75_f64, 0.25];
     let mut out = [0.0_f64; 8];
     let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
     let n = wiener_deconvolve(&y, &k, 1.0e6, &mut out, &mut scratch)?;
@@ -377,8 +377,8 @@ fn dump_24() -> Result<(), Box<dyn std::error::Error>> {
 fn dump_25() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_conv::wiener::wiener_deconvolve_nsr;
     use ricemath_conv::{Complex, wiener_scratch_len};
-    let y = [1.5_f64, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 4.0];
-    let k = [0.5_f64, 0.5];
+    let y = [2.75_f64, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75];
+    let k = [0.75_f64, 0.25];
     let mut out = [0.0_f64; 8];
     let nsr = [1.0e-6_f64; 8];
     let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
@@ -394,8 +394,8 @@ fn dump_25() -> Result<(), Box<dyn std::error::Error>> {
 fn dump_26() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_conv::wiener::tikhonov_gcv;
     use ricemath_conv::{Complex, wiener_scratch_len};
-    let y = [1.5_f64, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 4.0];
-    let k = [0.5_f64, 0.5];
+    let y = [2.75_f64, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75];
+    let k = [0.75_f64, 0.25];
     let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
     let score = tikhonov_gcv(&y, &k, 0.01, &mut scratch)?;
     println!("{:.4}", score);
@@ -407,8 +407,8 @@ fn dump_26() -> Result<(), Box<dyn std::error::Error>> {
 #[test]
 fn dump_27() -> Result<(), Box<dyn std::error::Error>> {
     use ricemath_conv::wiener::richardson_lucy;
-    let y = [1.5_f64, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 4.0];
-    let k = [0.5_f64, 0.5];
+    let y = [2.75_f64, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75];
+    let k = [0.75_f64, 0.25];
     let mut out = [0.0_f64; 8];
     let mut scratch = [0.0_f64; 16];
     let n = richardson_lucy(&y, &k, 20, &mut out, &mut scratch)?;
