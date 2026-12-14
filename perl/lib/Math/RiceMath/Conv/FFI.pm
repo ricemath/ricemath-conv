@@ -66,7 +66,7 @@ sub _first_in_dirs {
 sub _alien_path {
     my ($names) = @_;
     return if !eval { require Alien::RiceMath; 1 };
-    my @libs = grep { -f } eval { Alien::RiceMath->dynamic_libs };
+    my @libs = grep {-f} eval { Alien::RiceMath->dynamic_libs };
     return $libs[0] if @libs;
     my @dirs = eval { Alien::RiceMath->rpath };
     return _first_in_dirs( \@dirs, $names );
@@ -80,9 +80,9 @@ sub _share_path {
 
 sub _system_path {
     my ($names) = @_;
-    my $sep  = $^O eq 'MSWin32' ? q{;} : q{:};
-    my @vars = $^O eq 'MSWin32' ? qw(PATH) : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
-    my @dirs = map { split /\Q$sep\E/x, $ENV{$_} // q{} } @vars;
+    my $sep     = $^O eq 'MSWin32' ? q{;}     : q{:};
+    my @vars    = $^O eq 'MSWin32' ? qw(PATH) : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my @dirs    = map { split /\Q$sep\E/x, $ENV{$_} // q{} } @vars;
     push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
     my $found = _first_in_dirs( \@dirs, $names );
     return $found if defined $found;
@@ -104,7 +104,7 @@ sub library_path {
     if ( defined $env && length $env ) {
         return $env if -f $env;
         return Math::RiceMath::Conv::Error::LibraryNotFound->throw(
-                  message => "C library not found: RICEMATH_CONV_LIB=$env does not exist; "
+            message => "C library not found: RICEMATH_CONV_LIB=$env does not exist; "
                 . "prebuilt archives: $RELEASES" );
     }
     for my $finder ( \&_alien_path, \&_share_path, \&_system_path, \&_repo_path ) {
@@ -112,7 +112,7 @@ sub library_path {
         return $path if defined $path;
     }
     return Math::RiceMath::Conv::Error::LibraryNotFound->throw(
-              message => "C library not found: set RICEMATH_CONV_LIB to the path of $names[0]; "
+        message => "C library not found: set RICEMATH_CONV_LIB to the path of $names[0]; "
             . "prebuilt archives: $RELEASES" );
 }
 

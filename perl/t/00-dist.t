@@ -32,7 +32,9 @@ subtest 'Given the dist, when inventoried, then MANIFEST is exact' => sub {
         },
         $dist,
     );
-    my $generated = qr{\A(?:blib/|Makefile(?:\.old)?\z|pm_to_blib|MYMETA\.|META\.(?:yml|json)\z|MANIFEST\.bak\z)}x;
+    my $built     = qr{\A(?:blib/|Makefile(?:\.old)?\z|pm_to_blib|MANIFEST\.bak\z)}x;
+    my $meta      = qr{\A(?:MYMETA\.|META\.(?:yml|json)\z)}x;
+    my $generated = qr{$built|$meta}x;
     @listed = grep { !/$generated/x } @listed;
     @actual = grep { !/$generated/x } @actual;
     is [ sort @listed ], [ sort @actual ], 'every file is listed exactly once';

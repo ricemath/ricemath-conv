@@ -14,7 +14,7 @@ use File::Temp qw(tempdir);
 use FindBin    qw($RealBin);
 
 plan( skip_all => 'repository checkout required' ) if !-e "$RealBin/../../.git";
-use IPC::Cmd   qw(can_run run);
+use IPC::Cmd qw(can_run run);
 
 my $dist = File::Spec->rel2abs("$RealBin/..");
 

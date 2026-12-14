@@ -6,7 +6,7 @@ use warnings;
 use Test2::V0;
 use FindBin qw($RealBin);
 use lib "$RealBin/../lib";
-use Math::RiceMath::Conv qw(output_len convolve);
+use Math::RiceMath::Conv      qw(output_len convolve);
 use Math::RiceMath::Conv::FFI ();
 
 subtest 'Given the OS name, when file names are listed, then they fit the platform' => sub {
@@ -41,8 +41,8 @@ else {
         is output_len( 3, 3, 0 ), 5, 'full length is 5';
         my @out   = ( 0, 0, 0, 0, 0 );
         my $count = convolve( [ 1, 2, 3 ], [ 0, 1, 0.5 ], 0, \@out );
-        is $count, 5, 'five values written';
-        is \@out, [ 0, 1, 2.5, 4, 1.5 ], 'convolution values';
+        is $count, 5,                     'five values written';
+        is \@out,  [ 0, 1, 2.5, 4, 1.5 ], 'convolution values';
     };
 }
 
