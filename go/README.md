@@ -2061,6 +2061,8 @@ The Go package follows the steps of the Rust code, but it can differ from Rust i
 
 Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate that this module ports. Version 0 makes no stability promise: the API can change before version 1. The list of changes is in [CHANGELOG.md](CHANGELOG.md).
 
+## Release notes
+
 The Go package has these features of the library:
 
 - The library filters a signal with direct sums, a fast Fourier transform (FFT), or overlap-add, which filters smaller blocks.
