@@ -20,6 +20,7 @@ subtest 'Given the dist, when inventoried, then MANIFEST is exact' => sub {
     my @listed = <$manifest>;
     close $manifest;
     chomp @listed;
+    s{\s.*}{}x for @listed;
     my @actual;
     find(
         {   no_chdir => 1,

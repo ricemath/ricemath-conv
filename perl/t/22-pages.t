@@ -14,6 +14,8 @@ BEGIN {
         if !$loaded;
 }
 
+skip_all('repository checkout required') if !-e "$RealBin/../../.git";
+
 my $doc_path = "$RealBin/../../docs/perl.md";
 
 sub slurp {
