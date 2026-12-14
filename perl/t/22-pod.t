@@ -85,7 +85,7 @@ subtest 'Given the SYNOPSIS, when executed, then it prints calculated results' =
 
     my $found = eval { Math::RiceMath::Conv::FFI::library_path() };
     if ( !defined $found && !length( $ENV{RICEMATH_CONV_LIB} // q{} ) ) {
-        skip 'no native library on this machine', 2;
+    SKIP: { skip 'no native library on this machine', 2; }
         return;
     }
     my ( $script, $path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
