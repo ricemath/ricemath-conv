@@ -55,7 +55,7 @@ fn check_readme_example(heading: &str, index: usize) {
 fn readme_quick_start_result() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Mode, convolve, output_len};
 
-    fn main() -> Result<(), Box<dyn std::error::Error>> {
+    fn main() -> Result<(), ricemath_conv::Error> {
         let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
         let k = [0.25, 0.5, 0.25];
         let mut out = [0.0; 6];

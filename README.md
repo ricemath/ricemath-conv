@@ -49,12 +49,12 @@ use ricemath_conv::{Mode, convolve};
 ## Quick start
 
 The first program filters a signal with a smoothing kernel. These are test numbers, not physical measurements.
-Each example in this page also works as the body of a function that returns `Result<(), Box<dyn std::error::Error>>`.
+Each example in this page also works as the body of a function that returns `Result<(), ricemath_conv::Error>`.
 
 ```rust
 use ricemath_conv::{Mode, convolve, output_len};
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), ricemath_conv::Error> {
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25, 0.5, 0.25];
     let mut out = [0.0; 6];
