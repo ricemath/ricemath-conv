@@ -764,7 +764,10 @@ fn readme_indexes_root_functions_and_orders_sections() {
         let names = statement.rsplit("::").next().unwrap_or_default();
         for name in names.split(|c: char| !c.is_alphanumeric() && c != '_') {
             if name.starts_with(|c: char| c.is_ascii_lowercase()) {
-                assert!(readme.contains(&format!("| [`{name}`](#{name}) |")), "{name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "{name}"
+                );
                 assert!(readme.contains(&format!("\n### `{name}`\n")), "{name}");
             }
         }
@@ -799,7 +802,10 @@ fn every_readme_example_is_followed_by_its_printed_result() {
             continue;
         }
         blocks += 1;
-        assert!(after.trim_start().starts_with("The program prints:"), "{body}");
+        assert!(
+            after.trim_start().starts_with("The program prints:"),
+            "{body}"
+        );
         let copy: String = body
             .lines()
             .flat_map(|line| [if line.is_empty() { "" } else { "    " }, line, "\n"])
