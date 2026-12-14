@@ -47,6 +47,10 @@ The package is `ricemath-conv`. Rust code imports it as `ricemath_conv`:
 use ricemath_conv::{Mode, convolve};
 ```
 
+### Go
+
+For Go, run `go get ricemath.com/conv@latest`. The reference is at https://pkg.go.dev/ricemath.com/conv.
+
 ## Quick start
 
 The first program filters a signal with a smoothing kernel. These are test numbers, not physical measurements.
