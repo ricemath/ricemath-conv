@@ -33,8 +33,8 @@ subtest 'Given the version, when checked, then it is strict' => sub {
 };
 
 my $found = eval { Math::RiceMath::Conv::FFI::library_path() };
-if ( !defined $found ) {
-    diag 'No native library found; skipping live FFI calls.';
+if ( !defined $found || !eval { require FFI::Platypus; 1 } ) {
+    diag 'No native library or FFI::Platypus found; skipping live FFI calls.';
 }
 else {
     subtest 'Given the library, when called, then results are right' => sub {
