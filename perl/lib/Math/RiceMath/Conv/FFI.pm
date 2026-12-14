@@ -7,7 +7,7 @@ use Cwd                         qw(abs_path);
 use File::Spec                  ();
 use Math::RiceMath::Conv::Error ();
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 # Record layouts of the C header, built on first use (FFI::Platypus may be absent).
 
@@ -42,18 +42,78 @@ sub _define_records {
 }
 my $platypus;
 
-sub library_path {
+my $RELEASES = 'https://github.com/ricemath/ricemath-conv/releases';
+
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_conv_capi.dll libricemath_conv_capi.dll) if $os eq 'MSWin32';
+    return ('libricemath_conv_capi.dylib')                      if $os eq 'darwin';
+    return ('libricemath_conv_capi.so');
+}
+
+sub _first_in_dirs {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( grep { defined && length } @{$dirs} ) {
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub _alien_path {
+    my ($names) = @_;
+    return if !eval { require Alien::RiceMath; 1 };
+    my @libs = grep { -f } eval { Alien::RiceMath->dynamic_libs };
+    return $libs[0] if @libs;
+    my @dirs = eval { Alien::RiceMath->rpath };
+    return _first_in_dirs( \@dirs, $names );
+}
+
+sub _share_path {
+    my ($names) = @_;
+    my @dirs = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Conv' ) } @INC;
+    return _first_in_dirs( \@dirs, $names );
+}
+
+sub _system_path {
+    my ($names) = @_;
+    my $sep  = $^O eq 'MSWin32' ? q{;} : q{:};
+    my @vars = $^O eq 'MSWin32' ? qw(PATH) : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my @dirs = map { split /\Q$sep\E/x, $ENV{$_} // q{} } @vars;
+    push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    my $found = _first_in_dirs( \@dirs, $names );
+    return $found if defined $found;
+    return if !eval { require FFI::CheckLib; 1 };
+    my $lib = eval { FFI::CheckLib::find_lib( lib => 'ricemath_conv_capi' ) };
+    return defined $lib && -f $lib ? $lib : undef;
+}
+
+sub _repo_path {
+    my ($names) = @_;
     my @dirs = File::Spec->splitdir( abs_path(__FILE__) );
     splice @dirs, -6;
-    my $ext     = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default = File::Spec->catfile( @dirs, 'target', 'release', "libricemath_conv_capi.$ext" );
-    my $env     = $ENV{RICEMATH_CONV_LIB};
-    my $path    = defined $env && length $env ? $env : $default;
-    return $path if -f $path;
+    return _first_in_dirs( [ File::Spec->catdir( @dirs, 'target', 'release' ) ], $names );
+}
+
+sub library_path {
+    my @names = library_names();
+    my $env   = $ENV{RICEMATH_CONV_LIB};
+    if ( defined $env && length $env ) {
+        return $env if -f $env;
+        return Math::RiceMath::Conv::Error::LibraryNotFound->throw(
+                  message => "C library not found: RICEMATH_CONV_LIB=$env does not exist; "
+                . "prebuilt archives: $RELEASES" );
+    }
+    for my $finder ( \&_alien_path, \&_share_path, \&_system_path, \&_repo_path ) {
+        my $path = $finder->( \@names );
+        return $path if defined $path;
+    }
     return Math::RiceMath::Conv::Error::LibraryNotFound->throw(
-              message => 'C library not found: RICEMATH_CONV_LIB='
-            . ( $env // '(unset)' )
-            . "; default path $default" );
+              message => "C library not found: set RICEMATH_CONV_LIB to the path of $names[0]; "
+            . "prebuilt archives: $RELEASES" );
 }
 
 sub function {

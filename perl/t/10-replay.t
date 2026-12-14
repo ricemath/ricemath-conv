@@ -8,6 +8,10 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Replay ();
 
+if ( !-e "$Bin/../../.git" && !( $ENV{RICEMATH_CONV_RESULTS} // q{} ) ) {
+    plan( skip_all => 'repository checkout or RICEMATH_CONV_RESULTS required' );
+}
+
 my ( $rows, $end ) = Replay::read_results();
 my ( %seen, @differences );
 my $count = 0;
