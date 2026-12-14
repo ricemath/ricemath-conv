@@ -1,5 +1,6 @@
-// README test: runs the first "## Example (Node)" block of wasm/js/README.md on the built package,
-// compares its output with the comments, checks the section order and the links.
+// README test: runs each js example block of wasm/js/README.md that has a text block after it, on the
+// built package, compares its output with that text block, checks the section order, the function
+// sections and the links.
 // Usage: cargo build --release -p ricemath-conv-wasm --target wasm32-unknown-unknown && node --test wasm/tests/readme.mjs
 // The built module is wasm/js/conv.wasm (wasm/build-npm.sh) or the target folder file.
 import { test } from "node:test";
@@ -15,15 +16,16 @@ const jsDir = join(root, "wasm", "js");
 const readmePath = join(jsDir, "README.md");
 
 const SECTIONS = [
-  "# @ricemath/conv",
+  "# @ricemath/conv, for JavaScript and TypeScript",
   "## Install",
-  "## Example (Node)",
-  "## Example (browser)",
+  "## Quick start",
   "## Functions",
   "## Errors",
-  "## Numbers and accuracy",
-  "## Documentation",
-  "## Licence",
+  "## Number types",
+  "## Accuracy",
+  "## Release notes",
+  "## Help",
+  "## Technical notes",
 ];
 
 /**
@@ -38,10 +40,12 @@ export function readmeProblems(text) {
   const headings = [];
   lines.forEach((line, i) => {
     if (line.startsWith("```")) fence = !fence;
-    else if (!fence && line.startsWith("#")) headings.push(line);
+    else if (!fence && /^#{1,2} /.test(line)) headings.push(line);
     if (line.includes("ricemath-conv-rust")) problems.push(`line ${i + 1} names ricemath-conv-rust`);
     for (const m of line.matchAll(/\]\(([^)\s]*)\)/g)) {
-      if (!m[1].startsWith("https://")) problems.push(`line ${i + 1} link ${m[1]} does not start with https://`);
+      if (!m[1].startsWith("https://") && !m[1].startsWith("#")) {
+        problems.push(`line ${i + 1} link ${m[1]} does not start with https://`);
+      }
     }
     for (const m of line.matchAll(/(?:href|src)="([^"]*)"/g)) {
       if (!m[1].startsWith("https://")) problems.push(`line ${i + 1} link ${m[1]} does not start with https://`);
@@ -54,16 +58,13 @@ export function readmeProblems(text) {
 }
 
 /**
- * The first code block after a heading.
- * @param {string} text
- * @param {string} heading
+ * Runs one program in a folder that holds the built package and gives its output.
+ * @param {string} dir
+ * @param {string} code
  */
-function firstBlock(text, heading) {
-  const start = text.indexOf(`\n${heading}\n`);
-  assert.ok(start >= 0, `no section ${heading}`);
-  const m = /```js\n([\s\S]*?)\n```/.exec(text.slice(start));
-  assert.ok(m, `no js block in ${heading}`);
-  return m[1];
+function runProgram(dir, code) {
+  writeFileSync(join(dir, "example.mjs"), code + "\n");
+  return execFileSync(process.execPath, ["example.mjs"], { cwd: dir, encoding: "utf8" }).trimEnd();
 }
 
 test("README sections are in order and links start with https://", () => {
@@ -71,7 +72,7 @@ test("README sections are in order and links start with https://", () => {
 });
 
 test("readmeProblems names a line that names ricemath-conv-rust", () => {
-  const bad = readFileSync(readmePath, "utf8").replace("## Licence\n", "## Licence\nSee https://github.com/ricemath/ricemath-conv-rust\n");
+  const bad = readFileSync(readmePath, "utf8").replace("## Help\n", "## Help\nSee https://github.com/ricemath/ricemath-conv-rust\n");
   const problems = readmeProblems(bad);
   assert.ok(problems.some((p) => /^line \d+ names ricemath-conv-rust$/.test(p)), problems.join("\n"));
 });
@@ -82,16 +83,25 @@ test("readmeProblems finds a link that is not https and a wrong section order", 
   assert.ok(readmeProblems(text.replace("## Errors", "## Faults")).some((p) => p.startsWith("sections are")));
 });
 
-test("the first Node example runs on the built package and prints the output of its comments", () => {
+test("each function of conv.d.ts has its own section with the parts of the page form", () => {
   const text = readFileSync(readmePath, "utf8");
-  const code = firstBlock(text, "## Example (Node)");
-  const expected = [];
-  for (const line of code.split("\n")) {
-    const m = /\/\/ (.+)$/.exec(line);
-    if (m) expected.push(m[1]);
+  const names = [...readFileSync(join(jsDir, "conv.d.ts"), "utf8").matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]);
+  assert.ok(names.length >= 30, `${names.length} names`);
+  for (const name of [...names, "load"]) {
+    const start = text.indexOf(`\n### \`${name}\`\n`);
+    assert.ok(start >= 0, `no section for ${name}`);
+    const end = text.indexOf("\n### ", start + 5);
+    const part = text.slice(start, end < 0 ? undefined : end);
+    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+      assert.ok(part.includes(`**${label}:**`), `${name} has no ${label}`);
+    }
   }
-  assert.ok(expected.length >= 2, "the example needs expected output in comments");
+});
 
+test("each js example with a text block after it runs on the built package and prints that text", () => {
+  const text = readFileSync(readmePath, "utf8");
+  const pairs = [...text.matchAll(/```js\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g)];
+  assert.ok(pairs.length >= 30, `${pairs.length} examples`);
   const wasmSource = [join(jsDir, "conv.wasm"), join(root, "target", "wasm32-unknown-unknown", "release", "ricemath_conv_wasm.wasm")].find(existsSync);
   assert.ok(wasmSource, "no built module: build ricemath-conv-wasm for wasm32-unknown-unknown first");
 
@@ -102,9 +112,11 @@ test("the first Node example runs on the built package and prints the output of 
     for (const f of ["package.json", "conv.js", "conv.d.ts"]) copyFileSync(join(jsDir, f), join(pkgDir, f));
     copyFileSync(wasmSource, join(pkgDir, "conv.wasm"));
     writeFileSync(join(dir, "package.json"), '{"type":"module"}\n');
-    writeFileSync(join(dir, "example.mjs"), code + "\n");
-    const out = execFileSync(process.execPath, ["example.mjs"], { cwd: dir, encoding: "utf8" });
-    assert.deepEqual(out.trimEnd().split("\n"), expected);
+    const prelude = 'import { load } from "@ricemath/conv";\n\nconst m = await load();\n';
+    for (const [, code, expected] of pairs) {
+      const program = code.includes("import ") ? code : prelude + code;
+      assert.equal(runProgram(dir, program), expected, code);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
