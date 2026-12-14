@@ -206,12 +206,12 @@ List arguments are array references. Lengths and counts are native unsigned C<si
 (valid). Full returns all samples. Same keeps the signal length, starting at C<int((nk - 1) / 2)> in the full result. Valid requires the kernel to
 fit. Allocate C<out>, C<scratch>, C<history> and C<lane> before the call. On success, C<out> is replaced with exactly the written samples. Scratch and
 lane contents have no specified meaning after a call. Scratch lengths count complex cells, except for C<richardson_lucy>. The Perl sample arrays
-contain real numbers only.
+contain real numbers only. C<U> is the sample unit. C<V> is the kernel unit.
 
 Each function below throws C<Math::RiceMath::Conv::Error::InvalidInput> for a violated domain or a short buffer. A required length beyond C<size_t>
 throws C<Math::RiceMath::Conv::Error::NoValue>. These rules apply to the C<_f32> variants too. See L</ERRORS> for loader errors, other C failures and
-Perl argument errors. Each C<_f32> section inherits the named base function's domains and errors. The examples use the imports they name. The sample
-examples use C<show> to print the count and samples:
+Perl argument errors. Each C<_f32> section inherits the named base function's domains and errors. The base examples use the imports they name. Variant
+examples use the base example arrays. The sample examples use C<show> to print the count and samples:
 
     use 5.020;
     sub show { my ($n, $out) = @_; say "$n: ", join ' ', @{$out}; }
@@ -232,8 +232,9 @@ Length overflow throws C<NoValue>.
 
 =head2 convolve_f32
 
-Single precision form of L</convolve>. Use the same inputs, limits, return type and errors. Replace C<convolve> with C<convolve_f32> in the example
-and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</convolve>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::convolve_f32(\@x, \@k, 0, \@out);
 
 =head2 correlate
 
@@ -251,8 +252,9 @@ Length overflow throws C<NoValue>.
 
 =head2 correlate_f32
 
-Single precision form of L</correlate>. Use the same inputs, limits, return type and errors. Replace C<correlate> with C<correlate_f32> in the example
-and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</correlate>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::correlate_f32(\@x, \@k, 0, \@out);
 
 =head2 fftconvolve
 
@@ -261,7 +263,7 @@ written to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs
 C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x,
-scalar @k)>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
     use Math::RiceMath::Conv qw(fftconvolve fft_scratch_len);
     my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x fft_scratch_len(3, 3);
@@ -270,8 +272,9 @@ scalar @k)>. Domain and buffer violations throw C<InvalidInput>. Length overflow
 
 =head2 fftconvolve_f32
 
-Single precision form of L</fftconvolve>. Use the same inputs, limits, return type and errors. Replace C<fftconvolve> with C<fftconvolve_f32> in the
-example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</fftconvolve>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::fftconvolve_f32(\@x, \@k, 0, \@out, \@scratch);
 
 =head2 fftcorrelate
 
@@ -280,7 +283,7 @@ C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs
 C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x,
-scalar @k)>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+scalar @k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
     use Math::RiceMath::Conv qw(fftcorrelate fft_scratch_len);
     my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x fft_scratch_len(3, 3);
@@ -289,8 +292,9 @@ scalar @k)>. Domain and buffer violations throw C<InvalidInput>. Length overflow
 
 =head2 fftcorrelate_f32
 
-Single precision form of L</fftcorrelate>. Use the same inputs, limits, return type and errors. Replace C<fftcorrelate> with C<fftcorrelate_f32> in
-the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</fftcorrelate>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::fftcorrelate_f32(\@x, \@k, 0, \@out, \@scratch);
 
 =head2 oaconvolve
 
@@ -299,7 +303,7 @@ for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs
 C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<oa_scratch_len(scalar @x, scalar
-@k)>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+@k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
     use Math::RiceMath::Conv qw(oaconvolve oa_scratch_len);
     my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x oa_scratch_len(3, 3);
@@ -308,8 +312,9 @@ C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, m
 
 =head2 oaconvolve_f32
 
-Single precision form of L</oaconvolve>. Use the same inputs, limits, return type and errors. Replace C<oaconvolve> with C<oaconvolve_f32> in the
-example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</oaconvolve>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::oaconvolve_f32(\@x, \@k, 0, \@out, \@scratch);
 
 =head2 oacorrelate
 
@@ -318,7 +323,7 @@ to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs
 C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<oa_scratch_len(scalar @x, scalar
-@k)>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+@k)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
     use Math::RiceMath::Conv qw(oacorrelate oa_scratch_len);
     my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x oa_scratch_len(3, 3);
@@ -327,8 +332,9 @@ C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, m
 
 =head2 oacorrelate_f32
 
-Single precision form of L</oacorrelate>. Use the same inputs, limits, return type and errors. Replace C<oacorrelate> with C<oacorrelate_f32> in the
-example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</oacorrelate>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::oacorrelate_f32(\@x, \@k, 0, \@out, \@scratch);
 
 =head2 convolve_auto
 
@@ -337,7 +343,7 @@ samples written to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs
 C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x,
-scalar @k)>; required even for a direct choice. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+scalar @k)>; required even for a direct choice. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
     use Math::RiceMath::Conv qw(convolve_auto fft_scratch_len);
     my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x fft_scratch_len(3, 3);
@@ -346,8 +352,9 @@ scalar @k)>; required even for a direct choice. Domain and buffer violations thr
 
 =head2 convolve_auto_f32
 
-Single precision form of L</convolve_auto>. Use the same inputs, limits, return type and errors. Replace C<convolve_auto> with C<convolve_auto_f32> in
-the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</convolve_auto>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::convolve_auto_f32(\@x, \@k, 0, \@out, \@scratch);
 
 =head2 correlate_auto
 
@@ -356,7 +363,7 @@ to C<out>, for the chosen mode.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<mode>: C<Valid> needs
 C<scalar @k <= scalar @x>. C<out>: at least C<output_len(scalar @x, scalar @k, mode)> samples. C<scratch>: at least C<fft_scratch_len(scalar @x,
-scalar @k)>; required even for a direct choice. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+scalar @k)>; required even for a direct choice. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
     use Math::RiceMath::Conv qw(correlate_auto fft_scratch_len);
     my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x fft_scratch_len(3, 3);
@@ -365,8 +372,9 @@ scalar @k)>; required even for a direct choice. Domain and buffer violations thr
 
 =head2 correlate_auto_f32
 
-Single precision form of L</correlate_auto>. Use the same inputs, limits, return type and errors. Replace C<correlate_auto> with C<correlate_auto_f32>
-in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</correlate_auto>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::correlate_auto_f32(\@x, \@k, 0, \@out, \@scratch);
 
 =head2 circular_convolve
 
@@ -382,8 +390,9 @@ buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
 
 =head2 circular_convolve_f32
 
-Single precision form of L</circular_convolve>. Use the same inputs, limits, return type and errors. Replace C<circular_convolve> with
-C<circular_convolve_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</circular_convolve>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::circular_convolve_f32(\@x, \@k, \@out);
 
 =head2 circular_correlate
 
@@ -400,8 +409,9 @@ buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
 
 =head2 circular_correlate_f32
 
-Single precision form of L</circular_correlate>. Use the same inputs, limits, return type and errors. Replace C<circular_correlate> with
-C<circular_correlate_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</circular_correlate>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::circular_correlate_f32(\@x, \@k, \@out);
 
 =head2 circular_convolve_2d
 
@@ -418,8 +428,9 @@ C<InvalidInput>. Length overflow throws C<NoValue>.
 
 =head2 circular_convolve_2d_f32
 
-Single precision form of L</circular_convolve_2d>. Use the same inputs, limits, return type and errors. Replace C<circular_convolve_2d> with
-C<circular_convolve_2d_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</circular_convolve_2d>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::circular_convolve_2d_f32(\@x, 2, \@k, 2, \@out);
 
 =head2 circular_correlate_2d
 
@@ -437,8 +448,9 @@ C<InvalidInput>. Length overflow throws C<NoValue>.
 
 =head2 circular_correlate_2d_f32
 
-Single precision form of L</circular_correlate_2d>. Use the same inputs, limits, return type and errors. Replace C<circular_correlate_2d> with
-C<circular_correlate_2d_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</circular_correlate_2d>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::circular_correlate_2d_f32(\@x, 2, \@k, 2, \@out);
 
 =head2 convolve_batch
 
@@ -458,8 +470,9 @@ throws C<NoValue>.
 
 =head2 convolve_batch_f32
 
-Single precision form of L</convolve_batch>. Use the same inputs, limits, return type and errors. Replace C<convolve_batch> with C<convolve_batch_f32>
-in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</convolve_batch>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::convolve_batch_f32(\@x, [3, 2], \@k, 0, \@out, \@scratch);
 
 =head2 correlate_batch
 
@@ -479,8 +492,9 @@ throws C<NoValue>.
 
 =head2 correlate_batch_f32
 
-Single precision form of L</correlate_batch>. Use the same inputs, limits, return type and errors. Replace C<correlate_batch> with
-C<correlate_batch_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</correlate_batch>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::correlate_batch_f32(\@x, [3, 2], \@k, 0, \@out, \@scratch);
 
 =head2 convolve_axis
 
@@ -501,8 +515,9 @@ throw C<InvalidInput>. Length overflow throws C<NoValue>.
 
 =head2 convolve_axis_f32
 
-Single precision form of L</convolve_axis>. Use the same inputs, limits, return type and errors. Replace C<convolve_axis> with C<convolve_axis_f32> in
-the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</convolve_axis>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::convolve_axis_f32(\@x, [2, 3], 1, \@k, 1, \@out, \@scratch, \@lane);
 
 =head2 correlate_axis
 
@@ -523,8 +538,9 @@ throw C<InvalidInput>. Length overflow throws C<NoValue>.
 
 =head2 correlate_axis_f32
 
-Single precision form of L</correlate_axis>. Use the same inputs, limits, return type and errors. Replace C<correlate_axis> with C<correlate_axis_f32>
-in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</correlate_axis>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::correlate_axis_f32(\@x, [2, 3], 1, \@k, 1, \@out, \@scratch, \@lane);
 
 =head2 overlap_save
 
@@ -533,7 +549,7 @@ samples and resets history.
 
 C<x>: at least one sample; sample values are not restricted. C<k>: at least one weight; sample values are not restricted. C<out>: at least C<scalar @x
 + scalar @k - 1> samples. C<history>: exactly C<scalar @k - 1> elements. C<block>: at least 1. C<scratch>: at least C<stream_scratch_len(scalar @k,
-block)>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+block)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
     use Math::RiceMath::Conv qw(overlap_save stream_scratch_len);
     my @x = (1, 2, 3, 4, 5); my @k = (0, 1, 0.5); my @out = (0) x 7;
@@ -543,8 +559,9 @@ block)>. Domain and buffer violations throw C<InvalidInput>. Length overflow thr
 
 =head2 overlap_save_f32
 
-Single precision form of L</overlap_save>. Use the same inputs, limits, return type and errors. Replace C<overlap_save> with C<overlap_save_f32> in
-the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</overlap_save>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::overlap_save_f32(\@x, \@k, 4, \@out, \@scratch, \@history);
 
 =head2 direct_fir
 
@@ -562,8 +579,9 @@ C<NoValue>.
 
 =head2 direct_fir_f32
 
-Single precision form of L</direct_fir>. Use the same inputs, limits, return type and errors. Replace C<direct_fir> with C<direct_fir_f32> in the
-example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</direct_fir>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::direct_fir_f32(\@x, \@k, \@out, \@history);
 
 =head2 wiener_deconvolve
 
@@ -582,8 +600,9 @@ and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
 
 =head2 wiener_deconvolve_f32
 
-Single precision form of L</wiener_deconvolve>. Use the same inputs, limits, return type and errors. Replace C<wiener_deconvolve> with
-C<wiener_deconvolve_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</wiener_deconvolve>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::wiener_deconvolve_f32(\@y, \@k, 100, \@out, \@scratch);
 
 =head2 wiener_deconvolve_nsr
 
@@ -592,7 +611,7 @@ and returns C<scalar @y> estimated samples in C<U>; the model joins the end to t
 
 C<y>: length is a nonzero power of two; sample values are not restricted. C<k>: between 1 and C<scalar @y> elements; sample values are not restricted.
 C<nsr>: no unit; exactly C<scalar @y> finite positive values in FFT bin order. C<out>: at least C<scalar @y> samples. C<scratch>: at least
-C<wiener_scratch_len(scalar @y)>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+C<wiener_scratch_len(scalar @y)>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
     use Math::RiceMath::Conv qw(wiener_deconvolve_nsr wiener_scratch_len);
     my @y = (1, 2, 3, 4); my @k = (1, 0.5, 0, 0); my @out = (0) x 4;
@@ -602,8 +621,9 @@ C<wiener_scratch_len(scalar @y)>. Domain and buffer violations throw C<InvalidIn
 
 =head2 wiener_deconvolve_nsr_f32
 
-Single precision form of L</wiener_deconvolve_nsr>. Use the same inputs, limits, return type and errors. Replace C<wiener_deconvolve_nsr> with
-C<wiener_deconvolve_nsr_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</wiener_deconvolve_nsr>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::wiener_deconvolve_nsr_f32(\@y, \@k, \@nsr, \@out, \@scratch);
 
 =head2 tikhonov_gcv
 
@@ -620,8 +640,9 @@ C<InvalidInput>. Length overflow throws C<NoValue>.
 
 =head2 tikhonov_gcv_f32
 
-Single precision form of L</tikhonov_gcv>. Use the same inputs, limits, return type and errors. Replace C<tikhonov_gcv> with C<tikhonov_gcv_f32> in
-the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</tikhonov_gcv>. Samples and real results use C<float>.
+
+    printf "%.6g\n", Math::RiceMath::Conv::tikhonov_gcv_f32(\@y, \@k, 0.1, \@scratch);
 
 =head2 richardson_lucy
 
@@ -639,40 +660,43 @@ C<InvalidInput>. Length overflow throws C<NoValue>.
 
 =head2 richardson_lucy_f32
 
-Single precision form of L</richardson_lucy>. Use the same inputs, limits, return type and errors. Replace C<richardson_lucy> with
-C<richardson_lucy_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</richardson_lucy>. Samples and real results use C<float>.
+
+    my $n = Math::RiceMath::Conv::richardson_lucy_f32(\@y, \@k, 5, \@out, \@scratch);
 
 =head2 method_cost
 
 Estimates how much arithmetic a filter method will need. Use it to compare methods before you reserve work space. Returns an estimated real-operation
-count, capped at C<size_t maximum>; it is not a time in seconds.
+count, capped at C<size_t maximum>; it is not a time in seconds. Direct counts saturate without failure.
 
-C<method>: no unit. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: no unit. Domain and buffer violations throw
-C<InvalidInput>. Length overflow throws C<NoValue>.
+C<method>: C<0> direct, C<1> FFT, or C<2> overlap-add. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples
+or C<1> for complex samples. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
 
     use Math::RiceMath::Conv qw(method_cost);
     say method_cost(0, 3, 3, 0);
 
 =head2 method_cost_f32
 
-Single precision form of L</method_cost>. Use the same inputs, limits, return type and errors. Replace C<method_cost> with C<method_cost_f32> in the
-example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</method_cost>. Samples and real results use C<float>.
+
+    say Math::RiceMath::Conv::method_cost_f32(0, 3, 3, 0);
 
 =head2 choose_method
 
 Suggests a filter method from the record and filter sizes. Use it when you want a repeatable choice without timing runs. Returns integer code C<0>
-(direct), C<1> (FFT), or C<2> (overlap-add); ties prefer them in that order. A false C<finite> selects C<0>.
+(direct), C<1> (FFT), or C<2> (overlap-add); ties prefer them in that order. A false C<finite> selects C<0>. Unavailable transform sizes are skipped.
 
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: no unit. C<finite>: no unit. Domain and buffer violations throw
-C<InvalidInput>. Length overflow throws C<NoValue>.
+C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. C<finite>: C<0> if any
+sample is not finite, otherwise C<1>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
 
     use Math::RiceMath::Conv qw(choose_method);
     say choose_method(3, 3, 0, 1);
 
 =head2 choose_method_f32
 
-Single precision form of L</choose_method>. Use the same inputs, limits, return type and errors. Replace C<choose_method> with C<choose_method_f32> in
-the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</choose_method>. Samples and real results use C<float>.
+
+    say Math::RiceMath::Conv::choose_method_f32(3, 3, 0, 1);
 
 =head2 output_len
 
@@ -687,38 +711,41 @@ C<InvalidInput>. Length overflow throws C<NoValue>.
 
 =head2 output_len_f32
 
-Single precision form of L</output_len>. Use the same inputs, limits, return type and errors. Replace C<output_len> with C<output_len_f32> in the
-example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</output_len>. Samples and real results use C<float>.
+
+    say Math::RiceMath::Conv::output_len_f32(3, 3, 0);
 
 =head2 fft_len
 
 Tells you how long a transform must be to filter the whole record. Use it to understand the transform size before processing. Returns the smallest
 power of two at least C<nx + nk - 1>, in samples.
 
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
     use Math::RiceMath::Conv qw(fft_len);
     say fft_len(3, 3);
 
 =head2 fft_len_f32
 
-Single precision form of L</fft_len>. Use the same inputs, limits, return type and errors. Replace C<fft_len> with C<fft_len_f32> in the example and
-its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</fft_len>. Samples and real results use C<float>.
+
+    say Math::RiceMath::Conv::fft_len_f32(3, 3);
 
 =head2 fft_scratch_len
 
 Tells you how much work space a whole-record transform needs. Use it before FFT or automatic filtering. Returns C<2 * L + L / 2> complex elements,
 where C<L = fft_len(nx, nk)>.
 
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
-    use Math::RiceMath::Conv qw(fft_scratch_len fft_scratch_len);
+    use Math::RiceMath::Conv qw(fft_scratch_len);
     say fft_scratch_len(3, 3);
 
 =head2 fft_scratch_len_f32
 
-Single precision form of L</fft_scratch_len>. Use the same inputs, limits, return type and errors. Replace C<fft_scratch_len> with
-C<fft_scratch_len_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</fft_scratch_len>. Samples and real results use C<float>.
+
+    say Math::RiceMath::Conv::fft_scratch_len_f32(3, 3);
 
 =head2 oa_block_len
 
@@ -726,60 +753,64 @@ Tells you the transform size for filtering in smaller pieces. Use it when you ne
 is the smaller of C<fft_len(nx, nk)> and the next power of two at least C<8 * nk>; if the latter cannot fit, it uses the full FFT length. Each block
 holds C<N - nk + 1> input samples.
 
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
     use Math::RiceMath::Conv qw(oa_block_len);
     say oa_block_len(3, 3);
 
 =head2 oa_block_len_f32
 
-Single precision form of L</oa_block_len>. Use the same inputs, limits, return type and errors. Replace C<oa_block_len> with C<oa_block_len_f32> in
-the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</oa_block_len>. Samples and real results use C<float>.
+
+    say Math::RiceMath::Conv::oa_block_len_f32(3, 3);
 
 =head2 oa_scratch_len
 
 Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add filtering. Returns C<2 * N + N / 2> complex elements, where
 C<N = oa_block_len(nx, nk)>.
 
-C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
-    use Math::RiceMath::Conv qw(oa_scratch_len oa_scratch_len);
+    use Math::RiceMath::Conv qw(oa_scratch_len);
     say oa_scratch_len(3, 3);
 
 =head2 oa_scratch_len_f32
 
-Single precision form of L</oa_scratch_len>. Use the same inputs, limits, return type and errors. Replace C<oa_scratch_len> with C<oa_scratch_len_f32>
-in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</oa_scratch_len>. Samples and real results use C<float>.
+
+    say Math::RiceMath::Conv::oa_scratch_len_f32(3, 3);
 
 =head2 stream_scratch_len
 
 Tells you how much work space a stream filter needs. Use it when you choose the largest input group you will send. Returns C<2 * N + N / 2> complex
 elements, where C<N> is the smallest power of two at least C<block + nk - 1>.
 
-C<nk>: at least 1. C<block>: at least 1. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+C<nk>: at least 1. C<block>: at least 1. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
-    use Math::RiceMath::Conv qw(stream_scratch_len stream_scratch_len);
+    use Math::RiceMath::Conv qw(stream_scratch_len);
     say stream_scratch_len(3, 4);
 
 =head2 stream_scratch_len_f32
 
-Single precision form of L</stream_scratch_len>. Use the same inputs, limits, return type and errors. Replace C<stream_scratch_len> with
-C<stream_scratch_len_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</stream_scratch_len>. Samples and real results use C<float>.
+
+    say Math::RiceMath::Conv::stream_scratch_len_f32(3, 4);
 
 =head2 wiener_scratch_len
 
 Tells you how much work space transform-based signal recovery needs. Call it before you reserve the recovery buffer. Returns C<2 * ny + ny / 2>
 complex elements.
 
-C<ny>: a nonzero power of two. Domain and buffer violations throw C<InvalidInput>. Length overflow throws C<NoValue>.
+C<ny>: a nonzero power of two. Errors: C<InvalidInput> or C<NoValue>, as defined above.
 
-    use Math::RiceMath::Conv qw(wiener_scratch_len wiener_scratch_len);
+    use Math::RiceMath::Conv qw(wiener_scratch_len);
     say wiener_scratch_len(4);
 
 =head2 wiener_scratch_len_f32
 
-Single precision form of L</wiener_scratch_len>. Use the same inputs, limits, return type and errors. Replace C<wiener_scratch_len> with
-C<wiener_scratch_len_f32> in the example and its import list. Samples and real results use C<float> instead of C<double>.
+Same inputs, limits, return type, errors and example setup as L</wiener_scratch_len>. Samples and real results use C<float>.
+
+    say Math::RiceMath::Conv::wiener_scratch_len_f32(4);
 
 =head1 ERRORS
 
