@@ -9,7 +9,10 @@ export function replayFormula(formula: string): string {
   assert.ok(name !== undefined && Object.hasOwn(functions, name), formula);
   const args = (match[2]?.match(/\{[^}]*\}|"[^"]*"|[^,]+/gu) ?? []).map((value) => {
     if (value.startsWith("{")) {
-      return value.slice(1, -1).split(";").map((row) => row.split(",").map(Number));
+      return value
+        .slice(1, -1)
+        .split(";")
+        .map((row) => row.split(",").map(Number));
     }
     if (value.startsWith('"')) return value.slice(1, -1);
     const number = Number(value);

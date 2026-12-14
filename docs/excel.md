@@ -102,37 +102,37 @@ call order; their ranges and units apply to every listed call.
 
 | Excel name | Arguments (units and ranges) | Rust function |
 | --- | --- | --- |
-| `CONV.OUTPUT_LEN` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295; at most nx for valid; `mode`: Mode code: 0 full, 1 same, 2 valid (unitless integer). | [`output_len`](#outputlen) |
-| `CONV.FFT_LEN` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295. | [`fft_len`](#fftlen) |
-| `CONV.FFT_SCRATCH_LEN` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295. | [`fft_scratch_len`](#fftscratchlen) |
-| `CONV.OA_BLOCK_LEN` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295. | [`oa_block_len`](#oablocklen) |
-| `CONV.OA_SCRATCH_LEN` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295. | [`oa_scratch_len`](#oascratchlen) |
-| `CONV.STREAM_SCRATCH_LEN` | `nk`: Kernel length in samples, integer 1..4294967295; `block`: Block size in samples, integer 1..4294967295. | [`stream_scratch_len`](#streamscratchlen) |
-| `CONV.WIENER_SCRATCH_LEN` | `ny`: Signal length in samples, power of two in 1..4294967295. | [`wiener_scratch_len`](#wienerscratchlen) |
-| `CONV.CIRCULAR_CONVOLVE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Kernel samples, length 1..x length. | [`circular_convolve`](#circularconvolve) |
-| `CONV.CIRCULAR_CONVOLVE_2D` | `x`: Nonempty signal samples in row order, IEEE doubles; `rows`: Signal rows, integer 1..4294967295 dividing x length; `k`: Kernel samples; each dimension at most the signal dimension; `k_rows`: Kernel rows, integer 1..4294967295 dividing k length. | [`circular_convolve_2d`](#circularconvolve2d) |
-| `CONV.CIRCULAR_CORRELATE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Kernel samples, length 1..x length. | [`circular_correlate`](#circularcorrelate) |
-| `CONV.CIRCULAR_CORRELATE_2D` | `x`: Nonempty signal samples in row order, IEEE doubles; `rows`: Signal rows, integer 1..4294967295 dividing x length; `k`: Kernel samples; each dimension at most the signal dimension; `k_rows`: Kernel rows, integer 1..4294967295 dividing k length. | [`circular_correlate_2d`](#circularcorrelate2d) |
+| `CONV.OUTPUT_LEN` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295; at most nx for valid; `mode`: Mode code: 0 full, 1 same, 2 valid (unitless integer). | [`output_len`](#output_len) |
+| `CONV.FFT_LEN` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295. | [`fft_len`](#fft_len) |
+| `CONV.FFT_SCRATCH_LEN` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295. | [`fft_scratch_len`](#fft_scratch_len) |
+| `CONV.OA_BLOCK_LEN` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295. | [`oa_block_len`](#oa_block_len) |
+| `CONV.OA_SCRATCH_LEN` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295. | [`oa_scratch_len`](#oa_scratch_len) |
+| `CONV.STREAM_SCRATCH_LEN` | `nk`: Kernel length in samples, integer 1..4294967295; `block`: Block size in samples, integer 1..4294967295. | [`stream_scratch_len`](#stream_scratch_len) |
+| `CONV.WIENER_SCRATCH_LEN` | `ny`: Signal length in samples, power of two in 1..4294967295. | [`wiener_scratch_len`](#wiener_scratch_len) |
+| `CONV.CIRCULAR_CONVOLVE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Kernel samples, length 1..x length. | [`circular_convolve`](#circular_convolve) |
+| `CONV.CIRCULAR_CONVOLVE_2D` | `x`: Nonempty signal samples in row order, IEEE doubles; `rows`: Signal rows, integer 1..4294967295 dividing x length; `k`: Kernel samples; each dimension at most the signal dimension; `k_rows`: Kernel rows, integer 1..4294967295 dividing k length. | [`circular_convolve_2d`](#circular_convolve_2d) |
+| `CONV.CIRCULAR_CORRELATE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Kernel samples, length 1..x length. | [`circular_correlate`](#circular_correlate) |
+| `CONV.CIRCULAR_CORRELATE_2D` | `x`: Nonempty signal samples in row order, IEEE doubles; `rows`: Signal rows, integer 1..4294967295 dividing x length; `k`: Kernel samples; each dimension at most the signal dimension; `k_rows`: Kernel rows, integer 1..4294967295 dividing k length. | [`circular_correlate_2d`](#circular_correlate_2d) |
 | `CONV.CONVOLVE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`convolve`](#convolve) |
 | `CONV.CORRELATE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`correlate`](#correlate) |
 | `CONV.FFTCONVOLVE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`fftconvolve`](#fftconvolve) |
 | `CONV.FFTCORRELATE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`fftcorrelate`](#fftcorrelate) |
 | `CONV.OACONVOLVE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`oaconvolve`](#oaconvolve) |
 | `CONV.OACORRELATE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`oacorrelate`](#oacorrelate) |
-| `CONV.CONVOLVE_AUTO` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`convolve_auto`](#convolveauto) |
-| `CONV.CORRELATE_AUTO` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`correlate_auto`](#correlateauto) |
-| `CONV.METHOD_COST` | `method`: Unitless code: 0 direct, 1 FFT, 2 overlap-add; `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295; `complex`: Unitless flag: 0 real, 1 complex. | [`method_cost`](#methodcost) |
-| `CONV.CHOOSE_METHOD` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295; `complex`: Unitless flag: 0 real, 1 complex; `finite`: Unitless flag: 0 non-finite (chooses direct), 1 finite. | [`choose_method`](#choosemethod) |
-| `CONV.CONVOLVE_BATCH` | `x`: Nonempty signal samples in row order, IEEE doubles; `lens`: Signal lengths in samples, positive wasm32 integers summing to x length; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`convolve_batch`](#convolvebatch) |
-| `CONV.CONVOLVE_AXIS` | `x`: Nonempty signal samples in row order, IEEE doubles; `shape`: Two positive wasm32 dimensions in samples, product equal to x length; `axis`: Unitless axis code: 0 rows, 1 columns; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`convolve_axis`](#convolveaxis) |
-| `CONV.CORRELATE_BATCH` | `x`: Nonempty signal samples in row order, IEEE doubles; `lens`: Signal lengths in samples, positive wasm32 integers summing to x length; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`correlate_batch`](#correlatebatch) |
-| `CONV.CORRELATE_AXIS` | `x`: Nonempty signal samples in row order, IEEE doubles; `shape`: Two positive wasm32 dimensions in samples, product equal to x length; `axis`: Unitless axis code: 0 rows, 1 columns; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`correlate_axis`](#correlateaxis) |
-| `CONV.OVERLAP_SAVE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `block`: Block size in samples, integer 1..4294967295. | [`overlap_save`](#overlapsave) |
-| `CONV.DIRECT_FIR` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles. | [`direct_fir`](#directfir) |
-| `CONV.WIENER_DECONVOLVE` | `y`: Observed samples, nonempty power-of-two length, in row order; `k`: Kernel samples, length 1..y length; `snr`: Signal-to-noise ratio, finite and positive, unitless. | [`wiener_deconvolve`](#wienerdeconvolve) |
-| `CONV.WIENER_DECONVOLVE_NSR` | `y`: Observed samples, nonempty power-of-two length, in row order; `k`: Kernel samples, length 1..y length; `nsr`: Unitless finite positive ratios, exactly y length. | [`wiener_deconvolve_nsr`](#wienerdeconvolvensr) |
-| `CONV.TIKHONOV_GCV` | `y`: Observed samples, nonempty power-of-two length, in row order; `k`: Kernel samples, length 1..y length; `lambda`: Regularization parameter, finite and positive, in squared kernel units. | [`tikhonov_gcv`](#tikhonovgcv) |
-| `CONV.RICHARDSON_LUCY` | `y`: Nonempty finite nonnegative observed samples in row order; `k`: Finite nonnegative kernel, positive sum, length 1..y length; `iterations`: Iteration count, unitless integer 1..4294967295. | [`richardson_lucy`](#richardsonlucy) |
+| `CONV.CONVOLVE_AUTO` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`convolve_auto`](#convolve_auto) |
+| `CONV.CORRELATE_AUTO` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`correlate_auto`](#correlate_auto) |
+| `CONV.METHOD_COST` | `method`: Unitless code: 0 direct, 1 FFT, 2 overlap-add; `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295; `complex`: Unitless flag: 0 real, 1 complex. | [`method_cost`](#method_cost) |
+| `CONV.CHOOSE_METHOD` | `nx`: Signal length in samples, integer 1..4294967295; `nk`: Kernel length in samples, integer 1..4294967295; `complex`: Unitless flag: 0 real, 1 complex; `finite`: Unitless flag: 0 non-finite (chooses direct), 1 finite. | [`choose_method`](#choose_method) |
+| `CONV.CONVOLVE_BATCH` | `x`: Nonempty signal samples in row order, IEEE doubles; `lens`: Signal lengths in samples, positive wasm32 integers summing to x length; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`convolve_batch`](#convolve_batch) |
+| `CONV.CONVOLVE_AXIS` | `x`: Nonempty signal samples in row order, IEEE doubles; `shape`: Two positive wasm32 dimensions in samples, product equal to x length; `axis`: Unitless axis code: 0 rows, 1 columns; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`convolve_axis`](#convolve_axis) |
+| `CONV.CORRELATE_BATCH` | `x`: Nonempty signal samples in row order, IEEE doubles; `lens`: Signal lengths in samples, positive wasm32 integers summing to x length; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`correlate_batch`](#correlate_batch) |
+| `CONV.CORRELATE_AXIS` | `x`: Nonempty signal samples in row order, IEEE doubles; `shape`: Two positive wasm32 dimensions in samples, product equal to x length; `axis`: Unitless axis code: 0 rows, 1 columns; `k`: Nonempty kernel samples in row order, IEEE doubles; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | [`correlate_axis`](#correlate_axis) |
+| `CONV.OVERLAP_SAVE` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles; `block`: Block size in samples, integer 1..4294967295. | [`overlap_save`](#overlap_save) |
+| `CONV.DIRECT_FIR` | `x`: Nonempty signal samples in row order, IEEE doubles; `k`: Nonempty kernel samples in row order, IEEE doubles. | [`direct_fir`](#direct_fir) |
+| `CONV.WIENER_DECONVOLVE` | `y`: Observed samples, nonempty power-of-two length, in row order; `k`: Kernel samples, length 1..y length; `snr`: Signal-to-noise ratio, finite and positive, unitless. | [`wiener_deconvolve`](#wiener_deconvolve) |
+| `CONV.WIENER_DECONVOLVE_NSR` | `y`: Observed samples, nonempty power-of-two length, in row order; `k`: Kernel samples, length 1..y length; `nsr`: Unitless finite positive ratios, exactly y length. | [`wiener_deconvolve_nsr`](#wiener_deconvolve_nsr) |
+| `CONV.TIKHONOV_GCV` | `y`: Observed samples, nonempty power-of-two length, in row order; `k`: Kernel samples, length 1..y length; `lambda`: Regularization parameter, finite and positive, in squared kernel units. | [`tikhonov_gcv`](#tikhonov_gcv) |
+| `CONV.RICHARDSON_LUCY` | `y`: Nonempty finite nonnegative observed samples in row order; `k`: Finite nonnegative kernel, positive sum, length 1..y length; `iterations`: Iteration count, unitless integer 1..4294967295. | [`richardson_lucy`](#richardson_lucy) |
 
 Finite positive regularization parameters are required for Wiener and Tikhonov.
 Wiener and GCV observations have power-of-two length. Richardson-Lucy requires
@@ -417,7 +417,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column of x length, in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, the kernel is longer than the signal, or. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample range is empty or the kernel exceeds the signal length. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -450,7 +450,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in row order, in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, a row count is zero or does not divide its input length, the kernel exceeds either signal dimension, or. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample range is empty, a row count is zero or does not divide its sample count, or the kernel exceeds a signal dimension. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -481,7 +481,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column of x length, in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, the kernel is longer than the signal, or. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample range is empty or the kernel exceeds the signal length. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -514,7 +514,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in row order, in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, a row count is zero or does not divide its input length, the kernel exceeds either signal dimension, or. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample range is empty, a row count is zero or does not divide its sample count, or the kernel exceeds a signal dimension. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -546,7 +546,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, the kernel is too long for mode 2, or. A required length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: An input range is empty, a mode is outside 0 to 2, or mode 2 has a kernel longer than the signal. A required length can also exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -578,7 +578,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, the kernel is too long for mode 2, or. A required length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: An input range is empty, a mode is outside 0 to 2, or mode 2 has a kernel longer than the signal. A required length can also exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -610,7 +610,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, the kernel is too long for mode 2, or. Scratch space can also be too short. A required length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: An input range is empty, a mode is outside 0 to 2, or mode 2 has a kernel longer than the signal. A required length can also exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -642,7 +642,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, the kernel is too long for mode 2, or. Scratch space can also be too short. A required length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: An input range is empty, a mode is outside 0 to 2, or mode 2 has a kernel longer than the signal. A required length can also exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -674,7 +674,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, the kernel is too long for mode 2, or. Scratch space can also be too short. A required length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: An input range is empty, a mode is outside 0 to 2, or mode 2 has a kernel longer than the signal. A required length can also exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -706,7 +706,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, the kernel is too long for mode 2, or. Scratch space can also be too short. A required length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: An input range is empty, a mode is outside 0 to 2, or mode 2 has a kernel longer than the signal. A required length can also exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -738,7 +738,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, the kernel is too long for mode 2, or. Scratch space can also be too short. A required length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: An input range is empty, a mode is outside 0 to 2, or mode 2 has a kernel longer than the signal. A required length can also exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -770,7 +770,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, the kernel is too long for mode 2, or. Scratch space can also be too short. A required length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: An input range is empty, a mode is outside 0 to 2, or mode 2 has a kernel longer than the signal. A required length can also exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -803,7 +803,7 @@ PENDING
 
 **Result:** One numeric cell, in none. Real operation count; counts above 4294967295 give a numeric error.
 
-**Errors:** `#NUM!`: Either input length is zero, or the selected transform method needs a transform length that exceeds the supported length limit. Direct counts saturate without failure. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A length is zero, a code is outside its stated range, a required transform is too large, or the cost exceeds 4294967294. Use smaller lengths or a different method. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -836,7 +836,7 @@ PENDING
 
 **Result:** One numeric cell, in none. Unitless method code: 0 direct, 1 FFT, 2 overlap-add.
 
-**Errors:** `#NUM!`: Either input length is zero; unavailable transform sizes are skipped. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A length is zero or a flag is outside 0 to 1. Use positive lengths and valid flags. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -869,7 +869,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Concatenated column in sample product units.
 
-**Errors:** `#NUM!`: `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.len()` or overflows; the kernel is too long for any record in mode 2; or a buffer is too short. A required output or scratch length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample range is empty, a record length is not positive, the record lengths do not sum to the sample count, or mode 2 has a kernel longer than a record. A required length can exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -903,7 +903,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in row order, in sample product units.
 
-**Errors:** `#NUM!`: `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.len()` or overflows; axis is outside 0 to 1; the kernel is too long for mode 2; or a required buffer is too short. A required buffer length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample range is empty, shape does not have two positive whole dimensions, their product differs from the sample count, axis is outside 0 to 1, or mode 2 has a kernel longer than a lane. A required length can exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -936,7 +936,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Concatenated column in sample product units.
 
-**Errors:** `#NUM!`: `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.len()` or overflows; the kernel is too long for any record in mode 2; or a buffer is too short. A required output or scratch length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample range is empty, a record length is not positive, the record lengths do not sum to the sample count, or mode 2 has a kernel longer than a record. A required length can exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -970,7 +970,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column in row order, in sample product units.
 
-**Errors:** `#NUM!`: `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.len()` or overflows; axis is outside 0 to 1; the kernel is too long for mode 2; or a required buffer is too short. A required buffer length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample range is empty, shape does not have two positive whole dimensions, their product differs from the sample count, axis is outside 0 to 1, or mode 2 has a kernel longer than a lane. A required length can exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -1002,7 +1002,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column of nx + nk - 1 samples, in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, history has the wrong length, or. Block can be zero or scratch can be too short. A required length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample range is empty or a required length exceeds the supported limit. The block size must be a positive whole number. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -1033,7 +1033,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U·V. Column of nx + nk - 1 samples, in sample product units.
 
-**Errors:** `#NUM!`: An input is empty, history has the wrong length, or. A required length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample range is empty or a required length exceeds the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -1065,7 +1065,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U. Estimated sample column.
 
-**Errors:** `#NUM!`: The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range. Scratch length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: The observations do not have a nonzero power-of-two length, the kernel is empty or longer than the observations, or a required length exceeds the supported limit. The ratio or strength must be finite and positive. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -1097,7 +1097,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U. Estimated sample column.
 
-**Errors:** `#NUM!`: The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range and array length. Scratch length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: The observations do not have a nonzero power-of-two length, the kernel is empty or longer than the observations, or a required length exceeds the supported limit. The ratio or strength must be finite and positive. The ratio range must have one value per observation. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -1129,7 +1129,7 @@ PENDING
 
 **Result:** One numeric cell, in squared observation units (U²). GCV score in squared observed sample units.
 
-**Errors:** `#NUM!`: The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range. Scratch length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: The observations do not have a nonzero power-of-two length, the kernel is empty or longer than the observations, or a required length exceeds the supported limit. The ratio or strength must be finite and positive. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -1161,7 +1161,7 @@ PENDING
 
 **Result:** A numeric spill column (a spill row with the XLL), in U. Estimated sample column.
 
-**Errors:** `#NUM!`: A sample or length violates the stated range, the kernel sum is not positive, the iteration count is zero, or a buffer is too short. Work length can exceed the supported length limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
+**Errors:** `#NUM!`: A sample is negative or not finite, an input is empty, the kernel is longer than the observations, the kernel sum is not positive, or the iteration count is not a positive whole number. A work length can exceed the supported limit. Correct the input that breaks the limits above. Whole-number parameters must fit 0 to 4294967295 and their narrower ranges in the table. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numeric cells, then report an internal failure if it persists. The XLL reports nonnumeric cells as `#NUM!`. A spill blocked by other cells gives Excel's `#SPILL!`; clear the destination cells.
 
 **Example:**
 
@@ -1207,7 +1207,7 @@ Direct sums keep non-finite values local to outputs that use them. FFT and overl
 ## Accuracy
 
 The Node checks compare Office binding results with Rust core results for the same real double-precision test cases. The XLL harness compares exported functions with those results. These checks require identical output bits, including the supported NaN cases. The largest difference in these comparisons is zero.
-The core is also checked against high-precision direct sums and an independent numerical implementation. Across the documented double-precision filtering and recovery cases, the largest scaled error is 3.01 units of the stated rounding scale. This is a scaled error, not a percent error. It does not guarantee the error of every input.
+These comparisons check that the binding preserves the core results. They do not give an error bound for every possible input.
 
 ## Release notes
 
