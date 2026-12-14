@@ -369,75 +369,75 @@ Same operation, inputs, limits, return type and errors as L</richardson_lucy>. U
 
 =head2 method_cost
 
-Estimates how much arithmetic a filter method will need. Returns an estimated real-operation count, capped at C<size_t maximum>; it is not a time in seconds. Direct counts saturate without failure. C<method>: C<0> direct, C<1> FFT, or C<2> overlap-add. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. Example: C<< say method_cost(0, 3, 3, 0); >>.
+Estimates how much arithmetic a filter method will need. Returns an estimated real-operation count, capped at C<size_t maximum>; it is not a time in seconds. Direct counts saturate without failure. C<method>: C<0> direct, C<1> FFT, or C<2> overlap-add. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. Example: C<< print method_cost(0, 3, 3, 0); >>.
 
 =head2 method_cost_f32
 
-Same operation, inputs, limits, return type and errors as L</method_cost>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::method_cost_f32(0, 3, 3, 0); >>.
+Same operation, inputs, limits, return type and errors as L</method_cost>. Uses C<float> for real values. Example: C<< print Math::RiceMath::Conv::method_cost_f32(0, 3, 3, 0); >>.
 
 =head2 choose_method
 
-Suggests a filter method from the record and filter sizes. Returns integer code C<0> (direct), C<1> (FFT), or C<2> (overlap-add); ties prefer them in that order. A false C<finite> selects C<0>. Unavailable transform sizes are skipped. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. C<finite>: C<0> if any sample is not finite, otherwise C<1>. Example: C<< say choose_method(3, 3, 0, 1); >>.
+Suggests a filter method from the record and filter sizes. Returns integer code C<0> (direct), C<1> (FFT), or C<2> (overlap-add); ties prefer them in that order. A false C<finite> selects C<0>. Unavailable transform sizes are skipped. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<complex>: C<0> for real samples or C<1> for complex samples. C<finite>: C<0> if any sample is not finite, otherwise C<1>. Example: C<< print choose_method(3, 3, 0, 1); >>.
 
 =head2 choose_method_f32
 
-Same operation, inputs, limits, return type and errors as L</choose_method>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::choose_method_f32(3, 3, 0, 1); >>.
+Same operation, inputs, limits, return type and errors as L</choose_method>. Uses C<float> for real values. Example: C<< print Math::RiceMath::Conv::choose_method_f32(3, 3, 0, 1); >>.
 
 =head2 output_len
 
-Tells you how much output space your chosen part of the result needs. Returns a sample count: C<nx + nk - 1> for Full, C<nx> for Same, or C<nx - nk + 1> for Valid. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<mode>: C<Valid> requires C<nk <= nx>. Example: C<< say output_len(3, 3, 0); >>.
+Tells you how much output space your chosen part of the result needs. Returns a sample count: C<nx + nk - 1> for Full, C<nx> for Same, or C<nx - nk + 1> for Valid. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. C<mode>: C<Valid> requires C<nk <= nx>. Example: C<< print output_len(3, 3, 0); >>.
 
 =head2 output_len_f32
 
-Same operation, inputs, limits, return type and errors as L</output_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::output_len_f32(3, 3, 0); >>.
+Same operation, inputs, limits, return type and errors as L</output_len>. Uses C<float> for real values. Example: C<< print Math::RiceMath::Conv::output_len_f32(3, 3, 0); >>.
 
 =head2 fft_len
 
-Tells you how long a transform must be to filter the whole record. Returns the smallest power of two at least C<nx + nk - 1>, in samples. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< say fft_len(3, 3); >>.
+Tells you how long a transform must be to filter the whole record. Returns the smallest power of two at least C<nx + nk - 1>, in samples. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< print fft_len(3, 3); >>.
 
 =head2 fft_len_f32
 
-Same operation, inputs, limits, return type and errors as L</fft_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::fft_len_f32(3, 3); >>.
+Same operation, inputs, limits, return type and errors as L</fft_len>. Uses C<float> for real values. Example: C<< print Math::RiceMath::Conv::fft_len_f32(3, 3); >>.
 
 =head2 fft_scratch_len
 
-Tells you how much work space a whole-record transform needs. Returns C<2 * L + L / 2> complex elements, where C<L = fft_len(nx, nk)>. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< say fft_scratch_len(3, 3); >>.
+Tells you how much work space a whole-record transform needs. Returns C<2 * L + L / 2> complex elements, where C<L = fft_len(nx, nk)>. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< print fft_scratch_len(3, 3); >>.
 
 =head2 fft_scratch_len_f32
 
-Same operation, inputs, limits, return type and errors as L</fft_scratch_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::fft_scratch_len_f32(3, 3); >>.
+Same operation, inputs, limits, return type and errors as L</fft_scratch_len>. Uses C<float> for real values. Example: C<< print Math::RiceMath::Conv::fft_scratch_len_f32(3, 3); >>.
 
 =head2 oa_block_len
 
-Tells you the transform size for filtering in smaller pieces. Returns an FFT length C<N> in samples. It is the smaller of C<fft_len(nx, nk)> and the next power of two at least C<8 * nk>; if the latter cannot fit, it uses the full FFT length. Each block holds C<N - nk + 1> input samples. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< say oa_block_len(3, 3); >>.
+Tells you the transform size for filtering in smaller pieces. Returns an FFT length C<N> in samples. It is the smaller of C<fft_len(nx, nk)> and the next power of two at least C<8 * nk>; if the latter cannot fit, it uses the full FFT length. Each block holds C<N - nk + 1> input samples. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< print oa_block_len(3, 3); >>.
 
 =head2 oa_block_len_f32
 
-Same operation, inputs, limits, return type and errors as L</oa_block_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::oa_block_len_f32(3, 3); >>.
+Same operation, inputs, limits, return type and errors as L</oa_block_len>. Uses C<float> for real values. Example: C<< print Math::RiceMath::Conv::oa_block_len_f32(3, 3); >>.
 
 =head2 oa_scratch_len
 
-Tells you how much work space piece-by-piece filtering needs. Returns C<2 * N + N / 2> complex elements, where C<N = oa_block_len(nx, nk)>. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< say oa_scratch_len(3, 3); >>.
+Tells you how much work space piece-by-piece filtering needs. Returns C<2 * N + N / 2> complex elements, where C<N = oa_block_len(nx, nk)>. C<nx>: 1 to C<size_t maximum>. C<nk>: 1 to C<size_t maximum>. Example: C<< print oa_scratch_len(3, 3); >>.
 
 =head2 oa_scratch_len_f32
 
-Same operation, inputs, limits, return type and errors as L</oa_scratch_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::oa_scratch_len_f32(3, 3); >>.
+Same operation, inputs, limits, return type and errors as L</oa_scratch_len>. Uses C<float> for real values. Example: C<< print Math::RiceMath::Conv::oa_scratch_len_f32(3, 3); >>.
 
 =head2 stream_scratch_len
 
-Tells you how much work space a stream filter needs. Returns C<2 * N + N / 2> complex elements, where C<N> is the smallest power of two at least C<block + nk - 1>. C<nk>: at least 1. C<block>: at least 1. Example: C<< say stream_scratch_len(3, 4); >>.
+Tells you how much work space a stream filter needs. Returns C<2 * N + N / 2> complex elements, where C<N> is the smallest power of two at least C<block + nk - 1>. C<nk>: at least 1. C<block>: at least 1. Example: C<< print stream_scratch_len(3, 4); >>.
 
 =head2 stream_scratch_len_f32
 
-Same operation, inputs, limits, return type and errors as L</stream_scratch_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::stream_scratch_len_f32(3, 4); >>.
+Same operation, inputs, limits, return type and errors as L</stream_scratch_len>. Uses C<float> for real values. Example: C<< print Math::RiceMath::Conv::stream_scratch_len_f32(3, 4); >>.
 
 =head2 wiener_scratch_len
 
-Tells you how much work space transform-based signal recovery needs. Returns C<2 * ny + ny / 2> complex elements. C<ny>: a nonzero power of two. Example: C<< say wiener_scratch_len(4); >>.
+Tells you how much work space transform-based signal recovery needs. Returns C<2 * ny + ny / 2> complex elements. C<ny>: a nonzero power of two. Example: C<< print wiener_scratch_len(4); >>.
 
 =head2 wiener_scratch_len_f32
 
-Same operation, inputs, limits, return type and errors as L</wiener_scratch_len>. Uses C<float> for real values. Example: C<< say Math::RiceMath::Conv::wiener_scratch_len_f32(4); >>.
+Same operation, inputs, limits, return type and errors as L</wiener_scratch_len>. Uses C<float> for real values. Example: C<< print Math::RiceMath::Conv::wiener_scratch_len_f32(4); >>.
 
 =head1 ERRORS
 
