@@ -38,6 +38,16 @@ func pageExamples(page string) []pageExample {
 	return found
 }
 
+// goTool finds the go command on PATH.
+func goTool(t *testing.T) string {
+	t.Helper()
+	path, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
 func goRun(t *testing.T, source string) string {
 	t.Helper()
 	root := must(os.Getwd())
@@ -49,7 +59,7 @@ func goRun(t *testing.T, source string) string {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command(filepath.Join(runtime.GOROOT(), "bin", "go"), "run", ".")
+	cmd := exec.Command(goTool(t), "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOWORK=off")
 	out, err := cmd.CombinedOutput()
