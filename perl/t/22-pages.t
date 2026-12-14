@@ -43,7 +43,8 @@ my $PRELUDE    = qr/use\ 5\.020;\nuse\ strict;\nuse\ warnings;\n/x;
 my $PRINTED    = qr/\n```\n\nPrinted\ result:\n\n```text\n(.*?)\n```/x;
 my $EXAMPLE_RE = qr/\*\*Example:\*\*\n\n```perl\n(.*?)$PRINTED/sx;
 my $HELPERS_RE = qr/```perl\n($PRELUDE BEGIN.*?)$FENCE_END/sx;
-my $ERROR_RE   = qr/```perl\n($PRELUDE use\ Math::RiceMath::Conv\ qw\(convolve\);.*?)$PRINTED/sx;
+my $USE_CONV   = qr/use\ Math::RiceMath::Conv\ qw\(convolve\);/x;
+my $ERROR_RE   = qr/```perl\n($PRELUDE $USE_CONV.*?)$PRINTED/sx;
 
 # One function section of the page: its name, its example code and its printed result.
 my @examples;
