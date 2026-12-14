@@ -82,8 +82,7 @@ subtest 'Given the CPAN workflow, when inspected, then release uploads are tag-o
         qr{if:\s*github\.event_name\s*==\s*'push'.*?cpan-upload}xs,
         'cpan-upload is inside a push-gated publish job';
     my $manual = qr{if:\s*github\.event_name\s*==\s*'workflow_dispatch'}x;
-    unlike $text, qr{$manual.*?cpan-upload}xs,
-        'manual runs do not upload';
+    unlike $text, qr{$manual.*?cpan-upload}xs, 'manual runs do not upload';
 };
 
 subtest 'Given missing Test2, when the gate checks prerequisites, then it fails with no SKIPPED' =>
