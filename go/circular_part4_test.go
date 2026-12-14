@@ -8,7 +8,6 @@ import (
 	"errors"
 	"math"
 	"math/bits"
-	"path/filepath"
 	"strings"
 	"testing"
 

@@ -2,8 +2,6 @@ package conv
 
 import (
 	"math"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )

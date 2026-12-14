@@ -1,9 +1,8 @@
 package conv
 
 import (
+	"io/fs"
 	"math"
-	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
