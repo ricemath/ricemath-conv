@@ -108,6 +108,7 @@ const m = await load(bytes);
 ### `load`
 
 - **In plain words:** Starts the module. Call it once, then use the result for all other calls.
+
 - **Call:** `load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<ConvModule>`
 - **Inputs:**
 
@@ -131,6 +132,7 @@ console.log(m.version);
 ### `call`
 
 - **In plain words:** Calls a function of the module by its name. Use it only when you need the raw call; the named functions are easier to use.
+
 - **Call:** `m.f64.call(name: string, args: ArrayLike<number>): number[]`
 - **Inputs:**
 
@@ -155,13 +157,14 @@ console.log(JSON.stringify(m.f64.call("fft_len", [3, 2])));
 ### `convolve`
 
 - **In plain words:** Combines nearby measurements with your chosen weights. Use it to smooth a record or apply a known filter.
+
 - **Call:** `m.f64.convolve(x, k, mode)`. TypeScript: `convolve(x: Samples, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Gives the number of values in the result, for the chosen mode.
 - **Errors:** A `ConvError` is thrown.
@@ -184,13 +187,14 @@ console.log(JSON.stringify(m.f64.convolve([1, 2, 3], [1, 2], 0)));
 ### `correlate`
 
 - **In plain words:** Shows where a known pattern matches your measurements. Use it to compare the pattern at each possible shift.
+
 - **Call:** `m.f64.correlate(x, k, mode)`. TypeScript: `correlate(x: Samples, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Gives the number of values in the result, for the chosen mode.
 - **Errors:** A `ConvError` is thrown.
@@ -213,13 +217,14 @@ console.log(JSON.stringify(m.f64.correlate([1, 2, 3], [0, 1], 1)));
 ### `fftconvolve`
 
 - **In plain words:** Applies your filter to a whole signal with a fast transform. Use it when direct filtering would need too many sums.
+
 - **Call:** `m.f64.fftconvolve(x, k, mode)`. TypeScript: `fftconvolve(x: Samples, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Gives the number of values in the result, for the chosen mode.
 - **Errors:** A `ConvError` is thrown.
@@ -242,13 +247,14 @@ console.log(JSON.stringify(m.f64.fftconvolve([1, 2, 3], [1, 2], 0)));
 ### `fftcorrelate`
 
 - **In plain words:** Compares a pattern with a whole signal with a fast transform. Use it to search a long record for a match.
+
 - **Call:** `m.f64.fftcorrelate(x, k, mode)`. TypeScript: `fftcorrelate(x: Samples, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Gives the number of values in the result, for the chosen mode.
 - **Errors:** A `ConvError` is thrown.
@@ -271,13 +277,14 @@ console.log(JSON.stringify(m.f64.fftcorrelate([1, 2, 3], [0, 1], 1)));
 ### `oaconvolve`
 
 - **In plain words:** Filters a long record in smaller pieces. Use it when the filter is short compared with the record.
+
 - **Call:** `m.f64.oaconvolve(x, k, mode)`. TypeScript: `oaconvolve(x: Samples, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Gives the number of values in the result, for the chosen mode.
 - **Errors:** A `ConvError` is thrown.
@@ -300,13 +307,14 @@ console.log(JSON.stringify(m.f64.oaconvolve([1, 2, 3], [1, 2], 0)));
 ### `oacorrelate`
 
 - **In plain words:** Searches a long record for a short pattern in smaller pieces. Use it to avoid one transform of the whole record.
+
 - **Call:** `m.f64.oacorrelate(x, k, mode)`. TypeScript: `oacorrelate(x: Samples, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Gives the number of values in the result, for the chosen mode.
 - **Errors:** A `ConvError` is thrown.
@@ -329,13 +337,14 @@ console.log(JSON.stringify(m.f64.oacorrelate([1, 2, 3], [0, 1], 1)));
 ### `convolveAuto`
 
 - **In plain words:** Applies your filter and chooses how to do the work. Use it when you want the library to choose a method from the input sizes.
+
 - **Call:** `m.f64.convolveAuto(x, k, mode)`. TypeScript: `convolveAuto(x: Samples, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Gives the number of values in the result, for the chosen mode.
 - **Errors:** A `ConvError` is thrown.
@@ -358,13 +367,14 @@ console.log(JSON.stringify(m.f64.convolveAuto([1, 2, 3], [1, 2], 0)));
 ### `correlateAuto`
 
 - **In plain words:** Finds pattern matches and chooses how to do the work. Use it when you do not want to choose a comparison method.
+
 - **Call:** `m.f64.correlateAuto(x, k, mode)`. TypeScript: `correlateAuto(x: Samples, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Gives the number of values in the result, for the chosen mode.
 - **Errors:** A `ConvError` is thrown.
@@ -387,14 +397,15 @@ console.log(JSON.stringify(m.f64.correlateAuto([1, 2, 3], [0, 1], 1)));
 ### `circularConvolve`
 
 - **In plain words:** Filters a repeating record. Use it when the end of the record must join its start.
+
 - **Call:** `m.f64.circularConvolve(x, k)`. TypeScript: `circularConvolve(x: Samples, k: Samples): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | nonempty and no longer than `x`; at most 16777216 values |
-- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `x.length` samples in `U·V`.
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | nonempty and no longer than `x`; at most 16777216 values |
+- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `x.length` samples in signal units times weight units.
 - **Errors:** A `ConvError` is thrown.
   - `invalid_input` (status 1) when: An input is empty, the kernel is longer than the signal, or output space is too short. Correct the argument that `error.input` names.
   - `bad_call` (status 100) when the argument count is wrong, the mode, flag or index is not valid, or a list has more than 16777216 values. Fix the call.
@@ -414,14 +425,15 @@ console.log(JSON.stringify(m.f64.circularConvolve([1, 2, 3, 4], [1, 1])));
 ### `circularCorrelate`
 
 - **In plain words:** Finds pattern matches in a repeating record. It also compares positions that cross the end of the record.
+
 - **Call:** `m.f64.circularCorrelate(x, k)`. TypeScript: `circularCorrelate(x: Samples, k: Samples): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | nonempty and no longer than `x`; at most 16777216 values |
-- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `x.length` samples in `U·V`.
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | nonempty and no longer than `x`; at most 16777216 values |
+- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `x.length` samples in signal units times weight units.
 - **Errors:** A `ConvError` is thrown.
   - `invalid_input` (status 1) when: An input is empty, the kernel is longer than the signal, or output space is too short. Correct the argument that `error.input` names.
   - `bad_call` (status 100) when the argument count is wrong, the mode, flag or index is not valid, or a list has more than 16777216 values. Fix the call.
@@ -441,16 +453,17 @@ console.log(JSON.stringify(m.f64.circularCorrelate([1, 2, 3, 4], [1, 1])));
 ### `circularConvolve2d`
 
 - **In plain words:** Filters a grid whose opposite edges join. Use it for a repeating surface or image.
+
 - **Call:** `m.f64.circularConvolve2d(x, rows, k, k_rows)`. TypeScript: `circularConvolve2d(x: Samples, rows: number, k: Samples, k_rows: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | nonempty row-major grid in `U` | sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | nonempty row-major grid in signal units | sample values are not restricted; at most 16777216 values |
   | `rows` | `number` | none | signal row count | positive and divides `x.length` exactly |
-  | `k` | `ArrayLike<number>` | weight unit | nonempty row-major weights in `V` | each grid dimension must fit inside the corresponding signal dimension; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | nonempty row-major weights in weight units | each grid dimension must fit inside the corresponding signal dimension; at most 16777216 values |
   | `k_rows` | `number` | none | kernel row count | positive and divides `k.length` exactly |
-- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `x.length` samples in `U·V`.
+- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `x.length` samples in signal units times weight units.
 - **Errors:** A `ConvError` is thrown.
   - `invalid_input` (status 1) when: An input is empty, a row count is zero or does not divide its input length, the kernel exceeds either signal dimension, or output space is too short. Correct the argument that `error.input` names.
   - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
@@ -471,16 +484,17 @@ console.log(JSON.stringify(m.f64.circularConvolve2d([1, 2, 3, 4], 2, [1, 1], 1))
 ### `circularCorrelate2d`
 
 - **In plain words:** Finds where a small pattern matches a repeating grid. Matches can cross either pair of opposite edges.
+
 - **Call:** `m.f64.circularCorrelate2d(x, rows, k, k_rows)`. TypeScript: `circularCorrelate2d(x: Samples, rows: number, k: Samples, k_rows: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | nonempty row-major grid in `U` | sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | nonempty row-major grid in signal units | sample values are not restricted; at most 16777216 values |
   | `rows` | `number` | none | signal row count | positive and divides `x.length` exactly |
-  | `k` | `ArrayLike<number>` | weight unit | nonempty row-major weights in `V` | each grid dimension must fit inside the corresponding signal dimension; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | nonempty row-major weights in weight units | each grid dimension must fit inside the corresponding signal dimension; at most 16777216 values |
   | `k_rows` | `number` | none | kernel row count | positive and divides `k.length` exactly |
-- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `x.length` samples in `U·V`.
+- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `x.length` samples in signal units times weight units.
 - **Errors:** A `ConvError` is thrown.
   - `invalid_input` (status 1) when: An input is empty, a row count is zero or does not divide its input length, the kernel exceeds either signal dimension, or output space is too short. Correct the argument that `error.input` names.
   - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
@@ -501,18 +515,19 @@ console.log(JSON.stringify(m.f64.circularCorrelate2d([1, 2, 3, 4], 2, [1, 1], 1)
 ### `convolveBatch`
 
 - **In plain words:** Filters several separate records with one set of weights. Use it when the records have different lengths.
+
 - **Call:** `m.f64.convolveBatch(x, lens, k, mode)`. TypeScript: `convolveBatch(x: Samples, lens: Samples, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
   | `lens` | `ArrayLike<number>` | none | sample counts for consecutive records within `x` | nonempty, all positive, with a checked sum equal to `x.length`; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Writes each record result in record order and returns their total sample count.
 - **Errors:** A `ConvError` is thrown.
-  - `invalid_input` (status 1) when: `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.length` or overflows; the kernel is too long for any record in `Valid`; or a buffer is too short. A required output or scratch length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
+  - `invalid_input` (status 1) when: `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.length` or overflows; the kernel is too long for any record in `Valid`. A required output or scratch length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
   - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
   - `bad_call` (status 100) when the argument count is wrong, the mode, flag or index is not valid, or a list has more than 16777216 values. Fix the call.
 - **Example:**
@@ -531,18 +546,19 @@ console.log(JSON.stringify(m.f64.convolveBatch([1, 2, 3, 4, 5], [2, 3], [1, 1], 
 ### `correlateBatch`
 
 - **In plain words:** Finds pattern matches in several separate records with one set of weights. Use it when the records have different lengths.
+
 - **Call:** `m.f64.correlateBatch(x, lens, k, mode)`. TypeScript: `correlateBatch(x: Samples, lens: Samples, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
   | `lens` | `ArrayLike<number>` | none | sample counts for consecutive records within `x` | nonempty, all positive, with a checked sum equal to `x.length`; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Writes each record result in record order and returns their total sample count.
 - **Errors:** A `ConvError` is thrown.
-  - `invalid_input` (status 1) when: `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.length` or overflows; the kernel is too long for any record in `Valid`; or a buffer is too short. A required output or scratch length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
+  - `invalid_input` (status 1) when: `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.length` or overflows; the kernel is too long for any record in `Valid`. A required output or scratch length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
   - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
   - `bad_call` (status 100) when the argument count is wrong, the mode, flag or index is not valid, or a list has more than 16777216 values. Fix the call.
 - **Example:**
@@ -561,20 +577,21 @@ console.log(JSON.stringify(m.f64.correlateBatch([1, 2, 3, 4, 5], [2, 3], [1, 1],
 ### `convolveAxis`
 
 - **In plain words:** Filters each row or column of a grid separately. Use it when you want to work in only one direction.
+
 - **Call:** `m.f64.convolveAxis(x, rows, cols, axis, k, mode)`. TypeScript: `convolveAxis(x: Samples, rows: number, cols: number, axis: number, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
   | `rows` | `number` | none | number of rows of the 2-D array | a whole number, zero or more |
   | `cols` | `number` | none | number of columns of the 2-D array | a whole number, zero or more |
   | `axis` | `number` | none | `0` for columns or `1` for rows | none stated |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count.
 - **Errors:** A `ConvError` is thrown.
-  - `invalid_input` (status 1) when: `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.length` or overflows; axis is outside 0 to 1; the kernel is too long for `Valid`; or a required buffer is too short. A required buffer length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
+  - `invalid_input` (status 1) when: `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.length` or overflows; axis is outside 0 to 1; the kernel is too long for `Valid`. A required buffer length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
   - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
   - `bad_call` (status 100) when the argument count is wrong, the mode, flag or index is not valid, or a list has more than 16777216 values. Fix the call.
 - **Example:**
@@ -593,20 +610,21 @@ console.log(JSON.stringify(m.f64.convolveAxis([1, 2, 3, 4, 5, 6], 2, 3, 1, [1, 1
 ### `correlateAxis`
 
 - **In plain words:** Finds pattern matches in each row or column of a grid separately. Use it when you want to work in only one direction.
+
 - **Call:** `m.f64.correlateAxis(x, rows, cols, axis, k, mode)`. TypeScript: `correlateAxis(x: Samples, rows: number, cols: number, axis: number, k: Samples, mode: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
   | `rows` | `number` | none | number of rows of the 2-D array | a whole number, zero or more |
   | `cols` | `number` | none | number of columns of the 2-D array | a whole number, zero or more |
   | `axis` | `number` | none | `0` for columns or `1` for rows | none stated |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `mode` | `number` | none | Mode code: `0` full, `1` same, `2` valid. | `2` (valid) needs `k.length <= x.length` |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count.
 - **Errors:** A `ConvError` is thrown.
-  - `invalid_input` (status 1) when: `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.length` or overflows; axis is outside 0 to 1; the kernel is too long for `Valid`; or a required buffer is too short. A required buffer length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
+  - `invalid_input` (status 1) when: `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.length` or overflows; axis is outside 0 to 1; the kernel is too long for `Valid`. A required buffer length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
   - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
   - `bad_call` (status 100) when the argument count is wrong, the mode, flag or index is not valid, or a list has more than 16777216 values. Fix the call.
 - **Example:**
@@ -625,13 +643,14 @@ console.log(JSON.stringify(m.f64.correlateAxis([1, 2, 3, 4, 5, 6], 2, 3, 1, [1, 
 ### `overlapSave`
 
 - **In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
 - **Call:** `m.f64.overlapSave(x, k, block)`. TypeScript: `overlapSave(x: Samples, k: Samples, block: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
   | `block` | `number` | none | input group length in samples | at least 1 |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `x.length + k.length - 1` samples and resets history.
 - **Errors:** A `ConvError` is thrown.
@@ -654,13 +673,14 @@ console.log(JSON.stringify(m.f64.overlapSave([1, 2, 3, 4, 5, 6], [1, 1], 4)));
 ### `directFir`
 
 - **In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
 - **Call:** `m.f64.directFir(x, k)`. TypeScript: `directFir(x: Samples, k: Samples): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `x` | `ArrayLike<number>` | signal unit | signal samples in `U` | at least one sample; sample values are not restricted; at most 16777216 values |
-  | `k` | `ArrayLike<number>` | weight unit | weights in `V` | at least one weight; sample values are not restricted; at most 16777216 values |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples in signal units | at least one sample; sample values are not restricted; at most 16777216 values |
+  | `k` | `ArrayLike<number>` | weight unit | weights in weight units | at least one weight; sample values are not restricted; at most 16777216 values |
 - **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `x.length + k.length - 1` samples and resets history.
 - **Errors:** A `ConvError` is thrown.
   - `invalid_input` (status 1) when: An input is empty, history has the wrong length, or output space is too short. A required length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
@@ -682,17 +702,18 @@ console.log(JSON.stringify(m.f64.directFir([1, 2, 3], [1, 1])));
 ### `wienerDeconvolve`
 
 - **In plain words:** Estimates a record before a known filter changed it. Use it when you know one noise level for the whole repeating record.
+
 - **Call:** `m.f64.wienerDeconvolve(y, k, snr)`. TypeScript: `wienerDeconvolve(y: Samples, k: Samples, snr: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `y` | `ArrayLike<number>` | signal unit | observations in `U` | length is a nonzero power of two; sample values are not restricted; at most 16777216 values |
+  | `y` | `ArrayLike<number>` | signal unit | observations in signal units | length is a nonzero power of two; sample values are not restricted; at most 16777216 values |
   | `k` | `ArrayLike<number>` | none | weights with no unit | between 1 and `y.length` elements; sample values are not restricted; at most 16777216 values |
   | `snr` | `number` | none | signal-to-noise power ratio | no unit; finite and greater than zero |
-- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `y.length` estimated samples in `U`; the model joins the end to the start.
+- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `y.length` estimated samples in signal units; the model joins the end to the start.
 - **Errors:** A `ConvError` is thrown.
-  - `invalid_input` (status 1) when: The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range. Scratch length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
+  - `invalid_input` (status 1) when: The observation length is not a nonzero power of two, the kernel is empty or longer than the observations. The supplied strength or ratio must meet the stated range. Scratch length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
   - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
   - `bad_call` (status 100) when the argument count is wrong, the mode, flag or index is not valid, or a list has more than 16777216 values. Fix the call.
 - **Example:**
@@ -711,17 +732,18 @@ console.log(JSON.stringify(m.f64.wienerDeconvolve([1, 2, 1, 0], [1, 0.5], 100)))
 ### `wienerDeconvolveNsr`
 
 - **In plain words:** Estimates a record before filtering with a different noise level for each frequency. Use it when some frequency ranges are noisier than others.
+
 - **Call:** `m.f64.wienerDeconvolveNsr(y, k, nsr)`. TypeScript: `wienerDeconvolveNsr(y: Samples, k: Samples, nsr: Samples): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `y` | `ArrayLike<number>` | signal unit | observations in `U` | length is a nonzero power of two; sample values are not restricted; at most 16777216 values |
+  | `y` | `ArrayLike<number>` | signal unit | observations in signal units | length is a nonzero power of two; sample values are not restricted; at most 16777216 values |
   | `k` | `ArrayLike<number>` | none | weights with no unit | between 1 and `y.length` elements; sample values are not restricted; at most 16777216 values |
   | `nsr` | `ArrayLike<number>` | none | noise-to-signal power ratios | no unit; exactly `y.length` finite positive values in FFT bin order; at most 16777216 values |
-- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `y.length` estimated samples in `U`; the model joins the end to the start.
+- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `y.length` estimated samples in signal units; the model joins the end to the start.
 - **Errors:** A `ConvError` is thrown.
-  - `invalid_input` (status 1) when: The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range and array length. Scratch length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
+  - `invalid_input` (status 1) when: The observation length is not a nonzero power of two, the kernel is empty or longer than the observations. The supplied strength or ratio must meet the stated range and array length. Scratch length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
   - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
   - `bad_call` (status 100) when the argument count is wrong, the mode, flag or index is not valid, or a list has more than 16777216 values. Fix the call.
 - **Example:**
@@ -740,17 +762,18 @@ console.log(JSON.stringify(m.f64.wienerDeconvolveNsr([1, 2, 1, 0], [1, 0.5], [0.
 ### `tikhonovGcv`
 
 - **In plain words:** Scores a smoothing setting for a blurred record. Compare scores for several settings when you need help choosing a strength.
+
 - **Call:** `m.f64.tikhonovGcv(y, k, lambda)`. TypeScript: `tikhonovGcv(y: Samples, k: Samples, lambda: number): number`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `y` | `ArrayLike<number>` | signal unit | observations in `U` | length is a nonzero power of two; sample values are not restricted; at most 16777216 values |
+  | `y` | `ArrayLike<number>` | signal unit | observations in signal units | length is a nonzero power of two; sample values are not restricted; at most 16777216 values |
   | `k` | `ArrayLike<number>` | none | weights with no unit | between 1 and `y.length` elements; sample values are not restricted; at most 16777216 values |
   | `lambda` | `number` | none | smoothing strength | no unit; finite and greater than zero |
-- **Result:** `number`. Returns one GCV score in squared observation units (`U²`); smaller scores indicate a better setting by this rule.
+- **Result:** `number`. Returns one GCV score in squared observation units (squared signal units); smaller scores indicate a better setting by this rule.
 - **Errors:** A `ConvError` is thrown.
-  - `invalid_input` (status 1) when: The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range. Scratch length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
+  - `invalid_input` (status 1) when: The observation length is not a nonzero power of two, the kernel is empty or longer than the observations. The supplied strength or ratio must meet the stated range. Scratch length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
   - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
   - `bad_call` (status 100) when the argument count is wrong, the mode, flag or index is not valid, or a list has more than 16777216 values. Fix the call.
 - **Example:**
@@ -769,17 +792,18 @@ console.log(JSON.stringify(m.f64.tikhonovGcv([1, 2, 1, 0], [1, 0.5], 0.1)));
 ### `richardsonLucy`
 
 - **In plain words:** Estimates a nonnegative record before a known filter spread it out. Use it when negative measurements have no meaning and you want repeated corrections.
+
 - **Call:** `m.f64.richardsonLucy(y, k, iterations)`. TypeScript: `richardsonLucy(y: Samples, k: Samples, iterations: number): SampleResult`
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-  | `y` | `ArrayLike<number>` | signal unit | real `f32` or `f64` samples in `U` | nonempty, finite, and nonnegative; at most 16777216 values |
+  | `y` | `ArrayLike<number>` | signal unit | real `f32` or `f64` samples in signal units | nonempty, finite, and nonnegative; at most 16777216 values |
   | `k` | `ArrayLike<number>` | none | real weights with no unit | nonempty, finite, nonnegative, no longer than `y`, and with sum greater than zero; at most 16777216 values |
   | `iterations` | `number` | none | correction count | at least 1; no unit |
-- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `y.length` estimated samples in `U` for a circular filter model.
+- **Result:** `number[]`. A new array of numbers that does not use module memory. Writes and returns `y.length` estimated samples in signal units for a circular filter model.
 - **Errors:** A `ConvError` is thrown.
-  - `invalid_input` (status 1) when: A sample or length violates the stated range, the kernel sum is not positive, the iteration count is zero, or a buffer is too short. Work length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
+  - `invalid_input` (status 1) when: A sample or length violates the stated range, the kernel sum is not positive, the iteration count is zero. Work length can exceed `the largest safe integer`. Correct the argument that `error.input` names.
   - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
   - `bad_call` (status 100) when the argument count is wrong, the mode, flag or index is not valid, or a list has more than 16777216 values. Fix the call.
 - **Example:**
@@ -798,6 +822,7 @@ console.log(JSON.stringify(m.f64.richardsonLucy([1, 2, 1, 0], [0.5, 0.5], 5)));
 ### `methodCost`
 
 - **In plain words:** Estimates how much arithmetic a filter method will need. Use it to compare methods before you reserve work space.
+
 - **Call:** `m.f64.methodCost(method, nx, nk, complex)`. TypeScript: `methodCost(method: number, nx: number, nk: number, complex: number): number`
 - **Inputs:**
 
@@ -828,6 +853,7 @@ console.log(JSON.stringify(m.f64.methodCost(0, 100, 10, 0)));
 ### `chooseMethod`
 
 - **In plain words:** Suggests a filter method from the record and filter sizes. Use it when you want a repeatable choice without timing runs.
+
 - **Call:** `m.f64.chooseMethod(nx, nk, complex, finite)`. TypeScript: `chooseMethod(nx: number, nk: number, complex: number, finite: number): number`
 - **Inputs:**
 
@@ -857,6 +883,7 @@ console.log(JSON.stringify(m.f64.chooseMethod(100, 10, 0, 1)));
 ### `outputLen`
 
 - **In plain words:** Tells you how much output space your chosen part of the result needs. Call it before you make the output buffer.
+
 - **Call:** `m.f64.outputLen(nx, nk, mode)`. TypeScript: `outputLen(nx: number, nk: number, mode: number): number`
 - **Inputs:**
 
@@ -886,6 +913,7 @@ console.log(JSON.stringify(m.f64.outputLen(5, 3, 2)));
 ### `fftLen`
 
 - **In plain words:** Tells you how long a transform must be to filter the whole record. Use it to understand the transform size before processing.
+
 - **Call:** `m.f64.fftLen(nx, nk)`. TypeScript: `fftLen(nx: number, nk: number): number`
 - **Inputs:**
 
@@ -914,6 +942,7 @@ console.log(JSON.stringify(m.f64.fftLen(3, 2)));
 ### `fftScratchLen`
 
 - **In plain words:** Tells you how much work space a whole-record transform needs. Use it before FFT or automatic filtering.
+
 - **Call:** `m.f64.fftScratchLen(nx, nk)`. TypeScript: `fftScratchLen(nx: number, nk: number): number`
 - **Inputs:**
 
@@ -942,6 +971,7 @@ console.log(JSON.stringify(m.f64.fftScratchLen(3, 2)));
 ### `oaBlockLen`
 
 - **In plain words:** Tells you the transform size for filtering in smaller pieces. Use it when you need to plan overlap-add work.
+
 - **Call:** `m.f64.oaBlockLen(nx, nk)`. TypeScript: `oaBlockLen(nx: number, nk: number): number`
 - **Inputs:**
 
@@ -970,6 +1000,7 @@ console.log(JSON.stringify(m.f64.oaBlockLen(100, 10)));
 ### `oaScratchLen`
 
 - **In plain words:** Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add filtering.
+
 - **Call:** `m.f64.oaScratchLen(nx, nk)`. TypeScript: `oaScratchLen(nx: number, nk: number): number`
 - **Inputs:**
 
@@ -998,6 +1029,7 @@ console.log(JSON.stringify(m.f64.oaScratchLen(100, 10)));
 ### `streamScratchLen`
 
 - **In plain words:** Tells you how much work space a stream filter needs. Use it when you choose the largest input group you will send.
+
 - **Call:** `m.f64.streamScratchLen(nk, block)`. TypeScript: `streamScratchLen(nk: number, block: number): number`
 - **Inputs:**
 
@@ -1026,6 +1058,7 @@ console.log(JSON.stringify(m.f64.streamScratchLen(3, 4)));
 ### `wienerScratchLen`
 
 - **In plain words:** Tells you how much work space transform-based signal recovery needs. Call it before you reserve the recovery buffer.
+
 - **Call:** `m.f64.wienerScratchLen(ny)`. TypeScript: `wienerScratchLen(ny: number): number`
 - **Inputs:**
 
