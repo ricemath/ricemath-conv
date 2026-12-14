@@ -36,20 +36,79 @@ fn introduction_describes_what_the_crate_calculates() {
     }
 }
 
-// Given the head, when README.md is read, then Install, Example and Citations come in this order.
+// Given the head, when README.md is read, then the sections come in the planned order.
 #[test]
-fn install_example_and_citations_come_in_order() {
+fn sections_come_in_order() {
     let mut end = 0;
-    for name in ["## Install", "## Example", "## Citations and licence"] {
+    for name in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
         let found = heading(README, name);
         assert!(found.is_some_and(|position| position >= end), "{name}");
         end = found.unwrap_or_default() + name.len();
     }
     let install = heading(README, "## Install").unwrap_or_default();
-    let example = heading(README, "## Example").unwrap_or_default();
+    let quick = heading(README, "## Quick start").unwrap_or_default();
     let command = README.find("cargo add ricemath-conv");
-    assert!(command.is_some_and(|position| install < position && position < example));
+    assert!(command.is_some_and(|position| install < position && position < quick));
     assert!(README.contains("ricemath-conv = \"0.1\""));
+}
+
+// Given the head, when README.md is read, then the Languages line and the description come before Install.
+#[test]
+fn languages_line_and_description_come_before_install() {
+    let languages = README.find("\n**Languages:** ");
+    let install = heading(README, "## Install");
+    assert!(languages.is_some_and(|l| install.is_some_and(|i| l < i)));
+    assert!(README.contains("This library helps a program work with a list of measurements."));
+    assert!(!README.contains("## Other languages"));
+}
+
+// Given the head, when README.md is read, then each function has a section with every label.
+#[test]
+fn each_function_section_has_all_labels() {
+    let functions = README
+        .split("\n## Functions\n")
+        .nth(1)
+        .and_then(|rest| rest.split("\n## Errors\n").next())
+        .unwrap_or_default();
+    let mut count = 0;
+    for section in functions.split("\n### `").skip(1) {
+        count += 1;
+        for label in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            assert!(section.contains(label), "{label}");
+        }
+        assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"));
+    }
+    assert!(count >= 50, "{count}");
+}
+
+// Given the head, when README.md is read, then it has dated release notes and the footer.
+#[test]
+fn release_notes_and_footer_are_present() {
+    assert!(README.contains("**0.1.1 \u{2014} 2026-12-08**"));
+    assert!(README.contains("**0.1.0 \u{2014} 2026-12-07**"));
+    assert!(README.contains("CHANGELOG.md"));
+    assert!(README.contains("issues"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
 }
 
 // Given the head, when README.md is searched, then no text about the work on the repository is left.
@@ -61,50 +120,13 @@ fn no_factory_or_publish_state_text() {
         "dev-0",
         "Commits main..",
         "owner",
+        "not yet published",
+        "Other languages",
         "Nothing is published",
         "publish = false",
         "path/to/",
         "ready for the",
     ] {
         assert!(!README.contains(text), "{text}");
-    }
-}
-
-// Given the head, when README.md is read, then each language has a header, a status and a link.
-#[test]
-fn other_languages_follow_the_example_with_status_and_link() {
-    let Some(start) = heading(README, "## Other languages") else {
-        return;
-    };
-    assert!(heading(README, "## Example").is_some_and(|example| example < start));
-    let section = README[start..].split("\n## ").next().unwrap_or_default();
-    let mut end = 0;
-    for (name, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let found = heading(section, name);
-        assert!(found.is_some_and(|position| position >= end), "{name}");
-        let position = found.unwrap_or_default();
-        let body = section[position + name.len()..]
-            .split("\n### ")
-            .next()
-            .unwrap_or_default();
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{name}"
-        );
-        assert!(
-            body.contains(&format!("[{document}]({document})")),
-            "{name}"
-        );
-        end = position + name.len();
     }
 }

@@ -1,102 +1,779 @@
 //! README examples and documentation acceptance checks.
 
 use core::error::Error;
+use std::cell::RefCell;
 use std::fs;
 
+thread_local! {
+    static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+// Each README example prints with `println!`; in this file the macro keeps the text for the check.
+macro_rules! println {
+    ($($t:tt)*) => {
+        PRINTED.with(|p| {
+            use std::fmt::Write as _;
+            let _ = writeln!(p.borrow_mut(), $($t)*);
+        })
+    };
+}
+
+/// Checks one README example: the tested copy is in this file, and its printed text is the README text.
+fn check_readme_example(heading: &str, index: usize) {
+    let readme = include_str!("../README.md");
+    let marker = format!("\n{heading}\n");
+    let from = readme.find(&marker).map_or(0, |p| p + 1);
+    assert!(from > 0, "{heading}");
+    let section = readme[from + heading.len()..]
+        .split("\n## ")
+        .next()
+        .unwrap_or_default()
+        .split("\n### ")
+        .next()
+        .unwrap_or_default();
+    let body = section
+        .split("```rust\n")
+        .nth(index + 1)
+        .and_then(|rest| rest.split("```").next())
+        .unwrap_or_default();
+    assert!(!body.is_empty(), "{heading}");
+    let copy: String = body
+        .lines()
+        .flat_map(|line| [if line.is_empty() { "" } else { "    " }, line, "\n"])
+        .collect();
+    assert!(include_str!("doc_examples.rs").contains(&copy), "{heading}");
+    let printed = section
+        .split("```text\n")
+        .nth(index + 1)
+        .and_then(|rest| rest.split("```").next())
+        .unwrap_or_default();
+    let got = PRINTED.with(|p| p.borrow().clone());
+    assert_eq!(got, printed, "{heading}");
+}
+
 #[test]
-fn readme_quick_start_block_1() -> Result<(), Box<dyn Error>> {
+fn readme_quick_start_result() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Mode, convolve, output_len};
-    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
-    let k = [0.25, 0.5, 0.25];
-    let mut out = [0.0; 6];
-    let n = output_len(x.len(), k.len(), Mode::Same)?;
-    let written = convolve(&x, &k, Mode::Same, &mut out)?;
-    assert_eq!(written, n);
-    let expected = [1.5_f64, 2.75, 4.0, 5.75, 6.25, 4.75];
-    assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
-    assert_eq!(n, x.len());
+
+    fn main() -> Result<(), Box<dyn std::error::Error>> {
+        let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+        let k = [0.25, 0.5, 0.25];
+        let mut out = [0.0; 6];
+        let n = output_len(x.len(), k.len(), Mode::Same)?;
+        let written = convolve(&x, &k, Mode::Same, &mut out)?;
+        assert_eq!(written, n);
+        println!("{n} {out:?}");
+        Ok(())
+    }
+    main()?;
+    check_readme_example("## Quick start", 0);
     Ok(())
 }
 
 #[test]
-fn readme_streaming_block() {
-    use ricemath_conv::{Complex, OverlapSave, stream_scratch_len};
+fn readme_quick_start_error() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Mode, convolve};
 
+    fn main() {
+        let x: [f64; 0] = [];
+        let k = [0.25_f64, 0.5, 0.25];
+        let mut out = [0.0; 6];
+        match convolve(&x, &k, Mode::Same, &mut out) {
+            Ok(n) => println!("wrote {n} samples"),
+            Err(error) => println!("error: {error}"),
+        }
+    }
+    main();
+    check_readme_example("## Quick start", 1);
+    Ok(())
+}
+
+#[test]
+fn readme_example_convolve() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Mode, convolve};
+    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+    let k = [0.25_f64, 0.5, 0.25];
+    let mut out = [0.0_f64; 6];
+    let n = convolve(&x, &k, Mode::Same, &mut out)?;
+    println!("{n} {out:?}");
+    check_readme_example("### `convolve`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_correlate() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Mode, correlate};
+    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+    let k = [0.25_f64, 0.5, 0.25];
+    let mut out = [0.0_f64; 6];
+    let n = correlate(&x, &k, Mode::Same, &mut out)?;
+    println!("{n} {out:?}");
+    check_readme_example("### `correlate`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_fftconvolve() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Mode, fftconvolve, fft_scratch_len};
+    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+    let k = [0.25_f64, 0.5, 0.25];
+    let mut out = [0.0_f64; 6];
+    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+    let n = fftconvolve(&x, &k, Mode::Same, &mut out, &mut scratch)?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `fftconvolve`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_fftcorrelate() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Mode, fftcorrelate, fft_scratch_len};
+    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+    let k = [0.25_f64, 0.5, 0.25];
+    let mut out = [0.0_f64; 6];
+    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+    let n = fftcorrelate(&x, &k, Mode::Same, &mut out, &mut scratch)?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `fftcorrelate`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_oaconvolve() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Mode, oaconvolve, oa_scratch_len};
+    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+    let k = [0.25_f64, 0.5, 0.25];
+    let mut out = [0.0_f64; 6];
+    let mut scratch = vec![Complex::ZERO; oa_scratch_len(x.len(), k.len())?];
+    let n = oaconvolve(&x, &k, Mode::Same, &mut out, &mut scratch)?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `oaconvolve`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_oacorrelate() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Mode, oacorrelate, oa_scratch_len};
+    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+    let k = [0.25_f64, 0.5, 0.25];
+    let mut out = [0.0_f64; 6];
+    let mut scratch = vec![Complex::ZERO; oa_scratch_len(x.len(), k.len())?];
+    let n = oacorrelate(&x, &k, Mode::Same, &mut out, &mut scratch)?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `oacorrelate`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_convolve_auto() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Mode, convolve_auto, fft_scratch_len};
+    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+    let k = [0.25_f64, 0.5, 0.25];
+    let mut out = [0.0_f64; 6];
+    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+    let n = convolve_auto(&x, &k, Mode::Same, &mut out, &mut scratch)?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `convolve_auto`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_correlate_auto() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Mode, correlate_auto, fft_scratch_len};
+    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
+    let k = [0.25_f64, 0.5, 0.25];
+    let mut out = [0.0_f64; 6];
+    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+    let n = correlate_auto(&x, &k, Mode::Same, &mut out, &mut scratch)?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `correlate_auto`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_circular_convolve() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::circular_convolve;
+    let x = [1.0_f64, 2.0, 3.0, 4.0];
+    let k = [1.0_f64, 1.0];
+    let mut out = [0.0_f64; 4];
+    let n = circular_convolve(&x, &k, &mut out)?;
+    println!("{n} {out:?}");
+    check_readme_example("### `circular_convolve`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_circular_correlate() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::circular_correlate;
+    let x = [1.0_f64, 2.0, 3.0, 4.0];
+    let k = [1.0_f64, 1.0];
+    let mut out = [0.0_f64; 4];
+    let n = circular_correlate(&x, &k, &mut out)?;
+    println!("{n} {out:?}");
+    check_readme_example("### `circular_correlate`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_circular_convolve_2d() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::circular::circular_convolve_2d;
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
+    let k = [1.0_f64, 1.0];
+    let mut out = [0.0_f64; 6];
+    let n = circular_convolve_2d(&x, 2, &k, 1, &mut out)?;
+    println!("{n} {out:?}");
+    check_readme_example("### `circular_convolve_2d`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_circular_correlate_2d() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::circular::circular_correlate_2d;
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
+    let k = [1.0_f64, 1.0];
+    let mut out = [0.0_f64; 6];
+    let n = circular_correlate_2d(&x, 2, &k, 1, &mut out)?;
+    println!("{n} {out:?}");
+    check_readme_example("### `circular_correlate_2d`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_convolve_batch() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::auto::convolve_batch;
+    use ricemath_conv::{Complex, Mode, fft_scratch_len};
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
+    let k = [0.5_f64, 0.5];
+    let mut out = [0.0_f64; 8];
+    let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
+    let n = convolve_batch(&x, &[3, 3], &k, Mode::Full, &mut out, &mut scratch)?;
+    println!("{n} {out:?}");
+    check_readme_example("### `convolve_batch`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_correlate_batch() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::auto::correlate_batch;
+    use ricemath_conv::{Complex, Mode, fft_scratch_len};
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
+    let k = [0.5_f64, 0.5];
+    let mut out = [0.0_f64; 8];
+    let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
+    let n = correlate_batch(&x, &[3, 3], &k, Mode::Full, &mut out, &mut scratch)?;
+    println!("{n} {out:?}");
+    check_readme_example("### `correlate_batch`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_convolve_axis() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::auto::convolve_axis;
+    use ricemath_conv::{Complex, Mode, fft_scratch_len};
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
+    let k = [0.5_f64, 0.5];
+    let mut out = [0.0_f64; 8];
+    let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
+    let n = convolve_axis(&x, [2, 3], 1, &k, Mode::Full, &mut out, &mut scratch, &mut [])?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `convolve_axis`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_correlate_axis() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::auto::correlate_axis;
+    use ricemath_conv::{Complex, Mode, fft_scratch_len};
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
+    let k = [0.5_f64, 0.5];
+    let mut out = [0.0_f64; 8];
+    let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
+    let n = correlate_axis(&x, [2, 3], 1, &k, Mode::Full, &mut out, &mut scratch, &mut [])?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `correlate_axis`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_overlapsave_new() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, OverlapSave, stream_scratch_len};
+    let k = [0.5_f64, 0.5];
+    let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), 4)?];
+    let mut history = [0.0_f64; 1];
+    let os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
+    drop(os);
+    println!("filter ready, history length {}", history.len());
+    check_readme_example("### `OverlapSave::new`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_overlapsave_process() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, OverlapSave, stream_scratch_len};
     let k = [0.5_f64, 0.5];
     let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
-    let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), 4).unwrap()];
+    let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), 4)?];
     let mut history = [0.0_f64; 1];
-    let mut os = OverlapSave::new(&k, 4, &mut scratch, &mut history).unwrap();
+    let mut os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
     let mut y = [0.0_f64; 9];
-    let mut n = 0;
-    for block in x.chunks(4) {
-        n += os.process(block, &mut y[n..]).unwrap();
-    }
-    n += os.flush(&mut y[n..]).unwrap();
-    assert_eq!(n, 9);
-    let want = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 4.0];
-    assert!(y.iter().zip(&want).all(|(a, b)| (a - b).abs() < 1e-14));
+    let n = os.process(&x[..4], &mut y)?;
+    let shown: Vec<f64> = y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `OverlapSave::process`", 0);
+    Ok(())
 }
 
 #[test]
-fn readme_convolve_auto_block() {
-    use ricemath_conv::{Complex, Mode, convolve_auto, fft_scratch_len};
-
-    let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
-    let k = [0.25, 0.5, 0.25];
-    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len()).unwrap()];
-    let mut y = [0.0; 6];
-    assert_eq!(
-        convolve_auto(&x, &k, Mode::Same, &mut y, &mut scratch),
-        Ok(6)
-    );
-    assert!(
-        y.iter()
-            .zip(&[1.5, 2.75, 4.0, 5.75, 6.25, 4.75])
-            .all(|(a, b)| (a - b).abs() < 1e-14)
-    );
+fn readme_example_overlapsave_flush() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, OverlapSave, stream_scratch_len};
+    let k = [0.5_f64, 0.5];
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
+    let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), 4)?];
+    let mut history = [0.0_f64; 1];
+    let mut os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
+    let mut y = [0.0_f64; 9];
+    let mut n = os.process(&x[..4], &mut y)?;
+    n += os.flush(&mut y[n..])?;
+    let shown: Vec<f64> = y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `OverlapSave::flush`", 0);
+    Ok(())
 }
 
-// Given root exports, when reading the README, then every function has an index row.
 #[test]
-fn readme_indexes_root_functions_and_runs_each_rust_block() {
+fn readme_example_directfir_new() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::stream::DirectFir;
+    let k = [0.5_f64, 0.5];
+    let mut history = [0.0_f64; 1];
+    let fir = DirectFir::new(&k, &mut history)?;
+    drop(fir);
+    println!("filter ready, history length {}", history.len());
+    check_readme_example("### `DirectFir::new`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_directfir_process() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::stream::DirectFir;
+    let k = [0.5_f64, 0.5];
+    let x = [1.0_f64, 2.0, 3.0, 4.0];
+    let mut history = [0.0_f64; 1];
+    let mut fir = DirectFir::new(&k, &mut history)?;
+    let mut y = [0.0_f64; 5];
+    let n = fir.process(&x, &mut y)?;
+    println!("{n} {y:?}");
+    check_readme_example("### `DirectFir::process`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_directfir_flush() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::stream::DirectFir;
+    let k = [0.5_f64, 0.5];
+    let x = [1.0_f64, 2.0, 3.0, 4.0];
+    let mut history = [0.0_f64; 1];
+    let mut fir = DirectFir::new(&k, &mut history)?;
+    let mut y = [0.0_f64; 5];
+    let mut n = fir.process(&x, &mut y)?;
+    n += fir.flush(&mut y[n..])?;
+    println!("{n} {y:?}");
+    check_readme_example("### `DirectFir::flush`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_overlap_save() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, overlap_save, stream_scratch_len};
+    let k = [0.5_f64, 0.5];
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
+    let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), 4)?];
+    let mut history = [0.0_f64; 1];
+    let mut y = [0.0_f64; 9];
+    let n = overlap_save(&x, &k, 4, &mut y, &mut scratch, &mut history)?;
+    let shown: Vec<f64> = y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `overlap_save`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_direct_fir() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::stream::direct_fir;
+    let k = [0.5_f64, 0.5];
+    let x = [1.0_f64, 2.0, 3.0, 4.0];
+    let mut history = [0.0_f64; 1];
+    let mut y = [0.0_f64; 5];
+    let n = direct_fir(&x, &k, &mut y, &mut history)?;
+    println!("{n} {y:?}");
+    check_readme_example("### `direct_fir`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_wiener_deconvolve() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, wiener_deconvolve, wiener_scratch_len};
+    let y = [2.75_f64, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75];
+    let k = [0.75_f64, 0.25];
+    let mut out = [0.0_f64; 8];
+    let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
+    let n = wiener_deconvolve(&y, &k, 1.0e6, &mut out, &mut scratch)?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `wiener_deconvolve`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_wiener_deconvolve_nsr() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::wiener::wiener_deconvolve_nsr;
+    use ricemath_conv::{Complex, wiener_scratch_len};
+    let y = [2.75_f64, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75];
+    let k = [0.75_f64, 0.25];
+    let mut out = [0.0_f64; 8];
+    let nsr = [1.0e-6_f64; 8];
+    let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
+    let n = wiener_deconvolve_nsr(&y, &k, &nsr, &mut out, &mut scratch)?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `wiener_deconvolve_nsr`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_tikhonov_gcv() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::wiener::tikhonov_gcv;
+    use ricemath_conv::{Complex, wiener_scratch_len};
+    let y = [2.75_f64, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75];
+    let k = [0.75_f64, 0.25];
+    let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
+    let score = tikhonov_gcv(&y, &k, 0.01, &mut scratch)?;
+    println!("{:.4}", score);
+    check_readme_example("### `tikhonov_gcv`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_richardson_lucy() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::wiener::richardson_lucy;
+    let y = [2.75_f64, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75];
+    let k = [0.75_f64, 0.25];
+    let mut out = [0.0_f64; 8];
+    let mut scratch = [0.0_f64; 16];
+    let n = richardson_lucy(&y, &k, 20, &mut out, &mut scratch)?;
+    let shown: Vec<f64> = out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
+    println!("{n} {shown:?}");
+    check_readme_example("### `richardson_lucy`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_method_cost() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Method, method_cost};
+    let direct = method_cost(Method::Direct, 1000, 50, false)?;
+    let fft = method_cost(Method::Fft, 1000, 50, false)?;
+    println!("direct {direct}, fft {fft}");
+    check_readme_example("### `method_cost`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_choose_method() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::choose_method;
+    let small = choose_method(6, 3, false, true)?;
+    let large = choose_method(100_000, 5_000, false, true)?;
+    println!("{small:?} {large:?}");
+    check_readme_example("### `choose_method`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_output_len() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Mode, output_len};
+    let full = output_len(10, 4, Mode::Full)?;
+    let same = output_len(10, 4, Mode::Same)?;
+    let valid = output_len(10, 4, Mode::Valid)?;
+    println!("{full} {same} {valid}");
+    check_readme_example("### `output_len`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_fft_len() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::fft_len;
+    let n = fft_len(10, 4)?;
+    println!("{n}");
+    check_readme_example("### `fft_len`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_fft_scratch_len() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::fft_scratch_len;
+    let n = fft_scratch_len(10, 4)?;
+    println!("{n}");
+    check_readme_example("### `fft_scratch_len`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_oa_block_len() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::oa_block_len;
+    let n = oa_block_len(10, 4)?;
+    println!("{n}");
+    check_readme_example("### `oa_block_len`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_oa_scratch_len() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::oa_scratch_len;
+    let n = oa_scratch_len(10, 4)?;
+    println!("{n}");
+    check_readme_example("### `oa_scratch_len`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_stream_scratch_len() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::stream_scratch_len;
+    let n = stream_scratch_len(4, 8)?;
+    println!("{n}");
+    check_readme_example("### `stream_scratch_len`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_wiener_scratch_len() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::wiener_scratch_len;
+    let n = wiener_scratch_len(8)?;
+    println!("{n}");
+    check_readme_example("### `wiener_scratch_len`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_complex_new() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Complex;
+    let z = Complex::new(3.0_f64, -4.0);
+    println!("{} {}", z.re, z.im);
+    check_readme_example("### `Complex::new`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_complex_conj() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Complex;
+    let z = Complex::new(3.0_f64, -4.0);
+    let c = z.conj();
+    println!("{} {}", c.re, c.im);
+    check_readme_example("### `Complex::conj`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_complex_scale() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Complex;
+    let z = Complex::new(3.0_f64, -4.0);
+    let s = z.scale(2.0);
+    println!("{} {}", s.re, s.im);
+    check_readme_example("### `Complex::scale`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_complex_norm_sqr() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Complex;
+    let z = Complex::new(3.0_f64, -4.0);
+    println!("{}", z.norm_sqr());
+    check_readme_example("### `Complex::norm_sqr`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_complex_abs() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Complex;
+    let z = Complex::new(3.0_f64, -4.0);
+    println!("{}", z.abs());
+    check_readme_example("### `Complex::abs`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_complex_is_finite() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Complex;
+    let z = Complex::new(3.0_f64, -4.0);
+    println!("{} {}", z.is_finite(), Complex::new(f64::NAN, 0.0).is_finite());
+    check_readme_example("### `Complex::is_finite`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_float_from_f64() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Float;
+    let v = <f32 as Float>::from_f64(0.1);
+    println!("{v}");
+    check_readme_example("### `Float::from_f64`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_float_to_f64() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Float;
+    let v = Float::to_f64(0.5_f32);
+    println!("{v}");
+    check_readme_example("### `Float::to_f64`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_float_abs() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Float;
+    let v = Float::abs(-2.5_f64);
+    println!("{v}");
+    check_readme_example("### `Float::abs`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_float_sqrt() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Float;
+    let v = Float::sqrt(2.25_f64);
+    println!("{v}");
+    check_readme_example("### `Float::sqrt`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_float_hypot() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Float;
+    let v = Float::hypot(3.0_f64, 4.0);
+    println!("{v}");
+    check_readme_example("### `Float::hypot`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_float_is_finite() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Float;
+    println!("{} {}", Float::is_finite(1.0_f64), Float::is_finite(f64::INFINITY));
+    check_readme_example("### `Float::is_finite`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_sample_conj() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Sample};
+    let r = Sample::conj(2.0_f64);
+    let c = Sample::conj(Complex::new(1.0_f64, 2.0));
+    println!("{r} {} {}", c.re, c.im);
+    check_readme_example("### `Sample::conj`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_sample_to_complex() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::Sample;
+    let c = Sample::to_complex(2.0_f64);
+    println!("{} {}", c.re, c.im);
+    check_readme_example("### `Sample::to_complex`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_sample_from_complex() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Sample};
+    let r = <f64 as Sample>::from_complex(Complex::new(1.0, 2.0));
+    println!("{r}");
+    check_readme_example("### `Sample::from_complex`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_sample_scale() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Sample};
+    let c = Sample::scale(Complex::new(1.0_f64, 2.0), 3.0);
+    println!("{} {}", c.re, c.im);
+    check_readme_example("### `Sample::scale`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_sample_modulus() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Sample};
+    let m = Sample::modulus(Complex::new(3.0_f64, 4.0));
+    println!("{m}");
+    check_readme_example("### `Sample::modulus`", 0);
+    Ok(())
+}
+
+#[test]
+fn readme_example_sample_is_finite() -> Result<(), Box<dyn Error>> {
+    use ricemath_conv::{Complex, Sample};
+    println!("{} {}", Sample::is_finite(1.0_f64), Sample::is_finite(Complex::new(f64::NAN, 0.0)));
+    check_readme_example("### `Sample::is_finite`", 0);
+    Ok(())
+}
+
+// Given root exports, when reading the README, then every function has an index row and a section.
+#[test]
+fn readme_indexes_root_functions_and_orders_sections() {
     let readme = include_str!("../README.md");
     for export in include_str!("../src/lib.rs").split("\npub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
         let names = statement.rsplit("::").next().unwrap_or_default();
         for name in names.split(|c: char| !c.is_alphanumeric() && c != '_') {
             if name.starts_with(|c: char| c.is_ascii_lowercase()) {
-                assert!(readme.contains(&format!("| `{name}` |")), "{name}");
+                assert!(readme.contains(&format!("| [`{name}`](#{name}) |")), "{name}");
+                assert!(readme.contains(&format!("\n### `{name}`\n")), "{name}");
             }
         }
     }
-    let tests = include_str!("doc_examples.rs");
-    let mut blocks = 0;
-    for block in readme.split("```rust\n").skip(1) {
-        blocks += 1;
-        let body = block.split("```").next().unwrap_or_default();
-        let indented: String = body
-            .lines()
-            .flat_map(|line| [if line.is_empty() { "" } else { "    " }, line, "\n"])
-            .collect();
-        assert!(tests.contains(&indented));
-        assert!(body.contains("ricemath_conv::{"));
-    }
-    assert_eq!(blocks, 3);
     let mut end = 0;
     for heading in [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function",
-        "## Handle errors and choose sample types",
-        "## Accuracy and validation",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
-        let found = readme.find(heading);
+        let found = readme.find(&format!("\n{heading}\n"));
         assert!(found.is_some_and(|position| position >= end), "{heading}");
         end = found.unwrap_or_default() + heading.len();
     }
+}
+
+// Given the README, when its Rust blocks are counted, then each example has a tested copy and a printed result.
+#[test]
+fn every_readme_example_is_followed_by_its_printed_result() {
+    let readme = include_str!("../README.md");
+    let tests = include_str!("doc_examples.rs");
+    let mut blocks = 0;
+    for block in readme.split("```rust\n").skip(1) {
+        let (body, after) = block.split_once("```").unwrap_or_default();
+        if body.starts_with("pub ") || body.lines().count() == 1 {
+            continue;
+        }
+        blocks += 1;
+        assert!(after.trim_start().starts_with("The program prints:"), "{body}");
+        let copy: String = body
+            .lines()
+            .flat_map(|line| [if line.is_empty() { "" } else { "    " }, line, "\n"])
+            .collect();
+        assert!(tests.contains(&copy), "{body}");
+    }
+    assert_eq!(blocks, 57);
 }
 
 // Given discovery metadata, when checking its fields, then platform limits hold.

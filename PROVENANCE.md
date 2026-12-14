@@ -24,3 +24,17 @@ documented behaviour of scipy.signal (observed outputs, not its source).
 Statement: the authors did not read, translate or run the source or tests of any convolution or FFT
 library while writing this repository (scipy and numpy were called as packages for values only).
 Nothing was downloaded.
+
+## Citations
+
+Each citation of the specs has a source, a locator and a `Read` value (`direct`, `via` or `none`).
+In the seed every citation is `none`: no source text was read, and every locator is `missing`.
+
+| Source | Used for | Locator | Read |
+|---|---|---|---|
+| Oppenheim and Schafer, *Discrete-Time Signal Processing* | discrete convolution and correlation | missing | none |
+| Cooley and Tukey (1965) | radix-2 decimation-in-time FFT; textbook zero-padding convolution, overlap-add and overlap-save | missing | none |
+| Higham, *Accuracy and Stability of Numerical Algorithms* | sum-of-products and FFT rounding bounds | missing | none |
+| Gonzalez and Woods, *Digital Image Processing* | Wiener deconvolution with constant noise-to-signal ratio | missing | none |
+| SciPy `signal.convolve` | `full`, `same`, `valid` rules from observed package outputs; textbook operation counts supply the crate's stated cost model | missing | none |
+| Textbook linear and FFT-convolution lengths | derived from definitions | missing | none |
