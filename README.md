@@ -24,6 +24,8 @@ A deterministic cost model can choose the method for you.
 
 ## Install
 
+For Perl, install `Math::RiceMath::Conv` with `cpanm Math::RiceMath::Conv`. See the [Perl install guide](docs/perl.md).
+
 Run this command in your project:
 
 ```sh
