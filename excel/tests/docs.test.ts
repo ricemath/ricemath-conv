@@ -102,7 +102,7 @@ await test("Given the document, owner steps and required sections are present", 
   ])
     assert.ok(document.includes(`## ${heading}\n`), heading);
   assert.doesNotMatch(document, /TODO/);
-  assert.match(document, /Owner steps/);
+  assert.match(document, /Build from a checkout/);
   assert.match(document, /not run by the gate/);
   assert.match(document, /office-addin-manifest validate/);
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");

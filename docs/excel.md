@@ -37,7 +37,7 @@ functions and shared runtime, and a trusted local HTTPS certificate.
    they are not a hosted service. Keep the declared URLs and served paths aligned.
 4. In Excel, select **Insert > Add-ins > Upload My Add-in** and choose
    `target/excel/dist/manifest.xml`. Host-specific sideload availability can differ.
-   After loading, enter `=CONV.FFT_LEN(3,2)`; compare the result with the Quick start example below.
+   After loading, enter the Quick start formulas below.
 5. The online `office-addin-manifest validate target/excel/dist/manifest.xml`
    command is an owner check requiring the owner's tooling and network access.
    The gate performs the local manifest check only. No publication is part of the build.
@@ -57,13 +57,13 @@ No worksheet import is needed.
 Type this formula in an empty cell. It filters four samples with two weights. The Office add-in spills the result down one column. The XLL spills it across one row. Keep those cells empty.
 
 ```excel
-=CONV.CONVOLVE((1, 2, 3, 4),(0.5, 0.25),0)
+=CONV.CONVOLVE({1,2,3,4},{0.5,0.25},0)
 ```
 
 Printed:
 
 ```text
-PENDING
+0.5, 1.25, 2, 2.75, 1
 ```
 
 This formula shows an error because a signal length cannot be zero. Hover over the Office error cell to read the cause.
@@ -75,7 +75,7 @@ This formula shows an error because a signal length cannot be zero. Hover over t
 Printed:
 
 ```text
-PENDING
+#NUM!	nx: expected integer 1..4294967295
 ```
 
 Examples use comma separators and horizontal array constants. Adapt the separators to your Excel locale. Printed lists show spill values in order, rounded to 12 significant digits. Values come from replay through the Office binding.
@@ -212,7 +212,7 @@ scratch or history ranges.
 Printed:
 
 ```text
-PENDING
+5
 ```
 
 **Method:** It selects the requested output window with checked integer arithmetic.
@@ -243,7 +243,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+8
 ```
 
 **Method:** It rounds the full output length up to a power of two.
@@ -274,7 +274,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+20
 ```
 
 **Method:** It counts two transform buffers and their shared rotation factors.
@@ -305,7 +305,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+8
 ```
 
 **Method:** It chooses a power-of-two transform length from the kernel size and full length.
@@ -336,7 +336,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+20
 ```
 
 **Method:** It counts the overlap-add transform buffers and rotation factors.
@@ -367,7 +367,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+10
 ```
 
 **Method:** It rounds the combined group and history length up and counts transform work space.
@@ -397,7 +397,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+10
 ```
 
 **Method:** It counts two transform buffers and rotation factors.
@@ -428,7 +428,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+1.5, 1.25, 2, 2.75
 ```
 
 **Method:** It sums wrapped input positions in kernel order.
@@ -461,7 +461,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+1, 1.25, 2.5, 2.75
 ```
 
 **Method:** It sums wrapped input positions in kernel order.
@@ -492,7 +492,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+1, 1.75, 2.5, 2.25
 ```
 
 **Method:** It sums wrapped input positions in kernel order with conjugated weights.
@@ -525,7 +525,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+1, 1.25, 2.5, 2.75
 ```
 
 **Method:** It sums wrapped input positions in kernel order with conjugated weights.
@@ -557,7 +557,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.5, 1.25, 2, 2.75, 1
 ```
 
 **Method:** It sums weighted input samples in increasing kernel order.
@@ -589,7 +589,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.25, 1, 1.75, 2.5, 2
 ```
 
 **Method:** It uses direct sums with the reversed conjugate kernel.
@@ -621,7 +621,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.5, 1.25, 2, 2.75, 1
 ```
 
 **Method:** It pads both inputs with zeros and uses FFT multiplication.
@@ -653,7 +653,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.25, 1, 1.75, 2.5, 2
 ```
 
 **Method:** It uses FFT multiplication with the reversed conjugate kernel.
@@ -685,7 +685,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.5, 1.25, 2, 2.75, 1
 ```
 
 **Method:** It transforms blocks and adds their shared output parts.
@@ -717,7 +717,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.25, 1, 1.75, 2.5, 2
 ```
 
 **Method:** It uses overlap-add with the reversed conjugate kernel.
@@ -749,7 +749,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.5, 1.25, 2, 2.75, 1
 ```
 
 **Method:** It chooses direct sums, FFT, or overlap-add from estimated operation counts.
@@ -781,7 +781,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.25, 1, 1.75, 2.5, 2
 ```
 
 **Method:** It chooses direct, FFT, or overlap-add correlation from estimated operation counts.
@@ -814,7 +814,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+16
 ```
 
 **Method:** It counts operations with a fixed cost model.
@@ -847,7 +847,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0
 ```
 
 **Method:** It compares fixed operation estimates and chooses the least cost.
@@ -880,7 +880,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.5, 1.25, 0.5, 1.5, 2.75, 1
 ```
 
 **Method:** It applies automatic convolution separately to each record or lane.
@@ -914,7 +914,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.5, 1.25, 0.5, 1.5, 2.75, 1
 ```
 
 **Method:** It applies automatic convolution separately to each record or lane.
@@ -947,7 +947,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.25, 1, 1, 0.75, 2.5, 2
 ```
 
 **Method:** It applies automatic correlation separately to each record or lane.
@@ -981,7 +981,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.25, 1, 1, 0.75, 2.5, 2
 ```
 
 **Method:** It applies automatic correlation separately to each record or lane.
@@ -1013,7 +1013,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.5, 1.25, 2, 2.75, 1
 ```
 
 **Method:** It constructs a transform stream filter, processes the input, and flushes the tail.
@@ -1044,7 +1044,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.5, 1.25, 2, 2.75, 1
 ```
 
 **Method:** It constructs a direct stream filter, processes the input, and flushes the tail.
@@ -1076,7 +1076,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.510924369748, 1.12717086835, 1.65378151261, 1.5081232493
 ```
 
 **Method:** It applies a Wiener filter in frequency space with the reciprocal of `snr` as noise strength.
@@ -1108,7 +1108,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.510924369748, 1.12717086835, 1.65378151261, 1.5081232493
 ```
 
 **Method:** It applies a Wiener filter with one noise strength per frequency bin.
@@ -1140,7 +1140,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+5.57946066169
 ```
 
 **Method:** It transforms the inputs and sums residual weights in frequency order to compute a GCV score.
@@ -1172,7 +1172,7 @@ PENDING
 Printed:
 
 ```text
-PENDING
+0.560804034922, 2.51063507893, 3.49307248015, 3.435488406
 ```
 
 **Method:** It starts with the observations and repeats direct circular filtering with corrections made by multiplication.
