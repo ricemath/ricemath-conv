@@ -69,7 +69,7 @@ func checkGoExamples(doc, source string) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	source := string(must(os.ReadFile("example_test.go")))
 	if err := checkGoExamples(doc, source); err != nil {
 		t.Fatal(err)
@@ -85,7 +85,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	file := must(parser.ParseFile(token.NewFileSet(), "wiener_test.go", nil, 0))
 	count := 0
 	for _, decl := range file.Decls {
