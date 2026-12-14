@@ -85,7 +85,7 @@ test("readmeProblems finds a link that is not https and a wrong section order", 
 
 test("each function of conv.d.ts has its own section with the parts of the page form", () => {
   const text = readFileSync(readmePath, "utf8");
-  const names = [...readFileSync(join(jsDir, "conv.d.ts"), "utf8").matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]);
+  const names = [...readFileSync(join(jsDir, "conv.d.ts"), "utf8").matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]).filter((n) => n !== "constructor");
   assert.ok(names.length >= 30, `${names.length} names`);
   for (const name of [...names, "load"]) {
     const start = text.indexOf(`\n### \`${name}\`\n`);
@@ -100,7 +100,7 @@ test("each function of conv.d.ts has its own section with the parts of the page 
 
 test("each js example with a text block after it runs on the built package and prints that text", () => {
   const text = readFileSync(readmePath, "utf8");
-  const pairs = [...text.matchAll(/```js\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g)];
+  const pairs = [...text.matchAll(/```js\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n((?:(?!```)[\s\S])*?)\n```/g)];
   assert.ok(pairs.length >= 30, `${pairs.length} examples`);
   const wasmSource = [join(jsDir, "conv.wasm"), join(root, "target", "wasm32-unknown-unknown", "release", "ricemath_conv_wasm.wasm")].find(existsSync);
   assert.ok(wasmSource, "no built module: build ricemath-conv-wasm for wasm32-unknown-unknown first");

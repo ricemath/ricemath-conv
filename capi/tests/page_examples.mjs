@@ -24,7 +24,7 @@ function wrap(body) {
 
 test("each function of the header has its own section with the parts of the page form", () => {
   const header = readFileSync(join(root, "capi", "include", "ricemath_conv.h"), "utf8");
-  const names = [...header.matchAll(/^int32_t rm_conv_(\w+?)\(/gm)].map((m) => m[1]).filter((n) => !n.endsWith("_f32"));
+  const names = [...header.matchAll(/^int32_t rm_conv_(\w+?)\(/gm)].map((m) => m[1]).filter((n) => !n.endsWith("_f32") && n !== "error_kind");
   assert.ok(names.length >= 30, `${names.length} names`);
   for (const name of [...names, "rm_conv_error_kind", "rm_conv_error_kind_name", "rm_conv_version"]) {
     const start = page.indexOf(`\n### \`${name}\`\n`);
@@ -39,7 +39,7 @@ test("each function of the header has its own section with the parts of the page
 
 test("each c example with a text block after it prints that text", () => {
   assert.ok(existsSync(library), "build ricemath-conv-capi in release mode first");
-  const pairs = [...page.matchAll(/^```c\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/gm)];
+  const pairs = [...page.matchAll(/^```c\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n((?:(?!```)[\s\S])*?)\n```/gm)];
   assert.ok(pairs.length >= 30, `${pairs.length} examples`);
   const dir = mkdtempSync(join(tmpdir(), "ricemath-conv-c-page-"));
   try {
