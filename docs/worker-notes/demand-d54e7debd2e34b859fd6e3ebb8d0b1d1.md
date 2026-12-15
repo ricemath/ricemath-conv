@@ -5,3 +5,4 @@ Only the release workflow, its test files, and this required worker note will ch
 The revised release test failed against the OIDC workflow as expected; the workflow now uses the organisation secret, and focused checks are next.
 Both focused tests pass in milliseconds, including both misplaced-token variants; all 79 gate prerequisite tests passed, and the full offline gate is running.
 The gate passed all prerequisite tests, lint checks, Rust tests, doctests, and validation-report comparison; no_std and binding checks are next.
+The no_std tests, documentation build, and microcontroller build passed; the gate is now checking Go and other bindings.
