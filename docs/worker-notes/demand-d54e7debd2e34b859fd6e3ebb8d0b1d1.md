@@ -19,3 +19,4 @@ The gate continues through the binding and package checks with the writable cach
 The gate continues through the binding and package checks with the writable cache; no project changes are needed while it runs.
 The gate continues through the binding and package checks with the writable cache; no project changes are needed while it runs.
 The gate continues through the binding and package checks with the writable cache; no project changes are needed while it runs.
+The second gate run passed through XLL lint, then Wine could not write under /run/user/1000; rerunning with both cache and runtime directories under the permitted temporary directory.
