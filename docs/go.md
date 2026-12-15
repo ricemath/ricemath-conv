@@ -17,18 +17,18 @@ The pure Go port covers every public Rust function in this checkout.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-conv-rust/go`; its package name is `conv`. It requires Go 1.24 or newer and uses the standard library only. It is not published. Clone the repository, then add a local `replace` line in your application's `go.mod`, adjusting the clone path:
+The module path is `ricemath.com/conv`; its package name is `conv`. It requires Go 1.24 or newer and uses the standard library only. Install it from the module proxy:
 
-```go
-require github.com/ricemath/ricemath-conv-rust/go v0.0.0
-
-replace github.com/ricemath/ricemath-conv-rust/go => ../ricemath-conv-rust/go
+```sh
+go get ricemath.com/conv@latest
 ```
+
+The README of the module is in [go/README.md](../go/README.md).
 
 Import it with:
 
 ```go
-import "github.com/ricemath/ricemath-conv-rust/go"
+import "ricemath.com/conv"
 ```
 
 Real samples use `conv.Real[float64]{Value: 1}` (or `float32`); complex samples use `conv.Complex[float64]{Re: 1, Im: 2}` or `conv.NewComplex(1.0, 2.0)`. Functions infer the sample types from these slices. Output, scratch and history buffers belong to the caller; allocate them before calling the function. Use the length helpers to size them. Returned lengths are `uint`; use `out[:n]` for the written samples. Do not overlap input and output buffers.

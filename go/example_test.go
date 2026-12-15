@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	conv "github.com/ricemath/ricemath-conv-rust/go"
+	conv "ricemath.com/conv"
 )
 
 func ExampleOutputLen() {

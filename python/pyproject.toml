@@ -4,22 +4,29 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathconv"
-version = "0.1.1"
-description = "Discrete convolution, correlation, FFT and Wiener deconvolution for Python."
+version = "0.1.2"
+description = "Smooth signals, find patterns and undo blur: convolution, correlation, FFT and Wiener deconvolution."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
 dependencies = []
+keywords = ["convolution", "correlation", "fft", "deconvolution", "wiener", "signal-processing", "dsp", "filter"]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
 

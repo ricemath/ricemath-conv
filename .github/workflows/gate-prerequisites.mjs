@@ -345,25 +345,25 @@ test('Given a cargo that exits 1, when the package step runs, then it fails', ()
   assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
 });
 
-test('Given the release workflow, when read, then only a v tag triggers it and only publish-crate has id-token', () => {
+test('Given the release workflow, when read, then only a v tag triggers it and only publish-crate has the token', () => {
   const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.equal(workflow.match(/id-token: write/g)?.length, 1);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
   const split = workflow.indexOf('\n  publish-crate:\n');
   const start = workflow.indexOf('\n  check:\n');
   assert.ok(start > 0 && split > start, 'jobs check and publish-crate must exist');
   const check = workflow.slice(start, split);
   const publish = workflow.slice(split);
+  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write$/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}steps:$/m);
   assert.match(publish, /^ {8}id: exists$/m);
   assert.match(publish, /curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-conv/);
-  assert.match(publish, /crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n {8}id: auth\n {8}if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
@@ -374,7 +374,7 @@ test('Given the release workflow, when read, then only a v tag triggers it and o
   for (const line of workflow.split('\n').filter((item) => /uses:/.test(item))) {
     assert.match(line, /@[0-9a-f]{40} # v\d/, line);
   }
-  assert.match(workflow, /^# This file has never run\. The owner publishes the first version by hand/m);
+  assert.match(workflow, /^# Publishes to crates\.io when a v\* tag is pushed\./m);
 });
 
 test('Given CI, when read, then push and pull requests run setup, tests and the gate with pinned actions', () => {
@@ -424,7 +424,7 @@ test('Given runner setup, when checked, then its shell syntax and pinned prerequ
   for (const prerequisite of [
     'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
     'libffi-platypus-perl', 'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl',
-    'octave', 'perltidy', 'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6',
+    'octave', 'cpanminus', 'Perl::Tidy@20260826', 'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6',
     'miss_hit==0.9.44', 'mvdan.cc/gofumpt@v0.8.0',
     'golang.org/x/tools/cmd/goimports@v0.31.0', 'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
     'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
@@ -433,4 +433,10 @@ test('Given runner setup, when checked, then its shell syntax and pinned prerequ
   assert.match(setup, /^cargo fetch --locked$/m);
   const manifests = [...gate.matchAll(/--manifest-path ([\w/.-]+)/g)].map((match) => match[1]);
   for (const manifest of manifests) assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${manifest}`));
+});
+
+test('Given runner setup, when Perl::Tidy is set up, then one fixed version is installed and not the apt package', () => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  assert.match(setup, /^sudo cpanm --notest Perl::Tidy@\d{8}$/m, 'Perl::Tidy');
+  assert.doesNotMatch(setup, /\bperltidy\b/, 'perltidy');
 });

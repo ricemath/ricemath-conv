@@ -17,7 +17,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-conv-rust/go/internal/fixture"
+	"ricemath.com/conv/internal/fixture"
 )
 
 type reporter interface {
@@ -87,7 +87,7 @@ func list(field string) []float64 {
 }
 
 func readTable(name string) *fixture.Table {
-	return must(fixture.Read(filepath.Join("..", "tests", "fixtures", name)))
+	return must(fixture.Read(filepath.Join("testdata", "fixtures", name)))
 }
 
 // floatRow is one data row of a float fixture file.

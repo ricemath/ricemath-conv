@@ -162,6 +162,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: shared words, public functions, and page checker self-test"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -209,12 +213,17 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
 (cd go && go build ./... && go vet ./...)
+for copy in go/testdata/fixtures/*; do
+  orig="tests/fixtures/${copy##*/}"
+  cmp -s "$copy" "$orig" || fail "fixture copy differs: $copy and $orig"
+done
 
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
@@ -234,6 +243,17 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+if command -v go >/dev/null 2>&1; then
+  tmp=$(mktemp -d)
+  git archive --format=tar HEAD -- go > "$tmp/go.tar"
+  tar -xf "$tmp/go.tar" -C "$tmp"
+  (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 &&
+    test "$(go list -m)" = ricemath.com/conv &&
+    go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff) || { fail "the module alone failed in $tmp"; }
+  rm -rf "$tmp"
+fi
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -262,6 +282,7 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/exampl
 target/capi/example-static > target/capi/example.static.out
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example.shared.out
 diff -u target/capi/example.expected target/capi/example.static.out
+node --test capi/tests/page_examples.mjs
 diff -u target/capi/example.expected target/capi/example.shared.out
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -310,6 +331,16 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-conv-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so" RICEMATH_CONV_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball smoke test outside the repository"
+PERL_LIB_PATH="$PWD/target/release/libricemath_conv_capi.so"
+PERL_BUILD_DIR="$(mktemp -d)"
+PERL_UNPACK_DIR="$(mktemp -d)"
+cp -R perl "$PERL_BUILD_DIR/perl"
+(cd "$PERL_BUILD_DIR/perl" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_BUILD_DIR/perl/Math-RiceMath-Conv-v0.1.2.tar.gz" -C "$PERL_UNPACK_DIR"
+(cd "$PERL_UNPACK_DIR/Math-RiceMath-Conv-v0.1.2" && env -u RICEMATH_CONV_RESULTS RICEMATH_CONV_LIB="$PERL_LIB_PATH" perl Makefile.PL && env -u RICEMATH_CONV_RESULTS RICEMATH_CONV_LIB="$PERL_LIB_PATH" make test)
+rm -rf "$PERL_BUILD_DIR" "$PERL_UNPACK_DIR"
+
 step "Python: maturin wheel build, install, pyo3 import and replay"
 bash tools/check_python_version.sh || fail "python/pyproject.toml version differs from the root Cargo.toml"
 command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin"
@@ -318,8 +349,8 @@ rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathconv/_lib
 mkdir -p python/pyrmathconv/_lib
 cp target/release/libricemath_conv_capi.so python/pyrmathconv/_lib/
 (cd python && maturin build --quiet --release --locked --offline -i python3 --target-dir ../target/pyo3 -o ../target/wheels)
-set -- target/wheels/pyrmathconv-0.1.1-cp311-abi3-*.whl
-[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathconv-0.1.1-cp311-abi3-*.whl in target/wheels"
+set -- target/wheels/pyrmathconv-0.1.2-cp311-abi3-*.whl
+[ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathconv-0.1.2-cp311-abi3-*.whl in target/wheels"
 WHEEL=$PWD/$1
 python3 -m zipfile -l "$WHEEL" > target/wheel-list.txt
 grep -q 'pyrmathconv/_lib/libricemath_conv_capi\.so' target/wheel-list.txt || fail "the wheel holds no pyrmathconv/_lib/ library"

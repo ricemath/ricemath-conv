@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "pyrmathconv-native-pyo3"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-conv",
@@ -117,7 +117,7 @@ dependencies = [
 
 [[package]]
 name = "ricemath-conv"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "libm",
 ]

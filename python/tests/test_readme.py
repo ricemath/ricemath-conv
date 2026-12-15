@@ -24,17 +24,18 @@ def readme() -> str:
     return README.read_text(encoding="utf-8")
 
 
-def example_and_output() -> tuple[str, str]:
-    """Return the first python block of the README and the first text block after it."""
-    match = re.search(r"```python\n(.*?)```.*?```text\n(.*?)```", readme(), re.DOTALL)
-    assert match, "no python block with an output block after it"
-    return match.group(1), match.group(2)
+EXAMPLE = re.compile(r"```python\n([^`]*)```\n\nOutput:\n\n```text\n([^`]*)```", re.DOTALL)
 
 
-def test_example_output_equals_readme_block() -> None:
-    """Given the README example, when it runs, then its output equals the block after it."""
-    code, expected = example_and_output()
-    assert expected.strip()
+def examples() -> list[tuple[str, str]]:
+    """Return each python block that has an Output block after it, with that output."""
+    found = EXAMPLE.findall(readme())
+    assert found, "no python block with an output block after it"
+    return found
+
+
+def run_example(code: str) -> str:
+    """Run one example as a script and return what it printed."""
     buffer = io.StringIO()
     sys.path.insert(0, str(ROOT / "python"))
     try:
@@ -45,7 +46,27 @@ def test_example_output_equals_readme_block() -> None:
                 runpy.run_path(str(script), run_name="__main__")
     finally:
         sys.path.remove(str(ROOT / "python"))
-    assert buffer.getvalue() == expected
+    return buffer.getvalue()
+
+
+def test_every_example_output_equals_readme_block() -> None:
+    """Given each README example, when it runs, then its output equals the block after it."""
+    for code, expected in examples():
+        assert expected.strip()
+        assert run_example(code) == expected, code
+
+
+def test_every_function_has_an_example() -> None:
+    """Given the stubs, then each public function has a section with an example."""
+    text = readme()
+    stub = (ROOT / "python" / "pyrmathconv" / "__init__.pyi").read_text(encoding="utf-8")
+    names = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
+    assert names
+    for name in names:
+        section = text.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0]
+        for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+            assert f"**{label}:**" in section, (name, label)
+        assert f"`{name}_f32`" in section, name
 
 
 def test_readme_sections_in_order() -> None:
@@ -55,26 +76,27 @@ def test_readme_sections_in_order() -> None:
     assert "pip install pyrmathconv" in text
     sections = [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Errors and number types",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
         "## Accuracy",
-        "## Rust core",
-        "## Licence",
+        "## Release notes",
+        "## Help",
     ]
     lines = text.splitlines()
     positions = [lines.index(section) for section in sections]
     assert positions == sorted(positions)
-    assert "https://crates.io/crates/ricemath-conv" in text
-    assert "MIT OR Apache-2.0" in text.split("## Licence", 1)[1]
+    assert "<!-- user-page -->" in lines
+    assert "MIT licence" in text.split("<!-- user-page -->", 1)[0].rsplit("---", 1)[1]
 
 
 def test_every_readme_link_is_absolute() -> None:
-    """Given the README, then every markdown and angle link starts with https://."""
+    """Given the README, then every link is absolute or an in-page link."""
     text = readme()
     links = re.findall(r"\]\(([^)]*)\)", text) + re.findall(r"<([a-z]+:[^>]*)>", text)
     assert links
-    relative = [link for link in links if not link.startswith("https://")]
+    relative = [link for link in links if not link.startswith(("https://", "#"))]
     assert not relative, relative
 
 

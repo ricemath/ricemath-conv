@@ -1,0 +1,993 @@
+# ricemath-conv
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-conv/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-conv/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#vb)
+
+## In plain words
+
+This library helps a program work with a list of measurements.
+It can smooth sudden changes in the list.
+It can find where a known pattern best matches the measurements.
+It can also estimate the original measurements after a known effect has spread them out.
+For example, a program can smooth a room temperature record to make a daily trend easier to see.
+People who write measurement, sound, and control programs can use it.
+
+## Words to know
+
+- A **sample** is one value in a list of measurements.
+- A **signal** is an ordered list of samples.
+- A **kernel** is a short list of weights that describes a filter or a pattern.
+- A **filter** changes a signal with a chosen set of weights.
+- **Convolution** applies the kernel at each position to combine nearby samples.
+- **Correlation** measures how well a pattern matches a signal at each shift.
+- **Deconvolution** estimates a signal before a known filter changed it.
+- **Noise** is an unwanted change in a measurement.
+- A **circular** signal repeats, so its end joins its start.
+- A **buffer** is space that your program supplies to hold values.
+- **Scratch** is a buffer used for temporary work; its final values have no specified meaning.
+- **History** is a buffer that holds earlier input samples for the next call.
+- A **block** is a group of samples processed in one step.
+- A **complex number** has a real part and an imaginary part.
+- A **conjugate** changes the sign of a complex number's imaginary part.
+- A **magnitude** is a number's distance from zero.
+- A **real number** has no imaginary part.
+- A **floating-point number** stores an approximate real value with limited precision.
+- **NaN** means that a floating-point value is not a number.
+- A **finite** value is neither NaN nor positive or negative infinity.
+- An **FFT**, or fast Fourier transform, separates a signal into frequency parts.
+- **Frequency** says how often a change repeats.
+- A **frequency bin** is one position in the transform's list of frequency parts.
+- **Overlap-add** filters blocks with an FFT and adds their shared output parts.
+- **Overlap-save** filters blocks with an FFT and discards their repeated output parts.
+- A **FIR**, or finite impulse response filter, uses a fixed, finite list of weights.
+- **Regularization** limits the effect of noise when a filter is undone.
+- A **signal-to-noise power ratio** compares the wanted signal power with the unwanted noise power.
+- A **noise-to-signal power ratio** compares the same powers in the opposite order.
+- A **Wiener filter** undoes a circular filter with a supplied signal-to-noise estimate.
+- **Tikhonov smoothing** limits unstable changes with a positive strength setting.
+- **GCV**, or generalized cross-validation, gives a score to compare smoothing settings.
+- **Richardson-Lucy** recovery repeatedly corrects a nonnegative signal estimate.
+- A **row-major** grid stores each row's samples together, in row order.
+- An **axis** selects rows or columns of a grid.
+- A **trait** is a Rust set of operations that a type must provide.
+- A **sealed trait** permits only the implementations supplied by this library.
+- A **power of two** is a whole number made by starting at 1 and repeatedly doubling it.
+- A **rotation factor** is a complex weight used within a transform.
+- A **residual** is the part left after an estimate is removed.
+- A **gain** is a factor that changes a sample's size.
+- **Overflow** occurs when a result is too large for its number type.
+- `usize` is Rust's unsigned integer type for buffer lengths.
+
+## Input and output rules
+
+Sample values can be `f32`, `f64`, `Complex<f32>`, or `Complex<f64>` unless stated otherwise.
+`f32` stores a real value in 32 bits; `f64` uses 64 bits for more precision.
+A bit is one binary digit.
+Use the same sample type throughout a call.
+Let `U` be the signal unit and `V` be the kernel unit.
+A convolution or correlation output has unit `U·V`.
+The library does not multiply by the time or distance between samples.
+For recovery functions, use a kernel with no unit and observations in unit `U`.
+Lengths count elements, not bytes.
+A scratch length counts complex elements unless the function says otherwise.
+Flags and selection values have no unit.
+
+`Mode::Full` keeps all `nx + nk - 1` outputs.
+`Mode::Same` keeps `nx` outputs, starting at full output `(nk - 1) / 2`, rounded down.
+`Mode::Valid` keeps `nx - nk + 1` outputs where the full kernel fits inside the signal.
+`Valid` requires `nk <= nx`.
+
+`Error::InvalidInput` names an input that fails a check.
+`Error::NoValue` reports a required length that cannot fit in `usize`.
+Extra output elements after the returned count keep their values.
+Sample arithmetic can overflow without an error return.
+Direct sums keep the effect of NaN or infinity in the outputs that use that sample.
+The FFT and overlap-add functions fill the selected output with NaN if any input is not finite.
+Automatic selection uses direct sums for such input.
+Overlap-save and the FFT recovery functions do not check sample values for finiteness.
+
+## Filter and match a signal
+
+### convolve
+
+**In plain words:** Combines nearby measurements with your chosen weights. Use it to smooth a record or apply a known filter.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
+
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`.
+
+**Method:** It sums weighted input samples in increasing kernel order.
+
+### correlate
+
+**In plain words:** Shows where a known pattern matches your measurements. Use it to compare the pattern at each possible shift.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
+
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`.
+
+**Method:** It uses direct sums with the reversed conjugate kernel.
+
+### fftconvolve
+
+**In plain words:** Applies your filter to a whole signal with a fast transform. Use it when direct filtering would need too many sums.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `fft_scratch_len(x.len(), k.len())`.
+
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
+
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
+
+**Method:** It pads both inputs with zeros and uses FFT multiplication.
+
+### fftcorrelate
+
+**In plain words:** Compares a pattern with a whole signal with a fast transform. Use it to search a long record for a match.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `fft_scratch_len(x.len(), k.len())`.
+
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
+
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
+
+**Method:** It uses FFT multiplication with the reversed conjugate kernel.
+
+### oaconvolve
+
+**In plain words:** Filters a long record in smaller pieces. Use it when the filter is short compared with the record.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `oa_scratch_len(x.len(), k.len())`.
+
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
+
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
+
+**Method:** It transforms blocks and adds their shared output parts.
+
+### oacorrelate
+
+**In plain words:** Searches a long record for a short pattern in smaller pieces. Use it to avoid one transform of the whole record.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `oa_scratch_len(x.len(), k.len())`.
+
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
+
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
+
+**Method:** It uses overlap-add with the reversed conjugate kernel.
+
+### convolve_auto
+
+**In plain words:** Applies your filter and chooses how to do the work. Use it when you want the library to choose a method from the input sizes.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `fft_scratch_len(x.len(), k.len())`; required even for a direct choice.
+
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
+
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
+
+**Method:** It chooses direct sums, FFT, or overlap-add from estimated operation counts.
+
+### correlate_auto
+
+**In plain words:** Finds pattern matches and chooses how to do the work. Use it when you do not want to choose a comparison method.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `fft_scratch_len(x.len(), k.len())`; required even for a direct choice.
+
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
+
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
+
+**Method:** It chooses direct, FFT, or overlap-add correlation from estimated operation counts.
+
+## Filter repeating signals and grids
+
+### circular_convolve
+
+**In plain words:** Filters a repeating record. Use it when the end of the record must join its start.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; nonempty and no longer than `x`.
+- `out`: output space in `U·V`; at least `x.len()` samples.
+
+**Result:** Writes and returns `x.len()` samples in `U·V`.
+
+**It fails when:** An input is empty, the kernel is longer than the signal, or output space is too short.
+
+**Method:** It sums wrapped input positions in kernel order.
+
+### circular_correlate
+
+**In plain words:** Finds pattern matches in a repeating record. It also compares positions that cross the end of the record.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; nonempty and no longer than `x`.
+- `out`: output space in `U·V`; at least `x.len()` samples.
+
+**Result:** Writes and returns `x.len()` samples in `U·V`.
+
+**It fails when:** An input is empty, the kernel is longer than the signal, or output space is too short.
+
+**Method:** It sums wrapped input positions in kernel order with conjugated weights.
+
+### circular_convolve_2d
+
+**In plain words:** Filters a grid whose opposite edges join. Use it for a repeating surface or image.
+
+**Inputs:**
+
+- `x`: nonempty row-major grid in `U`; sample values are not restricted.
+- `k`: nonempty row-major weights in `V`; each grid dimension must fit inside the corresponding signal dimension.
+- `out`: output space in `U·V`; at least `x.len()` samples.
+- `rows`: signal row count; positive and divides `x.len()` exactly.
+- `k_rows`: kernel row count; positive and divides `k.len()` exactly.
+
+**Result:** Writes and returns `x.len()` samples in `U·V`.
+
+**It fails when:** An input is empty, a row count is zero or does not divide its input length, the kernel exceeds either signal dimension, or output space is too short.
+
+**Method:** It sums wrapped input positions in kernel order.
+
+### circular_correlate_2d
+
+**In plain words:** Finds where a small pattern matches a repeating grid. Matches can cross either pair of opposite edges.
+
+**Inputs:**
+
+- `x`: nonempty row-major grid in `U`; sample values are not restricted.
+- `k`: nonempty row-major weights in `V`; each grid dimension must fit inside the corresponding signal dimension.
+- `out`: output space in `U·V`; at least `x.len()` samples.
+- `rows`: signal row count; positive and divides `x.len()` exactly.
+- `k_rows`: kernel row count; positive and divides `k.len()` exactly.
+
+**Result:** Writes and returns `x.len()` samples in `U·V`.
+
+**It fails when:** An input is empty, a row count is zero or does not divide its input length, the kernel exceeds either signal dimension, or output space is too short.
+
+**Method:** It sums wrapped input positions in kernel order with conjugated weights.
+
+## Process several signals or one grid axis
+
+### convolve_batch
+
+**In plain words:** Filters several separate records with one set of weights. Use it when the records have different lengths.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs the kernel to fit every record.
+- `out`: samples in `U·V`; space for the sum of `output_len` over all records.
+- `lens`: sample counts for consecutive records within `x`; nonempty, all positive, with a checked sum equal to `x.len()`.
+- `scratch`: complex work elements; at least `fft_scratch_len(max(lens), k.len())`.
+
+**Result:** Writes each record result in record order and returns their total sample count.
+
+**It fails when:** `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.len()` or overflows; the kernel is too long for any record in `Valid`; or a buffer is too short. A required output or scratch length can exceed `usize`.
+
+**Method:** It applies automatic convolution separately to each record or lane.
+
+### correlate_batch
+
+**In plain words:** Finds pattern matches in several separate records with one set of weights. Use it when the records have different lengths.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs the kernel to fit every record.
+- `out`: samples in `U·V`; space for the sum of `output_len` over all records.
+- `lens`: sample counts for consecutive records within `x`; nonempty, all positive, with a checked sum equal to `x.len()`.
+- `scratch`: complex work elements; at least `fft_scratch_len(max(lens), k.len())`.
+
+**Result:** Writes each record result in record order and returns their total sample count.
+
+**It fails when:** `x`, `lens`, or `k` is empty; a record length is zero; the checked length sum differs from `x.len()` or overflows; the kernel is too long for any record in `Valid`; or a buffer is too short. A required output or scratch length can exceed `usize`.
+
+**Method:** It applies automatic correlation separately to each record or lane.
+
+### convolve_axis
+
+**In plain words:** Filters each row or column of a grid separately. Use it when you want to work in only one direction.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs the kernel to fit the selected axis.
+- `out`: samples in `U·V`; at least the product of the unchanged dimension and `output_len(shape[axis], k.len(), mode)`.
+- `shape`: `[rows, cols]`, in samples; both positive; their checked product equals `x.len()`.
+- `axis`: `0` for columns or `1` for rows.
+- `scratch`: complex work elements; at least `fft_scratch_len(shape[axis], k.len())`.
+- `lane`: temporary samples; for axis 0, at least `shape[0] + m`, where `m = output_len(shape[0], k.len(), mode)`; axis 1 accepts an empty buffer.
+
+**Result:** Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count.
+
+**It fails when:** `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.len()` or overflows; axis is outside 0 to 1; the kernel is too long for `Valid`; or a required buffer is too short. A required buffer length can exceed `usize`.
+
+**Method:** It applies automatic convolution separately to each record or lane.
+
+### correlate_axis
+
+**In plain words:** Finds pattern matches in each row or column of a grid separately. Use it when you want to work in only one direction.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs the kernel to fit the selected axis.
+- `out`: samples in `U·V`; at least the product of the unchanged dimension and `output_len(shape[axis], k.len(), mode)`.
+- `shape`: `[rows, cols]`, in samples; both positive; their checked product equals `x.len()`.
+- `axis`: `0` for columns or `1` for rows.
+- `scratch`: complex work elements; at least `fft_scratch_len(shape[axis], k.len())`.
+- `lane`: temporary samples; for axis 0, at least `shape[0] + m`, where `m = output_len(shape[0], k.len(), mode)`; axis 1 accepts an empty buffer.
+
+**Result:** Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count.
+
+**It fails when:** `x` or `k` is empty; a shape dimension is zero; the checked shape product differs from `x.len()` or overflows; axis is outside 0 to 1; the kernel is too long for `Valid`; or a required buffer is too short. A required buffer length can exceed `usize`.
+
+**Method:** It applies automatic correlation separately to each record or lane.
+
+## Filter a stream
+
+### OverlapSave::new
+
+**In plain words:** Starts a filter that keeps earlier samples between calls. Use it for measurements that arrive in groups.
+
+**Inputs:**
+
+- `k`: nonempty weights in `V`; sample values are not restricted.
+- `history`: mutable samples in `U`; exactly `k.len() - 1` elements; cleared at construction.
+- `block`: maximum input group length in samples; at least 1.
+- `scratch`: complex work elements; at least `stream_scratch_len(k.len(), block)`; borrowed for the object lifetime.
+
+**Result:** Returns a filter object that borrows the supplied buffers.
+
+**It fails when:** The kernel is empty or history has the wrong length. The block size can be zero, scratch can be too short, or a work length can exceed `usize`.
+
+**Method:** It clears history and transforms the kernel once.
+
+### OverlapSave::process
+
+**In plain words:** Filters the next group of measurements. Earlier groups still affect the result until the filter no longer needs them.
+
+**Inputs:**
+
+- `self`: the filter object and its retained history; no unit.
+- `input`: new samples in `U`; 1 to the configured `block` length.
+- `output`: space in `U·V`; at least `input.len()` samples.
+
+**Result:** Writes one output per input, returns `input.len()`, and retains the recent inputs.
+
+**It fails when:** Input is empty or longer than `block`, or output space is too short.
+
+**Method:** It uses overlap-save and updates history.
+
+### OverlapSave::flush
+
+**In plain words:** Returns the filter results that remain after the last input. Use it to finish a record before starting a new one.
+
+**Inputs:**
+
+- `self`: the filter object; no unit.
+- `output`: space in `U·V`; at least `k.len() - 1` samples.
+
+**Result:** Writes and returns `k.len() - 1` tail samples and resets history for a new record.
+
+**It fails when:** Output space is too short.
+
+**Method:** It feeds zeros through the overlap-save filter and clears history.
+
+### DirectFir::new
+
+**In plain words:** Starts a filter that can return each new result at once. Use it when a transform would delay the next result.
+
+**Inputs:**
+
+- `k`: nonempty weights in `V`; sample values are not restricted.
+- `history`: mutable samples in `U`; exactly `k.len() - 1` elements; cleared at construction.
+
+**Result:** Returns a filter object that borrows the supplied buffers and kernel.
+
+**It fails when:** The kernel is empty or history has the wrong length.
+
+**Method:** It clears history and keeps a reference to the weights.
+
+### DirectFir::process
+
+**In plain words:** Filters the next group of measurements. Earlier groups still affect the result until the filter no longer needs them.
+
+**Inputs:**
+
+- `self`: the filter object and its retained history; no unit.
+- `input`: new samples in `U`; at least one sample; no upper block limit.
+- `output`: space in `U·V`; at least `input.len()` samples.
+
+**Result:** Writes one output per input, returns `input.len()`, and retains the recent inputs.
+
+**It fails when:** Input is empty, or output space is too short.
+
+**Method:** It sums current and retained samples with the weights.
+
+### DirectFir::flush
+
+**In plain words:** Returns the filter results that remain after the last input. Use it to finish a record before starting a new one.
+
+**Inputs:**
+
+- `self`: the filter object; no unit.
+- `output`: space in `U·V`; at least `k.len() - 1` samples.
+
+**Result:** Writes and returns `k.len() - 1` tail samples and resets history for a new record.
+
+**It fails when:** Output space is too short.
+
+**Method:** It sums the remaining weighted history and clears it.
+
+### overlap_save
+
+**In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `out`: output space in `U·V`; at least `x.len() + k.len() - 1` samples.
+- `history`: temporary samples in `U`; exactly `k.len() - 1` elements.
+- `block`: input group length in samples; at least 1.
+- `scratch`: complex work elements; at least `stream_scratch_len(k.len(), block)`.
+
+**Result:** Writes and returns `x.len() + k.len() - 1` samples and resets history.
+
+**It fails when:** An input is empty, history has the wrong length, or output space is too short. Block can be zero or scratch can be too short. A required length can exceed `usize`.
+
+**Method:** It constructs a transform stream filter, processes the input, and flushes the tail.
+
+### direct_fir
+
+**In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `out`: output space in `U·V`; at least `x.len() + k.len() - 1` samples.
+- `history`: temporary samples in `U`; exactly `k.len() - 1` elements.
+
+**Result:** Writes and returns `x.len() + k.len() - 1` samples and resets history.
+
+**It fails when:** An input is empty, history has the wrong length, or output space is too short. A required length can exceed `usize`.
+
+**Method:** It constructs a direct stream filter, processes the input, and flushes the tail.
+
+## Estimate a signal before filtering
+
+### wiener_deconvolve
+
+**In plain words:** Estimates a record before a known filter changed it. Use it when you know one noise level for the whole repeating record.
+
+**Inputs:**
+
+- `y`: observations in `U`; length is a nonzero power of two; sample values are not restricted.
+- `k`: weights with no unit; between 1 and `y.len()` elements; sample values are not restricted.
+- `snr`: signal-to-noise power ratio; no unit; finite and greater than zero.
+- `out`: space in `U`; at least `y.len()` samples.
+- `scratch`: complex work elements; at least `wiener_scratch_len(y.len())`.
+
+**Result:** Writes and returns `y.len()` estimated samples in `U`; the model joins the end to the start.
+
+**It fails when:** The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range. Scratch length can exceed `usize`.
+
+**Method:** It applies a Wiener filter in frequency space with the reciprocal of `snr` as noise strength.
+
+### wiener_deconvolve_nsr
+
+**In plain words:** Estimates a record before filtering with a different noise level for each frequency. Use it when some frequency ranges are noisier than others.
+
+**Inputs:**
+
+- `y`: observations in `U`; length is a nonzero power of two; sample values are not restricted.
+- `k`: weights with no unit; between 1 and `y.len()` elements; sample values are not restricted.
+- `nsr`: noise-to-signal power ratios; no unit; exactly `y.len()` finite positive values in FFT bin order.
+- `out`: space in `U`; at least `y.len()` samples.
+- `scratch`: complex work elements; at least `wiener_scratch_len(y.len())`.
+
+**Result:** Writes and returns `y.len()` estimated samples in `U`; the model joins the end to the start.
+
+**It fails when:** The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range and array length. Scratch length can exceed `usize`.
+
+**Method:** It applies a Wiener filter with one noise strength per frequency bin.
+
+### tikhonov_gcv
+
+**In plain words:** Scores a smoothing setting for a blurred record. Compare scores for several settings when you need help choosing a strength.
+
+**Inputs:**
+
+- `y`: observations in `U`; length is a nonzero power of two; sample values are not restricted.
+- `k`: weights with no unit; between 1 and `y.len()` elements; sample values are not restricted.
+- `lambda`: smoothing strength; no unit; finite and greater than zero.
+- `scratch`: complex work elements; at least `wiener_scratch_len(y.len())`.
+
+**Result:** Returns one GCV score in squared observation units (`U²`); smaller scores indicate a better setting by this rule.
+
+**It fails when:** The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. The supplied strength or ratio must meet the stated range. Scratch length can exceed `usize`.
+
+**Method:** It transforms the inputs and sums residual weights in frequency order to compute a GCV score.
+
+### richardson_lucy
+
+**In plain words:** Estimates a nonnegative record before a known filter spread it out. Use it when negative measurements have no meaning and you want repeated corrections.
+
+**Inputs:**
+
+- `y`: real `f32` or `f64` samples in `U`; nonempty, finite, and nonnegative.
+- `k`: real weights with no unit; nonempty, finite, nonnegative, no longer than `y`, and with sum greater than zero.
+- `iterations`: correction count; at least 1; no unit.
+- `out`: space in `U`; at least `y.len()` samples.
+- `scratch`: real work elements; at least `2 * y.len()` samples.
+
+**Result:** Writes and returns `y.len()` estimated samples in `U` for a circular filter model.
+
+**It fails when:** A sample or length violates the stated range, the kernel sum is not positive, the iteration count is zero, or a buffer is too short. Work length can exceed `usize`.
+
+**Method:** It starts with the observations and repeats direct circular filtering with corrections made by multiplication.
+
+## Choose a method and reserve space
+
+### method_cost
+
+**In plain words:** Estimates how much arithmetic a filter method will need. Use it to compare methods before you reserve work space.
+
+**Inputs:**
+
+- `method`: `Direct`, `Fft`, or `OverlapAdd`; no unit.
+- `nx`: signal length in samples; 1 to `usize::MAX`.
+- `nk`: kernel length in samples; 1 to `usize::MAX`.
+- `complex`: true for complex samples, false for real samples; no unit.
+
+**Result:** Returns an estimated real-operation count, capped at `usize::MAX`; it is not a time in seconds.
+
+**It fails when:** Either input length is zero, or the selected transform method needs a transform length that exceeds `usize`. Direct counts saturate without failure.
+
+**Method:** It counts operations with a fixed cost model.
+
+### choose_method
+
+**In plain words:** Suggests a filter method from the record and filter sizes. Use it when you want a repeatable choice without timing runs.
+
+**Inputs:**
+
+- `nx`: signal length in samples; 1 to `usize::MAX`.
+- `nk`: kernel length in samples; 1 to `usize::MAX`.
+- `complex`: true for complex samples, false for real samples; no unit.
+- `finite`: true only when all input samples are finite; no unit.
+
+**Result:** Returns `Direct`, `Fft`, or `OverlapAdd`; ties prefer them in that order. A false `finite` selects `Direct`.
+
+**It fails when:** Either input length is zero; unavailable transform sizes are skipped.
+
+**Method:** It compares fixed operation estimates and chooses the least cost.
+
+### output_len
+
+**In plain words:** Tells you how much output space your chosen part of the result needs. Call it before you make the output buffer.
+
+**Inputs:**
+
+- `nx`: signal length in samples; 1 to `usize::MAX`.
+- `nk`: kernel length in samples; 1 to `usize::MAX`.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` requires `nk <= nx`.
+
+**Result:** Returns a sample count: `nx + nk - 1` for Full, `nx` for Same, or `nx - nk + 1` for Valid.
+
+**It fails when:** Either length is zero, Valid has `nk > nx`, or the Full length exceeds `usize`.
+
+**Method:** It selects the requested output window with checked integer arithmetic.
+
+### fft_len
+
+**In plain words:** Tells you how long a transform must be to filter the whole record. Use it to understand the transform size before processing.
+
+**Inputs:**
+
+- `nx`: signal length in samples; 1 to `usize::MAX`.
+- `nk`: kernel length in samples; 1 to `usize::MAX`.
+
+**Result:** Returns the smallest power of two at least `nx + nk - 1`, in samples.
+
+**It fails when:** Either length is zero or the full length or its next power of two exceeds `usize`.
+
+**Method:** It rounds the full output length up to a power of two.
+
+### fft_scratch_len
+
+**In plain words:** Tells you how much work space a whole-record transform needs. Use it before FFT or automatic filtering.
+
+**Inputs:**
+
+- `nx`: signal length in samples; 1 to `usize::MAX`.
+- `nk`: kernel length in samples; 1 to `usize::MAX`.
+
+**Result:** Returns `2 * L + L / 2` complex elements, where `L = fft_len(nx, nk)`.
+
+**It fails when:** Either length is zero or the transform or work length exceeds `usize`.
+
+**Method:** It counts two transform buffers and their shared rotation factors.
+
+### oa_block_len
+
+**In plain words:** Tells you the transform size for filtering in smaller pieces. Use it when you need to plan overlap-add work.
+
+**Inputs:**
+
+- `nx`: signal length in samples; 1 to `usize::MAX`.
+- `nk`: kernel length in samples; 1 to `usize::MAX`.
+
+**Result:** Returns an FFT length `N` in samples. It is the smaller of `fft_len(nx, nk)` and the next power of two at least `8 * nk`; if the latter cannot fit, it uses the full FFT length. Each block holds `N - nk + 1` input samples.
+
+**It fails when:** Either length is zero or the full transform length exceeds `usize`.
+
+**Method:** It chooses a power-of-two transform length from the kernel size and full length.
+
+### oa_scratch_len
+
+**In plain words:** Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add filtering.
+
+**Inputs:**
+
+- `nx`: signal length in samples; 1 to `usize::MAX`.
+- `nk`: kernel length in samples; 1 to `usize::MAX`.
+
+**Result:** Returns `2 * N + N / 2` complex elements, where `N = oa_block_len(nx, nk)`.
+
+**It fails when:** Either length is zero or a required transform or work length exceeds `usize`.
+
+**Method:** It counts the overlap-add transform buffers and rotation factors.
+
+### stream_scratch_len
+
+**In plain words:** Tells you how much work space a stream filter needs. Use it when you choose the largest input group you will send.
+
+**Inputs:**
+
+- `nk`: kernel length in samples; at least 1.
+- `block`: maximum group length in samples; at least 1.
+
+**Result:** Returns `2 * N + N / 2` complex elements, where `N` is the smallest power of two at least `block + nk - 1`.
+
+**It fails when:** Either input is zero or a required length exceeds `usize`.
+
+**Method:** It rounds the combined group and history length up and counts transform work space.
+
+### wiener_scratch_len
+
+**In plain words:** Tells you how much work space transform-based signal recovery needs. Call it before you reserve the recovery buffer.
+
+**Inputs:**
+
+- `ny`: observed signal length in samples; a nonzero power of two.
+
+**Result:** Returns `2 * ny + ny / 2` complex elements.
+
+**It fails when:** The length is zero, is not a power of two, or the work length exceeds `usize`.
+
+**Method:** It counts two transform buffers and rotation factors.
+
+## Work with individual numbers
+
+### Complex::new
+
+**In plain words:** Makes a number with two parts. Use it to supply a complex sample.
+
+**Inputs:**
+
+- `re`: real part; `f32` or `f64`; any value.
+- `im`: imaginary part of the same type and unit; any value.
+
+**Result:** Returns a complex number with the supplied parts.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It stores the two parts.
+
+### Complex::conj
+
+**In plain words:** Changes the direction of the imaginary part. Use it when a complex pattern needs its conjugate.
+
+**Inputs:**
+
+- `self`: complex number; any parts in the same unit.
+
+**Result:** Returns the conjugate, in the input unit.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It negates the imaginary part.
+
+### Complex::scale
+
+**In plain words:** Changes the size of a complex sample by a real factor. Use it to change the sample gain.
+
+**Inputs:**
+
+- `self`: complex sample in `U`; any parts.
+- `s`: real factor in `V`; any value.
+
+**Result:** Returns a complex product in `U·V`.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It multiplies each part by the factor.
+
+### Complex::norm_sqr
+
+**In plain words:** Tells you the squared size of a complex number. Use it when you need a power-like value.
+
+**Inputs:**
+
+- `self`: complex number in `U`; any parts.
+
+**Result:** Returns the squared magnitude in `U²`; intermediate squares can overflow.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It sums the squares of both parts.
+
+### Complex::abs
+
+**In plain words:** Tells you the size of a complex number without its direction. Use it to compare sample sizes.
+
+**Inputs:**
+
+- `self`: complex number in `U`; any parts.
+
+**Result:** Returns its magnitude in `U`.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It uses `libm` through the real type hypot operation.
+
+### Complex::is_finite
+
+**In plain words:** Checks whether both parts can describe finite measurements. Use it before a calculation that must exclude invalid numbers.
+
+**Inputs:**
+
+- `self`: complex number; any parts and unit.
+
+**Result:** Returns true only when both parts are finite; no unit.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It checks the finite flag of each part.
+
+### Float::from_f64
+
+**In plain words:** Converts a value to the real number type you need. Use it when a constant starts as an f64.
+
+**Inputs:**
+
+- `v`: any `f64` value in `U`; target type is `f32` or `f64`.
+
+**Result:** Returns the nearest target value in `U`, with a halfway case rounded to the value whose last binary digit is even; conversion to `f32` can give infinity.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It converts the floating-point representation.
+
+### Float::to_f64
+
+**In plain words:** Converts a real sample to the wider real type. Use it when later work needs f64.
+
+**Inputs:**
+
+- `self`: any `f32` or `f64` value in `U`.
+
+**Result:** Returns the value as `f64` in `U`; finite values convert exactly.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It widens the floating-point representation.
+
+### Float::abs
+
+**In plain words:** Tells you the size of a real value without its sign. Use it to compare positive and negative changes.
+
+**Inputs:**
+
+- `self`: any real value in `U`.
+
+**Result:** Returns the absolute value in `U`.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It clears the sign bit.
+
+### Float::sqrt
+
+**In plain words:** Tells you which nonnegative size has a given square. Use it to turn a squared size into a size.
+
+**Inputs:**
+
+- `self`: any real value in `U²`; a negative value gives NaN.
+
+**Result:** Returns the square root in `U`.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It calls the matching `libm` square-root function.
+
+### Float::hypot
+
+**In plain words:** Tells you the distance from two perpendicular changes. Use it when squaring the changes separately could lose range.
+
+**Inputs:**
+
+- `self`: any real value in `U`.
+- `other`: any real value in the same unit.
+
+**Result:** Returns the combined magnitude in `U` without overflow or underflow of intermediate squares.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It calls the matching `libm` hypot function.
+
+### Float::is_finite
+
+**In plain words:** Checks whether a real value can describe a finite measurement. Use it to reject NaN and infinity.
+
+**Inputs:**
+
+- `self`: any real value and unit.
+
+**Result:** Returns true for finite values; no unit.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It tests the floating-point exponent bits.
+
+### Sample::conj
+
+**In plain words:** Gets the conjugate of a sample without choosing a real or complex path. Use it in code that accepts either sample type.
+
+**Inputs:**
+
+- `self`: any supported sample in `U`.
+
+**Result:** Returns the conjugate in `U`; a real value is unchanged.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It negates the imaginary part for complex samples.
+
+### Sample::to_complex
+
+**In plain words:** Gives any sample a complex form. Use it before work that needs two number parts.
+
+**Inputs:**
+
+- `self`: any supported sample in `U`.
+
+**Result:** Returns a complex sample in `U`; a real input gets a zero imaginary part.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It copies existing parts or adds a zero part.
+
+### Sample::from_complex
+
+**In plain words:** Gets a sample from a complex value. Use it when transform work must return to the original sample type.
+
+**Inputs:**
+
+- `c`: any complex value in `U`; target is a supported sample type.
+
+**Result:** Returns the complex value or just its real part, in `U`, according to the target type.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It copies both parts for a complex target and keeps only the real part for a real target.
+
+### Sample::scale
+
+**In plain words:** Changes the size of a real or complex sample. Use it in a filter that accepts either type.
+
+**Inputs:**
+
+- `self`: any supported sample in `U`.
+- `s`: any real factor in `V`, of the sample real type.
+
+**Result:** Returns the product in `U·V`.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It multiplies the sample parts by the real factor.
+
+### Sample::modulus
+
+**In plain words:** Tells you the size of a sample of either kind. Use it when the sign or complex direction does not matter.
+
+**Inputs:**
+
+- `self`: any supported sample in `U`.
+
+**Result:** Returns a real magnitude in `U`.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It uses absolute value for real samples and `libm` hypot for complex samples.
+
+### Sample::is_finite
+
+**In plain words:** Checks all parts of a sample for finite values. Use it in code that accepts real or complex measurements.
+
+**Inputs:**
+
+- `self`: any supported sample and unit.
+
+**Result:** Returns true only when every part is finite; no unit.
+
+**It fails when:** It has no error return; floating-point rules apply to NaN, infinity, and overflow.
+
+**Method:** It checks the finite flag of each part.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

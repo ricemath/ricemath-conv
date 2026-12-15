@@ -1,9 +1,8 @@
 package conv
 
 import (
+	"io/fs"
 	"math"
-	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -185,7 +184,7 @@ func replayWienerData[T Float](t *testing.T) {
 			file = name + "_f32.tsv"
 		}
 		count := 0
-		for _, line := range strings.Split(string(must(os.ReadFile(filepath.Clean("../tests/data/"+file)))), "\n") {
+		for _, line := range strings.Split(string(repoFile(t, "tests/data/"+file)), "\n") {
 			if line == "" || strings.HasPrefix(line, "#") {
 				continue
 			}
@@ -231,7 +230,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	found := 0
 	re := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"auto", "circular", "direct", "fftconv", "method", "mode", "overlap_add", "stream", "wiener"} {
-		text := string(must(os.ReadFile(filepath.Clean("../src/" + module + ".rs"))))
+		text := string(must(fs.ReadFile(repoDir(t, "src"), module+".rs")))
 		text, _, _ = strings.Cut(text, "#[cfg(test)]")
 		for _, m := range re.FindAllStringSubmatch(text, -1) {
 			requireWiener(t, reflect.ValueOf(ports[m[1]]).Kind() == reflect.Func, "missing Go port", m[1])
