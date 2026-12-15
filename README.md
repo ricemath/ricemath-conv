@@ -199,10 +199,12 @@ pub fn convolve<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs `k.len() <= x.len()`.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `output_len(x.len(), k.len(), mode)` samples.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs `k.len() <= x.len()` |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `output_len(x.len(), k.len(), mode)` samples |
 
 - **Result:** `Result<usize, Error>`. Returns the number of samples written to `out`, for the chosen mode.
 
@@ -246,10 +248,12 @@ pub fn correlate<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs `k.len() <= x.len()`.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `output_len(x.len(), k.len(), mode)` samples.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs `k.len() <= x.len()` |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `output_len(x.len(), k.len(), mode)` samples |
 
 - **Result:** `Result<usize, Error>`. Returns the number of samples written to `out`, for the chosen mode.
 
@@ -292,11 +296,13 @@ pub fn fftconvolve<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs `k.len() <= x.len()`.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `output_len(x.len(), k.len(), mode)` samples.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Temporary complex elements. Limits: at least `fft_scratch_len(x.len(), k.len())`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs `k.len() <= x.len()` |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `output_len(x.len(), k.len(), mode)` samples |
+| `scratch` | `&mut [Complex<S::Real>]` | none | temporary complex elements | at least `fft_scratch_len(x.len(), k.len())` |
 
 - **Result:** `Result<usize, Error>`. Returns the number of samples written to `out`, for the chosen mode.
 
@@ -311,11 +317,9 @@ use ricemath_conv::{Complex, Mode, fft_scratch_len, fftconvolve};
 let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25_f64, 0.5, 0.25];
 let mut out = [0.0_f64; 6];
-let mut scratch =
-    vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
 let n = fftconvolve(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -345,11 +349,13 @@ pub fn fftcorrelate<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs `k.len() <= x.len()`.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `output_len(x.len(), k.len(), mode)` samples.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Temporary complex elements. Limits: at least `fft_scratch_len(x.len(), k.len())`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs `k.len() <= x.len()` |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `output_len(x.len(), k.len(), mode)` samples |
+| `scratch` | `&mut [Complex<S::Real>]` | none | temporary complex elements | at least `fft_scratch_len(x.len(), k.len())` |
 
 - **Result:** `Result<usize, Error>`. Returns the number of samples written to `out`, for the chosen mode.
 
@@ -362,11 +368,9 @@ use ricemath_conv::{Complex, Mode, fft_scratch_len, fftcorrelate};
 let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25_f64, 0.5, 0.25];
 let mut out = [0.0_f64; 6];
-let mut scratch =
-    vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
 let n = fftcorrelate(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -396,11 +400,13 @@ pub fn oaconvolve<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs `k.len() <= x.len()`.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `output_len(x.len(), k.len(), mode)` samples.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Temporary complex elements. Limits: at least `oa_scratch_len(x.len(), k.len())`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs `k.len() <= x.len()` |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `output_len(x.len(), k.len(), mode)` samples |
+| `scratch` | `&mut [Complex<S::Real>]` | none | temporary complex elements | at least `oa_scratch_len(x.len(), k.len())` |
 
 - **Result:** `Result<usize, Error>`. Returns the number of samples written to `out`, for the chosen mode.
 
@@ -413,11 +419,9 @@ use ricemath_conv::{Complex, Mode, oa_scratch_len, oaconvolve};
 let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25_f64, 0.5, 0.25];
 let mut out = [0.0_f64; 6];
-let mut scratch =
-    vec![Complex::ZERO; oa_scratch_len(x.len(), k.len())?];
+let mut scratch = vec![Complex::ZERO; oa_scratch_len(x.len(), k.len())?];
 let n = oaconvolve(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -447,11 +451,13 @@ pub fn oacorrelate<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs `k.len() <= x.len()`.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `output_len(x.len(), k.len(), mode)` samples.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Temporary complex elements. Limits: at least `oa_scratch_len(x.len(), k.len())`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs `k.len() <= x.len()` |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `output_len(x.len(), k.len(), mode)` samples |
+| `scratch` | `&mut [Complex<S::Real>]` | none | temporary complex elements | at least `oa_scratch_len(x.len(), k.len())` |
 
 - **Result:** `Result<usize, Error>`. Returns the number of samples written to `out`, for the chosen mode.
 
@@ -464,11 +470,9 @@ use ricemath_conv::{Complex, Mode, oa_scratch_len, oacorrelate};
 let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25_f64, 0.5, 0.25];
 let mut out = [0.0_f64; 6];
-let mut scratch =
-    vec![Complex::ZERO; oa_scratch_len(x.len(), k.len())?];
+let mut scratch = vec![Complex::ZERO; oa_scratch_len(x.len(), k.len())?];
 let n = oacorrelate(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -498,11 +502,13 @@ pub fn convolve_auto<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs `k.len() <= x.len()`.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `output_len(x.len(), k.len(), mode)` samples.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Temporary complex elements. Limits: at least `fft_scratch_len(x.len(), k.len())`; required even for a direct choice.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs `k.len() <= x.len()` |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `output_len(x.len(), k.len(), mode)` samples |
+| `scratch` | `&mut [Complex<S::Real>]` | none | temporary complex elements | at least `fft_scratch_len(x.len(), k.len())`; required even for a direct choice |
 
 - **Result:** `Result<usize, Error>`. Returns the number of samples written to `out`, for the chosen mode.
 
@@ -515,11 +521,9 @@ use ricemath_conv::{Complex, Mode, convolve_auto, fft_scratch_len};
 let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25_f64, 0.5, 0.25];
 let mut out = [0.0_f64; 6];
-let mut scratch =
-    vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
 let n = convolve_auto(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -549,11 +553,13 @@ pub fn correlate_auto<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs `k.len() <= x.len()`.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `output_len(x.len(), k.len(), mode)` samples.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Temporary complex elements. Limits: at least `fft_scratch_len(x.len(), k.len())`; required even for a direct choice.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs `k.len() <= x.len()` |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `output_len(x.len(), k.len(), mode)` samples |
+| `scratch` | `&mut [Complex<S::Real>]` | none | temporary complex elements | at least `fft_scratch_len(x.len(), k.len())`; required even for a direct choice |
 
 - **Result:** `Result<usize, Error>`. Returns the number of samples written to `out`, for the chosen mode.
 
@@ -566,11 +572,9 @@ use ricemath_conv::{Complex, Mode, correlate_auto, fft_scratch_len};
 let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
 let k = [0.25_f64, 0.5, 0.25];
 let mut out = [0.0_f64; 6];
-let mut scratch =
-    vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
 let n = correlate_auto(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -598,9 +602,11 @@ pub fn circular_convolve<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: nonempty and no longer than `x`.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `x.len()` samples.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | nonempty and no longer than `x` |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `x.len()` samples |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `x.len()` samples in `U·V`.
 
@@ -641,9 +647,11 @@ pub fn circular_correlate<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: nonempty and no longer than `x`.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `x.len()` samples.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | nonempty and no longer than `x` |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `x.len()` samples |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `x.len()` samples in `U·V`.
 
@@ -686,11 +694,13 @@ pub fn circular_convolve_2d<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Nonempty row-major grid in `U`. Limits: sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Nonempty row-major weights in `V`. Limits: each grid dimension must fit inside the corresponding signal dimension.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `x.len()` samples.
-  - `rows`: type `usize`; unit samples. Signal row count. Limits: positive and divides `x.len()` exactly.
-  - `k_rows`: type `usize`; unit samples. Kernel row count. Limits: positive and divides `k.len()` exactly.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | nonempty row-major grid in `U` | sample values are not restricted |
+| `k` | `&[S]` | `V` | nonempty row-major weights in `V` | each grid dimension must fit inside the corresponding signal dimension |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `x.len()` samples |
+| `rows` | `usize` | samples | signal row count | positive and divides `x.len()` exactly |
+| `k_rows` | `usize` | samples | kernel row count | positive and divides `k.len()` exactly |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `x.len()` samples in `U·V`.
 
@@ -733,11 +743,13 @@ pub fn circular_correlate_2d<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Nonempty row-major grid in `U`. Limits: sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Nonempty row-major weights in `V`. Limits: each grid dimension must fit inside the corresponding signal dimension.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `x.len()` samples.
-  - `rows`: type `usize`; unit samples. Signal row count. Limits: positive and divides `x.len()` exactly.
-  - `k_rows`: type `usize`; unit samples. Kernel row count. Limits: positive and divides `k.len()` exactly.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | nonempty row-major grid in `U` | sample values are not restricted |
+| `k` | `&[S]` | `V` | nonempty row-major weights in `V` | each grid dimension must fit inside the corresponding signal dimension |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `x.len()` samples |
+| `rows` | `usize` | samples | signal row count | positive and divides `x.len()` exactly |
+| `k_rows` | `usize` | samples | kernel row count | positive and divides `k.len()` exactly |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `x.len()` samples in `U·V`.
 
@@ -781,12 +793,14 @@ pub fn convolve_batch<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs the kernel to fit every record.
-  - `out`: type `&mut [S]`; unit `U·V`. Samples in `U·V`. Limits: space for the sum of `output_len` over all records.
-  - `lens`: type `&[usize]`; unit `x`. Sample counts for consecutive records within `x`. Limits: nonempty, all positive, with a checked sum equal to `x.len()`.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Complex work elements. Limits: at least `fft_scratch_len(max(lens), k.len())`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs the kernel to fit every record |
+| `out` | `&mut [S]` | `U·V` | samples in `U·V` | space for the sum of `output_len` over all records |
+| `lens` | `&[usize]` | `x` | sample counts for consecutive records within `x` | nonempty, all positive, with a checked sum equal to `x.len()` |
+| `scratch` | `&mut [Complex<S::Real>]` | none | complex work elements | at least `fft_scratch_len(max(lens), k.len())` |
 
 - **Result:** `Result<usize, Error>`. Writes each record result in record order and returns their total sample count.
 
@@ -801,14 +815,7 @@ let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
 let k = [0.5_f64, 0.5];
 let mut out = [0.0_f64; 8];
 let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
-let n = convolve_batch(
-    &x,
-    &[3, 3],
-    &k,
-    Mode::Full,
-    &mut out,
-    &mut scratch,
-)?;
+let n = convolve_batch(&x, &[3, 3], &k, Mode::Full, &mut out, &mut scratch)?;
 println!("{n} {out:?}");
 ```
 
@@ -839,12 +846,14 @@ pub fn correlate_batch<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs the kernel to fit every record.
-  - `out`: type `&mut [S]`; unit `U·V`. Samples in `U·V`. Limits: space for the sum of `output_len` over all records.
-  - `lens`: type `&[usize]`; unit `x`. Sample counts for consecutive records within `x`. Limits: nonempty, all positive, with a checked sum equal to `x.len()`.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Complex work elements. Limits: at least `fft_scratch_len(max(lens), k.len())`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs the kernel to fit every record |
+| `out` | `&mut [S]` | `U·V` | samples in `U·V` | space for the sum of `output_len` over all records |
+| `lens` | `&[usize]` | `x` | sample counts for consecutive records within `x` | nonempty, all positive, with a checked sum equal to `x.len()` |
+| `scratch` | `&mut [Complex<S::Real>]` | none | complex work elements | at least `fft_scratch_len(max(lens), k.len())` |
 
 - **Result:** `Result<usize, Error>`. Writes each record result in record order and returns their total sample count.
 
@@ -859,14 +868,7 @@ let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
 let k = [0.5_f64, 0.5];
 let mut out = [0.0_f64; 8];
 let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
-let n = correlate_batch(
-    &x,
-    &[3, 3],
-    &k,
-    Mode::Full,
-    &mut out,
-    &mut scratch,
-)?;
+let n = correlate_batch(&x, &[3, 3], &k, Mode::Full, &mut out, &mut scratch)?;
 println!("{n} {out:?}");
 ```
 
@@ -899,14 +901,16 @@ pub fn convolve_axis<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs the kernel to fit the selected axis.
-  - `out`: type `&mut [S]`; unit `U·V`. Samples in `U·V`. Limits: at least the product of the unchanged dimension and `output_len(shape[axis], k.len(), mode)`.
-  - `shape`: type `[usize; 2]`; unit samples. `[rows, cols]`, in samples. Limits: both positive; their checked product equals `x.len()`.
-  - `axis`: type `usize`; unit none. `0` for columns or `1` for rows. Limits: none.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Complex work elements. Limits: at least `fft_scratch_len(shape[axis], k.len())`.
-  - `lane`: type `&mut [S]`; unit none. Temporary samples. Limits: for axis 0, at least `shape[0] + m`, where `m = output_len(shape[0], k.len(), mode)`; axis 1 accepts an empty buffer.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs the kernel to fit the selected axis |
+| `out` | `&mut [S]` | `U·V` | samples in `U·V` | at least the product of the unchanged dimension and `output_len(shape[axis], k.len(), mode)` |
+| `shape` | `[usize; 2]` | samples | `[rows, cols]`, in samples | both positive; their checked product equals `x.len()` |
+| `axis` | `usize` | none | `0` for columns or `1` for rows | none |
+| `scratch` | `&mut [Complex<S::Real>]` | none | complex work elements | at least `fft_scratch_len(shape[axis], k.len())` |
+| `lane` | `&mut [S]` | none | temporary samples | for axis 0, at least `shape[0] + m`, where `m = output_len(shape[0], k.len(), mode)`; axis 1 accepts an empty buffer |
 
 - **Result:** `Result<usize, Error>`. Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count.
 
@@ -931,8 +935,7 @@ let n = convolve_axis(
     &mut scratch,
     &mut [],
 )?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -965,14 +968,16 @@ pub fn correlate_axis<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` needs the kernel to fit the selected axis.
-  - `out`: type `&mut [S]`; unit `U·V`. Samples in `U·V`. Limits: at least the product of the unchanged dimension and `output_len(shape[axis], k.len(), mode)`.
-  - `shape`: type `[usize; 2]`; unit samples. `[rows, cols]`, in samples. Limits: both positive; their checked product equals `x.len()`.
-  - `axis`: type `usize`; unit none. `0` for columns or `1` for rows. Limits: none.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Complex work elements. Limits: at least `fft_scratch_len(shape[axis], k.len())`.
-  - `lane`: type `&mut [S]`; unit none. Temporary samples. Limits: for axis 0, at least `shape[0] + m`, where `m = output_len(shape[0], k.len(), mode)`; axis 1 accepts an empty buffer.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` needs the kernel to fit the selected axis |
+| `out` | `&mut [S]` | `U·V` | samples in `U·V` | at least the product of the unchanged dimension and `output_len(shape[axis], k.len(), mode)` |
+| `shape` | `[usize; 2]` | samples | `[rows, cols]`, in samples | both positive; their checked product equals `x.len()` |
+| `axis` | `usize` | none | `0` for columns or `1` for rows | none |
+| `scratch` | `&mut [Complex<S::Real>]` | none | complex work elements | at least `fft_scratch_len(shape[axis], k.len())` |
+| `lane` | `&mut [S]` | none | temporary samples | for axis 0, at least `shape[0] + m`, where `m = output_len(shape[0], k.len(), mode)`; axis 1 accepts an empty buffer |
 
 - **Result:** `Result<usize, Error>`. Writes a row-major grid with the selected dimension replaced by its output length; returns the total sample count.
 
@@ -997,8 +1002,7 @@ let n = correlate_axis(
     &mut scratch,
     &mut [],
 )?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -1027,10 +1031,12 @@ pub fn new(
 
 - **Inputs:**
 
-  - `k`: type `&[S]`; unit `V`. Nonempty weights in `V`. Limits: sample values are not restricted.
-  - `history`: type `&'a mut [S]`; unit `U`. Mutable samples in `U`. Limits: exactly `k.len() - 1` elements; cleared at construction.
-  - `block`: type `usize`; unit samples. Maximum input group length in samples. Limits: at least 1.
-  - `scratch`: type `&'a mut [Complex<S::Real>]`; unit none. Complex work elements. Limits: at least `stream_scratch_len(k.len(), block)`; borrowed for the object lifetime.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `&[S]` | `V` | nonempty weights in `V` | sample values are not restricted |
+| `history` | `&'a mut [S]` | `U` | mutable samples in `U` | exactly `k.len() - 1` elements; cleared at construction |
+| `block` | `usize` | samples | maximum input group length in samples | at least 1 |
+| `scratch` | `&'a mut [Complex<S::Real>]` | none | complex work elements | at least `stream_scratch_len(k.len(), block)`; borrowed for the object lifetime |
 
 - **Result:** `Result<Self, Error>`. Returns a filter object that borrows the supplied buffers.
 
@@ -1064,18 +1070,16 @@ filter ready, history length 1
 - **Call:**
 
 ```rust
-pub fn process(
-    &mut self,
-    input: &[S],
-    output: &mut [S],
-) -> Result<usize, Error>
+pub fn process(&mut self, input: &[S], output: &mut [S]) -> Result<usize, Error>
 ```
 
 - **Inputs:**
 
-  - `self`: type `&mut self (OverlapSave<S>)`; unit none. The filter object and its retained history. Limits: no unit.
-  - `input`: type `&[S]`; unit `U`. New samples in `U`. Limits: 1 to the configured `block` length.
-  - `output`: type `&mut [S]`; unit `U·V`. Space in `U·V`. Limits: at least `input.len()` samples.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `&mut self (OverlapSave<S>)` | none | the filter object and its retained history | no unit |
+| `input` | `&[S]` | `U` | new samples in `U` | 1 to the configured `block` length |
+| `output` | `&mut [S]` | `U·V` | space in `U·V` | at least `input.len()` samples |
 
 - **Result:** `Result<usize, Error>`. Writes one output per input, returns `input.len()`, and retains the recent inputs.
 
@@ -1092,8 +1096,7 @@ let mut history = [0.0_f64; 1];
 let mut os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
 let mut y = [0.0_f64; 9];
 let n = os.process(&x[..4], &mut y)?;
-let shown: Vec<f64> =
-    y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -1117,8 +1120,10 @@ pub fn flush(&mut self, output: &mut [S]) -> Result<usize, Error>
 
 - **Inputs:**
 
-  - `self`: type `&mut self (OverlapSave<S>)`; unit none. The filter object. Limits: no unit.
-  - `output`: type `&mut [S]`; unit `U·V`. Space in `U·V`. Limits: at least `k.len() - 1` samples.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `&mut self (OverlapSave<S>)` | none | the filter object | no unit |
+| `output` | `&mut [S]` | `U·V` | space in `U·V` | at least `k.len() - 1` samples |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `k.len() - 1` tail samples and resets history for a new record.
 
@@ -1136,8 +1141,7 @@ let mut os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
 let mut y = [0.0_f64; 9];
 let mut n = os.process(&x[..4], &mut y)?;
 n += os.flush(&mut y[n..])?;
-let shown: Vec<f64> =
-    y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -1161,8 +1165,10 @@ pub fn new(k: &'a [S], history: &'a mut [S]) -> Result<Self, Error>
 
 - **Inputs:**
 
-  - `k`: type `&'a [S]`; unit `V`. Nonempty weights in `V`. Limits: sample values are not restricted.
-  - `history`: type `&'a mut [S]`; unit `U`. Mutable samples in `U`. Limits: exactly `k.len() - 1` elements; cleared at construction.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `&'a [S]` | `V` | nonempty weights in `V` | sample values are not restricted |
+| `history` | `&'a mut [S]` | `U` | mutable samples in `U` | exactly `k.len() - 1` elements; cleared at construction |
 
 - **Result:** `Result<Self, Error>`. Returns a filter object that borrows the supplied buffers and kernel.
 
@@ -1195,18 +1201,16 @@ filter ready, history length 1
 - **Call:**
 
 ```rust
-pub fn process(
-    &mut self,
-    input: &[S],
-    output: &mut [S],
-) -> Result<usize, Error>
+pub fn process(&mut self, input: &[S], output: &mut [S]) -> Result<usize, Error>
 ```
 
 - **Inputs:**
 
-  - `self`: type `&mut self (DirectFir<S>)`; unit none. The filter object and its retained history. Limits: no unit.
-  - `input`: type `&[S]`; unit `U`. New samples in `U`. Limits: at least one sample; no upper block limit.
-  - `output`: type `&mut [S]`; unit `U·V`. Space in `U·V`. Limits: at least `input.len()` samples.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `&mut self (DirectFir<S>)` | none | the filter object and its retained history | no unit |
+| `input` | `&[S]` | `U` | new samples in `U` | at least one sample; no upper block limit |
+| `output` | `&mut [S]` | `U·V` | space in `U·V` | at least `input.len()` samples |
 
 - **Result:** `Result<usize, Error>`. Writes one output per input, returns `input.len()`, and retains the recent inputs.
 
@@ -1245,8 +1249,10 @@ pub fn flush(&mut self, output: &mut [S]) -> Result<usize, Error>
 
 - **Inputs:**
 
-  - `self`: type `&mut self (DirectFir<S>)`; unit none. The filter object. Limits: no unit.
-  - `output`: type `&mut [S]`; unit `U·V`. Space in `U·V`. Limits: at least `k.len() - 1` samples.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `&mut self (DirectFir<S>)` | none | the filter object | no unit |
+| `output` | `&mut [S]` | `U·V` | space in `U·V` | at least `k.len() - 1` samples |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `k.len() - 1` tail samples and resets history for a new record.
 
@@ -1293,12 +1299,14 @@ pub fn overlap_save<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `x.len() + k.len() - 1` samples.
-  - `history`: type `&mut [S]`; unit `U`. Temporary samples in `U`. Limits: exactly `k.len() - 1` elements.
-  - `block`: type `usize`; unit samples. Input group length in samples. Limits: at least 1.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Complex work elements. Limits: at least `stream_scratch_len(k.len(), block)`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `x.len() + k.len() - 1` samples |
+| `history` | `&mut [S]` | `U` | temporary samples in `U` | exactly `k.len() - 1` elements |
+| `block` | `usize` | samples | input group length in samples | at least 1 |
+| `scratch` | `&mut [Complex<S::Real>]` | none | complex work elements | at least `stream_scratch_len(k.len(), block)` |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `x.len() + k.len() - 1` samples and resets history.
 
@@ -1314,8 +1322,7 @@ let mut scratch = vec![Complex::ZERO; stream_scratch_len(k.len(), 4)?];
 let mut history = [0.0_f64; 1];
 let mut y = [0.0_f64; 9];
 let n = overlap_save(&x, &k, 4, &mut y, &mut scratch, &mut history)?;
-let shown: Vec<f64> =
-    y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+let shown: Vec<f64> = y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -1344,10 +1351,12 @@ pub fn direct_fir<S: Sample>(
 
 - **Inputs:**
 
-  - `x`: type `&[S]`; unit `U`. Signal samples in `U`. Limits: at least one sample; sample values are not restricted.
-  - `k`: type `&[S]`; unit `V`. Weights in `V`. Limits: at least one weight; sample values are not restricted.
-  - `out`: type `&mut [S]`; unit `U·V`. Output space in `U·V`. Limits: at least `x.len() + k.len() - 1` samples.
-  - `history`: type `&mut [S]`; unit `U`. Temporary samples in `U`. Limits: exactly `k.len() - 1` elements.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[S]` | `U` | signal samples in `U` | at least one sample; sample values are not restricted |
+| `k` | `&[S]` | `V` | weights in `V` | at least one weight; sample values are not restricted |
+| `out` | `&mut [S]` | `U·V` | output space in `U·V` | at least `x.len() + k.len() - 1` samples |
+| `history` | `&mut [S]` | `U` | temporary samples in `U` | exactly `k.len() - 1` elements |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `x.len() + k.len() - 1` samples and resets history.
 
@@ -1391,11 +1400,13 @@ pub fn wiener_deconvolve<S: Sample>(
 
 - **Inputs:**
 
-  - `y`: type `&[S]`; unit `U`. Observations in `U`. Limits: length is a nonzero power of two; sample values are not restricted.
-  - `k`: type `&[S]`; unit none. Weights with no unit. Limits: between 1 and `y.len()` elements; sample values are not restricted.
-  - `snr`: type `S::Real`; unit none. Signal-to-noise power ratio. Limits: no unit; finite and greater than zero.
-  - `out`: type `&mut [S]`; unit `U`. Space in `U`. Limits: at least `y.len()` samples.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Complex work elements. Limits: at least `wiener_scratch_len(y.len())`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | `&[S]` | `U` | observations in `U` | length is a nonzero power of two; sample values are not restricted |
+| `k` | `&[S]` | none | weights with no unit | between 1 and `y.len()` elements; sample values are not restricted |
+| `snr` | `S::Real` | none | signal-to-noise power ratio | no unit; finite and greater than zero |
+| `out` | `&mut [S]` | `U` | space in `U` | at least `y.len()` samples |
+| `scratch` | `&mut [Complex<S::Real>]` | none | complex work elements | at least `wiener_scratch_len(y.len())` |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `y.len()` estimated samples in `U`; the model joins the end to the start.
 
@@ -1410,8 +1421,7 @@ let k = [0.75_f64, 0.25];
 let mut out = [0.0_f64; 8];
 let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
 let n = wiener_deconvolve(&y, &k, 1.0e6, &mut out, &mut scratch)?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -1441,11 +1451,13 @@ pub fn wiener_deconvolve_nsr<S: Sample>(
 
 - **Inputs:**
 
-  - `y`: type `&[S]`; unit `U`. Observations in `U`. Limits: length is a nonzero power of two; sample values are not restricted.
-  - `k`: type `&[S]`; unit none. Weights with no unit. Limits: between 1 and `y.len()` elements; sample values are not restricted.
-  - `nsr`: type `&[S::Real]`; unit none. Noise-to-signal power ratios. Limits: no unit; exactly `y.len()` finite positive values in FFT bin order.
-  - `out`: type `&mut [S]`; unit `U`. Space in `U`. Limits: at least `y.len()` samples.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Complex work elements. Limits: at least `wiener_scratch_len(y.len())`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | `&[S]` | `U` | observations in `U` | length is a nonzero power of two; sample values are not restricted |
+| `k` | `&[S]` | none | weights with no unit | between 1 and `y.len()` elements; sample values are not restricted |
+| `nsr` | `&[S::Real]` | none | noise-to-signal power ratios | no unit; exactly `y.len()` finite positive values in FFT bin order |
+| `out` | `&mut [S]` | `U` | space in `U` | at least `y.len()` samples |
+| `scratch` | `&mut [Complex<S::Real>]` | none | complex work elements | at least `wiener_scratch_len(y.len())` |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `y.len()` estimated samples in `U`; the model joins the end to the start.
 
@@ -1462,8 +1474,7 @@ let mut out = [0.0_f64; 8];
 let nsr = [1.0e-6_f64; 8];
 let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
 let n = wiener_deconvolve_nsr(&y, &k, &nsr, &mut out, &mut scratch)?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -1492,10 +1503,12 @@ pub fn tikhonov_gcv<S: Sample>(
 
 - **Inputs:**
 
-  - `y`: type `&[S]`; unit `U`. Observations in `U`. Limits: length is a nonzero power of two; sample values are not restricted.
-  - `k`: type `&[S]`; unit none. Weights with no unit. Limits: between 1 and `y.len()` elements; sample values are not restricted.
-  - `lambda`: type `S::Real`; unit none. Smoothing strength. Limits: no unit; finite and greater than zero.
-  - `scratch`: type `&mut [Complex<S::Real>]`; unit none. Complex work elements. Limits: at least `wiener_scratch_len(y.len())`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | `&[S]` | `U` | observations in `U` | length is a nonzero power of two; sample values are not restricted |
+| `k` | `&[S]` | none | weights with no unit | between 1 and `y.len()` elements; sample values are not restricted |
+| `lambda` | `S::Real` | none | smoothing strength | no unit; finite and greater than zero |
+| `scratch` | `&mut [Complex<S::Real>]` | none | complex work elements | at least `wiener_scratch_len(y.len())` |
 
 - **Result:** `Result<S::Real, Error>`. Returns one GCV score in squared observation units (`U²`); smaller scores indicate a better setting by this rule.
 
@@ -1539,11 +1552,13 @@ pub fn richardson_lucy<S: Sample<Real = S>>(
 
 - **Inputs:**
 
-  - `y`: type `&[S]`; unit `U`. Real `f32` or `f64` samples in `U`. Limits: nonempty, finite, and nonnegative.
-  - `k`: type `&[S]`; unit none. Real weights with no unit. Limits: nonempty, finite, nonnegative, no longer than `y`, and with sum greater than zero.
-  - `iterations`: type `usize`; unit samples. Correction count. Limits: at least 1; no unit.
-  - `out`: type `&mut [S]`; unit `U`. Space in `U`. Limits: at least `y.len()` samples.
-  - `scratch`: type `&mut [S]`; unit none. Real work elements. Limits: at least `2 * y.len()` samples.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | `&[S]` | `U` | real `f32` or `f64` samples in `U` | nonempty, finite, and nonnegative |
+| `k` | `&[S]` | none | real weights with no unit | nonempty, finite, nonnegative, no longer than `y`, and with sum greater than zero |
+| `iterations` | `usize` | samples | correction count | at least 1; no unit |
+| `out` | `&mut [S]` | `U` | space in `U` | at least `y.len()` samples |
+| `scratch` | `&mut [S]` | none | real work elements | at least `2 * y.len()` samples |
 
 - **Result:** `Result<usize, Error>`. Writes and returns `y.len()` estimated samples in `U` for a circular filter model.
 
@@ -1558,8 +1573,7 @@ let k = [0.75_f64, 0.25];
 let mut out = [0.0_f64; 8];
 let mut scratch = [0.0_f64; 16];
 let n = richardson_lucy(&y, &k, 20, &mut out, &mut scratch)?;
-let shown: Vec<f64> =
-    out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
+let shown: Vec<f64> = out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
 println!("{n} {shown:?}");
 ```
 
@@ -1588,10 +1602,12 @@ pub fn method_cost(
 
 - **Inputs:**
 
-  - `method`: type `Method`; unit none. `Direct`, `Fft`, or `OverlapAdd`. Limits: no unit.
-  - `nx`: type `usize`; unit samples. Signal length in samples. Limits: 1 to `usize::MAX`.
-  - `nk`: type `usize`; unit samples. Kernel length in samples. Limits: 1 to `usize::MAX`.
-  - `complex`: type `bool`; unit none. True for complex samples, false for real samples. Limits: no unit.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `method` | `Method` | none | `Direct`, `Fft`, or `OverlapAdd` | no unit |
+| `nx` | `usize` | samples | signal length in samples | 1 to `usize::MAX` |
+| `nk` | `usize` | samples | kernel length in samples | 1 to `usize::MAX` |
+| `complex` | `bool` | none | true for complex samples, false for real samples | no unit |
 
 - **Result:** `Result<usize, Error>`. Returns an estimated real-operation count, capped at `usize::MAX`; it is not a time in seconds.
 
@@ -1633,10 +1649,12 @@ pub fn choose_method(
 
 - **Inputs:**
 
-  - `nx`: type `usize`; unit samples. Signal length in samples. Limits: 1 to `usize::MAX`.
-  - `nk`: type `usize`; unit samples. Kernel length in samples. Limits: 1 to `usize::MAX`.
-  - `complex`: type `bool`; unit none. True for complex samples, false for real samples. Limits: no unit.
-  - `finite`: type `bool`; unit none. True only when all input samples are finite. Limits: no unit.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | `usize` | samples | signal length in samples | 1 to `usize::MAX` |
+| `nk` | `usize` | samples | kernel length in samples | 1 to `usize::MAX` |
+| `complex` | `bool` | none | true for complex samples, false for real samples | no unit |
+| `finite` | `bool` | none | true only when all input samples are finite | no unit |
 
 - **Result:** `Result<Method, Error>`. Returns `Direct`, `Fft`, or `OverlapAdd`; ties prefer them in that order. A false `finite` selects `Direct`.
 
@@ -1666,18 +1684,16 @@ Direct OverlapAdd
 - **Call:**
 
 ```rust
-pub fn output_len(
-    nx: usize,
-    nk: usize,
-    mode: Mode,
-) -> Result<usize, Error>
+pub fn output_len(nx: usize, nk: usize, mode: Mode) -> Result<usize, Error>
 ```
 
 - **Inputs:**
 
-  - `nx`: type `usize`; unit samples. Signal length in samples. Limits: 1 to `usize::MAX`.
-  - `nk`: type `usize`; unit samples. Kernel length in samples. Limits: 1 to `usize::MAX`.
-  - `mode`: type `Mode`; unit none. `Full`, `Same`, or `Valid`. Limits: `Valid` requires `nk <= nx`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | `usize` | samples | signal length in samples | 1 to `usize::MAX` |
+| `nk` | `usize` | samples | kernel length in samples | 1 to `usize::MAX` |
+| `mode` | `Mode` | none | `Full`, `Same`, or `Valid` | `Valid` requires `nk <= nx` |
 
 - **Result:** `Result<usize, Error>`. Returns a sample count: `nx + nk - 1` for Full, `nx` for Same, or `nx - nk + 1` for Valid.
 
@@ -1713,8 +1729,10 @@ pub fn fft_len(nx: usize, nk: usize) -> Result<usize, Error>
 
 - **Inputs:**
 
-  - `nx`: type `usize`; unit samples. Signal length in samples. Limits: 1 to `usize::MAX`.
-  - `nk`: type `usize`; unit samples. Kernel length in samples. Limits: 1 to `usize::MAX`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | `usize` | samples | signal length in samples | 1 to `usize::MAX` |
+| `nk` | `usize` | samples | kernel length in samples | 1 to `usize::MAX` |
 
 - **Result:** `Result<usize, Error>`. Returns the smallest power of two at least `nx + nk - 1`, in samples.
 
@@ -1748,8 +1766,10 @@ pub fn fft_scratch_len(nx: usize, nk: usize) -> Result<usize, Error>
 
 - **Inputs:**
 
-  - `nx`: type `usize`; unit samples. Signal length in samples. Limits: 1 to `usize::MAX`.
-  - `nk`: type `usize`; unit samples. Kernel length in samples. Limits: 1 to `usize::MAX`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | `usize` | samples | signal length in samples | 1 to `usize::MAX` |
+| `nk` | `usize` | samples | kernel length in samples | 1 to `usize::MAX` |
 
 - **Result:** `Result<usize, Error>`. Returns `2 * L + L / 2` complex elements, where `L = fft_len(nx, nk)`.
 
@@ -1783,8 +1803,10 @@ pub fn oa_block_len(nx: usize, nk: usize) -> Result<usize, Error>
 
 - **Inputs:**
 
-  - `nx`: type `usize`; unit samples. Signal length in samples. Limits: 1 to `usize::MAX`.
-  - `nk`: type `usize`; unit samples. Kernel length in samples. Limits: 1 to `usize::MAX`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | `usize` | samples | signal length in samples | 1 to `usize::MAX` |
+| `nk` | `usize` | samples | kernel length in samples | 1 to `usize::MAX` |
 
 - **Result:** `Result<usize, Error>`. Returns an FFT length `N` in samples. It is the smaller of `fft_len(nx, nk)` and the next power of two at least `8 * nk`; if the latter cannot fit, it uses the full FFT length. Each block holds `N - nk + 1` input samples.
 
@@ -1818,8 +1840,10 @@ pub fn oa_scratch_len(nx: usize, nk: usize) -> Result<usize, Error>
 
 - **Inputs:**
 
-  - `nx`: type `usize`; unit samples. Signal length in samples. Limits: 1 to `usize::MAX`.
-  - `nk`: type `usize`; unit samples. Kernel length in samples. Limits: 1 to `usize::MAX`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | `usize` | samples | signal length in samples | 1 to `usize::MAX` |
+| `nk` | `usize` | samples | kernel length in samples | 1 to `usize::MAX` |
 
 - **Result:** `Result<usize, Error>`. Returns `2 * N + N / 2` complex elements, where `N = oa_block_len(nx, nk)`.
 
@@ -1848,16 +1872,15 @@ The program prints:
 - **Call:**
 
 ```rust
-pub fn stream_scratch_len(
-    nk: usize,
-    block: usize,
-) -> Result<usize, Error>
+pub fn stream_scratch_len(nk: usize, block: usize) -> Result<usize, Error>
 ```
 
 - **Inputs:**
 
-  - `nk`: type `usize`; unit samples. Kernel length in samples. Limits: at least 1.
-  - `block`: type `usize`; unit samples. Maximum group length in samples. Limits: at least 1.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nk` | `usize` | samples | kernel length in samples | at least 1 |
+| `block` | `usize` | samples | maximum group length in samples | at least 1 |
 
 - **Result:** `Result<usize, Error>`. Returns `2 * N + N / 2` complex elements, where `N` is the smallest power of two at least `block + nk - 1`.
 
@@ -1891,7 +1914,9 @@ pub fn wiener_scratch_len(ny: usize) -> Result<usize, Error>
 
 - **Inputs:**
 
-  - `ny`: type `usize`; unit samples. Observed signal length in samples. Limits: a nonzero power of two.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ny` | `usize` | samples | observed signal length in samples | a nonzero power of two |
 
 - **Result:** `Result<usize, Error>`. Returns `2 * ny + ny / 2` complex elements.
 
@@ -1925,8 +1950,10 @@ pub const fn new(re: T, im: T) -> Self
 
 - **Inputs:**
 
-  - `re`: type `T`; unit none. Real part. Limits: `f32` or `f64`; any value.
-  - `im`: type `T`; unit none. Imaginary part of the same type and unit. Limits: any value.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `re` | `T` | none | real part | `f32` or `f64`; any value |
+| `im` | `T` | none | imaginary part of the same type and unit | any value |
 
 - **Result:** `Self`. Returns a complex number with the supplied parts. The fields are `re` (real part) and `im` (imaginary part).
 
@@ -1960,7 +1987,9 @@ pub fn conj(self) -> Self
 
 - **Inputs:**
 
-  - `self`: type `self (Complex<T>)`; unit none. Complex number. Limits: any parts in the same unit.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Complex<T>)` | none | complex number | any parts in the same unit |
 
 - **Result:** `Self`. Returns the conjugate, in the input unit.
 
@@ -1995,8 +2024,10 @@ pub fn scale(self, s: T) -> Self
 
 - **Inputs:**
 
-  - `self`: type `self (Complex<T>)`; unit `U`. Complex sample in `U`. Limits: any parts.
-  - `s`: type `T`; unit `V`. Real factor in `V`. Limits: any value.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Complex<T>)` | `U` | complex sample in `U` | any parts |
+| `s` | `T` | `V` | real factor in `V` | any value |
 
 - **Result:** `Self`. Returns a complex product in `U·V`.
 
@@ -2031,7 +2062,9 @@ pub fn norm_sqr(self) -> T
 
 - **Inputs:**
 
-  - `self`: type `self (Complex<T>)`; unit `U`. Complex number in `U`. Limits: any parts.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Complex<T>)` | `U` | complex number in `U` | any parts |
 
 - **Result:** `T`. Returns the squared magnitude in `U²`; intermediate squares can overflow.
 
@@ -2065,7 +2098,9 @@ pub fn abs(self) -> T
 
 - **Inputs:**
 
-  - `self`: type `self (Complex<T>)`; unit `U`. Complex number in `U`. Limits: any parts.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Complex<T>)` | `U` | complex number in `U` | any parts |
 
 - **Result:** `T`. Returns its magnitude in `U`.
 
@@ -2099,7 +2134,9 @@ pub fn is_finite(self) -> bool
 
 - **Inputs:**
 
-  - `self`: type `self (Complex<T>)`; unit none. Complex number. Limits: any parts and unit.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Complex<T>)` | none | complex number | any parts and unit |
 
 - **Result:** `bool`. Returns true only when both parts are finite; no unit.
 
@@ -2137,7 +2174,9 @@ pub fn from_f64(v: f64) -> Self
 
 - **Inputs:**
 
-  - `v`: type `f64`; unit `U`. Any `f64` value in `U`. Limits: target type is `f32` or `f64`.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `f64` | `U` | any `f64` value in `U` | target type is `f32` or `f64` |
 
 - **Result:** `Self`. Returns the nearest target value in `U`, with a halfway case rounded to the value whose last binary digit is even; conversion to `f32` can give infinity.
 
@@ -2171,7 +2210,9 @@ pub fn to_f64(self) -> f64
 
 - **Inputs:**
 
-  - `self`: type `self (Float)`; unit `U`. Any `f32` or `f64` value in `U`. Limits: none.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Float)` | `U` | any `f32` or `f64` value in `U` | none |
 
 - **Result:** `f64`. Returns the value as `f64` in `U`; finite values convert exactly.
 
@@ -2205,7 +2246,9 @@ pub fn abs(self) -> Self
 
 - **Inputs:**
 
-  - `self`: type `self (Float)`; unit `U`. Any real value in `U`. Limits: none.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Float)` | `U` | any real value in `U` | none |
 
 - **Result:** `Self`. Returns the absolute value in `U`.
 
@@ -2239,7 +2282,9 @@ pub fn sqrt(self) -> Self
 
 - **Inputs:**
 
-  - `self`: type `self (Float)`; unit `U²`. Any real value in `U²`. Limits: a negative value gives NaN.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Float)` | `U²` | any real value in `U²` | a negative value gives NaN |
 
 - **Result:** `Self`. Returns the square root in `U`.
 
@@ -2273,8 +2318,10 @@ pub fn hypot(self, other: Self) -> Self
 
 - **Inputs:**
 
-  - `self`: type `self (Float)`; unit `U`. Any real value in `U`. Limits: none.
-  - `other`: type `Self`; unit none. Any real value in the same unit. Limits: none.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Float)` | `U` | any real value in `U` | none |
+| `other` | `Self` | none | any real value in the same unit | none |
 
 - **Result:** `Self`. Returns the combined magnitude in `U` without overflow or underflow of intermediate squares.
 
@@ -2308,7 +2355,9 @@ pub fn is_finite(self) -> bool
 
 - **Inputs:**
 
-  - `self`: type `self (Float)`; unit none. Any real value and unit. Limits: none.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Float)` | none | any real value and unit | none |
 
 - **Result:** `bool`. Returns true for finite values; no unit.
 
@@ -2345,7 +2394,9 @@ pub fn conj(self) -> Self
 
 - **Inputs:**
 
-  - `self`: type `self (Sample)`; unit `U`. Any supported sample in `U`. Limits: none.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Sample)` | `U` | any supported sample in `U` | none |
 
 - **Result:** `Self`. Returns the conjugate in `U`; a real value is unchanged.
 
@@ -2380,7 +2431,9 @@ pub fn to_complex(self) -> Complex<Self::Real>
 
 - **Inputs:**
 
-  - `self`: type `self (Sample)`; unit `U`. Any supported sample in `U`. Limits: none.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Sample)` | `U` | any supported sample in `U` | none |
 
 - **Result:** `Complex<Self::Real>`. Returns a complex sample in `U`; a real input gets a zero imaginary part.
 
@@ -2414,7 +2467,9 @@ pub fn from_complex(c: Complex<Self::Real>) -> Self
 
 - **Inputs:**
 
-  - `c`: type `Complex<Self::Real>`; unit `U`. Any complex value in `U`. Limits: target is a supported sample type.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `c` | `Complex<Self::Real>` | `U` | any complex value in `U` | target is a supported sample type |
 
 - **Result:** `Self`. Returns the complex value or just its real part, in `U`, according to the target type.
 
@@ -2448,8 +2503,10 @@ pub fn scale(self, s: Self::Real) -> Self
 
 - **Inputs:**
 
-  - `self`: type `self (Sample)`; unit `U`. Any supported sample in `U`. Limits: none.
-  - `s`: type `Self::Real`; unit `V`. Any real factor in `V`, of the sample real type. Limits: none.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Sample)` | `U` | any supported sample in `U` | none |
+| `s` | `Self::Real` | `V` | any real factor in `V`, of the sample real type | none |
 
 - **Result:** `Self`. Returns the product in `U·V`.
 
@@ -2483,7 +2540,9 @@ pub fn modulus(self) -> Self::Real
 
 - **Inputs:**
 
-  - `self`: type `self (Sample)`; unit `U`. Any supported sample in `U`. Limits: none.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Sample)` | `U` | any supported sample in `U` | none |
 
 - **Result:** `Self::Real`. Returns a real magnitude in `U`.
 
@@ -2517,7 +2576,9 @@ pub fn is_finite(self) -> bool
 
 - **Inputs:**
 
-  - `self`: type `self (Sample)`; unit none. Any supported sample and unit. Limits: none.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `self (Sample)` | none | any supported sample and unit | none |
 
 - **Result:** `bool`. Returns true only when every part is finite; no unit.
 
@@ -2582,15 +2643,17 @@ The largest error of each function is in the table below, in units of `eps * sca
 Direct sums use a bound for each output (`sum |k| |x|`); FFT methods use a norm bound (about `eps log2(L) ||x|| ||k||`).
 Agreement covers these test cases. The cost model is not a speed measurement.
 
-- `method_cost`: gives cost of a method in real operations; domain nx, nk >= 1; saturates at usize::MAX; method stated cost model; largest error f64 / f32 (units of eps * scale) exact; bound exact.
-- `choose_method`: gives the method of least cost; domain nx, nk >= 1; direct if input not finite; method least cost, ties to the first; largest error f64 / f32 (units of eps * scale) exact; bound exact.
-- `output_len`: gives output length of a mode; domain nx, nk >= 1; valid needs nk <= nx; method checked usize arithmetic; largest error f64 / f32 (units of eps * scale) exact; bound exact.
-- `fft_len`: gives FFT length; domain nx, nk >= 1; method next power of two >= nx + nk - 1; largest error f64 / f32 (units of eps * scale) exact; bound exact.
-- `fft_scratch_len`: gives scratch length of the FFT method; domain nx, nk >= 1; method 2 L + L / 2; largest error f64 / f32 (units of eps * scale) exact; bound exact.
-- `oa_block_len`: gives FFT length of overlap-add; domain nx, nk >= 1; method checked usize arithmetic; largest error f64 / f32 (units of eps * scale) exact; bound exact.
-- `oa_scratch_len`: gives scratch length of overlap-add; domain nx, nk >= 1; method checked usize arithmetic; largest error f64 / f32 (units of eps * scale) exact; bound exact.
-- `stream_scratch_len`: gives scratch length of OverlapSave; domain nk, block >= 1; method checked usize arithmetic; largest error f64 / f32 (units of eps * scale) exact; bound exact.
-- `wiener_scratch_len`: gives scratch length of Wiener; domain n a power of two; method checked usize arithmetic; largest error f64 / f32 (units of eps * scale) exact; bound exact.
+| Function | Gives | Domain | Method | Largest error f64 / f32 (units of eps * scale) | Bound |
+|---|---|---|---|---|---|
+| `method_cost` | cost of a method in real operations | nx, nk >= 1; saturates at usize::MAX | stated cost model | exact | exact |
+| `choose_method` | the method of least cost | nx, nk >= 1; direct if input not finite | least cost, ties to the first | exact | exact |
+| `output_len` | output length of a mode | nx, nk >= 1; valid needs nk <= nx | checked usize arithmetic | exact | exact |
+| `fft_len` | FFT length | nx, nk >= 1 | next power of two >= nx + nk - 1 | exact | exact |
+| `fft_scratch_len` | scratch length of the FFT method | nx, nk >= 1 | 2 L + L / 2 | exact | exact |
+| `oa_block_len` | FFT length of overlap-add | nx, nk >= 1 | checked usize arithmetic | exact | exact |
+| `oa_scratch_len` | scratch length of overlap-add | nx, nk >= 1 | checked usize arithmetic | exact | exact |
+| `stream_scratch_len` | scratch length of OverlapSave | nk, block >= 1 | checked usize arithmetic | exact | exact |
+| `wiener_scratch_len` | scratch length of Wiener | n a power of two | checked usize arithmetic | exact | exact |
 
 ## Sources
 
