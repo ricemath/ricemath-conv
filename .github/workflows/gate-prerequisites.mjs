@@ -345,13 +345,12 @@ test('Given a cargo that exits 1, when the package step runs, then it fails', ()
   assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
 });
 
-test('Given the release workflow, when read, then only a v tag triggers it and only publish-crate has id-token', () => {
-  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.equal(workflow.match(/id-token: write/g)?.length, 1);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1);
   const split = workflow.indexOf('\n  publish-crate:\n');
   const start = workflow.indexOf('\n  check:\n');
   assert.ok(start > 0 && split > start, 'jobs check and publish-crate must exist');
@@ -359,11 +358,10 @@ test('Given the release workflow, when read, then only a v tag triggers it and o
   const publish = workflow.slice(split);
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write$/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read$/m);
   assert.match(publish, /^ {8}id: exists$/m);
   assert.match(publish, /curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-conv/);
-  assert.match(publish, /crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n {8}id: auth\n {8}if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
@@ -374,7 +372,26 @@ test('Given the release workflow, when read, then only a v tag triggers it and o
   for (const line of workflow.split('\n').filter((item) => /uses:/.test(item))) {
     assert.match(line, /@[0-9a-f]{40} # v\d/, line);
   }
-  assert.match(workflow, /^# This file has never run\. The owner publishes the first version by hand/m);
+  assert.ok(workflow.startsWith('# Publishes to crates.io when a v* tag is pushed. The workflow publishes nothing for a version\n'
+    + '# that is already on crates.io. It uses the CARGO_REGISTRY_TOKEN secret of the ricemath organization.\n'));
+}
+
+test('Given the release workflow, when checked, then only a v tag triggers it and only the publish step has the organisation secret', () => {
+  checkReleaseWorkflow(readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'));
+});
+
+test('Given a token at job level or in a second step, when the release workflow is checked, then it fails', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  checkReleaseWorkflow(workflow);
+  const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+  const withoutToken = workflow.replace(tokenEnv, '');
+  const jobLevel = withoutToken.replace('    environment: crates-io\n',
+    '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+  const secondStep = withoutToken + '      - run: cargo --version\n' + tokenEnv;
+  for (const misplaced of [jobLevel, secondStep]) {
+    assert.equal(misplaced.match(/secrets\./g)?.length, 1);
+    assert.throws(() => checkReleaseWorkflow(misplaced), { code: 'ERR_ASSERTION' });
+  }
 });
 
 test('Given CI, when read, then push and pull requests run setup, tests and the gate with pinned actions', () => {
