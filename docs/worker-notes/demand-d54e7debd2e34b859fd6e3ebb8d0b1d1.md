@@ -8,3 +8,4 @@ The gate passed all prerequisite tests, lint checks, Rust tests, doctests, and v
 The no_std tests, documentation build, and microcontroller build passed; the gate is now checking Go and other bindings.
 The gate stopped at staticcheck because its default cache is read-only in the sandbox; rerunning with XDG_CACHE_HOME under the permitted temporary directory.
 The gate rerun with a writable temporary cache is still running; monitoring completion without changing project code.
+The gate rerun with a writable temporary cache is still running; monitoring completion without changing project code.
