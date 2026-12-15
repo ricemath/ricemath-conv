@@ -12,3 +12,5 @@ The gate rerun with a writable temporary cache is still running; monitoring comp
 The gate rerun with a writable temporary cache is still running; monitoring completion without changing project code.
 The gate rerun with a writable temporary cache is still running; monitoring completion without changing project code.
 The gate rerun with a writable temporary cache is still running; monitoring completion without changing project code.
+The gate rerun with a writable temporary cache is still running; monitoring completion without changing project code.
+The gate continues through the binding and package checks with the writable cache; no project changes are needed while it runs.
