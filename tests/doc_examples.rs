@@ -115,84 +115,102 @@ fn readme_example_correlate() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_fftconvolve() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, Mode, fft_scratch_len, fftconvolve};
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25_f64, 0.5, 0.25];
     let mut out = [0.0_f64; 6];
-    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+    let mut scratch =
+        vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
     let n = fftconvolve(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `fftconvolve`", 0);
     Ok(())
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_fftcorrelate() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, Mode, fft_scratch_len, fftcorrelate};
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25_f64, 0.5, 0.25];
     let mut out = [0.0_f64; 6];
-    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+    let mut scratch =
+        vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
     let n = fftcorrelate(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `fftcorrelate`", 0);
     Ok(())
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_oaconvolve() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, Mode, oa_scratch_len, oaconvolve};
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25_f64, 0.5, 0.25];
     let mut out = [0.0_f64; 6];
-    let mut scratch = vec![Complex::ZERO; oa_scratch_len(x.len(), k.len())?];
+    let mut scratch =
+        vec![Complex::ZERO; oa_scratch_len(x.len(), k.len())?];
     let n = oaconvolve(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `oaconvolve`", 0);
     Ok(())
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_oacorrelate() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, Mode, oa_scratch_len, oacorrelate};
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25_f64, 0.5, 0.25];
     let mut out = [0.0_f64; 6];
-    let mut scratch = vec![Complex::ZERO; oa_scratch_len(x.len(), k.len())?];
+    let mut scratch =
+        vec![Complex::ZERO; oa_scratch_len(x.len(), k.len())?];
     let n = oacorrelate(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `oacorrelate`", 0);
     Ok(())
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_convolve_auto() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, Mode, convolve_auto, fft_scratch_len};
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25_f64, 0.5, 0.25];
     let mut out = [0.0_f64; 6];
-    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+    let mut scratch =
+        vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
     let n = convolve_auto(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `convolve_auto`", 0);
     Ok(())
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_correlate_auto() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, Mode, correlate_auto, fft_scratch_len};
     let x = [1.0_f64, 4.0, 2.0, 8.0, 5.0, 7.0];
     let k = [0.25_f64, 0.5, 0.25];
     let mut out = [0.0_f64; 6];
-    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+    let mut scratch =
+        vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
     let n = correlate_auto(&x, &k, Mode::Same, &mut out, &mut scratch)?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `correlate_auto`", 0);
     Ok(())
@@ -247,6 +265,7 @@ fn readme_example_circular_correlate_2d() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_convolve_batch() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::auto::convolve_batch;
     use ricemath_conv::{Complex, Mode, fft_scratch_len};
@@ -254,13 +273,21 @@ fn readme_example_convolve_batch() -> Result<(), Box<dyn Error>> {
     let k = [0.5_f64, 0.5];
     let mut out = [0.0_f64; 8];
     let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
-    let n = convolve_batch(&x, &[3, 3], &k, Mode::Full, &mut out, &mut scratch)?;
+    let n = convolve_batch(
+        &x,
+        &[3, 3],
+        &k,
+        Mode::Full,
+        &mut out,
+        &mut scratch,
+    )?;
     println!("{n} {out:?}");
     check_readme_example("### `convolve_batch`", 0);
     Ok(())
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_correlate_batch() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::auto::correlate_batch;
     use ricemath_conv::{Complex, Mode, fft_scratch_len};
@@ -268,13 +295,21 @@ fn readme_example_correlate_batch() -> Result<(), Box<dyn Error>> {
     let k = [0.5_f64, 0.5];
     let mut out = [0.0_f64; 8];
     let mut scratch = vec![Complex::ZERO; fft_scratch_len(3, k.len())?];
-    let n = correlate_batch(&x, &[3, 3], &k, Mode::Full, &mut out, &mut scratch)?;
+    let n = correlate_batch(
+        &x,
+        &[3, 3],
+        &k,
+        Mode::Full,
+        &mut out,
+        &mut scratch,
+    )?;
     println!("{n} {out:?}");
     check_readme_example("### `correlate_batch`", 0);
     Ok(())
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_convolve_axis() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::auto::convolve_axis;
     use ricemath_conv::{Complex, Mode, fft_scratch_len};
@@ -292,13 +327,15 @@ fn readme_example_convolve_axis() -> Result<(), Box<dyn Error>> {
         &mut scratch,
         &mut [],
     )?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `convolve_axis`", 0);
     Ok(())
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_correlate_axis() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::auto::correlate_axis;
     use ricemath_conv::{Complex, Mode, fft_scratch_len};
@@ -316,7 +353,8 @@ fn readme_example_correlate_axis() -> Result<(), Box<dyn Error>> {
         &mut scratch,
         &mut [],
     )?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `correlate_axis`", 0);
     Ok(())
@@ -335,6 +373,7 @@ fn readme_example_overlapsave_new() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_overlapsave_process() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, OverlapSave, stream_scratch_len};
     let k = [0.5_f64, 0.5];
@@ -344,13 +383,15 @@ fn readme_example_overlapsave_process() -> Result<(), Box<dyn Error>> {
     let mut os = OverlapSave::new(&k, 4, &mut scratch, &mut history)?;
     let mut y = [0.0_f64; 9];
     let n = os.process(&x[..4], &mut y)?;
-    let shown: Vec<f64> = y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `OverlapSave::process`", 0);
     Ok(())
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_overlapsave_flush() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, OverlapSave, stream_scratch_len};
     let k = [0.5_f64, 0.5];
@@ -361,7 +402,8 @@ fn readme_example_overlapsave_flush() -> Result<(), Box<dyn Error>> {
     let mut y = [0.0_f64; 9];
     let mut n = os.process(&x[..4], &mut y)?;
     n += os.flush(&mut y[n..])?;
-    let shown: Vec<f64> = y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `OverlapSave::flush`", 0);
     Ok(())
@@ -408,6 +450,7 @@ fn readme_example_directfir_flush() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_overlap_save() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, overlap_save, stream_scratch_len};
     let k = [0.5_f64, 0.5];
@@ -416,7 +459,8 @@ fn readme_example_overlap_save() -> Result<(), Box<dyn Error>> {
     let mut history = [0.0_f64; 1];
     let mut y = [0.0_f64; 9];
     let n = overlap_save(&x, &k, 4, &mut y, &mut scratch, &mut history)?;
-    let shown: Vec<f64> = y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
+    let shown: Vec<f64> =
+        y.iter().map(|v| (v * 1e6).round() / 1e6).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `overlap_save`", 0);
     Ok(())
@@ -436,6 +480,7 @@ fn readme_example_direct_fir() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_wiener_deconvolve() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, wiener_deconvolve, wiener_scratch_len};
     let y = [2.75_f64, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75];
@@ -443,13 +488,15 @@ fn readme_example_wiener_deconvolve() -> Result<(), Box<dyn Error>> {
     let mut out = [0.0_f64; 8];
     let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
     let n = wiener_deconvolve(&y, &k, 1.0e6, &mut out, &mut scratch)?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `wiener_deconvolve`", 0);
     Ok(())
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_wiener_deconvolve_nsr() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::wiener::wiener_deconvolve_nsr;
     use ricemath_conv::{Complex, wiener_scratch_len};
@@ -459,7 +506,8 @@ fn readme_example_wiener_deconvolve_nsr() -> Result<(), Box<dyn Error>> {
     let nsr = [1.0e-6_f64; 8];
     let mut scratch = vec![Complex::ZERO; wiener_scratch_len(y.len())?];
     let n = wiener_deconvolve_nsr(&y, &k, &nsr, &mut out, &mut scratch)?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `wiener_deconvolve_nsr`", 0);
     Ok(())
@@ -479,6 +527,7 @@ fn readme_example_tikhonov_gcv() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn readme_example_richardson_lucy() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::wiener::richardson_lucy;
     let y = [2.75_f64, 1.75, 2.75, 3.75, 4.75, 5.75, 6.75, 7.75];
@@ -486,7 +535,8 @@ fn readme_example_richardson_lucy() -> Result<(), Box<dyn Error>> {
     let mut out = [0.0_f64; 8];
     let mut scratch = [0.0_f64; 16];
     let n = richardson_lucy(&y, &k, 20, &mut out, &mut scratch)?;
-    let shown: Vec<f64> = out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
+    let shown: Vec<f64> =
+        out.iter().map(|v| (v * 1e3).round() / 1e3).collect();
     println!("{n} {shown:?}");
     check_readme_example("### `richardson_lucy`", 0);
     Ok(())
@@ -826,6 +876,7 @@ fn package_and_repository_metadata_have_search_fields() -> Result<(), Box<dyn Er
 }
 
 #[test]
+#[rustfmt::skip] // Must stay byte-equal to the narrow README code block.
 fn guide_convolve_and_correlate_signals_block_1() -> Result<(), Box<dyn Error>> {
     use ricemath_conv::{Complex, Mode, convolve, convolve_auto, correlate, fft_scratch_len};
     let x = [1.0_f64, 2.0, 3.0];
@@ -838,7 +889,8 @@ fn guide_convolve_and_correlate_signals_block_1() -> Result<(), Box<dyn Error>> 
         [0.0_f64, 1.0, 2.5, 4.0, 1.5].map(f64::to_bits)
     );
     println!("Convolution: {out:?} (signal unit times kernel unit)");
-    let mut scratch = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
+    let mut scratch =
+        vec![Complex::ZERO; fft_scratch_len(x.len(), k.len())?];
     let mut auto = [0.0; 5];
     convolve_auto(&x, &k, Mode::Full, &mut auto, &mut scratch)?;
     assert!(auto.iter().zip(out).all(|(a, b)| (a - b).abs() < 1e-12));

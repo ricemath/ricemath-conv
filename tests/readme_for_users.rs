@@ -91,7 +91,19 @@ fn each_function_section_has_all_labels() {
         ] {
             assert!(section.contains(label), "{label}");
         }
-        assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"));
+        let inputs = section
+            .split("- **Inputs:**")
+            .nth(1)
+            .and_then(|rest| rest.split("- **Result:**").next())
+            .unwrap_or_default();
+        let mut items = inputs.lines().filter(|line| line.starts_with("  - `"));
+        assert!(
+            items.all(|line| ["`: type ", "; unit ", ". Limits: "]
+                .iter()
+                .all(|part| line.contains(part))),
+            "{inputs}"
+        );
+        assert!(inputs.contains("\n  - `"), "{section}");
     }
     assert!(count >= 50, "{count}");
 }
@@ -125,5 +137,23 @@ fn no_factory_or_publish_state_text() {
         "ready for the",
     ] {
         assert!(!README.contains(text), "{text}");
+    }
+}
+
+// Given README.md, when its tables are listed, then none has four or more columns.
+#[test]
+fn no_table_has_four_or_more_columns() {
+    for line in README.lines().filter(|line| line.starts_with('|')) {
+        assert!(line.matches('|').count() <= 4, "{line}");
+    }
+}
+
+// Given the Rust blocks of README.md, when measured, then no line passes 72 characters.
+#[test]
+fn rust_code_lines_fit_the_narrow_column() {
+    for block in README.split("```rust\n").skip(1) {
+        for line in block.split("```").next().unwrap_or_default().lines() {
+            assert!(line.chars().count() <= 72, "{line}");
+        }
     }
 }
