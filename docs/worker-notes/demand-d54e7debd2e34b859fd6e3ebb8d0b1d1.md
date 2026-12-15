@@ -25,3 +25,4 @@ The gate rerun with writable temporary cache and runtime directories is progress
 The gate rerun with writable temporary cache and runtime directories is progressing; awaiting its final result.
 The gate rerun with writable temporary cache and runtime directories is progressing; awaiting its final result.
 The gate rerun with writable temporary cache and runtime directories is progressing; awaiting its final result.
+Final: release workflow and regression tests are complete; both focused tests and all 79 prerequisite tests passed. The full gate passed all stages before the Wine harness, which remains blocked by read-only /run/user/1000/wine even with temporary XDG cache and runtime overrides. No publishing, tagging, or pushing was performed.
