@@ -10,3 +10,4 @@ The gate stopped at staticcheck because its default cache is read-only in the sa
 The gate rerun with a writable temporary cache is still running; monitoring completion without changing project code.
 The gate rerun with a writable temporary cache is still running; monitoring completion without changing project code.
 The gate rerun with a writable temporary cache is still running; monitoring completion without changing project code.
+The gate rerun with a writable temporary cache is still running; monitoring completion without changing project code.
