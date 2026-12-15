@@ -22,3 +22,4 @@ The gate continues through the binding and package checks with the writable cach
 The second gate run passed through XLL lint, then Wine could not write under /run/user/1000; rerunning with both cache and runtime directories under the permitted temporary directory.
 The gate rerun with writable temporary cache and runtime directories is progressing; awaiting its final result.
 The gate rerun with writable temporary cache and runtime directories is progressing; awaiting its final result.
+The gate rerun with writable temporary cache and runtime directories is progressing; awaiting its final result.
