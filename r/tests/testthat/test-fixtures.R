@@ -44,7 +44,10 @@ within_bound <- function(got, row, eps, tiny) {
   close <- if (rule[1] == "elem") {
     all(abs(diff) <= factor * (eps * scale[finite] + tiny))
   } else {
-    sqrt(sum(diff^2)) <= factor * (eps * scale[1] + tiny)
+    # Scale by the largest difference so that the squares do not overflow.
+    top <- max(abs(diff), 0)
+    norm <- if (top == 0) 0 else top * sqrt(sum((diff / top)^2))
+    norm <= factor * (eps * scale[1] + tiny)
   }
   same_class && isTRUE(close)
 }
