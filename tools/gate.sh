@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
@@ -541,5 +541,16 @@ if ( retired_runner_check "$retired_dir" ) 2>/dev/null; then
 fi
 rm -rf "$retired_dir"
 retired_runner_check .github/workflows
+
+step "R: install r/ against the C library of capi/ and run testthat"
+for tool in R Rscript; do require_tool "$tool"; done
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-conv-capi
+mkdir -p target/r/lib
+RICEMATH_CONV_CPPFLAGS="-I\"$PWD/capi/include\"" \
+RICEMATH_CONV_LIBS="\"$PWD/target/release/libricemath_conv_capi.a\"" \
+  R CMD INSTALL --preclean --clean --library=target/r/lib r
+R_LIBS="$PWD/target/r/lib" RICEMATH_CONV_FIXTURES="$PWD/tests/fixtures" \
+  Rscript -e 'library(testthat); library(ricemathconv); test_dir("r/tests/testthat", package = "ricemathconv", load_package = "installed", stop_on_failure = TRUE)'
 
 printf '\nGATE GREEN\n'
