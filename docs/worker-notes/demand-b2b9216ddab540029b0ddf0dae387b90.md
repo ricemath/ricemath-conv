@@ -1,1 +1,2 @@
 Plan: cobol/ with copybooks, awk-prepared fixture replay (exact.tsv, values.tsv), COBOL test programs via cobc -x -j against capi static lib, gate step, README, page checker update.
+- 2026-12-17T21:01:58Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: cobol/copy/RMCONV-CODES.cpy, cobol/copy/RMCONV-COMPLEX.cpy, cobol/copy/RMCONV-DETAIL.cpy, cobol/tests/prepare.sh, cobol/tests/replay-exact.cob, cobol/tests/replay-values.cob, docs/worker-notes/demand-b2b9216ddab540029b0ddf0dae387b90.md.
