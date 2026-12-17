@@ -1,13 +1,5 @@
 //! Replay all public functions and write a deterministic JSON validation report.
 
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::panic,
-        clippy::indexing_slicing,
-        reason = "The shared fixture validator deliberately panics on failures and indexes decoded rows."
-    )
-)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 

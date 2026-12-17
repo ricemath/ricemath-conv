@@ -149,7 +149,7 @@ with warning, style, performance and portability checks. Exceptions use only
 The Wine harness provides the Excel callback, loads the actual XLL, checks all 31
 registrations and UDFs, and replays supported real-f64 fixture rows against core
 results. Complex, f32 and unsupported large-index rows are excluded by the existing
-replay routes. `docs.c` is included in `harness.c` so the same gate build also checks
+replay routes. `docs.inc` is included in `harness.c` so the same gate build also checks
 that every registered Excel ID has one function-table row and that the example
 below matches exported UDF results. A mismatch prints the first differing line.
 The generated fixtures remain unchanged.

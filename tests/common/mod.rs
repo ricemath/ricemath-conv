@@ -96,19 +96,25 @@ impl<S: Sample> Case<S> {
 /// A function under test. Implement `run` for a float function, `exact` for an exact one.
 pub(crate) trait Run {
     /// The outputs of a float row (the slice `out[..n]` that the function wrote).
-    fn run<S: Sample>(&self, c: &Case<S>) -> Result<Vec<S>, Error> {
-        panic!("no float function: {} samples", c.x.len())
+    fn run<S: Sample>(&self, _c: &Case<S>) -> Result<Vec<S>, Error> {
+        Err(Error::InvalidInput {
+            name: "function",
+            reason: "no float function",
+        })
     }
     /// The text of the result of an exact row, from its argument fields.
-    fn exact(&self, args: &[&str]) -> Result<String, Error> {
-        panic!("no exact function: {args:?}")
+    fn exact(&self, _args: &[&str]) -> Result<String, Error> {
+        Err(Error::InvalidInput {
+            name: "function",
+            reason: "no exact function",
+        })
     }
 }
 
 fn num(field: &str) -> f64 {
-    field
-        .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+    let value = field.parse::<f64>();
+    assert!(value.is_ok(), "bad number {field:?}: {value:?}");
+    value.unwrap_or_default()
 }
 
 fn list(field: &str) -> Vec<f64> {
@@ -121,9 +127,9 @@ fn list(field: &str) -> Vec<f64> {
 
 /// A `usize` field.
 pub(crate) fn usize_of(field: &str) -> usize {
-    field
-        .parse()
-        .unwrap_or_else(|e| panic!("bad usize {field:?}: {e}"))
+    let value = field.parse::<usize>();
+    assert!(value.is_ok(), "bad usize {field:?}: {value:?}");
+    value.unwrap_or_default()
 }
 
 /// The mode of a mode text (`full`, `same`, `valid`).
@@ -131,8 +137,10 @@ pub(crate) fn mode_of(field: &str) -> Mode {
     match field {
         "full" | "-" => Mode::Full,
         "same" => Mode::Same,
-        "valid" => Mode::Valid,
-        other => panic!("bad mode {other:?}"),
+        other => {
+            assert_eq!(other, "valid", "bad mode");
+            Mode::Valid
+        }
     }
 }
 
@@ -141,8 +149,10 @@ pub(crate) fn method_of(field: &str) -> Method {
     match field {
         "direct" => Method::Direct,
         "fft" => Method::Fft,
-        "overlap_add" => Method::OverlapAdd,
-        other => panic!("bad method {other:?}"),
+        other => {
+            assert_eq!(other, "overlap_add", "bad method");
+            Method::OverlapAdd
+        }
     }
 }
 
@@ -168,32 +178,43 @@ fn read(name: &str) -> String {
     let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
         .iter()
         .collect();
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    let text = fs::read_to_string(&path);
+    assert!(
+        text.is_ok(),
+        "{}: {:?}",
+        path.display(),
+        text.as_ref().err()
+    );
+    text.unwrap_or_default()
 }
 
 fn float_row(name: &str, l: &str) -> Row {
-    let f: Vec<&str> = l.split('\t').collect();
-    assert_eq!(f.len(), 13, "{name}: bad row {l:?}");
-    let (tol, factor) = f[10].split_once(':').unwrap_or(("-", "0"));
+    assert_eq!(l.split('\t').count(), 13, "{name}: bad row {l:?}");
+    let mut fields = l.split('\t');
+    let mut next = || fields.next().unwrap_or_default();
+    let (function, case, kind, mode, param) = (next(), next(), next(), next(), next());
+    let (x, k, out, error, o) = (next(), next(), next(), next(), next());
+    let (tol, scale, xr) = (next(), next(), next());
+    let (tol, factor) = tol.split_once(':').unwrap_or(("-", "0"));
     Row {
-        function: f[0].to_string(),
-        case: f[1].to_string(),
-        kind: f[2].to_string(),
-        mode: f[3].to_string(),
-        param: f[4].to_string(),
-        x: list(f[5]),
-        k: list(f[6]),
-        out: usize_of(f[7]),
-        error: (f[8] != "-").then(|| f[8].to_string()),
-        o: if f[9] == "-" { Vec::new() } else { list(f[9]) },
+        function: function.to_string(),
+        case: case.to_string(),
+        kind: kind.to_string(),
+        mode: mode.to_string(),
+        param: param.to_string(),
+        x: list(x),
+        k: list(k),
+        out: usize_of(out),
+        error: (error != "-").then(|| error.to_string()),
+        o: if o == "-" { Vec::new() } else { list(o) },
         tol: tol.to_string(),
         factor: num(factor),
-        scale: if f[11] == "-" {
+        scale: if scale == "-" {
             Vec::new()
         } else {
-            list(f[11])
+            list(scale)
         },
-        xr: (f[12] != "-").then(|| list(f[12])),
+        xr: (xr != "-").then(|| list(xr)),
     }
 }
 
@@ -222,14 +243,16 @@ pub(crate) fn exact_rows() -> Vec<ExactRow> {
     );
     lines
         .map(|l| {
-            let f: Vec<&str> = l.split('\t').collect();
-            assert_eq!(f.len(), 5, "exact.tsv: bad row {l:?}");
+            assert_eq!(l.split('\t').count(), 5, "exact.tsv: bad row {l:?}");
+            let mut fields = l.split('\t');
+            let mut next = || fields.next().unwrap_or_default();
+            let (function, args, error, value, x) = (next(), next(), next(), next(), next());
             (
-                f[0].to_string(),
-                f[1].to_string(),
-                (f[2] != "-").then(|| f[2].to_string()),
-                f[3].to_string(),
-                (f[4] != "-").then(|| f[4].to_string()),
+                function.to_string(),
+                args.to_string(),
+                (error != "-").then(|| error.to_string()),
+                value.to_string(),
+                (x != "-").then(|| x.to_string()),
             )
         })
         .collect()
@@ -238,21 +261,20 @@ pub(crate) fn exact_rows() -> Vec<ExactRow> {
 /// The samples of a list of values: real (one value each) or complex (re, im pairs).
 fn samples<S: Sample>(v: &[f64], complex: bool) -> Vec<S> {
     let r = |a: f64| S::Real::from_f64(a);
-    if complex {
-        v.chunks_exact(2)
-            .map(|p| S::from_complex(Complex::new(r(p[0]), r(p[1]))))
-            .collect()
-    } else {
-        v.iter()
-            .map(|&a| S::from_complex(Complex::new(r(a), r(0.0))))
-            .collect()
-    }
+    pairs(v, complex)
+        .into_iter()
+        .map(|(re, im)| S::from_complex(Complex::new(r(re), r(im))))
+        .collect()
 }
 
 /// The values of a list as complex `f64` pairs.
 fn pairs(v: &[f64], complex: bool) -> Vec<(f64, f64)> {
     if complex {
-        v.chunks_exact(2).map(|p| (p[0], p[1])).collect()
+        v.iter()
+            .step_by(2)
+            .zip(v.iter().skip(1).step_by(2))
+            .map(|(&re, &im)| (re, im))
+            .collect()
     } else {
         v.iter().map(|&a| (a, 0.0)).collect()
     }
@@ -339,59 +361,96 @@ fn float_checks<T: Float>(
         failures.push(format!("{at}: {} outputs, expected {}", y.len(), o.len()));
         return;
     }
-    let unit = |s: f64| T::EPSILON.to_f64() * s + T::MIN_POSITIVE.to_f64();
-    let fin = |v: (f64, f64)| v.0.is_finite() && v.1.is_finite();
     for (i, (&yi, &oi)) in y.iter().zip(o.iter()).enumerate() {
-        if !fin(oi) && !same_class(yi, oi, complex) {
+        if !finite(oi) && !same_class(yi, oi, complex) {
             failures.push(format!(
                 "{at}: output {i}: got {yi:?}, expected class {oi:?}"
             ));
         }
     }
     let xr = r.xr.as_ref().map(|v| pairs(v, complex));
-    if xr.is_some() {
+    if let Some(xv) = &xr {
+        assert!(xv.len() >= o.len(), "{at}: short route X column");
         report.x_rows += 1;
     }
     if r.tol == "elem" {
-        for (i, (&yi, &oi)) in y
-            .iter()
-            .zip(o.iter())
-            .enumerate()
-            .filter(|(_, (_, o))| fin(**o))
-        {
-            let bound = r.factor * unit(r.scale[i]);
-            let e = norm(&[diff(yi, oi)]);
-            report.worst = report.worst.max(e / unit(r.scale[i]));
-            if !within(e, bound) {
-                failures.push(format!(
-                    "{at}: route O: output {i}: got {yi:?}, oracle {oi:?}, error {e:e}, bound {bound:e}"
-                ));
-            }
-            if let Some(xv) = &xr {
-                let lim = bound + norm(&[diff(xv[i], oi)]);
-                if !within(norm(&[diff(yi, xv[i])]), lim) {
-                    failures.push(format!(
-                        "{at}: route X: output {i}: got {yi:?}, x {:?}",
-                        xv[i]
-                    ));
-                }
-            }
-        }
+        elem_checks::<T>(r, (y, &o, xr.as_deref()), report, failures, at);
     } else {
-        let keep: Vec<usize> = (0..o.len()).filter(|&i| fin(o[i])).collect();
-        let d: Vec<(f64, f64)> = keep.iter().map(|&i| diff(y[i], o[i])).collect();
-        let bound = r.factor * unit(r.scale[0]);
-        let e = norm(&d);
-        report.worst = report.worst.max(e / unit(r.scale[0]));
-        if !within(e, bound) {
-            failures.push(format!("{at}: route O: norm error {e:e}, bound {bound:e}"));
+        norm_checks::<T>(r, (y, &o, xr.as_deref()), report, failures, at);
+    }
+}
+
+/// The outputs, the route O values and the route X values of one row.
+type Values<'a> = (&'a [(f64, f64)], &'a [(f64, f64)], Option<&'a [(f64, f64)]>);
+
+/// True when both parts are finite.
+fn finite(v: (f64, f64)) -> bool {
+    v.0.is_finite() && v.1.is_finite()
+}
+
+/// One error unit of the type `T` at the scale `s`.
+fn unit<T: Float>(s: f64) -> f64 {
+    T::EPSILON.to_f64() * s + T::MIN_POSITIVE.to_f64()
+}
+
+/// The elementwise bound checks (`elem`).
+fn elem_checks<T: Float>(
+    r: &Row,
+    (y, o, xr): Values<'_>,
+    report: &mut Report,
+    failures: &mut Vec<String>,
+    at: &str,
+) {
+    assert!(r.scale.len() >= o.len(), "{at}: short scale column");
+    for (i, ((&yi, &oi), &scale)) in y.iter().zip(o).zip(&r.scale).enumerate() {
+        if !finite(oi) {
+            continue;
         }
-        if let Some(xv) = &xr {
-            let dx: Vec<(f64, f64)> = keep.iter().map(|&i| diff(xv[i], o[i])).collect();
-            let dy: Vec<(f64, f64)> = keep.iter().map(|&i| diff(y[i], xv[i])).collect();
-            if !within(norm(&dy), bound + norm(&dx)) {
-                failures.push(format!("{at}: route X: norm {:e}", norm(&dy)));
+        let bound = r.factor * unit::<T>(scale);
+        let e = norm(&[diff(yi, oi)]);
+        report.worst = report.worst.max(e / unit::<T>(scale));
+        if !within(e, bound) {
+            failures.push(format!(
+                "{at}: route O: output {i}: got {yi:?}, oracle {oi:?}, error {e:e}, bound {bound:e}"
+            ));
+        }
+        if let Some(&xi) = xr.and_then(|v| v.get(i)) {
+            let lim = bound + norm(&[diff(xi, oi)]);
+            if !within(norm(&[diff(yi, xi)]), lim) {
+                failures.push(format!("{at}: route X: output {i}: got {yi:?}, x {xi:?}"));
             }
+        }
+    }
+}
+
+/// The 2-norm bound checks (`norm`).
+fn norm_checks<T: Float>(
+    r: &Row,
+    (y, o, xr): Values<'_>,
+    report: &mut Report,
+    failures: &mut Vec<String>,
+    at: &str,
+) {
+    let d: Vec<(f64, f64)> = y
+        .iter()
+        .zip(o)
+        .filter(|(_, o)| finite(**o))
+        .map(|(&y, &o)| diff(y, o))
+        .collect();
+    assert!(!r.scale.is_empty(), "{at}: empty scale column");
+    let scale = r.scale.first().copied().unwrap_or_default();
+    let bound = r.factor * unit::<T>(scale);
+    let e = norm(&d);
+    report.worst = report.worst.max(e / unit::<T>(scale));
+    if !within(e, bound) {
+        failures.push(format!("{at}: route O: norm error {e:e}, bound {bound:e}"));
+    }
+    if let Some(xv) = xr {
+        let kept = || y.iter().zip(o).zip(xv).filter(|((_, o), _)| finite(**o));
+        let dx: Vec<(f64, f64)> = kept().map(|((_, &o), &x)| diff(x, o)).collect();
+        let dy: Vec<(f64, f64)> = kept().map(|((&y, _), &x)| diff(y, x)).collect();
+        if !within(norm(&dy), bound + norm(&dx)) {
+            failures.push(format!("{at}: route X: norm {:e}", norm(&dy)));
         }
     }
 }
@@ -435,8 +494,8 @@ fn probe() {
         param: "4".to_string(),
     };
     assert_eq!(
-        (c.block(), c.snr().to_bits(), c.k.len(), c.out),
-        (4, 4.0_f64.to_bits(), 1, 2)
+        (c.block(), c.snr().to_bits(), c.x.len(), c.k.len(), c.out),
+        (4, 4.0_f64.to_bits(), 2, 1, 2)
     );
     assert_eq!(c.mode, Mode::Same);
     assert_eq!(method_name(method_of("overlap_add")), "overlap_add");
