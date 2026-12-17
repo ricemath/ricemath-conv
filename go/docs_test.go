@@ -126,7 +126,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 var readmeSections = []string{"# conv", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
 
-func firstExample(t *testing.T) (code []string, output []string) {
+func firstExample(t *testing.T) (code, output []string) {
 	t.Helper()
 	source := string(must(os.ReadFile("example_test.go")))
 	_, part, _ := strings.Cut(source, "// docs:start\n")
@@ -258,7 +258,7 @@ func TestDocLinksAreRelativeOrHTTPS(t *testing.T) {
 func TestChangelogTopVersionIsVersion(t *testing.T) {
 	text := string(must(os.ReadFile("CHANGELOG.md")))
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("CHANGELOG.md top version is %v, want %s", m, Version)
 	}
 	if !strings.Contains(text, "go/v"+Version) {

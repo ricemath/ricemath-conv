@@ -1,0 +1,2 @@
+useDynLib(ricemathconv, .registration = TRUE)
+exportPattern("^conv_")

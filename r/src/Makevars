@@ -1,0 +1,3 @@
+# Set both variables to the C library of capi/ (see r/README.md).
+PKG_CPPFLAGS = $(RICEMATH_CONV_CPPFLAGS)
+PKG_LIBS = $(RICEMATH_CONV_LIBS) -ldl -lpthread -lm
