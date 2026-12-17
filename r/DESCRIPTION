@@ -1,0 +1,14 @@
+Package: ricemathconv
+Type: Package
+Title: Convolution, Correlation and Deconvolution of Sampled Signals
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"),
+    email = "info@ricemath.com")
+Description: Calls the C library of 'ricemath-conv' for direct, FFT and overlap-add
+    convolution and correlation, circular and stream filtering, and deconvolution.
+License: MIT | Apache License 2.0
+URL: https://github.com/ricemath/ricemath-conv
+Encoding: UTF-8
+SystemRequirements: the ricemath-conv C library (built with cargo), GNU make
+Suggests: testthat (>= 3.0.0)
+NeedsCompilation: yes
