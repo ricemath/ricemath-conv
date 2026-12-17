@@ -1,0 +1,14 @@
+name = "ricemath_conv"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Convolution, correlation, FFT convolution and Wiener deconvolution for Fortran, over the C library of ricemath-conv"
+homepage = "https://github.com/ricemath/ricemath-conv/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
+
+[library]
+source-dir = "src"
