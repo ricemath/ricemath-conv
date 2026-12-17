@@ -77,7 +77,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### convolve
 
-**In plain words:** Filters a signal with a set of weights. Use it to smooth measurements or model a known effect.
+**In plain words:** Combines nearby measurements with your chosen weights. Use it to smooth a record or apply a known filter.
 
 **Call:** `conv_convolve(x, k, mode = "full")`
 
@@ -87,7 +87,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### correlate
 
-**In plain words:** Scores how closely a pattern matches each part of a signal. Use it to find a repeated shape or a delay.
+**In plain words:** Shows where a known pattern matches your measurements. Use it to compare the pattern at each possible shift.
 
 **Call:** `conv_correlate(x, k, mode = "full")`
 
@@ -97,7 +97,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### fftconvolve
 
-**In plain words:** Filters a signal using frequency components. It can save time for long signals and long filters.
+**In plain words:** Applies your filter to a whole signal with a fast transform. Use it when direct filtering would need too many sums.
 
 **Call:** `conv_fftconvolve(x, k, mode = "full")`
 
@@ -107,7 +107,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### fftcorrelate
 
-**In plain words:** Matches a pattern using frequency components. It can save time for long signals and patterns.
+**In plain words:** Compares a pattern with a whole signal with a fast transform. Use it to search a long record for a match.
 
 **Call:** `conv_fftcorrelate(x, k, mode = "full")`
 
@@ -117,7 +117,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### oaconvolve
 
-**In plain words:** Filters a long signal in smaller groups and adds their overlapping parts. It suits a short filter applied to a long record.
+**In plain words:** Filters a long record in smaller pieces. Use it when the filter is short compared with the record.
 
 **Call:** `conv_oaconvolve(x, k, mode = "full")`
 
@@ -127,7 +127,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### oacorrelate
 
-**In plain words:** Finds pattern matches by processing a long signal in smaller groups. It suits a short pattern and a long record.
+**In plain words:** Searches a long record for a short pattern in smaller pieces. Use it to avoid one transform of the whole record.
 
 **Call:** `conv_oacorrelate(x, k, mode = "full")`
 
@@ -137,7 +137,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### convolve_auto
 
-**In plain words:** Chooses a suitable filtering method from the input sizes. Use it when you do not want to choose direct sums or frequency components yourself.
+**In plain words:** Applies your filter and chooses how to do the work. Use it when you want the library to choose a method from the input sizes.
 
 **Call:** `conv_convolve_auto(x, k, mode = "full")`
 
@@ -147,7 +147,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### correlate_auto
 
-**In plain words:** Chooses a suitable method for finding pattern matches from the input sizes.
+**In plain words:** Finds pattern matches and chooses how to do the work. Use it when you do not want to choose a comparison method.
 
 **Call:** `conv_correlate_auto(x, k, mode = "full")`
 
@@ -157,7 +157,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### circular_convolve
 
-**In plain words:** Filters a repeating signal, treating its end as joined to its start. A daily cycle can use this boundary.
+**In plain words:** Filters a repeating record. Use it when the end of the record must join its start.
 
 **Call:** `conv_circular_convolve(x, k)`
 
@@ -167,7 +167,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### circular_correlate
 
-**In plain words:** Finds a pattern in a repeating signal. A match can begin near the end and continue at the start.
+**In plain words:** Finds pattern matches in a repeating record. It also compares positions that cross the end of the record.
 
 **Call:** `conv_circular_correlate(x, k)`
 
@@ -177,7 +177,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### circular_convolve_2d
 
-**In plain words:** Filters a repeating grid, such as a tiled image. Each edge joins the opposite edge.
+**In plain words:** Filters a grid whose opposite edges join. Use it for a repeating surface or image.
 
 **Call:** `conv_circular_convolve_2d(x, k)`
 
@@ -187,7 +187,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### circular_correlate_2d
 
-**In plain words:** Finds a small pattern in a repeating grid. A match can cross an edge and continue on the other side.
+**In plain words:** Finds where a small pattern matches a repeating grid. Matches can cross either pair of opposite edges.
 
 **Call:** `conv_circular_correlate_2d(x, k)`
 
@@ -197,7 +197,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### convolve_batch
 
-**In plain words:** Applies one filter to several separate signals packed together. Each signal keeps its own start and end.
+**In plain words:** Filters several separate records with one set of weights. Use it when the records have different lengths.
 
 **Call:** `conv_convolve_batch(x, k, mode = "full")`
 
@@ -207,7 +207,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### correlate_batch
 
-**In plain words:** Looks for one pattern in several separate signals. It does not combine values across record edges.
+**In plain words:** Finds pattern matches in several separate records with one set of weights. Use it when the records have different lengths.
 
 **Call:** `conv_correlate_batch(x, k, mode = "full")`
 
@@ -217,7 +217,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### convolve_axis
 
-**In plain words:** Filters every row or every column of a grid. The other direction stays separate.
+**In plain words:** Filters each row or column of a grid separately. Use it when you want to work in only one direction.
 
 **Call:** `conv_convolve_axis(x, k, axis, mode = "full")`
 
@@ -227,7 +227,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### correlate_axis
 
-**In plain words:** Looks for one pattern along every row or every column of a grid.
+**In plain words:** Finds pattern matches in each row or column of a grid separately. Use it when you want to work in only one direction.
 
 **Call:** `conv_correlate_axis(x, k, axis, mode = "full")`
 
@@ -237,7 +237,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### overlap_save
 
-**In plain words:** Filters a complete record through small groups. It returns the start, middle, and ending tail.
+**In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
 
 **Call:** `conv_overlap_save(x, k, block)`
 
@@ -247,7 +247,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### direct_fir
 
-**In plain words:** Filters a complete record with direct sums and includes its ending tail.
+**In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
 
 **Call:** `conv_direct_fir(x, k)`
 
@@ -257,7 +257,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### wiener_deconvolve
 
-**In plain words:** Estimates the signal before a known circular filter changed it. A chosen signal-to-noise level limits noise growth.
+**In plain words:** Estimates a record before a known filter changed it. Use it when you know one noise level for the whole repeating record.
 
 **Call:** `conv_wiener_deconvolve(y, k, snr)`
 
@@ -267,7 +267,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### wiener_deconvolve_nsr
 
-**In plain words:** Recovers a signal while using a different noise level at each frequency. Use it when some frequencies are noisier than others.
+**In plain words:** Estimates a record before filtering with a different noise level for each frequency. Use it when some frequency ranges are noisier than others.
 
 **Call:** `conv_wiener_deconvolve_nsr(y, k, nsr)`
 
@@ -277,7 +277,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### tikhonov_gcv
 
-**In plain words:** Scores a smoothing strength used during signal recovery. Compare scores from several strengths to choose one.
+**In plain words:** Scores a smoothing setting for a blurred record. Compare scores for several settings when you need help choosing a strength.
 
 **Call:** `conv_tikhonov_gcv(y, k, lambda)`
 
@@ -287,7 +287,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### richardson_lucy
 
-**In plain words:** Improves an estimate through repeated corrections. Use it for nonnegative measurements affected by a known nonnegative filter.
+**In plain words:** Estimates a nonnegative record before a known filter spread it out. Use it when negative measurements have no meaning and you want repeated corrections.
 
 **Call:** `conv_richardson_lucy(y, k, iterations)`
 
@@ -297,7 +297,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### method_cost
 
-**In plain words:** Estimates the amount of work for a method. Use the estimate to compare choices for one problem size.
+**In plain words:** Estimates how much arithmetic a filter method will need. Use it to compare methods before you reserve work space.
 
 **Call:** `conv_method_cost(method, nx, nk, complex = FALSE)`
 
@@ -307,7 +307,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### choose_method
 
-**In plain words:** Chooses the method with the smallest estimated work.
+**In plain words:** Suggests a filter method from the record and filter sizes. Use it when you want a repeatable choice without timing runs.
 
 **Call:** `conv_choose_method(nx, nk, complex = FALSE, finite = TRUE)`
 
@@ -317,7 +317,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### output_len
 
-**In plain words:** Tells you how many output samples a filtering or pattern-matching call will make.
+**In plain words:** Tells you how much output space your chosen part of the result needs. Call it before you make the output buffer.
 
 **Call:** `conv_output_len(nx, nk, mode = "full")`
 
@@ -327,7 +327,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### fft_len
 
-**In plain words:** Finds a transform length large enough to keep the filter ends separate.
+**In plain words:** Tells you how long a transform must be to filter the whole record. Use it to understand the transform size before processing.
 
 **Call:** `conv_fft_len(nx, nk)`
 
@@ -337,7 +337,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### fft_scratch_len
 
-**In plain words:** Tells you how much temporary work space frequency filtering needs.
+**In plain words:** Tells you how much work space a whole-record transform needs. Use it before FFT or automatic filtering.
 
 **Call:** `conv_fft_scratch_len(nx, nk)`
 
@@ -347,7 +347,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### oa_block_len
 
-**In plain words:** Chooses the transform size for processing a long signal in groups.
+**In plain words:** Tells you the transform size for filtering in smaller pieces. Use it when you need to plan overlap-add work.
 
 **Call:** `conv_oa_block_len(nx, nk)`
 
@@ -357,7 +357,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### oa_scratch_len
 
-**In plain words:** Tells you how much temporary work space the grouped method needs.
+**In plain words:** Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add filtering.
 
 **Call:** `conv_oa_scratch_len(nx, nk)`
 
@@ -367,7 +367,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### stream_scratch_len
 
-**In plain words:** Tells you how much work space a stream filter needs for its largest input group.
+**In plain words:** Tells you how much work space a stream filter needs. Use it when you choose the largest input group you will send.
 
 **Call:** `conv_stream_scratch_len(nk, block)`
 
@@ -377,7 +377,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 ### wiener_scratch_len
 
-**In plain words:** Tells you how much work space signal recovery needs.
+**In plain words:** Tells you how much work space transform-based signal recovery needs. Call it before you reserve the recovery buffer.
 
 **Call:** `conv_wiener_scratch_len(ny)`
 
