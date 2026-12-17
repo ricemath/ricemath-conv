@@ -1,0 +1,2 @@
+- Plan: fortran/ fpm package (iso_c_binding module over capi), fixture replay test reading tests/fixtures/values.tsv, gate step, README, check_pages + under-construction edits.
+- fpm and gfortran are in ~/.local/rlang/bin; the gate PATH already has that folder.
