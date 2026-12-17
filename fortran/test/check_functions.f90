@@ -32,7 +32,7 @@ contains
   subroutine methods_agree()
     real(c_double) :: x(7), k(3)
     real(c_double), allocatable :: want(:), got(:)
-    integer :: st, mode
+    integer :: st, mode, i
     x = [(real(mod(i * 7, 11), c_double) - 4.5_c_double, i=1, 7)]
     k = [0.25_c_double, -1.5_c_double, 2.0_c_double]
     do mode = rm_full, rm_valid
@@ -75,7 +75,7 @@ contains
     real(c_double) :: x(3), none(0)
     real(c_double), allocatable :: y(:)
     character(len=200) :: msg
-    integer :: st
+    integer :: st, i
     x = [1.0_c_double, 2.0_c_double, 3.0_c_double]
     call rm_convolve(none, x, rm_full, y, st, msg)
     call expect(st == rm_invalid_input .and. size(y) == 0, "empty signal")

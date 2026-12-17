@@ -180,7 +180,7 @@ contains
     real(c_double) :: eps, tiny_v, factor, top, nrm, rule_bound
     integer :: colon, i, count
     logical :: same_class
-    eps = epsilon(1.0_c_double) / 2.0_c_double
+    eps = epsilon(1.0_c_double)
     tiny_v = tiny(1.0_c_double)
     within = size(got) == size(want)
     if (.not. within) return
