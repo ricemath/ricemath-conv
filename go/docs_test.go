@@ -124,7 +124,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 }
 
-var readmeSections = []string{"# conv", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
+var readmeSections = []string{"# conv", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## License"}
 
 func firstExample(t *testing.T) (code, output []string) {
 	t.Helper()

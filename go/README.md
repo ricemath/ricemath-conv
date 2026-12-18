@@ -2082,7 +2082,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 - Guide: https://github.com/ricemath/ricemath-conv/blob/HEAD/docs/go.md
 - How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md)
 
-## Licence
+## License
 
 The licence is MIT OR Apache-2.0, at your option. The texts are in [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 
