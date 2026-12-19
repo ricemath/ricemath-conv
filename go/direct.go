@@ -3,19 +3,19 @@ package conv
 // checkLinear returns (start, n) of the outputs of mode, checking in this
 // order: x and k not empty; k not longer than x for ModeValid (name "k"); the
 // full length fits in uint (NoValueError); out holds n samples (name "out").
-func checkLinear(nx, nk int, mode Mode, nout int) (int, int, error) {
-	if err := notEmpty("x", nx); err != nil {
-		return 0, 0, err
+func checkLinear(nx, nk int, mode Mode, nout int) (start, n int, err error) {
+	if xErr := notEmpty("x", nx); xErr != nil {
+		return 0, 0, xErr
 	}
-	if err := notEmpty("k", nk); err != nil {
-		return 0, 0, err
+	if kErr := notEmpty("k", nk); kErr != nil {
+		return 0, 0, kErr
 	}
 	if mode == ModeValid && nk > nx {
 		return 0, 0, invalid("k", "mode valid needs k.len() <= x.len()")
 	}
-	s, l, err := window(uint(nx), uint(nk), mode)
-	if err != nil {
-		return 0, 0, err
+	s, l, winErr := window(uint(nx), uint(nk), mode)
+	if winErr != nil {
+		return 0, 0, winErr
 	}
 	if outErr := atLeast("out", nout, int(l)); outErr != nil {
 		return 0, 0, outErr
