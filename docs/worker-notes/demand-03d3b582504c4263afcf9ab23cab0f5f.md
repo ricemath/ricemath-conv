@@ -15,3 +15,4 @@ Go cross builds and standalone module tests, C ABI/smoke/examples, and WebAssemb
 Perl checks passed, including the distribution build. The Python wheel built successfully; the gate is running its installed-package checks.
 Python package/native checks passed (343 tests plus wheel checks). MATLAB lint passed and Octave replay reports 3390 rows, 31 functions, 0 differences. Continuing the remaining binding checks.
 MATLAB/Octave checks passed. Excel type checking, lint, formatting, all 19 Node tests, and the add-in build passed. The gate has reached the Windows XLL build.
+The XLL cross build and C lint passed; the gate is running its UDF harness under Wine. No additional repository files have been edited.
