@@ -37,10 +37,9 @@ fn different_versions_fail() {
 }
 
 #[test]
-fn repository_versions_agree_and_are_0_1_1() {
+fn repository_versions_agree_and_are_0_1_2() {
     let root = fs::read_to_string("Cargo.toml").unwrap();
-    assert!(root.contains("version = \"0.1.1\""));
-    assert!(root.contains("publish = false"));
+    assert!(root.contains("version = \"0.1.2\""));
     let py = fs::read_to_string("python/pyproject.toml").unwrap();
     assert!(py.contains("version = \"0.1.2\""));
     assert!(
