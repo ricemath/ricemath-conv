@@ -12,3 +12,4 @@ Writable temporary caches resolved the staticcheck failure; golangci-lint report
 - 2026-12-20T16:51:45Z launcher: no commit for 60 s; 306 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/npm.yml, .github/workflows/release.yml, docs/worker-notes/demand-03d3b582504c4263afcf9ab23cab0f5f.md.
 Go race tests passed; cross builds are still running. No further edits to the three workflows have been necessary.
 Go cross builds and standalone module tests, C ABI/smoke/examples, and WebAssembly examples passed. The gate has reached Perl checks with the temporary cache workaround.
+Perl checks passed, including the distribution build. The Python wheel built successfully; the gate is running its installed-package checks.
