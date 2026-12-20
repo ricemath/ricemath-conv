@@ -10,3 +10,4 @@ The standard Rust tests and doctests passed, and the generated validation report
 The gate passed Rust/std/no_std tests, docs, and the microcontroller build, then failed on staticcheck's read-only default cache. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
 Writable temporary caches resolved the staticcheck failure; golangci-lint reports 0 issues. The gate is continuing through Go and language binding checks.
 - 2026-12-20T16:51:45Z launcher: no commit for 60 s; 306 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/npm.yml, .github/workflows/release.yml, docs/worker-notes/demand-03d3b582504c4263afcf9ab23cab0f5f.md.
+Go race tests passed; cross builds are still running. No further edits to the three workflows have been necessary.
