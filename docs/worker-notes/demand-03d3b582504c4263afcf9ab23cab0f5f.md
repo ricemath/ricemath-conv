@@ -6,3 +6,4 @@ This required session record is the only change outside the workflow uses lines.
 Updated all 11 pins; the focused Node suite passed 79/79 tests. The full offline gate is running; no workflow inputs or fixture strings were changed.
 Diff validation confirms exactly 11 uses-line changes and no old checkout/setup pins. A byte comparison failed because command output was truncated; git diff --exit-code confirms the prerequisite fixture is unchanged. Gate has passed lint checks and reached cargo tests.
 - 2026-12-20T16:49:41Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/npm.yml, .github/workflows/release.yml, docs/worker-notes/demand-03d3b582504c4263afcf9ab23cab0f5f.md.
+The standard Rust tests and doctests passed, and the generated validation report matches. The gate is now building and testing no_std mode; no source changes are needed.
