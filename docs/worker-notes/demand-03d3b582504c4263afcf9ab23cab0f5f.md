@@ -1,0 +1,5 @@
+Read PLAN.md, AGENTS.md, and PROVENANCE.md; the checkout starts clean.
+Replace the 11 specified action pins in the three workflows with the supplied SHA and version pairs.
+Preserve all workflow inputs and prerequisite fixture strings.
+Run the existing Node regression tests and the declared offline project gate; inspect the final diff.
+This required session record is the only change outside the workflow uses lines.
