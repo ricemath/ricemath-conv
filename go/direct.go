@@ -4,11 +4,11 @@ package conv
 // order: x and k not empty; k not longer than x for ModeValid (name "k"); the
 // full length fits in uint (NoValueError); out holds n samples (name "out").
 func checkLinear(nx, nk int, mode Mode, nout int) (start, n int, err error) {
-	if err := notEmpty("x", nx); err != nil {
-		return 0, 0, err
+	if xErr := notEmpty("x", nx); xErr != nil {
+		return 0, 0, xErr
 	}
-	if err := notEmpty("k", nk); err != nil {
-		return 0, 0, err
+	if kErr := notEmpty("k", nk); kErr != nil {
+		return 0, 0, kErr
 	}
 	if mode == ModeValid && nk > nx {
 		return 0, 0, invalid("k", "mode valid needs k.len() <= x.len()")
