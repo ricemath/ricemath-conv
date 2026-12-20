@@ -9,7 +9,7 @@ use Symbol                      qw(qualify_to_ref);
 use Math::RiceMath::Conv::Error ();
 use Math::RiceMath::Conv::FFI   ();
 
-our $VERSION   = 'v0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = ();
 
 # Row: name, argument names, C argument order if different.
@@ -148,7 +148,7 @@ Math::RiceMath::Conv - Discrete convolution, correlation and signal recovery
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

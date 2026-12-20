@@ -7,7 +7,7 @@ use Cwd                         qw(abs_path);
 use File::Spec                  ();
 use Math::RiceMath::Conv::Error ();
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 # Record layouts of the C header, built on first use (FFI::Platypus may be absent).
 

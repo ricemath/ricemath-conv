@@ -111,6 +111,7 @@ fn each_function_section_has_all_labels() {
 // Given the head, when README.md is read, then it has dated release notes and the footer.
 #[test]
 fn release_notes_and_footer_are_present() {
+    assert!(README.contains("**0.1.2 \u{2014} 2026-12-14**"));
     assert!(README.contains("**0.1.1 \u{2014} 2026-12-08**"));
     assert!(README.contains("**0.1.0 \u{2014} 2026-12-07**"));
     assert!(README.contains("CHANGELOG.md"));

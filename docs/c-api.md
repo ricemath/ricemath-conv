@@ -1588,7 +1588,7 @@ invalid_input
   | Name | C type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
   | none | none | none | The function takes no argument. | none |
-- **Result:** `const char *`. A static text such as `0.1.1`. Do not free it.
+- **Result:** `const char *`. A static text such as `0.1.2`. Do not free it.
 - **Errors:** None. The function cannot fail.
 - **Example:**
 
@@ -1597,7 +1597,7 @@ printf("%s\n", rm_conv_version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It returns the version of the crate that built the library.
@@ -1685,7 +1685,7 @@ Then run `sha256sum -c SHA256SUMS.txt`.
 
 ## Release notes
 
-The C library has no registry release. It is built from a checkout. The library version (`rm_conv_version`) is `0.1.1`. The change log has no entry that is only about C. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blob/main/CHANGELOG.md).
+The C library has no registry release. It is built from a checkout. The library version (`rm_conv_version`) is `0.1.2`. The change log has no entry that is only about C. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blob/main/CHANGELOG.md).
 
 ## Help
 
@@ -1699,7 +1699,7 @@ Ask a question or report a fault on [the issues page](https://github.com/ricemat
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-version 0.1.1
+version 0.1.2
 convolve code 0
 convolve: 0.5 1.25 2 2.75 1
 fftconvolve code 0

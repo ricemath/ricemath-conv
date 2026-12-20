@@ -2059,7 +2059,7 @@ The Go package follows the steps of the Rust code, but it can differ from Rust i
 
 ## Versions
 
-Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate that this module ports. Version 0 makes no stability promise: the API can change before version 1. The list of changes is in [CHANGELOG.md](CHANGELOG.md).
+Each release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.2`. The version is the version of the Rust crate that this module ports. Version 0 makes no stability promise: the API can change before version 1. The list of changes is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Release notes
 
