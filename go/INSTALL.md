@@ -13,7 +13,7 @@ Run this command in your module:
 go get ricemath.com/conv@latest
 ```
 
-To use a fixed version, run `go get ricemath.com/conv@v0.1.1`.
+To use a fixed version, run `go get ricemath.com/conv@v0.1.2`.
 
 Import the package. Its name is `conv`:
 

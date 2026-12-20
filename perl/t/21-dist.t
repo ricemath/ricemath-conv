@@ -52,7 +52,7 @@ subtest 'Given a copy of the dist, when built, then the dist checks pass' => sub
     }
     my @tarballs = glob "$copy/Math-RiceMath-Conv-*.tar.gz";
     is scalar @tarballs, 1, 'make dist wrote one tarball';
-    like $tarballs[0], qr{/Math-RiceMath-Conv-v0\.1\.1\.tar\.gz\z}x, 'tarball is named for v0.1.1';
+    like $tarballs[0], qr{/Math-RiceMath-Conv-v0\.1\.2\.tar\.gz\z}x, 'tarball is named for v0.1.2';
 };
 
 done_testing;

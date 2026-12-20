@@ -42,7 +42,7 @@ fn repository_versions_agree_and_are_0_1_1() {
     assert!(root.contains("version = \"0.1.1\""));
     assert!(root.contains("publish = false"));
     let py = fs::read_to_string("python/pyproject.toml").unwrap();
-    assert!(py.contains("version = \"0.1.1\""));
+    assert!(py.contains("version = \"0.1.2\""));
     assert!(
         Command::new("bash")
             .arg("tools/check_python_version.sh")

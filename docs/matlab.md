@@ -1093,7 +1093,7 @@ fprintf('%s\n', ricemath.conv.version());
 Printed:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It returns the version text of the C library.
@@ -1278,7 +1278,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 The gateway passes samples to the same C functions as the other bindings. See the [C page](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md).
 Buffers and sample counts from C are managed by the gateway. Streaming calls start with zero history on each call. No stream state stays between calls.
-`build_pkg` copies the source, wrappers, prebuilt MEX file, DESCRIPTION, both licence files and an INDEX into a staging folder. It removes the staging folder on success or failure and returns `ricemath-conv-0.1.1.tar.gz`.
+`build_pkg` copies the source, wrappers, prebuilt MEX file, DESCRIPTION, both licence files and an INDEX into a staging folder. It removes the staging folder on success or failure and returns `ricemath-conv-0.1.2.tar.gz`.
 Generated files in `matlab/generated` must never be hand edited. `python3 -I tools/matlab/gen_mex.py --check` checks them. MATLAB lint exceptions use only `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 The gate does not run MATLAB. It builds the MEX file and runs every `matlab/tests/test_*.m` in Octave:
 
@@ -1320,7 +1320,7 @@ fprintf('output_len status %.12g: %s\n', err.status, err.message);
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-version 0.1.1
+version 0.1.2
 convolve: 0.5 1.25 2 2.75 1
 fftconvolve same: 0.5 1.25 2 2.75
 circular_correlate: 1 1.75 2.5 2.25

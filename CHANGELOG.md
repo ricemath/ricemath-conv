@@ -6,6 +6,16 @@ For packages built from this checkout, use the build steps on the
 These packages have no registry release listed here.
 Go is not released: `go get` does not work yet.
 
+## Python 0.1.2 — 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+## Rust 0.1.2 — 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## Python 0.1.1 — 2026-12-13
 
 - Install the Python package as `pyrmathconv` from PyPI.

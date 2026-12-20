@@ -124,7 +124,7 @@ console.log(m.version);
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It compiles and starts the WebAssembly module and finds each function number by name.

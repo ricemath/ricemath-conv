@@ -63,7 +63,7 @@ subtest 'Given Cargo.toml, when compared, then VERSION agrees' => sub {
 subtest 'Given the version, when checked, then it is a strict CPAN version' => sub {
     require version;
     ok version::is_strict($Math::RiceMath::Conv::VERSION), 'version::is_strict is true';
-    is $Math::RiceMath::Conv::VERSION, 'v0.1.1', 'version is v0.1.1';
+    is $Math::RiceMath::Conv::VERSION, 'v0.1.2', 'version is v0.1.2';
 };
 
 subtest 'Given the CPAN workflow, when inspected, then release uploads are tag-only' => sub {
