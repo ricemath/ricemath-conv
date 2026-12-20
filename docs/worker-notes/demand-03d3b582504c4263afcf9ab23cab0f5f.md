@@ -13,3 +13,4 @@ Writable temporary caches resolved the staticcheck failure; golangci-lint report
 Go race tests passed; cross builds are still running. No further edits to the three workflows have been necessary.
 Go cross builds and standalone module tests, C ABI/smoke/examples, and WebAssembly examples passed. The gate has reached Perl checks with the temporary cache workaround.
 Perl checks passed, including the distribution build. The Python wheel built successfully; the gate is running its installed-package checks.
+Python package/native checks passed (343 tests plus wheel checks). MATLAB lint passed and Octave replay reports 3390 rows, 31 functions, 0 differences. Continuing the remaining binding checks.
