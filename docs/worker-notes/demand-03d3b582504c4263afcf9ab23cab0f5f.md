@@ -16,3 +16,5 @@ Perl checks passed, including the distribution build. The Python wheel built suc
 Python package/native checks passed (343 tests plus wheel checks). MATLAB lint passed and Octave replay reports 3390 rows, 31 functions, 0 differences. Continuing the remaining binding checks.
 MATLAB/Octave checks passed. Excel type checking, lint, formatting, all 19 Node tests, and the add-in build passed. The gate has reached the Windows XLL build.
 The XLL cross build and C lint passed; the gate is running its UDF harness under Wine. No additional repository files have been edited.
+XLL harness passed: 31 registrations, 2634 replayed fixture rows, 0 differences and 0 failures. Publishing workflow checks passed; the gate is now running R package tests.
+Finished: the full offline gate exited 0 with GATE GREEN using writable temporary caches. Focused prerequisite tests passed 79/79. Final scope is the 11 requested workflow uses-line replacements plus this required session record; inputs and fixture strings are unchanged.
