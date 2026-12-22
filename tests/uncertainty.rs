@@ -4,6 +4,10 @@ use ricemath_conv::uncertainty::*;
 use ricemath_conv::wiener::{tikhonov_gcv, wiener_deconvolve};
 use ricemath_conv::{Complex, Error, Mode};
 
+fn sd<'a>(std_dev: &'a [f64], std_dev_k: &'a [f64]) -> StdDevs<'a, f64> {
+    StdDevs { std_dev, std_dev_k }
+}
+
 /// Test numbers made by a formula.
 fn signal(n: usize, a: f64) -> Vec<f64> {
     (0..n)
@@ -53,12 +57,20 @@ fn direct_and_fft_variances_agree_with_the_definition() {
     let (mut o1, mut s1) = (vec![0.0; n], vec![0.0; n]);
     let (mut o2, mut s2) = (vec![0.0; n], vec![0.0; n]);
     let (mut o3, mut s3) = (vec![0.0; n], vec![0.0; n]);
-    convolve_u(&x, &k, &sx, &sk, Mode::Full, &mut o1, &mut s1, &mut work).unwrap();
+    convolve_u(
+        &x,
+        &k,
+        sd(&sx, &sk),
+        Mode::Full,
+        &mut o1,
+        &mut s1,
+        &mut work,
+    )
+    .unwrap();
     fftconvolve_u(
         &x,
         &k,
-        &sx,
-        &sk,
+        sd(&sx, &sk),
         Mode::Full,
         &mut o2,
         &mut s2,
@@ -69,8 +81,7 @@ fn direct_and_fft_variances_agree_with_the_definition() {
     oaconvolve_u(
         &x,
         &k,
-        &sx,
-        &sk,
+        sd(&sx, &sk),
         Mode::Full,
         &mut o3,
         &mut s3,
@@ -110,13 +121,13 @@ fn modes_and_correlation_agree_between_forms() {
         let mut r = vec![vec![0.0; n]; 6];
         let (a, b) = r.split_at_mut(3);
         let (o, s) = (&mut a[0], &mut b[0]);
-        correlate_u(&x, &k, &sx, &sk, mode, o, s, &mut work).unwrap();
+        correlate_u(&x, &k, sd(&sx, &sk), mode, o, s, &mut work).unwrap();
         let direct = s.clone();
         let (o, s) = (&mut a[1], &mut b[1]);
-        fftcorrelate_u(&x, &k, &sx, &sk, mode, o, s, &mut work, &mut sc).unwrap();
+        fftcorrelate_u(&x, &k, sd(&sx, &sk), mode, o, s, &mut work, &mut sc).unwrap();
         close(s, &direct, 1e-9);
         let (o, s) = (&mut a[2], &mut b[2]);
-        oacorrelate_u(&x, &k, &sx, &sk, mode, o, s, &mut work, &mut sc2).unwrap();
+        oacorrelate_u(&x, &k, sd(&sx, &sk), mode, o, s, &mut work, &mut sc2).unwrap();
         close(s, &direct, 1e-9);
     }
     // Full correlation = full convolution with the reversed kernel: the definition.
@@ -129,7 +140,7 @@ fn modes_and_correlation_agree_between_forms() {
     let n = want.len();
     let mut work = vec![0.0; u_work_len(x.len(), k.len(), Mode::Full).unwrap()];
     let (mut o, mut s) = (vec![0.0; n], vec![0.0; n]);
-    correlate_u(&x, &k, &sx, &sk, Mode::Full, &mut o, &mut s, &mut work).unwrap();
+    correlate_u(&x, &k, sd(&sx, &sk), Mode::Full, &mut o, &mut s, &mut work).unwrap();
     close(&s, &want, 1e-12);
 }
 
@@ -152,9 +163,9 @@ fn circular_variance_matches_the_definition_and_zero_gives_zero() {
     let want: Vec<f64> = want.iter().map(|v| v.sqrt()).collect();
     let mut work = vec![0.0; 3 * n + 2 * k.len()];
     let (mut o, mut s) = (vec![0.0; n], vec![1.0; n]);
-    circular_convolve_u(&x, &k, &sx, &sk, &mut o, &mut s, &mut work).unwrap();
+    circular_convolve_u(&x, &k, sd(&sx, &sk), &mut o, &mut s, &mut work).unwrap();
     close(&s, &want, 1e-12);
-    circular_convolve_u(&x, &k, &[0.0], &[0.0], &mut o, &mut s, &mut work).unwrap();
+    circular_convolve_u(&x, &k, sd(&[0.0], &[0.0]), &mut o, &mut s, &mut work).unwrap();
     assert!(s.iter().all(|v| *v == 0.0));
 }
 
@@ -171,7 +182,7 @@ fn bad_std_dev_names_std_dev() {
     let mut work = vec![0.0; 200];
     let (mut o, mut s) = (vec![0.0; 50], vec![0.0; 50]);
     let mut call =
-        |a: &[f64], b: &[f64]| convolve_u(&x, &k, a, b, Mode::Full, &mut o, &mut s, &mut work);
+        |a: &[f64], b: &[f64]| convolve_u(&x, &k, sd(a, b), Mode::Full, &mut o, &mut s, &mut work);
     assert_eq!(bad_name(call(&[-1.0], &sk)), "std_dev");
     assert_eq!(bad_name(call(&[f64::NAN], &sk)), "std_dev");
     assert_eq!(bad_name(call(&[f64::INFINITY], &sk)), "std_dev");

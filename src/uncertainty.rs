@@ -45,6 +45,15 @@ use crate::overlap_add::{oaconvolve, oacorrelate};
 use crate::sample::Sample;
 use crate::wiener::{tikhonov_gcv, wiener_deconvolve, wiener_deconvolve_nsr};
 
+/// The standard uncertainties of the signal and of the kernel (see the module text).
+#[derive(Clone, Copy, Debug)]
+pub struct StdDevs<'a, S> {
+    /// Standard uncertainty of each sample of the signal, or one value for all.
+    pub std_dev: &'a [S],
+    /// Standard uncertainty of each sample of the kernel, or one value for all.
+    pub std_dev_k: &'a [S],
+}
+
 /// Length of the `work` slice of the convolution and correlation `_u` functions.
 ///
 /// # Errors
@@ -75,7 +84,8 @@ fn check_sd<S: Sample<Real = S> + Float>(
 }
 
 fn sd_at<S: Sample<Real = S> + Float>(sd: &[S], i: usize) -> S {
-    if sd.len() == 1 { sd[0] } else { sd[i] }
+    let at = if sd.len() == 1 { 0 } else { i };
+    sd.get(at).copied().unwrap_or(<S as Float>::ZERO)
 }
 
 fn clamp_sqrt<S: Sample<Real = S> + Float>(v: S) -> S {
@@ -90,8 +100,7 @@ fn clamp_sqrt<S: Sample<Real = S> + Float>(v: S) -> S {
 fn variance<S, Op>(
     x: &[S],
     k: &[S],
-    sx: &[S],
-    sk: &[S],
+    sd: StdDevs<'_, S>,
     nout: usize,
     out_std: &mut [S],
     work: &mut [S],
@@ -101,6 +110,7 @@ where
     S: Sample<Real = S> + Float,
     Op: FnMut(&[S], &[S], &mut [S]) -> Result<usize, Error>,
 {
+    let (sx, sk) = (sd.std_dev, sd.std_dev_k);
     check_sd("std_dev", sx, x.len())?;
     check_sd("std_dev_k", sk, k.len())?;
     at_least("out_std", out_std.len(), nout)?;
@@ -110,15 +120,15 @@ where
     let (b1, r) = r.split_at_mut(k.len());
     let (b2, r) = r.split_at_mut(k.len());
     let t = r.split_at_mut(nout).0;
-    for (i, (p, q)) in a1.iter_mut().zip(a2.iter_mut()).enumerate() {
+    for (i, ((p, q), v)) in a1.iter_mut().zip(a2.iter_mut()).zip(x).enumerate() {
         let s = sd_at(sx, i);
         *p = s * s;
-        *q = x[i] * x[i];
+        *q = *v * *v;
     }
-    for (i, (p, q)) in b1.iter_mut().zip(b2.iter_mut()).enumerate() {
+    for (i, ((p, q), v)) in b1.iter_mut().zip(b2.iter_mut()).zip(k).enumerate() {
         let s = sd_at(sk, i);
         *q = s * s;
-        *p = k[i] * k[i] + s * s;
+        *p = *v * *v + s * s;
     }
     op(a1, b1, t)?;
     op(a2, b2, out_std)?;
@@ -135,15 +145,14 @@ where
 pub fn convolve_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
-    std_dev: &[S],
-    std_dev_k: &[S],
+    sd: StdDevs<'_, S>,
     mode: Mode,
     out: &mut [S],
     out_std: &mut [S],
     work: &mut [S],
 ) -> Result<usize, Error> {
     let n = convolve(x, k, mode, out)?;
-    variance(x, k, std_dev, std_dev_k, n, out_std, work, |a, b, o| {
+    variance(x, k, sd, n, out_std, work, |a, b, o| {
         convolve(a, b, mode, o)
     })
 }
@@ -155,15 +164,14 @@ pub fn convolve_u<S: Sample<Real = S> + Float>(
 pub fn correlate_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
-    std_dev: &[S],
-    std_dev_k: &[S],
+    sd: StdDevs<'_, S>,
     mode: Mode,
     out: &mut [S],
     out_std: &mut [S],
     work: &mut [S],
 ) -> Result<usize, Error> {
     let n = correlate(x, k, mode, out)?;
-    variance(x, k, std_dev, std_dev_k, n, out_std, work, |a, b, o| {
+    variance(x, k, sd, n, out_std, work, |a, b, o| {
         correlate(a, b, mode, o)
     })
 }
@@ -175,8 +183,7 @@ pub fn correlate_u<S: Sample<Real = S> + Float>(
 pub fn fftconvolve_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
-    std_dev: &[S],
-    std_dev_k: &[S],
+    sd: StdDevs<'_, S>,
     mode: Mode,
     out: &mut [S],
     out_std: &mut [S],
@@ -184,7 +191,7 @@ pub fn fftconvolve_u<S: Sample<Real = S> + Float>(
     scratch: &mut [Complex<S>],
 ) -> Result<usize, Error> {
     let n = fftconvolve(x, k, mode, out, scratch)?;
-    variance(x, k, std_dev, std_dev_k, n, out_std, work, |a, b, o| {
+    variance(x, k, sd, n, out_std, work, |a, b, o| {
         fftconvolve(a, b, mode, o, scratch)
     })
 }
@@ -196,8 +203,7 @@ pub fn fftconvolve_u<S: Sample<Real = S> + Float>(
 pub fn fftcorrelate_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
-    std_dev: &[S],
-    std_dev_k: &[S],
+    sd: StdDevs<'_, S>,
     mode: Mode,
     out: &mut [S],
     out_std: &mut [S],
@@ -205,7 +211,7 @@ pub fn fftcorrelate_u<S: Sample<Real = S> + Float>(
     scratch: &mut [Complex<S>],
 ) -> Result<usize, Error> {
     let n = fftcorrelate(x, k, mode, out, scratch)?;
-    variance(x, k, std_dev, std_dev_k, n, out_std, work, |a, b, o| {
+    variance(x, k, sd, n, out_std, work, |a, b, o| {
         fftcorrelate(a, b, mode, o, scratch)
     })
 }
@@ -217,8 +223,7 @@ pub fn fftcorrelate_u<S: Sample<Real = S> + Float>(
 pub fn oaconvolve_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
-    std_dev: &[S],
-    std_dev_k: &[S],
+    sd: StdDevs<'_, S>,
     mode: Mode,
     out: &mut [S],
     out_std: &mut [S],
@@ -226,7 +231,7 @@ pub fn oaconvolve_u<S: Sample<Real = S> + Float>(
     scratch: &mut [Complex<S>],
 ) -> Result<usize, Error> {
     let n = oaconvolve(x, k, mode, out, scratch)?;
-    variance(x, k, std_dev, std_dev_k, n, out_std, work, |a, b, o| {
+    variance(x, k, sd, n, out_std, work, |a, b, o| {
         oaconvolve(a, b, mode, o, scratch)
     })
 }
@@ -238,8 +243,7 @@ pub fn oaconvolve_u<S: Sample<Real = S> + Float>(
 pub fn oacorrelate_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
-    std_dev: &[S],
-    std_dev_k: &[S],
+    sd: StdDevs<'_, S>,
     mode: Mode,
     out: &mut [S],
     out_std: &mut [S],
@@ -247,7 +251,7 @@ pub fn oacorrelate_u<S: Sample<Real = S> + Float>(
     scratch: &mut [Complex<S>],
 ) -> Result<usize, Error> {
     let n = oacorrelate(x, k, mode, out, scratch)?;
-    variance(x, k, std_dev, std_dev_k, n, out_std, work, |a, b, o| {
+    variance(x, k, sd, n, out_std, work, |a, b, o| {
         oacorrelate(a, b, mode, o, scratch)
     })
 }
@@ -259,14 +263,13 @@ pub fn oacorrelate_u<S: Sample<Real = S> + Float>(
 pub fn circular_convolve_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
-    std_dev: &[S],
-    std_dev_k: &[S],
+    sd: StdDevs<'_, S>,
     out: &mut [S],
     out_std: &mut [S],
     work: &mut [S],
 ) -> Result<usize, Error> {
     let n = circular_convolve(x, k, out)?;
-    variance(x, k, std_dev, std_dev_k, n, out_std, work, |a, b, o| {
+    variance(x, k, sd, n, out_std, work, |a, b, o| {
         circular_convolve(a, b, o)
     })
 }
@@ -278,14 +281,13 @@ pub fn circular_convolve_u<S: Sample<Real = S> + Float>(
 pub fn circular_correlate_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
-    std_dev: &[S],
-    std_dev_k: &[S],
+    sd: StdDevs<'_, S>,
     out: &mut [S],
     out_std: &mut [S],
     work: &mut [S],
 ) -> Result<usize, Error> {
     let n = circular_correlate(x, k, out)?;
-    variance(x, k, std_dev, std_dev_k, n, out_std, work, |a, b, o| {
+    variance(x, k, sd, n, out_std, work, |a, b, o| {
         circular_correlate(a, b, o)
     })
 }
@@ -315,10 +317,10 @@ where
     fft(a, w, true)?;
     let inv = <S as Float>::from_f64(1.0 / index_f64(n));
     let (s2, h2) = work.split_at_mut(n);
-    for (i, (p, q)) in s2.iter_mut().zip(h2.iter_mut()).enumerate() {
+    for (i, ((p, q), c)) in s2.iter_mut().zip(h2.iter_mut()).zip(a.iter()).enumerate() {
         let s = sd_at(sy, i);
         *p = s * s;
-        let h = a[i].re * inv;
+        let h = c.re * inv;
         *q = h * h;
     }
     circular_convolve(s2, h2, out_std)?;
@@ -352,8 +354,8 @@ pub fn wiener_deconvolve_u<S: Sample<Real = S> + Float>(
         k,
         std_dev,
         |_| lambda,
-        &mut out_std[..n],
-        &mut work[..2 * n],
+        out_std.split_at_mut(n).0,
+        work.split_at_mut(2 * n).0,
         scratch,
     )
 }
@@ -379,9 +381,9 @@ pub fn wiener_deconvolve_nsr_u<S: Sample<Real = S> + Float>(
     filter_variance(
         k,
         std_dev,
-        |f| nsr[f],
-        &mut out_std[..n],
-        &mut work[..2 * n],
+        |f| nsr.get(f).copied().unwrap_or(<S as Float>::ONE),
+        out_std.split_at_mut(n).0,
+        work.split_at_mut(2 * n).0,
         scratch,
     )
 }
@@ -421,7 +423,7 @@ pub fn tikhonov_gcv_u<S: Sample<Real = S> + Float>(
     for (p, q) in m.iter_mut().zip(a.iter()) {
         *p = q.re * inv;
     }
-    circular_convolve(y, &m[..n], &mut g[..n])?;
+    circular_convolve(y, m, g.split_at_mut(n).0)?;
     let mut var = <S as Float>::ZERO;
     for (i, v) in g.iter().take(n).enumerate() {
         let d = <S as Float>::from_f64(2.0 * index_f64(n)) * *v * sd_at(std_dev, i) / (tr * tr);
