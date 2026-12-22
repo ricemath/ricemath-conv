@@ -104,8 +104,6 @@ No sample spacing factor is applied. Recovery uses a kernel without units and ob
 
 Every function in the C header is callable. There are no callback or struct-result functions in this header.
 The error detail struct is exposed as the `ConvException.Detail` record.
-Rust-only types and their operations are absent from the real-valued C API:
-
 ### convolve
 
 **Call:** `long convolve(float[] x, float[] k, int mode, float[] out)`
@@ -703,6 +701,8 @@ Rust-only types and their operations are absent from the real-valued C API:
 **It fails when:** The length is zero, is not a power of two, or the work length exceeds `64-bit size_t`.
 
 **Method:** It counts two transform buffers and rotation factors.
+
+Rust-only types and their operations are absent from the real-valued C API.
 
 Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite
 
