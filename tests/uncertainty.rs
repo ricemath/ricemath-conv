@@ -11,7 +11,10 @@ fn sd<'a>(std_dev: &'a [f64], std_dev_k: &'a [f64]) -> StdDevs<'a, f64> {
 /// Test numbers made by a formula.
 fn signal(n: usize, a: f64) -> Vec<f64> {
     (0..n)
-        .map(|i| libm::sin(a * i as f64) + 0.3 * libm::cos(1.7 * a * i as f64) + 0.1)
+        .map(|i| {
+            let t = f64::from(u32::try_from(i).unwrap());
+            libm::sin(a * t) + 0.3 * libm::cos(1.7 * a * t) + 0.1
+        })
         .collect()
 }
 
@@ -38,8 +41,8 @@ fn close(a: &[f64], b: &[f64], tol: f64) {
 fn setup() -> (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) {
     let x = signal(37, 0.31);
     let k = signal(6, 0.9);
-    let sx: Vec<f64> = (0..37).map(|i| 0.05 + 0.01 * (i % 5) as f64).collect();
-    let sk: Vec<f64> = (0..6).map(|i| 0.02 * i as f64).collect();
+    let sx: Vec<f64> = (0..37).map(|i| 0.05 + 0.01 * f64::from(i % 5)).collect();
+    let sk: Vec<f64> = (0..6).map(|i| 0.02 * f64::from(i)).collect();
     (x, k, sx, sk)
 }
 
@@ -152,11 +155,12 @@ fn circular_variance_matches_the_definition_and_zero_gives_zero() {
     let sx = [0.1];
     let sk = [0.05, 0.0, 0.02];
     let mut want = vec![0.0; n];
-    for m in 0..n {
-        for i in 0..n {
+    for (m, variance) in want.iter_mut().enumerate() {
+        for (i, value) in x.iter().enumerate() {
             let j = (m + n - i) % n;
             if j < k.len() {
-                want[m] += 0.01 * k[j] * k[j] + x[i] * x[i] * sk[j] * sk[j] + 0.01 * sk[j] * sk[j];
+                *variance +=
+                    0.01 * k[j] * k[j] + value * value * sk[j] * sk[j] + 0.01 * sk[j] * sk[j];
             }
         }
     }
@@ -198,7 +202,10 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
+        let bits = self.0 >> 11;
+        let high = f64::from(u32::try_from(bits >> 32).unwrap());
+        let low = f64::from(u32::try_from(bits & 0xffff_ffff).unwrap());
+        (high * 4_294_967_296.0 + low + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
@@ -212,7 +219,9 @@ fn wiener_uncertainty_matches_columns_and_monte_carlo() {
     let y = signal(n, 0.5);
     let k = [1.0, 0.5, 0.25];
     let snr = 50.0;
-    let sy: Vec<f64> = (0..n).map(|i| 0.05 + 0.02 * (i % 3) as f64).collect();
+    let sy: Vec<f64> = (0..n)
+        .map(|i| 0.05 + 0.02 * f64::from(u32::try_from(i % 3).unwrap()))
+        .collect();
     let mut sc = vec![Complex::ZERO; wiener_scratch_len(n).unwrap()];
     let mut work = vec![0.0; 2 * n];
     let (mut o, mut s) = (vec![0.0; n], vec![0.0; n]);
@@ -255,8 +264,10 @@ fn wiener_uncertainty_matches_columns_and_monte_carlo() {
         }
     }
     for m in 0..n {
-        let mean = sum[m] / runs as f64;
-        let sd = ((sum2[m] / runs as f64 - mean * mean) * runs as f64 / (runs as f64 - 1.0)).sqrt();
+        let mean = sum[m] / f64::from(runs);
+        let sd = ((sum2[m] / f64::from(runs) - mean * mean) * f64::from(runs)
+            / (f64::from(runs) - 1.0))
+            .sqrt();
         assert!((sd - s[m]).abs() <= 0.06 * s[m], "{m}: {sd} vs {}", s[m]);
     }
     // nsr form with a constant nsr equals the snr form.
