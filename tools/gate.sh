@@ -273,6 +273,11 @@ java --enable-native-access=ALL-UNNAMED \
 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.conv.lib="$PWD/target/release/libricemath_conv_capi.so" \
   -cp target/java/classes com.ricemath.conv.Replay
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include java/src/test/c/reference.c \
+  target/release/libricemath_conv_capi.a -ldl -lpthread -lm -o target/java/reference
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.conv.lib="$PWD/target/release/libricemath_conv_capi.so" \
+  -cp target/java/classes com.ricemath.conv.Additional
 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.conv.lib="$PWD/target/release/libricemath_conv_capi.so" \
   -cp target/java/classes com.ricemath.conv.LoaderTest
