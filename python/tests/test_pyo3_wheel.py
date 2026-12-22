@@ -17,7 +17,7 @@ from pyrmathconv import _functions
 _native_pyo3 = importlib.import_module("pyrmathconv._native_pyo3")
 REPO = Path(__file__).resolve().parents[2]
 WHEEL_VAR = "RICEMATH_CONV_WHEEL"
-# The runners of the native wheel builds in the wheels workflow (Linux wheels build in an image on the first two).
+# The runners of the wheels workflow matrix.
 PLATFORMS = {
     "ubuntu-24.04",
     "ubuntu-24.04-arm",
