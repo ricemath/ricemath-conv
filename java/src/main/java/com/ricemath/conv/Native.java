@@ -23,6 +23,8 @@ final class Native {
     private static final SymbolLookup LIBRARY = load();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
 
+    // The reviewed FFM boundary loads this header ABI and reads its static NUL-terminated strings.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         if (ValueLayout.ADDRESS.byteSize() != 8)
             throw new UnsupportedOperationException("The Java binding requires a 64-bit C size_t ABI");
@@ -69,6 +71,8 @@ final class Native {
         };
     }
 
+    // The reviewed FFM boundary loads this header ABI and reads its static NUL-terminated strings.
+    @SuppressWarnings("restricted")
     static Object invoke(String name, String signature, char result, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> {
             MemoryLayout[] parameters = signature.chars().mapToObj(c -> layout((char)c))

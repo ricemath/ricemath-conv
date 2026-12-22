@@ -1379,11 +1379,15 @@ public final class Conv {
         return ConvException.kindOf((int) Native.invoke("rm_conv_error_kind", "i", 'i', code));
     }
     /** Reads a native error category name. @param code encoded native code @return name */
+    // The reviewed FFM boundary loads this header ABI and reads its static NUL-terminated strings.
+    @SuppressWarnings("restricted")
     public static String errorKindName(int code) {
         return ((MemorySegment) Native.invoke("rm_conv_error_kind_name", "i", 'p', code))
             .reinterpret(64).getString(0);
     }
     /** Reads the library version. @return version string */
+    // The reviewed FFM boundary loads this header ABI and reads its static NUL-terminated strings.
+    @SuppressWarnings("restricted")
     public static String version() {
         return ((MemorySegment) Native.invoke("rm_conv_version", "", 'p'))
             .reinterpret(64).getString(0);
