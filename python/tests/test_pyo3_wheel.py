@@ -17,13 +17,17 @@ from pyrmathconv import _functions
 _native_pyo3 = importlib.import_module("pyrmathconv._native_pyo3")
 REPO = Path(__file__).resolve().parents[2]
 WHEEL_VAR = "RICEMATH_CONV_WHEEL"
-# The platforms of the wheels workflow before the switch to maturin: (runner, architecture).
+# The platforms of the pinned wheels template: (name, runner).
 PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
+    ("linux-x86_64", "ubuntu-24.04"),
+    ("linux-aarch64", "ubuntu-24.04-arm"),
+    ("linux-i686", "ubuntu-24.04"),
+    ("musllinux-x86_64", "ubuntu-24.04"),
+    ("musllinux-aarch64", "ubuntu-24.04-arm"),
+    ("macos-x86_64", "macos-15-intel"),
+    ("macos-arm64", "macos-15"),
+    ("windows-x64", "windows-2025"),
+    ("windows-arm64", "windows-11-arm"),
 }
 
 
@@ -85,13 +89,30 @@ def test_pyproject_builds_with_maturin() -> None:
 
 
 def test_wheels_workflow_publishes_only_on_tag() -> None:
-    """Given wheels.yml, it builds with maturin-action and uploads only in the tag-gated job."""
+    """Given wheels.yml, it builds with maturin and uploads only in the tag-gated job."""
     text = (REPO / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    for action in ("actions/setup-python", "dtolnay/rust-toolchain"):
+        assert re.search(rf"uses: {re.escape(action)}@[0-9a-f]{{40}} ", text)
     assert "cibuildwheel" not in text
-    found = set(re.findall(r"- \{ os: ([\w.-]+), arch: (\w+)", text))
+    found = set(re.findall(r"- \{ name: ([\w.-]+), os: ([\w.-]+)", text))
     assert found == PLATFORMS, found
-    assert "command: build" in text
+    assert set(re.findall(r'image: "([^"]+)"', text)) == {
+        "quay.io/pypa/manylinux2014_x86_64",
+        "quay.io/pypa/manylinux2014_aarch64",
+        "quay.io/pypa/manylinux2014_i686",
+        "quay.io/pypa/musllinux_1_2_x86_64",
+        "quay.io/pypa/musllinux_1_2_aarch64",
+    }
+    assert set(re.findall(r"name: ([\w.-]+), os: [\w.-]+, arch: (\w+)", text)) == {
+        ("macos-x86_64", "x64"),
+        ("macos-arm64", "arm64"),
+        ("windows-x64", "x64"),
+        ("windows-arm64", "arm64"),
+    }
+    assert '"$py/python" -m maturin build --release --locked --out ../wheelhouse' in text
+    assert "python -m maturin build --release --locked --out ../wheelhouse" in text
+    assert "export RUSTUP_TOOLCHAIN=stable" in text
+    assert "RUSTUP_TOOLCHAIN: stable" in text
     assert '\non:\n  push:\n    tags: ["py-v*"]\n  workflow_dispatch:\n\n' in text
     build, marker, publish = text.partition("\n  publish:\n")
     assert marker, "no publish job"
