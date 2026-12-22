@@ -262,6 +262,28 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-conv-capi
 mkdir -p target/capi
 
+step "Java: required JDK, Java 22 FFM binding, replay and documentation"
+for tool in javac java javadoc; do require_tool "$tool"; done
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -parameters -Xlint:all -Werror -d target/java/classes \
+  $(find java/src -name '*.java' | sort)
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.conv.lib="$PWD/target/release/libricemath_conv_capi.so" \
+  -cp target/java/classes com.ricemath.conv.Smoke
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.conv.lib="$PWD/target/release/libricemath_conv_capi.so" \
+  -cp target/java/classes com.ricemath.conv.Replay
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include java/src/test/c/reference.c \
+  target/release/libricemath_conv_capi.a -ldl -lpthread -lm -o target/java/reference
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.conv.lib="$PWD/target/release/libricemath_conv_capi.so" \
+  -cp target/java/classes com.ricemath.conv.Additional
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.conv.lib="$PWD/target/release/libricemath_conv_capi.so" \
+  -cp target/java/classes com.ricemath.conv.LoaderTest
+javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/javadoc \
+  $(find java/src/main/java -name '*.java' | sort)
+
 step "C library: header names equal the exported symbols"
 grep -E '^[^ /#].*[ *]rm_conv_[a-z0-9_]+\(' capi/include/ricemath_conv.h | grep -oE 'rm_conv_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
 nm -D --defined-only target/release/libricemath_conv_capi.so | awk '$3 ~ /^rm_conv_/ { print $3 }' | sort > target/capi/exported.txt
