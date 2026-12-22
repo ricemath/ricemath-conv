@@ -54,11 +54,21 @@ pub fn u_work_len(nx: usize, nk: usize, mode: Mode) -> Result<usize, Error> {
     Ok(2 * nx + 2 * nk + nout)
 }
 
-fn check_sd<S: Sample<Real = S> + Float>(name: &'static str, sd: &[S], n: usize) -> Result<(), Error> {
+fn check_sd<S: Sample<Real = S> + Float>(
+    name: &'static str,
+    sd: &[S],
+    n: usize,
+) -> Result<(), Error> {
     if sd.len() != 1 && sd.len() != n {
-        return Err(invalid(name, "needs one value or one value for each sample"));
+        return Err(invalid(
+            name,
+            "needs one value or one value for each sample",
+        ));
     }
-    if sd.iter().any(|v| !Float::is_finite(*v) || *v < <S as Float>::ZERO) {
+    if sd
+        .iter()
+        .any(|v| !Float::is_finite(*v) || *v < <S as Float>::ZERO)
+    {
         return Err(invalid(name, "values must be finite and not negative"));
     }
     Ok(())
@@ -69,7 +79,11 @@ fn sd_at<S: Sample<Real = S> + Float>(sd: &[S], i: usize) -> S {
 }
 
 fn clamp_sqrt<S: Sample<Real = S> + Float>(v: S) -> S {
-    if v > <S as Float>::ZERO { Float::sqrt(v) } else { <S as Float>::ZERO }
+    if v > <S as Float>::ZERO {
+        Float::sqrt(v)
+    } else {
+        <S as Float>::ZERO
+    }
 }
 
 /// Shared core: `op` is the direct or FFT form (convolution or correlation) of the squares.
@@ -334,7 +348,14 @@ pub fn wiener_deconvolve_u<S: Sample<Real = S> + Float>(
     at_least("out_std", out_std.len(), n)?;
     at_least("work", work.len(), 2 * n)?;
     let lambda = <S as Float>::ONE / snr;
-    filter_variance(k, std_dev, |_| lambda, &mut out_std[..n], &mut work[..2 * n], scratch)
+    filter_variance(
+        k,
+        std_dev,
+        |_| lambda,
+        &mut out_std[..n],
+        &mut work[..2 * n],
+        scratch,
+    )
 }
 
 /// Wiener deconvolution with a noise-to-signal ratio for each bin, and its output uncertainty.
@@ -355,7 +376,14 @@ pub fn wiener_deconvolve_nsr_u<S: Sample<Real = S> + Float>(
     check_sd("std_dev", std_dev, n)?;
     at_least("out_std", out_std.len(), n)?;
     at_least("work", work.len(), 2 * n)?;
-    filter_variance(k, std_dev, |f| nsr[f], &mut out_std[..n], &mut work[..2 * n], scratch)
+    filter_variance(
+        k,
+        std_dev,
+        |f| nsr[f],
+        &mut out_std[..n],
+        &mut work[..2 * n],
+        scratch,
+    )
 }
 
 /// The Tikhonov GCV score and its standard uncertainty by the first derivative.

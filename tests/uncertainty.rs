@@ -6,7 +6,9 @@ use ricemath_conv::{Complex, Error, Mode};
 
 /// Test numbers made by a formula.
 fn signal(n: usize, a: f64) -> Vec<f64> {
-    (0..n).map(|i| libm::sin(a * i as f64) + 0.3 * libm::cos(1.7 * a * i as f64) + 0.1).collect()
+    (0..n)
+        .map(|i| libm::sin(a * i as f64) + 0.3 * libm::cos(1.7 * a * i as f64) + 0.1)
+        .collect()
 }
 
 /// The definition: var of the full convolution.
@@ -14,7 +16,8 @@ fn full_var(x: &[f64], k: &[f64], sx: &[f64], sk: &[f64]) -> Vec<f64> {
     let mut v = vec![0.0; x.len() + k.len() - 1];
     for i in 0..x.len() {
         for j in 0..k.len() {
-            v[i + j] += sx[i] * sx[i] * k[j] * k[j] + x[i] * x[i] * sk[j] * sk[j]
+            v[i + j] += sx[i] * sx[i] * k[j] * k[j]
+                + x[i] * x[i] * sk[j] * sk[j]
                 + sx[i] * sx[i] * sk[j] * sk[j];
         }
     }
@@ -39,7 +42,10 @@ fn setup() -> (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) {
 #[test]
 fn direct_and_fft_variances_agree_with_the_definition() {
     let (x, k, sx, sk) = setup();
-    let want: Vec<f64> = full_var(&x, &k, &sx, &sk).iter().map(|v| v.sqrt()).collect();
+    let want: Vec<f64> = full_var(&x, &k, &sx, &sk)
+        .iter()
+        .map(|v| v.sqrt())
+        .collect();
     let n = x.len() + k.len() - 1;
     let mut work = vec![0.0; u_work_len(x.len(), k.len(), Mode::Full).unwrap()];
     let mut sc = vec![Complex::ZERO; fft_scratch_len(x.len(), k.len()).unwrap()];
@@ -48,17 +54,49 @@ fn direct_and_fft_variances_agree_with_the_definition() {
     let (mut o2, mut s2) = (vec![0.0; n], vec![0.0; n]);
     let (mut o3, mut s3) = (vec![0.0; n], vec![0.0; n]);
     convolve_u(&x, &k, &sx, &sk, Mode::Full, &mut o1, &mut s1, &mut work).unwrap();
-    fftconvolve_u(&x, &k, &sx, &sk, Mode::Full, &mut o2, &mut s2, &mut work, &mut sc).unwrap();
-    oaconvolve_u(&x, &k, &sx, &sk, Mode::Full, &mut o3, &mut s3, &mut work, &mut sc2).unwrap();
+    fftconvolve_u(
+        &x,
+        &k,
+        &sx,
+        &sk,
+        Mode::Full,
+        &mut o2,
+        &mut s2,
+        &mut work,
+        &mut sc,
+    )
+    .unwrap();
+    oaconvolve_u(
+        &x,
+        &k,
+        &sx,
+        &sk,
+        Mode::Full,
+        &mut o3,
+        &mut s3,
+        &mut work,
+        &mut sc2,
+    )
+    .unwrap();
     close(&s1, &want, 1e-12);
     close(&s2, &want, 1e-9);
     close(&s3, &want, 1e-9);
     // Values: same bits as the function without uncertainty.
     let mut plain = vec![0.0; n];
     ricemath_conv::convolve(&x, &k, Mode::Full, &mut plain).unwrap();
-    assert!(plain.iter().zip(&o1).all(|(a, b)| a.to_bits() == b.to_bits()));
+    assert!(
+        plain
+            .iter()
+            .zip(&o1)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
+    );
     ricemath_conv::fftconvolve(&x, &k, Mode::Full, &mut plain, &mut sc).unwrap();
-    assert!(plain.iter().zip(&o2).all(|(a, b)| a.to_bits() == b.to_bits()));
+    assert!(
+        plain
+            .iter()
+            .zip(&o2)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
+    );
 }
 
 #[test]
@@ -84,7 +122,10 @@ fn modes_and_correlation_agree_between_forms() {
     // Full correlation = full convolution with the reversed kernel: the definition.
     let rk: Vec<f64> = k.iter().rev().copied().collect();
     let rsk: Vec<f64> = sk.iter().rev().copied().collect();
-    let want: Vec<f64> = full_var(&x, &rk, &sx, &rsk).iter().map(|v| v.sqrt()).collect();
+    let want: Vec<f64> = full_var(&x, &rk, &sx, &rsk)
+        .iter()
+        .map(|v| v.sqrt())
+        .collect();
     let n = want.len();
     let mut work = vec![0.0; u_work_len(x.len(), k.len(), Mode::Full).unwrap()];
     let (mut o, mut s) = (vec![0.0; n], vec![0.0; n]);
@@ -129,9 +170,8 @@ fn bad_std_dev_names_std_dev() {
     let (x, k, sx, sk) = setup();
     let mut work = vec![0.0; 200];
     let (mut o, mut s) = (vec![0.0; 50], vec![0.0; 50]);
-    let mut call = |a: &[f64], b: &[f64]| {
-        convolve_u(&x, &k, a, b, Mode::Full, &mut o, &mut s, &mut work)
-    };
+    let mut call =
+        |a: &[f64], b: &[f64]| convolve_u(&x, &k, a, b, Mode::Full, &mut o, &mut s, &mut work);
     assert_eq!(bad_name(call(&[-1.0], &sk)), "std_dev");
     assert_eq!(bad_name(call(&[f64::NAN], &sk)), "std_dev");
     assert_eq!(bad_name(call(&[f64::INFINITY], &sk)), "std_dev");
@@ -168,7 +208,12 @@ fn wiener_uncertainty_matches_columns_and_monte_carlo() {
     wiener_deconvolve_u(&y, &k, snr, &sy, &mut o, &mut s, &mut work, &mut sc).unwrap();
     let mut plain = vec![0.0; n];
     wiener_deconvolve(&y, &k, snr, &mut plain, &mut sc).unwrap();
-    assert!(plain.iter().zip(&o).all(|(a, b)| a.to_bits() == b.to_bits()));
+    assert!(
+        plain
+            .iter()
+            .zip(&o)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
+    );
     // Exact: columns of the linear map from unit vectors.
     let mut var = vec![0.0; n];
     for j in 0..n {
@@ -187,7 +232,11 @@ fn wiener_uncertainty_matches_columns_and_monte_carlo() {
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
     let (mut sum, mut sum2) = (vec![0.0; n], vec![0.0; n]);
     for _ in 0..runs {
-        let noisy: Vec<f64> = y.iter().zip(&sy).map(|(v, d)| v + d * rng.normal()).collect();
+        let noisy: Vec<f64> = y
+            .iter()
+            .zip(&sy)
+            .map(|(v, d)| v + d * rng.normal())
+            .collect();
         wiener_deconvolve(&noisy, &k, snr, &mut plain, &mut sc).unwrap();
         for m in 0..n {
             sum[m] += plain[m];
@@ -205,7 +254,16 @@ fn wiener_uncertainty_matches_columns_and_monte_carlo() {
     wiener_deconvolve_nsr_u(&y, &k, &nsr, &sy, &mut o, &mut s2, &mut work, &mut sc).unwrap();
     close(&s2, &s, 1e-12);
     assert_eq!(
-        bad_name(wiener_deconvolve_u(&y, &k, snr, &[-1.0], &mut o, &mut s, &mut work, &mut sc)),
+        bad_name(wiener_deconvolve_u(
+            &y,
+            &k,
+            snr,
+            &[-1.0],
+            &mut o,
+            &mut s,
+            &mut work,
+            &mut sc
+        )),
         "std_dev"
     );
 }
@@ -220,7 +278,10 @@ fn tikhonov_uncertainty_matches_finite_differences() {
     let mut sc = vec![Complex::ZERO; wiener_scratch_len(n).unwrap()];
     let mut work = vec![0.0; 2 * n];
     let (score, std) = tikhonov_gcv_u(&y, &k, lambda, &sy, &mut work, &mut sc).unwrap();
-    assert_eq!(score.to_bits(), tikhonov_gcv(&y, &k, lambda, &mut sc).unwrap().to_bits());
+    assert_eq!(
+        score.to_bits(),
+        tikhonov_gcv(&y, &k, lambda, &mut sc).unwrap().to_bits()
+    );
     let h = 1e-5;
     let mut var = 0.0;
     for i in 0..n {
@@ -232,7 +293,11 @@ fn tikhonov_uncertainty_matches_finite_differences() {
             / (2.0 * h);
         var += (g * sy[i]).powi(2);
     }
-    assert!((std - var.sqrt()).abs() <= 1e-6 * var.sqrt(), "{std} vs {}", var.sqrt());
+    assert!(
+        (std - var.sqrt()).abs() <= 1e-6 * var.sqrt(),
+        "{std} vs {}",
+        var.sqrt()
+    );
     assert_eq!(
         bad_name(tikhonov_gcv_u(&y, &k, lambda, &[f64::NAN], &mut work, &mut sc).map(|_| 0)),
         "std_dev"
