@@ -13,10 +13,8 @@ public final class Conv {
     private Conv() {}
 
     /** Calls {@code rm_conv_fft_len}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
+     * @param nx count in samples
+     * @param nk count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -31,10 +29,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_fft_len_f32}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
+     * @param nx count in samples
+     * @param nk count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -49,10 +45,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_fft_scratch_len}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
+     * @param nx count in samples
+     * @param nk count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -67,10 +61,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_fft_scratch_len_f32}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
+     * @param nx count in samples
+     * @param nk count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -85,10 +77,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_oa_block_len}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
+     * @param nx count in samples
+     * @param nk count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -103,10 +93,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_oa_block_len_f32}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
+     * @param nx count in samples
+     * @param nk count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -121,10 +109,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_oa_scratch_len}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
+     * @param nx count in samples
+     * @param nk count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -139,10 +125,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_oa_scratch_len_f32}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
+     * @param nx count in samples
+     * @param nk count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -157,10 +141,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_stream_scratch_len}.
-     *
-     * @param nk count in samples; iterations is a dimensionless count
-     *
-     * @param block count in samples; iterations is a dimensionless count
+     * @param nk count in samples
+     * @param block count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -175,10 +157,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_stream_scratch_len_f32}.
-     *
-     * @param nk count in samples; iterations is a dimensionless count
-     *
-     * @param block count in samples; iterations is a dimensionless count
+     * @param nk count in samples
+     * @param block count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -193,8 +173,7 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_wiener_scratch_len}.
-     *
-     * @param ny count in samples; iterations is a dimensionless count
+     * @param ny count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -209,8 +188,7 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_wiener_scratch_len_f32}.
-     *
-     * @param ny count in samples; iterations is a dimensionless count
+     * @param ny count in samples
      *
      * @return written sample count or scalar helper result
      * @throws ConvException if the C library rejects an argument
@@ -225,11 +203,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_circular_convolve}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -249,11 +224,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_circular_convolve_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -273,11 +245,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_circular_correlate}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -297,11 +266,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_circular_correlate_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -321,15 +287,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_circular_convolve_2d}.
-     *
      * @param x input signal samples
-     *
-     * @param rows count in samples; iterations is a dimensionless count
-     *
+     * @param rows count in samples
      * @param k kernel weights
-     *
-     * @param k_rows count in samples; iterations is a dimensionless count
-     *
+     * @param k_rows count in samples
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -349,15 +310,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_circular_convolve_2d_f32}.
-     *
      * @param x input signal samples
-     *
-     * @param rows count in samples; iterations is a dimensionless count
-     *
+     * @param rows count in samples
      * @param k kernel weights
-     *
-     * @param k_rows count in samples; iterations is a dimensionless count
-     *
+     * @param k_rows count in samples
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -377,15 +333,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_circular_correlate_2d}.
-     *
      * @param x input signal samples
-     *
-     * @param rows count in samples; iterations is a dimensionless count
-     *
+     * @param rows count in samples
      * @param k kernel weights
-     *
-     * @param k_rows count in samples; iterations is a dimensionless count
-     *
+     * @param k_rows count in samples
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -405,15 +356,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_circular_correlate_2d_f32}.
-     *
      * @param x input signal samples
-     *
-     * @param rows count in samples; iterations is a dimensionless count
-     *
+     * @param rows count in samples
      * @param k kernel weights
-     *
-     * @param k_rows count in samples; iterations is a dimensionless count
-     *
+     * @param k_rows count in samples
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -433,13 +379,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_convolve}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -459,13 +401,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_convolve_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -485,13 +423,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_correlate}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -511,13 +445,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_correlate_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -537,15 +467,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_fftconvolve}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -568,15 +493,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_fftconvolve_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -599,15 +519,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_fftcorrelate}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -630,15 +545,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_fftcorrelate_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -661,11 +571,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_output_len}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
-     *
+     * @param nx count in samples
+     * @param nk count in samples
      * @param mode 0 full, 1 same, 2 valid
      *
      * @return written sample count or scalar helper result
@@ -681,11 +588,8 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_output_len_f32}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
-     *
+     * @param nx count in samples
+     * @param nk count in samples
      * @param mode 0 full, 1 same, 2 valid
      *
      * @return written sample count or scalar helper result
@@ -701,13 +605,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_method_cost}.
-     *
      * @param method 0 direct, 1 FFT, 2 overlap-add
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
-     *
+     * @param nx count in samples
+     * @param nk count in samples
      * @param complex 0 real or 1 complex
      *
      * @return written sample count or scalar helper result
@@ -723,13 +623,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_method_cost_f32}.
-     *
      * @param method 0 direct, 1 FFT, 2 overlap-add
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
-     *
+     * @param nx count in samples
+     * @param nk count in samples
      * @param complex 0 real or 1 complex
      *
      * @return written sample count or scalar helper result
@@ -745,13 +641,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_choose_method}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
-     *
+     * @param nx count in samples
+     * @param nk count in samples
      * @param complex 0 real or 1 complex
-     *
      * @param finite 0 nonfinite or 1 finite
      *
      * @return written sample count or scalar helper result
@@ -767,13 +659,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_choose_method_f32}.
-     *
-     * @param nx count in samples; iterations is a dimensionless count
-     *
-     * @param nk count in samples; iterations is a dimensionless count
-     *
+     * @param nx count in samples
+     * @param nk count in samples
      * @param complex 0 real or 1 complex
-     *
      * @param finite 0 nonfinite or 1 finite
      *
      * @return written sample count or scalar helper result
@@ -789,15 +677,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_oaconvolve}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -820,15 +703,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_oaconvolve_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -851,15 +729,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_oacorrelate}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -882,15 +755,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_oacorrelate_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -913,15 +781,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_convolve_auto}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -944,15 +807,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_convolve_auto_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -975,15 +833,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_correlate_auto}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1006,15 +859,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_correlate_auto_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1037,17 +885,11 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_convolve_batch}.
-     *
      * @param x input signal samples
-     *
      * @param lens signal lengths in samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1071,17 +913,11 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_convolve_batch_f32}.
-     *
      * @param x input signal samples
-     *
      * @param lens signal lengths in samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1105,17 +941,11 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_correlate_batch}.
-     *
      * @param x input signal samples
-     *
      * @param lens signal lengths in samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1139,17 +969,11 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_correlate_batch_f32}.
-     *
      * @param x input signal samples
-     *
      * @param lens signal lengths in samples
-     *
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1173,21 +997,13 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_convolve_axis}.
-     *
      * @param x input signal samples
-     *
      * @param shape rows and columns
-     *
-     * @param axis count in samples; iterations is a dimensionless count
-     *
+     * @param axis count in samples
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param lane axis work buffer
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1214,21 +1030,13 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_convolve_axis_f32}.
-     *
      * @param x input signal samples
-     *
      * @param shape rows and columns
-     *
-     * @param axis count in samples; iterations is a dimensionless count
-     *
+     * @param axis count in samples
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param lane axis work buffer
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1255,21 +1063,13 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_correlate_axis}.
-     *
      * @param x input signal samples
-     *
      * @param shape rows and columns
-     *
-     * @param axis count in samples; iterations is a dimensionless count
-     *
+     * @param axis count in samples
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param lane axis work buffer
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1296,21 +1096,13 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_correlate_axis_f32}.
-     *
      * @param x input signal samples
-     *
      * @param shape rows and columns
-     *
-     * @param axis count in samples; iterations is a dimensionless count
-     *
+     * @param axis count in samples
      * @param k kernel weights
-     *
      * @param mode 0 full, 1 same, 2 valid
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param lane axis work buffer
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1337,17 +1129,11 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_overlap_save}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
-     * @param block count in samples; iterations is a dimensionless count
-     *
+     * @param block count in samples
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param history mutable stream history
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1372,17 +1158,11 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_overlap_save_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
-     * @param block count in samples; iterations is a dimensionless count
-     *
+     * @param block count in samples
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param history mutable stream history
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1407,13 +1187,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_direct_fir}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param history mutable stream history
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1435,13 +1211,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_direct_fir_f32}.
-     *
      * @param x input signal samples
-     *
      * @param k kernel weights
-     *
      * @param history mutable stream history
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1463,15 +1235,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_wiener_deconvolve}.
-     *
      * @param y measured signal samples
-     *
      * @param k kernel weights
-     *
      * @param snr signal-to-noise power ratio
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1494,15 +1261,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_wiener_deconvolve_f32}.
-     *
      * @param y measured signal samples
-     *
      * @param k kernel weights
-     *
      * @param snr signal-to-noise power ratio
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1525,15 +1287,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_wiener_deconvolve_nsr}.
-     *
      * @param y measured signal samples
-     *
      * @param k kernel weights
-     *
      * @param nsr noise-to-signal power ratios
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1557,15 +1314,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_wiener_deconvolve_nsr_f32}.
-     *
      * @param y measured signal samples
-     *
      * @param k kernel weights
-     *
      * @param nsr noise-to-signal power ratios
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1589,13 +1341,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_tikhonov_gcv}.
-     *
      * @param y measured signal samples
-     *
      * @param k kernel weights
-     *
      * @param lambda regularization weight
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
      *
      * @return dimensionless generalized cross-validation value
@@ -1616,13 +1364,9 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_tikhonov_gcv_f32}.
-     *
      * @param y measured signal samples
-     *
      * @param k kernel weights
-     *
      * @param lambda regularization weight
-     *
      * @param scratch caller work buffer; complex pairs for FFT methods
      *
      * @return dimensionless generalized cross-validation value
@@ -1643,15 +1387,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_richardson_lucy}.
-     *
      * @param y measured signal samples
-     *
      * @param k kernel weights
-     *
-     * @param iterations count in samples; iterations is a dimensionless count
-     *
+     * @param iterations dimensionless iteration count
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
@@ -1673,15 +1412,10 @@ public final class Conv {
     }
 
     /** Calls {@code rm_conv_richardson_lucy_f32}.
-     *
      * @param y measured signal samples
-     *
      * @param k kernel weights
-     *
-     * @param iterations count in samples; iterations is a dimensionless count
-     *
+     * @param iterations dimensionless iteration count
      * @param scratch caller work buffer; complex pairs for FFT methods
-     *
      * @param out caller output buffer
      *
      * @return written sample count or scalar helper result
