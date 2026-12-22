@@ -360,7 +360,7 @@ pub fn wiener_deconvolve_nsr_u<S: Sample<Real = S> + Float>(
 
 /// The Tikhonov GCV score and its standard uncertainty by the first derivative.
 /// The score is `num / tr^2` with `num = y^T M y`, `M` circulant with the symbol `r_f^2`
-/// (`r_f = lambda / (|K_f|^2 + lambda)`); the gradient is `2 M y / tr^2`, and
+/// (`r_f = lambda / (|K_f|^2 + lambda)`); the gradient is `2 n M y / tr^2` (the DFT is not normalised), and
 /// `var = sum (grad_i sy_i)^2`. `work` needs `2 y.len()`. Returns `(score, std)`.
 ///
 /// # Errors
@@ -396,7 +396,7 @@ pub fn tikhonov_gcv_u<S: Sample<Real = S> + Float>(
     circular_convolve(y, &m[..n], &mut g[..n])?;
     let mut var = <S as Float>::ZERO;
     for (i, v) in g.iter().take(n).enumerate() {
-        let d = <S as Float>::from_f64(2.0) * *v * sd_at(std_dev, i) / (tr * tr);
+        let d = <S as Float>::from_f64(2.0 * index_f64(n)) * *v * sd_at(std_dev, i) / (tr * tr);
         var = var + d * d;
     }
     Ok((score, clamp_sqrt(var)))
