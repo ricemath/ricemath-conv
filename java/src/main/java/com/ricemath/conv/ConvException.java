@@ -15,19 +15,30 @@ public final class ConvException extends RuntimeException {
     }
 
     /** The complete caller-owned C error detail, copied before the arena closes.
+     *
      * @param code encoded kind and argument position
+     *
      * @param set bit mask: expected=1, found=2, index=4, expectedValue=8, foundValue=16
+     *
      * @param expected expected unsigned integer bits
+     *
      * @param found actual unsigned integer bits
+     *
      * @param index unsigned index bits
+     *
      * @param expectedValue expected floating value
+     *
      * @param foundValue actual floating value
+     *
      * @param field argument name
+     *
      * @param reason error explanation
      */
     public record Detail(int code, int set, long expected, long found, long index,
                          double expectedValue, double foundValue, String field, String reason) implements java.io.Serializable {}
+    /** Error category. */
     private final Kind kind;
+    /** Serialized native detail. */
     private final Detail detail;
 
     ConvException(Detail detail) {
@@ -42,10 +53,13 @@ public final class ConvException extends RuntimeException {
         return k < Kind.values().length ? Kind.values()[k] : Kind.UNKNOWN_ERROR;
     }
 
-    /** Returns the error category. @return category */
+    /** Returns the error category.
+     * @return category */
     public Kind kind() { return kind; }
-    /** Returns all native detail fields. @return copied detail */
+    /** Returns all native detail fields.
+     * @return copied detail */
     public Detail detail() { return detail; }
-    /** Returns the one-based native argument position. @return position, or zero */
+    /** Returns the one-based native argument position.
+     * @return position, or zero */
     public int position() { return detail.code() >>> 8; }
 }

@@ -3,7 +3,8 @@ package com.ricemath.conv;
 /** Basic executable example and error contract. */
 public final class Smoke {
     private Smoke() {}
-    /** Runs the checks. @param args unused */
+    /** Runs the checks.
+     * @param args unused */
     public static void main(String[] args) {
         double[] out = new double[5];
         long n = Conv.convolve(new double[]{1, 2, 3, 4}, new double[]{.5, .25}, 0, out);
