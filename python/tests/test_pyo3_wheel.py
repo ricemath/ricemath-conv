@@ -17,14 +17,13 @@ from pyrmathconv import _functions
 _native_pyo3 = importlib.import_module("pyrmathconv._native_pyo3")
 REPO = Path(__file__).resolve().parents[2]
 WHEEL_VAR = "RICEMATH_CONV_WHEEL"
-# The runners of the wheels workflow matrix.
+# The platforms of the wheels workflow before the switch to maturin: (runner, architecture).
 PLATFORMS = {
-    "ubuntu-24.04",
-    "ubuntu-24.04-arm",
-    "macos-15-intel",
-    "macos-15",
-    "windows-2025",
-    "windows-11-arm",
+    ("ubuntu-24.04", "x86_64"),
+    ("ubuntu-24.04-arm", "aarch64"),
+    ("macos-15-intel", "x86_64"),
+    ("macos-15", "arm64"),
+    ("windows-2022", "AMD64"),
 }
 
 
@@ -86,13 +85,13 @@ def test_pyproject_builds_with_maturin() -> None:
 
 
 def test_wheels_workflow_publishes_only_on_tag() -> None:
-    """Given wheels.yml, it builds with the maturin module and uploads only in the tag-gated job."""
+    """Given wheels.yml, it builds with maturin-action and uploads only in the tag-gated job."""
     text = (REPO / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    assert "PyO3/maturin-action" not in text
+    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
-    found = set(re.findall(r"os: ([\w.-]+),", text))
+    found = set(re.findall(r"- \{ os: ([\w.-]+), arch: (\w+)", text))
     assert found == PLATFORMS, found
-    assert "-m maturin build --release --locked" in text
+    assert "command: build" in text
     assert '\non:\n  push:\n    tags: ["py-v*"]\n  workflow_dispatch:\n\n' in text
     build, marker, publish = text.partition("\n  publish:\n")
     assert marker, "no publish job"
