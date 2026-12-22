@@ -109,7 +109,9 @@ def test_wheels_workflow_publishes_only_on_tag() -> None:
         ("windows-x64", "x64"),
         ("windows-arm64", "arm64"),
     }
-    assert '"$py/python" -m maturin build --release --locked --out ../wheelhouse' in text
+    assert (
+        '"$py/python" -m maturin build --release --locked --out ../wheelhouse' in text
+    )
     assert "python -m maturin build --release --locked --out ../wheelhouse" in text
     assert "export RUSTUP_TOOLCHAIN=stable" in text
     assert "RUSTUP_TOOLCHAIN: stable" in text
