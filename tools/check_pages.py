@@ -10,7 +10,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
     for label, path in (
         ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-        ("R", "r/README.md", "java/README.md"),
+        ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada (under construction)", "docs/pages/under-construction.md#ada"),

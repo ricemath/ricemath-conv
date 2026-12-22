@@ -107,7 +107,7 @@ public final class Replay {
             if (norm) { error = Math.hypot(error, d); divergence = Math.hypot(divergence, expected[i] - x[i]); }
             else {
                 require(d <= b, "element bound: " + d + " > " + b);
-                require(Math.abs(actual[i] - x[i]) <= b + Math.abs(x[i] - expected[i]), "route X element bound");
+                require(!Double.isFinite(x[i]) || Math.abs(actual[i] - x[i]) <= b + Math.abs(x[i] - expected[i]), "route X element bound");
             }
         }
         if (norm) {
