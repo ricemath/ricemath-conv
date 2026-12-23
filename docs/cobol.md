@@ -148,7 +148,8 @@ arrays, then use:
     display ov(1) " +/- " sv(1)
 ```
 
-This prints the value 1 with standard uncertainty 0.125. Link
+This snippet prints the value 1 with standard uncertainty 0.125. The complete
+test program also runs correlations and prints 2 with standard uncertainty 0.25. Link
 `cobol/src/float_args.c` with the C library: it adapts COBOL's promoted
 by-value floating arguments to the C f32 scalar parameters. Sample arrays
 remain f32 arrays. The copybook paragraphs select those adapters automatically.
