@@ -96,7 +96,8 @@ is
       Gf    : Vec;
       Wf    : Vec;
    begin
-      if Tol (Tol'First .. Colon - 1) /= "norm" or else Got.Length < Want.Length
+      if Tol (Tol'First .. Colon - 1) /= "norm"
+        or else Got.Length < Want.Length
       then
          return False;
       end if;
@@ -115,8 +116,7 @@ is
    --  The scratch of the row: Stream_Scratch_Len, or one value when the
    --  length helper gives an error.
    function Scratch_Len (Nk, Block : Natural) return Natural is
-      R : constant Size_Result :=
-        Stream_Scratch_Len (Size (Nk), Size (Block));
+      R : constant Size_Result := Stream_Scratch_Len (Size (Nk), Size (Block));
    begin
       return (if R.Ok then Natural (R.Value) else 1);
    end Scratch_Len;
@@ -145,12 +145,13 @@ is
             X : constant RT.Complex_Array := Cplx (Xv);
             K : constant RT.Complex_Array := Cplx (Kv);
             Y : RT.Complex_Array (0 .. Out_Len - 1) := [others => RT.Zero];
-            C : aliased RT.Complex_Array
-                  (0 .. Scratch_Len (K'Length, Block) - 1) :=
-              [others => RT.Zero];
-            H : aliased RT.Complex_Array
-                  (0 .. Natural'Max (K'Length, 1) - 2) :=
-              [others => RT.Zero];
+            C :
+              aliased RT.Complex_Array
+                        (0 .. Scratch_Len (K'Length, Block) - 1) :=
+                [others => RT.Zero];
+            H :
+              aliased RT.Complex_Array (0 .. Natural'Max (K'Length, 1) - 2) :=
+                [others => RT.Zero];
          begin
             S.Complex_Samples.Overlap_Save_All
               (X, K, Size (Block), Y, C, H, Res);
@@ -161,9 +162,10 @@ is
             X : constant RT.Real_Array := Reals (Xv);
             K : constant RT.Real_Array := Reals (Kv);
             Y : RT.Real_Array (0 .. Out_Len - 1) := [others => 0.0];
-            C : aliased RT.Complex_Array
-                  (0 .. Scratch_Len (K'Length, Block) - 1) :=
-              [others => RT.Zero];
+            C :
+              aliased RT.Complex_Array
+                        (0 .. Scratch_Len (K'Length, Block) - 1) :=
+                [others => RT.Zero];
             H : aliased RT.Real_Array (0 .. Natural'Max (K'Length, 1) - 2) :=
               [others => 0.0];
          begin

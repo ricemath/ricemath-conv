@@ -18,6 +18,8 @@ package body Part6_Tests is
    package D is new Ricemath_Conv.Direct_Sums (RT);
    package F is new Ricemath_Conv.Fftconv (RT);
 
+   Blocks : constant array (1 .. 6) of Natural := [1, 2, 3, 7, 16, 64];
+
    use type RT.Real_Array;
    use type RT.Complex_Array;
 
@@ -142,7 +144,7 @@ package body Part6_Tests is
       X : constant RT.Real_Array := Signal (100, 0.37);
       K : constant RT.Real_Array := Signal (9, 1.1);
    begin
-      for Block of [1, 2, 3, 7, 16, 64] loop
+      for Block of Blocks loop
          declare
             Want  : constant RT.Real_Array := One_Shot (X, K, Block);
             Got   : constant RT.Real_Array :=
@@ -150,7 +152,8 @@ package body Part6_Tests is
             Other : constant RT.Real_Array :=
               Streamed (X, K, Block, [1.0, Long_Float (Block), 2.0]);
          begin
-            Assert (Got = Want, "same windows give the same bits" & Block'Image);
+            Assert
+              (Got = Want, "same windows give the same bits" & Block'Image);
             Assert (Dist (Other, Want) <= 1.0e-13, "uneven" & Block'Image);
          end;
       end loop;
@@ -161,13 +164,12 @@ package body Part6_Tests is
       X : constant RT.Real_Array := Signal (100, 0.37);
       K : constant RT.Real_Array := Signal (9, 1.1);
       W : RT.Real_Array (0 .. 107);
-      C : RT.Complex_Array
-            (0 .. Natural (Fft_Scratch_Len (100, 9).Value) - 1);
+      C : RT.Complex_Array (0 .. Natural (Fft_Scratch_Len (100, 9).Value) - 1);
       E : Size_Result;
    begin
       F.Fftconvolve (X, K, Full, W, C, E);
       Assert (E.Ok, "fftconvolve");
-      for Block of [1, 2, 3, 7, 16, 64] loop
+      for Block of Blocks loop
          declare
             Got : constant RT.Real_Array := One_Shot (X, K, Block);
             Len : Natural := 1;
@@ -209,8 +211,8 @@ package body Part6_Tests is
 
    procedure Test_Long_Kernel (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      X : constant RT.Real_Array := Signal (40, 0.3);
-      K : constant RT.Real_Array := Signal (20, 0.8);
+      X    : constant RT.Real_Array := Signal (40, 0.3);
+      K    : constant RT.Real_Array := Signal (20, 0.8);
       Got  : constant RT.Real_Array := Streamed (X, K, 3, [3.0]);
       Want : RT.Real_Array (0 .. 58);
       E    : Size_Result;
@@ -275,8 +277,7 @@ package body Part6_Tests is
       Names (R, "output", "flush output short");
    end Test_Input_Rules;
 
-   procedure Test_One_Shot_Errors
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_One_Shot_Errors (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       Em : constant RT.Real_Array (1 .. 0) := [];
@@ -309,8 +310,7 @@ package body Part6_Tests is
       S.Real_Samples.Overlap_Save_All (X, K, 2, Y (0 .. 3), C, H, R);
       Names ("out");
       S.Real_Samples.Overlap_Save_All (X, K, Size'Last, Y, C, H, R);
-      Assert
-        (not R.Ok and then R.Failure.Kind = No_Value, "block too large");
+      Assert (not R.Ok and then R.Failure.Kind = No_Value, "block too large");
       S.Real_Samples.Overlap_Save_All (X, K, 2, Y, C, H, R);
       Assert (R.Ok and then R.Value = 5, "length");
       Assert (abs (Y (3) - 4.0) < 1.0e-14, "value");
@@ -361,7 +361,8 @@ package body Part6_Tests is
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      X    : constant RT.Complex_Array := [(1.0, 2.0), (-1.0, 0.5), (0.0, 3.0)];
+      X    : constant RT.Complex_Array :=
+        [(1.0, 2.0), (-1.0, 0.5), (0.0, 3.0)];
       K    : aliased constant RT.Complex_Array := [(0.5, 1.0), (2.0, -1.0)];
       Want : RT.Complex_Array (0 .. 3);
       Got  : RT.Complex_Array (0 .. 3);
@@ -431,8 +432,7 @@ package body Part6_Tests is
       Register_Routine (T, Test_Direct_Fir'Access, "direct fir equals sums");
       Register_Routine
         (T, Test_Direct_Fir_Complex'Access, "direct fir complex");
-      Register_Routine
-        (T, Test_Direct_Fir_Errors'Access, "direct fir errors");
+      Register_Routine (T, Test_Direct_Fir_Errors'Access, "direct fir errors");
    end Register_Tests;
 
    overriding
