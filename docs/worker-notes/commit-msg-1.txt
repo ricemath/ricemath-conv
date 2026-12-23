@@ -1,8 +1,0 @@
-conv: exact integer convolution, 3D convolution, L-curve Tikhonov (first cut)
-
-Adds src/exact.rs (NTT with up to five primes, Garner CRT, i128 result),
-src/volume.rs (3D direct sums and convolve_3d_u) and src/lcurve.rs
-(tikhonov_lcurve and tikhonov_lcurve_u), with tests in tests/exact.rs,
-tests/volume.rs and tests/lcurve.rs.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
