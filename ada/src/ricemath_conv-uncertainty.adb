@@ -314,7 +314,8 @@ package body Ricemath_Conv.Uncertainty is
       Scratch : in out Complex_Array;
       Result  : out Size_Result)
    is
-      N     : constant Natural := Natural'Min (Out_Std'Length, Work'Length / 2);
+      N     : constant Natural :=
+        Natural'Min (Out_Std'Length, Work'Length / 2);
       First : constant Natural := Scratch'First;
       A     : Complex_Array renames Scratch (First .. First + N - 1);
       B     : Complex_Array renames Scratch (First + N .. First + 2 * N - 1);
