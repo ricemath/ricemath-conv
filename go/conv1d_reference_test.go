@@ -55,29 +55,26 @@ func referenceOutput(t *testing.T) string {
 		t.Skip("Rust reference requires cargo")
 	}
 	dir := t.TempDir()
+
 	src := filepath.Join(dir, "reference.rs")
 	if err := os.WriteFile(src, []byte(measuredReference), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
-	defer cancel()
-	//nolint:gosec // Arguments are fixed build options and a private test temporary directory.
-	build := exec.CommandContext(ctx, "cargo", "build", "--offline", "--locked", "-j", "2", "--lib", "--target-dir", dir)
-	build.Dir = root
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build reference: %v\n%s", err, out)
-	}
-	binary := filepath.Join(dir, "reference")
-	//nolint:gosec // Arguments refer only to this test source and its local build artifacts.
-	compile := exec.CommandContext(ctx, "rustc", "--edition=2024", src, "--extern", "ricemath_conv="+filepath.Join(dir, "debug", "libricemath_conv.rlib"), "-L", "dependency="+filepath.Join(dir, "debug", "deps"), "-o", binary)
-	if out, err := compile.CombinedOutput(); err != nil {
-		t.Fatalf("compile reference: %v\n%s", err, out)
-	}
-	//nolint:gosec // The executable was compiled above from the fixed test source in a private temporary directory.
-	out, err := exec.CommandContext(ctx, binary).Output()
-	if err != nil {
+	manifest := "[package]\nname=\"conv-reference\"\nversion=\"0.0.0\"\nedition=\"2024\"\n[[bin]]\nname=\"conv-reference\"\npath=\"reference.rs\"\n[dependencies]\nricemath-conv={path=" + strconv.Quote(root) + "}\n"
+	manifestPath := filepath.Join(dir, "Cargo.toml")
+	if err := os.WriteFile(manifestPath, []byte(manifest), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	//nolint:gosec // Arguments are fixed offline options and a private temporary test manifest.
+	build := exec.CommandContext(ctx, "cargo", "run", "--quiet", "--offline", "-j", "2", "--manifest-path", manifestPath, "--target-dir", filepath.Join(dir, "target"))
+	build.Dir = root
+	out, err := build.Output()
+	if err != nil {
+		t.Fatalf("Rust reference: %v", err)
+	}
+
 	return string(out)
 }
 
