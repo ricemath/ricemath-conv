@@ -46,7 +46,43 @@ func directRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, correlate 
 	if err != nil {
 		return 0, err
 	}
-	for i := range n {
+	if !allFinite(x) || !allFinite(k) {
+		for i := range n {
+			out[i] = directSum[T](x, k, start+i, correlate)
+		}
+		return uint(n), nil
+	}
+	headLen := min(max(len(k)-1-start, 0), n)
+	for i := range headLen {
+		out[i] = directSum[T](x, k, start+i, correlate)
+	}
+	middleStart := start + headLen
+	middleLen := min(max(len(x)-middleStart, 0), n-headLen)
+	fullBlocks := middleLen / 16
+	for block := range fullBlocks {
+		t := middleStart + block*16
+		var sums [16]S
+		if correlate {
+			for j := range k {
+				a := k[len(k)-1-j].Conj()
+				for lane := range sums {
+					sums[lane] = sums[lane].FromComplex(sums[lane].ToComplex().Add(a.ToComplex().Mul(x[t+lane-j].ToComplex())))
+				}
+			}
+		} else {
+			for j, a := range k {
+				for lane := range sums {
+					sums[lane] = sums[lane].FromComplex(sums[lane].ToComplex().Add(a.ToComplex().Mul(x[t+lane-j].ToComplex())))
+				}
+			}
+		}
+		copy(out[headLen+block*16:headLen+(block+1)*16], sums[:])
+	}
+	covered := fullBlocks * 16
+	for i := covered; i < middleLen; i++ {
+		out[headLen+i] = directSum[T](x, k, middleStart+i, correlate)
+	}
+	for i := headLen + middleLen; i < n; i++ {
 		out[i] = directSum[T](x, k, start+i, correlate)
 	}
 	return uint(n), nil
