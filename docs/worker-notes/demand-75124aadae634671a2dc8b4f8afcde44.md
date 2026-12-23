@@ -12,3 +12,4 @@ All 20 Excel tests pass after gate-equivalent module preparation. Full offline g
 Raw WASM replay now verifies 32-bit size rejection and saturated costs explicitly; all 3390 rows pass. Full gate stopped at a read-only staticcheck cache outside the checkout; rerunning with a writable temporary XDG cache.
 Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
 Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
+Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
