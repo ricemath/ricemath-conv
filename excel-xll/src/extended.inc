@@ -48,35 +48,40 @@ static XLOPER12 *extra_result(int32_t code, struct Extra *e, size_t n, int uncer
     }
     extra_free(e); release(&e->v); return &result;
 }
+static int32_t exact_cell(const XLOPER12 *cell, int64_t *out) {
+    if (cell->xltype == xltypeNum) {
+        double v = cell->val.num;
+        if (!(v >= -0x1fffffffffffffp0 && v <= 0x1fffffffffffffp0) || trunc(v) != v) { return RM_CONV_INVALID_INPUT; }
+        *out = (int64_t)v; return RM_CONV_OK;
+    }
+    if (cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] == 0 || cell->val.str[0] > 20) { return RM_CONV_INVALID_INPUT; }
+    char digits[21] = {0};
+    for (size_t j = 0; j < cell->val.str[0]; ++j) {
+        XCHAR c = cell->val.str[j + 1];
+        if (!((c >= '0' && c <= '9') || (j == 0 && c == '-'))) { return RM_CONV_INVALID_INPUT; }
+        digits[j] = (char)c;
+    }
+    char *end = NULL; errno = 0;
+    *out = strtoll(digits, &end, 10);
+    return errno == ERANGE || end == digits || *end != '\0' ? RM_CONV_INVALID_INPUT : RM_CONV_OK;
+}
+static int32_t exact_multi(const XLOPER12 *multi, int64_t **out, size_t *count) {
+    if ((multi->xltype & ~(uint32_t)xlbitXLFree) != xltypeMulti || multi->val.array.rows < 0 || multi->val.array.columns < 0) { return RM_CONV_INVALID_INPUT; }
+    *count = (size_t)multi->val.array.rows * (size_t)multi->val.array.columns;
+    if (*count != 0 && multi->val.array.lparray == NULL) { return RM_CONV_INVALID_INPUT; }
+    *out = calloc(*count + 1, sizeof **out);
+    if (*out == NULL) { return RM_CONV_NO_VALUE; }
+    for (size_t i = 0; i < *count; ++i) {
+        int32_t code = exact_cell(multi->val.array.lparray + i, *out + i);
+        if (code != 0) { return code; }
+    }
+    return RM_CONV_OK;
+}
 static int32_t exact_input(XLOPER12 *arg, int64_t **out, size_t *count) {
     XLOPER12 multi = {0}; XLOPER12 target = {.xltype = xltypeInt}; target.val.w = xltypeMulti;
     XLOPER12 *args[] = {arg, &target};
     if (arg == NULL || excel == NULL || excel(xlCoerce, 2, args, &multi) != xlretSuccess) { return RM_CONV_INVALID_INPUT; }
-    int32_t code = RM_CONV_INVALID_INPUT;
-    if ((multi.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && multi.val.array.rows >= 0 && multi.val.array.columns >= 0) {
-        *count = (size_t)multi.val.array.rows * (size_t)multi.val.array.columns;
-        *out = calloc(*count + 1, sizeof **out);
-        if (*out != NULL && (*count == 0 || multi.val.array.lparray != NULL)) {
-            code = RM_CONV_OK;
-            for (size_t i = 0; i < *count; ++i) {
-                const XLOPER12 *cell = multi.val.array.lparray + i;
-                if (cell->xltype == xltypeNum && cell->val.num >= -0x1fffffffffffffp0 && cell->val.num <= 0x1fffffffffffffp0 && trunc(cell->val.num) == cell->val.num) {
-                    (*out)[i] = (int64_t)cell->val.num;
-                } else if (cell->xltype == xltypeStr && cell->val.str != NULL && cell->val.str[0] > 0 && cell->val.str[0] <= 20) {
-                    char text_value[21] = {0};
-                    for (size_t j = 0; j < cell->val.str[0]; ++j) {
-                        XCHAR c = cell->val.str[j + 1];
-                        if (!((c >= '0' && c <= '9') || (j == 0 && c == '-'))) { code = RM_CONV_INVALID_INPUT; break; }
-                        text_value[j] = (char)c;
-                    }
-                    char *end = NULL; errno = 0;
-                    (*out)[i] = strtoll(text_value, &end, 10);
-                    if (errno == ERANGE || end == text_value || *end != '\0') { code = RM_CONV_INVALID_INPUT; }
-                } else { code = RM_CONV_INVALID_INPUT; }
-                if (code != 0) { break; }
-            }
-        }
-    }
+    int32_t code = exact_multi(&multi, out, count);
     XLOPER12 *free_args[] = {&multi}; (void)excel(xlFree, 1, free_args, NULL);
     return code;
 }
@@ -107,8 +112,9 @@ static XLOPER12 *exact_result(int32_t code, const uint64_t *lo, const int64_t *h
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_convolve_exact(XLOPER12 *x, XLOPER12 *k);
 XLOPER12 *WINAPI xll_convolve_exact(XLOPER12 *x, XLOPER12 *k) {
-    int64_t *signal = NULL, *kernel = NULL, *hi = NULL; uint64_t *lo = NULL, *scratch = NULL;
-    size_t nx = 0, nk = 0, ns = 0, nout = 0, written = 0;
+    int64_t *signal = NULL; int64_t *kernel = NULL; int64_t *hi = NULL;
+    uint64_t *lo = NULL; uint64_t *scratch = NULL;
+    size_t nx = 0; size_t nk = 0; size_t ns = 0; size_t nout = 0; size_t written = 0;
     int32_t code = exact_input(x, &signal, &nx);
     if (code == 0) { code = exact_input(k, &kernel, &nk); }
     if (code == 0) { code = rm_conv_output_len(nx, nk, 0, &nout, NULL); }
@@ -124,8 +130,7 @@ XLOPER12 *WINAPI xll_convolve_exact(XLOPER12 *x, XLOPER12 *k) {
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_convolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode);
 XLOPER12 *WINAPI xll_convolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = slice(std_dev_k, &e.sk, &e.nsk); }
@@ -138,8 +143,7 @@ XLOPER12 *WINAPI xll_convolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLO
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_correlate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode);
 XLOPER12 *WINAPI xll_correlate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = slice(std_dev_k, &e.sk, &e.nsk); }
@@ -152,8 +156,7 @@ XLOPER12 *WINAPI xll_correlate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XL
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_fftconvolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode);
 XLOPER12 *WINAPI xll_fftconvolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = slice(std_dev_k, &e.sk, &e.nsk); }
@@ -166,8 +169,7 @@ XLOPER12 *WINAPI xll_fftconvolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, 
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_fftcorrelate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode);
 XLOPER12 *WINAPI xll_fftcorrelate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = slice(std_dev_k, &e.sk, &e.nsk); }
@@ -180,8 +182,7 @@ XLOPER12 *WINAPI xll_fftcorrelate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev,
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_oaconvolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode);
 XLOPER12 *WINAPI xll_oaconvolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = slice(std_dev_k, &e.sk, &e.nsk); }
@@ -194,8 +195,7 @@ XLOPER12 *WINAPI xll_oaconvolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, X
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_oacorrelate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode);
 XLOPER12 *WINAPI xll_oacorrelate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = slice(std_dev_k, &e.sk, &e.nsk); }
@@ -208,8 +208,7 @@ XLOPER12 *WINAPI xll_oacorrelate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, 
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_circular_convolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k);
 XLOPER12 *WINAPI xll_circular_convolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = slice(std_dev_k, &e.sk, &e.nsk); }
@@ -221,8 +220,7 @@ XLOPER12 *WINAPI xll_circular_convolve_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_circular_correlate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k);
 XLOPER12 *WINAPI xll_circular_correlate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *std_dev, XLOPER12 *std_dev_k) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = slice(std_dev_k, &e.sk, &e.nsk); }
@@ -234,8 +232,7 @@ XLOPER12 *WINAPI xll_circular_correlate_u(XLOPER12 *x, XLOPER12 *k, XLOPER12 *st
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_wiener_deconvolve_u(XLOPER12 *y, XLOPER12 *k, double snr, XLOPER12 *std_dev);
 XLOPER12 *WINAPI xll_wiener_deconvolve_u(XLOPER12 *y, XLOPER12 *k, double snr, XLOPER12 *std_dev) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(y, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(y, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = size_work(WIENER, &e.v); }
@@ -246,8 +243,7 @@ XLOPER12 *WINAPI xll_wiener_deconvolve_u(XLOPER12 *y, XLOPER12 *k, double snr, X
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_wiener_deconvolve_nsr_u(XLOPER12 *y, XLOPER12 *k, XLOPER12 *nsr, XLOPER12 *std_dev);
 XLOPER12 *WINAPI xll_wiener_deconvolve_nsr_u(XLOPER12 *y, XLOPER12 *k, XLOPER12 *nsr, XLOPER12 *std_dev) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(y, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(y, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(nsr, &e.v.z, &e.v.nz); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
@@ -259,8 +255,7 @@ XLOPER12 *WINAPI xll_wiener_deconvolve_nsr_u(XLOPER12 *y, XLOPER12 *k, XLOPER12 
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_tikhonov_lcurve_u(XLOPER12 *y, XLOPER12 *k, XLOPER12 *std_dev);
 XLOPER12 *WINAPI xll_tikhonov_lcurve_u(XLOPER12 *y, XLOPER12 *k, XLOPER12 *std_dev) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(y, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(y, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = size_work(WIENER, &e.v); }
@@ -272,8 +267,7 @@ XLOPER12 *WINAPI xll_tikhonov_lcurve_u(XLOPER12 *y, XLOPER12 *k, XLOPER12 *std_d
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_tikhonov_lcurve(XLOPER12 *y, XLOPER12 *k);
 XLOPER12 *WINAPI xll_tikhonov_lcurve(XLOPER12 *y, XLOPER12 *k) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(y, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(y, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = size_work(WIENER, &e.v); }
     if (code == 0) { code = extra_buffers(&e); }
@@ -284,8 +278,7 @@ XLOPER12 *WINAPI xll_tikhonov_lcurve(XLOPER12 *y, XLOPER12 *k) {
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_tikhonov_gcv_u(XLOPER12 *y, XLOPER12 *k, double lambda, XLOPER12 *std_dev);
 XLOPER12 *WINAPI xll_tikhonov_gcv_u(XLOPER12 *y, XLOPER12 *k, double lambda, XLOPER12 *std_dev) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(y, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(y, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(std_dev, &e.sd, &e.nd); }
     if (code == 0) { code = size_work(WIENER, &e.v); }
@@ -297,8 +290,7 @@ XLOPER12 *WINAPI xll_tikhonov_gcv_u(XLOPER12 *y, XLOPER12 *k, double lambda, XLO
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_output_len_3d(XLOPER12 *shape, XLOPER12 *k_shape, double mode);
 XLOPER12 *WINAPI xll_output_len_3d(XLOPER12 *shape, XLOPER12 *k_shape, double mode) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(shape, &e.shape, &e.nshape); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(shape, &e.shape, &e.nshape);
     if (code == 0) { code = slice(k_shape, &e.k_shape, &e.nkshape); }
     if (code == 0 && (!integer(mode, &e.v.a) || e.v.a > 2)) { code = RM_CONV_INVALID_INPUT; }
     if (code == 0) { code = extra_shapes(&e); }
@@ -307,8 +299,7 @@ XLOPER12 *WINAPI xll_output_len_3d(XLOPER12 *shape, XLOPER12 *k_shape, double mo
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_u3_work_len(XLOPER12 *shape, XLOPER12 *k_shape, double mode);
 XLOPER12 *WINAPI xll_u3_work_len(XLOPER12 *shape, XLOPER12 *k_shape, double mode) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(shape, &e.shape, &e.nshape); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(shape, &e.shape, &e.nshape);
     if (code == 0) { code = slice(k_shape, &e.k_shape, &e.nkshape); }
     if (code == 0 && (!integer(mode, &e.v.a) || e.v.a > 2)) { code = RM_CONV_INVALID_INPUT; }
     if (code == 0) { code = extra_shapes(&e); }
@@ -317,8 +308,7 @@ XLOPER12 *WINAPI xll_u3_work_len(XLOPER12 *shape, XLOPER12 *k_shape, double mode
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_circular_convolve_3d(XLOPER12 *x, XLOPER12 *shape, XLOPER12 *k, XLOPER12 *k_shape);
 XLOPER12 *WINAPI xll_circular_convolve_3d(XLOPER12 *x, XLOPER12 *shape, XLOPER12 *k, XLOPER12 *k_shape) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(shape, &e.shape, &e.nshape); }
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(k_shape, &e.k_shape, &e.nkshape); }
@@ -331,8 +321,7 @@ XLOPER12 *WINAPI xll_circular_convolve_3d(XLOPER12 *x, XLOPER12 *shape, XLOPER12
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_convolve_3d(XLOPER12 *x, XLOPER12 *shape, XLOPER12 *k, XLOPER12 *k_shape, double mode);
 XLOPER12 *WINAPI xll_convolve_3d(XLOPER12 *x, XLOPER12 *shape, XLOPER12 *k, XLOPER12 *k_shape, double mode) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(shape, &e.shape, &e.nshape); }
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(k_shape, &e.k_shape, &e.nkshape); }
@@ -346,8 +335,7 @@ XLOPER12 *WINAPI xll_convolve_3d(XLOPER12 *x, XLOPER12 *shape, XLOPER12 *k, XLOP
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_convolve_3d_u(XLOPER12 *x, XLOPER12 *shape, XLOPER12 *k, XLOPER12 *k_shape, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode);
 XLOPER12 *WINAPI xll_convolve_3d_u(XLOPER12 *x, XLOPER12 *shape, XLOPER12 *k, XLOPER12 *k_shape, XLOPER12 *std_dev, XLOPER12 *std_dev_k, double mode) {
-    struct Extra e = {0}; size_t n = 0; int32_t code = RM_CONV_OK;
-    if (code == 0) { code = slice(x, &e.v.x, &e.v.nx); }
+    struct Extra e = {0}; size_t n = 0; int32_t code = slice(x, &e.v.x, &e.v.nx);
     if (code == 0) { code = slice(shape, &e.shape, &e.nshape); }
     if (code == 0) { code = slice(k, &e.v.k, &e.v.nk); }
     if (code == 0) { code = slice(k_shape, &e.k_shape, &e.nkshape); }
