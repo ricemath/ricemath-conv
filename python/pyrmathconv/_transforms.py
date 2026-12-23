@@ -44,15 +44,15 @@ def _sd(value: object, n: int, name: str, *, single: bool) -> list[float]:
             [value] if isinstance(value, (int, float)) else list(cast("Iterable[float]", value))
         )
         values = [float(v) for v in values]
-        if any(not math.isfinite(v) or v < 0 for v in values):
-            message = f"{name}: finite nonnegative standard uncertainties required"
-            raise ValueError(message)
-        values = [sample(v).value for v in values]
     except (TypeError, ValueError, OverflowError) as error:
         message = f"{name}: real standard uncertainties required"
         raise ValueError(message) from error
     if len(values) not in (1, n) or any(not math.isfinite(v) or v < 0 for v in values):
         message = f"{name}: finite nonnegative scalar or one value per sample required"
+        raise ValueError(message)
+    values = [sample(v).value for v in values]
+    if any(not math.isfinite(v) for v in values):
+        message = f"{name}: standard uncertainty exceeds the sample range"
         raise ValueError(message)
     return values
 

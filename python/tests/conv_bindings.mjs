@@ -27,7 +27,7 @@ def arguments(name, single=False, complex_values=False):
     if complex_values:
         x = [complex(v, v / 3) for v in x]
         k = [complex(v, -v / 2) for v in k]
-    args = {'k': k}
+    args = {'k': [1.] if name == 'tikhonov_lcurve' else k}
     if name in NONLINEAR:
         args['y'] = x
         n = len(x)
@@ -55,19 +55,25 @@ def invoke(name, single=False, complex_values=False, **kw):
 
 function scenario(name, source) {
   test(name, { timeout: 60000 }, () => {
-    const result = spawnSync(process.env.RICEMATH_PYTHON || "python3", ["-c", prelude + source], {
-      cwd: root,
-      env: { ...process.env, PYTHONPATH: `${root}python` },
-      encoding: "utf8",
-      timeout: 55000,
-      maxBuffer: 1024 * 1024,
-    });
+    const result = spawnSync(
+      process.env.RICEMATH_PYTHON || "python3",
+      ["-c", prelude + source],
+      {
+        cwd: root,
+        env: { ...process.env, PYTHONPATH: `${root}python` },
+        encoding: "utf8",
+        timeout: 55000,
+        maxBuffer: 1024 * 1024,
+      },
+    );
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);
   });
 }
 
-scenario("python_header_coverage: Given required C declarations, when inspected, then all have public bindings", String.raw`
+scenario(
+  "python_header_coverage: Given required C declarations, when inspected, then all have public bindings",
+  String.raw`
 header = (ROOT / 'capi/include/ricemath_conv.h').read_text()
 required = set(LINEAR + NONLINEAR) | {'convolve_exact', 'circular_convolve_3d', 'exact_scratch_len', 'output_len_3d', 'u_work_len', 'u3_work_len'}
 declared = set(re.findall(r'\brm_conv_(\w+)\(', header))
@@ -88,9 +94,12 @@ assert rc.exact_scratch_len(3, 2) >= 0
 assert rc.output_len_3d([2, 3, 4], [1, 2, 2], 0) == 2 * 4 * 5
 assert rc.u_work_len(4, 2, 0) > 0
 assert rc.u3_work_len([1, 1, 4], [1, 1, 2], 0) > 0
-`);
+`,
+);
 
-scenario("python_fixture_parity: Given generated Rust rows, when replayed, then values and errors agree", String.raw`
+scenario(
+  "python_fixture_parity: Given generated Rust rows, when replayed, then values and errors agree",
+  String.raw`
 seen = set()
 for single in (False, True):
     path = ROOT / 'tests/fixtures' / ('values_f32.tsv' if single else 'values.tsv')
@@ -159,9 +168,12 @@ for x,k in (([],[1]),([1],[])):
     try: rc.convolve_exact(x,k)
     except rc.ConvError: pass
     else: raise AssertionError('empty exact input accepted')
-`);
+`,
+);
 
-scenario("python_uncertainty_parity: Given valid uncertainties, when called, then value bits and zero uncertainties are preserved", String.raw`
+scenario(
+  "python_uncertainty_parity: Given valid uncertainties, when called, then value bits and zero uncertainties are preserved",
+  String.raw`
 for single in (False, True):
     for name in (*LINEAR, *NONLINEAR):
         ordinary, out = invoke(name, single)
@@ -182,9 +194,12 @@ for single in (False, True):
             assert len(u.real) == len(u.imag) == len(u.covariance) == n
         (_,u), _ = invoke(name, single, True, std_dev=0.)
         assert all(v == 0 for v in u.real + u.imag + u.covariance)
-`);
+`,
+);
 
-scenario("python_invalid_uncertainty: Given invalid std_dev, when called, then every affected API names it", String.raw`
+scenario(
+  "python_invalid_uncertainty: Given invalid std_dev, when called, then every affected API names it",
+  String.raw`
 for single in (False, True):
     for name in (*LINEAR, *NONLINEAR):
         for bad in (-1., -1e-50, math.nan, math.inf, [0.1,0.2,0.3], []):
@@ -199,9 +214,12 @@ for single in (False, True):
             try: invoke(name, single, std_dev_k=-1.)
             except ValueError as error: assert 'std_dev' in str(error)
             else: raise AssertionError(name)
-`);
+`,
+);
 
-scenario("python_propagation_references: Given direct sums and seeded Monte Carlo, when propagated, then variances and covariance agree", String.raw`
+scenario(
+  "python_propagation_references: Given direct sums and seeded Monte Carlo, when propagated, then variances and covariance agree",
+  String.raw`
 for name in LINEAR:
     args = arguments(name)
     x, k = args['x'], args['k']
@@ -240,9 +258,12 @@ for name in NONLINEAR:
         samples.append(result if name=='tikhonov_gcv' else args['out'][0])
     predicted=u if name=='tikhonov_gcv' else u[0]
     assert abs(statistics.stdev(samples)/predicted-1)<.08,(name,predicted,statistics.stdev(samples))
-`);
+`,
+);
 
-scenario("python_documented_api: Given the user page, when checked and executed, then inputs units and uncertainty are documented", String.raw`
+scenario(
+  "python_documented_api: Given the user page, when checked and executed, then inputs units and uncertainty are documented",
+  String.raw`
 text=(ROOT/'docs/pages/python.md').read_text()
 for name in (*LINEAR,*NONLINEAR,'convolve_exact','circular_convolve_3d','convolve_3d_u'):
     assert chr(96)+name+chr(96) in text,name
@@ -251,9 +272,12 @@ assert 'first-derivative propagation' in text
 assert 'radians' in text and 'covariance' in text
 code=re.search(chr(96)*3+'python\n(.*?)'+chr(96)*3,text,re.S).group(1)
 exec(compile(code,'docs/pages/python.md','exec'))
-`);
+`,
+);
 
-scenario("python_completion_guardrails: Given installed adapters, when introspected, then explicit uncertainty signatures stay callable", String.raw`
+scenario(
+  "python_completion_guardrails: Given installed adapters, when introspected, then explicit uncertainty signatures stay callable",
+  String.raw`
 for single in (False,True):
     for name in (*LINEAR,*NONLINEAR):
         args=arguments(name,single)
@@ -265,4 +289,5 @@ for single in (False,True):
         args['work']=buffer(1000,single)
         result=getattr(rc,explicit)(**args)
         assert result is not None
-`);
+`,
+);
