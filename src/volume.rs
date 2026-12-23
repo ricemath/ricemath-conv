@@ -262,6 +262,10 @@ pub(crate) fn clamp_sqrt<S: Sample<Real = S> + Float>(v: S) -> S {
 /// assert_eq!((out[0], sd_out[0]), (6.0, 1.5));
 /// # Ok::<(), ricemath_conv::Error>(())
 /// ```
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the _u signature is fixed by the library rule: x, shape, k, shape, std devs, mode, out, std out, work"
+)]
 pub fn convolve_3d_u<S: Sample<Real = S> + Float>(
     x: &[S],
     shape: [usize; 3],

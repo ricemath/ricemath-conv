@@ -112,7 +112,7 @@ fn corner<T: Float>(a: &[Complex<T>], b: &[Complex<T>]) -> Result<f64, Error> {
             best_at = i - 1;
         }
     }
-    if !(best > 0.0) || best < max_all {
+    if best.partial_cmp(&0.0) != Some(core::cmp::Ordering::Greater) || best < max_all {
         return Err(no_corner());
     }
     let [ka, kb, kc] = best_ks;
