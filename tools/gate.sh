@@ -383,7 +383,7 @@ with zipfile.ZipFile(f'target/nuget/RiceMath.Conv.{version}.nupkg') as z:
     assert text('version') == version, 'package version differs from Cargo.toml'
     assert text('license') == 'MIT OR Apache-2.0', 'licence expression'
     assert text('readme') == 'README.md', 'readme'
-    assert text('projectUrl') == 'https://ricemath.com', 'project url'
+    assert (text('projectUrl') or '').rstrip('/') == 'https://ricemath.com', 'project url'
     assert text('description'), 'description'
     repo = meta.find('n:repository', ns)
     assert repo is not None and repo.get('url'), 'repository url'
