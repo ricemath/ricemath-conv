@@ -18,3 +18,4 @@ C documentation examples pass; WebAssembly documentation/build checks are runnin
 WebAssembly documentation examples and JavaScript uncertainty/header coverage pass. Gate is now checking Perl; the Go change remains fully tested and lint-clean.
 Waiting for the remaining declared gate integrations; no implementation failures remain. Perl syntax and severity-3 lint checks have passed.
 Perl integration tests pass (303 tests) and the standalone distribution smoke test is running. The final deliverable still changes only the four authorized Go/documentation files.
+Perl standalone distribution tests also pass (151 tests). Gate has reached the offline Python wheel build; awaiting remaining binding checks before recording the final result.
