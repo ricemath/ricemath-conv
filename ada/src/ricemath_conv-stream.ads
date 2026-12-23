@@ -17,6 +17,7 @@ is
    package F is new Ricemath_Conv.Fftconv (RT);
 
    use type RT.Complex;
+   use type RT.Real;
 
    package Real_Samples is new
      Ricemath_Conv.Stream_Of

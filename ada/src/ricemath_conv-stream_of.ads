@@ -33,7 +33,8 @@ is
    type Overlap_Save
      (Scratch : not null access RT.Complex_Array;
       History : not null access Samples)
-   is limited private;
+   is
+     limited private;
 
    --  Formula: loads the spectrum of k (FFT of length N) and sets the
    --  history to zeros. Units: those of k. Errors: Invalid_Input, in
@@ -89,7 +90,8 @@ is
    type Direct_Fir
      (K       : not null access constant Samples;
       History : not null access Samples)
-   is limited private;
+   is
+     limited private;
 
    --  Formula: zeros the nk - 1 history samples. Errors: Invalid_Input k
    --  when empty, then history when not of length nk - 1.
