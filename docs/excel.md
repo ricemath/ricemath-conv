@@ -1202,7 +1202,7 @@ Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush
 
 ### `convolve_u`
 
-**In plain words:** Compute direct convolution with standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1238,7 +1238,7 @@ Printed:
 
 ### `correlate_u`
 
-**In plain words:** Compute direct correlation with standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1274,7 +1274,7 @@ Printed:
 
 ### `fftconvolve_u`
 
-**In plain words:** Compute FFT convolution with standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1310,7 +1310,7 @@ Printed:
 
 ### `fftcorrelate_u`
 
-**In plain words:** Compute FFT correlation with standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1346,7 +1346,7 @@ Printed:
 
 ### `oaconvolve_u`
 
-**In plain words:** Compute overlap-add convolution with standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1382,7 +1382,7 @@ Printed:
 
 ### `oacorrelate_u`
 
-**In plain words:** Compute overlap-add correlation with standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1418,7 +1418,7 @@ Printed:
 
 ### `circular_convolve_u`
 
-**In plain words:** Compute circular convolution with standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1453,7 +1453,7 @@ Printed:
 
 ### `circular_correlate_u`
 
-**In plain words:** Compute circular correlation with standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1488,7 +1488,7 @@ Printed:
 
 ### `wiener_deconvolve_u`
 
-**In plain words:** Estimate a circularly blurred signal with standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1523,7 +1523,7 @@ Printed:
 
 ### `wiener_deconvolve_nsr_u`
 
-**In plain words:** Estimate with noise-to-signal ratios and standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1558,7 +1558,7 @@ Printed:
 
 ### `tikhonov_gcv_u`
 
-**In plain words:** Return the circular Tikhonov GCV score with its standard uncertainty.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1593,7 +1593,7 @@ Printed:
 
 ### `tikhonov_lcurve`
 
-**In plain words:** Choose lambda by the L-curve and deconvolve.
+**In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1626,7 +1626,7 @@ Printed:
 
 ### `tikhonov_lcurve_u`
 
-**In plain words:** Choose lambda by the L-curve and deconvolve, with standard uncertainties.
+**In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1660,7 +1660,7 @@ Printed:
 
 ### `convolve_3d`
 
-**In plain words:** Compute row-major 3-D linear convolution.
+**In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
 
 **Call:** `=CONV.CONVOLVE_3D(x,shape,k,k_shape,mode)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -1694,7 +1694,7 @@ Printed:
 
 ### `convolve_3d_u`
 
-**In plain words:** Compute row-major 3-D linear convolution with standard uncertainties.
+**In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
 
 **Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
 
@@ -1732,7 +1732,7 @@ Printed:
 
 ### `circular_convolve_3d`
 
-**In plain words:** Compute row-major circular 3-D convolution.
+**In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
 
 **Call:** `=CONV.CIRCULAR_CONVOLVE_3D(x,shape,k,k_shape)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -1765,7 +1765,7 @@ Printed:
 
 ### `convolve_exact`
 
-**In plain words:** Convolve integers exactly.
+**In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
 
 **Call:** `=CONV.CONVOLVE_EXACT(x,k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -1796,7 +1796,7 @@ Printed:
 
 ### `output_len_3d`
 
-**In plain words:** Return the output length of a 3-D convolution.
+**In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
 
 **Call:** `=CONV.OUTPUT_LEN_3D(shape,k_shape,mode)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -1828,7 +1828,7 @@ Printed:
 
 ### `u3_work_len`
 
-**In plain words:** Return the work length of the 3-D uncertainty convolution.
+**In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
 
 **Call:** `=CONV.U3_WORK_LEN(shape,k_shape,mode)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -1860,7 +1860,7 @@ Printed:
 
 ### `u_work_len`
 
-**In plain words:** Return the work length of the uncertainty convolution.
+**In plain words:** Gives the size of the work space that the `_u` functions need.
 
 **Call:** `=CONV.U_WORK_LEN(nx,nk,mode)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -1892,7 +1892,7 @@ Printed:
 
 ### `exact_scratch_len`
 
-**In plain words:** Return the scratch length of the exact convolution.
+**In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
 
 **Call:** `=CONV.EXACT_SCRATCH_LEN(nx,nk)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
