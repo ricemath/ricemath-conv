@@ -44,7 +44,10 @@ await test("Given each header function, the Excel package has a documented funct
     assert.equal(docs.split(`@customfunction ${name.toUpperCase()}\n`).length, 2, name);
   }
   for (const name of names.filter((n) => !native.has(n))) {
-    assert.ok(EXTENDED_RAW.has(name), `wasm function without native line or Excel account: ${name}`);
+    assert.ok(
+      EXTENDED_RAW.has(name),
+      `wasm function without native line or Excel account: ${name}`,
+    );
   }
 });
 
@@ -161,10 +164,7 @@ await test("Given a negative, non-finite or wrongly sized std_dev, the error nam
     assert.throws(() => functions.convolve_u(col(x), col(k), 0, [[0]], [[1], [2]]), /std_dev_k/);
     assert.throws(() => functions.circular_convolve_u(col(x), col(k), sd, [[0]]), /std_dev/);
     assert.throws(() => functions.wiener_deconvolve_u(col(x), col(k), 10, sd), /std_dev/);
-    assert.throws(
-      () => functions.wiener_deconvolve_nsr_u(col(x), col(k), col(nsr), sd),
-      /std_dev/,
-    );
+    assert.throws(() => functions.wiener_deconvolve_nsr_u(col(x), col(k), col(nsr), sd), /std_dev/);
     assert.throws(() => functions.tikhonov_gcv_u(col(x), col(k), 0.1, sd), /std_dev/);
     assert.throws(() => functions.tikhonov_lcurve_u(col(x), col(k), sd), /std_dev/);
     const three = [[2, 2, 2]];
@@ -183,6 +183,9 @@ await test("Given linear propagation, the variance equals the direct sum", () =>
       const j = n - i;
       if (j >= 0 && j < k.length) variance += ((k[j] ?? 0) * (sdx[i] ?? 0)) ** 2;
     });
-    assert.ok(Math.abs((row[1] ?? NaN) ** 2 - variance) <= 1e-12 * (variance + 1), `n ${String(n)}`);
+    assert.ok(
+      Math.abs((row[1] ?? NaN) ** 2 - variance) <= 1e-12 * (variance + 1),
+      `n ${String(n)}`,
+    );
   });
 });

@@ -36,7 +36,9 @@ await test("only successful native rows with oversized integer sizes are exclude
   assert.equal(check(["y", "k", "lambda"], [max + 1, 1, 1, 1], [max + 1], "0"), false);
 });
 await test("every named f64 member has an Excel custom function", () => {
-  for (const member of Object.keys(module.f64).filter((m) => m !== "call" && !EXTENDED_MEMBERS.has(m))) {
+  for (const member of Object.keys(module.f64).filter(
+    (m) => m !== "call" && !EXTENDED_MEMBERS.has(m),
+  )) {
     const row = members.find((m) => m[1] === member);
     assert.ok(row, `missing signature: ${member}`);
     assert.equal(typeof bindings[String(row[2])], "function", `missing custom function: ${member}`);

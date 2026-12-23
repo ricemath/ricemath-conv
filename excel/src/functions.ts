@@ -321,11 +321,7 @@ const circularU = (
   sd: Range,
   sdk: Range,
 ): Range =>
-  call(() =>
-    pairs(
-      f64()[member](x.flat(), k.flat(), { stdDev: sdArg(sd), stdDevK: sdArg(sdk) }),
-    ),
-  );
+  call(() => pairs(f64()[member](x.flat(), k.flat(), { stdDev: sdArg(sd), stdDevK: sdArg(sdk) })));
 /** Compute direct convolution with standard uncertainties.
  * @customfunction CONVOLVE_U
  * @param x Nonempty signal samples in row order, IEEE doubles.
@@ -334,8 +330,13 @@ const circularU = (
  * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
  * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
  * @returns Two columns: value in sample product units, standard uncertainty. */
-export const convolve_u = (x: Range, k: Range, mode: number, std_dev: Range, std_dev_k: Range): Range =>
-  linearU("convolve", x, k, mode, std_dev, std_dev_k);
+export const convolve_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("convolve", x, k, mode, std_dev, std_dev_k);
 /** Compute direct correlation with standard uncertainties.
  * @customfunction CORRELATE_U
  * @param x Nonempty signal samples in row order, IEEE doubles.
@@ -344,8 +345,13 @@ export const convolve_u = (x: Range, k: Range, mode: number, std_dev: Range, std
  * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
  * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
  * @returns Two columns: value in sample product units, standard uncertainty. */
-export const correlate_u = (x: Range, k: Range, mode: number, std_dev: Range, std_dev_k: Range): Range =>
-  linearU("correlate", x, k, mode, std_dev, std_dev_k);
+export const correlate_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("correlate", x, k, mode, std_dev, std_dev_k);
 /** Compute FFT convolution with standard uncertainties.
  * @customfunction FFTCONVOLVE_U
  * @param x Nonempty signal samples in row order, IEEE doubles.
@@ -354,8 +360,13 @@ export const correlate_u = (x: Range, k: Range, mode: number, std_dev: Range, st
  * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
  * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
  * @returns Two columns: value in sample product units, standard uncertainty. */
-export const fftconvolve_u = (x: Range, k: Range, mode: number, std_dev: Range, std_dev_k: Range): Range =>
-  linearU("fftconvolve", x, k, mode, std_dev, std_dev_k);
+export const fftconvolve_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("fftconvolve", x, k, mode, std_dev, std_dev_k);
 /** Compute FFT correlation with standard uncertainties.
  * @customfunction FFTCORRELATE_U
  * @param x Nonempty signal samples in row order, IEEE doubles.
@@ -364,8 +375,13 @@ export const fftconvolve_u = (x: Range, k: Range, mode: number, std_dev: Range, 
  * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
  * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
  * @returns Two columns: value in sample product units, standard uncertainty. */
-export const fftcorrelate_u = (x: Range, k: Range, mode: number, std_dev: Range, std_dev_k: Range): Range =>
-  linearU("fftcorrelate", x, k, mode, std_dev, std_dev_k);
+export const fftcorrelate_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("fftcorrelate", x, k, mode, std_dev, std_dev_k);
 /** Compute overlap-add convolution with standard uncertainties.
  * @customfunction OACONVOLVE_U
  * @param x Nonempty signal samples in row order, IEEE doubles.
@@ -374,8 +390,13 @@ export const fftcorrelate_u = (x: Range, k: Range, mode: number, std_dev: Range,
  * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
  * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
  * @returns Two columns: value in sample product units, standard uncertainty. */
-export const oaconvolve_u = (x: Range, k: Range, mode: number, std_dev: Range, std_dev_k: Range): Range =>
-  linearU("oaconvolve", x, k, mode, std_dev, std_dev_k);
+export const oaconvolve_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("oaconvolve", x, k, mode, std_dev, std_dev_k);
 /** Compute overlap-add correlation with standard uncertainties.
  * @customfunction OACORRELATE_U
  * @param x Nonempty signal samples in row order, IEEE doubles.
@@ -384,8 +405,13 @@ export const oaconvolve_u = (x: Range, k: Range, mode: number, std_dev: Range, s
  * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
  * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
  * @returns Two columns: value in sample product units, standard uncertainty. */
-export const oacorrelate_u = (x: Range, k: Range, mode: number, std_dev: Range, std_dev_k: Range): Range =>
-  linearU("oacorrelate", x, k, mode, std_dev, std_dev_k);
+export const oacorrelate_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("oacorrelate", x, k, mode, std_dev, std_dev_k);
 /** Compute circular convolution with standard uncertainties.
  * @customfunction CIRCULAR_CONVOLVE_U
  * @param x Nonempty signal samples in row order, IEEE doubles.
@@ -470,9 +496,21 @@ const triple = (shape: Range, name: string): number[] => {
  * @param k_shape Three kernel dimensions in samples, product equal to k length.
  * @param mode Unitless code: 0 full, 1 same, 2 valid.
  * @returns Column in row-major order, in sample product units. */
-export const convolve_3d = (x: Range, shape: Range, k: Range, k_shape: Range, mode: number): Range =>
+export const convolve_3d = (
+  x: Range,
+  shape: Range,
+  k: Range,
+  k_shape: Range,
+  mode: number,
+): Range =>
   samples(() =>
-    f64().convolve3d(x.flat(), triple(shape, "shape"), k.flat(), triple(k_shape, "k_shape"), modeCode(mode)),
+    f64().convolve3d(
+      x.flat(),
+      triple(shape, "shape"),
+      k.flat(),
+      triple(k_shape, "k_shape"),
+      modeCode(mode),
+    ),
   );
 /** Compute row-major 3-D linear convolution with standard uncertainties.
  * @customfunction CONVOLVE_3D_U
@@ -484,13 +522,28 @@ export const convolve_3d = (x: Range, shape: Range, k: Range, k_shape: Range, mo
  * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
  * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
  * @returns Two columns: value in sample product units, standard uncertainty. */
-export const convolve_3d_u = (x: Range, shape: Range, k: Range, k_shape: Range, mode: number, std_dev: Range, std_dev_k: Range): Range =>
+export const convolve_3d_u = (
+  x: Range,
+  shape: Range,
+  k: Range,
+  k_shape: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range =>
   call(() =>
     pairs(
-      f64().convolve3d(x.flat(), triple(shape, "shape"), k.flat(), triple(k_shape, "k_shape"), modeCode(mode), {
-        stdDev: sdArg(std_dev),
-        stdDevK: sdArg(std_dev_k),
-      }),
+      f64().convolve3d(
+        x.flat(),
+        triple(shape, "shape"),
+        k.flat(),
+        triple(k_shape, "k_shape"),
+        modeCode(mode),
+        {
+          stdDev: sdArg(std_dev),
+          stdDevK: sdArg(std_dev_k),
+        },
+      ),
     ),
   );
 /** Compute row-major circular 3-D convolution.
@@ -502,7 +555,12 @@ export const convolve_3d_u = (x: Range, shape: Range, k: Range, k_shape: Range, 
  * @returns Column in row-major order, in sample product units. */
 export const circular_convolve_3d = (x: Range, shape: Range, k: Range, k_shape: Range): Range =>
   samples(() =>
-    f64().circularConvolve3d(x.flat(), triple(shape, "shape"), k.flat(), triple(k_shape, "k_shape")),
+    f64().circularConvolve3d(
+      x.flat(),
+      triple(shape, "shape"),
+      k.flat(),
+      triple(k_shape, "k_shape"),
+    ),
   );
 /** Convolve integers exactly.
  * @customfunction CONVOLVE_EXACT

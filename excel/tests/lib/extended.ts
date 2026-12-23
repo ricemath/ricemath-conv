@@ -24,6 +24,21 @@ export const EXTENDED: readonly (readonly [string, string])[] = [
   ["exactScratchLen", "exact_scratch_len"],
 ];
 export const EXTENDED_MEMBERS: ReadonlySet<string> = new Set(
-  EXTENDED.map(([m]) => m).filter((m) => !["convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate", "circularConvolve", "circularCorrelate", "wienerDeconvolve", "wienerDeconvolveNsr", "tikhonovGcv"].includes(m)),
+  EXTENDED.map(([m]) => m).filter(
+    (m) =>
+      ![
+        "convolve",
+        "correlate",
+        "fftconvolve",
+        "fftcorrelate",
+        "oaconvolve",
+        "oacorrelate",
+        "circularConvolve",
+        "circularCorrelate",
+        "wienerDeconvolve",
+        "wienerDeconvolveNsr",
+        "tikhonovGcv",
+      ].includes(m),
+  ),
 );
 export const EXTENDED_RAW: ReadonlySet<string> = new Set(EXTENDED.map(([, raw]) => raw));
