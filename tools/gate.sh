@@ -333,7 +333,7 @@ if not names or len(names) != len(set(names)):
     raise SystemExit("C header must declare distinct exported functions")
 Path("target/capi/declared.txt").write_text("\n".join(sorted(names)) + "\n", encoding="utf-8")
 PY_C_SYMBOLS
-nm -D --defined-only target/release/libricemath_conv_capi.so | awk '$3 ~ /^rm_conv_/ { print $3 }' | sort > target/capi/exported.txt
+nm -D --defined-only target/release/libricemath_conv_capi.so | awk '$3 ~ /^rm_conv_/ { print $3 }' | LC_ALL=C sort > target/capi/exported.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 
 step "C library: header is valid C99 and C++11"
