@@ -80,7 +80,8 @@ package body Part6_Tests is
      (X, K : RT.Real_Array; Block : Natural) return RT.Real_Array
    is
       Y : RT.Real_Array (0 .. X'Length + K'Length - 2);
-      C : aliased RT.Complex_Array := [0 .. Scratch_Of (K'Length, Block) - 1 => RT.Zero];
+      C : aliased RT.Complex_Array :=
+        [0 .. Scratch_Of (K'Length, Block) - 1 => RT.Zero];
       H : aliased RT.Real_Array := [0 .. K'Length - 2 => 0.0];
       E : Size_Result;
    begin
@@ -124,7 +125,8 @@ package body Part6_Tests is
       return RT.Real_Array
    is
       Y  : RT.Real_Array (0 .. X'Length + K'Length - 2);
-      C  : aliased RT.Complex_Array := [0 .. Scratch_Of (K'Length, Block) - 1 => RT.Zero];
+      C  : aliased RT.Complex_Array :=
+        [0 .. Scratch_Of (K'Length, Block) - 1 => RT.Zero];
       H  : aliased RT.Real_Array := [0 .. K'Length - 2 => 0.0];
       St : S.Real_Samples.Overlap_Save (C'Access, H'Access);
       E  : Status;
@@ -225,7 +227,8 @@ package body Part6_Tests is
       pragma Unreferenced (T);
       K   : constant RT.Real_Array := [1.0, 2.0, 3.0];
       Em  : constant RT.Real_Array (1 .. 0) := [];
-      C   : aliased RT.Complex_Array := [0 .. Scratch_Of (3, 4) - 1 => RT.Zero];
+      C   : aliased RT.Complex_Array :=
+        [0 .. Scratch_Of (3, 4) - 1 => RT.Zero];
       Sh  : aliased RT.Complex_Array := [0 .. 2 => RT.Zero];
       H   : aliased RT.Real_Array := [0 .. 1 => 0.0];
       Bad : aliased RT.Real_Array := [0 .. 2 => 0.0];
