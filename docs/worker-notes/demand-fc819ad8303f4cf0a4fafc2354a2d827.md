@@ -12,3 +12,4 @@ C header/export checks and documented C examples passed. The full gate is progre
 WebAssembly transform checks and Perl suites passed; the gate has reached the Python wheel build and installed-package replay.
 Offline wheel creation succeeded; the installed-package tests and downstream gate checks are running.
 Installed wheel: 179 tests passed; pyo3 importer/parity suite: 559 passed and 6 skipped; all ten Rust-hosted Python criteria checks passed in 0.83 seconds. MATLAB checks are now running.
+Python wheel, importer, fixture, uncertainty and documentation validations are green. MATLAB fixture replay reports 3390 rows with zero differences; waiting for the final gate sections.
