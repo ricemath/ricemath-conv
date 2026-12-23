@@ -6,3 +6,4 @@ Initial gate passes fixture integrity, specs, pages, formatting and Rust clippy;
 Added a failing C volume test (missing symbol confirmed), then implemented the three-dimensional exports and uncertainty workspace length helpers; running the focused C suite next.
 C volume tests now compile; exact integer ABI added with signed high/unsigned low limbs and caller-owned aligned staging. Initial full gate stopped at staticcheck because its default cache is read-only; rerun with a writable cache environment.
 Focused C tests pass: original uncertainty checks, volume mode bit parity, and exact direct/NTT paths with wide signed results. Added Java FFM methods for every missing C symbol; checking compilation and clippy.
+Java compiles; adding executable uncertainty and wide-integer checks. Tightened C uncertainty validation before value writes so invalid standard deviations leave outputs untouched.

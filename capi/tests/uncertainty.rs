@@ -63,7 +63,7 @@ fn invalid_uncertainty_names_std_dev_and_preserves_count() {
         let x = [1.0_f64; 2];
         let k = [1.0_f64];
         let sk = [0.0_f64];
-        let mut out = [0.0_f64; 2];
+        let mut out = [123.0_f64; 2];
         let mut std = [0.0_f64; 2];
         let mut work = [0.0_f64; 8];
         let mut written = usize::MAX;
@@ -92,6 +92,7 @@ fn invalid_uncertainty_names_std_dev_and_preserves_count() {
         };
         assert_eq!(rm_conv_error_kind(code), RM_CONV_INVALID_INPUT);
         assert_eq!(written, usize::MAX);
+        assert!(out.iter().all(|v| v.to_bits() == 123.0_f64.to_bits()));
         let field: Vec<_> = detail
             .field
             .into_iter()
