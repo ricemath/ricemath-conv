@@ -362,6 +362,7 @@ test -s target/wasm-example/expected.txt
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm > target/wasm-example/actual.txt
 diff -u target/wasm-example/expected.txt target/wasm-example/actual.txt
 node --test wasm/tests/readme.mjs
+RICEMATH_CONV_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm" node --test wasm/tests/extended.mjs
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
@@ -514,6 +515,7 @@ step "Excel: custom functions under Node over the wasm module"
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm target/wasm/ricemath_conv_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-conv-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_conv_wasm.wasm target/wasm/fixture_results.tsv
 RICEMATH_CONV_WASM="$PWD/target/wasm/ricemath_conv_wasm.wasm" RICEMATH_CONV_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
@@ -621,5 +623,11 @@ RICEMATH_CONV_LIBS="\"$PWD/target/release/libricemath_conv_capi.a\"" \
   R CMD INSTALL --preclean --clean --library=target/r/lib r
 R_LIBS="$PWD/target/r/lib" RICEMATH_CONV_FIXTURES="$PWD/tests/fixtures" \
   Rscript -e 'library(testthat); library(ricemathconv); test_dir("r/tests/testthat", package = "ricemathconv", load_package = "installed", stop_on_failure = TRUE)'
+
+step "Perl, R, Fortran and COBOL: complete header coverage"
+node --test docs/bindings-coverage.mjs
+step "Fortran and COBOL: executable C ABI checks"
+bash fortran/run_tests.sh
+bash cobol/tests/run.sh
 
 printf '\nGATE GREEN\n'

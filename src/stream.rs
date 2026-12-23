@@ -73,6 +73,15 @@ pub struct OverlapSave<'a, S: Sample> {
 }
 
 impl<'a, S: Sample> OverlapSave<'a, S> {
+    /// Starts a filter that keeps earlier samples between calls. Use it for measurements that
+    /// arrive in groups.
+    ///
+    /// **How it fits:** Reserve work space with
+    /// [`stream_scratch_len`](crate::mode::stream_scratch_len), then call
+    /// [`OverlapSave::process`](crate::stream::OverlapSave::process) for each group. Finish the record
+    /// with [`OverlapSave::flush`](crate::stream::OverlapSave::flush). Read about [overlap-save
+    /// method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) on English Wikipedia.
+    ///
     /// Creates the object for kernel `k` and blocks of at most `block` samples, with
     /// `N` the smallest power of two `>= block + nk - 1`.
     ///
@@ -170,6 +179,14 @@ impl<'a, S: Sample> OverlapSave<'a, S> {
         }
     }
 
+    /// Filters the next group of measurements. Earlier groups still affect the result until the
+    /// filter no longer needs them.
+    ///
+    /// **How it fits:** Create the object with [`OverlapSave::new`](crate::stream::OverlapSave::new).
+    /// After the last group, call [`OverlapSave::flush`](crate::stream::OverlapSave::flush) to obtain
+    /// the tail. Read about [overlap-save
+    /// method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) on English Wikipedia.
+    ///
     /// Feeds `input` (`m` samples) and writes the `m` outputs into `output[..m]`; returns `m`.
     ///
     /// # Errors
@@ -201,6 +218,14 @@ impl<'a, S: Sample> OverlapSave<'a, S> {
         Ok(m)
     }
 
+    /// Returns the filter results that remain after the last input. Use it to finish a record
+    /// before starting a new one.
+    ///
+    /// **How it fits:** Call this after the final
+    /// [`OverlapSave::process`](crate::stream::OverlapSave::process). [`overlap_save`] handles
+    /// construction, processing, and flushing in one call. Read about [overlap-save
+    /// method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) on English Wikipedia.
+    ///
     /// Feeds zero blocks until the last `nk - 1` outputs are written; returns `nk - 1`. The
     /// object then starts again from a zero history.
     ///
@@ -239,6 +264,14 @@ impl<'a, S: Sample> OverlapSave<'a, S> {
     }
 }
 
+/// Filters a complete record with the stream filter. Use it when you need the full result in one
+/// call.
+///
+/// **How it fits:** Use [`stream_scratch_len`](crate::mode::stream_scratch_len) to reserve work space.
+/// Use [`OverlapSave::new`](crate::stream::OverlapSave::new) when the groups arrive in separate calls.
+/// Read about [overlap-save method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) on
+/// English Wikipedia.
+///
 /// One-shot overlap-save: the full linear convolution of `x` with `k`, in blocks of `block`
 /// samples; writes `out[..nx + nk - 1]` and returns that length.
 ///
@@ -301,6 +334,15 @@ impl<'a, S: Sample> DirectFir<'a, S> {
         }
         Ok(())
     }
+    /// Starts a filter that can return each new result at once. Use it when a transform would
+    /// delay the next result.
+    ///
+    /// **How it fits:** Call [`DirectFir::process`](crate::stream::DirectFir::process) after
+    /// construction and [`DirectFir::flush`](crate::stream::DirectFir::flush) after the last group.
+    /// [`OverlapSave::new`](crate::stream::OverlapSave::new) prepares the transform alternative. Read
+    /// about [finite impulse response filter](https://en.wikipedia.org/wiki/Finite_impulse_response) on
+    /// English Wikipedia.
+    ///
     /// Borrows the kernel and zeros the `nk - 1` history samples.
     /// # Errors
     /// Returns [`Error::InvalidInput`] for empty `k`, then wrong length `history`.
@@ -321,6 +363,14 @@ impl<'a, S: Sample> DirectFir<'a, S> {
             seen: 0,
         })
     }
+    /// Filters the next group of measurements. Earlier groups still affect the result until the
+    /// filter no longer needs them.
+    ///
+    /// **How it fits:** Create the object with [`DirectFir::new`](crate::stream::DirectFir::new). Use
+    /// [`DirectFir::flush`](crate::stream::DirectFir::flush) to recover the remaining outputs after the
+    /// final input. Read about [finite impulse response
+    /// filter](https://en.wikipedia.org/wiki/Finite_impulse_response) on English Wikipedia.
+    ///
     /// Writes one output per input sample and returns `input.len()`.
     /// # Errors
     /// Returns [`Error::InvalidInput`] for empty `input`, then short `output`.
@@ -346,6 +396,13 @@ impl<'a, S: Sample> DirectFir<'a, S> {
         }
         Ok(input.len())
     }
+    /// Returns the filter results that remain after the last input. Use it to finish a record
+    /// before starting a new one.
+    ///
+    /// **How it fits:** Call this after [`DirectFir::process`](crate::stream::DirectFir::process).
+    /// [`direct_fir`] returns a whole record and its tail in one call. Read about [finite impulse
+    /// response filter](https://en.wikipedia.org/wiki/Finite_impulse_response) on English Wikipedia.
+    ///
     /// Writes the last `nk - 1` outputs, returns that length and resets the history.
     /// # Errors
     /// Returns [`Error::InvalidInput`] for short `output`, without changing state.
@@ -367,6 +424,14 @@ impl<'a, S: Sample> DirectFir<'a, S> {
         Ok(n)
     }
 }
+/// Filters a complete record with the stream filter. Use it when you need the full result in one
+/// call.
+///
+/// **How it fits:** Use [`DirectFir::new`](crate::stream::DirectFir::new) for input arriving in
+/// separate calls. [`overlap_save`] is the transform alternative for a complete record. Read about
+/// [finite impulse response filter](https://en.wikipedia.org/wiki/Finite_impulse_response) on English
+/// Wikipedia.
+///
 /// Full direct FIR convolution, bit-identical to [`crate::direct::convolve`].
 /// Writes and returns `x.len() + k.len() - 1`; resets history after the tail.
 /// # Errors

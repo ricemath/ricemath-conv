@@ -440,7 +440,7 @@
                BY REFERENCE RM-CONV-SCRATCH-TABLE BY VALUE NSCR
                BY REFERENCE OD BY VALUE NOUT
                BY REFERENCE WD RM-CONV-DETAIL RETURNING RC
-           CALL STATIC "rm_conv_wiener_deconvolve_f32" USING
+           CALL STATIC "rm_conv_wiener_deconvolve_f32_cob" USING
                BY REFERENCE YFS BY VALUE NX
                BY REFERENCE KFS BY VALUE NK SNR-F
                BY REFERENCE RM-CONV-SCRATCH-TABLE-F32 BY VALUE NSCR
@@ -486,7 +486,7 @@
                BY REFERENCE KS BY VALUE NK LAMBDA-D
                BY REFERENCE RM-CONV-SCRATCH-TABLE BY VALUE NSCR
                BY REFERENCE GCV-D RM-CONV-DETAIL RETURNING RC
-           CALL STATIC "rm_conv_tikhonov_gcv_f32" USING
+           CALL STATIC "rm_conv_tikhonov_gcv_f32_cob" USING
                BY REFERENCE YFS BY VALUE NX
                BY REFERENCE KFS BY VALUE NK LAMBDA-F
                BY REFERENCE RM-CONV-SCRATCH-TABLE-F32 BY VALUE NSCR

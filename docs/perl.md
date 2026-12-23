@@ -1446,9 +1446,175 @@ The full list of releases for all languages is in [CHANGELOG.md](https://github.
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conv/issues).
 
-Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
+The exact, 3-D and L-curve C functions are available.
 
 Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
+
+## Added C functions and uncertainties
+
+The bindings call the C library and preserve its arithmetic and input checks.
+Samples have the caller's sample unit; kernels have the caller's kernel unit.
+Convolution outputs have their product unit. Standard uncertainties have the
+same unit as the associated value. Lengths, dimensions and modes are dimensionless.
+Sample errors are independent. For convolution with uncertainty in both inputs,
+the exact variance includes the product of the two variances. Deconvolution
+propagates noise through the selected linear inverse filter; selection of a
+regularization parameter is held fixed. No uncertainty in that selection is included.
+GCV score uncertainty uses the first derivative. Inverse calls propagate sample
+uncertainty with the selected regularization held fixed. Their values have the
+observed-sample unit divided by the kernel unit; GCV scores have squared
+observed-sample units. SNR and NSR are dimensionless.
+The current C header exposes real f64 and f32 samples. It does not expose complex
+uncertainty or amplitude/phase helpers.
+
+`std_dev` and `std_dev_k` accept a scalar or one value per sample. Values must be
+finite and nonnegative. Errors name `std_dev` (or `std_dev_k` for kernel errors).
+The `_u` calls produce the same value bits as their ordinary counterparts.
+Zero input uncertainties give zero output uncertainty.
+
+Pass a final `{std_dev => 0.125, std_dev_k => 0}` options hash to a supported ordinary function. The result is a hash with `value`, `std_dev` and `result`. Explicit `_u` functions use the table below. Scratch and output buffers remain caller-owned.
+
+- `u_work_len`: `u_work_len(nx, nk, mode)`. Result: required buffer length. Failures throw the C error details.
+- `u_work_len_f32`: `u_work_len_f32(nx, nk, mode)`. Result: required buffer length. Failures throw the C error details.
+- `convolve_u`: `convolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `convolve_u_f32`: `convolve_u_f32(x, k, std_dev, std_dev_k, mode, out_std, work, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `correlate_u`: `correlate_u(x, k, std_dev, std_dev_k, mode, out_std, work, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `correlate_u_f32`: `correlate_u_f32(x, k, std_dev, std_dev_k, mode, out_std, work, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `fftconvolve_u`: `fftconvolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `fftconvolve_u_f32`: `fftconvolve_u_f32(x, k, std_dev, std_dev_k, mode, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `fftcorrelate_u`: `fftcorrelate_u(x, k, std_dev, std_dev_k, mode, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `fftcorrelate_u_f32`: `fftcorrelate_u_f32(x, k, std_dev, std_dev_k, mode, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `oaconvolve_u`: `oaconvolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `oaconvolve_u_f32`: `oaconvolve_u_f32(x, k, std_dev, std_dev_k, mode, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `oacorrelate_u`: `oacorrelate_u(x, k, std_dev, std_dev_k, mode, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `oacorrelate_u_f32`: `oacorrelate_u_f32(x, k, std_dev, std_dev_k, mode, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `circular_convolve_u`: `circular_convolve_u(x, k, std_dev, std_dev_k, out_std, work, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `circular_convolve_u_f32`: `circular_convolve_u_f32(x, k, std_dev, std_dev_k, out_std, work, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `circular_correlate_u`: `circular_correlate_u(x, k, std_dev, std_dev_k, out_std, work, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `circular_correlate_u_f32`: `circular_correlate_u_f32(x, k, std_dev, std_dev_k, out_std, work, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `wiener_deconvolve_u`: `wiener_deconvolve_u(y, k, snr, std_dev, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `wiener_deconvolve_u_f32`: `wiener_deconvolve_u_f32(y, k, snr, std_dev, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `wiener_deconvolve_nsr_u`: `wiener_deconvolve_nsr_u(y, k, nsr, std_dev, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `wiener_deconvolve_nsr_u_f32`: `wiener_deconvolve_nsr_u_f32(y, k, nsr, std_dev, out_std, work, scratch, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `tikhonov_lcurve_u`: `tikhonov_lcurve_u(y, k, std_dev, out_std, work, scratch, out)`. Result: selected lambda; out receives the solution. Failures throw the C error details.
+- `tikhonov_lcurve_u_f32`: `tikhonov_lcurve_u_f32(y, k, std_dev, out_std, work, scratch, out)`. Result: selected lambda; out receives the solution. Failures throw the C error details.
+- `tikhonov_lcurve`: `tikhonov_lcurve(y, k, scratch, out)`. Result: selected lambda; out receives the solution. Failures throw the C error details.
+- `tikhonov_lcurve_f32`: `tikhonov_lcurve_f32(y, k, scratch, out)`. Result: selected lambda; out receives the solution. Failures throw the C error details.
+- `tikhonov_gcv_u`: `tikhonov_gcv_u(y, k, lambda, std_dev, work, scratch)`. Result: [score, score_std]. Failures throw the C error details.
+- `tikhonov_gcv_u_f32`: `tikhonov_gcv_u_f32(y, k, lambda, std_dev, work, scratch)`. Result: [score, score_std]. Failures throw the C error details.
+- `output_len_3d`: `output_len_3d(shape, k_shape, mode)`. Result: required buffer length. Failures throw the C error details.
+- `output_len_3d_f32`: `output_len_3d_f32(shape, k_shape, mode)`. Result: required buffer length. Failures throw the C error details.
+- `u3_work_len`: `u3_work_len(shape, k_shape, mode)`. Result: required buffer length. Failures throw the C error details.
+- `u3_work_len_f32`: `u3_work_len_f32(shape, k_shape, mode)`. Result: required buffer length. Failures throw the C error details.
+- `circular_convolve_3d`: `circular_convolve_3d(x, shape, k, k_shape, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `circular_convolve_3d_f32`: `circular_convolve_3d_f32(x, shape, k, k_shape, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `convolve_3d`: `convolve_3d(x, shape, k, k_shape, mode, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `convolve_3d_f32`: `convolve_3d_f32(x, shape, k, k_shape, mode, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `convolve_3d_u`: `convolve_3d_u(x, shape, k, k_shape, std_dev, std_dev_k, mode, out_std, work, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `convolve_3d_u_f32`: `convolve_3d_u_f32(x, shape, k, k_shape, std_dev, std_dev_k, mode, out_std, work, out)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `exact_scratch_len`: `exact_scratch_len(nx, nk)`. Result: required buffer length. Failures throw the C error details.
+- `convolve_exact`: `convolve_exact(x, k, scratch, out_lo, out_hi)`. Result: written sample count; output arrays are updated on success. Failures throw the C error details.
+- `error_kind`: `error_kind(code)`. Result: metadata scalar. Failures throw the C error details.
+- `error_kind_name`: `error_kind_name(code)`. Result: metadata scalar. Failures throw the C error details.
+- `version`: `version()`. Result: metadata scalar. Failures throw the C error details.
+
+```perl
+my @out = (0) x 4;
+my $r = Math::RiceMath::Conv::convolve([1, 2, 3], [1, 2], 0, \@out,
+    {std_dev => 0.125});
+printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
+```
+
+
+### `tikhonov_lcurve`
+
+**In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
+
+**Purpose:** Call the C tikhonov_lcurve operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `tikhonov_lcurve_u`
+
+**In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
+
+**Purpose:** Call the C tikhonov_lcurve_u operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_exact`
+
+**In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
+
+**Purpose:** Call the C convolve_exact operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `exact_scratch_len`
+
+**In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
+
+**Purpose:** Call the C exact_scratch_len operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `circular_convolve_3d`
+
+**In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
+
+**Purpose:** Call the C circular_convolve_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_3d`
+
+**In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
+
+**Purpose:** Call the C convolve_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_3d_u`
+
+**In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
+
+**Purpose:** Call the C convolve_3d_u operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `output_len_3d`
+
+**In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
+
+**Purpose:** Call the C output_len_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `u3_work_len`
+
+**In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
+
+**Purpose:** Call the C u3_work_len operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
 
 ## Technical notes
 

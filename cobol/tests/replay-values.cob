@@ -54,6 +54,14 @@
        01 BAD            PIC 9.
        01 CHECKS         PIC 9(9) VALUE 0.
        01 FAILS          PIC 9(9) VALUE 0.
+       01 ZERO-SD USAGE COMP-2 VALUE 0.
+       01 ZERO-SD-K USAGE COMP-2 VALUE 0.
+       01 STD-OUT.
+          05 STD-VALUE USAGE COMP-2 OCCURS 140 TIMES.
+       01 U-WORK.
+          05 U-VALUE USAGE COMP-2 OCCURS 2048 TIMES.
+       01 ONE-N USAGE BINARY-DOUBLE UNSIGNED VALUE 1.
+       01 WORK-N USAGE BINARY-DOUBLE UNSIGNED VALUE 2048.
        PROCEDURE DIVISION.
        MAIN.
            ACCEPT WS-PATH FROM COMMAND-LINE
@@ -124,47 +132,71 @@
        CALL-IT.
            EVALUATE FN
            WHEN "convolve"
-               CALL STATIC "rm_conv_convolve" USING
+               CALL STATIC "rm_conv_convolve_u" USING
                    BY REFERENCE XS BY VALUE NX
-                   BY REFERENCE KS BY VALUE NK MODE-I
+                   BY REFERENCE KS BY VALUE NK
+                   BY REFERENCE ZERO-SD BY VALUE ONE-N
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
+                   BY REFERENCE STD-OUT BY VALUE NOUT
+                   BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE OS BY VALUE NOUT
                    BY REFERENCE WRITTEN RM-CONV-DETAIL
                    RETURNING RC
            WHEN "correlate"
-               CALL STATIC "rm_conv_correlate" USING
+               CALL STATIC "rm_conv_correlate_u" USING
                    BY REFERENCE XS BY VALUE NX
-                   BY REFERENCE KS BY VALUE NK MODE-I
+                   BY REFERENCE KS BY VALUE NK
+                   BY REFERENCE ZERO-SD BY VALUE ONE-N
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
+                   BY REFERENCE STD-OUT BY VALUE NOUT
+                   BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE OS BY VALUE NOUT
                    BY REFERENCE WRITTEN RM-CONV-DETAIL
                    RETURNING RC
            WHEN "fftconvolve"
-               CALL STATIC "rm_conv_fftconvolve" USING
+               CALL STATIC "rm_conv_fftconvolve_u" USING
                    BY REFERENCE XS BY VALUE NX
-                   BY REFERENCE KS BY VALUE NK MODE-I
+                   BY REFERENCE KS BY VALUE NK
+                   BY REFERENCE ZERO-SD BY VALUE ONE-N
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
+                   BY REFERENCE STD-OUT BY VALUE NOUT
+                   BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE RM-CONV-SCRATCH-TABLE BY VALUE NSCR
                    BY REFERENCE OS BY VALUE NOUT
                    BY REFERENCE WRITTEN RM-CONV-DETAIL
                    RETURNING RC
            WHEN "fftcorrelate"
-               CALL STATIC "rm_conv_fftcorrelate" USING
+               CALL STATIC "rm_conv_fftcorrelate_u" USING
                    BY REFERENCE XS BY VALUE NX
-                   BY REFERENCE KS BY VALUE NK MODE-I
+                   BY REFERENCE KS BY VALUE NK
+                   BY REFERENCE ZERO-SD BY VALUE ONE-N
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
+                   BY REFERENCE STD-OUT BY VALUE NOUT
+                   BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE RM-CONV-SCRATCH-TABLE BY VALUE NSCR
                    BY REFERENCE OS BY VALUE NOUT
                    BY REFERENCE WRITTEN RM-CONV-DETAIL
                    RETURNING RC
            WHEN "oaconvolve"
-               CALL STATIC "rm_conv_oaconvolve" USING
+               CALL STATIC "rm_conv_oaconvolve_u" USING
                    BY REFERENCE XS BY VALUE NX
-                   BY REFERENCE KS BY VALUE NK MODE-I
+                   BY REFERENCE KS BY VALUE NK
+                   BY REFERENCE ZERO-SD BY VALUE ONE-N
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
+                   BY REFERENCE STD-OUT BY VALUE NOUT
+                   BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE RM-CONV-SCRATCH-TABLE BY VALUE NSCR
                    BY REFERENCE OS BY VALUE NOUT
                    BY REFERENCE WRITTEN RM-CONV-DETAIL
                    RETURNING RC
            WHEN "oacorrelate"
-               CALL STATIC "rm_conv_oacorrelate" USING
+               CALL STATIC "rm_conv_oacorrelate_u" USING
                    BY REFERENCE XS BY VALUE NX
-                   BY REFERENCE KS BY VALUE NK MODE-I
+                   BY REFERENCE KS BY VALUE NK
+                   BY REFERENCE ZERO-SD BY VALUE ONE-N
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
+                   BY REFERENCE STD-OUT BY VALUE NOUT
+                   BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE RM-CONV-SCRATCH-TABLE BY VALUE NSCR
                    BY REFERENCE OS BY VALUE NOUT
                    BY REFERENCE WRITTEN RM-CONV-DETAIL
@@ -186,16 +218,24 @@
                    BY REFERENCE WRITTEN RM-CONV-DETAIL
                    RETURNING RC
            WHEN "circular_convolve"
-               CALL STATIC "rm_conv_circular_convolve" USING
+               CALL STATIC "rm_conv_circular_convolve_u" USING
                    BY REFERENCE XS BY VALUE NX
                    BY REFERENCE KS BY VALUE NK
+                   BY REFERENCE ZERO-SD BY VALUE ONE-N
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N
+                   BY REFERENCE STD-OUT BY VALUE NOUT
+                   BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE OS BY VALUE NOUT
                    BY REFERENCE WRITTEN RM-CONV-DETAIL
                    RETURNING RC
            WHEN "circular_correlate"
-               CALL STATIC "rm_conv_circular_correlate" USING
+               CALL STATIC "rm_conv_circular_correlate_u" USING
                    BY REFERENCE XS BY VALUE NX
                    BY REFERENCE KS BY VALUE NK
+                   BY REFERENCE ZERO-SD BY VALUE ONE-N
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N
+                   BY REFERENCE STD-OUT BY VALUE NOUT
+                   BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE OS BY VALUE NOUT
                    BY REFERENCE WRITTEN RM-CONV-DETAIL
                    RETURNING RC

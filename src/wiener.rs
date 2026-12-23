@@ -51,6 +51,13 @@ use crate::float::{Float, index_f64};
 use crate::mode::wiener_scratch_len;
 use crate::sample::Sample;
 
+/// Estimates a record before a known filter changed it. Use it when you know one noise level for
+/// the whole repeating record.
+///
+/// **How it fits:** Reserve work space with [`wiener_scratch_len`]. Use [`wiener_deconvolve_nsr`] when
+/// the noise ratio varies across frequencies. Read about [Wiener
+/// deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution) on English Wikipedia.
+///
 /// Estimates the signal behind the circular convolution `y = x * k` with constant `snr`.
 /// With DFTs of length `n = y.len()`, computes `X = Y conj(K) / (|K|² + 1/snr)`
 /// and writes the inverse transform divided by `n` to `out[..n]`, returning `n`.
@@ -115,6 +122,13 @@ pub fn wiener_deconvolve<S: Sample>(
     Ok(n)
 }
 
+/// Estimates a record before filtering with a different noise level for each frequency. Use it
+/// when some frequency ranges are noisier than others.
+///
+/// **How it fits:** Use [`wiener_deconvolve`] for a single signal-to-noise ratio. Both calls use
+/// [`wiener_scratch_len`] to size scratch. Read about [Wiener
+/// deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution) on English Wikipedia.
+///
 /// Estimates a circularly blurred signal using positive noise-to-signal ratios at DFT indices.
 /// Computes `IDFT(Y conj(K) / (|K|² + nsr[f])) / n`; real samples return the real part.
 /// Non-finite samples are unchecked. Writes `out[..n]`; scratch contents are unspecified.
@@ -161,6 +175,14 @@ pub fn wiener_deconvolve_nsr<S: Sample>(
     Ok(n)
 }
 
+/// Scores a smoothing setting for a blurred record. Compare scores for several settings when you
+/// need help choosing a strength.
+///
+/// **How it fits:** Compare scores across strengths, then use [`wiener_deconvolve`] with the reciprocal
+/// strength as its signal-to-noise ratio. [`tikhonov_lcurve`](crate::lcurve::tikhonov_lcurve) selects a
+/// strength by another rule. Read about [Generalized
+/// cross-validation](https://en.wikipedia.org/wiki/Cross-validation_(statistics)) on English Wikipedia.
+///
 /// Returns the GCV score `n ||(I-A)y||² / trace(I-A)²` for circular Tikhonov smoothing.
 /// Here `A = C (C* C + lambda I)^-1 C*`, with `C` the circulant of the padded kernel.
 /// Sums in ascending DFT order: `r = lambda / (|K|² + lambda)`,
@@ -214,6 +236,14 @@ fn check_inputs<S: Sample>(y: &[S], k: &[S]) -> Result<usize, Error> {
     Ok(y.len())
 }
 
+/// Estimates a nonnegative record before a known filter spread it out. Use it when negative
+/// measurements have no meaning and you want repeated corrections.
+///
+/// **How it fits:** Use [`circular_convolve`] to form a forward blur with the same boundary model.
+/// [`wiener_deconvolve`] is an alternative that uses a supplied noise ratio. Read about
+/// [Richardson-Lucy deconvolution](https://en.wikipedia.org/wiki/Richardson%E2%80%93Lucy_deconvolution)
+/// on English Wikipedia.
+///
 /// Richardson-Lucy deconvolution of a circular model by direct sums, for real samples.
 /// With `n = y.len()` and `k` zero padded to `n`, starts at `u = y` and repeats `iterations`
 /// times: `c = y / (k ⊛ u)` (0 where the denominator is not positive), then

@@ -104,6 +104,16 @@ const m = await load(bytes);
 | [`oaScratchLen`](#oascratchlen) | Tells you how much work space piece-by-piece filtering needs. |
 | [`streamScratchLen`](#streamscratchlen) | Tells you how much work space a stream filter needs. |
 | [`wienerScratchLen`](#wienerscratchlen) | Tells you how much work space transform-based signal recovery needs. |
+| [`tikhonovLcurve`](#tikhonovlcurve) | Picks the smoothing setting from the L-curve and recovers the record. |
+| [`convolve3d`](#convolve3d) | Filters a three-dimensional block. |
+| [`circularConvolve3d`](#circularconvolve3d) | Filters a three-dimensional block whose faces join. |
+| [`outputLen3d`](#outputlen3d) | Tells you the output size of a three-dimensional filter. |
+| [`uWorkLen`](#uworklen) | Tells you the work length of the uncertainty filters. |
+| [`u3WorkLen`](#u3worklen) | Tells you the work length of the three-dimensional uncertainty filter. |
+| [`exactScratchLen`](#exactscratchlen) | Tells you the work space of the exact integer convolution. |
+| [`convolveExact`](#convolveexact) | Convolves whole numbers with no rounding. |
+
+Uncertainty: read [Uncertainty](#uncertainty) below the function sections for `stdDev`, independence and propagation.
 
 ### `load`
 
@@ -1083,7 +1093,402 @@ console.log(JSON.stringify(m.f64.wienerScratchLen(8)));
 - **Method:** It counts two transform buffers and rotation factors.
 - **Single precision:** `m.f32.wienerScratchLen` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
 
-Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
+### `tikhonovLcurve`
+
+- **In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
+
+- **Call:** `m.f64.tikhonovLcurve(y, k)` or `m.f64.tikhonovLcurve(y, k, { stdDev })`. TypeScript: `tikhonovLcurve(y: Samples, k: Samples, u?: StdDevOptions)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `y` | `number[]` | signal unit | observed signal | power-of-two length |
+  | `k` | `number[]` | none | kernel | not longer than `y` |
+  | `stdDev` | `number` or `number[]` | signal unit | optional standard uncertainty of each `y` sample | finite, not negative, one value or one per sample |
+- **Result:** `{ lambda, value }`; with `stdDev` also `stdDev`, the standard uncertainty of each value (independent sample errors, first-derivative propagation; `lambda` is held fixed).
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an argument is not valid, the L-curve has no corner, or `std_dev` is negative, not finite or of the wrong length. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong or a list has more than 16777216 values. Fix the call.
+- **Example:**
+
+```js
+const y = Array.from({ length: 64 }, (_, i) => Math.sin(i / 5) + 0.05 * Math.sin(i * 2.7));
+const r = m.f64.tikhonovLcurve(y, [0.5, 0.25, 0.125], { stdDev: 0.1 });
+console.log(r.value.length, r.lambda > 0, r.stdDev.length);
+```
+
+```text
+64 true 64
+```
+
+- **Method:** It scans `lambda`, takes the corner of the L-curve, then runs the Wiener filter with `snr = 1 / lambda`.
+- **Single precision:** `m.f32.tikhonovLcurve` takes the same arguments.
+
+### `convolve3d`
+
+- **In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
+
+- **Call:** `m.f64.convolve3d(x, shape, k, kShape, mode)` or with `{ stdDev, stdDevK }` as a sixth argument. TypeScript: `convolve3d(x, shape, k, kShape, mode, u?)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x`, `k` | `number[]` | sample unit | row-major blocks | length equals the product of the shape |
+  | `shape`, `kShape` | `number[3]` | samples | the three dimensions | each at least 1 |
+  | `mode` | `number` | none | `0` full, `1` same, `2` valid | 0, 1 or 2 |
+  | `stdDev`, `stdDevK` | `number` or `number[]` | sample unit | optional standard uncertainties of `x` and `k` | finite, not negative, one value or one per sample |
+- **Result:** `number[]` in row-major order; with options `{ value, stdDev }`. The errors of the samples are independent; the product terms add in variance.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a shape does not match the length, or `std_dev` or `std_dev_k` is not valid. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use smaller blocks.
+  - `bad_call` (status 100) when the argument count is wrong or a list has more than 16777216 values. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.convolve3d([1, 2, 3, 4, 5, 6, 7, 8], [2, 2, 2], [1], [1, 1, 1], 0, { stdDev: 0.1 });
+console.log(r.value.join(","), r.stdDev[0].toFixed(4));
+```
+
+```text
+1,2,3,4,5,6,7,8 0.1000
+```
+
+- **Method:** It sums the products of every kernel position; the variance is the sum of `k² sx² + x² sk² + sx² sk²` over the same products.
+- **Single precision:** `m.f32.convolve3d` takes the same arguments.
+
+### `circularConvolve3d`
+
+- **In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
+
+- **Call:** `m.f64.circularConvolve3d(x, shape, k, kShape)`. TypeScript: `circularConvolve3d(x, shape, k, kShape): number[]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x`, `k` | `number[]` | sample unit | row-major blocks | length equals the product of the shape |
+  | `shape`, `kShape` | `number[3]` | samples | the three dimensions | `kShape` not larger than `shape` |
+- **Result:** `number[]` with the length of `x`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a shape does not match the length. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use smaller blocks.
+  - `bad_call` (status 100) when the argument count is wrong or a list has more than 16777216 values. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.circularConvolve3d([1, 2, 3, 4, 5, 6, 7, 8], [2, 2, 2], [1], [1, 1, 1]).join(","));
+```
+
+```text
+1,2,3,4,5,6,7,8
+```
+
+- **Method:** It wraps each index around its axis.
+- **Single precision:** `m.f32.circularConvolve3d` takes the same arguments.
+
+### `outputLen3d`
+
+- **In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
+
+- **Call:** `m.f64.outputLen3d(shape, kShape, mode)`. TypeScript: `outputLen3d(shape, kShape, mode): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `shape`, `kShape` | `number[3]` | samples | the three dimensions | each at least 1 |
+  | `mode` | `number` | none | `0` full, `1` same, `2` valid | 0, 1 or 2 |
+- **Result:** `number`, the sample count.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a shape is not valid. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use smaller blocks.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.outputLen3d([2, 2, 2], [1, 1, 3], 0));
+```
+
+```text
+16
+```
+
+- **Method:** It multiplies the output size of each axis.
+- **Single precision:** `m.f32.outputLen3d` takes the same arguments.
+
+### `uWorkLen`
+
+- **In plain words:** Gives the size of the work space that the `_u` functions need.
+
+- **Call:** `m.f64.uWorkLen(nx, nk, mode)`. TypeScript: `uWorkLen(nx, nk, mode): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nx`, `nk` | `number` | samples | signal and kernel lengths | at least 1 |
+  | `mode` | `number` | none | `0` full, `1` same, `2` valid | 0, 1 or 2 |
+- **Result:** `number`, `2 * nx + 2 * nk + output length` values.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a length is zero or the kernel is longer in valid mode. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong or the mode is not valid. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.uWorkLen(8, 3, 0));
+```
+
+```text
+32
+```
+
+- **Method:** It adds the squared signal, the squared kernel and one output staging area.
+- **Single precision:** `m.f32.uWorkLen` takes the same arguments.
+
+### `u3WorkLen`
+
+- **In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
+
+- **Call:** `m.f64.u3WorkLen(shape, kShape, mode)`. TypeScript: `u3WorkLen(shape, kShape, mode): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `shape`, `kShape` | `number[3]` | samples | the three dimensions | each at least 1 |
+  | `mode` | `number` | none | `0` full, `1` same, `2` valid | 0, 1 or 2 |
+- **Result:** `number`, `2 * nx + 2 * nk + output length` values.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a shape is not valid. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use smaller blocks.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.u3WorkLen([2, 2, 2], [1, 1, 3], 0));
+```
+
+```text
+38
+```
+
+- **Method:** It adds the squared block, the squared kernel and one output staging area.
+- **Single precision:** `m.f32.u3WorkLen` takes the same arguments.
+
+### `exactScratchLen`
+
+- **In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
+
+- **Call:** `m.f64.exactScratchLen(nx, nk)`. TypeScript: `exactScratchLen(nx, nk): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nx`, `nk` | `number` | samples | signal and kernel lengths | at least 1 |
+- **Result:** `number`, the word count (0 when the direct method is used).
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a length is zero. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.exactScratchLen(3, 2));
+```
+
+```text
+0
+```
+
+- **Method:** It sizes the transform buffers of the exact method.
+- **Single precision:** `m.f32.exactScratchLen` gives the same value.
+
+### `convolveExact`
+
+- **In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
+
+- **Call:** `m.f64.convolveExact(x, k)`. TypeScript: `convolveExact(x, k): bigint[]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x`, `k` | `number[]` or `bigint[]` | whole numbers | signal and kernel | each value an integer of at most 2^53 in magnitude; not empty |
+- **Result:** `bigint[]` of length `x.length + k.length - 1`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a list is empty. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when a value is not an exact integer up to 2^53, or the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.convolveExact([1, 2, 3], [4, -5]).join(","));
+```
+
+```text
+4,3,2,-15
+```
+
+- **Method:** It computes in whole numbers modulo `2^128`, with a size check first.
+- **Single precision:** `m.f32.convolveExact` gives the same values.
+
+### `convolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `convolve` overload with `{ stdDev, stdDevK }` appended to its arguments. Value-only signature: `m.f64.convolve(x, k, mode)`. TypeScript: `convolve(x: Samples, k: Samples, mode: number): SampleResult` Raw operation: `m.f64.call("convolve_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`convolve`](#convolve), plus `{ stdDev, stdDevK }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev, stdDevK }` with `stdDev: 0.1` to the `convolve` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** Independent input errors; variance propagation includes uncertain signal and kernel products. Both `m.f64` and `m.f32` support this overload.
+
+### `correlate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `correlate` overload with `{ stdDev, stdDevK }` appended to its arguments. Value-only signature: `m.f64.correlate(x, k, mode)`. TypeScript: `correlate(x: Samples, k: Samples, mode: number): SampleResult` Raw operation: `m.f64.call("correlate_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`correlate`](#correlate), plus `{ stdDev, stdDevK }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev, stdDevK }` with `stdDev: 0.1` to the `correlate` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** Independent input errors; variance propagation includes uncertain signal and kernel products. Both `m.f64` and `m.f32` support this overload.
+
+### `fftconvolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `fftconvolve` overload with `{ stdDev, stdDevK }` appended to its arguments. Value-only signature: `m.f64.fftconvolve(x, k, mode)`. TypeScript: `fftconvolve(x: Samples, k: Samples, mode: number): SampleResult` Raw operation: `m.f64.call("fftconvolve_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`fftconvolve`](#fftconvolve), plus `{ stdDev, stdDevK }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev, stdDevK }` with `stdDev: 0.1` to the `fftconvolve` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** Independent input errors; variance propagation includes uncertain signal and kernel products. Both `m.f64` and `m.f32` support this overload.
+
+### `fftcorrelate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `fftcorrelate` overload with `{ stdDev, stdDevK }` appended to its arguments. Value-only signature: `m.f64.fftcorrelate(x, k, mode)`. TypeScript: `fftcorrelate(x: Samples, k: Samples, mode: number): SampleResult` Raw operation: `m.f64.call("fftcorrelate_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`fftcorrelate`](#fftcorrelate), plus `{ stdDev, stdDevK }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev, stdDevK }` with `stdDev: 0.1` to the `fftcorrelate` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** Independent input errors; variance propagation includes uncertain signal and kernel products. Both `m.f64` and `m.f32` support this overload.
+
+### `oaconvolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `oaconvolve` overload with `{ stdDev, stdDevK }` appended to its arguments. Value-only signature: `m.f64.oaconvolve(x, k, mode)`. TypeScript: `oaconvolve(x: Samples, k: Samples, mode: number): SampleResult` Raw operation: `m.f64.call("oaconvolve_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`oaconvolve`](#oaconvolve), plus `{ stdDev, stdDevK }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev, stdDevK }` with `stdDev: 0.1` to the `oaconvolve` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** Independent input errors; variance propagation includes uncertain signal and kernel products. Both `m.f64` and `m.f32` support this overload.
+
+### `oacorrelate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `oacorrelate` overload with `{ stdDev, stdDevK }` appended to its arguments. Value-only signature: `m.f64.oacorrelate(x, k, mode)`. TypeScript: `oacorrelate(x: Samples, k: Samples, mode: number): SampleResult` Raw operation: `m.f64.call("oacorrelate_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`oacorrelate`](#oacorrelate), plus `{ stdDev, stdDevK }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev, stdDevK }` with `stdDev: 0.1` to the `oacorrelate` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** Independent input errors; variance propagation includes uncertain signal and kernel products. Both `m.f64` and `m.f32` support this overload.
+
+### `circular_convolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `circularConvolve` overload with `{ stdDev, stdDevK }` appended to its arguments. Value-only signature: `m.f64.circularConvolve(x, k)`. TypeScript: `circularConvolve(x: Samples, k: Samples): SampleResult` Raw operation: `m.f64.call("circular_convolve_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`circularConvolve`](#circularconvolve), plus `{ stdDev, stdDevK }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev, stdDevK }` with `stdDev: 0.1` to the `circularConvolve` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** Independent input errors; variance propagation includes uncertain signal and kernel products. Both `m.f64` and `m.f32` support this overload.
+
+### `circular_correlate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `circularCorrelate` overload with `{ stdDev, stdDevK }` appended to its arguments. Value-only signature: `m.f64.circularCorrelate(x, k)`. TypeScript: `circularCorrelate(x: Samples, k: Samples): SampleResult` Raw operation: `m.f64.call("circular_correlate_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`circularCorrelate`](#circularcorrelate), plus `{ stdDev, stdDevK }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev, stdDevK }` with `stdDev: 0.1` to the `circularCorrelate` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** Independent input errors; variance propagation includes uncertain signal and kernel products. Both `m.f64` and `m.f32` support this overload.
+
+### `wiener_deconvolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `wienerDeconvolve` overload with `{ stdDev }` appended to its arguments. Value-only signature: `m.f64.wienerDeconvolve(y, k, snr)`. TypeScript: `wienerDeconvolve(y: Samples, k: Samples, snr: number): SampleResult` Raw operation: `m.f64.call("wiener_deconvolve_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`wienerDeconvolve`](#wienerdeconvolve), plus `{ stdDev }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev }` with `stdDev: 0.1` to the `wienerDeconvolve` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** First-derivative propagation of independent observation errors; the kernel and regularization strength are fixed. Regularization bias is excluded. Both `m.f64` and `m.f32` support this overload.
+
+### `wiener_deconvolve_nsr_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `wienerDeconvolveNsr` overload with `{ stdDev }` appended to its arguments. Value-only signature: `m.f64.wienerDeconvolveNsr(y, k, nsr)`. TypeScript: `wienerDeconvolveNsr(y: Samples, k: Samples, nsr: Samples): SampleResult` Raw operation: `m.f64.call("wiener_deconvolve_nsr_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`wienerDeconvolveNsr`](#wienerdeconvolvensr), plus `{ stdDev }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev }` with `stdDev: 0.1` to the `wienerDeconvolveNsr` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** First-derivative propagation of independent observation errors; the kernel and regularization strength are fixed. Regularization bias is excluded. Both `m.f64` and `m.f32` support this overload.
+
+### `tikhonov_gcv_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+- **Call:** Use the `tikhonovGcv` overload with `{ stdDev }` appended to its arguments. Value-only signature: `m.f64.tikhonovGcv(y, k, lambda)`. TypeScript: `tikhonovGcv(y: Samples, k: Samples, lambda: number): number` Raw operation: `m.f64.call("tikhonov_gcv_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`tikhonovGcv`](#tikhonovgcv), plus `{ stdDev }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`: the GCV score and its standard uncertainty, in score units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev }` with `stdDev: 0.1` to the `tikhonovGcv` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** First-derivative propagation of independent observation errors; the kernel and regularization strength are fixed. Regularization bias is excluded. Both `m.f64` and `m.f32` support this overload.
+
+### `tikhonov_lcurve_u`
+
+**In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
+
+- **Call:** Use the `tikhonovLcurve` overload with `{ stdDev }` appended to its arguments. Value-only signature: `m.f64.tikhonovLcurve(y, k)` or `m.f64.tikhonovLcurve(y, k, { stdDev })`. TypeScript: `tikhonovLcurve(y: Samples, k: Samples, u?: StdDevOptions)` Raw operation: `m.f64.call("tikhonov_lcurve_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`tikhonovLcurve`](#tikhonovlcurve), plus `{ stdDev }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ lambda, value, stdDev }`: the chosen strength, recovered samples and their standard uncertainties. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev }` with `stdDev: 0.1` to the `tikhonovLcurve` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** First-derivative propagation of independent observation errors; the kernel and regularization strength are fixed. Regularization bias is excluded. Both `m.f64` and `m.f32` support this overload.
+
+### `convolve_3d_u`
+
+**In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
+
+- **Call:** Use the `convolve3d` overload with `{ stdDev, stdDevK }` appended to its arguments. Value-only signature: `m.f64.convolve3d(x, shape, k, kShape, mode)` or with `{ stdDev, stdDevK }` as a sixth argument. TypeScript: `convolve3d(x, shape, k, kShape, mode, u?)` Raw operation: `m.f64.call("convolve_3d_u", packedArgs)`; the packed layout is in `docs/wasm.md`.
+- **Inputs:** The same inputs and units as [`convolve3d`](#convolve3d), plus `{ stdDev, stdDevK }`. Each uncertainty is a finite, nonnegative standard deviation in the corresponding input's units, either a scalar for all samples or an array with the sample count. Omitted uncertainties are zero.
+- **Result:** `{ value, stdDev }`, with both fields in output sample units. Values match the value-only call bit for bit.
+- **Errors:** The value-only errors apply. Invalid uncertainties throw `ConvError` naming `std_dev` or `std_dev_k`.
+- **Example:** Append `{ stdDev, stdDevK }` with `stdDev: 0.1` to the `convolve3d` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
+- **Method:** Independent input errors; variance propagation includes uncertain signal and kernel products. Both `m.f64` and `m.f32` support this overload.
+
+### Uncertainty
+
+Give `{ stdDev, stdDevK }` as the last argument of `convolve`, `correlate`, `fftconvolve`, `fftcorrelate`, `oaconvolve`, `oacorrelate`, `circularConvolve`, `circularCorrelate`, `convolve3d`, and `{ stdDev }` for `wienerDeconvolve`, `wienerDeconvolveNsr`, `tikhonovGcv` and `tikhonovLcurve`. The function then returns `{ value, stdDev }` (`tikhonovLcurve` adds `lambda`). Each is a standard uncertainty in the unit of the samples: one number for all samples, or one number for each sample; it is finite and not negative, or the call throws a `ConvError` whose `input` is `std_dev` or `std_dev_k`. The sample errors are independent. For the linear functions the variance is exact, `k² sx² + x² sk² + sx² sk²` summed over the products. For the Wiener and Tikhonov functions the result is a first-derivative propagation (the filter is fixed, `lambda` is not varied). The values equal the call without options, bit for bit. For a complex value use `amplitudePhase(re, im, sdRe, sdIm, cov)`, which gives the amplitude, the phase and their uncertainties from the two component uncertainties and their covariance, and throws a `ConvError` when the amplitude cannot be told from zero, because the phase is then undefined.
+
+```js
+import { load } from "@ricemath/conv";
+
+const m = await load();
+const r = m.f64.convolve([1, 2, 3], [1, 2], 0, { stdDev: 0.1 });
+console.log(JSON.stringify(r.value), r.stdDev.map((s) => s.toFixed(4)).join(","));
+```
+
+```text
+[1,4,7,6] 0.1000,0.2236,0.2236,0.2000
+```
+
+Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite
 
 The JavaScript functions `overlapSave` and `directFir` filter a whole record in one call. The streaming objects and the complex and number helpers of the Rust crate do not exist here.
 
@@ -1146,10 +1551,6 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blo
 ## Help
 
 Ask a question or report a fault on [the issues page](https://github.com/ricemath/ricemath-conv/issues).
-
-Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
-
-Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
 ## Technical notes
 

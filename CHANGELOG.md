@@ -1,5 +1,8 @@
 # Release notes
 
+- Added complete C header bindings for Perl, R, Fortran and COBOL, optional
+  standard uncertainties in Perl and R, native coverage and uncertainty tests.
+
 For packages built from this checkout, use the build steps on the
 [Go](docs/go.md), [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), or [Excel](docs/excel.md) page.

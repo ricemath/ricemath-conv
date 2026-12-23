@@ -43,6 +43,13 @@
 use crate::error::{Error, invalid};
 use crate::mode::{Method, fft_len, oa_block_len};
 
+/// Estimates how much arithmetic a filter method will need. Use it to compare methods before you
+/// reserve work space.
+///
+/// **How it fits:** Use [`choose_method`] to select the smallest count.
+/// [`convolve_auto`](crate::auto::convolve_auto) makes that choice during filtering. Read about
+/// [algorithm analysis](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English Wikipedia.
+///
 /// The stated real-operation cost of `method` for `nx >= 1` and `nk >= 1`.
 ///
 /// Direct costs `d * nx * nk`, with `d = 2` for real samples and `8` when `complex`.
@@ -103,6 +110,14 @@ pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Resul
     }
 }
 
+/// Suggests a filter method from the record and filter sizes. Use it when you want a repeatable
+/// choice without timing runs.
+///
+/// **How it fits:** Use [`method_cost`] to inspect individual estimates.
+/// [`convolve_auto`](crate::auto::convolve_auto) and [`correlate_auto`](crate::auto::correlate_auto)
+/// check sample finiteness and run the choice. Read about [cost
+/// model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English Wikipedia.
+///
 /// Chooses the least [`method_cost`] for `nx >= 1` and `nk >= 1`.
 ///
 /// Direct costs `d * nx * nk` (`d = 2` real, `8` complex); the FFT and overlap-add

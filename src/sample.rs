@@ -40,21 +40,66 @@ pub trait Sample:
     /// True for `Complex<f32>` and `Complex<f64>`.
     const IS_COMPLEX: bool;
 
+    /// Gets the conjugate of a sample without choosing a real or complex path. Use it in code
+    /// that accepts either sample type.
+    ///
+    /// **How it fits:** Use [`Complex::conj`](crate::complex::Complex::conj) for an explicitly complex
+    /// value. [`correlate`](crate::direct::correlate) conjugates its pattern internally. Read about
+    /// [complex conjugation](https://en.wikipedia.org/wiki/Complex_conjugate) on English Wikipedia.
+    ///
     /// The complex conjugate (the identity for a real sample).
     #[must_use]
     fn conj(self) -> Self;
+    /// Gives any sample a complex form. Use it before work that needs two number parts.
+    ///
+    /// **How it fits:** Use [`Sample::from_complex`](crate::sample::Sample::from_complex) to return to
+    /// the sample type. [`fftconvolve`](crate::fftconv::fftconvolve) uses complex work buffers for real
+    /// and complex input. Read about [complex numbers](https://en.wikipedia.org/wiki/Complex_number) on
+    /// English Wikipedia.
+    ///
     /// The sample as a complex number (imaginary part 0 for a real sample).
     #[must_use]
     fn to_complex(self) -> Complex<Self::Real>;
+    /// Gets a sample from a complex value. Use it when transform work must return to the original
+    /// sample type.
+    ///
+    /// **How it fits:** Use [`Sample::to_complex`](crate::sample::Sample::to_complex) before complex
+    /// work. [`Complex::new`](crate::complex::Complex::new) constructs the two-part input directly.
+    /// Read about [complex number](https://en.wikipedia.org/wiki/Complex_number) on English Wikipedia.
+    ///
     /// The sample of a complex number: the real part for a real sample.
     #[must_use]
     fn from_complex(c: Complex<Self::Real>) -> Self;
+    /// Changes the size of a real or complex sample. Use it in a filter that accepts either type.
+    ///
+    /// **How it fits:** Use [`Complex::scale`](crate::complex::Complex::scale) for an explicitly
+    /// complex sample. [`Sample::modulus`](crate::sample::Sample::modulus) measures the size after
+    /// scaling. Read about [scalar multiplication](https://en.wikipedia.org/wiki/Scalar_multiplication)
+    /// on English Wikipedia.
+    ///
     /// The product with a real factor.
     #[must_use]
     fn scale(self, s: Self::Real) -> Self;
+    /// Tells you the size of a sample of either kind. Use it when the sign or complex direction
+    /// does not matter.
+    ///
+    /// **How it fits:** Use [`Complex::abs`](crate::complex::Complex::abs) for complex values or
+    /// [`Float::abs`](crate::float::Float::abs) for real values.
+    /// [`Sample::scale`](crate::sample::Sample::scale) changes the sample size. Read about [absolute
+    /// value](https://en.wikipedia.org/wiki/Absolute_value) on English Wikipedia.
+    ///
     /// The modulus `|s|` (libm `hypot` for a complex sample).
     #[must_use]
     fn modulus(self) -> Self::Real;
+    /// Checks all parts of a sample for finite values. Use it in code that accepts real or
+    /// complex measurements.
+    ///
+    /// **How it fits:** Use [`Float::is_finite`](crate::float::Float::is_finite) or
+    /// [`Complex::is_finite`](crate::complex::Complex::is_finite) for a specific kind.
+    /// [`convolve_auto`](crate::auto::convolve_auto) checks all input samples before choosing a method.
+    /// Read about [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on English
+    /// Wikipedia.
+    ///
     /// True when the sample (each part) is finite.
     #[must_use]
     fn is_finite(self) -> bool;
