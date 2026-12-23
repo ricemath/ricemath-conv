@@ -6,8 +6,8 @@
 
 with Ricemath_Conv.Modes;
 
-package Ricemath_Conv.Exact with
-    SPARK_Mode => Off  --  128-bit modular arithmetic: not proved.
+package Ricemath_Conv.Exact
+  with SPARK_Mode => Off  --  128-bit modular arithmetic: not proved.
 is
 
    type Int_64 is range -2**63 .. 2**63 - 1;

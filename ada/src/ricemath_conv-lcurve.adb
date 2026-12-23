@@ -108,9 +108,7 @@ package body Ricemath_Conv.Lcurve is
 
    --  The strength at the corner, from the DFTs A of y and B of k.
    procedure Corner
-     (A, B   : Complex_Array;
-      Lambda : out Long_Float;
-      St     : out Status)
+     (A, B : Complex_Array; Lambda : out Long_Float; St : out Status)
    is
       Smax    : constant Long_Float := Largest_Power (B);
       Ln10    : constant Long_Float := LF.Log (10.0);
@@ -118,10 +116,10 @@ package body Ricemath_Conv.Lcurve is
       H       : Long_Float;
       Pts     : Points := [others => (0.0, 0.0)];
       Ks      : Curvatures := [others => Long_Float'Last];
-      Best    : Long_Float := -Long_Float'Last * 2.0;
+      Best    : Long_Float := -LOps.Infinity;
       Best_Ks : Curvatures := [others => 0.0];
       Best_At : Natural := 0;
-      Max_All : Long_Float := -Long_Float'Last * 2.0;
+      Max_All : Long_Float := -LOps.Infinity;
       Kappa   : Long_Float;
       P       : Point;
       Ok      : Boolean;
@@ -167,8 +165,7 @@ package body Ricemath_Conv.Lcurve is
          Delta_T :=
            Long_Float'Min
              (1.0,
-              Long_Float'Max
-                (-1.0, 0.5 * (Best_Ks (1) - Best_Ks (3)) / Den));
+              Long_Float'Max (-1.0, 0.5 * (Best_Ks (1) - Best_Ks (3)) / Den));
       end if;
       Lambda := LF.Exp (T_Lo + H * (Long_Float (Best_At) + Delta_T));
    end Corner;
@@ -244,7 +241,8 @@ package body Ricemath_Conv.Lcurve is
 
    procedure Choose_Real is new Choose_Of (Real, Real_Array, W.F.Load);
 
-   procedure Choose_Complex is new Choose_Of (Complex, Complex_Array, W.F.Load);
+   procedure Choose_Complex is new
+     Choose_Of (Complex, Complex_Array, W.F.Load);
 
    function Failed (E : Error) return Value_Result
    is (Ok => False, Failure => E);
@@ -337,8 +335,7 @@ package body Ricemath_Conv.Lcurve is
       N     : constant Natural := Out_Std'Length;
       First : constant Natural := Scratch'First;
       A     : Complex_Array renames Scratch (First .. First + N - 1);
-      B     : Complex_Array renames
-        Scratch (First + N .. First + 2 * N - 1);
+      B     : Complex_Array renames Scratch (First + N .. First + 2 * N - 1);
       Tw    : Complex_Array renames
         Scratch (First + 2 * N .. First + 2 * N + N / 2 - 1);
       Inv   : constant Real := Ops.From_F64 (1.0 / Long_Float (N));
@@ -426,7 +423,8 @@ package body Ricemath_Conv.Lcurve is
             Work (Work'First .. Work'First + 2 * N - 1),
             Scratch,
             St);
-         Result := (if St.Ok then (Ok => True, Value => L) else Failed (St.Failure));
+         Result :=
+           (if St.Ok then (Ok => True, Value => L) else Failed (St.Failure));
       end if;
    end Tikhonov_Lcurve_U;
 

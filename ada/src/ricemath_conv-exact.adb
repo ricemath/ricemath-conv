@@ -356,12 +356,9 @@ package body Ricemath_Conv.Exact is
       declare
          Nout  : constant Natural := X'Length + K'Length - 1;
          Bound : constant U128 :=
-           Max_Abs (X)
-           * Max_Abs (K)
-           * U128 (Natural'Min (X'Length, K'Length));
+           Max_Abs (X) * Max_Abs (K) * U128 (Natural'Min (X'Length, K'Length));
          Count : constant Positive := Prime_Count (Bound);
-         Res   : constant Natural :=
-           Scratch'First + 2 * Pow2_Not_Below (Nout);
+         Res   : constant Natural := Scratch'First + 2 * Pow2_Not_Below (Nout);
          Ps    : Prime_List;
          Invs  : Prime_List;
       begin
