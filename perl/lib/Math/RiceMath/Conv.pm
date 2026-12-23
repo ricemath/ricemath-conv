@@ -79,7 +79,7 @@ sub _buffer {
     my ( $fmt, $size ) = @{ $SIZE{$type} };
     ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $name =~ /\A(?:lens|shape|k_shape)\z/x;
     my $count = scalar @{$value};
-    croak 'shape must contain two dimensions' if $name =~ /\A(?:shape|k_shape)\z/x && $count < 2;
+    croak 'shape must contain two dimensions' if $name =~ /\A(?:shape|k_shape)\z/x && $count != 2 && $count != 3;
     my $cells = $name eq 'scratch' && !$real_scratch ? 2 * $count : $count;
     $keep->{$name} = (
         $name =~ /\A(?:x|y|k|nsr|history|lens|shape|k_shape|std_dev|std_dev_k)\z/x
@@ -121,7 +121,7 @@ sub _make {
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
     my $real   = $type eq 'f32' ? 'float' : 'double';
     my @types  = map { _types( $_, $real ) } @{$order};
-    my %result = ( choose_method => 'sint32*', tikhonov_gcv => "$real*", tikhonov_lcurve => "$real*", tikhonov_lcurve_u => "$real*" );
+    my %result = ( choose_method => 'sint32*', tikhonov_gcv => "$real*", tikhonov_gcv_u => "$real*", tikhonov_lcurve => "$real*", tikhonov_lcurve_u => "$real*" );
     my $result = $result{$name} // 'size_t*';
     my $call;
     return sub {
@@ -132,14 +132,14 @@ sub _make {
         my ( %keep, $written, $score_std );
         my @call = map {
             $ARRAY{$_}
-                ? _buffer( $_, $arg{$_}, $type, \%keep, $name eq 'richardson_lucy' || $name =~ /_u\z/x )
+                ? _buffer( $_, $arg{$_}, $type, \%keep, $name eq 'richardson_lucy' )
                 : $arg{$_}
         } @{$order};
         my $detail = Math::RiceMath::Conv::FFI::Detail->new;
         my $code   = $call->call( @call, \$written, ($name eq 'tikhonov_gcv_u' ? (\$score_std) : ()), $detail );
         _throw( $detail, $code ) if $code != 0;
         @{ $arg{out_std} } = unpack "$SIZE{$type}[0]" . scalar( @{ $arg{out_std} } ), $keep{out_std} if $arg{out_std};
-        @{ $arg{out} } = unpack "$SIZE{$type}[0]$written", $keep{out} if $arg{out};
+        @{ $arg{out} } = unpack "$SIZE{$type}[0]" . ($name =~ /lcurve/ ? scalar(@{ $arg{out} }) : $written), $keep{out} if $arg{out};
         if ( $arg{history} ) {
             my $n = scalar @{ $arg{history} };
             @{ $arg{history} } = unpack "$SIZE{$type}[0]$n", $keep{history};
@@ -151,6 +151,7 @@ sub _make {
 for my $row (@TABLE) {
     my ( $name, $names, $order ) = @{$row};
     for my $type (qw(f64 f32)) {
+        next if $name eq 'exact_scratch_len' && $type eq 'f32';
         my $public = $name . ( $type eq 'f32' ? '_f32' : q{} );
         *{ qualify_to_ref( $public, __PACKAGE__ ) }
             = _make( $name, $names, $order // $names, $type );

@@ -84,7 +84,10 @@ static SEXP rmr_version(void)
     return Rf_mkString(rm_conv_version());
 }
 
+#include "new_bindings.h"
+
 static const R_CallMethodDef calls[] = {
+    {"rmr_native", (DL_FUNC)&rmr_native, 2},
     {"rmr_call", (DL_FUNC)&rmr_call, 6},
     {"rmr_size", (DL_FUNC)&rmr_size, 3},
     {"rmr_error_kind", (DL_FUNC)&rmr_error_kind, 1},
