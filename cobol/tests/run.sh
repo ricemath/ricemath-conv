@@ -6,4 +6,4 @@ for source in functions replay-exact replay-values uncertainty; do
     cobol/src/float_args.c -I capi/include target/release/libricemath_conv_capi.a -ldl -lpthread -lm -o "target/cobol/$source"
 done
 bash cobol/tests/prepare.sh tests/fixtures target/cobol
-(cd target/cobol && ./functions && ./replay-exact && ./replay-values && ./uncertainty)
+(cd target/cobol && ./functions && ./replay-exact exact.txt && ./replay-values values.txt && ./uncertainty)

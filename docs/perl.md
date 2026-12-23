@@ -1524,6 +1524,8 @@ printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
 
 ### `tikhonov_lcurve`
 
+**In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
+
 **Purpose:** Call the C tikhonov_lcurve operation.
 
 **Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
@@ -1531,6 +1533,8 @@ printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
 **Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
 
 ### `tikhonov_lcurve_u`
+
+**In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
 
 **Purpose:** Call the C tikhonov_lcurve_u operation.
 
@@ -1540,6 +1544,8 @@ printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
 
 ### `convolve_exact`
 
+**In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
+
 **Purpose:** Call the C convolve_exact operation.
 
 **Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
@@ -1547,6 +1553,8 @@ printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
 **Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
 
 ### `exact_scratch_len`
+
+**In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
 
 **Purpose:** Call the C exact_scratch_len operation.
 
@@ -1556,6 +1564,8 @@ printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
 
 ### `circular_convolve_3d`
 
+**In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
+
 **Purpose:** Call the C circular_convolve_3d operation.
 
 **Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
@@ -1563,6 +1573,8 @@ printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
 **Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
 
 ### `convolve_3d`
+
+**In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
 
 **Purpose:** Call the C convolve_3d operation.
 
@@ -1572,6 +1584,8 @@ printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
 
 ### `convolve_3d_u`
 
+**In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
+
 **Purpose:** Call the C convolve_3d_u operation.
 
 **Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
@@ -1580,6 +1594,8 @@ printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
 
 ### `output_len_3d`
 
+**In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
+
 **Purpose:** Call the C output_len_3d operation.
 
 **Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
@@ -1587,6 +1603,8 @@ printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
 **Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
 
 ### `u3_work_len`
+
+**In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
 
 **Purpose:** Call the C u3_work_len operation.
 
