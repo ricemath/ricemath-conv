@@ -468,3 +468,52 @@ conv_tikhonov_lcurve <- function(y, k, single = FALSE, std_dev = NULL) {
   result <- fun(as.double(y), n, as.double(k), length(k), double(ns), ns, double(n), n, 0)
   list(value = result$out, lambda = result$lambda)
 }
+
+conv_convolve_3d <- function(x, shape, k, k_shape, mode = "full", single = FALSE,
+                             std_dev = NULL, std_dev_k = 0) {
+  volume_call(FALSE, x, shape, k, k_shape, mode, single, std_dev, std_dev_k)
+}
+conv_circular_convolve_3d <- function(x, shape, k, k_shape, single = FALSE) {
+  volume_call(TRUE, x, shape, k, k_shape, "same", single, NULL, 0)
+}
+volume_call <- function(circular, x, shape, k, k_shape, mode, single, std_dev, std_dev_k) {
+  shape <- vapply(shape, count, double(1), name = "shape")
+  k_shape <- vapply(k_shape, count, double(1), name = "k_shape")
+  if (length(shape) != 3L || length(k_shape) != 3L) fail("shape", "requires three dimensions")
+  suffix <- if (single) "_f32" else ""
+  code <- mode_code(mode)
+  n <- if (circular) length(x) else {
+    f <- get(paste0("conv_c_output_len_3d", suffix))
+    f(shape, k_shape, code, 0)$out
+  }
+  args <- list(x = as.double(x), nx = length(x), shape = shape,
+               k = as.double(k), nk = length(k), k_shape = k_shape,
+               mode = code, out = double(n), nout = n, written = 0)
+  name <- if (circular) "circular_convolve_3d" else "convolve_3d"
+  if (!is.null(std_dev)) {
+    name <- paste0(name, "_u")
+    check_sd <- function(s, len) {
+      if (!is.numeric(s) || !(length(s) %in% c(1L, len)) || any(!is.finite(s)) || any(s < 0)) {
+        fail("std_dev", "invalid standard uncertainties")
+      }
+      as.double(s)
+    }
+    args$std_dev <- check_sd(std_dev, length(x)); args$nstd_dev <- length(std_dev)
+    args$std_dev_k <- check_sd(std_dev_k, length(k)); args$nstd_dev_k <- length(std_dev_k)
+    args$out_std <- double(n); args$nout_std <- n
+    f <- get(paste0("conv_c_u3_work_len", suffix))
+    nw <- f(shape, k_shape, code, 0)$out
+    args$work <- double(nw); args$nwork <- nw
+  }
+  f <- get(paste0("conv_c_", name, suffix))
+  res <- do.call(f, args[names(formals(f))])
+  if (is.null(std_dev)) res$out else list(value = res$out, std_dev = res$out_std)
+}
+conv_convolve_exact <- function(x, k) {
+  if (!is.character(x) || !is.character(k)) fail("x", "use decimal integer strings")
+  ns <- conv_c_exact_scratch_len(length(x), length(k), 0)$out
+  n <- length(x) + length(k) - 1
+  res <- conv_c_convolve_exact(x, length(x), k, length(k), rep("0", ns), ns,
+                               rep("0", n), rep("0", n), n, 0)
+  list(lo = res$out_lo, hi = res$out_hi)
+}
