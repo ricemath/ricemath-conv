@@ -517,3 +517,19 @@ conv_convolve_exact <- function(x, k) {
                                rep("0", n), rep("0", n), n, 0)
   list(lo = res$out_lo, hi = res$out_hi)
 }
+
+conv_u_work_len <- function(nx, nk, mode = "full", single = FALSE) {
+  f <- if (single) conv_c_u_work_len_f32 else conv_c_u_work_len
+  f(count(nx, "nx"), count(nk, "nk"), mode_code(mode), 0)$written
+}
+conv_output_len_3d <- function(shape, k_shape, mode = "full", single = FALSE) {
+  f <- if (single) conv_c_output_len_3d_f32 else conv_c_output_len_3d
+  f(as.double(shape), as.double(k_shape), mode_code(mode), 0)$out
+}
+conv_u3_work_len <- function(shape, k_shape, mode = "full", single = FALSE) {
+  f <- if (single) conv_c_u3_work_len_f32 else conv_c_u3_work_len
+  f(as.double(shape), as.double(k_shape), mode_code(mode), 0)$out
+}
+conv_exact_scratch_len <- function(nx, nk) {
+  conv_c_exact_scratch_len(count(nx, "nx"), count(nk, "nk"), 0)$out
+}
