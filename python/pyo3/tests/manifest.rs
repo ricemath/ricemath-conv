@@ -417,6 +417,12 @@ def run(i):
     out = array.array('d',[0.])*3
     n, sd = rc.convolve([float(i),2.],[3.,4.],0,out,std_dev=.1,std_dev_k=.2)
     return n, out.tobytes(), sd
+try:
+    rc.convolve_3d([1.],(1,1,1),[2.],(1,1,1),0,array.array('d'),std_dev=.1)
+except rc.ConvError as error:
+    assert error.name == 'out'
+else:
+    raise AssertionError('public ConvError hierarchy was not used')
 expected = [run(i) for i in range(24)]
 with ThreadPoolExecutor(max_workers=4) as pool:
     assert list(pool.map(run, range(24))) == expected
