@@ -60,7 +60,10 @@ function scenario(name, source) {
       ["-c", prelude + source],
       {
         cwd: root,
-        env: { ...process.env, PYTHONPATH: process.env.RICEMATH_PYTHON ? "" : `${root}python` },
+        env: {
+          ...process.env,
+          PYTHONPATH: process.env.RICEMATH_PYTHON ? "" : `${root}python`,
+        },
         encoding: "utf8",
         timeout: 55000,
         maxBuffer: 1024 * 1024,
@@ -147,6 +150,36 @@ for single in (False, True):
                     assert abs(a-b) <= float(factor)*(eps*s+tiny), (name,row['case'],a,b)
             seen.add(name)
 assert seen == set(LINEAR) - {'convolve_3d'} | {'wiener_deconvolve'}, seen
+# NSR/GCV use their own generated fixture layout, including invalid work buffers.
+for single in (False, True):
+    path = ROOT / 'tests/data' / ('wiener_nsr_f32.tsv' if single else 'wiener_nsr.tsv')
+    covered = set()
+    for line in path.read_text().splitlines():
+        if line.startswith('#') or not line: continue
+        row = line.split('\t')
+        name, case, kind, param, y, k, nout, nscratch, error, expected, factor, scale, external = row
+        if kind != 'r': continue
+        def real_values(text):
+            return [] if text == 'empty' else [float(v) for v in text.split(',')]
+        args = {'y': real_values(y), 'k': real_values(k), 'scratch': buffer(2*int(nscratch),single)}
+        if name == 'wiener_deconvolve_nsr':
+            args.update(nsr=real_values(param),out=buffer(int(nout),single))
+        else: args['lambda_'] = float(param)
+        fn = getattr(rc,name+('_f32' if single else ''))
+        if error != '-':
+            try: fn(**args)
+            except rc.ConvError as caught: assert error in str(caught), (case,error,caught)
+            else: raise AssertionError((name,case,error))
+            continue
+        value = fn(**args)
+        got = list(args['out'][:value]) if name == 'wiener_deconvolve_nsr' else [value]
+        eps,tiny = (2**-23,2**-126) if single else (2**-52,2**-1022)
+        for target,multiplier in ((expected,1),(external,4)):
+            want = real_values(target)
+            assert len(got) == len(want)
+            assert math.hypot(*(a-b for a,b in zip(got,want,strict=True))) <= multiplier*float(factor)*(eps*float(scale)+tiny),(name,case)
+        covered.add(name)
+    assert covered == {'wiener_deconvolve_nsr','tikhonov_gcv'},covered
 # Volume and exact rows have definition-based Rust tests rather than generated TSV rows.
 for single in (False, True):
     for name in ('convolve_3d', 'circular_convolve_3d'):
