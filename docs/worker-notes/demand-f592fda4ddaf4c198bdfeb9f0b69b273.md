@@ -11,3 +11,4 @@ All 24 Excel tests now pass, including 2,615 native fixture-result lines with ze
 Go static analysis and race tests passed with the writable cache; cross-platform builds are running. The Excel focused suite is green and no further source changes have been required.
 Go cross-platform builds passed; the gate moved to the standalone-module test. The retained documentation failure and the newly exposed L-curve parity failure are both fixed and covered by passing checks.
 The full gate passed JavaScript coverage/uncertainty/propagation checks, C and Java validation, and Perl tests. It is now building the Python wheel offline before Python integration checks.
+Python wheel tests passed (179 tests), and both source and installed-wheel transform suites passed all seven coverage, fixture, uncertainty, propagation and documentation checks. The gate continues through PyO3 and remaining package checks.
