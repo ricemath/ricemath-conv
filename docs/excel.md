@@ -1213,6 +1213,14 @@ These comparisons check that the binding preserves the core results. They do not
 
 The Excel add-ins have no registry release. Build them from this checkout.
 
+Not in Excel yet: the JavaScript package has these members and Excel has no function for them. The Excel functions come in part 3 (CONV-FFT-BINDINGS-JAVASCRIPT-PYTHON-AND-EXCEL-3). The list `PENDING_EXCEL` in `excel/tests/lib/pending.ts` holds the same names, and a test fails when a listed name gets an Excel function.
+
+- JavaScript members: `convolveExact`, `convolve3d`, `circularConvolve3d`, `tikhonovLcurve`, `outputLen3d`, `uWorkLen`, `u3WorkLen`, `exactScratchLen`.
+- Raw operations: `convolve_exact`, `convolve_3d`, `circular_convolve_3d`, `tikhonov_lcurve`, `output_len_3d`, `u_work_len`, `u3_work_len`, `exact_scratch_len`.
+- Raw uncertainty operations: `convolve_u`, `correlate_u`, `fftconvolve_u`, `fftcorrelate_u`, `oaconvolve_u`, `oacorrelate_u`, `circular_convolve_u`, `circular_correlate_u`, `wiener_deconvolve_u`, `wiener_deconvolve_nsr_u`, `tikhonov_gcv_u`, `tikhonov_lcurve_u`, `convolve_3d_u`.
+
+Every function that Excel has today keeps its full replay of reference cases.
+
 - Core 0.1.1 (2026-12-08): keeps the filtering, matching, streaming, and recovery API of 0.1.0.
 - Core 0.1.0 (2026-12-07): adds direct, FFT, overlap-add, circular, automatic, and Wiener functions and length helpers. Excel uses real double precision.
 

@@ -14,6 +14,19 @@ export class ConvError extends Error {
   input: string;
   reason: string;
 }
+/**
+ * Optional uncertainty inputs: standard uncertainties in sample units, one number for all samples or
+ * one per sample; each finite and not negative; sample errors independent. Omitted means zero.
+ */
+export interface StdDevOptions {
+  stdDev?: number | Samples;
+  stdDevK?: number | Samples;
+}
+/** Values with their standard uncertainties (first-derivative propagation for nonlinear functions). */
+export interface WithStdDev { value: SampleResult; stdDev: SampleResult }
+export interface Amplitude { amplitude: number; phase: number; amplitudeStdDev: number; phaseStdDev: number }
+/** Amplitude and phase from re, im, their standard uncertainties and covariance; throws for an amplitude indistinguishable from zero. */
+export function amplitudePhase(re: number, im: number, sdRe: number, sdIm: number, cov?: number): Amplitude;
 /** Modes and methods use the numeric codes in docs/wasm.md; flags are 0 or 1. */
 export interface Functions {
   call(name: string, args: Samples): CallResult;
@@ -48,6 +61,31 @@ export interface Functions {
   wienerDeconvolveNsr(y: Samples, k: Samples, nsr: Samples): SampleResult;
   tikhonovGcv(y: Samples, k: Samples, lambda: number): number;
   richardsonLucy(y: Samples, k: Samples, iterations: number): SampleResult;
+  convolve(x: Samples, k: Samples, mode: number, u: StdDevOptions): WithStdDev;
+  correlate(x: Samples, k: Samples, mode: number, u: StdDevOptions): WithStdDev;
+  fftconvolve(x: Samples, k: Samples, mode: number, u: StdDevOptions): WithStdDev;
+  fftcorrelate(x: Samples, k: Samples, mode: number, u: StdDevOptions): WithStdDev;
+  oaconvolve(x: Samples, k: Samples, mode: number, u: StdDevOptions): WithStdDev;
+  oacorrelate(x: Samples, k: Samples, mode: number, u: StdDevOptions): WithStdDev;
+  circularConvolve(x: Samples, k: Samples, u: StdDevOptions): WithStdDev;
+  circularCorrelate(x: Samples, k: Samples, u: StdDevOptions): WithStdDev;
+  wienerDeconvolve(y: Samples, k: Samples, snr: number, u: StdDevOptions): WithStdDev;
+  wienerDeconvolveNsr(y: Samples, k: Samples, nsr: Samples, u: StdDevOptions): WithStdDev;
+  /** With options: the GCV score and its standard uncertainty. */
+  tikhonovGcv(y: Samples, k: Samples, lambda: number, u: StdDevOptions): { value: number; stdDev: number };
+  /** L-curve lambda and the deconvolved values; stdDev only with options. */
+  tikhonovLcurve(y: Samples, k: Samples): { lambda: number; value: SampleResult };
+  tikhonovLcurve(y: Samples, k: Samples, u: StdDevOptions): { lambda: number } & WithStdDev;
+  /** Row-major 3-D arrays; shape and kShape are [d0, d1, d2]. */
+  convolve3d(x: Samples, shape: Samples, k: Samples, kShape: Samples, mode: number): SampleResult;
+  convolve3d(x: Samples, shape: Samples, k: Samples, kShape: Samples, mode: number, u: StdDevOptions): WithStdDev;
+  circularConvolve3d(x: Samples, shape: Samples, k: Samples, kShape: Samples): SampleResult;
+  outputLen3d(shape: Samples, kShape: Samples, mode: number): number;
+  uWorkLen(nx: number, nk: number, mode: number): number;
+  u3WorkLen(shape: Samples, kShape: Samples, mode: number): number;
+  exactScratchLen(nx: number, nk: number): number;
+  /** Integers up to 2^53 in magnitude; the results are exact 128-bit bigint values. */
+  convolveExact(x: ArrayLike<number | bigint>, k: ArrayLike<number | bigint>): bigint[];
 }
 export interface ConvModule {
   version: string;

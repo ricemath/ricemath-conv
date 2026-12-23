@@ -57,6 +57,228 @@ function bad(reason) {
   throw new ConvError(STATUS.BAD_CALL, "bad_call", "call", reason);
 }
 
+/** @param {string} name @param {string} reason @returns {ConvError} */
+const invalid = (name, reason) => new ConvError(STATUS.INVALID_INPUT, "invalid_input", name, reason);
+
+/** @param {string} key @param {unknown} v @returns {ArrayLike<number>} */
+function arrayArg(key, v) {
+  if (typeof v !== "object" || v === null || !("length" in v)) bad(`expected array: ${key}`);
+  const list = /** @type {ArrayLike<number>} */ (v);
+  if (!Number.isInteger(list.length) || list.length < 0 || list.length > 16777216) bad(`bad array length: ${key}`);
+  return list;
+}
+
+/** @param {string} key @param {unknown} v @returns {number} */
+function numberArg(key, v) {
+  if (typeof v !== "number") bad(`expected number: ${key}`);
+  return v;
+}
+
+/**
+ * A standard uncertainty: one number for all samples, or one per sample. Each value is finite and >= 0.
+ * @param {string} name C argument name (std_dev or std_dev_k) @param {unknown} v @param {number} n
+ * @returns {number[]}
+ */
+function stdList(name, v, n) {
+  const list = typeof v === "number" ? [v] : Array.from(arrayArg(name, v));
+  if (list.length !== 1 && list.length !== n) throw invalid(name, `length ${list.length}, expected 1 or ${n}`);
+  for (const s of list) {
+    if (typeof s !== "number" || !Number.isFinite(s) || s < 0) throw invalid(name, "must be finite and not negative");
+  }
+  return list;
+}
+
+/** @param {number[]} into @param {ArrayLike<number>} from */
+function append(into, from) {
+  for (let i = 0; i < from.length; i++) into.push(from[i]);
+}
+
+/** @param {number[]} r @returns {{ value: number[], stdDev: number[] }} */
+function halves(r) {
+  const n = r.length / 2;
+  return { value: r.slice(0, n), stdDev: r.slice(n) };
+}
+
+/**
+ * Add the uncertainty options, the 3-D, exact and L-curve members to the function table.
+ * An options object `{ stdDev, stdDevK }` as the last argument selects the uncertainty variant and
+ * the result `{ value, stdDev }`; sample errors are independent, uncertainties are standard
+ * uncertainties in sample units.
+ * @param {Record<string, unknown>} functions
+ * @param {(name: string, args: ArrayLike<number>) => number[]} call
+ */
+function extend(functions, call) {
+  /** @param {unknown} o @returns {{ stdDev?: unknown, stdDevK?: unknown } | null} */
+  const opts = (o) => {
+    if (o === undefined || o === null) return null;
+    if (typeof o !== "object") bad("expected options object");
+    const given = /** @type {{ stdDev?: unknown, stdDevK?: unknown }} */ (o);
+    return given.stdDev === undefined && given.stdDevK === undefined ? null : given;
+  };
+  /** @param {{ stdDev?: unknown, stdDevK?: unknown }} o @param {number} n @param {number} nk */
+  const sds = (o, n, nk) => [
+    stdList("std_dev", o.stdDev === undefined ? 0 : o.stdDev, n),
+    stdList("std_dev_k", o.stdDevK === undefined ? 0 : o.stdDevK, nk),
+  ];
+  /** @param {string} member @param {number} base @param {(...v: unknown[]) => unknown} uncertain */
+  const optional = (member, base, uncertain) => {
+    const plain = /** @type {(...v: unknown[]) => unknown} */ (functions[member]);
+    functions[member] = (...values) => {
+      if (values.length === base) return plain(...values);
+      if (values.length !== base + 1) bad(`wrong argument count: ${member}`);
+      return opts(values[base]) === null ? plain(...values.slice(0, base)) : uncertain(...values);
+    };
+  };
+  for (const [member, name, circular] of [
+    ["convolve", "convolve_u", false], ["correlate", "correlate_u", false],
+    ["fftconvolve", "fftconvolve_u", false], ["fftcorrelate", "fftcorrelate_u", false],
+    ["oaconvolve", "oaconvolve_u", false], ["oacorrelate", "oacorrelate_u", false],
+    ["circularConvolve", "circular_convolve_u", true], ["circularCorrelate", "circular_correlate_u", true],
+  ]) {
+    const base = circular ? 2 : 3;
+    optional(String(member), base, (...v) => {
+      const x = arrayArg("x", v[0]);
+      const k = arrayArg("k", v[1]);
+      const [sd, sdk] = sds(/** @type {{ stdDev?: unknown }} */ (v[base]), x.length, k.length);
+      /** @type {number[]} */
+      const args = circular ? [] : [numberArg("mode", v[2])];
+      args.push(x.length, k.length, sd.length, sdk.length);
+      for (const part of [x, k, sd, sdk]) append(args, part);
+      return halves(call(String(name), args));
+    });
+  }
+  optional("wienerDeconvolve", 3, (y, k, snr, o) => {
+    const ys = arrayArg("y", y);
+    const ks = arrayArg("k", k);
+    const [sd] = sds(/** @type {{ stdDev?: unknown }} */ (o), ys.length, 1);
+    /** @type {number[]} */
+    const args = [numberArg("snr", snr), ys.length, ks.length, sd.length];
+    for (const part of [ys, ks, sd]) append(args, part);
+    return halves(call("wiener_deconvolve_u", args));
+  });
+  optional("wienerDeconvolveNsr", 3, (y, k, nsr, o) => {
+    const ys = arrayArg("y", y);
+    const ks = arrayArg("k", k);
+    const ns = arrayArg("nsr", nsr);
+    const [sd] = sds(/** @type {{ stdDev?: unknown }} */ (o), ys.length, 1);
+    /** @type {number[]} */
+    const args = [ys.length, ks.length, ns.length, sd.length];
+    for (const part of [ys, ks, ns, sd]) append(args, part);
+    return halves(call("wiener_deconvolve_nsr_u", args));
+  });
+  optional("tikhonovGcv", 3, (y, k, lambda, o) => {
+    const ys = arrayArg("y", y);
+    const ks = arrayArg("k", k);
+    const [sd] = sds(/** @type {{ stdDev?: unknown }} */ (o), ys.length, 1);
+    /** @type {number[]} */
+    const args = [numberArg("lambda", lambda), ys.length, ks.length, sd.length];
+    for (const part of [ys, ks, sd]) append(args, part);
+    const [value, stdDev] = call("tikhonov_gcv_u", args);
+    return { value, stdDev };
+  });
+  /** Choose lambda by the L-curve; returns `{ lambda, value }` and `stdDev` when options are given. */
+  functions.tikhonovLcurve = (/** @type {unknown} */ y, /** @type {unknown} */ k, /** @type {unknown} */ o) => {
+    const ys = arrayArg("y", y);
+    const ks = arrayArg("k", k);
+    const given = opts(o);
+    /** @type {number[]} */
+    const args = [ys.length, ks.length];
+    if (given === null) {
+      for (const part of [ys, ks]) append(args, part);
+      const [lambda, ...value] = call("tikhonov_lcurve", args);
+      return { lambda, value };
+    }
+    const [sd] = sds(given, ys.length, 1);
+    args.push(sd.length);
+    for (const part of [ys, ks, sd]) append(args, part);
+    const [lambda, ...rest] = call("tikhonov_lcurve_u", args);
+    return { lambda, ...halves(rest) };
+  };
+  /** @param {string} key @param {unknown} v @returns {number[]} */
+  const shape3 = (key, v) => {
+    const s = Array.from(arrayArg(key, v));
+    if (s.length !== 3) bad(`expected three dimensions: ${key}`);
+    return s;
+  };
+  functions.convolve3d = (/** @type {unknown[]} */ ...v) => {
+    if (v.length < 5 || v.length > 6) bad("wrong argument count: convolve3d");
+    const [x, shape, k, kShape, mode] = [arrayArg("x", v[0]), shape3("shape", v[1]), arrayArg("k", v[2]), shape3("k_shape", v[3]), numberArg("mode", v[4])];
+    const given = opts(v[5]);
+    /** @type {number[]} */
+    const args = [mode, ...shape, ...kShape];
+    if (given === null) {
+      for (const part of [x, k]) append(args, part);
+      return call("convolve_3d", args);
+    }
+    const [sd, sdk] = sds(given, x.length, k.length);
+    args.push(sd.length, sdk.length);
+    for (const part of [x, k, sd, sdk]) append(args, part);
+    return halves(call("convolve_3d_u", args));
+  };
+  functions.circularConvolve3d = (/** @type {unknown} */ x, /** @type {unknown} */ shape, /** @type {unknown} */ k, /** @type {unknown} */ kShape) => {
+    /** @type {number[]} */
+    const args = [...shape3("shape", shape), ...shape3("k_shape", kShape)];
+    for (const part of [arrayArg("x", x), arrayArg("k", k)]) append(args, part);
+    return call("circular_convolve_3d", args);
+  };
+  functions.outputLen3d = (/** @type {unknown} */ shape, /** @type {unknown} */ kShape, /** @type {unknown} */ mode) =>
+    call("output_len_3d", [...shape3("shape", shape), ...shape3("k_shape", kShape), numberArg("mode", mode)])[0];
+  functions.u3WorkLen = (/** @type {unknown} */ shape, /** @type {unknown} */ kShape, /** @type {unknown} */ mode) =>
+    call("u3_work_len", [...shape3("shape", shape), ...shape3("k_shape", kShape), numberArg("mode", mode)])[0];
+  functions.uWorkLen = (/** @type {unknown} */ nx, /** @type {unknown} */ nk, /** @type {unknown} */ mode) =>
+    call("u_work_len", [numberArg("nx", nx), numberArg("nk", nk), numberArg("mode", mode)])[0];
+  functions.exactScratchLen = (/** @type {unknown} */ nx, /** @type {unknown} */ nk) =>
+    call("exact_scratch_len", [numberArg("nx", nx), numberArg("nk", nk)])[0];
+  /** Exact integer convolution; integers up to 2^53 in magnitude (numbers or bigint); returns bigint values. */
+  functions.convolveExact = (/** @type {unknown} */ x, /** @type {unknown} */ k) => {
+    const xs = arrayArg("x", x);
+    const ks = arrayArg("k", k);
+    /** @type {number[]} */
+    const args = [xs.length];
+    for (const part of [xs, ks]) {
+      for (let i = 0; i < part.length; i++) {
+        const v = /** @type {unknown} */ (part[i]);
+        if (typeof v !== "number" && typeof v !== "bigint") bad("expected integer: x");
+        args.push(Number(v));
+      }
+    }
+    const limbs = call("convolve_exact", args);
+    /** @type {bigint[]} */
+    const out = [];
+    for (let i = 0; i < limbs.length; i += 4) {
+      let v = 0n;
+      for (let j = 3; j >= 0; j--) v = (v << 32n) | BigInt(limbs[i + j]);
+      out.push(BigInt.asIntN(128, v));
+    }
+    return out;
+  };
+}
+
+/**
+ * Amplitude and phase with their standard uncertainties from a complex value and its component
+ * uncertainties (first-derivative propagation). `cov` is the covariance of re and im (default 0).
+ * An amplitude indistinguishable from zero (amplitude <= 1e-12 * max(sdRe, sdIm), or both zero) has no
+ * defined phase: the function throws ConvError (input `value`).
+ * @param {number} re @param {number} im @param {number} sdRe @param {number} sdIm @param {number} [cov]
+ * @returns {{ amplitude: number, phase: number, amplitudeStdDev: number, phaseStdDev: number }}
+ */
+export function amplitudePhase(re, im, sdRe, sdIm, cov = 0) {
+  for (const v of [re, im, sdRe, sdIm, cov]) if (!Number.isFinite(v)) throw invalid("std_dev", "not finite");
+  if (sdRe < 0 || sdIm < 0) throw invalid("std_dev", "must be finite and not negative");
+  if (Math.abs(cov) > sdRe * sdIm * (1 + 1e-12)) throw invalid("cov", "exceeds sd_re * sd_im");
+  const amplitude = Math.hypot(re, im);
+  if (amplitude <= 1e-12 * Math.max(sdRe, sdIm, Number.MIN_VALUE)) {
+    throw invalid("value", "amplitude indistinguishable from zero: the phase is undefined");
+  }
+  const a2 = amplitude * amplitude;
+  const amplitudeVar = (re * re * sdRe * sdRe + im * im * sdIm * sdIm + 2 * re * im * cov) / a2;
+  const phaseVar = (im * im * sdRe * sdRe + re * re * sdIm * sdIm - 2 * re * im * cov) / (a2 * a2);
+  return {
+    amplitude, phase: Math.atan2(im, re),
+    amplitudeStdDev: Math.sqrt(Math.max(amplitudeVar, 0)), phaseStdDev: Math.sqrt(Math.max(phaseVar, 0)),
+  };
+}
+
 /** File name of the module that wasm/build-npm.sh packages next to this file. */
 const PACKAGED_WASM = "conv.wasm";
 
@@ -163,6 +385,7 @@ export async function load(source) {
         return slices.length === 0 || name === "tikhonov_gcv" ? result[0] : result;
       };
     }
+    extend(functions, call);
     return /** @type {import('./conv.d.ts').Functions} */ (/** @type {unknown} */ (Object.freeze(functions)));
   };
   return { version, exports, functionNames, f64: precision("call"), f32: precision("call_f32") };

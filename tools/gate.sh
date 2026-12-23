@@ -362,6 +362,7 @@ test -s target/wasm-example/expected.txt
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm > target/wasm-example/actual.txt
 diff -u target/wasm-example/expected.txt target/wasm-example/actual.txt
 node --test wasm/tests/readme.mjs
+RICEMATH_CONV_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm" node --test wasm/tests/extended.mjs
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
@@ -514,6 +515,7 @@ step "Excel: custom functions under Node over the wasm module"
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm target/wasm/ricemath_conv_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-conv-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_conv_wasm.wasm target/wasm/fixture_results.tsv
 RICEMATH_CONV_WASM="$PWD/target/wasm/ricemath_conv_wasm.wasm" RICEMATH_CONV_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
