@@ -12,7 +12,7 @@ for (const [language, path, pattern] of [
   ['COBOL', 'cobol/copy/RMCONV-CALLS.cpy', /"(rm_conv_\w+)"/g],
 ]) {
   test(`Given the C header, when ${language} coverage runs, then every function has a binding`, () => {
-    const source = readFileSync(path, 'utf8');
+    const source = readFileSync(path, 'utf8') + (language === 'COBOL' ? readFileSync('cobol/src/float_args.c', 'utf8').replace(/(rm_conv_\w+)\(/g, '"$1"') : '');
     const found = language === 'Perl'
       ? new Set(execFileSync('perl', ['-Iperl/lib', '-MMath::RiceMath::Conv', '-e', 'print join "\\n", @Math::RiceMath::Conv::EXPORT_OK'], { encoding: 'utf8' }).trim().split('\n'))
       : new Set([...source.matchAll(pattern)].map(m => m[1]));

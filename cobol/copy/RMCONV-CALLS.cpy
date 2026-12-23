@@ -654,7 +654,7 @@
                BY VALUE RM-detail
                RETURNING RM-STATUS.
        rm-conv-wiener-deconvolve-f32.
-           CALL STATIC "rm_conv_wiener_deconvolve_f32" USING
+           CALL STATIC "rm_conv_wiener_deconvolve_f32_cob" USING
                BY VALUE RM-y
                BY VALUE RM-ny
                BY VALUE RM-k
@@ -710,7 +710,7 @@
                BY VALUE RM-detail
                RETURNING RM-STATUS.
        rm-conv-tikhonov-gcv-f32.
-           CALL STATIC "rm_conv_tikhonov_gcv_f32" USING
+           CALL STATIC "rm_conv_tikhonov_gcv_f32_cob" USING
                BY VALUE RM-y
                BY VALUE RM-ny
                BY VALUE RM-k
@@ -1118,7 +1118,7 @@
                BY VALUE RM-detail
                RETURNING RM-STATUS.
        rm-conv-wiener-deconvolve-u-f32.
-           CALL STATIC "rm_conv_wiener_deconvolve_u_f32" USING
+           CALL STATIC "rm_conv_wiener_deconvolve_u_f32_cob" USING
                BY VALUE RM-y
                BY VALUE RM-ny
                BY VALUE RM-k
@@ -1261,7 +1261,7 @@
                BY VALUE RM-detail
                RETURNING RM-STATUS.
        rm-conv-tikhonov-gcv-u-f32.
-           CALL STATIC "rm_conv_tikhonov_gcv_u_f32" USING
+           CALL STATIC "rm_conv_tikhonov_gcv_u_f32_cob" USING
                BY VALUE RM-y
                BY VALUE RM-ny
                BY VALUE RM-k

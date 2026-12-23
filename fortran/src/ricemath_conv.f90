@@ -509,7 +509,7 @@ contains
       st = c_wiener(xs, nx, ks, nk, param_r, sc, nsc, out, nx, written, d)
     end select
 
-    stat = int(st)
+    stat = int(iand(st, 255_c_int32_t))
     if (st == 0) then
       allocate (y(written))
       y = out(1:written)

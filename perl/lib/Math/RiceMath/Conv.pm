@@ -72,6 +72,7 @@ my @TABLE = (
 );
 my %ARRAY = map { $_ => 1 }
     qw(x y k nsr out scratch history lens shape k_shape lane std_dev std_dev_k out_std work);
+my %INPUT = map { $_ => 1 } qw(x y k nsr history lens shape k_shape std_dev std_dev_k);
 my %SIZE = ( f64 => [ 'd', 8 ], f32 => [ 'f', 4 ] );
 my %BITS = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
@@ -84,8 +85,7 @@ sub _buffer {
         if $name =~ /\A(?:shape|k_shape)\z/x && $count != 2 && $count != 3;
     my $cells = $name eq 'scratch' && !$real_scratch ? 2 * $count : $count;
     $keep->{$name} = (
-        scalar grep { $_ eq $name }
-            qw(x y k nsr history lens shape k_shape std_dev std_dev_k)
+        $INPUT{$name}
         ? pack( "${fmt}*", @{$value} )
         : "\0" x ( $cells * $size )
     ) . ( "\0" x 16 );
