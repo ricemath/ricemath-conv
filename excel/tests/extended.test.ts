@@ -16,7 +16,10 @@ setEngine(module);
 const docs = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
 const bindings: Record<string, unknown> = functions;
 const js = module.f64;
-type Pair = { value: number[]; stdDev: number[] };
+interface Pair {
+  value: number[];
+  stdDev: number[];
+}
 const col = (v: number[]): number[][] => v.map((n) => [n]);
 const same = (a: unknown, b: unknown, at: string): void => {
   const left = [a].flat(2).map((v) => bits(Number(v)));
@@ -57,8 +60,8 @@ await test("Given std_dev values, uncertainty functions agree with the JavaScrip
   for (const [name, u, plain] of linear) {
     for (const mode of [0, 1, 2]) {
       const got = u(col(x), col(k), mode, col(sdx), col(sdk));
-      const want = Reflect.apply(js[name], undefined, [x, k, mode, { stdDev: sdx, stdDevK: sdk }]);
-      same(got, interleave(want as Pair), `${name} ${String(mode)}`);
+      const want = js[name](x, k, mode, { stdDev: sdx, stdDevK: sdk });
+      same(got, interleave(want), `${name} ${String(mode)}`);
       same(
         got.map((r) => r[0]),
         plain(col(x), col(k), mode),
@@ -77,8 +80,8 @@ await test("Given std_dev values, uncertainty functions agree with the JavaScrip
   ] as const;
   for (const [name, u, plain] of circular) {
     const got = u(col(x), col(k), col(sdx), col(sdk));
-    const want = Reflect.apply(js[name], undefined, [x, k, { stdDev: sdx, stdDevK: sdk }]);
-    same(got, interleave(want as Pair), name);
+    const want = js[name](x, k, { stdDev: sdx, stdDevK: sdk });
+    same(got, interleave(want), name);
     same(
       got.map((r) => r[0]),
       plain(col(x), col(k)),
