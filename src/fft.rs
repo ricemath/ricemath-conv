@@ -6,8 +6,9 @@
 //! every platform and equal to the float mirror of the generator (`tools/oracle/mirror.py`):
 //!
 //! ```text
-//! twiddles(w), w.len() = n / 2: w[j] = (cos t, -sin t), t = TAU * (j / n) in f64
-//!     (libm::cos and libm::sin of each index, not a recurrence), rounded to the type.
+//! twiddles(w), w.len() = n / 2: slot p holds (cos t, -sin t), t = TAU * (k / n) in f64 with
+//!     k = p with its log2(n/2) low bits reversed (libm::cos and libm::sin of each index, not a
+//!     recurrence), rounded to the type. The stage of half size h reads slot rev(j) for j < h.
 //! fft(data, w, inverse), n = data.len() a power of two, w = twiddles of n:
 //!     1. permute data into bit-reversed index order;
 //!     2. for m = 2, 4, ..., n: for each block of m values, for j in 0..m/2:
@@ -22,12 +23,40 @@ use crate::float::{Float, index_f64};
 
 /// Fills `w` with the twiddle factors of FFT length `2 w.len()`:
 /// `w[j] = exp(-2 pi i j / n)`, computed in `f64` by `libm` for each index.
+///
+/// The table is stored in bit-reversed order: slot `p` holds the factor of index `k`, where `k` is
+/// `p` with its `log2(w.len())` low bits reversed. Every stage of half size `h` then reads the
+/// slots `0..h` only, so the early stages touch a small part of the table, and the table keeps
+/// `n / 2` values (the scratch length does not change).
 pub(crate) fn twiddles<T: Float>(w: &mut [Complex<T>]) {
     let n = index_f64(w.len()) * 2.0;
-    for (j, slot) in w.iter_mut().enumerate() {
-        let t = core::f64::consts::TAU * (index_f64(j) / n);
+    let bits = w.len().trailing_zeros();
+    for (p, slot) in w.iter_mut().enumerate() {
+        let k = reverse_low_bits(p, bits);
+        let t = core::f64::consts::TAU * (index_f64(k) / n);
         *slot = Complex::new(T::from_f64(libm::cos(t)), T::from_f64(-libm::sin(t)));
     }
+}
+
+/// Reverses the low `bits` bits of `p` (`p < 2^bits`); zero bits give zero.
+fn reverse_low_bits(p: usize, bits: u32) -> usize {
+    let shift = usize::BITS - bits;
+    p.reverse_bits().checked_shr(shift).unwrap_or(0)
+}
+
+/// The slot after `r` for the next index: adds one at the top of the `lg` reversed bits, with carry
+/// downward. For `r = reverse_low_bits(j, lg)` the result is `reverse_low_bits(j + 1, lg)`.
+fn next_reversed(r: usize, lg: u32) -> usize {
+    if lg == 0 {
+        return r;
+    }
+    let mut bit = 1_usize << (lg - 1);
+    let mut r = r;
+    while bit != 0 && r & bit != 0 {
+        r ^= bit;
+        bit >>= 1;
+    }
+    if bit != 0 { r ^ bit } else { r }
 }
 
 /// The in-place radix-2 FFT of `data` (forward: `sum_t data[t] exp(-2 pi i t f / n)`; inverse:
@@ -62,19 +91,19 @@ pub(crate) fn fft<T: Float>(
     let mut m = 2;
     while m <= n {
         let half = m / 2;
-        let stride = n / m;
+        let lg = half.trailing_zeros();
         for block in data.chunks_exact_mut(m) {
             let (lo, hi) = block.split_at_mut(half);
-            for ((a, b), t) in lo
-                .iter_mut()
-                .zip(hi.iter_mut())
-                .zip(w.iter().step_by(stride))
-            {
-                let t = if inverse { t.conj() } else { *t };
+            // `r` is the slot of index j: `reverse_low_bits(j, lg)`, stepped without bit reversal.
+            let mut r = 0_usize;
+            for (a, b) in lo.iter_mut().zip(hi.iter_mut()) {
+                let t = w.get(r).copied().unwrap_or(Complex::ZERO);
+                let t = if inverse { t.conj() } else { t };
                 let p = *b * t;
                 let x = *a;
                 *a = x + p;
                 *b = x - p;
+                r = next_reversed(r, lg);
             }
         }
         m *= 2;
@@ -155,7 +184,8 @@ mod tests {
         fft(&mut delta, &w32, false).unwrap();
         assert!(delta.iter().all(|z| *z == Complex::new(1.0, 0.0)));
         assert_eq!(w32[0], Complex::new(1.0, -0.0));
-        assert!(<f32 as Float>::to_f64(w32[2].re).abs() < 1e-7);
+        // Slot 1 holds index k = 2 of the table of 8 (bit-reversed order): cos(pi/2) = 0.
+        assert!(<f32 as Float>::to_f64(w32[1].re).abs() < 1e-7);
     }
 
     #[test]
@@ -191,5 +221,199 @@ mod tests {
         let mut one = [Complex::new(2.0_f64, 1.0)];
         assert_eq!(fft(&mut one, &[], false), Ok(()));
         assert_eq!(one[0], Complex::new(2.0, 1.0));
+    }
+}
+
+// Needs `std` (Vec, Instant, println), so it is built only with the `std` feature; the crate is
+// `no_std` without it, and the no_std test run skips these bit comparisons.
+#[cfg(all(test, feature = "std"))]
+mod packed_tests {
+    use super::{fft, reverse_low_bits, twiddles};
+    use crate::complex::Complex;
+    use crate::error::Error;
+    use crate::float::{Float, index_f64};
+    use std::time::Instant;
+    use std::vec::Vec;
+
+    /// Copy of the natural-order table of the previous version (kept only for bit comparison).
+    fn old_twiddles<T: Float>(w: &mut [Complex<T>]) {
+        let n = index_f64(w.len()) * 2.0;
+        for (j, slot) in w.iter_mut().enumerate() {
+            let t = core::f64::consts::TAU * (index_f64(j) / n);
+            *slot = Complex::new(T::from_f64(libm::cos(t)), T::from_f64(-libm::sin(t)));
+        }
+    }
+
+    /// Copy of the previous butterfly loop with the strided table (kept only for bit comparison).
+    fn old_fft<T: Float>(
+        data: &mut [Complex<T>],
+        w: &[Complex<T>],
+        inverse: bool,
+    ) -> Result<(), Error> {
+        let n = data.len();
+        if !n.is_power_of_two() || w.len() != n / 2 {
+            return Err(crate::error::invalid("data", "bad length"));
+        }
+        if n == 1 {
+            return Ok(());
+        }
+        let shift = usize::BITS - n.trailing_zeros();
+        for i in 0..n {
+            let r = i.reverse_bits() >> shift;
+            if i < r {
+                data.swap(i, r);
+            }
+        }
+        let mut m = 2;
+        while m <= n {
+            let half = m / 2;
+            let stride = n / m;
+            for block in data.chunks_exact_mut(m) {
+                let (lo, hi) = block.split_at_mut(half);
+                for ((a, b), t) in lo
+                    .iter_mut()
+                    .zip(hi.iter_mut())
+                    .zip(w.iter().step_by(stride))
+                {
+                    let t = if inverse { t.conj() } else { *t };
+                    let p = *b * t;
+                    let x = *a;
+                    *a = x + p;
+                    *b = x - p;
+                }
+            }
+            m *= 2;
+        }
+        Ok(())
+    }
+
+    /// Inputs: normal, zero, signed zero, subnormal, infinite and NaN values.
+    const VALUES: [f64; 12] = [
+        0.0,
+        -0.0,
+        1.0,
+        -1.5,
+        0.3,
+        1e-40,
+        1e-310,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::NAN,
+        2.75,
+        -0.125,
+    ];
+
+    fn bits<T: Float>(z: Complex<T>) -> (u64, u64) {
+        (z.re.to_f64().to_bits(), z.im.to_f64().to_bits())
+    }
+
+    fn input<T: Float>(n: usize) -> Vec<Complex<T>> {
+        (0..n)
+            .map(|i| {
+                Complex::new(
+                    T::from_f64(VALUES.get((i * 5) % 12).copied().unwrap_or(0.0)),
+                    T::from_f64(VALUES.get((i * 7 + 3) % 12).copied().unwrap_or(0.0)),
+                )
+            })
+            .collect()
+    }
+
+    fn same_bits_for<T: Float>() {
+        for n in [1_usize, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024] {
+            for inverse in [false, true] {
+                let mut wo = std::vec![Complex::<T>::ZERO; n / 2];
+                let mut wn = std::vec![Complex::<T>::ZERO; n / 2];
+                old_twiddles(&mut wo);
+                twiddles(&mut wn);
+                let bits_of = n.max(2).trailing_zeros() - 1;
+                for (p, z) in wn.iter().enumerate() {
+                    let k = reverse_low_bits(p, bits_of);
+                    assert_eq!(
+                        wo.get(k).map(|v| bits(*v)),
+                        Some(bits(*z)),
+                        "table slot {p} for n {n}"
+                    );
+                }
+                let src = input::<T>(n);
+                let mut old = src.clone();
+                let mut new = src;
+                assert!(old_fft(&mut old, &wo, inverse).is_ok());
+                assert!(fft(&mut new, &wn, inverse).is_ok());
+                for (i, (o, z)) in old.iter().zip(new.iter()).enumerate() {
+                    assert_eq!(bits(*o), bits(*z), "n {n} inverse {inverse} index {i}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn f64_output_bits_equal_the_old_code() {
+        same_bits_for::<f64>();
+    }
+
+    #[test]
+    fn f32_output_bits_equal_the_old_code() {
+        same_bits_for::<f32>();
+    }
+
+    #[test]
+    fn signed_zero_and_nan_inputs_keep_their_bits() {
+        let n = 8;
+        let mut wo = [Complex::<f64>::ZERO; 4];
+        let mut wn = [Complex::<f64>::ZERO; 4];
+        old_twiddles(&mut wo);
+        twiddles(&mut wn);
+        let src = [
+            Complex::new(-0.0, 0.0),
+            Complex::new(f64::NAN, -0.0),
+            Complex::new(0.0, f64::INFINITY),
+            Complex::new(-0.0, -0.0),
+            Complex::new(1.0, 0.0),
+            Complex::new(0.0, 0.0),
+            Complex::new(f64::NEG_INFINITY, 1.0),
+            Complex::new(-0.0, f64::NAN),
+        ];
+        let mut old = src;
+        let mut new = src;
+        old_fft(&mut old[..n], &wo, false).unwrap();
+        fft(&mut new[..n], &wn, false).unwrap();
+        for (o, z) in old.iter().zip(new.iter()) {
+            assert_eq!(bits(*o), bits(*z));
+        }
+    }
+
+    /// Timing only: `cargo test --release ... benchmark_65536_points -- --ignored --nocapture`.
+    /// It prints the ratio and asserts nothing, so a busy machine cannot fail a test.
+    #[test]
+    #[ignore = "timing benchmark, run by hand"]
+    fn benchmark_65536_points() {
+        let n = 65_536;
+        let src = input::<f64>(n);
+        let mut wo = std::vec![Complex::<f64>::ZERO; n / 2];
+        let mut wn = std::vec![Complex::<f64>::ZERO; n / 2];
+        old_twiddles(&mut wo);
+        twiddles(&mut wn);
+        let mut work = src.clone();
+        let (mut best_old, mut best_new) = (f64::MAX, f64::MAX);
+        for round in 0..12 {
+            work.copy_from_slice(&src);
+            let t0 = Instant::now();
+            old_fft(&mut work, &wo, false).unwrap();
+            let old_s = t0.elapsed().as_secs_f64();
+            work.copy_from_slice(&src);
+            let t1 = Instant::now();
+            fft(&mut work, &wn, false).unwrap();
+            let new_s = t1.elapsed().as_secs_f64();
+            if round > 1 {
+                best_old = best_old.min(old_s);
+                best_new = best_new.min(new_s);
+            }
+        }
+        std::println!(
+            "n {n}: old {:.1} us, new {:.1} us, ratio {:.3}",
+            best_old * 1e6,
+            best_new * 1e6,
+            best_old / best_new
+        );
     }
 }
