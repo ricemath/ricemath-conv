@@ -50,6 +50,7 @@ procedure Run_Tests is
       Result.Add_Test (Part_6);
       Result.Add_Test (Part_7);
       Result.Add_Test (Part_8);
+      Result.Add_Test (Part_9);
       return Result;
    end Suite;
 
