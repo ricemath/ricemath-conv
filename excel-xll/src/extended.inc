@@ -1,5 +1,6 @@
 /* Expanded C API adapters. Copyright (c) 2026 Kevin J. Rice */
 #include <inttypes.h>
+#include <stdio.h>
 #include <errno.h>
 struct Extra {
     struct Work v;
@@ -59,7 +60,7 @@ static int32_t exact_input(XLOPER12 *arg, int64_t **out, size_t *count) {
             code = RM_CONV_OK;
             for (size_t i = 0; i < *count; ++i) {
                 const XLOPER12 *cell = multi.val.array.lparray + i;
-                if (cell->xltype == xltypeNum && isfinite(cell->val.num) && fabs(cell->val.num) <= 0x1fffffffffffffp0 && trunc(cell->val.num) == cell->val.num) {
+                if (cell->xltype == xltypeNum && cell->val.num >= -0x1fffffffffffffp0 && cell->val.num <= 0x1fffffffffffffp0 && trunc(cell->val.num) == cell->val.num) {
                     (*out)[i] = (int64_t)cell->val.num;
                 } else if (cell->xltype == xltypeStr && cell->val.str != NULL && cell->val.str[0] > 0 && cell->val.str[0] <= 20) {
                     char text_value[21] = {0};
