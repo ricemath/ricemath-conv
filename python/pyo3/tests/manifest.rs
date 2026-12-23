@@ -155,6 +155,20 @@ fn python_check(source: &str) -> Outcome {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    let wheel_python = root().join("target/wheel-venv/bin/python");
+    if wheel_python.is_file() {
+        let wheel = Command::new(wheel_python)
+            .arg("-I")
+            .arg("-c")
+            .arg(source)
+            .current_dir(root())
+            .output()?;
+        assert!(
+            wheel.status.success(),
+            "{}",
+            String::from_utf8_lossy(&wheel.stderr)
+        );
+    }
     Ok(())
 }
 
@@ -364,6 +378,27 @@ for name in (*LINEAR,*NONLINEAR,'convolve_exact','circular_convolve_3d','convolv
 assert 'Independent sample errors' in page
 assert 'first-derivative propagation for nonlinear functions' in page
 exec(page.split('```python\n')[1].split('```')[0])
+"#,
+    )
+}
+
+// Given concurrent importers, when optional uncertainty calls run, then results stay isolated.
+#[test]
+fn python_completion_guardrails() -> Outcome {
+    python_check(
+        r#"
+import array, importlib
+from concurrent.futures import ThreadPoolExecutor
+import pyrmathconv as rc
+for name in ('_native','_errors','_functions','_transforms'):
+    importlib.import_module('pyrmathconv.'+name)
+def run(i):
+    out = array.array('d',[0.])*3
+    n, sd = rc.convolve([float(i),2.],[3.,4.],0,out,std_dev=.1,std_dev_k=.2)
+    return n, out.tobytes(), sd
+expected = [run(i) for i in range(24)]
+with ThreadPoolExecutor(max_workers=4) as pool:
+    assert list(pool.map(run, range(24))) == expected
 "#,
     )
 }

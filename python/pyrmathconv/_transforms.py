@@ -293,7 +293,11 @@ def _optional(
             return ordinary(*args, **kwargs)
         signal = bound.get("x", bound.get("y"))
         sy = _sd(0 if std_dev is None else std_dev, len(signal), "std_dev", single)
-        n = len(bound["out"]) if "out" in bound else 1
+        n = (
+            len(signal)
+            if base == "tikhonov_lcurve"
+            else (len(bound["out"]) if "out" in bound else 1)
+        )
         extra = dict(bound, std_dev=sy)
         if base in LINEAR:
             extra["std_dev_k"] = _sd(
