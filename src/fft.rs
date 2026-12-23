@@ -92,19 +92,22 @@ pub(crate) fn fft<T: Float>(
     while m <= n {
         let half = m / 2;
         let lg = half.trailing_zeros();
-        for block in data.chunks_exact_mut(m) {
-            let (lo, hi) = block.split_at_mut(half);
-            // `r` is the slot of index j: `reverse_low_bits(j, lg)`, stepped without bit reversal.
-            let mut r = 0_usize;
-            for (a, b) in lo.iter_mut().zip(hi.iter_mut()) {
-                let t = w.get(r).copied().unwrap_or(Complex::ZERO);
-                let t = if inverse { t.conj() } else { t };
-                let p = *b * t;
-                let x = *a;
-                *a = x + p;
-                *b = x - p;
-                r = next_reversed(r, lg);
+        // `r` is the slot of index j: `reverse_low_bits(j, lg)`, stepped without bit reversal.
+        // The twiddle of j is read once per stage and reused by every block.
+        let mut r = 0_usize;
+        for j in 0..half {
+            let t = w.get(r).copied().unwrap_or(Complex::ZERO);
+            let t = if inverse { t.conj() } else { t };
+            for block in data.chunks_exact_mut(m) {
+                let (lo, hi) = block.split_at_mut(half);
+                if let (Some(a), Some(b)) = (lo.get_mut(j), hi.get_mut(j)) {
+                    let p = *b * t;
+                    let x = *a;
+                    *a = x + p;
+                    *b = x - p;
+                }
             }
+            r = next_reversed(r, lg);
         }
         m *= 2;
     }
