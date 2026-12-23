@@ -607,6 +607,10 @@ internal static partial class Program
             got = f[0] == "choose_method" ? new[] { "direct", "fft", "overlap_add" }[r] : r.ToString(CultureInfo.InvariantCulture);
             Require(f[2] == "-" && got == f[3], $"{string.Join(' ', f)} got {got}");
         }
+        catch (OverflowException)
+        {
+            Require(f[2] == "-" && ulong.Parse(f[3], CultureInfo.InvariantCulture) > long.MaxValue, $"{string.Join(' ', f)} overflow");
+        }
         catch (ConvException e)
         {
             got = e.Kind == ErrorKind.NoValue ? "NoValue" : "InvalidInput:" + e.Field;
