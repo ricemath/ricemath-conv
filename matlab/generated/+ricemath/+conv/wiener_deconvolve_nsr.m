@@ -1,4 +1,4 @@
-function [result, err] = wiener_deconvolve_nsr(y, k, nsr)
+function [result, err] = wiener_deconvolve_nsr(y, k, nsr, varargin)
 % WIENER_DECONVOLVE_NSR Call the C wiener_deconvolve_nsr function.
 %   result = ricemath.conv.wiener_deconvolve_nsr(y, k, nsr)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,13 @@ function [result, err] = wiener_deconvolve_nsr(y, k, nsr)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
+    if ~isempty(varargin)
+        if numel(varargin) > 1
+            error('ricemath:conv:invalid_input', 'Too many uncertainty arguments');
+        end
+        std_dev = varargin{1};
+        [result, err] = ricemath_conv_call(nargout, 'wiener_deconvolve_nsr_u', {y, k, nsr, std_dev});
+        return;
+    end
     [result, err] = ricemath_conv_call(nargout, 'wiener_deconvolve_nsr', {y, k, nsr});
 end

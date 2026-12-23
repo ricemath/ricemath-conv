@@ -30,7 +30,7 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
         length = "longest"
     elif "k_shape" in call:
         lines += ["    size_t nout = 0;",
-                  "    if (nshape != 3 || nk_shape != 3) {",
+                  f"    if ({call['nshape']} != 3 || {call['nk_shape']} != 3) {{",
                   '        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected three dimensions");',
                   "    }"]
         if "mode" in call:
@@ -38,6 +38,8 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
         else:
             lines.append("    const size_t circular_count = nx;")
             lines.append("    nout = circular_count;")
+    elif name == "convolve_exact":
+        lines.append("    const size_t nout = output_size(nx, nk, 0, &detail);")
     elif "mode" in call:
         lines.append("    const size_t nout = output_size(nx, nk, mode, &detail);")
     elif name in {"overlap_save", "direct_fir"}:
@@ -93,8 +95,6 @@ def vector_inputs(inputs: list[tuple[str, str]], real: str, suffix: str
             free.append(arg)
             call[arg] = arg
             call[f"n{arg}"] = f"mxGetNumberOfElements(a[{i}])"
-            if arg in {"shape", "k_shape"}:
-                lines.append(f"    const size_t n{arg} = {call[f'n{arg}']};")
         else:
             value = (f"scalar(a[{i}], {str(kind == 'size_t').lower()})"
                      if kind in {"size_t", "int32_t"} else f"real_scalar(a[{i}])")
@@ -124,7 +124,7 @@ def vector_result(name: str, real: str, suffix: str) -> list[str]:
                   f"    mxArray *result = mxCreateStructMatrix(1, 1, {len(fields)}, fields);"]
     for field, pointer, ctype in fields:
         count = "(code == 0 ? 1 : 0)" if field == "lambda" else "written"
-        variable = field if structured else "result"
+        variable = f"result_{field}" if structured else "result"
         lines += [f"    mxArray *{variable} = mxCreateNumericMatrix((mwSize){count}, 1, {classes[ctype]}, mxREAL);",
                   f"    memcpy(mxGetData({variable}), {pointer}, {count} * sizeof({ctype}));"]
         if structured:
@@ -154,7 +154,7 @@ def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
                               ("out_lo", "nout", "uint64_t"), ("out_hi", "nout", "int64_t")):
         if not any(p.endswith(f"*{arg}") for p in params):
             continue
-        if arg in {"history", "lane", "out_std", "out_lo", "out_hi"}:
+        if arg in {"history", "lane", "out_std"}:
             lines.append(f"    const size_t n{arg} = {count};")
         lines.append(f"    {ctype} *{arg} = buffer({count}, sizeof({ctype}));")
         call[arg], call[f"n{arg}"] = arg, f"n{arg}"
@@ -168,6 +168,7 @@ def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
         call.update(score="&value", score_std="&deviation")
     if name == "tikhonov_gcv":
         lines.append(f"    {real} value = 0;")
+    call["nout"] = "nout"
     args = ", ".join(call[p.rsplit(" ", 1)[1].lstrip("*")] for p in params)
     lines += [f"    const int32_t code = rm_conv_{name}{suffix}({args});"]
     lines += ["    if (code != 0) { *failure = detail; written = 0; }"]
@@ -210,6 +211,9 @@ def vector_adapter(name: str, params: list[str]) -> tuple[str, str, int]:
         "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
         + COPYRIGHT
         + f"\n    [result, err] = ricemath_conv_call(nargout, '{name}', {{{arguments}}});\nend\n")
+    header = (ROOT / "capi/include/ricemath_conv.h").read_text()
+    if f"rm_conv_{name}_u(" in header:
+        wrapper = optional_wrapper(name, inputs, wrapper)
     if name in {"output_len_3d", "u3_work_len"}:
         return shape_adapter(name), wrapper, len(inputs)
     bodies = [typed_vector(name, params, inputs, precision)
@@ -222,6 +226,32 @@ def vector_adapter(name: str, params: list[str]) -> tuple[str, str, int]:
                   f"    (void)single; return single ? vector_{narrow}(a, failure) "
                   f": vector_{name}(a, failure);\n}}\n")
     return "".join(bodies), wrapper, len(inputs)
+
+
+def optional_wrapper(name: str, inputs: list[tuple[str, str]], wrapper: str) -> str:
+    """Accept optional sample uncertainties in the measured-sample MATLAB API."""
+    args = [arg for _, arg in inputs]
+    kernel = "y" not in args
+    optional = ["std_dev", "std_dev_k"] if kernel else ["std_dev"]
+    ordered = [*args, *optional]
+    if "mode" in args:
+        ordered = [*args[:-1], *optional, "mode"]
+    call = ", ".join(ordered)
+    arguments = ", ".join(args)
+    wrapper = wrapper.replace(f"{name}({arguments})", f"{name}({arguments}, varargin)", 1)
+    body = ("    if ~isempty(varargin)\n"
+            f"        if numel(varargin) > {len(optional)}\n"
+            "            error('ricemath:conv:invalid_input', 'Too many uncertainty arguments');\n"
+            "        end\n"
+            "        std_dev = varargin{1};\n")
+    if kernel:
+        body += ("        std_dev_k = 0;\n"
+                 "        if numel(varargin) == 2\n"
+                 "            std_dev_k = varargin{2};\n"
+                 "        end\n")
+    body += (f"        [result, err] = ricemath_conv_call(nargout, '{name}_u', {{{call}}});\n"
+             "        return;\n    end\n")
+    return wrapper.replace("    [result, err] =", body + "    [result, err] =", 1)
 
 
 def shape_adapter(name: str) -> str:

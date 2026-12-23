@@ -1,4 +1,4 @@
-function [result, err] = oaconvolve(x, k, mode)
+function [result, err] = oaconvolve(x, k, mode, varargin)
 % OACONVOLVE Call the C oaconvolve function.
 %   result = ricemath.conv.oaconvolve(x, k, mode)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
@@ -8,5 +8,17 @@ function [result, err] = oaconvolve(x, k, mode)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
+    if ~isempty(varargin)
+        if numel(varargin) > 2
+            error('ricemath:conv:invalid_input', 'Too many uncertainty arguments');
+        end
+        std_dev = varargin{1};
+        std_dev_k = 0;
+        if numel(varargin) == 2
+            std_dev_k = varargin{2};
+        end
+        [result, err] = ricemath_conv_call(nargout, 'oaconvolve_u', {x, k, std_dev, std_dev_k, mode});
+        return;
+    end
     [result, err] = ricemath_conv_call(nargout, 'oaconvolve', {x, k, mode});
 end
