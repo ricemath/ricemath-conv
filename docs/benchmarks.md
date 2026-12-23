@@ -52,8 +52,4 @@ first two. The line printed is the ratio old / new. The test asserts nothing.
 |---:|---:|---:|---:|
 | 65,536 | 2723.1 µs | 3512.8 µs | 0.775 |
 
-Two runs of the same program gave ratios of 0.695 and 0.775 (the stage loop was changed between
-them: the twiddle is read once per stage, and each block is visited for that twiddle). Both runs
-are slower than the previous code, so the layout does not yet meet the goal of a
-1.15 times speedup at 65,536 points. The earlier layout (inner loop over the stage index) ran at
-ratio 0.467 and was replaced.
+Three runs of the same program gave ratios of 0.695, 0.775 and 0.800 (the latest run used a loop with each block as the outer loop and the table read in bit-reversed slot order). All runs are slower than the previous code, so this layout does not meet the goal of a 1.15 times speedup at 65,536 points. The earlier layout (inner loop over the stage index) ran at ratio 0.467 and was replaced. The packed-twiddle goal is open.

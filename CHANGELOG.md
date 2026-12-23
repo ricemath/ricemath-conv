@@ -55,3 +55,5 @@ Go is not released: `go get` does not work yet.
 - Use length helpers to reserve output and temporary work space. All main functions are available at the crate root.
 - Use `f32`, `f64`, or complex samples. The library allocates no memory and supports `no_std` without the default `std` feature.
 - Check `Error::InvalidInput` for an invalid argument or `Error::NoValue` for a length that is too large.
+
+- The FFT stores its twiddle factors in bit-reversed slot order; output bits are unchanged.
