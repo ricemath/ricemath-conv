@@ -15,7 +15,9 @@ package Fixture is
 
    package Row_Vectors is new
      Ada.Containers.Indefinite_Vectors
-       (Positive, String_Vectors.Vector, String_Vectors."=");
+       (Positive,
+        String_Vectors.Vector,
+        String_Vectors."=");
 
    package Float_Vectors is new Ada.Containers.Vectors (Positive, Long_Float);
 

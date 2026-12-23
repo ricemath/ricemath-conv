@@ -5,10 +5,10 @@ package body Ricemath_Conv.Float_Ops is
    package Functions is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
    function Epsilon return Real
-   is (2.0 ** (1 - Real'Machine_Mantissa));
+   is (2.0**(1 - Real'Machine_Mantissa));
 
    function Min_Positive return Real
-   is (2.0 ** (Real'Machine_Emin - 1));
+   is (2.0**(Real'Machine_Emin - 1));
 
    function Mantissa_Digits return Positive
    is (Real'Machine_Mantissa);

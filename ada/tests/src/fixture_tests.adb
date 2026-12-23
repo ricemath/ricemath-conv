@@ -58,8 +58,7 @@ package body Fixture_Tests is
         (Ada.Strings.Unbounded.Index (R.Message, "line 4") > 0,
          "the text names the line");
       Assert (not E.Ok, "no header");
-      Assert
-        (not Fixture.Read_File ("tests/fixtures/none.tsv").Ok, "no file");
+      Assert (not Fixture.Read_File ("tests/fixtures/none.tsv").Ok, "no file");
    end Test_Bad_Row;
 
    procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -92,10 +91,10 @@ package body Fixture_Tests is
       Wide   : constant Long_Float := F64.Hypot (3.0e300, -4.0e300);
       Wide32 : constant Float := F32.Hypot (3.0e30, -4.0e30);
    begin
-      Assert (F64.Epsilon = 2.0 ** (-52), "epsilon 64");
-      Assert (F32.Epsilon = 2.0 ** (-23), "epsilon 32");
-      Assert (F64.Min_Positive = 2.0 ** (-1022), "min positive 64");
-      Assert (F32.Min_Positive = 2.0 ** (-126), "min positive 32");
+      Assert (F64.Epsilon = 2.0**(-52), "epsilon 64");
+      Assert (F32.Epsilon = 2.0**(-23), "epsilon 32");
+      Assert (F64.Min_Positive = 2.0**(-1022), "min positive 64");
+      Assert (F32.Min_Positive = 2.0**(-126), "min positive 32");
       Assert (F32.Mantissa_Digits = 24, "digits 32");
       Assert (F64.Mantissa_Digits = 53, "digits 64");
       Assert (F32.From_F64 (0.1) = 0.1, "from_f64 32");
@@ -141,8 +140,7 @@ package body Fixture_Tests is
          "other infinity");
       Assert
         (not Replay.Value_Ok (F64.NaN, 1.0, 2.0, 1.0, E, D), "NaN is wrong");
-      Assert
-        (Replay.Value_Ok (F64.NaN, F64.NaN, 2.0, 1.0, E, D), "NaN class");
+      Assert (Replay.Value_Ok (F64.NaN, F64.NaN, 2.0, 1.0, E, D), "NaN class");
    end Test_Replay;
 
    overriding

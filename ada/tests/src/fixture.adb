@@ -17,8 +17,8 @@ package body Fixture is
    is (Ok => False, Line => Line, Message => To_Unbounded_String (Text));
 
    --  The fields of a line, split at the tabs.
-   function Split (Line : String; Separator : Character)
-     return String_Vectors.Vector
+   function Split
+     (Line : String; Separator : Character) return String_Vectors.Vector
    is
       Result : String_Vectors.Vector;
       First  : Positive := Line'First;
@@ -34,8 +34,7 @@ package body Fixture is
    end Split;
 
    --  Adds one line to the state. The state keeps its first error.
-   procedure Feed
-     (State : in out Read_Result; Raw : String; Number : Positive)
+   procedure Feed (State : in out Read_Result; Raw : String; Number : Positive)
    is
       Last : constant Natural :=
         (if Raw'Length > 0 and then Raw (Raw'Last) = Ada.Characters.Latin_1.CR

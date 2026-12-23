@@ -34,7 +34,7 @@ package body Replay is
          return Biggest;
       end if;
       for I in 1 .. Natural (Got.Length) loop
-         Sum := Sum + ((Got (I) - Want (I)) / Biggest) ** 2;
+         Sum := Sum + ((Got (I) - Want (I)) / Biggest)**2;
       end loop;
       return Biggest * Ada.Numerics.Long_Elementary_Functions.Sqrt (Sum);
    end Norm_Of_Differences;
