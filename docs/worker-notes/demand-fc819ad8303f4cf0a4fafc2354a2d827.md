@@ -10,3 +10,4 @@ The writable-cache gate now passes Go lint, race tests and cross-builds. Python 
 Java header coverage, both floating fixture replays, exact replay and expanded uncertainty checks passed in the full gate. No source changes remain pending verification beyond the ongoing gate.
 C header/export checks and documented C examples passed. The full gate is progressing through WebAssembly and the remaining binding checks.
 WebAssembly transform checks and Perl suites passed; the gate has reached the Python wheel build and installed-package replay.
+Offline wheel creation succeeded; the installed-package tests and downstream gate checks are running.
