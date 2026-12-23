@@ -1,6 +1,8 @@
 with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Strings.Fixed;
 with AUnit.Assertions;
 with Part7_Replay;
+with Ricemath_Conv.Float_Ops;
 with Ricemath_Conv.Modes;
 with Ricemath_Conv.Real_Types;
 with Ricemath_Conv.Wiener;
@@ -13,6 +15,8 @@ package body Part7_Tests is
 
    package RT is new Ricemath_Conv.Real_Types (Long_Float);
    package W is new Ricemath_Conv.Wiener (RT);
+
+   package Ops is new Ricemath_Conv.Float_Ops (Long_Float);
 
    package LF renames Ada.Numerics.Long_Elementary_Functions;
 
@@ -139,8 +143,8 @@ package body Part7_Tests is
          Scr_Len  : Natural;
          Expected : String (1 .. 7);
       end record;
-      Nan  : constant Long_Float := Long_Float'Last * 2.0 - Long_Float'Last * 2.0;
-      Inf  : constant Long_Float := Long_Float'Last * 2.0;
+      Nan  : constant Long_Float := Ops.NaN;
+      Inf  : constant Long_Float := Ops.Infinity;
       Rows : constant array (Positive range <>) of Rule :=
         [(0, 0, 0.0, 0, 0, "y      "),
          (3, 0, 0.0, 0, 0, "y      "),
