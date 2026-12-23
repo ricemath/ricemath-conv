@@ -715,7 +715,7 @@
                BY VALUE RM-ny
                BY VALUE RM-k
                BY VALUE RM-nk
-               BY VALUE RM-lambda
+               BY VALUE RM-lambda-f32
                BY VALUE RM-scratch
                BY VALUE RM-nscratch
                BY VALUE RM-written
@@ -1195,7 +1195,7 @@
                BY VALUE RM-nscratch
                BY VALUE RM-out
                BY VALUE RM-nout
-               BY VALUE RM-lambda
+               BY VALUE RM-lambda-ref
                BY VALUE RM-detail
                RETURNING RM-STATUS.
        rm-conv-tikhonov-lcurve-u-f32.
@@ -1214,7 +1214,7 @@
                BY VALUE RM-nscratch
                BY VALUE RM-out
                BY VALUE RM-nout
-               BY VALUE RM-lambda
+               BY VALUE RM-lambda-ref
                BY VALUE RM-detail
                RETURNING RM-STATUS.
        rm-conv-tikhonov-lcurve.
@@ -1227,7 +1227,7 @@
                BY VALUE RM-nscratch
                BY VALUE RM-out
                BY VALUE RM-nout
-               BY VALUE RM-lambda
+               BY VALUE RM-lambda-ref
                BY VALUE RM-detail
                RETURNING RM-STATUS.
        rm-conv-tikhonov-lcurve-f32.
@@ -1240,7 +1240,7 @@
                BY VALUE RM-nscratch
                BY VALUE RM-out
                BY VALUE RM-nout
-               BY VALUE RM-lambda
+               BY VALUE RM-lambda-ref
                BY VALUE RM-detail
                RETURNING RM-STATUS.
        rm-conv-tikhonov-gcv-u.
@@ -1266,7 +1266,7 @@
                BY VALUE RM-ny
                BY VALUE RM-k
                BY VALUE RM-nk
-               BY VALUE RM-lambda
+               BY VALUE RM-lambda-f32
                BY VALUE RM-std-dev
                BY VALUE RM-nstd-dev
                BY VALUE RM-work

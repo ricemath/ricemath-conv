@@ -84,7 +84,8 @@ sub _buffer {
         if $name =~ /\A(?:shape|k_shape)\z/x && $count != 2 && $count != 3;
     my $cells = $name eq 'scratch' && !$real_scratch ? 2 * $count : $count;
     $keep->{$name} = (
-        $name =~ /\A(?:x|y|k|nsr|history|lens|shape|k_shape|std_dev|std_dev_k)\z/x
+        scalar grep { $_ eq $name }
+            qw(x y k nsr history lens shape k_shape std_dev std_dev_k)
         ? pack( "${fmt}*", @{$value} )
         : "\0" x ( $cells * $size )
     ) . ( "\0" x 16 );
