@@ -167,10 +167,22 @@ fn exact_and_lengths(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<(
 
 /// An i64 from an f64 slot: an integer with magnitude up to 2^53.
 fn to_i64(v: f64) -> Res<i64> {
-    let Some(m) = super::to_usize(v.abs()) else {
-        return bad("not an exact integer up to 2^53");
-    };
-    let m = i64::try_from(m).or_else(|_| bad("not an exact integer up to 2^53"))?;
+    // Not `to_usize`: on wasm32 a usize holds only 32 bits.
+    let why = "not an exact integer up to 2^53";
+    if v == 0.0 {
+        return Ok(0);
+    }
+    let bits = v.abs().to_bits();
+    let exp = i32::try_from((bits >> 52) & 0x7ff).or_else(|_| bad(why))? - 1075;
+    let man = (bits & ((1 << 52) - 1)) | (1 << 52);
+    if !v.is_finite() || !(-52..=0).contains(&exp) {
+        return bad(why);
+    }
+    let shift = u32::try_from(-exp).or_else(|_| bad(why))?;
+    if man & ((1 << shift) - 1) != 0 {
+        return bad(why);
+    }
+    let m = i64::try_from(man >> shift).or_else(|_| bad(why))?;
     Ok(if v < 0.0 { -m } else { m })
 }
 

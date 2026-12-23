@@ -49,8 +49,9 @@ test("javascript_uncertainty_parity: values equal the plain call; zero in, zero 
     assert.deepEqual(bits(n.value), bits(api.wienerDeconvolveNsr(x, k, nsr)));
     const g = api.tikhonovGcv(x, k, 0.5, { stdDev: 0.1 });
     assert.equal(g.value, api.tikhonovGcv(x, k, 0.5));
-    const l = api.tikhonovLcurve(x, k, { stdDev: 0.1 });
-    assert.deepEqual(bits(l.value), bits(api.tikhonovLcurve(x, k).value));
+    const ys = Array.from({ length: 64 }, (_, i) => Math.sin(i / 5) + 0.05 * Math.sin(i * 2.7));
+    const l = api.tikhonovLcurve(ys, k, { stdDev: 0.1 });
+    assert.deepEqual(bits(l.value), bits(api.tikhonovLcurve(ys, k).value));
     const shape = [2, 2, 2];
     const kShape = [1, 1, 3];
     const v3 = api.convolve3d(x, shape, k, kShape, 0, { stdDev: 0.1 });
@@ -78,7 +79,8 @@ test("javascript_propagation_references: linear variance is exact; nonlinear is 
     let v = 0;
     for (let j = 0; j < k.length; j++) {
       const xi = i - j;
-      if (xi >= 0 && xi < x.length) v += k[j] ** 2 * sx ** 2 + x[xi] ** 2 * sk ** 2;
+      // Variance of a product of independent values: (a sb)^2 + (b sa)^2 + (sa sb)^2.
+      if (xi >= 0 && xi < x.length) v += k[j] ** 2 * sx ** 2 + x[xi] ** 2 * sk ** 2 + sx ** 2 * sk ** 2;
     }
     assert.ok(Math.abs(u.stdDev[i] - Math.sqrt(v)) <= 1e-12 * Math.sqrt(v), `sample ${i}`);
   }
