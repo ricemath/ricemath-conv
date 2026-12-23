@@ -12,3 +12,5 @@ Added measured Wiener fixture replay and mutation checks proving source-derived 
 All Go tests pass offline (8.657 s); source-derived API, generated fixture replay, README execution and runtime Rust comparisons are included. Page checks and golangci-lint pass; gate has passed Rust, no_std and Go lint and is running race tests.
 Gate Go race tests pass (13.732 s); cross-platform builds are running. Source mappings reject synthetic missing APIs, and no core/C/fixture files changed. Remaining work is final gate completion and scope verification.
 All 28 new test/subtest cases passed; maximum observed duration 0.21 s. The integration inventory maps 52 numeric reference APIs. Final diff checks confirm unchanged Rust, C and generated fixtures.
+Gate completed Go cross-platform builds and reached the standalone-module check. Scope is four files: Go README, two Go integration tests, and this required narrative note; 625 added lines remain below the row limit.
+Standalone Go module tests pass (3.669 s), along with Java header/fixture/uncertainty checks and C header/smoke checks. Gate is continuing through the existing language integrations.
