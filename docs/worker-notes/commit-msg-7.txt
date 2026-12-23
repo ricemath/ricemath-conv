@@ -1,8 +1,0 @@
-CONV-ADA-7-WIENER: Ada port of src/wiener.rs with replay and Rust-test ports
-
-Package Ricemath_Conv.Wiener: Wiener_Deconvolve, Wiener_Deconvolve_Nsr,
-Tikhonov_Gcv (real and complex) and Richardson_Lucy (real). Tests: f64 and
-f32 replay of the 18 wiener_deconvolve fixture rows, ports of tests/wiener.rs
-and the doc examples of the other functions.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
