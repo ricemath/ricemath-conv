@@ -85,7 +85,7 @@ func checkAdvanced[T Float](t *testing.T) {
 				if err != nil || p != q {
 					t.Fatal(q, p, err)
 				}
-				checkAdvancedColumns(t, f, y, k, sd, plain, out, std, p, scratch)
+				checkAdvancedColumns(t, f, k, sd, plain, out, std, p, scratch)
 			}
 			_, err := f.measured(y, k, []Real[T]{{}}, out, std, work, scratch)
 			if err != nil {
@@ -117,22 +117,7 @@ func checkAdvanced[T Float](t *testing.T) {
 			}
 		})
 	}
-	score := must(TikhonovGcv(y, k, T(0.1), scratch))
-	sd, work := []Real[T]{{Value: T(0.001)}}, make([]Real[T], 128)
-	g, u, err := TikhonovGcvU(y, k, T(0.1), sd, work, scratch)
-	if err != nil || g != score || u <= 0 {
-		t.Fatal(g, score, u, err)
-	}
-	_, z, err := TikhonovGcvU(y, k, T(0.1), []Real[T]{{}}, work, scratch)
-	if err != nil || z != 0 {
-		t.Fatal(z, err)
-	}
-	for _, bad := range [][]Real[T]{nil, make([]Real[T], 2), {{Value: -1}}, {{Value: T(math.NaN())}}, {{Value: T(math.Inf(1))}}} {
-		_, _, err := TikhonovGcvU(y, k, T(0.1), bad, work, scratch)
-		if uErrName(t, err) != "std_dev" {
-			t.Fatal(err)
-		}
-	}
+	checkAdvancedGcv(t, y, k, scratch)
 }
 func TestAdvancedDeconvolutionFloat64(t *testing.T) { checkAdvanced[float64](t) }
 func TestAdvancedDeconvolutionFloat32(t *testing.T) { checkAdvanced[float32](t) }
@@ -177,7 +162,7 @@ func TestAdvancedGcvMonteCarlo(t *testing.T) {
 	}
 }
 
-func checkAdvancedColumns[T Float](t *testing.T, f advancedForm[T], y, k, sd, plain, out, std []Real[T], p T, scratch []Complex[T]) {
+func checkAdvancedColumns[T Float](t *testing.T, f advancedForm[T], k, sd, plain, out, std []Real[T], p T, scratch []Complex[T]) {
 	t.Helper()
 	var err error
 	v := make([]float64, 64)
@@ -214,4 +199,24 @@ func normalDraw(state *uint64) float64 {
 		return (float64(*state>>12) + 0.5) / 4503599627370496
 	}
 	return math.Sqrt(-2*math.Log(uniform())) * math.Cos(2*math.Pi*uniform())
+}
+
+func checkAdvancedGcv[T Float](t *testing.T, y, k []Real[T], scratch []Complex[T]) {
+	t.Helper()
+	score := must(TikhonovGcv(y, k, T(0.1), scratch))
+	sd, work := []Real[T]{{Value: T(0.001)}}, make([]Real[T], 128)
+	g, u, err := TikhonovGcvU(y, k, T(0.1), sd, work, scratch)
+	if err != nil || g != score || u <= 0 {
+		t.Fatal(g, score, u, err)
+	}
+	_, z, err := TikhonovGcvU(y, k, T(0.1), []Real[T]{{}}, work, scratch)
+	if err != nil || z != 0 {
+		t.Fatal(z, err)
+	}
+	for _, bad := range [][]Real[T]{nil, make([]Real[T], 2), {{Value: -1}}, {{Value: T(math.NaN())}}, {{Value: T(math.Inf(1))}}} {
+		_, _, err := TikhonovGcvU(y, k, T(0.1), bad, work, scratch)
+		if uErrName(t, err) != "std_dev" {
+			t.Fatal(err)
+		}
+	}
 }

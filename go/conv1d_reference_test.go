@@ -232,40 +232,7 @@ func compareAdvancedReference[T Float](t *testing.T, rows [][]string, kind strin
 	sc := make([]Complex[T], must(WienerScratchLen(64)))
 	var count int
 	for fi := range 8 {
-		o, u, w := make([]Real[T], 64), make([]Real[T], 64), make([]Real[T], 300)
-		p := T(0)
-		n := uint(64)
-		sd := make([]Real[T], 64)
-		for i := range sd {
-			sd[i].Value = T(i%4+1) / 1000
-		}
-		switch {
-		case fi < 3:
-			p = must(advancedForms[T]()[fi].measured(y, k, sd, o, u, w, sc))
-		case fi == 3:
-			var err error
-			o[0].Value, u[0].Value, err = TikhonovGcvU(y, k, T(0.1), sd, w, sc)
-			if err != nil {
-				t.Fatal(err)
-			}
-			n = 1
-		default:
-			x, k := make([]Real[T], 24), make([]Real[T], 12)
-			sx, sk := make([]Real[T], 24), make([]Real[T], 12)
-			for i := range x {
-				x[i].Value = T(i%7) - 2.25
-				sx[i].Value = T(i%3+1) / 32
-			}
-			for i := range k {
-				k[i].Value = T(i%5)/4 - 0.5
-				sk[i].Value = T(i%2+1) / 64
-			}
-			if fi == 7 {
-				n = must(CircularConvolve3d[T](x, [3]uint{2, 3, 4}, k, [3]uint{2, 2, 3}, o))
-			} else {
-				n = must(Convolve3dU(x, [3]uint{2, 3, 4}, k, [3]uint{2, 2, 3}, StdDevs[T]{sx, sk}, Mode(fi-4), o, u, w))
-			}
-		}
+		p, o, u, n := advancedReferenceResult[T](t, fi, y, k, sc)
 		seen := 0
 		for _, r := range rows {
 			if r[0] != kind || r[1] != strconv.Itoa(fi) {
@@ -290,4 +257,43 @@ func compareAdvancedReference[T Float](t *testing.T, rows [][]string, kind strin
 		count += seen
 	}
 	t.Logf("%s: %d advanced Rust reference rows", kind, count)
+}
+
+func advancedReferenceResult[T Float](t *testing.T, fi int, y, k []Real[T], sc []Complex[T]) (T, []Real[T], []Real[T], uint) {
+	t.Helper()
+	o, u, w := make([]Real[T], 128), make([]Real[T], 128), make([]Real[T], 300)
+	p := T(0)
+	n := uint(64)
+	sd := make([]Real[T], 64)
+	for i := range sd {
+		sd[i].Value = T(i%4+1) / 1000
+	}
+	switch {
+	case fi < 3:
+		p = must(advancedForms[T]()[fi].measured(y, k, sd, o, u, w, sc))
+	case fi == 3:
+		var err error
+		o[0].Value, u[0].Value, err = TikhonovGcvU(y, k, T(0.1), sd, w, sc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		n = 1
+	default:
+		x, k := make([]Real[T], 24), make([]Real[T], 12)
+		sx, sk := make([]Real[T], 24), make([]Real[T], 12)
+		for i := range x {
+			x[i].Value = T(i%7) - 2.25
+			sx[i].Value = T(i%3+1) / 32
+		}
+		for i := range k {
+			k[i].Value = T(i%5)/4 - 0.5
+			sk[i].Value = T(i%2+1) / 64
+		}
+		if fi == 7 {
+			n = must(CircularConvolve3d[T](x, [3]uint{2, 3, 4}, k, [3]uint{2, 2, 3}, o))
+		} else {
+			n = must(Convolve3dU(x, [3]uint{2, 3, 4}, k, [3]uint{2, 2, 3}, StdDevs[T]{sx, sk}, Mode(fi-4), o, u, w))
+		}
+	}
+	return p, o, u, n
 }

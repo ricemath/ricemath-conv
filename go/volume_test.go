@@ -64,16 +64,7 @@ func checkVolume[T Float](t *testing.T) {
 				_, _ = Convolve3d[T](x, s, k, ks, m, plain)
 			}
 			for _, scalar := range []bool{false, true} {
-				sd := StdDevs[T]{StdDev: make([]Real[T], len(x)), StdDevK: make([]Real[T], len(k))}
-				for i := range sd.StdDev {
-					sd.StdDev[i].Value = T(float64(i%3+1) / 32)
-				}
-				for i := range sd.StdDevK {
-					sd.StdDevK[i].Value = T(float64(i%2+1) / 64)
-				}
-				if scalar {
-					sd.StdDev, sd.StdDevK = sd.StdDev[:1], sd.StdDevK[:1]
-				}
+				sd := volumeStdDevs[T](len(x), len(k), scalar)
 				if got, err := run(sd); err != nil || got != n {
 					t.Fatal(got, err)
 				}
@@ -87,20 +78,7 @@ func checkVolume[T Float](t *testing.T) {
 					}
 				}
 			}
-			zero := StdDevs[T]{StdDev: []Real[T]{{}}, StdDevK: []Real[T]{{}}}
-			_, err := run(zero)
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, v := range std[:n] {
-				if v.Value != 0 {
-					t.Fatal("zero uncertainty")
-				}
-			}
-			if out[n].Value != 99 || std[n].Value != 99 {
-				t.Fatal("tail")
-			}
-			checkVolumeUncertaintyErrors(t, run, zero)
+			checkVolumeZero(t, run, out, std, n)
 		}
 	}
 }
@@ -152,4 +130,36 @@ func checkVolumeUncertaintyErrors[T Float](t *testing.T, run func(StdDevs[T]) (u
 			}
 		}
 	}
+}
+
+func volumeStdDevs[T Float](nx, nk int, scalar bool) StdDevs[T] {
+	sd := StdDevs[T]{StdDev: make([]Real[T], nx), StdDevK: make([]Real[T], nk)}
+	for i := range sd.StdDev {
+		sd.StdDev[i].Value = T(float64(i%3+1) / 32)
+	}
+	for i := range sd.StdDevK {
+		sd.StdDevK[i].Value = T(float64(i%2+1) / 64)
+	}
+	if scalar {
+		sd.StdDev, sd.StdDevK = sd.StdDev[:1], sd.StdDevK[:1]
+	}
+	return sd
+}
+
+func checkVolumeZero[T Float](t *testing.T, run func(StdDevs[T]) (uint, error), out, std []Real[T], n uint) {
+	t.Helper()
+	zero := StdDevs[T]{StdDev: []Real[T]{{}}, StdDevK: []Real[T]{{}}}
+	_, err := run(zero)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range std[:n] {
+		if v.Value != 0 {
+			t.Fatal("zero uncertainty")
+		}
+	}
+	if out[n].Value != 99 || std[n].Value != 99 {
+		t.Fatal("tail")
+	}
+	checkVolumeUncertaintyErrors(t, run, zero)
 }
