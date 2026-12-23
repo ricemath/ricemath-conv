@@ -137,3 +137,33 @@ fn no_unsafe_and_no_numpy() -> Outcome {
     }
     Ok(())
 }
+
+fn python_check(source: &str) -> Outcome {
+    let output = Command::new("python3")
+        .arg("-c")
+        .arg(source)
+        .env("PYTHONPATH", root().join("python"))
+        .current_dir(root())
+        .output()?;
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    Ok(())
+}
+
+// Given the authoritative header, when exports are checked, then none is silently omitted.
+#[test]
+fn python_header_coverage() -> Outcome {
+    python_check(r#"
+import re
+from pathlib import Path
+import pyrmathconv as rc
+from pyrmathconv import _native
+names = set(re.findall(r'int32_t rm_conv_(\w+)\(', Path('capi/include/ricemath_conv.h').read_text()))
+assert names - {'error_kind'} <= set(rc.__all__), names - set(rc.__all__)
+for name in ('exact_scratch_len', 'output_len_3d', 'u_work_len', 'u3_work_len'):
+    assert callable(getattr(rc, name))
+assert rc.exact_scratch_len(2, 2) > 0
+assert rc.output_len_3d((1, 2, 2), (1, 1, 1), 0) == 4
+assert rc.u3_work_len((1, 2, 2), (1, 1, 1), 0) > 0
+assert rc.u_work_len(2, 2, 0) > 0
+"#)
+}
