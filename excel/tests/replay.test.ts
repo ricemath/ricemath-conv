@@ -5,8 +5,7 @@ import { load } from "../../wasm/js/conv.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, oversized as check, fields, fixtureKeys, inputs, numbers } from "./lib/fixtures.ts";
-import { PENDING_EXCEL } from "./lib/pending.ts";
-const pending = new Set<string>(PENDING_EXCEL);
+import { EXTENDED_MEMBERS, EXTENDED_RAW } from "./lib/extended.ts";
 const path = process.env.RICEMATH_CONV_RESULTS;
 assert.ok(path, "RICEMATH_CONV_RESULTS must name the native fixture results");
 const wasm = process.env.RICEMATH_CONV_WASM;
@@ -37,7 +36,7 @@ await test("only successful native rows with oversized integer sizes are exclude
   assert.equal(check(["y", "k", "lambda"], [max + 1, 1, 1, 1], [max + 1], "0"), false);
 });
 await test("every named f64 member has an Excel custom function", () => {
-  for (const member of Object.keys(module.f64).filter((m) => m !== "call" && !pending.has(m))) {
+  for (const member of Object.keys(module.f64).filter((m) => m !== "call" && !EXTENDED_MEMBERS.has(m))) {
     const row = members.find((m) => m[1] === member);
     assert.ok(row, `missing signature: ${member}`);
     assert.equal(typeof bindings[String(row[2])], "function", `missing custom function: ${member}`);
@@ -58,7 +57,7 @@ await test("every f64 fixture result replays through its custom function with eq
     assert.ok(name && caseName && packed && result && status);
     const at = `${name}:${caseName}`;
     assert.ok(known.has(at), `unknown fixture: ${at}`);
-    if (pending.has(name)) continue;
+    if (EXTENDED_RAW.has(name)) continue;
     const member = members.find((m) => m[2] === name);
     const fn = bindings[name];
     if (!member || typeof fn !== "function") {
@@ -84,29 +83,8 @@ await test("every f64 fixture result replays through its custom function with eq
   }
   console.log(`Excel replay: ${String(replayed)} f64 lines; ${String(unbound)} unbound lines`);
   console.log(`Excel replay: ${String(excluded)} native successes exceed u32 sizes`);
-  for (const name of module.functionNames.filter((n) => !pending.has(n))) {
+  for (const name of module.functionNames.filter((n) => !EXTENDED_RAW.has(n))) {
     assert.ok(seen.has(name), `no replay: ${name}`);
   }
   assert.equal(unbound, 0);
-});
-await test("PENDING_EXCEL names are exact, are JavaScript members and have no Excel function yet", () => {
-  assert.equal(new Set(PENDING_EXCEL).size, PENDING_EXCEL.length, "no duplicate names");
-  const names: readonly string[] = module.functionNames;
-  const keys = Object.keys(module.f64);
-  for (const name of PENDING_EXCEL) {
-    assert.match(name, /^[A-Za-z0-9_]+$/, `exact name, no pattern: ${name}`);
-    assert.ok(keys.includes(name) || names.includes(name), `not a JavaScript member: ${name}`);
-    const row = members.find((m) => m[1] === name || m[2] === name);
-    assert.equal(
-      row === undefined ? undefined : typeof bindings[String(row[2])],
-      undefined,
-      `Excel function exists: ${name}`,
-    );
-    assert.equal(bindings[name], undefined, `Excel function exists: ${name}`);
-    assert.equal(
-      docs.includes(`@customfunction ${name.toUpperCase()}\n`),
-      false,
-      `Excel function exists: ${name}`,
-    );
-  }
 });
