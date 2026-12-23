@@ -22,12 +22,25 @@ use crate::float::{Float, index_f64};
 
 /// Fills `w` with the twiddle factors of FFT length `2 w.len()`:
 /// `w[j] = exp(-2 pi i j / n)`, computed in `f64` by `libm` for each index.
+///
+/// The table is stored in bit-reversed order: slot `p` holds the factor of index `k`, where `k` is
+/// `p` with its `log2(w.len())` low bits reversed. Every stage of half size `h` then reads the
+/// slots `0..h` only, so the early stages touch a small part of the table, and the table keeps
+/// `n / 2` values (the scratch length does not change).
 pub(crate) fn twiddles<T: Float>(w: &mut [Complex<T>]) {
     let n = index_f64(w.len()) * 2.0;
-    for (j, slot) in w.iter_mut().enumerate() {
-        let t = core::f64::consts::TAU * (index_f64(j) / n);
+    let bits = w.len().trailing_zeros();
+    for (p, slot) in w.iter_mut().enumerate() {
+        let k = reverse_low_bits(p, bits);
+        let t = core::f64::consts::TAU * (index_f64(k) / n);
         *slot = Complex::new(T::from_f64(libm::cos(t)), T::from_f64(-libm::sin(t)));
     }
+}
+
+/// Reverses the low `bits` bits of `p` (`p < 2^bits`); zero bits give zero.
+fn reverse_low_bits(p: usize, bits: u32) -> usize {
+    let shift = usize::BITS - bits;
+    p.reverse_bits().checked_shr(shift).unwrap_or(0)
 }
 
 /// The in-place radix-2 FFT of `data` (forward: `sum_t data[t] exp(-2 pi i t f / n)`; inverse:
@@ -62,15 +75,12 @@ pub(crate) fn fft<T: Float>(
     let mut m = 2;
     while m <= n {
         let half = m / 2;
-        let stride = n / m;
+        let lg = half.trailing_zeros();
         for block in data.chunks_exact_mut(m) {
             let (lo, hi) = block.split_at_mut(half);
-            for ((a, b), t) in lo
-                .iter_mut()
-                .zip(hi.iter_mut())
-                .zip(w.iter().step_by(stride))
-            {
-                let t = if inverse { t.conj() } else { *t };
+            for (j, (a, b)) in lo.iter_mut().zip(hi.iter_mut()).enumerate() {
+                let t = w.get(reverse_low_bits(j, lg)).copied().unwrap_or(Complex::ZERO);
+                let t = if inverse { t.conj() } else { t };
                 let p = *b * t;
                 let x = *a;
                 *a = x + p;
