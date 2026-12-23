@@ -161,7 +161,9 @@ is
       Gotv    : Vec;
    begin
       if Fn
-         not in "oaconvolve" | "oacorrelate" | "convolve_auto"
+         not in "oaconvolve"
+              | "oacorrelate"
+              | "convolve_auto"
               | "correlate_auto"
       then
          return;
@@ -172,9 +174,10 @@ is
             X : constant RT.Complex_Array := Cplx (Xv);
             K : constant RT.Complex_Array := Cplx (Kv);
             Y : RT.Complex_Array (0 .. Out_Len - 1) := [others => RT.Zero];
-            S : RT.Complex_Array
-                  (0 .. Scratch_Len (Fn, X'Length, K'Length) - 1) :=
-              [others => RT.Zero];
+            S :
+              RT.Complex_Array
+                (0 .. Scratch_Len (Fn, X'Length, K'Length) - 1) :=
+                [others => RT.Zero];
          begin
             if Fn = "oaconvolve" then
                O.Oaconvolve (X, K, M, Y, S, Res);
@@ -192,9 +195,10 @@ is
             X : constant RT.Real_Array := Reals (Xv);
             K : constant RT.Real_Array := Reals (Kv);
             Y : RT.Real_Array (0 .. Out_Len - 1) := [others => 0.0];
-            S : RT.Complex_Array
-                  (0 .. Scratch_Len (Fn, X'Length, K'Length) - 1) :=
-              [others => RT.Zero];
+            S :
+              RT.Complex_Array
+                (0 .. Scratch_Len (Fn, X'Length, K'Length) - 1) :=
+                [others => RT.Zero];
          begin
             if Fn = "oaconvolve" then
                O.Oaconvolve (X, K, M, Y, S, Res);
