@@ -271,7 +271,7 @@ gnatformat --check -P ada/ricemath_conv.gpr
 gnatformat --check -P ada/tests/format_tests.gpr
 
 step "Ada: gnatcheck"
-gnatcheck -q -P ada/ricemath_conv.gpr -rules -from=ada/gnatcheck.rules
+gnatcheck -q -P ada/ricemath_conv.gpr -rules -from="$PWD/ada/gnatcheck.rules"
 
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 gnatprove -P ada/ricemath_conv.gpr --level=2 --report=all -j2 --warnings=error
