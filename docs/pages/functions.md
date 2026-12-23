@@ -140,6 +140,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Combines nearby measurements with your chosen weights. Use it to smooth a record or apply a known filter.
 
+**More detail:** Each result adds the products of the weights and the input samples under them. This is direct [discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution), with the weights visited in their stored order. Rounding affects each sum separately, so a very small output does not inherit the rounding of a nearby large output. Arithmetic can still overflow.
+
+**How it fits:** Use [output_len](#output_len) first to reserve the result. For long inputs, compare [fftconvolve](#fftconvolve) or let [convolve_auto](#convolve_auto) choose.
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
@@ -157,6 +161,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Shows where a known pattern matches your measurements. Use it to compare the pattern at each possible shift.
 
+**More detail:** Each result scores a different shift of the pattern against the record. Direct [cross-correlation](https://en.wikipedia.org/wiki/Cross-correlation) reverses the kernel and changes the sign of each imaginary part before forming convolution sums. Rounding affects each output separately. A NaN affects only sums that use it.
+
+**How it fits:** Use [output_len](#output_len) to size the result. [fftcorrelate](#fftcorrelate) computes the same mathematical scores with different rounding.
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
@@ -173,6 +181,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### fftconvolve
 
 **In plain words:** Applies your filter to a whole signal with a fast transform. Use it when direct filtering would need too many sums.
+
+**More detail:** The output describes the same linear filter as direct convolution. A [fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) separates both zero-padded inputs into frequency parts, multiplies matching parts, and transforms back. Padding prevents the end from wrapping into the start. Accuracy is bounded for the output as a whole, so very small outputs beside large ones can have large relative errors.
+
+**How it fits:** Reserve work space with [fft_scratch_len](#fft_scratch_len). Use [convolve](#convolve) when accuracy of small individual outputs matters.
 
 **Inputs:**
 
@@ -192,6 +204,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Compares a pattern with a whole signal with a fast transform. Use it to search a long record for a match.
 
+**More detail:** The result gives pattern-match scores in the same order as direct correlation. The [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform) method reverses and conjugates the kernel before multiplying the transformed inputs. Zero padding prevents circular wrapping. Its rounding bound covers the output as a whole rather than each small score separately.
+
+**How it fits:** Use [correlate](#correlate) for direct sums or [oacorrelate](#oacorrelate) for a long record and short pattern. Reserve work space with [fft_scratch_len](#fft_scratch_len).
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
@@ -209,6 +225,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### oaconvolve
 
 **In plain words:** Filters a long record in smaller pieces. Use it when the filter is short compared with the record.
+
+**More detail:** The result joins the filtered pieces into one linear convolution. The [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) transforms each piece and adds the output portions that share positions. The kernel transform is reused across pieces. Rounding is bounded for the output as a whole, and any non-finite input makes every selected output NaN.
+
+**How it fits:** Use [oa_block_len](#oa_block_len) and [oa_scratch_len](#oa_scratch_len) to plan work space. [fftconvolve](#fftconvolve) instead transforms the whole record at once.
 
 **Inputs:**
 
@@ -228,6 +248,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Searches a long record for a short pattern in smaller pieces. Use it to avoid one transform of the whole record.
 
+**More detail:** The output scores every selected pattern shift across the whole record. The [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) filters pieces with a reversed conjugate kernel and adds their shared output parts. Its rounding bound covers the output as a whole. Any non-finite input makes every selected output NaN.
+
+**How it fits:** Reserve work space with [oa_scratch_len](#oa_scratch_len). [correlate](#correlate) provides direct sums when small scores need individual accuracy.
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
@@ -246,6 +270,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Applies your filter and chooses how to do the work. Use it when you want the library to choose a method from the input sizes.
 
+**More detail:** The result is the convolution from the selected implementation. A fixed [cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) compares direct sums, a whole-record FFT, and overlap-add without timing them. Non-finite input forces direct sums. Accuracy follows the chosen method, and the cost estimate does not guarantee the fastest measured run.
+
+**How it fits:** Use [choose_method](#choose_method) to inspect the choice. Reserve [fft_scratch_len](#fft_scratch_len) elements even when the choice is [convolve](#convolve).
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
@@ -263,6 +291,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### correlate_auto
 
 **In plain words:** Finds pattern matches and chooses how to do the work. Use it when you do not want to choose a comparison method.
+
+**More detail:** The result is the correlation from the selected implementation. A fixed [cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) compares the arithmetic needed by the direct, FFT, and overlap-add methods. Non-finite input forces direct sums. Rounding follows the chosen method, and estimated cost is not a measured duration.
+
+**How it fits:** Use [choose_method](#choose_method) to inspect the choice. [correlate](#correlate), [fftcorrelate](#fftcorrelate), and [oacorrelate](#oacorrelate) let you select a method explicitly.
 
 **Inputs:**
 
@@ -284,6 +316,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Filters a repeating record. Use it when the end of the record must join its start.
 
+**More detail:** Each output combines weights with input positions counted around a repeating record. Direct [circular convolution](https://en.wikipedia.org/wiki/Circular_convolution) wraps positions past either end instead of supplying zeros. The output has the signal length, and the kernel must fit within it. Floating-point sums can round or overflow.
+
+**How it fits:** Use [convolve](#convolve) for a record with separate ends. [circular_correlate](#circular_correlate) instead scores a repeating pattern.
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
@@ -300,6 +336,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Finds pattern matches in a repeating record. It also compares positions that cross the end of the record.
 
+**More detail:** Each output measures a pattern shift on a repeating record. Direct [circular correlation](https://en.wikipedia.org/wiki/Cross-correlation#Cross-correlation_of_periodic_signals) wraps input positions and conjugates the weights. There is one output for each signal position. Floating-point sums can round or overflow.
+
+**How it fits:** Use [correlate](#correlate) when the ends must stay separate. [circular_convolve](#circular_convolve) applies weights as a circular filter.
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
@@ -315,6 +355,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### circular_convolve_2d
 
 **In plain words:** Filters a grid whose opposite edges join. Use it for a repeating surface or image.
+
+**More detail:** Each output combines a neighbourhood of the grid, including neighbours across joined edges. Direct [circular convolution](https://en.wikipedia.org/wiki/Circular_convolution) wraps the row and column positions separately. The output keeps the signal grid shape, and both kernel dimensions must fit. Floating-point sums can round or overflow.
+
+**How it fits:** Use [circular_convolve](#circular_convolve) for one repeating direction. [convolve_axis](#convolve_axis) filters independent rows or columns instead of a whole neighbourhood.
 
 **Inputs:**
 
@@ -333,6 +377,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### circular_correlate_2d
 
 **In plain words:** Finds where a small pattern matches a repeating grid. Matches can cross either pair of opposite edges.
+
+**More detail:** Each output scores a pattern at one position on the repeating grid. Direct [cross-correlation](https://en.wikipedia.org/wiki/Cross-correlation) wraps both coordinates and conjugates each pattern weight. The output keeps the signal grid shape. Floating-point sums can round or overflow.
+
+**How it fits:** Use [circular_convolve_2d](#circular_convolve_2d) to apply a grid filter. [correlate_axis](#correlate_axis) searches each row or column separately.
 
 **Inputs:**
 
@@ -354,6 +402,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Filters several separate records with one set of weights. Use it when the records have different lengths.
 
+**More detail:** Each record produces its own result, and those results are placed consecutively. The [automatic convolution method](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) selects arithmetic separately for each record length. No weight combines samples from different records. Each record inherits its selected method's rounding and non-finite behaviour.
+
+**How it fits:** Use [convolve_auto](#convolve_auto) for one record. [convolve_axis](#convolve_axis) applies the same idea to rows or columns of a grid.
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
@@ -373,6 +425,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Finds pattern matches in several separate records with one set of weights. Use it when the records have different lengths.
 
+**More detail:** Each record produces its own result, and those results are placed consecutively. The [automatic convolution method](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) selects arithmetic separately for each record length. No weight combines samples from different records. Each record inherits its selected method's rounding and non-finite behaviour.
+
+**How it fits:** Use [correlate_auto](#correlate_auto) for one record. [correlate_axis](#correlate_axis) applies the same idea to rows or columns of a grid.
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
@@ -391,6 +447,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### convolve_axis
 
 **In plain words:** Filters each row or column of a grid separately. Use it when you want to work in only one direction.
+
+**More detail:** The output changes only the length of the selected grid dimension. [Discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) or correlation runs independently along each row or column with automatic method choice. Columns are copied through the lane buffer because their samples are separated in row-major storage. Rounding follows the selected method for each lane.
+
+**How it fits:** Use [convolve_batch](#convolve_batch) for consecutive records of different lengths. [output_len](#output_len) gives the new size along the selected axis.
 
 **Inputs:**
 
@@ -412,6 +472,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### correlate_axis
 
 **In plain words:** Finds pattern matches in each row or column of a grid separately. Use it when you want to work in only one direction.
+
+**More detail:** The output changes only the length of the selected grid dimension. [Discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) or correlation runs independently along each row or column with automatic method choice. Columns are copied through the lane buffer because their samples are separated in row-major storage. Rounding follows the selected method for each lane.
+
+**How it fits:** Use [correlate_batch](#correlate_batch) for consecutive records of different lengths. [output_len](#output_len) gives the new size along the selected axis.
 
 **Inputs:**
 
@@ -436,6 +500,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Starts a filter that keeps earlier samples between calls. Use it for measurements that arrive in groups.
 
+**More detail:** The returned object holds the prepared kernel and the buffers needed for later groups. The [overlap-save method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) transforms the kernel once and starts with zero earlier input. The configured block length limits each later input group. Kernel values are not checked for finiteness.
+
+**How it fits:** Reserve work space with [stream_scratch_len](#stream_scratch_len), then call [OverlapSave::process](#overlapsaveprocess) for each group. Finish the record with [OverlapSave::flush](#overlapsaveflush).
+
 **Inputs:**
 
 - `k`: nonempty weights in `V`; sample values are not restricted.
@@ -453,6 +521,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Filters the next group of measurements. Earlier groups still affect the result until the filter no longer needs them.
 
+**More detail:** Each call writes the next outputs while retaining the recent input samples. The [overlap-save method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) transforms earlier samples together with new ones and discards the initial outputs affected by wrapping. Input must fit the configured block length. Transform rounding can affect small outputs, and sample finiteness is not checked.
+
+**How it fits:** Create the object with [OverlapSave::new](#overlapsavenew). After the last group, call [OverlapSave::flush](#overlapsaveflush) to obtain the tail.
+
 **Inputs:**
 
 - `self`: the filter object and its retained history; no unit.
@@ -469,6 +541,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Returns the filter results that remain after the last input. Use it to finish a record before starting a new one.
 
+**More detail:** The returned tail completes the full convolution of the record received so far. The [overlap-save method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) feeds zero groups until all retained input contributions have been written. History is then cleared for another record. Transform rounding still applies to the tail.
+
+**How it fits:** Call this after the final [OverlapSave::process](#overlapsaveprocess). [overlap_save](#overlap_save) handles construction, processing, and flushing in one call.
+
 **Inputs:**
 
 - `self`: the filter object; no unit.
@@ -484,6 +560,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Starts a filter that can return each new result at once. Use it when a transform would delay the next result.
 
+**More detail:** The object remembers the weights and starts with no earlier signal. This prepares a direct [finite impulse response filter](https://en.wikipedia.org/wiki/Finite_impulse_response), which adds weighted current and earlier samples. It needs history but no transform scratch. The kernel must be nonempty.
+
+**How it fits:** Call [DirectFir::process](#directfirprocess) after construction and [DirectFir::flush](#directfirflush) after the last group. [OverlapSave::new](#overlapsavenew) prepares the transform alternative.
+
 **Inputs:**
 
 - `k`: nonempty weights in `V`; sample values are not restricted.
@@ -498,6 +578,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### DirectFir::process
 
 **In plain words:** Filters the next group of measurements. Earlier groups still affect the result until the filter no longer needs them.
+
+**More detail:** The output continues the filtered record from the previous call. A direct [finite impulse response filter](https://en.wikipedia.org/wiki/Finite_impulse_response) sums weights times current and retained samples for each new position. There is no configured maximum group length. Each sum can round or overflow.
+
+**How it fits:** Create the object with [DirectFir::new](#directfirnew). Use [DirectFir::flush](#directfirflush) to recover the remaining outputs after the final input.
 
 **Inputs:**
 
@@ -515,6 +599,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Returns the filter results that remain after the last input. Use it to finish a record before starting a new one.
 
+**More detail:** The tail contains the remaining contributions of earlier input samples. A direct [finite impulse response filter](https://en.wikipedia.org/wiki/Finite_impulse_response) sums those contributions as though the new input were zero. It then clears history. Direct floating-point rounding applies to each sum.
+
+**How it fits:** Call this after [DirectFir::process](#directfirprocess). [direct_fir](#direct_fir) returns a whole record and its tail in one call.
+
 **Inputs:**
 
 - `self`: the filter object; no unit.
@@ -529,6 +617,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### overlap_save
 
 **In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
+**More detail:** The output includes both the filtered record and its final tail. The [overlap-save method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) processes groups with retained earlier samples and then feeds zeros to finish. It always returns the full linear convolution rather than a mode window. Transform rounding applies, and sample finiteness is not checked.
+
+**How it fits:** Use [stream_scratch_len](#stream_scratch_len) to reserve work space. Use [OverlapSave::new](#overlapsavenew) when the groups arrive in separate calls.
 
 **Inputs:**
 
@@ -549,6 +641,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
 
+**More detail:** The output is the full convolution, including the tail after the last input. A direct [finite impulse response filter](https://en.wikipedia.org/wiki/Finite_impulse_response) processes the record and then sums the remaining history. No transform scratch or block setting is needed. Floating-point sums can round or overflow.
+
+**How it fits:** Use [DirectFir::new](#directfirnew) for input arriving in separate calls. [overlap_save](#overlap_save) is the transform alternative for a complete record.
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
@@ -568,6 +664,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Estimates a record before a known filter changed it. Use it when you know one noise level for the whole repeating record.
 
+**More detail:** The estimate reduces blur while limiting the amplification of noise. [Wiener deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution) multiplies each observed frequency part by the conjugate kernel response divided by its squared magnitude plus the reciprocal signal-to-noise ratio. The model is circular and requires a power-of-two record length. Regularization introduces bias, so the estimate need not recover the original exactly.
+
+**How it fits:** Reserve work space with [wiener_scratch_len](#wiener_scratch_len). Use [wiener_deconvolve_nsr](#wiener_deconvolve_nsr) when the noise ratio varies across frequencies.
+
 **Inputs:**
 
 - `y`: observations in `U`; length is a nonzero power of two; sample values are not restricted.
@@ -585,6 +685,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### wiener_deconvolve_nsr
 
 **In plain words:** Estimates a record before filtering with a different noise level for each frequency. Use it when some frequency ranges are noisier than others.
+
+**More detail:** The estimate can suppress noisy frequency ranges more strongly than quiet ones. [Wiener deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution) adds the supplied noise-to-signal ratio to the squared kernel response separately in each frequency bin. Every ratio must be finite and positive. The circular estimate has transform rounding and regularization bias.
+
+**How it fits:** Use [wiener_deconvolve](#wiener_deconvolve) for a single signal-to-noise ratio. Both calls use [wiener_scratch_len](#wiener_scratch_len) to size scratch.
 
 **Inputs:**
 
@@ -604,6 +708,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Scores a smoothing setting for a blurred record. Compare scores for several settings when you need help choosing a strength.
 
+**More detail:** The result scores one proposed smoothing strength rather than returning a recovered signal. [Generalized cross-validation](https://en.wikipedia.org/wiki/Generalized_cross-validation) divides a sum of squared residual contributions by the square of their total weight. A smaller score favours a strength by this rule without proving it is best for the unknown signal. The FFT calculation uses the circular model and a positive finite strength.
+
+**How it fits:** Compare scores across strengths, then use [wiener_deconvolve](#wiener_deconvolve) with the reciprocal strength as its signal-to-noise ratio. [tikhonov_lcurve](#tikhonov_lcurve) selects a strength by another rule.
+
 **Inputs:**
 
 - `y`: observations in `U`; length is a nonzero power of two; sample values are not restricted.
@@ -620,6 +728,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### tikhonov_lcurve
 
 **In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
+
+**More detail:** The output balances a small mismatch to the observations against a small recovered signal. The [L-curve method](https://en.wikipedia.org/wiki/L-curve) compares their sizes on logarithmic scales and selects the strongest bend. It searches a finite grid and refines the best point with a parabola, so the selected strength is approximate. A curve with no usable corner gives an error.
+
+**How it fits:** Use [tikhonov_gcv](#tikhonov_gcv) to compare strengths with a different score. [tikhonov_lcurve_u](#tikhonov_lcurve_u) also propagates observation uncertainties.
 
 **Inputs:**
 
@@ -638,6 +750,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
 
+**More detail:** The estimated values and chosen strength match the value-only call exactly. After the [L-curve method](https://en.wikipedia.org/wiki/L-curve) chooses a strength, squared filter weights carry independent observation variances into output variances. The square roots give standard uncertainties. These uncertainties treat the strength as fixed and omit regularization bias.
+
+**How it fits:** Use [tikhonov_lcurve](#tikhonov_lcurve) when uncertainties are not needed. [wiener_deconvolve_u](#wiener_deconvolve_u) propagates uncertainties for a supplied strength instead.
+
 **Inputs:**
 
 - `y`, `k`: as for `tikhonov_lcurve`.
@@ -655,6 +771,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### richardson_lucy
 
 **In plain words:** Estimates a nonnegative record before a known filter spread it out. Use it when negative measurements have no meaning and you want repeated corrections.
+
+**More detail:** The estimate stays within a model of nonnegative measurements and weights. [Richardson-Lucy deconvolution](https://en.wikipedia.org/wiki/Richardson%E2%80%93Lucy_deconvolution) repeatedly compares the observed record with its predicted blur and multiplies the estimate by a back-projected correction. The implementation uses direct circular sums and the requested iteration count. More iterations do not guarantee a more accurate recovery in the presence of noise.
+
+**How it fits:** Use [circular_convolve](#circular_convolve) to form a forward blur with the same boundary model. [wiener_deconvolve](#wiener_deconvolve) is an alternative that uses a supplied noise ratio.
 
 **Inputs:**
 
@@ -676,6 +796,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Estimates how much arithmetic a filter method will need. Use it to compare methods before you reserve work space.
 
+**More detail:** The count compares arithmetic work rather than elapsed time. This [algorithm analysis](https://en.wikipedia.org/wiki/Analysis_of_algorithms) assigns fixed weights to direct products, transform steps, and complex products. Counts stop at the largest representable integer instead of wrapping. Hardware speed and memory traffic are not measured.
+
+**How it fits:** Use [choose_method](#choose_method) to select the smallest count. [convolve_auto](#convolve_auto) makes that choice during filtering.
+
 **Inputs:**
 
 - `method`: `Direct`, `Fft`, or `OverlapAdd`; no unit.
@@ -692,6 +816,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### choose_method
 
 **In plain words:** Suggests a filter method from the record and filter sizes. Use it when you want a repeatable choice without timing runs.
+
+**More detail:** The returned method has the smallest available arithmetic estimate. This [cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) keeps a fixed tie order and skips transform lengths that cannot be represented. A false finite flag forces direct sums after length checks. It gives a repeatable choice rather than a measured speed guarantee.
+
+**How it fits:** Use [method_cost](#method_cost) to inspect individual estimates. [convolve_auto](#convolve_auto) and [correlate_auto](#correlate_auto) check sample finiteness and run the choice.
 
 **Inputs:**
 
@@ -710,6 +838,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Tells you how much output space your chosen part of the result needs. Call it before you make the output buffer.
 
+**More detail:** The count describes the selected part of the full linear result. [Discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) has a full length formed by adding the two input lengths and subtracting one. Same keeps the signal length, while Valid keeps only positions where all weights fit. Checked integer arithmetic avoids a wrapped length.
+
+**How it fits:** Use the count to reserve output for [convolve](#convolve) or [correlate](#correlate). [fft_scratch_len](#fft_scratch_len) separately sizes transform work space.
+
 **Inputs:**
 
 - `nx`: signal length in samples; 1 to `usize::MAX`.
@@ -726,6 +858,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Tells you how long a transform must be to filter the whole record. Use it to understand the transform size before processing.
 
+**More detail:** The returned length holds the full linear convolution without wrapping. The radix-2 [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform) needs a power of two, so the helper rounds the full length upward. This is an exact integer size calculation. An unrepresentable rounded length gives an error.
+
+**How it fits:** Use [fft_scratch_len](#fft_scratch_len) to turn this transform size into work space. [fftconvolve](#fftconvolve) uses that work space for filtering.
+
 **Inputs:**
 
 - `nx`: signal length in samples; 1 to `usize::MAX`.
@@ -740,6 +876,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### fft_scratch_len
 
 **In plain words:** Tells you how much work space a whole-record transform needs. Use it before FFT or automatic filtering.
+
+**More detail:** The count reserves two transform arrays and a shared array of rotation factors. The [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform) uses these factors to combine smaller transforms. The count is in complex elements rather than bytes. The helper checks that the lengths fit the integer type.
+
+**How it fits:** Use this before [fftconvolve](#fftconvolve), [fftcorrelate](#fftcorrelate), or [convolve_auto](#convolve_auto). [output_len](#output_len) sizes their separate result buffer.
 
 **Inputs:**
 
@@ -756,6 +896,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Tells you the transform size for filtering in smaller pieces. Use it when you need to plan overlap-add work.
 
+**More detail:** The result is the transform length, not the number of new samples in a piece. The [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) leaves room for the kernel tail inside every transform. A fixed kernel-size rule caps the transform at the full-record size. This rule is deterministic and is not a timing measurement.
+
+**How it fits:** Use [oa_scratch_len](#oa_scratch_len) to size the corresponding work space. [oaconvolve](#oaconvolve) uses the selected block transform length.
+
 **Inputs:**
 
 - `nx`: signal length in samples; 1 to `usize::MAX`.
@@ -770,6 +914,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### oa_scratch_len
 
 **In plain words:** Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add filtering.
+
+**More detail:** The count reserves two block-transform arrays and their shared rotation factors. The [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) reuses this work space for successive pieces. It counts complex elements rather than signal samples or bytes. Checked arithmetic rejects sizes that cannot fit.
+
+**How it fits:** Use this before [oaconvolve](#oaconvolve) or [oacorrelate](#oacorrelate). [oa_block_len](#oa_block_len) reports their transform length.
 
 **Inputs:**
 
@@ -786,6 +934,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Tells you how much work space a stream filter needs. Use it when you choose the largest input group you will send.
 
+**More detail:** The count includes space for a new group together with retained earlier samples. The [overlap-save method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) rounds that combined window to a power-of-two transform length. Two arrays and rotation factors share the work buffer. Zero input sizes and unrepresentable lengths are rejected.
+
+**How it fits:** Use the count before [OverlapSave::new](#overlapsavenew) or [overlap_save](#overlap_save). Reserve the separate history buffer from the kernel length.
+
 **Inputs:**
 
 - `nk`: kernel length in samples; at least 1.
@@ -800,6 +952,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### wiener_scratch_len
 
 **In plain words:** Tells you how much work space transform-based signal recovery needs. Call it before you reserve the recovery buffer.
+
+**More detail:** The count reserves observation and kernel transforms together with shared rotation factors. [Wiener deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution) works directly at the circular record length. That length must already be a nonzero power of two. Checked arithmetic rejects an unrepresentable work size.
+
+**How it fits:** Use this before [wiener_deconvolve](#wiener_deconvolve), [tikhonov_gcv](#tikhonov_gcv), or [tikhonov_lcurve](#tikhonov_lcurve). The returned count excludes their result buffers.
 
 **Inputs:**
 
@@ -816,6 +972,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### convolve_exact
 
 **In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
+
+**More detail:** Each output is an exact integer sum rather than a rounded floating-point value. Short kernels use direct sums; longer ones use a [number-theoretic transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) and the [Chinese remainder theorem](https://en.wikipedia.org/wiki/Chinese_remainder_theorem) to reconstruct signed sums. A conservative bound rejects some inputs even when their actual result would fit. The transform length has the stated upper limit.
+
+**How it fits:** Use [exact_scratch_len](#exact_scratch_len) to reserve integer work space. [convolve](#convolve) instead accepts floating-point samples and supports mode windows.
 
 **Inputs:**
 
@@ -834,6 +994,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
 
+**More detail:** The count is zero when the integer convolution uses direct sums. Otherwise a [number-theoretic transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) needs two transform arrays and space for prime remainders. The count is in integer elements rather than complex elements. Length overflow and transforms beyond the supported limit give errors.
+
+**How it fits:** Use this before [convolve_exact](#convolve_exact). [fft_scratch_len](#fft_scratch_len) serves the separate floating-point transform path.
+
 **Inputs:**
 
 - `nx`: signal length in samples; at least 1.
@@ -848,6 +1012,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### circular_convolve_3d
 
 **In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
+
+**More detail:** Each output combines a volume neighbourhood across all three joined pairs of faces. Direct [circular convolution](https://en.wikipedia.org/wiki/Circular_convolution) wraps each coordinate separately. The last coordinate changes fastest in storage, and the output shape matches the signal. Sums can round or overflow.
+
+**How it fits:** Use [convolve_3d](#convolve_3d) when opposite faces must remain separate. [circular_convolve_2d](#circular_convolve_2d) handles a repeating surface.
 
 **Inputs:**
 
@@ -866,6 +1034,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
 
+**More detail:** Each output adds weights times matching input values across three directions. Direct [discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) treats positions outside the volume as zero and selects the mode on each axis. It uses the full kernel neighbourhood rather than three independent one-dimensional filters. Sums can round or overflow.
+
+**How it fits:** Use [output_len_3d](#output_len_3d) to reserve the result. [convolve_3d_u](#convolve_3d_u) also returns its uncertainty.
+
 **Inputs:**
 
 - `x`, `shape`, `k`, `k_shape`: as for `circular_convolve_3d`.
@@ -881,6 +1053,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### convolve_3d_u
 
 **In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
+
+**More detail:** The value result matches the ordinary volume convolution exactly. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) adds products of squared values and squared standard uncertainties for independent errors. It includes uncertainty from both the signal and the kernel, including their product contribution. This form accepts real samples, and floating-point rounding still applies.
+
+**How it fits:** Use [u3_work_len](#u3_work_len) to reserve work space. [convolve_3d](#convolve_3d) returns only the values.
 
 **Inputs:**
 
@@ -899,6 +1075,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
 
+**More detail:** The count is the total number of elements in the selected output volume. [Discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) supplies an output length for each axis, and the helper multiplies those lengths. The result is a count rather than a shape. Checked arithmetic rejects a product that cannot fit.
+
+**How it fits:** Use this before [convolve_3d](#convolve_3d). [output_len](#output_len) provides the rule applied to each axis.
+
 **Inputs:**
 
 - `shape`: three signal sizes; `k_shape`: three kernel sizes; `mode`: `Full`, `Same` or `Valid`.
@@ -912,6 +1092,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### u3_work_len
 
 **In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
+
+**More detail:** The count reserves squared signal values, squared kernel values, their uncertainties, and a temporary output. These arrays support [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) through the volume filter. The count is in real elements. Invalid dimensions or an unrepresentable total give an error.
+
+**How it fits:** Use this before [convolve_3d_u](#convolve_3d_u). [output_len_3d](#output_len_3d) sizes the value and uncertainty outputs.
 
 **Inputs:**
 
@@ -929,6 +1113,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Makes a number with two parts. Use it to supply a complex sample.
 
+**More detail:** The result stores the supplied real and imaginary parts without arithmetic. This constructs a [complex number](https://en.wikipedia.org/wiki/Complex_number) without changing its precision. NaN and infinity remain allowed parts.
+
+**How it fits:** Use [Sample::to_complex](#sampleto_complex) to convert an existing sample. [Complex::abs](#complexabs) then measures its magnitude.
+
 **Inputs:**
 
 - `re`: real part; `f32` or `f64`; any value.
@@ -944,6 +1132,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Changes the direction of the imaginary part. Use it when a complex pattern needs its conjugate.
 
+**More detail:** The result keeps the real part and negates the imaginary part. This is [complex conjugation](https://en.wikipedia.org/wiki/Complex_conjugate). It adds no summation rounding and does not reject non-finite parts.
+
+**How it fits:** Use [correlate](#correlate) when the library should conjugate pattern weights for you. [Sample::conj](#sampleconj) also accepts real samples.
+
 **Inputs:**
 
 - `self`: complex number; any parts in the same unit.
@@ -957,6 +1149,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### Complex::scale
 
 **In plain words:** Changes the size of a complex sample by a real factor. Use it to change the sample gain.
+
+**More detail:** The result multiplies both parts by the same real factor. This is [scalar multiplication](https://en.wikipedia.org/wiki/Scalar_multiplication) of the two-part number. Each product can round or overflow.
+
+**How it fits:** Use [Sample::scale](#samplescale) for either real or complex samples. [Complex::abs](#complexabs) measures the resulting size.
 
 **Inputs:**
 
@@ -973,6 +1169,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Tells you the squared size of a complex number. Use it when you need a power-like value.
 
+**More detail:** The result adds the square of the real part to the square of the imaginary part. This is the squared [complex magnitude](https://en.wikipedia.org/wiki/Absolute_value#Complex_numbers). Intermediate squares can overflow even when the magnitude itself would fit.
+
+**How it fits:** Use [Complex::abs](#complexabs) when you need the magnitude with safer intermediate range. [Float::sqrt](#floatsqrt) converts a representable squared size to a size.
+
 **Inputs:**
 
 - `self`: complex number in `U`; any parts.
@@ -986,6 +1186,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### Complex::abs
 
 **In plain words:** Tells you the size of a complex number without its direction. Use it to compare sample sizes.
+
+**More detail:** The result is the distance of the complex value from zero. The [hypotenuse](https://en.wikipedia.org/wiki/Hypot) calculation combines both parts through libm without overflowing their intermediate squares. The returned magnitude can still exceed the representable range.
+
+**How it fits:** Compare [Complex::norm_sqr](#complexnorm_sqr) when a squared magnitude is sufficient. [Sample::modulus](#samplemodulus) also handles real samples.
 
 **Inputs:**
 
@@ -1001,6 +1205,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Checks whether both parts can describe finite measurements. Use it before a calculation that must exclude invalid numbers.
 
+**More detail:** The result is true only when neither part is NaN or infinite. This uses [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) finiteness checks on both stored parts. A finite input can still overflow in later arithmetic.
+
+**How it fits:** Use [Float::is_finite](#floatis_finite) for one real value. [Sample::is_finite](#sampleis_finite) accepts either sample kind.
+
 **Inputs:**
 
 - `self`: complex number; any parts and unit.
@@ -1014,6 +1222,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### Float::from_f64
 
 **In plain words:** Converts a value to the real number type you need. Use it when a constant starts as an f64.
+
+**More detail:** The result represents the supplied value in the selected real type. [Floating-point rounding](https://en.wikipedia.org/wiki/Floating-point_arithmetic#Rounding_modes) selects the nearest value and resolves ties with an even last digit. Narrowing to f32 may lose precision or produce infinity.
+
+**How it fits:** Use [Float::to_f64](#floatto_f64) for the reverse conversion. [Complex::new](#complexnew) combines two converted real values.
 
 **Inputs:**
 
@@ -1029,6 +1241,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Converts a real sample to the wider real type. Use it when later work needs f64.
 
+**More detail:** The result expresses the same value as an f64. This [floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) widens an f32 or leaves an f64 unchanged. Every finite supported input is represented exactly.
+
+**How it fits:** Use [Float::from_f64](#floatfrom_f64) to select a target real type. [Sample::to_complex](#sampleto_complex) changes the number of parts rather than the precision.
+
 **Inputs:**
 
 - `self`: any `f32` or `f64` value in `U`.
@@ -1042,6 +1258,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### Float::abs
 
 **In plain words:** Tells you the size of a real value without its sign. Use it to compare positive and negative changes.
+
+**More detail:** The result removes the sign of the real value by clearing its sign bit. This computes the [absolute value](https://en.wikipedia.org/wiki/Absolute_value) without rounding a sum or product. Non-finite inputs remain non-finite.
+
+**How it fits:** Use [Sample::modulus](#samplemodulus) for real or complex samples. [Float::hypot](#floathypot) combines the sizes of two perpendicular components.
 
 **Inputs:**
 
@@ -1057,6 +1277,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Tells you which nonnegative size has a given square. Use it to turn a squared size into a size.
 
+**More detail:** The result is the nonnegative value whose square matches the input, within floating-point rounding. The [square-root](https://en.wikipedia.org/wiki/Square_root) calculation calls libm for the selected real type. Negative inputs give NaN rather than an error return.
+
+**How it fits:** Use [Complex::norm_sqr](#complexnorm_sqr) to form a squared magnitude. [Float::hypot](#floathypot) avoids separately squaring two components.
+
 **Inputs:**
 
 - `self`: any real value in `U²`; a negative value gives NaN.
@@ -1070,6 +1294,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### Float::hypot
 
 **In plain words:** Tells you the distance from two perpendicular changes. Use it when squaring the changes separately could lose range.
+
+**More detail:** The result combines two perpendicular components into one distance. The [hypotenuse](https://en.wikipedia.org/wiki/Hypot) calculation in libm avoids overflow or underflow of intermediate squares. Floating-point rounding still applies, and the final distance may exceed the type range.
+
+**How it fits:** Use [Complex::abs](#complexabs) for a stored complex number. [Float::sqrt](#floatsqrt) instead takes an already formed squared distance.
 
 **Inputs:**
 
@@ -1086,6 +1314,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Checks whether a real value can describe a finite measurement. Use it to reject NaN and infinity.
 
+**More detail:** The result distinguishes ordinary finite values from NaN and infinities. The [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) check tests the exponent representation without changing the input. It does not predict overflow in a later calculation.
+
+**How it fits:** Use [Complex::is_finite](#complexis_finite) to check both complex parts. [choose_method](#choose_method) uses a finite flag to permit transform methods.
+
 **Inputs:**
 
 - `self`: any real value and unit.
@@ -1099,6 +1331,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### Sample::conj
 
 **In plain words:** Gets the conjugate of a sample without choosing a real or complex path. Use it in code that accepts either sample type.
+
+**More detail:** The result negates the imaginary part of a complex sample and leaves a real sample unchanged. This is [complex conjugation](https://en.wikipedia.org/wiki/Complex_conjugate) through the shared sample interface. It performs no magnitude calculation or finiteness check.
+
+**How it fits:** Use [Complex::conj](#complexconj) for an explicitly complex value. [correlate](#correlate) conjugates its pattern internally.
 
 **Inputs:**
 
@@ -1114,6 +1350,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Gives any sample a complex form. Use it before work that needs two number parts.
 
+**More detail:** The result preserves a complex sample or places a real sample beside a zero imaginary part. This embeds the sample in the [complex numbers](https://en.wikipedia.org/wiki/Complex_number). It keeps the real component type and adds no rounding arithmetic.
+
+**How it fits:** Use [Sample::from_complex](#samplefrom_complex) to return to the sample type. [fftconvolve](#fftconvolve) uses complex work buffers for real and complex input.
+
 **Inputs:**
 
 - `self`: any supported sample in `U`.
@@ -1128,6 +1368,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Gets a sample from a complex value. Use it when transform work must return to the original sample type.
 
+**More detail:** The result keeps both parts for a complex target and only the real part for a real target. This is a projection from a [complex number](https://en.wikipedia.org/wiki/Complex_number) to the requested sample representation. A real target discards the imaginary part even when it is nonzero.
+
+**How it fits:** Use [Sample::to_complex](#sampleto_complex) before complex work. [Complex::new](#complexnew) constructs the two-part input directly.
+
 **Inputs:**
 
 - `c`: any complex value in `U`; target is a supported sample type.
@@ -1141,6 +1385,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### Sample::scale
 
 **In plain words:** Changes the size of a real or complex sample. Use it in a filter that accepts either type.
+
+**More detail:** The result multiplies the sample by a real factor. This [scalar multiplication](https://en.wikipedia.org/wiki/Scalar_multiplication) changes both parts of a complex sample and the sole value of a real sample. Each product can round or overflow.
+
+**How it fits:** Use [Complex::scale](#complexscale) for an explicitly complex sample. [Sample::modulus](#samplemodulus) measures the size after scaling.
 
 **Inputs:**
 
@@ -1157,6 +1405,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Tells you the size of a sample of either kind. Use it when the sign or complex direction does not matter.
 
+**More detail:** The result is a nonnegative real size for either sample kind. It uses [absolute value](https://en.wikipedia.org/wiki/Absolute_value) for real input and a libm hypotenuse calculation for complex input. The complex path avoids overflowing intermediate squares, though the final size can still overflow.
+
+**How it fits:** Use [Complex::abs](#complexabs) for complex values or [Float::abs](#floatabs) for real values. [Sample::scale](#samplescale) changes the sample size.
+
 **Inputs:**
 
 - `self`: any supported sample in `U`.
@@ -1170,6 +1422,10 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 ### Sample::is_finite
 
 **In plain words:** Checks all parts of a sample for finite values. Use it in code that accepts real or complex measurements.
+
+**More detail:** The result is true when every part is neither NaN nor infinite. The shared interface applies [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) finiteness checks to the supported sample kind. It does not prevent overflow after the check.
+
+**How it fits:** Use [Float::is_finite](#floatis_finite) or [Complex::is_finite](#complexis_finite) for a specific kind. [convolve_auto](#convolve_auto) checks all input samples before choosing a method.
 
 **Inputs:**
 
@@ -1189,6 +1445,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
+**More detail:** The values match the corresponding value-only call bit for bit. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) adds contributions from uncertain signal values, uncertain kernel values, and their products before taking square roots. This uses the same direct method for the variance sums. Only real samples and independent errors are supported, and floating-point rounding still applies.
+
+**How it fits:** Use [convolve](#convolve) when uncertainties are not needed. Reserve real work space with [u_work_len](#u_work_len).
+
 **Inputs:**
 
 - `x`, `k`: signal and kernel as for the function without `_u`.
@@ -1204,6 +1464,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 ### correlate_u
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**More detail:** The values match the corresponding value-only call bit for bit. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) adds contributions from uncertain signal values, uncertain kernel values, and their products before taking square roots. This uses the same direct method for the variance sums. Only real samples and independent errors are supported, and floating-point rounding still applies.
+
+**How it fits:** Use [correlate](#correlate) when uncertainties are not needed. Reserve real work space with [u_work_len](#u_work_len).
 
 **Inputs:**
 
@@ -1221,6 +1485,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
+**More detail:** The values match the corresponding value-only call bit for bit. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) adds contributions from uncertain signal values, uncertain kernel values, and their products before taking square roots. This uses the same transform method for the variance sums. Only real samples and independent errors are supported, and floating-point rounding still applies.
+
+**How it fits:** Use [fftconvolve](#fftconvolve) when uncertainties are not needed. Reserve real work space with [u_work_len](#u_work_len).
+
 **Inputs:**
 
 - `x`, `k`: signal and kernel as for the function without `_u`.
@@ -1236,6 +1504,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 ### fftcorrelate_u
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**More detail:** The values match the corresponding value-only call bit for bit. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) adds contributions from uncertain signal values, uncertain kernel values, and their products before taking square roots. This uses the same transform method for the variance sums. Only real samples and independent errors are supported, and floating-point rounding still applies.
+
+**How it fits:** Use [fftcorrelate](#fftcorrelate) when uncertainties are not needed. Reserve real work space with [u_work_len](#u_work_len).
 
 **Inputs:**
 
@@ -1253,6 +1525,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
+**More detail:** The values match the corresponding value-only call bit for bit. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) adds contributions from uncertain signal values, uncertain kernel values, and their products before taking square roots. This uses the same transform method for the variance sums. Only real samples and independent errors are supported, and floating-point rounding still applies.
+
+**How it fits:** Use [oaconvolve](#oaconvolve) when uncertainties are not needed. Reserve real work space with [u_work_len](#u_work_len).
+
 **Inputs:**
 
 - `x`, `k`: signal and kernel as for the function without `_u`.
@@ -1268,6 +1544,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 ### oacorrelate_u
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**More detail:** The values match the corresponding value-only call bit for bit. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) adds contributions from uncertain signal values, uncertain kernel values, and their products before taking square roots. This uses the same transform method for the variance sums. Only real samples and independent errors are supported, and floating-point rounding still applies.
+
+**How it fits:** Use [oacorrelate](#oacorrelate) when uncertainties are not needed. Reserve real work space with [u_work_len](#u_work_len).
 
 **Inputs:**
 
@@ -1285,6 +1565,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
+**More detail:** The values match the corresponding value-only call bit for bit. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) adds contributions from uncertain signal values, uncertain kernel values, and their products before taking square roots. This uses the same direct method for the variance sums. Only real samples and independent errors are supported, and floating-point rounding still applies.
+
+**How it fits:** Use [circular_convolve](#circular_convolve) when uncertainties are not needed. Reserve the work count stated below for the circular form.
+
 **Inputs:**
 
 - `x`, `k`: signal and kernel as for the function without `_u`.
@@ -1300,6 +1584,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 ### circular_correlate_u
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**More detail:** The values match the corresponding value-only call bit for bit. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) adds contributions from uncertain signal values, uncertain kernel values, and their products before taking square roots. This uses the same direct method for the variance sums. Only real samples and independent errors are supported, and floating-point rounding still applies.
+
+**How it fits:** Use [circular_correlate](#circular_correlate) when uncertainties are not needed. Reserve the work count stated below for the circular form.
 
 **Inputs:**
 
@@ -1317,6 +1605,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 
 **In plain words:** Gives the size of the work space that the `_u` functions need.
 
+**More detail:** The count reserves four squared-input arrays and one temporary output. They support [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) through a linear filter or correlation. The output mode sets the temporary output length. This helper applies the output-length rules but does not check overflow in its final workspace sum.
+
+**How it fits:** Use this before [convolve_u](#convolve_u) or [correlate_u](#correlate_u). Circular forms use the separate work count stated in their inputs.
+
 **Inputs:**
 
 - `nx`, `nk`: signal and kernel lengths.
@@ -1331,6 +1623,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 ### wiener_deconvolve_u
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**More detail:** The values match the corresponding recovery call bit for bit. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) circularly filters squared observation uncertainties with the squared recovery response. This gives standard uncertainties for real observations with independent errors and a fixed kernel and strength. It omits regularization bias and uncertainty in the kernel or strength.
+
+**How it fits:** Use [wiener_deconvolve](#wiener_deconvolve) for the value-only estimate. [wiener_scratch_len](#wiener_scratch_len) sizes the complex scratch in addition to the real work buffer.
 
 **Inputs:**
 
@@ -1349,6 +1645,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
+**More detail:** The values match the corresponding recovery call bit for bit. [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) circularly filters squared observation uncertainties with the squared recovery response. This gives standard uncertainties for real observations with independent errors and a fixed kernel and strength. It omits regularization bias and uncertainty in the kernel or strength.
+
+**How it fits:** Use [wiener_deconvolve_nsr](#wiener_deconvolve_nsr) for the value-only estimate. [wiener_scratch_len](#wiener_scratch_len) sizes the complex scratch in addition to the real work buffer.
+
 **Inputs:**
 
 - `y`, `k`: measured signal and kernel as for the function without `_u`.
@@ -1365,6 +1665,10 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 ### tikhonov_gcv_u
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**More detail:** The result pairs the GCV score with an approximate standard uncertainty. First-order [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) uses the score derivative with respect to each observation. The score is quadratic, so this derivative rule is an approximation rather than an exact variance. The kernel and smoothing strength are treated as fixed, and only real independent observation errors are supported.
+
+**How it fits:** Use [tikhonov_gcv](#tikhonov_gcv) for a score alone. [wiener_deconvolve_u](#wiener_deconvolve_u) instead returns recovered samples and their uncertainties.
 
 **Inputs:**
 
