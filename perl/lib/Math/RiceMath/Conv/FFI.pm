@@ -117,7 +117,7 @@ sub library_path {
 }
 
 sub function {
-    my ( $c_name, $types ) = @_;
+    my ( $c_name, $types, $returns ) = @_;
     if ( !$platypus ) {
         require FFI::Platypus;
         FFI::Platypus->VERSION('2.00');
@@ -125,7 +125,7 @@ sub function {
         $platypus = FFI::Platypus->new( api => 2, lib => library_path() );
         $platypus->type( 'record(Math::RiceMath::Conv::FFI::Detail)*' => 'detail_t' );
     }
-    return $platypus->function( $c_name => $types => 'sint32' );
+    return $platypus->function( $c_name => $types => ($returns // 'sint32') );
 }
 
 1;
