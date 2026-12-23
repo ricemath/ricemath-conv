@@ -48,7 +48,7 @@ is
 
    function Window (Nx, Nk : Size; M : Mode) return Window_Result is
       Total : Size;
-      Ok   : Boolean;
+      Ok    : Boolean;
    begin
       if Nx = 0 then
          return Win_Fail (Invalid ("nx", "must not be 0"));
@@ -95,8 +95,7 @@ is
       end if;
       if M = Valid and then Nk > Nx then
          return
-           Win_Fail
-             (Invalid ("k", "mode valid needs k.len() <= x.len()"));
+           Win_Fail (Invalid ("k", "mode valid needs k.len() <= x.len()"));
       end if;
       declare
          W : constant Window_Result := Window (Nx, Nk, M);
@@ -115,8 +114,8 @@ is
    end Check_Linear;
 
    function Fft_Len (Nx, Nk : Size) return Size_Result is
-      W : constant Window_Result := Window (Nx, Nk, Full);
-      P : Size;
+      W  : constant Window_Result := Window (Nx, Nk, Full);
+      P  : Size;
       Ok : Boolean;
    begin
       if not W.Ok then
