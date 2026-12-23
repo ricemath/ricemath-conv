@@ -328,6 +328,16 @@ def _optional(
         return result, list(out_std[: n if base == "tikhonov_lcurve" else int(result)])
 
     call.__name__ = public
+    call.__wrapped__ = ordinary
+    call.__signature__ = signature.replace(
+        parameters=[
+            *signature.parameters.values(),
+            inspect.Parameter("std_dev", inspect.Parameter.KEYWORD_ONLY, default=None),
+            inspect.Parameter(
+                "std_dev_k", inspect.Parameter.KEYWORD_ONLY, default=None
+            ),
+        ]
+    )
     call.__doc__ = ordinary.__doc__
     return call
 

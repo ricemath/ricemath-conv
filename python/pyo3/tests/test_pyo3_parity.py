@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 NAMES = sorted(_functions.PUBLIC)
 SLICE_NAMES = [n for n in NAMES if "x" in _functions.FUNCTIONS[n.removesuffix("_f32")]]
 SLICE_NAMES += [n for n in NAMES if "y" in _functions.FUNCTIONS[n.removesuffix("_f32")]]
-BUFFERS = {"out", "scratch", "lane", "history"}
+BUFFERS = {"out", "scratch", "lane", "history", "out_std", "work"}
 
 
 @pytest.fixture(scope="module")
@@ -51,7 +51,12 @@ def valid_args(name: str, make: Callable[[list[float]], object]) -> dict[str, ob
         "k": make([1.0, 0.5]),
         "nsr": make([0.1] * 8),
         "lens": [4, 4],
-        "shape": [2, 4],
+        "shape": [2, 2, 2] if "3d" in name else [2, 4],
+        "k_shape": [1, 1, 2],
+        "std_dev": [0.1],
+        "std_dev_k": [0.2],
+        "out_std": bytearray(size * 32),
+        "work": bytearray(size * 128),
         "axis": 1,
         "rows": 2,
         "k_rows": 1,
@@ -74,11 +79,19 @@ def valid_args(name: str, make: Callable[[list[float]], object]) -> dict[str, ob
     return {p: values[p] for p in _functions.FUNCTIONS[name.removesuffix("_f32")]}
 
 
-def outcome(function: Callable[..., object], args: dict[str, object]) -> tuple[object, ...]:
+def outcome(
+    function: Callable[..., object], args: dict[str, object]
+) -> tuple[object, ...]:
     """Return the result and the written buffers, or the class name and status of the error."""
     try:
         result = function(**args)
-    except (_errors.ConvError, ValueError, ArithmeticError, TypeError, BufferError) as error:
+    except (
+        _errors.ConvError,
+        ValueError,
+        ArithmeticError,
+        TypeError,
+        BufferError,
+    ) as error:
         return ("error", type(error).__name__, getattr(error, "status", None))
     written = tuple(bytes(args[p]) for p in sorted(args) if p in BUFFERS)  # type: ignore[arg-type]
     return ("ok", result, written)
@@ -100,9 +113,18 @@ def test_public_names_and_signatures_match(pyo3: ModuleType) -> None:
     for name in NAMES:
         want = inspect.signature(ctypes_function(name))
         got = inspect.signature(getattr(pyo3, name))
-        assert str(got) == str(want), name
-        kinds = {p.kind for p in got.parameters.values()}
-        assert kinds == {inspect.Parameter.POSITIONAL_OR_KEYWORD}, name
+        positional = [
+            p
+            for p in got.parameters.values()
+            if p.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
+        ]
+        assert str(got.replace(parameters=positional)) == str(want), name
+        optional = {
+            p.name: p.default
+            for p in got.parameters.values()
+            if p.kind == inspect.Parameter.KEYWORD_ONLY
+        }
+        assert optional in ({}, {"std_dev": None, "std_dev_k": None}), name
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -131,7 +153,9 @@ def test_error_classes_have_the_ctypes_bases(pyo3: ModuleType) -> None:
 
 @pytest.mark.parametrize("name", SLICE_NAMES)
 @pytest.mark.parametrize("kind", ["array", "memoryview", "bytearray"])
-def test_buffer_inputs_match_the_ctypes_layer(pyo3: ModuleType, name: str, kind: str) -> None:
+def test_buffer_inputs_match_the_ctypes_layer(
+    pyo3: ModuleType, name: str, kind: str
+) -> None:
     """Given bytes-like f64 and f32 inputs, the results equal the ctypes results."""
     code = "f" if name.endswith("_f32") else "d"
     makers: dict[str, Callable[[list[float]], object]] = {
@@ -146,19 +170,24 @@ def test_buffer_inputs_match_the_ctypes_layer(pyo3: ModuleType, name: str, kind:
             args["out"] = memoryview(args["out"])  # type: ignore[arg-type]
         results.append(outcome(function, args))
         written = (
-            [array.array(code, bytes(b)) for b in results[-1][2]] if results[-1][0] == "ok" else []
+            [array.array(code, bytes(b)) for b in results[-1][2]]
+            if results[-1][0] == "ok"
+            else []
         )
         results[-1] = (*results[-1][:2], written)
     assert_same(results[0], results[1])
     for want, got in zip(results[0][2], results[1][2], strict=True):  # type: ignore[call-overload]
         assert all(
-            math.isclose(a, b, rel_tol=1e-4, abs_tol=1e-4) for a, b in zip(want, got, strict=True)
+            math.isclose(a, b, rel_tol=1e-4, abs_tol=1e-4)
+            for a, b in zip(want, got, strict=True)
         ), name
 
 
 @pytest.mark.parametrize("name", SLICE_NAMES)
 @pytest.mark.parametrize("out", ["empty", "wrong_item_size", "read_only"])
-def test_odd_buffers_match_the_ctypes_layer(pyo3: ModuleType, name: str, out: str) -> None:
+def test_odd_buffers_match_the_ctypes_layer(
+    pyo3: ModuleType, name: str, out: str
+) -> None:
     """An empty, a wrong item size and a read-only buffer give the outcome of the ctypes layer."""
     if "out" not in _functions.FUNCTIONS[name.removesuffix("_f32")]:
         pytest.skip("no output buffer")
@@ -223,10 +252,12 @@ def selected(*, hide: bool) -> str:
     try:
         package = importlib.import_module("pyrmathconv")
         public = importlib.import_module("pyrmathconv._functions").PUBLIC
-        convolve = package.convolve
+        convolve = inspect.unwrap(package.convolve)
         return "ctypes" if convolve is public["convolve"] else convolve.__module__
     finally:
-        for name in [n for n in sys.modules if n == "pyrmathconv" or n.startswith("pyrmathconv.")]:
+        for name in [
+            n for n in sys.modules if n == "pyrmathconv" or n.startswith("pyrmathconv.")
+        ]:
             del sys.modules[name]
         sys.modules.update(saved)
 
@@ -246,7 +277,11 @@ def test_stubs_match_the_module(pyo3: ModuleType) -> None:
     stub = Path(_functions.__file__).with_name("_native_pyo3.pyi")
     tree = ast.parse(stub.read_text(encoding="utf-8"))
     defs = {
-        n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
+        n.name: [a.arg for a in (*n.args.args, *n.args.kwonlyargs)]
+        for n in tree.body
+        if isinstance(n, ast.FunctionDef)
     }
     for name in NAMES:
-        assert defs[name] == list(inspect.signature(getattr(pyo3, name)).parameters), name
+        assert defs[name] == list(inspect.signature(getattr(pyo3, name)).parameters), (
+            name
+        )
