@@ -146,12 +146,9 @@ is
             K : constant RT.Complex_Array := Cplx (Kv);
             Y : RT.Complex_Array (0 .. Out_Len - 1) := [others => RT.Zero];
             C :
-              aliased RT.Complex_Array
-                        (0 .. Scratch_Len (K'Length, Block) - 1) :=
-                [others => RT.Zero];
+              aliased RT.Complex_Array := [0 .. Scratch_Len (K'Length, Block) - 1 => RT.Zero];
             H :
-              aliased RT.Complex_Array (0 .. Natural'Max (K'Length, 1) - 2) :=
-                [others => RT.Zero];
+              aliased RT.Complex_Array := [0 .. Natural'Max (K'Length, 1) - 2 => RT.Zero];
          begin
             S.Complex_Samples.Overlap_Save_All
               (X, K, Size (Block), Y, C, H, Res);
@@ -163,11 +160,8 @@ is
             K : constant RT.Real_Array := Reals (Kv);
             Y : RT.Real_Array (0 .. Out_Len - 1) := [others => 0.0];
             C :
-              aliased RT.Complex_Array
-                        (0 .. Scratch_Len (K'Length, Block) - 1) :=
-                [others => RT.Zero];
-            H : aliased RT.Real_Array (0 .. Natural'Max (K'Length, 1) - 2) :=
-              [others => 0.0];
+              aliased RT.Complex_Array := [0 .. Scratch_Len (K'Length, Block) - 1 => RT.Zero];
+            H : aliased RT.Real_Array := [0 .. Natural'Max (K'Length, 1) - 2 => 0.0];
          begin
             S.Real_Samples.Overlap_Save_All (X, K, Size (Block), Y, C, H, Res);
             Gotv := Flat (Y);
