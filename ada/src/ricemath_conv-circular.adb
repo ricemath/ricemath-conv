@@ -4,8 +4,8 @@ package body Ricemath_Conv.Circular is
    use RT;
 
    function Fail (Name, Reason : String) return Size_Result
-
    is (Ok => False, Failure => Invalid (Name, Reason));
+
    Too_Short : constant String :=
      "the slice is too short (see the length helper)";
 

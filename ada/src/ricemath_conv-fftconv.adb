@@ -134,11 +134,8 @@ package body Ricemath_Conv.Fftconv is
    generic
       type Sample is private;
       type Samples is array (Natural range <>) of Sample;
-      Nan : Sample;
       with function Conj (A : Sample) return Sample is <>;
-      with function Is_Finite (A : Sample) return Boolean is <>;
       with function To_Complex (A : Sample) return Complex is <>;
-      with function From_Complex (A : Complex) return Sample is <>;
    procedure Load_Of
      (Dst          : out Complex_Array;
       Src          : Samples;
@@ -164,9 +161,9 @@ package body Ricemath_Conv.Fftconv is
       end loop;
    end Load_Of;
 
-   procedure Load_Real is new Load_Of (Real, Real_Array, 0.0);
+   procedure Load_Real is new Load_Of (Real, Real_Array);
 
-   procedure Load_Complex is new Load_Of (Complex, Complex_Array, Zero);
+   procedure Load_Complex is new Load_Of (Complex, Complex_Array);
 
    procedure Load
      (Dst          : out RT.Complex_Array;
@@ -267,7 +264,8 @@ package body Ricemath_Conv.Fftconv is
 
    procedure Run_Real is new Run (Real, Real_Array, Ops.NaN);
 
-   procedure Run_Complex is new Run (Complex, Complex_Array, (Ops.NaN, Ops.NaN));
+   procedure Run_Complex is new Run
+     (Complex, Complex_Array, (Ops.NaN, Ops.NaN));
 
    procedure Fftconvolve
      (X, K    : RT.Real_Array;
