@@ -10,3 +10,4 @@ The focused run passed 22/24 tests; its add-in build needed the gate's standard 
 All 24 Excel tests now pass, including 2,615 native fixture-result lines with zero unbound lines, uncertainty parity, error checks, and executable documentation examples. Strict lint and formatting also pass; waiting for the full integration gate.
 Go static analysis and race tests passed with the writable cache; cross-platform builds are running. The Excel focused suite is green and no further source changes have been required.
 Go cross-platform builds passed; the gate moved to the standalone-module test. The retained documentation failure and the newly exposed L-curve parity failure are both fixed and covered by passing checks.
+The full gate passed JavaScript coverage/uncertainty/propagation checks, C and Java validation, and Perl tests. It is now building the Python wheel offline before Python integration checks.
