@@ -5,3 +5,4 @@ Reproduced 21 canonical-page wording failures; strict Excel ESLint already passe
 Excel strict TypeScript, ESLint, Prettier and generated metadata checks pass. The full gate has passed page validation and initial lint checks and is building the Rust test targets; no package source changes are needed so far.
 The gate passed Rust tests in default and no_std modes, documentation builds, and the microcontroller build. It is continuing through the language bindings; the change remains limited to canonical Excel wording and these required notes.
 The first gate run stopped at Go staticcheck because the default cache directory is read-only. Restarted the unchanged gate with XDG_CACHE_HOME in writable temporary storage; this is an environment-only adjustment.
+Built the wasm module offline and started all Excel Node tests against native fixture results. The full gate rerun has passed page validation again and is continuing with a writable cache.
