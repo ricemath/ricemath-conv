@@ -231,6 +231,7 @@ def _complex_call(
         complex(a - sign * b, sign * c + d)
         for a, b, c, d in zip(rr, ii, ri, ir, strict=True)
     ]
+    uncertainty = None
     if sd is not None or sdk is not None:
 
         def components(s: Any, n: int, name: str) -> list[list[float]]:
@@ -281,7 +282,7 @@ def _complex_call(
     target[: len(flat)] = (
         _buffer(0, single) if not flat else array.array("f" if single else "d", flat)
     )
-    if sd is not None or sdk is not None:
+    if uncertainty is not None:
         return len(values), uncertainty
     return len(values)
 
