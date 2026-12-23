@@ -31,7 +31,7 @@ NONLINEAR = (
 )
 
 
-def _sd(value: object, n: object, name: object, single: bool) -> object:
+def _sd(value: object, n: object, name: object, single: object) -> object:
     values = [value] if isinstance(value, (int, float)) else list(value)
     sample, _ = _native.sample_types(single=single)
     try:
@@ -45,7 +45,7 @@ def _sd(value: object, n: object, name: object, single: bool) -> object:
     return values
 
 
-def _buffer(n: object, single: bool) -> object:
+def _buffer(n: object, single: object) -> object:
     return array.array("f" if single else "d", [0]) * n
 
 
@@ -109,7 +109,7 @@ def convolve_exact(x: object, k: object) -> object:
     return [(high[i] << 64) + low[i] for i in range(written.value)]
 
 
-def _gcv_u(data: object, *, single: bool = False) -> object:
+def _gcv_u(data: object, *, single: object = False) -> object:
     y, k, lambda_, std_dev, work, scratch = (
         data[p] for p in ("y", "k", "lambda_", "std_dev", "work", "scratch")
     )
@@ -197,7 +197,7 @@ class ComplexUncertainty:
 
 
 def _complex_call(
-    base: object, ordinary: object, args: object, uncertainties: object, single: bool
+    base: object, ordinary: object, args: object, uncertainties: object, single: object
 ) -> object:
     sd, sdk = uncertainties
     x, k = args["x"], args["k"]
@@ -273,7 +273,7 @@ def _complex_call(
 
 
 def _optional(
-    base: object, ordinary: object, raw: object, public: object, single: bool
+    base: object, ordinary: object, raw: object, public: object, single: object
 ) -> object:
     signature = inspect.signature(raw[public])
 
@@ -342,7 +342,7 @@ def install(public: object, raw: object) -> object:
     for single in (False, True):
         suffix = "_f32" if single else ""
 
-        def gcv(*args: object, _single: bool = single, **kwargs: object) -> object:
+        def gcv(*args: object, _single: object = single, **kwargs: object) -> object:
             signature = inspect.Signature(
                 [
                     inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)

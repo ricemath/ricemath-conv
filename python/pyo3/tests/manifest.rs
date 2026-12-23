@@ -145,14 +145,19 @@ fn python_check(source: &str) -> Outcome {
         .env("PYTHONPATH", root().join("python"))
         .current_dir(root())
         .output()?;
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     Ok(())
 }
 
 // Given the authoritative header, when exports are checked, then none is silently omitted.
 #[test]
 fn python_header_coverage() -> Outcome {
-    python_check(r#"
+    python_check(
+        r#"
 import re
 from pathlib import Path
 import pyrmathconv as rc
@@ -165,13 +170,15 @@ assert rc.exact_scratch_len(2, 2) > 0
 assert rc.output_len_3d((1, 2, 2), (1, 1, 1), 0) == 4
 assert rc.u3_work_len((1, 2, 2), (1, 1, 1), 0) > 0
 assert rc.u_work_len(2, 2, 0) > 0
-"#)
+"#,
+    )
 }
 
 // Given independent errors, when all uncertainty adapters run, then value bits and zeros agree.
 #[test]
 fn python_uncertainty_parity() -> Outcome {
-    python_check(r#"
+    python_check(
+        r#"
 import array
 import pyrmathconv as rc
 from pyrmathconv._transforms import LINEAR, NONLINEAR
@@ -202,13 +209,15 @@ for suffix, code in (('', 'd'), ('_f32', 'f')):
         _, zero = fn(**args, std_dev=0.)
         assert all(v == 0 for v in (zero if isinstance(zero,list) else [zero])), name
         fn(**args, std_dev=[.01] * len(x))
-"#)
+"#,
+    )
 }
 
 // Given malformed uncertainties, when called, then errors name std_dev before output writes.
 #[test]
 fn python_invalid_uncertainty() -> Outcome {
-    python_check(r#"
+    python_check(
+        r#"
 import array
 import pyrmathconv as rc
 from pyrmathconv._transforms import LINEAR, NONLINEAR
@@ -226,5 +235,113 @@ for name in (*LINEAR, *NONLINEAR):
         try: getattr(rc,name)(**args, std_dev=bad)
         except ValueError as e: assert 'std_dev' in str(e), (name,e)
         else: raise AssertionError(name)
-"#)
+"#,
+    )
+}
+
+// Given generated Rust fixtures, when Python replays both precisions, then bounds and errors agree.
+#[test]
+fn python_fixture_parity() -> Outcome {
+    python_check(
+        r#"
+import array, math, sys
+from pathlib import Path
+import pyrmathconv as rc
+from pyrmathconv._transforms import LINEAR
+for suffix, code, eps, tiny in (('', 'd', 2**-52, sys.float_info.min), ('_f32', 'f', 2**-23, 2**-126)):
+    path = 'tests/fixtures/values' + suffix + '.tsv'
+    count = 0
+    def vector(v): return [] if v == 'empty' else [float(a) for a in v.split(',')]
+    for line in Path(path).read_text().splitlines():
+        if line.startswith('#') or not line: continue
+        fn, case, kind, mode, param, x, k, out, error, expected, tol, scale, xr = line.split('\t')
+        if fn not in (*LINEAR, 'wiener_deconvolve') or kind != 'r': continue
+        args = dict(k=vector(k), out=array.array(code,[0.])*int(out))
+        args['y' if fn == 'wiener_deconvolve' else 'x'] = vector(x)
+        if fn in LINEAR and not fn.startswith('circular'):
+            args['mode'] = {'full':0, 'same':1, 'valid':2}[mode]
+        if fn == 'wiener_deconvolve': args['snr'] = float(param)
+        if fn.startswith(('fft','oa')) or fn == 'wiener_deconvolve':
+            args['scratch'] = array.array(code,[0.]) * (8 * (len(vector(x))+len(vector(k))+1))
+        try: n = getattr(rc,fn+suffix)(**args)
+        except ValueError as e:
+            assert error != '-' and error.split(':')[-1] == e.name, (fn,case,error,str(e))
+            count += 1
+            continue
+        assert error == '-', (fn,case,error)
+        want = vector(expected)
+        assert n == len(want), (fn,case,n,len(want))
+        scales = vector(scale)
+        factor = float(tol.split(':')[1])
+        finite = []
+        for i, (a,b) in enumerate(zip(args['out'],want)):
+            if math.isnan(b): assert math.isnan(a), (fn,case)
+            elif math.isinf(b): assert a == b, (fn,case)
+            elif tol.startswith('elem:'):
+                assert abs(a-b) <= factor*(eps*scales[i]+tiny), (fn,case,i)
+            else: finite.append((a-b)**2)
+        if tol.startswith('norm:'):
+            assert math.sqrt(sum(finite)) <= factor*(eps*scales[0]+tiny), (fn,case)
+        count += 1
+    assert count > 100, count
+assert rc.convolve_exact([2**60,-1], [3,2]) == [3*2**60,2**61-3,-2]
+for shape in ((1,1,2),(1,2,1),(2,1,1)):
+    out = array.array('d',[0.])*2
+    assert rc.convolve_3d([1.,2.],shape,[3.],(1,1,1),0,out) == 2
+    assert list(out) == [3.,6.]
+    assert rc.circular_convolve_3d([1.,2.],shape,[3.],(1,1,1),out) == 2
+"#,
+    )
+}
+
+// Given exact linear and seeded nonlinear references, when propagated, then covariance agrees.
+#[test]
+fn python_propagation_references() -> Outcome {
+    python_check(
+        r#"
+import array, math, random, statistics
+import pyrmathconv as rc
+out = array.array('d',[0.])*3
+_, sd = rc.convolve([2.,3.],[4.,5.],0,out,std_dev=[.1,.2],std_dev_k=[.3,.4])
+expected = [0.,0.,0.]
+for i,x in enumerate([2.,3.]):
+    for j,k in enumerate([4.,5.]):
+        sx,sk = [.1,.2][i],[.3,.4][j]
+        expected[i+j] += (sx*k)**2+(x*sk)**2+(sx*sk)**2
+assert all(abs(a*a-b)<1e-14 for a,b in zip(sd,expected))
+for name in ('convolve','correlate','fftconvolve','fftcorrelate','oaconvolve','oacorrelate','circular_convolve','circular_correlate','convolve_3d'):
+    args = dict(x=[2+3j], k=[4+5j], out=array.array('d',[0.,0.]))
+    if not name.startswith('circular'): args['mode']=0
+    if name.startswith(('fft','oa')): args['scratch']=array.array('d',[0.])*16
+    if name == 'convolve_3d': args.update(shape=[1,1,1], k_shape=[1,1,1])
+    fn = getattr(rc,name)
+    fn(**args)
+    bits = args['out'].tobytes()
+    _, u = fn(**args,std_dev={'real':.1,'imag':.2},std_dev_k={'real':.3,'imag':.4})
+    assert bits == args['out'].tobytes()
+    sign = -1 if 'correlate' in name else 1
+    z = (2+3j)*(4+sign*5j)
+    assert abs(complex(*args['out'])-z)<1e-12
+    vr = .01*(16+.09)+.04*(25+.16)+4*.09+9*.16
+    vi = .01*(25+.16)+.04*(16+.09)+4*.16+9*.09
+    cov = sign*(.01-.04)*4*5+2*3*(.09-.16)
+    assert abs(u.real[0]**2-vr)<1e-12
+    assert abs(u.imag[0]**2-vi)<1e-12
+    assert abs(u.covariance[0]-cov)<1e-12
+    a,p = u.amplitude_phase([z])
+    assert a[0]>0 and p[0]>0
+    try: u.amplitude_phase([0j])
+    except ValueError: pass
+    else: raise AssertionError('zero phase must be rejected')
+    _, zero = fn(**args,std_dev=0)
+    assert zero.real == zero.imag == zero.covariance == [0.]
+# GCV is quadratic: compare its first-derivative uncertainty with small Gaussian perturbations.
+rng = random.Random(90210)
+y, k = [1.,2.,3.,1.], [1.,.25]
+scratch = array.array('d',[0.])*64
+score, uncertainty = rc.tikhonov_gcv(y,k,.1,scratch,std_dev=1e-4)
+samples = [rc.tikhonov_gcv([v+rng.gauss(0,1e-4) for v in y],k,.1,scratch) for _ in range(1500)]
+assert abs(statistics.stdev(samples)/uncertainty-1)<.08
+"#,
+    )
 }
