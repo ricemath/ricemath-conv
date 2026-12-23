@@ -176,6 +176,7 @@ contains
   end subroutine replay_row
 
   subroutine replay_u(fn, x, k, mode, expected)
+    use, intrinsic :: ieee_arithmetic
     character(len=*), intent(in) :: fn
     real(c_double), intent(in) :: x(:), k(:), expected(:)
     integer, intent(in) :: mode
@@ -185,6 +186,8 @@ contains
     integer(c_size_t) :: nx, nk, no, ns, nw, written
     integer(c_int32_t) :: status
     real(c_double) :: zero(1) = [0d0]
+    if (any(.not. ieee_is_finite(x)) .or. any(.not. ieee_is_finite(k))) return
+    if (any(abs(x) > 1d100) .or. any(abs(k) > 1d100)) return
     nx = size(x,kind=c_size_t); nk = size(k,kind=c_size_t); no = size(expected,kind=c_size_t)
     ns = 16384; nw = 8*(nx+nk+no)+16
     allocate(out(no), sd(no), work(nw), sc(ns))

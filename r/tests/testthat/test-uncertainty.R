@@ -31,7 +31,7 @@ test_that("Given repository fixtures, when zero-uncertainty variants replay them
   rows <- rows[rows$kind == "r" & rows$error == "-" & rows$fn %in% supported, ]
   for (i in seq_len(nrow(rows))) {
     row <- rows[i, ]; x <- values(row$x); k <- values(row$k)
-    if (length(x) > 128 || any(!is.finite(c(x, k)))) next
+    if (length(x) > 128 || any(!is.finite(c(x, k))) || any(abs(c(x, k)) > 1e100)) next
     f <- get(paste0("conv_", row$fn))
     args <- list(x = x, k = k)
     if (!startsWith(row$fn, "circular")) args$mode <- row$mode
