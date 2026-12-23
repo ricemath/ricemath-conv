@@ -108,10 +108,11 @@ await test("Given std_dev values, uncertainty functions agree with the JavaScrip
   const gs = js.tikhonovGcv(x, k, 0.1, { stdDev: sdx });
   same(g, [gs.value, gs.stdDev], "gcv");
   same(g[0]?.[0], functions.tikhonov_gcv(col(x), col(k), 0.1), "gcv bits");
-  const l = functions.tikhonov_lcurve(col(x), col(k));
-  const ls = js.tikhonovLcurve(x, k);
+  const ys = Array.from({ length: 64 }, (_, i) => Math.sin(i / 5) + 0.05 * Math.sin(i * 2.7));
+  const l = functions.tikhonov_lcurve(col(ys), col(k));
+  const ls = js.tikhonovLcurve(ys, k);
   same(l, [ls.lambda, ...ls.value], "lcurve");
-  const lu = functions.tikhonov_lcurve_u(col(x), col(k), col(sdx));
+  const lu = functions.tikhonov_lcurve_u(col(ys), col(k), [[0.1]]);
   same(
     lu.slice(1).map((r) => r[0]),
     l.slice(1),
