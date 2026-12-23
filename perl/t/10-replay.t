@@ -30,7 +30,16 @@ is $count,          0,    'Given native R lines, when replayed, then status, bit
 is scalar @{$rows}, $end, 'Given native results, when counted, then R count equals END';
 my @names   = Replay::function_names();
 my %exports = map { s/_f32\z//xr => 1 } @Math::RiceMath::Conv::EXPORT_OK;
-is \@names, [ sort keys %exports ], 'Given public exports, then every function is mapped';
+
+# Additional C functions have fixture, variance and bit checks in 04-uncertainty.t;
+# the original Rust serialized replay still covers every one of its functions.
+my @expanded = qw(circular_convolve_3d circular_convolve_u circular_correlate_u
+    convolve_3d convolve_3d_u convolve_exact convolve_u correlate_u error_kind
+    error_kind_name exact_scratch_len fftconvolve_u fftcorrelate_u oaconvolve_u
+    oacorrelate_u output_len_3d tikhonov_gcv_u tikhonov_lcurve tikhonov_lcurve_u
+    u3_work_len u_work_len version wiener_deconvolve_nsr_u wiener_deconvolve_u);
+is [ sort @names, @expanded ], [ sort keys %exports ],
+    'Given public exports, then every function has a replay or expanded check';
 
 for my $name (@names) {
     ok $seen{"f64 $name"}, "Given results, then $name has a replay line";

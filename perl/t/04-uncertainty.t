@@ -166,5 +166,23 @@ subtest 'Given a volume, when new transforms run, then they match a one-dimensio
     }
 };
 
+subtest
+    'Given metadata and dimensions, when helper functions run, then results agree with the header'
+    => sub {
+    is Math::RiceMath::Conv::error_kind(257),      1,               'error kind';
+    is Math::RiceMath::Conv::error_kind_name(257), 'invalid_input', 'kind text';
+    like Math::RiceMath::Conv::version(), qr/\A[0-9]+[.][0-9]+[.][0-9]+\z/x, 'version';
+    for my $suffix ( q{}, '_f32' ) {
+        my $f = Math::RiceMath::Conv->can( 'u_work_len' . $suffix );
+        is $f->( 3, 2, 0 ), 14, 'uncertainty work length';
+        $f = Math::RiceMath::Conv->can( 'u3_work_len' . $suffix );
+        is $f->( [ 1, 1, 3 ], [ 1, 1, 2 ], 0 ), 14, 'volume uncertainty work length';
+        $f = Math::RiceMath::Conv->can( 'circular_convolve_3d' . $suffix );
+        my @out = (0) x 3;
+        is $f->( [ 1, 2, 3 ], [ 1, 1, 3 ], [ 1, 2 ], [ 1, 1, 2 ], \@out ), 3,
+            'circular volume count';
+        is \@out, [ 7, 4, 7 ], 'circular volume values';
+    }
+    };
 done_testing;
 
