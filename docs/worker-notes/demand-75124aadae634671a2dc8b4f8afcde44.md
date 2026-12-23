@@ -10,3 +10,4 @@ WASM workspace clippy now passes without exceptions; used byte-preserving signed
 Excel replay passed all 2615 supported f64 cases with no unbound rows. Its build test needs target/wasm prepared as in the gate; prepared it and reran. Legacy raw WASM replay exposes the native/wasm integer-width boundary cases.
 All 20 Excel tests pass after gate-equivalent module preparation. Full offline gate remains in progress; MATLAB source remains untouched.
 Raw WASM replay now verifies 32-bit size rejection and saturated costs explicitly; all 3390 rows pass. Full gate stopped at a read-only staticcheck cache outside the checkout; rerunning with a writable temporary XDG cache.
+Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
