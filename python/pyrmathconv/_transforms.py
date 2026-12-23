@@ -366,6 +366,12 @@ def install(public: object, raw: object) -> object:
             )
             return _gcv_u(signature.bind(*args, **kwargs).arguments, single=_single)
 
+        gcv.__signature__ = inspect.Signature(
+            [
+                inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+                for p in ("y", "k", "lambda_", "std_dev", "work", "scratch")
+            ]
+        )
         public["tikhonov_gcv_u" + suffix] = gcv
 
 

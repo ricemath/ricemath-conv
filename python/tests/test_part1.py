@@ -27,7 +27,7 @@ CASES: dict[str, tuple[tuple[object, ...], tuple[object, ...]]] = {
     "output_len": ((5, 3, 0), (7, 4, 2)),
     **dict.fromkeys(LEN_FUNCTIONS, ((5, 3), (100, 9))),
     "stream_scratch_len": ((3, 8), (9, 32)),
-    "wiener_scratch_len": ((5,), (40,)),
+    "wiener_scratch_len": ((4,), (32,)),
     "circular_convolve": ((XA, [0.5, 0.25, 0.0], 3), (XB, [0.125, 1.0, -0.5, 0.0], 4)),
     "circular_correlate": ((XA, [0.5, 0.25, 0.0], 3), (XB, [0.125, 1.0, -0.5, 0.0], 4)),
     "circular_convolve_2d": (
@@ -99,7 +99,7 @@ ERRORS = [
     ("output_len", (5, 3, 9), 769, "mode", 2),
     ("fft_scratch_len", (0, 3), None, None, None),
     ("convolve", ([], KA, 0, 4), None, None, None),
-    ("circular_convolve", (XA, [0.5], 3), None, None, None),
+    ("circular_convolve", (XA, [0.5] * 4, 3), None, None, None),
     ("fftconvolve", (XA, KA, 0, 4, 1), None, None, None),
 ]
 
@@ -141,7 +141,7 @@ def test_stub_names_and_parameters() -> None:
     functions = [n for n in rc.__all__ if inspect.isfunction(getattr(rc, n))]
     expect(set(functions) == set(stub))
     for name in functions:
-        expect(stub[name] == list(inspect.signature(getattr(rc, name)).parameters))
+        assert stub[name] == list(inspect.signature(getattr(rc, name)).parameters), name
     for name in rc.__all__:
         expect(hasattr(rc, name))
 
