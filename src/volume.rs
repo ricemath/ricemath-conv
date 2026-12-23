@@ -296,7 +296,7 @@ pub(crate) fn clamp_sqrt<S: Sample<Real = S> + Float>(v: S) -> S {
 /// ```
 #[expect(
     clippy::too_many_arguments,
-    reason = "the _u signature is fixed by the library rule: x, shape, k, shape, std devs, mode, out, std out, work"
+    reason = "stays: the public _u signature is fixed by the library rule (x, shape, k, shape, std devs, mode, out, std out, work); a change would break the public API"
 )]
 pub fn convolve_3d_u<S: Sample<Real = S> + Float>(
     x: &[S],
