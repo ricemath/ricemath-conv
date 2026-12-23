@@ -196,7 +196,7 @@ fn exact_integer_limbs_match_core_without_float_conversion() {
 }
 
 #[test]
-fn volume_uncertainty_f32_matches_core_and_zero_errors() {
+fn volume_uncertainty_f32_matches_core() {
     let x = [1.0_f32, -2.0, 3.0, 0.5];
     let k = [0.25_f32, -0.5];
     let shape = [1_usize, 2, 2];
@@ -257,8 +257,7 @@ fn volume_uncertainty_f32_matches_core_and_zero_errors() {
     }
 }
 
-#[test]
-fn lcurve_and_gcv_uncertainties_preserve_core_bits() {
+fn recovery_data() -> (Vec<f64>, Vec<f64>) {
     const N: usize = 64;
     let mut k: Vec<f64> = (0..5)
         .map(|i| {
@@ -286,6 +285,13 @@ fn lcurve_and_gcv_uncertainties_preserve_core_bits() {
                 + 0.02 * (2.9 * t * t).sin()
         })
         .collect();
+    (y, k)
+}
+
+#[test]
+fn lcurve_and_gcv_uncertainties_preserve_core_bits() {
+    const N: usize = 64;
+    let (y, k) = recovery_data();
     let sd = [0.1_f64];
     let mut expected = [0.0_f64; N];
     let mut es = [0.0_f64; N];
