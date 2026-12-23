@@ -471,7 +471,12 @@ package body Part5_Tests is
          "scratch short");
       Assert (Y = [7.0, 7.0, 7.0, 7.0], "output untouched");
       O.Oaconvolve (Nn, K, Full, Y, Sc, R);
-      Assert (R.Ok and then (for all V of Y => V /= V), "non-finite is NaN");
+      Assert
+        (R.Ok
+         and then R.Value = 3
+         and then (for all I in 0 .. 2 => Y (I) /= Y (I))
+         and then Y (3) = 7.0,
+         "non-finite is NaN in the window only");
    end Test_Oa_Errors;
 
    --  Port of equals_chosen_method_bit_for_bit and the finite rule.
