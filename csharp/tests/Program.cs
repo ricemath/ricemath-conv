@@ -30,6 +30,7 @@ internal static partial class Program
             ("f64 replay", () => Replay64(root)),
             ("f32 replay", () => Replay32(root)),
             ("exact replay", () => ExactReplay(root)),
+            ("page example", () => PageExample(root)),
             ("errors", Errors),
             ("four threads", FourThreads),
             ("loader message", LoaderMessage),
@@ -107,6 +108,33 @@ internal static partial class Program
         Require(seen >= 60, "the header parser saw too few functions");
         Require(Regex.IsMatch(Conv.Version(), "^[0-9]+\\.[0-9]+\\.[0-9]+"), "version");
         Console.WriteLine($"C# header coverage: {seen} functions");
+    }
+
+    // Runs the calls of the example in csharp/README.md and compares the output block of the page.
+    private static void PageExample(string root)
+    {
+        string readme = File.ReadAllText(Path.Combine(root, "csharp", "README.md")).Replace("\r\n", "\n");
+        int at = readme.IndexOf("Output:\n\n```text\n", StringComparison.Ordinal);
+        Require(at >= 0, "the page has no output block");
+        at += "Output:\n\n```text\n".Length;
+        string expected = readme.Substring(at, readme.IndexOf("```", at, StringComparison.Ordinal) - at);
+
+        double[] x = { 1, 2, 3, 4 };
+        double[] k = { 0.5, 0.25 };
+        double[] output = new double[Conv.OutputLen(x.Length, k.Length, 0)];
+        long written = Conv.Convolve(x, k, 0, output);
+        string actual = written + " " + string.Join(" ", Array.ConvertAll(output, v => v.ToString(CultureInfo.InvariantCulture))) + "\n";
+        try
+        {
+            Conv.OutputLen(4, 2, 99);
+            Require(false, "the example error did not occur");
+        }
+        catch (ConvException error)
+        {
+            actual += error.Kind + " " + error.Field + "\n" + error.Reason + "\n";
+        }
+
+        Require(actual == expected, "page output differs: " + actual);
     }
 
     private static double Number(string s)

@@ -143,7 +143,7 @@ def check(root: Path) -> list[str]:
     paths = [
         root / name
         for name in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-                     "r/README.md", "java/README.md")
+                     "r/README.md", "java/README.md", "csharp/README.md")
     ]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in paths:

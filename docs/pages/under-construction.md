@@ -26,14 +26,6 @@ The [Fortran binding](../fortran.md) calls the C library, including uncertaintie
 exact integer convolution, three-dimensional convolution and L-curve selection.
 Build and test it from a checkout with `bash fortran/run_tests.sh`.
 
-<a id="csharp"></a>
-
-## C# and .NET
-
-Under construction.
-The planned package will let a C# and .NET program filter measurements, find pattern matches, and estimate a signal before filtering.
-For now, use the [C page](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md) to build and call the library from a checkout.
-
 <a id="php"></a>
 
 ## PHP
