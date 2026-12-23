@@ -11,3 +11,4 @@ Java header coverage, both floating fixture replays, exact replay and expanded u
 C header/export checks and documented C examples passed. The full gate is progressing through WebAssembly and the remaining binding checks.
 WebAssembly transform checks and Perl suites passed; the gate has reached the Python wheel build and installed-package replay.
 Offline wheel creation succeeded; the installed-package tests and downstream gate checks are running.
+Installed wheel: 179 tests passed; pyo3 importer/parity suite: 559 passed and 6 skipped; all ten Rust-hosted Python criteria checks passed in 0.83 seconds. MATLAB checks are now running.
