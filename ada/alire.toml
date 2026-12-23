@@ -1,0 +1,7 @@
+name = "ricemath_conv"
+version = "0.1.2"
+description = "Linear convolution, correlation and FFT methods (Ada port of the ricemath-conv crate)"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_conv.gpr"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = ["kevinrice"]
