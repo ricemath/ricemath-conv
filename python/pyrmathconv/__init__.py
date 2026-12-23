@@ -39,7 +39,9 @@ if _native_pyo3 is None:
     globals().update(PUBLIC)
 else:
     # The same names from the pyo3 module, with its exception classes, which it raises.
-    globals().update({name: getattr(_native_pyo3, name, fn) for name, fn in PUBLIC.items()})
+    globals().update(
+        {name: getattr(_native_pyo3, name, fn) for name, fn in PUBLIC.items()}
+    )
     for _name in (
         "ConvError",
         "InvalidInputError",

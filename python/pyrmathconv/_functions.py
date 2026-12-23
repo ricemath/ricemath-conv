@@ -50,16 +50,27 @@ FUNCTIONS: dict[str, tuple[str, ...]] = {
     "richardson_lucy": ("y", "k", "iterations", "out", "scratch"),
 }
 
-FUNCTIONS.update({
-    "u_work_len": ("nx", "nk", "mode"),
-    "output_len_3d": ("shape", "k_shape", "mode"),
-    "u3_work_len": ("shape", "k_shape", "mode"),
-    "convolve_3d": ("x", "shape", "k", "k_shape", "mode", "out"),
-    "circular_convolve_3d": ("x", "shape", "k", "k_shape", "out"),
-    "tikhonov_lcurve": ("y", "k", "out", "scratch"),
-})
-for _base in ("convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve",
-              "oacorrelate", "circular_convolve", "circular_correlate", "convolve_3d"):
+FUNCTIONS.update(
+    {
+        "u_work_len": ("nx", "nk", "mode"),
+        "output_len_3d": ("shape", "k_shape", "mode"),
+        "u3_work_len": ("shape", "k_shape", "mode"),
+        "convolve_3d": ("x", "shape", "k", "k_shape", "mode", "out"),
+        "circular_convolve_3d": ("x", "shape", "k", "k_shape", "out"),
+        "tikhonov_lcurve": ("y", "k", "out", "scratch"),
+    }
+)
+for _base in (
+    "convolve",
+    "correlate",
+    "fftconvolve",
+    "fftcorrelate",
+    "oaconvolve",
+    "oacorrelate",
+    "circular_convolve",
+    "circular_correlate",
+    "convolve_3d",
+):
     _params = list(FUNCTIONS[_base])
     _at = _params.index("mode") if "mode" in _params else _params.index("out")
     _params[_at:_at] = ["std_dev", "std_dev_k"]
@@ -97,7 +108,9 @@ class Complex:
     im: float
 
 
-def _argument(kind: str, value: object, *, single: bool, keep: list[object]) -> list[object]:
+def _argument(
+    kind: str, value: object, *, single: bool, keep: list[object]
+) -> list[object]:
     """Return the C arguments of one Python argument; `keep` holds the arrays alive."""
     sample, cplx = _native.sample_types(single=single)
     if kind in "vus":
@@ -116,12 +129,15 @@ def _argument(kind: str, value: object, *, single: bool, keep: list[object]) -> 
     keep.append(arr)
     if kind == "s":
         if len(arr) != 3:
-            raise ValueError("shape must contain exactly three dimensions")
+            msg = "shape must contain exactly three dimensions"
+            raise ValueError(msg)
         return [arr]
     return [arr, len(arr)]
 
 
-def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., int | float]:
+def _make(
+    name: str, params: tuple[str, ...], *, single: bool
+) -> Callable[..., int | float]:
     """Make one public function over `rm_conv_<name>` (with `_f32` when `single`)."""
     public = name + ("_f32" if single else "")
     c_name = f"rm_conv_{name}" + ("_f32" if single else "")
@@ -163,7 +179,9 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
     )
     call.__name__ = public
-    call.__doc__ = f"Call `{c_name}`; return its scalar result. Use lambda_ for Rust lambda."
+    call.__doc__ = (
+        f"Call `{c_name}`; return its scalar result. Use lambda_ for Rust lambda."
+    )
     call.__signature__ = signature  # type: ignore[attr-defined]
     return call
 

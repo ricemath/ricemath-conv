@@ -186,7 +186,7 @@ for suffix, code in (('', 'd'), ('_f32', 'f')):
         if name == 'convolve_3d':
             args.update(shape=[1,1,4], k_shape=[1,1,2])
         if name == 'wiener_deconvolve': args['snr'] = 10.
-        if name == 'wiener_deconvolve_nsr': args['nsr'] = [.1]
+        if name == 'wiener_deconvolve_nsr': args['nsr'] = [.1] * len(args['y'])
         if name == 'tikhonov_gcv': args['lambda_'] = .1
         if name.startswith(('fft', 'oa')) or name in NONLINEAR:
             args['scratch'] = array.array(code, [0.]) * 64
@@ -218,7 +218,7 @@ for name in (*LINEAR, *NONLINEAR):
     if name in LINEAR and not name.startswith('circular'): args['mode'] = 0
     if name == 'convolve_3d': args.update(shape=[1,1,2], k_shape=[1,1,1])
     if name == 'wiener_deconvolve': args['snr'] = 10.
-    if name == 'wiener_deconvolve_nsr': args['nsr'] = [.1]
+    if name == 'wiener_deconvolve_nsr': args['nsr'] = [.1] * len(args['y'])
     if name == 'tikhonov_gcv': args['lambda_'] = .1
     if name.startswith(('fft','oa')) or name in NONLINEAR: args['scratch'] = array.array('d',[0.])*32
     if name != 'tikhonov_gcv': args['out'] = array.array('d',[99.])*2
