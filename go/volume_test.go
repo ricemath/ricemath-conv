@@ -43,7 +43,11 @@ func checkVolume[T Float](t *testing.T) {
 			o := [3]uint{}
 			start := [3]uint{}
 			for a := range 3 {
-				start[a], o[a], _ = window(s[a], ks[a], m) // third result is the pad, unused here
+				var werr error
+				start[a], o[a], werr = window(s[a], ks[a], m)
+				if werr != nil {
+					t.Fatal(werr)
+				}
 				if circ {
 					start[a], o[a] = 0, s[a]
 				}
@@ -88,8 +92,8 @@ func checkVolume[T Float](t *testing.T) {
 func TestAdvancedVolumeFloat64(t *testing.T) { checkVolume[float64](t) }
 func TestAdvancedVolumeFloat32(t *testing.T) { checkVolume[float32](t) }
 
-func scatterVolume[T Float](x, k []Real[T], s, ks, start, o [3]uint, sd StdDevs[T], circ bool, n uint) ([]float64, []float64) {
-	want, v := make([]float64, n), make([]float64, n)
+func scatterVolume[T Float](x, k []Real[T], s, ks, start, o [3]uint, sd StdDevs[T], circ bool, n uint) (want, v []float64) {
+	want, v = make([]float64, n), make([]float64, n)
 	for i, a := range x {
 		for j, b := range k {
 			ix, jx := uint(i), uint(j)

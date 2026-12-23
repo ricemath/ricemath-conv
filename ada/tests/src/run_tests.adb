@@ -7,6 +7,9 @@ with Conv_Tests;
 with Fixture_Tests;
 with Mode_Tests;
 with Part4_Tests;
+with Part5_Tests;
+with Part6_Tests;
+with Part7_Tests;
 with GNAT.OS_Lib;
 
 procedure Run_Tests is
@@ -24,6 +27,12 @@ procedure Run_Tests is
         new Fixture_Tests.Test_Case;
       Part_3 : constant AUnit.Test_Cases.Test_Case_Access :=
         new Mode_Tests.Test_Case;
+      Part_5 : constant AUnit.Test_Cases.Test_Case_Access :=
+        new Part5_Tests.Test_Case;
+      Part_6 : constant AUnit.Test_Cases.Test_Case_Access :=
+        new Part6_Tests.Test_Case;
+      Part_7 : constant AUnit.Test_Cases.Test_Case_Access :=
+        new Part7_Tests.Test_Case;
       Part_4 : constant AUnit.Test_Cases.Test_Case_Access :=
         new Part4_Tests.Test_Case;
    begin
@@ -31,6 +40,9 @@ procedure Run_Tests is
       Result.Add_Test (Part_2);
       Result.Add_Test (Part_3);
       Result.Add_Test (Part_4);
+      Result.Add_Test (Part_5);
+      Result.Add_Test (Part_6);
+      Result.Add_Test (Part_7);
       return Result;
    end Suite;
 

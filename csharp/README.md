@@ -5,11 +5,22 @@
 This library smooths measurements, finds pattern matches, and estimates a signal before filtering.
 It provides convolution, correlation, and regularized deconvolution of real samples.
 The assembly `RiceMath.Conv` for .NET 10 calls the native C library with source-generated P/Invoke.
-No third-party package is needed. Use a 64-bit runtime and a matching native library.
+No third-party package is needed. Use a 64-bit runtime.
 
 ## Install
 
-Build the native library, then the assembly, from a checkout:
+Add the package. It holds the native C library for each platform, so no C library is installed:
+
+```sh
+dotnet add package RiceMath.Conv
+```
+
+The package has no package dependency. It carries `runtimes/<rid>/native/` for these platforms:
+linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built
+(the release workflows `c-release.yml` and `release-ci.yml` build no Windows Arm target), so the
+package has no library for it. On that platform set `RICEMATH_CONV_LIB` to a library that you built.
+
+To build from a checkout instead, build the native library, then the assembly:
 
 ```sh
 cargo build --release -p ricemath-conv-capi
