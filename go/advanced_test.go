@@ -7,29 +7,12 @@ import (
 )
 
 func advancedData[T Float]() (y, k []Real[T]) {
-	k = make([]Real[T], 5)
-	total := 0.0
-	for i := range k {
-		d := float64(i) - 2
-		k[i].Value = T(math.Exp(-d * d / 2))
-		total += float64(k[i].Value)
-	}
-	for i := range k {
-		k[i].Value /= T(total)
-	}
-	x := make([]T, 64)
-	for i := range x {
-		x[i] = T(0.5 * math.Sin(0.2*float64(i)))
-		if i >= 20 && i < 30 {
-			x[i]++
-		}
-	}
-	y = make([]Real[T], 64)
+	y, k = make([]Real[T], 64), make([]Real[T], 5)
 	for i := range y {
-		for j, v := range k {
-			y[i].Value += T(v.Value * x[(i+64-j)%64])
-		}
-		y[i].Value += T(0.02 * math.Sin(2.9*float64(i*i)))
+		y[i].Value = T(i%7) - 2.25
+	}
+	for i := range k {
+		k[i].Value = T(1) / T(i+1)
 	}
 	return
 }
@@ -43,7 +26,7 @@ type advancedForm[T Float] struct {
 func advancedForms[T Float]() []advancedForm[T] {
 	nsr := make([]T, 64)
 	for i := range nsr {
-		nsr[i] = T(0.03 + float64(i%3)/100)
+		nsr[i] = T(0.03) + T(i%3)/100
 	}
 	return []advancedForm[T]{
 		{"wiener", func(y, k, o []Real[T], s []Complex[T]) (T, error) {

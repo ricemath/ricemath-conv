@@ -46,7 +46,40 @@ macro_rules! run {
  }
  }};
 }
+macro_rules! advanced {
+ ($t:ty,$kind:literal) => {{
+ let y:Vec<$t>=(0..64).map(|i| (i%7) as $t-2.25).collect();
+ let k:Vec<$t>=(0..5).map(|i| 1.0/(i+1) as $t).collect();
+ let sd:Vec<$t>=(0..64).map(|i| (i%4+1) as $t/1000.0).collect();
+ let nsr:Vec<$t>=(0..64).map(|i| 0.03+(i%3) as $t/100.0).collect();
+ let mut o=vec![0.0;64];let mut u=vec![0.0;64];let mut w=vec![0.0;128];
+ let mut sc=vec![Complex::ZERO;ricemath_conv::wiener_scratch_len(64).unwrap()];
+ for f in 0..4 {
+ let p=match f {
+ 0=>{wiener_deconvolve_u(&y,&k,20.0,&sd,&mut o,&mut u,&mut w,&mut sc).unwrap();0.0},
+ 1=>{wiener_deconvolve_nsr_u(&y,&k,&nsr,&sd,&mut o,&mut u,&mut w,&mut sc).unwrap();0.0},
+ 2=>ricemath_conv::lcurve::tikhonov_lcurve_u(&y,&k,&sd,&mut o,&mut u,&mut w,&mut sc).unwrap(),
+ _=>{let(g,s)=tikhonov_gcv_u(&y,&k,0.1,&sd,&mut w,&mut sc).unwrap();o[0]=g;u[0]=s;0.0}
+ };
+ for i in 0..if f==3{1}else{64} {println!("{} {} {} {} {} {}",$kind,f,p,i,o[i],u[i]);}
+ }
+ let x:Vec<$t>=(0..24).map(|i| (i%7) as $t-2.25).collect();
+ let k:Vec<$t>=(0..12).map(|i| (i%5) as $t/4.0-0.5).collect();
+ let sx:Vec<$t>=(0..24).map(|i| (i%3+1) as $t/32.0).collect();
+ let sk:Vec<$t>=(0..12).map(|i| (i%2+1) as $t/64.0).collect();
+ for (mi,m) in [Mode::Full,Mode::Same,Mode::Valid].into_iter().enumerate(){
+ let n=ricemath_conv::volume::output_len_3d([2,3,4],[2,2,3],m).unwrap();
+ let mut o=vec![0.0;n];let mut u=vec![0.0;n];
+ let mut w=vec![0.0;ricemath_conv::volume::u3_work_len([2,3,4],[2,2,3],m).unwrap()];
+ ricemath_conv::volume::convolve_3d_u(&x,[2,3,4],&k,[2,2,3],StdDevs{std_dev:&sx,std_dev_k:&sk},m,&mut o,&mut u,&mut w).unwrap();
+ for i in 0..n{println!("{} {} 0 {} {} {}",$kind,mi+4,i,o[i],u[i]);}
+ }
+ let mut o=vec![0.0;24];ricemath_conv::volume::circular_convolve_3d(&x,[2,3,4],&k,[2,2,3],&mut o).unwrap();
+ for i in 0..24{println!("{} 7 0 {} {} 0",$kind,i,o[i]);}
+ }};
+}
 fn main(){
+ advanced!(f64,"advanced64");advanced!(f32,"advanced32");
  run!(f64);run!(f32);
  for nk in [31,32,33,70] {
  let x:Vec<i64>=(0..107).map(|i| (i%7-3)*(1_i64<<51)).collect();
@@ -186,4 +219,73 @@ func TestOneDimensionalRustReference(t *testing.T) {
 	compareReference[float64](t, fields, "f64")
 	compareReference[float32](t, fields, "f32")
 	compareExactReference(t, fields)
+	compareAdvancedReference[float64](t, fields, "advanced64")
+	compareAdvancedReference[float32](t, fields, "advanced32")
+}
+
+// Rust reference rows are produced at runtime, never typed or stored as fixtures.
+func compareAdvancedReference[T Float](t *testing.T, rows [][]string, kind string) {
+	t.Helper()
+	y, k := advancedData[T]()
+	sc := make([]Complex[T], must(WienerScratchLen(64)))
+	var count int
+	for fi := range 8 {
+		o, u, w := make([]Real[T], 64), make([]Real[T], 64), make([]Real[T], 300)
+		p := T(0)
+		n := uint(64)
+		sd := make([]Real[T], 64)
+		for i := range sd {
+			sd[i].Value = T(i%4+1) / 1000
+		}
+		switch {
+		case fi < 3:
+			p = must(advancedForms[T]()[fi].measured(y, k, sd, o, u, w, sc))
+		case fi == 3:
+			var err error
+			o[0].Value, u[0].Value, err = TikhonovGcvU(y, k, T(0.1), sd, w, sc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			n = 1
+		default:
+			x, k := make([]Real[T], 24), make([]Real[T], 12)
+			sx, sk := make([]Real[T], 24), make([]Real[T], 12)
+			for i := range x {
+				x[i].Value = T(i%7) - 2.25
+				sx[i].Value = T(i%3+1) / 32
+			}
+			for i := range k {
+				k[i].Value = T(i%5)/4 - 0.5
+				sk[i].Value = T(i%2+1) / 64
+			}
+			if fi == 7 {
+				n = must(CircularConvolve3d[T](x, [3]uint{2, 3, 4}, k, [3]uint{2, 2, 3}, o))
+			} else {
+				n = must(Convolve3dU(x, [3]uint{2, 3, 4}, k, [3]uint{2, 2, 3}, StdDevs[T]{sx, sk}, Mode(fi-4), o, u, w))
+			}
+		}
+		seen := 0
+		for _, r := range rows {
+			if r[0] != kind || r[1] != strconv.Itoa(fi) {
+				continue
+			}
+			i := must(strconv.Atoi(r[3]))
+			for j, got := range []T{p, o[i].Value, u[i].Value} {
+				want := num(r[[]int{2, 4, 5}[j]])
+				tol := 5e-10
+				if is32[T]() {
+					tol = 3e-5
+				}
+				if math.Abs(float64(got)-want) > tol*(1+math.Abs(want)) {
+					t.Fatalf("%s/%d/%d: %g vs %g", kind, fi, i, got, want)
+				}
+			}
+			seen++
+		}
+		if seen != int(n) {
+			t.Fatal(fi, seen, n)
+		}
+		count += seen
+	}
+	t.Logf("%s: %d advanced Rust reference rows", kind, count)
 }
