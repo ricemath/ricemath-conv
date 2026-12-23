@@ -415,7 +415,7 @@ package body Part6_Tests is
       Names ("output");
       S.Real_Samples.Process (Fir, X, Y, R);
       Assert (R.Ok and then R.Value = 2, "process");
-      S.Real_Samples.Flush (Fir, Em, R);
+      S.Real_Samples.Flush (Fir, Y (1 .. 0), R);
       Names ("output");
       Assert (H = [2.0], "a short flush output keeps the state");
    end Test_Direct_Fir_Errors;
