@@ -1,6 +1,7 @@
 //! Bitwise scalar regression and an opt-in direct convolution timing check.
 use core::hint::black_box;
-use std::time::{Duration, Instant};
+use core::time::Duration;
+use std::time::Instant;
 
 use ricemath_conv::direct::{convolve, correlate};
 use ricemath_conv::{Complex, Float, Mode, Sample, output_len};
@@ -68,7 +69,7 @@ macro_rules! bit_cases {
     ($name:ident, $t:ty) => {
         #[test]
         fn $name() {
-            let values: [$t; 12] = [
+            let values: [$t; 16] = [
                 0.0,
                 -0.0,
                 0.1,
@@ -81,6 +82,10 @@ macro_rules! bit_cases {
                 <$t>::NEG_INFINITY,
                 <$t>::NAN,
                 -<$t>::NAN,
+                <$t>::from_bits(<$t>::NAN.to_bits() | 1),
+                <$t>::from_bits(<$t>::NAN.to_bits() | 17),
+                <$t>::MAX,
+                -<$t>::MAX,
             ];
             for nx in [1, 15, 16, 17, 31, 32, 33, 65, 97] {
                 for nk in [1, 2, 15, 16, 17, 32, 64, 99] {
@@ -100,6 +105,9 @@ macro_rules! bit_cases {
                     check(&cx, &ck, |a: $t, b| a.to_bits() == b.to_bits());
                 }
             }
+            let x: Vec<$t> = (0..97).map(|i| values[i % values.len()]).collect();
+            let k: Vec<$t> = (0..33).map(|i| values[(i + 9) % values.len()]).collect();
+            check(&x, &k, |a: $t, b| a.to_bits() == b.to_bits());
             // Place each exceptional value in isolation and in both operands.
             for v in values {
                 let mut x = vec![0.25; 97];

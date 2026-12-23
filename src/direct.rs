@@ -22,7 +22,7 @@
 
 use crate::error::Error;
 use crate::mode::{Mode, check_linear};
-use crate::sample::Sample;
+use crate::sample::{Sample, all_finite};
 
 /// The direct sum of full output `t`; `correlate` uses the kernel `conj(k[nk - 1 - j])`.
 fn sum<S: Sample>(x: &[S], k: &[S], t: usize, correlate: bool) -> S {
@@ -62,6 +62,14 @@ fn run<S: Sample>(
     correlate: bool,
 ) -> Result<usize, Error> {
     let (start, n) = check_linear(x.len(), k.len(), mode, out.len())?;
+    // Scalar and vector instructions can select different NaN payloads. Keep the
+    // original loop for non-finite samples, including correlations of complex NaNs.
+    if !all_finite(x) || !all_finite(k) {
+        for (i, o) in out.iter_mut().take(n).enumerate() {
+            *o = sum(x, k, start + i, correlate);
+        }
+        return Ok(n);
+    }
     let outputs = out.get_mut(..n).unwrap_or(&mut []);
     // Only the middle has the same kernel range for every output in a block.
     let head_len = (k.len() - 1).saturating_sub(start).min(n);
