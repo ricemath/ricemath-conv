@@ -1,1 +1,2 @@
 Removed temporary bench test; running gate to finish.
+- 2026-12-23T11:06:09Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_conv.gpr, ada/src/ricemath_conv-real_types.ads, ada/src/ricemath_conv.adb, ada/src/ricemath_conv.ads, ada/tests/format_tests.gpr, ada/tests/ricemath_conv_tests.gpr, ada/tests/src/conv_tests.adb, ada/tests/src/conv_tests.ads.
