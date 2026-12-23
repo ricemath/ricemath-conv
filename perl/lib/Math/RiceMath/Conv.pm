@@ -49,31 +49,51 @@ my @TABLE = (
     [ 'wiener_deconvolve_nsr', [qw(y k nsr out scratch)],  [qw(y k nsr scratch out)] ],
     [ 'tikhonov_gcv',          [qw(y k lambda scratch)] ],
     [ 'richardson_lucy',       [qw(y k iterations out scratch)], [qw(y k iterations scratch out)] ],
+    [ 'u_work_len', [qw(nx nk mode)] ],
+    [ 'convolve_u', [qw(x k std_dev std_dev_k mode out_std work out)] ],
+    [ 'correlate_u', [qw(x k std_dev std_dev_k mode out_std work out)] ],
+    [ 'fftconvolve_u', [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
+    [ 'fftcorrelate_u', [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
+    [ 'oaconvolve_u', [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
+    [ 'oacorrelate_u', [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
+    [ 'circular_convolve_u', [qw(x k std_dev std_dev_k out_std work out)] ],
+    [ 'circular_correlate_u', [qw(x k std_dev std_dev_k out_std work out)] ],
+    [ 'wiener_deconvolve_u', [qw(y k snr std_dev out_std work scratch out)] ],
+    [ 'wiener_deconvolve_nsr_u', [qw(y k nsr std_dev out_std work scratch out)] ],
+    [ 'tikhonov_lcurve_u', [qw(y k std_dev out_std work scratch out)] ],
+    [ 'tikhonov_lcurve', [qw(y k scratch out)] ],
+    [ 'tikhonov_gcv_u', [qw(y k lambda std_dev work scratch)] ],
+    [ 'output_len_3d', [qw(shape k_shape mode)] ],
+    [ 'u3_work_len', [qw(shape k_shape mode)] ],
+    [ 'circular_convolve_3d', [qw(x shape k k_shape out)] ],
+    [ 'convolve_3d', [qw(x shape k k_shape mode out)] ],
+    [ 'convolve_3d_u', [qw(x shape k k_shape std_dev std_dev_k mode out_std work out)] ],
+    [ 'exact_scratch_len', [qw(nx nk)] ],
 );
-my %ARRAY = map { $_ => 1 } qw(x y k nsr out scratch history lens shape lane);
+my %ARRAY = map { $_ => 1 } qw(x y k nsr out scratch history lens shape k_shape lane std_dev std_dev_k out_std work);
 my %SIZE  = ( f64 => [ 'd', 8 ], f32 => [ 'f', 4 ] );
 my %BITS  = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
 sub _buffer {
     my ( $name, $value, $type, $keep, $real_scratch ) = @_;
     my ( $fmt, $size ) = @{ $SIZE{$type} };
-    ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $name =~ /\A(?:lens|shape)\z/x;
+    ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $name =~ /\A(?:lens|shape|k_shape)\z/x;
     my $count = scalar @{$value};
-    croak 'shape must contain two dimensions' if $name eq 'shape' && $count != 2;
+    croak 'shape must contain two dimensions' if $name =~ /\A(?:shape|k_shape)\z/x && $count < 2;
     my $cells = $name eq 'scratch' && !$real_scratch ? 2 * $count : $count;
     $keep->{$name} = (
-        $name =~ /\A(?:x|y|k|nsr|history|lens|shape)\z/x
+        $name =~ /\A(?:x|y|k|nsr|history|lens|shape|k_shape|std_dev|std_dev_k)\z/x
         ? pack( "${fmt}*", @{$value} )
         : "\0" x ( $cells * $size )
     ) . ( "\0" x 16 );
     require FFI::Platypus::Buffer;
     my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $keep->{$name} );
-    return $name eq 'shape' ? ($pointer) : ( $pointer, $count );
+    return $name =~ /\A(?:shape|k_shape)\z/x ? ($pointer) : ( $pointer, $count );
 }
 
 sub _types {
     my ( $name, $real ) = @_;
-    return ('opaque')             if $name eq 'shape';
+    return ('opaque')             if $name =~ /\A(?:shape|k_shape)\z/x;
     return ( 'opaque', 'size_t' ) if $ARRAY{$name};
     return 'sint32'               if $name =~ /\A(?:mode|method|complex|finite)\z/x;
     return $real                  if $name =~ /\A(?:snr|lambda)\z/x;
@@ -101,28 +121,30 @@ sub _make {
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
     my $real   = $type eq 'f32' ? 'float' : 'double';
     my @types  = map { _types( $_, $real ) } @{$order};
-    my %result = ( choose_method => 'sint32*', tikhonov_gcv => "$real*" );
+    my %result = ( choose_method => 'sint32*', tikhonov_gcv => "$real*", tikhonov_lcurve => "$real*", tikhonov_lcurve_u => "$real*" );
     my $result = $result{$name} // 'size_t*';
     my $call;
     return sub {
         croak "$name takes " . scalar @{$names} . ' arguments' if @_ != @{$names};
         my %arg;
         @arg{ @{$names} } = @_;
-        $call //= Math::RiceMath::Conv::FFI::function( $c_name, [ @types, $result, 'detail_t' ] );
-        my ( %keep, $written );
+        $call //= Math::RiceMath::Conv::FFI::function( $c_name, [ @types, $result, ($name eq 'tikhonov_gcv_u' ? ("$real*") : ()), 'detail_t' ] );
+        my ( %keep, $written, $score_std );
         my @call = map {
             $ARRAY{$_}
-                ? _buffer( $_, $arg{$_}, $type, \%keep, $name eq 'richardson_lucy' )
+                ? _buffer( $_, $arg{$_}, $type, \%keep, $name eq 'richardson_lucy' || $name =~ /_u\z/x )
                 : $arg{$_}
         } @{$order};
         my $detail = Math::RiceMath::Conv::FFI::Detail->new;
-        my $code   = $call->call( @call, \$written, $detail );
+        my $code   = $call->call( @call, \$written, ($name eq 'tikhonov_gcv_u' ? (\$score_std) : ()), $detail );
         _throw( $detail, $code ) if $code != 0;
+        @{ $arg{out_std} } = unpack "$SIZE{$type}[0]" . scalar( @{ $arg{out_std} } ), $keep{out_std} if $arg{out_std};
         @{ $arg{out} } = unpack "$SIZE{$type}[0]$written", $keep{out} if $arg{out};
         if ( $arg{history} ) {
             my $n = scalar @{ $arg{history} };
             @{ $arg{history} } = unpack "$SIZE{$type}[0]$n", $keep{history};
         }
+        return [ $written, $score_std ] if $name eq 'tikhonov_gcv_u';
         return $written;
     };
 }
