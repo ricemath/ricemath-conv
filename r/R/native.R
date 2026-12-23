@@ -410,3 +410,61 @@ conv_c_convolve_exact <- function(x, nx, k, nk, scratch, nscratch, out_lo, out_h
 conv_c_error_kind <- function(code) .Call(rmr_native, 102L, list(code))
 conv_c_error_kind_name <- function(code) .Call(rmr_native, 103L, list(code))
 conv_c_version <- function() .Call(rmr_native, 104L, list())
+
+# High-level uncertainty calls allocate work buffers and preserve ordinary values.
+uncertain <- function(name, single, x, k, mode, std_dev, std_dev_k = 0, ...) {
+  flag(single, "single")
+  validate_sd <- function(v, n) {
+    if (!is.numeric(v) || !(length(v) %in% c(1L, n)) ||
+        any(!is.finite(v)) || any(v < 0)) fail("std_dev", "invalid standard uncertainties")
+    as.double(v)
+  }
+  sx <- validate_sd(std_dev, length(x))
+  sk <- validate_sd(std_dev_k, length(k))
+  suffix <- if (single) "_f32" else ""
+  get_c <- function(n) get(paste0("conv_c_", n, suffix), mode = "function")
+  inverse <- startsWith(name, "wiener") || startsWith(name, "tikhonov")
+  n <- if (inverse || startsWith(name, "circular")) length(x) else {
+    size(0L, single, length(x), length(k), mode)
+  }
+  args <- list()
+  args[[if (inverse) "y" else "x"]] <- samples(x, "x")
+  args[[if (inverse) "ny" else "nx"]] <- length(x)
+  args$k <- samples(k, "k"); args$nk <- length(k)
+  args$std_dev <- sx; args$nstd_dev <- length(sx)
+  if (!inverse) {
+    args$std_dev_k <- sk; args$nstd_dev_k <- length(sk)
+    if (!startsWith(name, "circular")) args$mode <- mode
+  }
+  args$out_std <- double(n); args$nout_std <- n
+  args$work <- double(8 * (length(x) + length(k) + n) + 16)
+  args$nwork <- length(args$work)
+  if (inverse || startsWith(name, "fft") || startsWith(name, "oa")) {
+    ns <- if (inverse) conv_wiener_scratch_len(length(x)) else {
+      max(conv_fft_scratch_len(length(x), length(k)), conv_oa_scratch_len(length(x), length(k)))
+    }
+    args$scratch <- double(ns); args$nscratch <- ns
+  }
+  args$out <- double(n); args$nout <- n; args$written <- 0
+  extra <- list(...)
+  if (name == "wiener_deconvolve") args$snr <- extra$snr
+  if (name == "wiener_deconvolve_nsr") {
+    args$nsr <- as.double(extra$nsr); args$nnsr <- length(extra$nsr)
+  }
+  if (name == "tikhonov_gcv") {
+    args$lambda <- extra$lambda; args$score <- 0; args$score_std <- 0
+  }
+  if (name == "tikhonov_lcurve") args$lambda <- 0
+  fun <- get_c(paste0(name, "_u"))
+  result <- do.call(fun, args[names(formals(fun))])
+  if (name == "tikhonov_gcv") return(list(value = result$score, std_dev = result$score_std))
+  list(value = result$out, std_dev = result$out_std, lambda = result$lambda)
+}
+
+conv_tikhonov_lcurve <- function(y, k, single = FALSE, std_dev = NULL) {
+  if (!is.null(std_dev)) return(uncertain("tikhonov_lcurve", single, y, k, 0, std_dev))
+  fun <- if (single) conv_c_tikhonov_lcurve_f32 else conv_c_tikhonov_lcurve
+  n <- length(y); ns <- conv_wiener_scratch_len(n)
+  result <- fun(as.double(y), n, as.double(k), length(k), double(ns), ns, double(n), n, 0)
+  list(value = result$out, lambda = result$lambda)
+}

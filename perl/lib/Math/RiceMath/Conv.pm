@@ -125,6 +125,7 @@ sub _make {
     my $result = $result{$name} // 'size_t*';
     my $call;
     return sub {
+        return _with_uncertainty($name, $names, $type, @_) if @_ == @{$names} + 1;
         croak "$name takes " . scalar @{$names} . ' arguments' if @_ != @{$names};
         my %arg;
         @arg{ @{$names} } = @_;
@@ -191,34 +192,26 @@ sub convolve_exact {
 }
 push @EXPORT_OK, qw(error_kind error_kind_name version convolve_exact);
 
-# The final options hash adds uncertainty without changing existing call forms.
-for my $row (@TABLE) {
-    my ($name, $names) = @{$row};
-    next if $name =~ /_u\z/x;
-    for my $suffix (q{}, '_f32') {
-        my $u = __PACKAGE__->can($name . '_u' . $suffix);
-        next if !$u;
-        my $plain = __PACKAGE__->can($name . $suffix);
-        my ($urow) = grep { $_->[0] eq $name . '_u' } @TABLE;
-        *{qualify_to_ref($name . $suffix, __PACKAGE__)} = sub {
-            return $plain->(@_) if @_ == @{$names};
-            croak 'expected final options hash with std_dev' if @_ != @{$names} + 1 || ref($_[-1]) ne 'HASH';
-            my @values = @_;
-            my $options = pop @values;
-            my %arg;
-            @arg{@{$names}} = @values;
-            croak 'std_dev is required' if !exists $options->{std_dev};
-            $arg{std_dev} = ref($options->{std_dev}) ? $options->{std_dev} : [$options->{std_dev}];
-            my $sk = $options->{std_dev_k} // 0;
-            $arg{std_dev_k} = ref($sk) ? $sk : [$sk];
-            my $n = $arg{out} ? scalar @{$arg{out}} : 1;
-            $arg{out_std} = [(0) x $n];
-            my $nx = scalar @{ $arg{x} // $arg{y} };
-            $arg{work} = [(0) x (4 * $nx + 4 * @{$arg{k}} + 2 * $n + 16)];
-            my $result = $u->(@arg{@{$urow->[1]}});
-            return { value => $arg{out} // $result->[0], std_dev => $arg{out_std}, result => $result };
-        };
-    }
+sub _with_uncertainty {
+    my ($name, $names, $type, @values) = @_;
+    my $options = pop @values;
+    croak 'expected final options hash with std_dev' if ref($options) ne 'HASH';
+    my %arg;
+    @arg{@{$names}} = @values;
+    croak 'std_dev is required' if !exists $options->{std_dev};
+    $arg{std_dev} = ref($options->{std_dev}) ? $options->{std_dev} : [$options->{std_dev}];
+    my $sk = $options->{std_dev_k} // 0;
+    $arg{std_dev_k} = ref($sk) ? $sk : [$sk];
+    my $n = $arg{out} ? scalar @{$arg{out}} : 1;
+    $arg{out_std} = [(0) x $n];
+    my $nx = scalar @{ $arg{x} // $arg{y} };
+    $arg{work} = [(0) x (4 * $nx + 4 * @{$arg{k}} + 2 * $n + 16)];
+    my ($row) = grep { $_->[0] eq $name . '_u' } @TABLE;
+    croak 'std_dev is unavailable for this function' if !$row;
+    my $u = __PACKAGE__->can($name . '_u' . ($type eq 'f32' ? '_f32' : q{}));
+    my $result = $u->(@arg{@{$row->[1]}});
+    return { value => $arg{out} // $result->[0],
+             std_dev => $name eq 'tikhonov_gcv' ? $result->[1] : $arg{out_std}, result => $result };
 }
 
 1;
