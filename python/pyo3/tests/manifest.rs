@@ -176,7 +176,7 @@ fn python_check(source: &str) -> Outcome {
 #[test]
 fn python_header_coverage() -> Outcome {
     python_check(
-        r#"
+        r"
 import re
 from pathlib import Path
 import pyrmathconv as rc
@@ -189,7 +189,7 @@ assert rc.exact_scratch_len(2, 2) > 0
 assert rc.output_len_3d((1, 2, 2), (1, 1, 1), 0) == 4
 assert rc.u3_work_len((1, 2, 2), (1, 1, 1), 0) > 0
 assert rc.u_work_len(2, 2, 0) > 0
-"#,
+",
     )
 }
 
@@ -197,7 +197,7 @@ assert rc.u_work_len(2, 2, 0) > 0
 #[test]
 fn python_uncertainty_parity() -> Outcome {
     python_check(
-        r#"
+        r"
 import array
 import pyrmathconv as rc
 from pyrmathconv._transforms import LINEAR, NONLINEAR
@@ -228,7 +228,7 @@ for suffix, code in (('', 'd'), ('_f32', 'f')):
         _, zero = fn(**args, std_dev=0.)
         assert all(v == 0 for v in (zero if isinstance(zero,list) else [zero])), name
         fn(**args, std_dev=[.01] * len(x))
-"#,
+",
     )
 }
 
@@ -236,7 +236,7 @@ for suffix, code in (('', 'd'), ('_f32', 'f')):
 #[test]
 fn python_invalid_uncertainty() -> Outcome {
     python_check(
-        r#"
+        r"
 import array
 import pyrmathconv as rc
 from pyrmathconv._transforms import LINEAR, NONLINEAR
@@ -254,7 +254,7 @@ for name in (*LINEAR, *NONLINEAR):
         try: getattr(rc,name)(**args, std_dev=bad)
         except ValueError as e: assert 'std_dev' in str(e), (name,e)
         else: raise AssertionError(name)
-"#,
+",
     )
 }
 
@@ -262,7 +262,7 @@ for name in (*LINEAR, *NONLINEAR):
 #[test]
 fn python_fixture_parity() -> Outcome {
     python_check(
-        r#"
+        r"
 import array, math, sys
 from pathlib import Path
 import pyrmathconv as rc
@@ -309,7 +309,7 @@ for shape in ((1,1,2),(1,2,1),(2,1,1)):
     assert rc.convolve_3d([1.,2.],shape,[3.],(1,1,1),0,out) == 2
     assert list(out) == [3.,6.]
     assert rc.circular_convolve_3d([1.,2.],shape,[3.],(1,1,1),out) == 2
-"#,
+",
     )
 }
 
@@ -317,7 +317,7 @@ for shape in ((1,1,2),(1,2,1),(2,1,1)):
 #[test]
 fn python_propagation_references() -> Outcome {
     python_check(
-        r#"
+        r"
 import array, math, random, statistics
 import pyrmathconv as rc
 out = array.array('d',[0.])*3
@@ -361,7 +361,7 @@ scratch = array.array('d',[0.])*64
 score, uncertainty = rc.tikhonov_gcv(y,k,.1,scratch,std_dev=1e-4)
 samples = [rc.tikhonov_gcv([v+rng.gauss(0,1e-4) for v in y],k,.1,scratch) for _ in range(1500)]
 assert abs(statistics.stdev(samples)/uncertainty-1)<.08
-"#,
+",
     )
 }
 
@@ -369,7 +369,7 @@ assert abs(statistics.stdev(samples)/uncertainty-1)<.08
 #[test]
 fn python_documented_api() -> Outcome {
     python_check(
-        r#"
+        r"
 from pathlib import Path
 from pyrmathconv._transforms import LINEAR, NONLINEAR
 page = Path('docs/pages/python.md').read_text()
@@ -378,7 +378,7 @@ for name in (*LINEAR,*NONLINEAR,'convolve_exact','circular_convolve_3d','convolv
 assert 'Independent sample errors' in page
 assert 'first-derivative propagation for nonlinear functions' in page
 exec(page.split('```python\n')[1].split('```')[0])
-"#,
+",
     )
 }
 
@@ -386,7 +386,7 @@ exec(page.split('```python\n')[1].split('```')[0])
 #[test]
 fn python_completion_guardrails() -> Outcome {
     python_check(
-        r#"
+        r"
 import array, importlib
 from concurrent.futures import ThreadPoolExecutor
 import pyrmathconv as rc
@@ -399,6 +399,6 @@ def run(i):
 expected = [run(i) for i in range(24)]
 with ThreadPoolExecutor(max_workers=4) as pool:
     assert list(pool.map(run, range(24))) == expected
-"#,
+",
     )
 }
