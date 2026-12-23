@@ -211,7 +211,9 @@ mod tests {
     }
 }
 
-#[cfg(test)]
+// Needs `std` (Vec, Instant, println), so it is built only with the `std` feature; the crate is
+// `no_std` without it, and the no_std test run skips these bit comparisons.
+#[cfg(all(test, feature = "std"))]
 mod packed_tests {
     use super::{fft, reverse_low_bits, twiddles};
     use crate::complex::Complex;
