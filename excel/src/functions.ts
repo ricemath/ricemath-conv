@@ -1,3 +1,4 @@
+import { ConvError, STATUS } from "../../wasm/js/conv.js";
 import { call, engine, integer } from "./engine.ts";
 
 /**
@@ -291,3 +292,320 @@ export const tikhonov_gcv = (y: Range, k: Range, lambda: number): number =>
  * @returns Estimated sample column. */
 export const richardson_lucy = (y: Range, k: Range, iterations: number): Range =>
   samples(() => f64().richardsonLucy(y.flat(), k.flat(), idx(iterations, "iterations")));
+interface Pairs {
+  value: number[];
+  stdDev: number[];
+}
+const sdArg = (value: Range): number[] => value.flat();
+const pairs = (r: Pairs): Range => r.value.map((v, i) => [v, r.stdDev[i] ?? 0]);
+const linearU = (
+  member: LinearMember,
+  x: Range,
+  k: Range,
+  mode: number,
+  sd: Range,
+  sdk: Range,
+): Range =>
+  call(() =>
+    pairs(
+      f64()[member](x.flat(), k.flat(), modeCode(mode), {
+        stdDev: sdArg(sd),
+        stdDevK: sdArg(sdk),
+      }) as Pairs,
+    ),
+  );
+const circularU = (
+  member: "circularConvolve" | "circularCorrelate",
+  x: Range,
+  k: Range,
+  sd: Range,
+  sdk: Range,
+): Range =>
+  call(() => pairs(f64()[member](x.flat(), k.flat(), { stdDev: sdArg(sd), stdDevK: sdArg(sdk) })));
+/** Compute direct convolution with standard uncertainties.
+ * @customfunction CONVOLVE_U
+ * @param x Nonempty signal samples in row order, IEEE doubles.
+ * @param k Nonempty kernel samples in row order, IEEE doubles.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
+ * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
+ * @returns Two columns: value in sample product units, standard uncertainty. */
+export const convolve_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("convolve", x, k, mode, std_dev, std_dev_k);
+/** Compute direct correlation with standard uncertainties.
+ * @customfunction CORRELATE_U
+ * @param x Nonempty signal samples in row order, IEEE doubles.
+ * @param k Nonempty kernel samples in row order, IEEE doubles.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
+ * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
+ * @returns Two columns: value in sample product units, standard uncertainty. */
+export const correlate_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("correlate", x, k, mode, std_dev, std_dev_k);
+/** Compute FFT convolution with standard uncertainties.
+ * @customfunction FFTCONVOLVE_U
+ * @param x Nonempty signal samples in row order, IEEE doubles.
+ * @param k Nonempty kernel samples in row order, IEEE doubles.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
+ * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
+ * @returns Two columns: value in sample product units, standard uncertainty. */
+export const fftconvolve_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("fftconvolve", x, k, mode, std_dev, std_dev_k);
+/** Compute FFT correlation with standard uncertainties.
+ * @customfunction FFTCORRELATE_U
+ * @param x Nonempty signal samples in row order, IEEE doubles.
+ * @param k Nonempty kernel samples in row order, IEEE doubles.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
+ * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
+ * @returns Two columns: value in sample product units, standard uncertainty. */
+export const fftcorrelate_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("fftcorrelate", x, k, mode, std_dev, std_dev_k);
+/** Compute overlap-add convolution with standard uncertainties.
+ * @customfunction OACONVOLVE_U
+ * @param x Nonempty signal samples in row order, IEEE doubles.
+ * @param k Nonempty kernel samples in row order, IEEE doubles.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
+ * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
+ * @returns Two columns: value in sample product units, standard uncertainty. */
+export const oaconvolve_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("oaconvolve", x, k, mode, std_dev, std_dev_k);
+/** Compute overlap-add correlation with standard uncertainties.
+ * @customfunction OACORRELATE_U
+ * @param x Nonempty signal samples in row order, IEEE doubles.
+ * @param k Nonempty kernel samples in row order, IEEE doubles.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.
+ * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
+ * @returns Two columns: value in sample product units, standard uncertainty. */
+export const oacorrelate_u = (
+  x: Range,
+  k: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range => linearU("oacorrelate", x, k, mode, std_dev, std_dev_k);
+/** Compute circular convolution with standard uncertainties.
+ * @customfunction CIRCULAR_CONVOLVE_U
+ * @param x Nonempty signal samples in row order, IEEE doubles.
+ * @param k Kernel samples, length 1..x length.
+ * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
+ * @returns Two columns: value in sample product units, standard uncertainty. */
+export const circular_convolve_u = (x: Range, k: Range, std_dev: Range, std_dev_k: Range): Range =>
+  circularU("circularConvolve", x, k, std_dev, std_dev_k);
+/** Compute circular correlation with standard uncertainties.
+ * @customfunction CIRCULAR_CORRELATE_U
+ * @param x Nonempty signal samples in row order, IEEE doubles.
+ * @param k Kernel samples, length 1..x length.
+ * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
+ * @returns Two columns: value in sample product units, standard uncertainty. */
+export const circular_correlate_u = (x: Range, k: Range, std_dev: Range, std_dev_k: Range): Range =>
+  circularU("circularCorrelate", x, k, std_dev, std_dev_k);
+/** Estimate a circularly blurred signal with standard uncertainties.
+ * @customfunction WIENER_DECONVOLVE_U
+ * @param y Observed samples, nonempty power-of-two length, in row order.
+ * @param k Kernel samples, length 1..y length.
+ * @param snr Signal-to-noise ratio, finite and positive, unitless.
+ * @param std_dev Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @returns Two columns: estimated sample, standard uncertainty (first-derivative propagation). */
+export const wiener_deconvolve_u = (y: Range, k: Range, snr: number, std_dev: Range): Range =>
+  call(() => pairs(f64().wienerDeconvolve(y.flat(), k.flat(), snr, { stdDev: sdArg(std_dev) })));
+/** Estimate with noise-to-signal ratios and standard uncertainties.
+ * @customfunction WIENER_DECONVOLVE_NSR_U
+ * @param y Observed samples, nonempty power-of-two length, in row order.
+ * @param k Kernel samples, length 1..y length.
+ * @param nsr Unitless finite positive ratios, exactly y length.
+ * @param std_dev Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @returns Two columns: estimated sample, standard uncertainty (first-derivative propagation). */
+export const wiener_deconvolve_nsr_u = (y: Range, k: Range, nsr: Range, std_dev: Range): Range =>
+  call(() =>
+    pairs(f64().wienerDeconvolveNsr(y.flat(), k.flat(), nsr.flat(), { stdDev: sdArg(std_dev) })),
+  );
+/** Return the circular Tikhonov GCV score with its standard uncertainty.
+ * @customfunction TIKHONOV_GCV_U
+ * @param y Observed samples, nonempty power-of-two length, in row order.
+ * @param k Kernel samples, length 1..y length.
+ * @param lambda Regularization parameter, finite and positive, in squared kernel units.
+ * @param std_dev Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @returns One row of two cells: score and standard uncertainty, squared observed sample units. */
+export const tikhonov_gcv_u = (y: Range, k: Range, lambda: number, std_dev: Range): Range =>
+  call(() => {
+    const r = f64().tikhonovGcv(y.flat(), k.flat(), lambda, { stdDev: sdArg(std_dev) });
+    return [[r.value, r.stdDev]];
+  });
+/** Choose lambda by the L-curve and deconvolve.
+ * @customfunction TIKHONOV_LCURVE
+ * @param y Observed samples, nonempty power-of-two length, in row order.
+ * @param k Kernel samples, length 1..y length.
+ * @returns Column: the chosen lambda (squared kernel units) first, then the estimated samples. */
+export const tikhonov_lcurve = (y: Range, k: Range): Range =>
+  call(() => {
+    const r = f64().tikhonovLcurve(y.flat(), k.flat());
+    return [[r.lambda], ...r.value.map((v) => [v])];
+  });
+/** Choose lambda by the L-curve and deconvolve, with standard uncertainties.
+ * @customfunction TIKHONOV_LCURVE_U
+ * @param y Observed samples, nonempty power-of-two length, in row order.
+ * @param k Kernel samples, length 1..y length.
+ * @param std_dev Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @returns Two columns: first row is lambda and 0 (lambda has no reported uncertainty); then estimate and standard uncertainty. */
+export const tikhonov_lcurve_u = (y: Range, k: Range, std_dev: Range): Range =>
+  call(() => {
+    const r = f64().tikhonovLcurve(y.flat(), k.flat(), { stdDev: sdArg(std_dev) });
+    return [[r.lambda, 0], ...pairs(r)];
+  });
+const triple = (shape: Range, name: string): number[] => {
+  const values = shape.flat();
+  idx(values.length, name, 3, 3);
+  return values.map((n) => idx(n, name));
+};
+/** Compute row-major 3-D linear convolution.
+ * @customfunction CONVOLVE_3D
+ * @param x Nonempty signal samples in row-major order, IEEE doubles.
+ * @param shape Three signal dimensions in samples, product equal to x length.
+ * @param k Nonempty kernel samples in row-major order, IEEE doubles.
+ * @param k_shape Three kernel dimensions in samples, product equal to k length.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid.
+ * @returns Column in row-major order, in sample product units. */
+export const convolve_3d = (
+  x: Range,
+  shape: Range,
+  k: Range,
+  k_shape: Range,
+  mode: number,
+): Range =>
+  samples(() =>
+    f64().convolve3d(
+      x.flat(),
+      triple(shape, "shape"),
+      k.flat(),
+      triple(k_shape, "k_shape"),
+      modeCode(mode),
+    ),
+  );
+/** Compute row-major 3-D linear convolution with standard uncertainties.
+ * @customfunction CONVOLVE_3D_U
+ * @param x Nonempty signal samples in row-major order, IEEE doubles.
+ * @param shape Three signal dimensions in samples, product equal to x length.
+ * @param k Nonempty kernel samples in row-major order, IEEE doubles.
+ * @param k_shape Three kernel dimensions in samples, product equal to k length.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid.
+ * @param std_dev Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.
+ * @param std_dev_k Kernel standard uncertainty: one number or one per sample; use 0 for none.
+ * @returns Two columns: value in sample product units, standard uncertainty. */
+export const convolve_3d_u = (
+  x: Range,
+  shape: Range,
+  k: Range,
+  k_shape: Range,
+  mode: number,
+  std_dev: Range,
+  std_dev_k: Range,
+): Range =>
+  call(() =>
+    pairs(
+      f64().convolve3d(
+        x.flat(),
+        triple(shape, "shape"),
+        k.flat(),
+        triple(k_shape, "k_shape"),
+        modeCode(mode),
+        {
+          stdDev: sdArg(std_dev),
+          stdDevK: sdArg(std_dev_k),
+        },
+      ),
+    ),
+  );
+/** Compute row-major circular 3-D convolution.
+ * @customfunction CIRCULAR_CONVOLVE_3D
+ * @param x Nonempty signal samples in row-major order, IEEE doubles.
+ * @param shape Three signal dimensions in samples, product equal to x length.
+ * @param k Kernel samples in row-major order; each dimension at most the signal dimension.
+ * @param k_shape Three kernel dimensions in samples, product equal to k length.
+ * @returns Column in row-major order, in sample product units. */
+export const circular_convolve_3d = (x: Range, shape: Range, k: Range, k_shape: Range): Range =>
+  samples(() =>
+    f64().circularConvolve3d(
+      x.flat(),
+      triple(shape, "shape"),
+      k.flat(),
+      triple(k_shape, "k_shape"),
+    ),
+  );
+/** Convolve integers exactly.
+ * @customfunction CONVOLVE_EXACT
+ * @param x Nonempty integer samples in row order, magnitude at most 2^53.
+ * @param k Nonempty integer kernel samples in row order, magnitude at most 2^53.
+ * @returns Column of nx + nk - 1 exact sums; a sum beyond 2^53 gives a numeric error because a cell cannot hold it exactly. */
+export const convolve_exact = (x: Range, k: Range): Range =>
+  call(() =>
+    f64()
+      .convolveExact(x.flat(), k.flat())
+      .map((v) => {
+        if (v > 2n ** 53n || v < -(2n ** 53n)) {
+          throw new ConvError(STATUS.INVALID_INPUT, "invalid_input", "result", "exceeds 2^53");
+        }
+        return [Number(v)];
+      }),
+  );
+/** Return the output length of a 3-D convolution.
+ * @customfunction OUTPUT_LEN_3D
+ * @param shape Three signal dimensions in samples.
+ * @param k_shape Three kernel dimensions in samples.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid.
+ * @returns Output length in samples. */
+export const output_len_3d = (shape: Range, k_shape: Range, mode: number): number =>
+  call(() => f64().outputLen3d(triple(shape, "shape"), triple(k_shape, "k_shape"), modeCode(mode)));
+/** Return the work length of the 3-D uncertainty convolution.
+ * @customfunction U3_WORK_LEN
+ * @param shape Three signal dimensions in samples.
+ * @param k_shape Three kernel dimensions in samples.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid.
+ * @returns Work length in doubles. */
+export const u3_work_len = (shape: Range, k_shape: Range, mode: number): number =>
+  call(() => f64().u3WorkLen(triple(shape, "shape"), triple(k_shape, "k_shape"), modeCode(mode)));
+/** Return the work length of the uncertainty convolution.
+ * @customfunction U_WORK_LEN
+ * @param nx Signal length in samples, integer 1..4294967295.
+ * @param nk Kernel length in samples, integer 1..4294967295.
+ * @param mode Unitless code: 0 full, 1 same, 2 valid.
+ * @returns Work length in doubles. */
+export const u_work_len = (nx: number, nk: number, mode: number): number =>
+  call(() => f64().uWorkLen(idx(nx, "nx"), idx(nk, "nk"), modeCode(mode)));
+/** Return the scratch length of the exact convolution.
+ * @customfunction EXACT_SCRATCH_LEN
+ * @param nx Signal length in samples, integer 1..4294967295.
+ * @param nk Kernel length in samples, integer 1..4294967295.
+ * @returns Scratch length in values. */
+export const exact_scratch_len = (nx: number, nk: number): number =>
+  call(() => f64().exactScratchLen(idx(nx, "nx"), idx(nk, "nk")));

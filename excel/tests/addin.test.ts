@@ -25,7 +25,7 @@ await test("Head metadata and registrations", async (): Promise<void> => {
   const json = JSON.parse(await readFile(join(dir, "generated/functions.json"), "utf8")) as {
     functions: { id: string; parameters: { dimensionality: string }[] }[];
   };
-  assert.equal(json.functions.length, 31);
+  assert.equal(json.functions.length, 52);
   assert.equal(
     json.functions.find((f) => f.id === "CONVOLVE")?.parameters[0]?.dimensionality,
     "matrix",
@@ -116,7 +116,7 @@ await test(
     try {
       await import("../src/register.ts");
       await ready;
-      assert.equal(associated.size, 31);
+      assert.equal(associated.size, 52);
       assert.equal(associated.get("FFT_LEN")?.(3, 2), 4);
       assert.throws(() => associated.get("FFT_LEN")?.(0, 1), /NUM/);
     } finally {
