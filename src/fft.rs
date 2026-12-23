@@ -77,15 +77,17 @@ pub(crate) fn fft<T: Float>(
     while m <= n {
         let half = m / 2;
         let lg = half.trailing_zeros();
-        for block in data.chunks_exact_mut(m) {
-            let (lo, hi) = block.split_at_mut(half);
-            for (j, (a, b)) in lo.iter_mut().zip(hi.iter_mut()).enumerate() {
-                let t = w.get(reverse_low_bits(j, lg)).copied().unwrap_or(Complex::ZERO);
-                let t = if inverse { t.conj() } else { t };
-                let p = *b * t;
-                let x = *a;
-                *a = x + p;
-                *b = x - p;
+        for j in 0..half {
+            let t = w.get(reverse_low_bits(j, lg)).copied().unwrap_or(Complex::ZERO);
+            let t = if inverse { t.conj() } else { t };
+            for block in data.chunks_exact_mut(m) {
+                let (lo, hi) = block.split_at_mut(half);
+                if let (Some(a), Some(b)) = (lo.get_mut(j), hi.get_mut(j)) {
+                    let p = *b * t;
+                    let x = *a;
+                    *a = x + p;
+                    *b = x - p;
+                }
             }
         }
         m *= 2;
@@ -166,7 +168,8 @@ mod tests {
         fft(&mut delta, &w32, false).unwrap();
         assert!(delta.iter().all(|z| *z == Complex::new(1.0, 0.0)));
         assert_eq!(w32[0], Complex::new(1.0, -0.0));
-        assert!(<f32 as Float>::to_f64(w32[2].re).abs() < 1e-7);
+        // Slot 1 holds index k = 2 of the table of 8 (bit-reversed order): cos(pi/2) = 0.
+        assert!(<f32 as Float>::to_f64(w32[1].re).abs() < 1e-7);
     }
 
     #[test]
