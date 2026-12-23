@@ -33,6 +33,14 @@ fn uses_direct(nx: usize, nk: usize) -> bool {
     nx.min(nk) <= DIRECT_LIMIT
 }
 
+/// Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
+///
+/// **How it fits:** Use this before [`convolve_exact`].
+/// [`fft_scratch_len`](crate::mode::fft_scratch_len) serves the separate floating-point transform path.
+/// Read about [number-theoretic
+/// transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) on English
+/// Wikipedia.
+///
 /// Length of the `scratch` slice of [`convolve_exact`]: 0 when the direct sum is used, else
 /// `2 L + 5 (nx + nk - 1)` with `L` the power of two not below `nx + nk - 1`.
 ///
@@ -186,6 +194,14 @@ fn garner(c: &mut [u64], primes: &[u64], invs: &[u64]) -> i128 {
     i128::from_ne_bytes(value.to_ne_bytes())
 }
 
+/// Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
+///
+/// **How it fits:** Use [`exact_scratch_len`] to reserve integer work space.
+/// [`convolve`](crate::direct::convolve) instead accepts floating-point samples and supports mode
+/// windows. Read about [number-theoretic
+/// transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) on English
+/// Wikipedia.
+///
 /// Exact convolution of two `i64` signals: `out[t] = sum_j k[j] x[t - j]` in `i128` for the
 /// `nx + nk - 1` outputs of mode full. Returns that length.
 ///
