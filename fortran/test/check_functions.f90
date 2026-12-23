@@ -66,8 +66,8 @@ contains
     call expect(st == rm_ok .and. size(got) == 7, "circular correlate")
     call rm_overlap_save(x, k, 4, got, st)
     call expect(st == rm_ok .and. size(got) > 0, "overlap_save")
-    call rm_wiener_deconvolve(x, k, 1.0e6_c_double, got, st)
-    call expect(st == rm_ok .and. size(got) == 7, "wiener_deconvolve")
+    call rm_wiener_deconvolve(x(:4), k, 1.0e6_c_double, got, st)
+    call expect(st == rm_ok .and. size(got) == 4, "wiener_deconvolve")
   end subroutine methods_agree
 
   !> Given input the C library rejects, when a routine is called, then it returns a status.

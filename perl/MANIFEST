@@ -19,3 +19,4 @@ t/21-dist.t
 t/22-pages.t
 t/22-pod.t
 t/lib/Replay.pm
+t/04-uncertainty.t

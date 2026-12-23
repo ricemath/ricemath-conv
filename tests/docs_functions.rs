@@ -121,3 +121,69 @@ fn terminology_and_reading_links_are_well_formed() {
         );
     }
 }
+
+// Given the overview, when read in order, then it introduces uses, readers, linked topics and the call map.
+#[test]
+fn overview_introduces_uses_readers_and_call_order() {
+    let text = guide();
+    let overview = text.split_once("## In plain words\n").unwrap().1;
+    let opening = overview.trim_start().split("\n\n").next().unwrap();
+    assert!(opening.matches('.').count() <= 2);
+    for label in ["What you can do with it", "Who uses it", "Main topics"] {
+        let body = overview.split_once(&format!("**{label}**")).unwrap().1;
+        let bullets = body.trim_start().split("\n\n").next().unwrap();
+        assert!(bullets.lines().all(|line| line.starts_with("- ")));
+        if label == "Main topics" {
+            assert!(
+                bullets
+                    .lines()
+                    .all(|line| line.contains("https://en.wikipedia.org/wiki/"))
+            );
+        }
+    }
+    let map = text
+        .split_once("## How the parts fit together\n")
+        .unwrap()
+        .1;
+    assert!(map.contains("output_len"));
+    assert!(map.contains("choose_method"));
+    assert!(map.contains("process"));
+}
+
+// Given the guide drawings, when inspected, then each is small, described, referenced and passive.
+#[test]
+fn drawings_are_described_and_passive() {
+    let text = guide();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/images");
+    let mut count = 0;
+    for entry in fs::read_dir(root).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "svg") {
+            continue;
+        }
+        count += 1;
+        let svg = fs::read_to_string(&path).unwrap();
+        assert!(svg.len() <= 40 * 1024);
+        assert!(svg.contains("<title>") && svg.contains("</title>"));
+        assert!(svg.contains("<desc>") && svg.contains("</desc>"));
+        let lower = svg.to_lowercase();
+        assert!(!lower.contains("<script"));
+        assert!(!lower.contains("<!entity") && !lower.contains("<!doctype"));
+        for tag in lower.split('<').skip(1) {
+            let attributes = tag.split('>').next().unwrap();
+            for attribute in attributes.split_whitespace().skip(1) {
+                let name = attribute.split('=').next().unwrap();
+                assert!(!name.starts_with("on"), "{}: {name}", path.display());
+            }
+            for reference in attributes.split("href=").skip(1) {
+                assert!(reference.starts_with("\"#") || reference.starts_with("'#"));
+            }
+        }
+        let filename = path.file_name().unwrap().to_str().unwrap();
+        let reference = format!("](../images/{filename})");
+        let before = text.split_once(&reference).unwrap().0;
+        let alt = before.rsplit_once("![").unwrap().1;
+        assert!(alt.len() >= 20 && !alt.contains('\n'));
+    }
+    assert!(count >= 2);
+}

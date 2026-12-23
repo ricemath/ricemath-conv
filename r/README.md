@@ -387,7 +387,7 @@ in V, each with at least one value. `mode` is `"full"` (the default), `"same"` o
 
 Not in this language: `OverlapSave::new`, `OverlapSave::process`, `OverlapSave::flush`, `DirectFir::new`, `DirectFir::process`, `DirectFir::flush`, `Complex::new`, `Complex::conj`, `Complex::scale`, `Complex::norm_sqr`, `Complex::abs`, `Complex::is_finite`, `Float::from_f64`, `Float::to_f64`, `Float::abs`, `Float::sqrt`, `Float::hypot`, `Float::is_finite`, `Sample::conj`, `Sample::to_complex`, `Sample::from_complex`, `Sample::scale`, `Sample::modulus`, `Sample::is_finite`, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
 
-Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
+The exact, 3-D and L-curve C functions are available.
 
 Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
@@ -405,3 +405,231 @@ The source folder is <https://github.com/ricemath/ricemath-conv/tree/main/r>.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Added C functions and uncertainties
+
+The bindings call the C library and preserve its arithmetic and input checks.
+Samples have the caller's sample unit; kernels have the caller's kernel unit.
+Convolution outputs have their product unit. Standard uncertainties have the
+same unit as the associated value. Lengths, dimensions and modes are dimensionless.
+Sample errors are independent. For convolution with uncertainty in both inputs,
+the exact variance includes the product of the two variances. Deconvolution
+propagates noise through the selected linear inverse filter; selection of a
+regularization parameter is held fixed. No uncertainty in that selection is included.
+GCV score uncertainty uses the first derivative. Inverse calls propagate sample
+uncertainty with the selected regularization held fixed. Their values have the
+observed-sample unit divided by the kernel unit; GCV scores have squared
+observed-sample units. SNR and NSR are dimensionless.
+The current C header exposes real f64 and f32 samples. It does not expose complex
+uncertainty or amplitude/phase helpers.
+
+`std_dev` and `std_dev_k` accept a scalar or one value per sample. Values must be
+finite and nonnegative. Errors name `std_dev` (or `std_dev_k` for kernel errors).
+The `_u` calls produce the same value bits as their ordinary counterparts.
+Zero input uncertainties give zero output uncertainty.
+
+Use optional `std_dev` and `std_dev_k` on ordinary convolution calls. The result is a list with `value` and `std_dev`. `conv_tikhonov_lcurve` returns the solution and lambda.
+
+Every header function also has an explicit `conv_c_` interface in `R/native.R`, with the C argument order and caller-supplied numeric output buffers; omit only `detail`. The result is a named list of output buffers. Integer 64-bit inputs and outputs of exact convolution are decimal character vectors, preserving every bit. Scratch is a numeric vector sized in complex elements.
+
+```r
+r <- conv_convolve(c(1, 2, 3), c(1, 2), std_dev = 0.125)
+cat(r$value[1], "+/-", r$std_dev[1], "\n")
+```
+
+- `conv_c_fft_len(nx, nk, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fft_len_f32(nx, nk, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fft_scratch_len(nx, nk, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fft_scratch_len_f32(nx, nk, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oa_block_len(nx, nk, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oa_block_len_f32(nx, nk, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oa_scratch_len(nx, nk, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oa_scratch_len_f32(nx, nk, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_stream_scratch_len(nk, block, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_stream_scratch_len_f32(nk, block, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_wiener_scratch_len(ny, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_wiener_scratch_len_f32(ny, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_convolve(x, nx, k, nk, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_convolve_f32(x, nx, k, nk, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_correlate(x, nx, k, nk, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_correlate_f32(x, nx, k, nk, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_convolve_2d(x, nx, rows, k, nk, k_rows, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_convolve_2d_f32(x, nx, rows, k, nk, k_rows, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_correlate_2d(x, nx, rows, k, nk, k_rows, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_correlate_2d_f32(x, nx, rows, k, nk, k_rows, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve(x, nx, k, nk, mode, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_f32(x, nx, k, nk, mode, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_correlate(x, nx, k, nk, mode, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_correlate_f32(x, nx, k, nk, mode, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fftconvolve(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fftconvolve_f32(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fftcorrelate(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fftcorrelate_f32(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_output_len(nx, nk, mode, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_output_len_f32(nx, nk, mode, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_method_cost(method, nx, nk, complex, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_method_cost_f32(method, nx, nk, complex, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_choose_method(nx, nk, complex, finite, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_choose_method_f32(nx, nk, complex, finite, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oaconvolve(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oaconvolve_f32(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oacorrelate(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oacorrelate_f32(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_auto(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_auto_f32(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_correlate_auto(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_correlate_auto_f32(x, nx, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_batch(x, nx, lens, nlens, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_batch_f32(x, nx, lens, nlens, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_correlate_batch(x, nx, lens, nlens, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_correlate_batch_f32(x, nx, lens, nlens, k, nk, mode, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_axis(x, nx, shape, axis, k, nk, mode, scratch, nscratch, lane, nlane, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_axis_f32(x, nx, shape, axis, k, nk, mode, scratch, nscratch, lane, nlane, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_correlate_axis(x, nx, shape, axis, k, nk, mode, scratch, nscratch, lane, nlane, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_correlate_axis_f32(x, nx, shape, axis, k, nk, mode, scratch, nscratch, lane, nlane, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_overlap_save(x, nx, k, nk, block, scratch, nscratch, history, nhistory, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_overlap_save_f32(x, nx, k, nk, block, scratch, nscratch, history, nhistory, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_direct_fir(x, nx, k, nk, history, nhistory, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_direct_fir_f32(x, nx, k, nk, history, nhistory, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_wiener_deconvolve(y, ny, k, nk, snr, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_wiener_deconvolve_f32(y, ny, k, nk, snr, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_wiener_deconvolve_nsr(y, ny, k, nk, nsr, nnsr, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_wiener_deconvolve_nsr_f32(y, ny, k, nk, nsr, nnsr, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_tikhonov_gcv(y, ny, k, nk, lambda, scratch, nscratch, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_tikhonov_gcv_f32(y, ny, k, nk, lambda, scratch, nscratch, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_richardson_lucy(y, ny, k, nk, iterations, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_richardson_lucy_f32(y, ny, k, nk, iterations, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_u_work_len(nx, nk, mode, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_u_work_len_f32(nx, nk, mode, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_u(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_u_f32(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_correlate_u(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_correlate_u_f32(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fftconvolve_u(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fftconvolve_u_f32(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fftcorrelate_u(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_fftcorrelate_u_f32(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oaconvolve_u(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oaconvolve_u_f32(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oacorrelate_u(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_oacorrelate_u_f32(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_convolve_u(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, out_std, nout_std, work, nwork, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_convolve_u_f32(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, out_std, nout_std, work, nwork, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_correlate_u(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, out_std, nout_std, work, nwork, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_correlate_u_f32(x, nx, k, nk, std_dev, nstd_dev, std_dev_k, nstd_dev_k, out_std, nout_std, work, nwork, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_wiener_deconvolve_u(y, ny, k, nk, snr, std_dev, nstd_dev, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_wiener_deconvolve_u_f32(y, ny, k, nk, snr, std_dev, nstd_dev, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_wiener_deconvolve_nsr_u(y, ny, k, nk, nsr, nnsr, std_dev, nstd_dev, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_wiener_deconvolve_nsr_u_f32(y, ny, k, nk, nsr, nnsr, std_dev, nstd_dev, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_tikhonov_lcurve_u(y, ny, k, nk, std_dev, nstd_dev, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, lambda)`: returns the named output buffers (or metadata scalar).
+- `conv_c_tikhonov_lcurve_u_f32(y, ny, k, nk, std_dev, nstd_dev, out_std, nout_std, work, nwork, scratch, nscratch, out, nout, lambda)`: returns the named output buffers (or metadata scalar).
+- `conv_c_tikhonov_lcurve(y, ny, k, nk, scratch, nscratch, out, nout, lambda)`: returns the named output buffers (or metadata scalar).
+- `conv_c_tikhonov_lcurve_f32(y, ny, k, nk, scratch, nscratch, out, nout, lambda)`: returns the named output buffers (or metadata scalar).
+- `conv_c_tikhonov_gcv_u(y, ny, k, nk, lambda, std_dev, nstd_dev, work, nwork, scratch, nscratch, score, score_std)`: returns the named output buffers (or metadata scalar).
+- `conv_c_tikhonov_gcv_u_f32(y, ny, k, nk, lambda, std_dev, nstd_dev, work, nwork, scratch, nscratch, score, score_std)`: returns the named output buffers (or metadata scalar).
+- `conv_c_output_len_3d(shape, k_shape, mode, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_output_len_3d_f32(shape, k_shape, mode, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_u3_work_len(shape, k_shape, mode, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_u3_work_len_f32(shape, k_shape, mode, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_convolve_3d(x, nx, shape, k, nk, k_shape, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_circular_convolve_3d_f32(x, nx, shape, k, nk, k_shape, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_3d(x, nx, shape, k, nk, k_shape, mode, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_3d_f32(x, nx, shape, k, nk, k_shape, mode, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_3d_u(x, nx, shape, k, nk, k_shape, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_3d_u_f32(x, nx, shape, k, nk, k_shape, std_dev, nstd_dev, std_dev_k, nstd_dev_k, mode, out_std, nout_std, work, nwork, out, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_exact_scratch_len(nx, nk, out)`: returns the named output buffers (or metadata scalar).
+- `conv_c_convolve_exact(x, nx, k, nk, scratch, nscratch, out_lo, out_hi, nout, written)`: returns the named output buffers (or metadata scalar).
+- `conv_c_error_kind(code)`: returns the named output buffers (or metadata scalar).
+- `conv_c_error_kind_name(code)`: returns the named output buffers (or metadata scalar).
+- `conv_c_version()`: returns the named output buffers (or metadata scalar).
+
+
+### `tikhonov_lcurve`
+
+**In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
+
+**Purpose:** Call the C tikhonov_lcurve operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `tikhonov_lcurve_u`
+
+**In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
+
+**Purpose:** Call the C tikhonov_lcurve_u operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_exact`
+
+**In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
+
+**Purpose:** Call the C convolve_exact operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `exact_scratch_len`
+
+**In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
+
+**Purpose:** Call the C exact_scratch_len operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `circular_convolve_3d`
+
+**In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
+
+**Purpose:** Call the C circular_convolve_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_3d`
+
+**In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
+
+**Purpose:** Call the C convolve_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_3d_u`
+
+**In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
+
+**Purpose:** Call the C convolve_3d_u operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `output_len_3d`
+
+**In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
+
+**Purpose:** Call the C output_len_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `u3_work_len`
+
+**In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
+
+**Purpose:** Call the C u3_work_len operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.

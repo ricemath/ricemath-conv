@@ -2740,6 +2740,14 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 
 - **Method:** The score is not linear: it uses the first derivative, so the number is approximate.
 
+### Additional native bindings
+
+The [Fortran binding](docs/fortran.md) and [COBOL binding](docs/cobol.md)
+cover the complete C header, including exact integer, volume and uncertainty
+operations. [Perl](docs/perl.md) and [R](r/README.md) accept optional sample
+standard uncertainties and return their propagated output uncertainties.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
