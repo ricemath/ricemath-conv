@@ -46,7 +46,8 @@ func sdAt[T Float](sd []Real[T], i int) T {
 // variance is the shared core: op is the direct or FFT form (convolution or
 // correlation) applied to the squares.
 func variance[T Float](x, k []Real[T], sd StdDevs[T], nout int, outStd, work []Real[T],
-	op func(a, b, o []Real[T]) (uint, error)) (uint, error) {
+	op func(a, b, o []Real[T]) (uint, error),
+) (uint, error) {
 	if err := checkSd("std_dev", sd.StdDev, len(x)); err != nil {
 		return 0, err
 	}
@@ -199,20 +200,39 @@ type ComplexVariance[T Float] struct {
 // first-order propagation:
 // var(amp) = (a^2 VarRe + b^2 VarIm + 2ab Cov)/amp^2,
 // var(phase) = (b^2 VarRe + a^2 VarIm - 2ab Cov)/amp^4, with z = a + ib.
-// flag is true, and the uncertainties are NaN, when amp is zero (the phase
-// is undefined and the first-order rule divides by zero) or the inputs are
-// not finite. The amplitude and the phase are returned in every case.
+// flag is true, and the uncertainties are NaN, when the amplitude is no
+// larger than its standard uncertainty, the covariance is invalid, or any
+// input is not finite. In that region first-order phase propagation is not
+// reliable. Zero amplitude always flags. The amplitude and phase are returned
+// in every case. Scaling by the amplitude avoids squaring extreme magnitudes.
 func AmplitudePhase[T Float](z Complex[T], v ComplexVariance[T]) (amp, phase, ampStd, phaseStd T, flag bool) {
 	a, b := float64(z.Re), float64(z.Im)
 	amp = z.Abs()
 	phase = T(math.Atan2(b, a))
-	m2 := a*a + b*b
-	if !z.IsFinite() || !isFinite(v.VarRe) || !isFinite(v.VarIm) || !isFinite(v.Cov) ||
-		v.VarRe < 0 || v.VarIm < 0 || m2 == 0 {
+	vr, vi, c := float64(v.VarRe), float64(v.VarIm), float64(v.Cov)
+	if !z.IsFinite() || !isFinite(amp) || !isFinite(v.VarRe) || !isFinite(v.VarIm) || !isFinite(v.Cov) || vr < 0 || vi < 0 || amp == 0 {
 		return amp, phase, nan[T](), nan[T](), true
 	}
-	vr, vi, c := float64(v.VarRe), float64(v.VarIm), float64(v.Cov)
-	va := (a*a*vr + b*b*vi + 2*a*b*c) / m2
-	vp := (b*b*vr + a*a*vi - 2*a*b*c) / (m2 * m2)
-	return amp, phase, T(math.Sqrt(math.Max(va, 0))), T(math.Sqrt(math.Max(vp, 0))), false
+	sr, si := math.Sqrt(vr), math.Sqrt(vi)
+	// Divide before multiplying to avoid overflow in the covariance check.
+	rho := 0.0
+	if sr == 0 || si == 0 {
+		if c != 0 {
+			return amp, phase, nan[T](), nan[T](), true
+		}
+	} else {
+		rho = (c / sr) / si
+		if math.Abs(rho) > 1 {
+			return amp, phase, nan[T](), nan[T](), true
+		}
+	}
+	ar, ai := a/float64(amp), b/float64(amp)
+	// Factoring the positive semidefinite form avoids cancellation at |rho|=1.
+	residual := math.Sqrt(math.Max(0, (1-rho)*(1+rho)))
+	ampStd = T(math.Hypot(ar*sr+ai*si*rho, ai*si*residual))
+	phaseStd = T(math.Hypot(ai*sr-ar*si*rho, ar*si*residual) / float64(amp))
+	if amp <= ampStd || !isFinite(ampStd) || !isFinite(phaseStd) {
+		return amp, phase, nan[T](), nan[T](), true
+	}
+	return amp, phase, ampStd, phaseStd, false
 }

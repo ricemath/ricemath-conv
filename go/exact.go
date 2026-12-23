@@ -45,10 +45,11 @@ func ExactScratchLen(nx, nk uint) (uint, error) {
 	if nk == 0 {
 		return 0, invalid("k", "must not be empty")
 	}
-	nout, err := fullLen(nx, nk)
-	if err != nil {
-		return 0, err
+	sumLen, carryLen := bits.Add(nx, nk, 0)
+	if carryLen != 0 {
+		return 0, tooLarge()
 	}
+	nout := sumLen - 1
 	if min(nx, nk) <= exactDirectLimit {
 		return 0, nil
 	}
