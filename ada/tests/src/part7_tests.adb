@@ -109,6 +109,8 @@ package body Part7_Tests is
       S    : RT.Complex_Array := Scratch_For (64);
       R    : Size_Result;
       Prev : Long_Float := Long_Float'Last;
+      Snrs : constant array (1 .. 4) of Long_Float :=
+        [1.0, 10.0, 100.0, 1.0e4];
    begin
       for Snr of Snrs loop
          W.Wiener_Deconvolve (Y, Kernel, Snr, O, S, R);
@@ -128,7 +130,7 @@ package body Part7_Tests is
    begin
       W.Wiener_Deconvolve (Y, [0.0, 0.0, 0.0], 100.0, O, S, R);
       Assert (R.Ok and then R.Value = 64, "returns n");
-      Assert (for all I in 0 .. 63 => O (I) = 0.0, "zero output");
+      Assert ((for all I in 0 .. 63 => O (I) = 0.0), "zero output");
       Assert (O (64) = 7.0, "tail kept");
    end Test_Zero_Kernel;
 
@@ -176,11 +178,12 @@ package body Part7_Tests is
               (not R.Ok
                and then R.Failure.Kind = Invalid_Input
                and then Image (R.Failure.Name)
-                        = Ada.Strings.Fixed.Trim (Row.Expected, Ada.Strings.Both),
+                        = Ada.Strings.Fixed.Trim
+                            (Row.Expected, Ada.Strings.Both),
                "rule " & Row.Expected);
-            Assert (for all V of O => V = 7.0, "no output write");
+            Assert ((for all V of O => V = 7.0), "no output write");
             Assert
-              (for all V of S => V = (Re => 9.0, Im => -2.0),
+              ((for all V of S => V = (Re => 9.0, Im => -2.0)),
                "no scratch write");
          end;
       end loop;
@@ -203,9 +206,9 @@ package body Part7_Tests is
         (not R.Ok and then Image (R.Failure.Name) = "nsr", "nsr length");
       W.Wiener_Deconvolve_Nsr ([4.0], [1.0], [0.0], O, S, R);
       Assert (not R.Ok and then Image (R.Failure.Name) = "nsr", "nsr zero");
-      W.Tikhonov_Gcv ([4.0], [1.0], 1.0, S, G);
+      W.Tikhonov_Gcv (RT.Real_Array'[4.0], RT.Real_Array'[1.0], 1.0, S, G);
       Assert (G.Ok and then abs (G.Value - 16.0) < 1.0e-14, "gcv example");
-      W.Tikhonov_Gcv ([4.0], [1.0], 0.0, S, G);
+      W.Tikhonov_Gcv (RT.Real_Array'[4.0], RT.Real_Array'[1.0], 0.0, S, G);
       Assert
         (not G.Ok and then Image (G.Failure.Name) = "lambda", "gcv lambda");
       W.Richardson_Lucy ([1.0, 2.0], [1.0], 3, O2, S2, R);
