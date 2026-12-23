@@ -26,7 +26,7 @@ public final class Replay {
     private static Method method(String name, boolean f32) {
         String javaName = camel(name);
         if (f32 && Set.of("fft_len", "fft_scratch_len", "oa_block_len", "oa_scratch_len",
-                "stream_scratch_len", "wiener_scratch_len", "output_len", "choose_method", "method_cost").contains(name))
+                "stream_scratch_len", "wiener_scratch_len", "output_len", "choose_method", "method_cost", "u_work_len", "u3_work_len", "output_len_3d").contains(name))
             javaName += "F32";
         for (Method m : Conv.class.getDeclaredMethods()) {
             if (!m.getName().equals(javaName)) continue;
