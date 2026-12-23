@@ -235,7 +235,7 @@ def vector_adapter(name: str, params: list[str]) -> tuple[str, str, int]:
         wrapper = wrapper.replace("shape has two entries", "shape and k_shape have three entries")
     if name.endswith("_u"):
         wrapper = wrapper.replace("%   Work buffers",
-                                  "%   Result fields: values and std_dev; independent sample errors.\n"
+                                  "%   Fields: values and std_dev; independent sample errors.\n"
                                   "%   Work buffers")
     if name == "convolve_exact":
         wrapper = wrapper.replace("full real vectors", "full int64 vectors")
@@ -284,7 +284,7 @@ def optional_wrapper(name: str, inputs: list[tuple[str, str]], wrapper: str) -> 
     body += (f"        [result, err] = ricemath_conv_call(nargout, '{name}_u', {{{call}}});\n"
              "        return;\n    end\n")
     wrapper = wrapper.replace("%   Work buffers",
-                              "%   Optional std_dev: scalar or one per sample; finite, nonnegative.\n"
+                              "%   std_dev: scalar or one per sample; finite, nonnegative.\n"
                               "%   Returns values and std_dev; sample errors are independent.\n"
                               "%   Work buffers")
     return wrapper.replace("    [result, err] =", body + "    [result, err] =", 1)
