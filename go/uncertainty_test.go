@@ -170,7 +170,7 @@ func TestConvolveExactBoundaries(t *testing.T) {
 	if _, err := ConvolveExact([]int64{1, 2}, []int64{1, 2}, out[:2], nil); uErrName(t, err) != "out" {
 		t.Fatal("out")
 	}
-	big := []int64{math.MaxInt64}
+	big := []int64{math.MinInt64, math.MinInt64}
 	if _, err := ConvolveExact(big, big, out, nil); uErrName(t, err) != "x" {
 		t.Fatal("bound")
 	}
