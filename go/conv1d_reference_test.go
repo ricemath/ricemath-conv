@@ -259,7 +259,7 @@ func compareAdvancedReference[T Float](t *testing.T, rows [][]string, kind strin
 	t.Logf("%s: %d advanced Rust reference rows", kind, count)
 }
 
-func advancedReferenceResult[T Float](t *testing.T, fi int, y, k []Real[T], sc []Complex[T]) (T, []Real[T], []Real[T], uint) {
+func advancedReferenceResult[T Float](t *testing.T, fi int, y, k []Real[T], sc []Complex[T]) (score T, outv, stdv []Real[T], count uint) {
 	t.Helper()
 	o, u, w := make([]Real[T], 128), make([]Real[T], 128), make([]Real[T], 300)
 	p := T(0)

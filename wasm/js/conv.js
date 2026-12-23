@@ -123,6 +123,7 @@ function extend(functions, call) {
   /** @param {string} member @param {number} base @param {(...v: unknown[]) => unknown} uncertain */
   const optional = (member, base, uncertain) => {
     const plain = /** @type {(...v: unknown[]) => unknown} */ (functions[member]);
+    /** @param {...unknown} values */
     functions[member] = (...values) => {
       if (values.length === base) return plain(...values);
       if (values.length !== base + 1) bad(`wrong argument count: ${member}`);
