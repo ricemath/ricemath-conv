@@ -10,7 +10,7 @@ import inspect
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -40,11 +40,8 @@ NONLINEAR = (
 
 def _sd(value: object, n: int, name: str, *, single: bool) -> list[float]:
     sample, _ = _native.sample_types(single=single)
-    if not isinstance(value, (int, float, Iterable)):
-        message = f"{name}: real standard uncertainties required"
-        raise TypeError(message)
     try:
-        values = [value] if isinstance(value, (int, float)) else list(value)
+        values = [value] if isinstance(value, (int, float)) else list(cast("Iterable[float]", value))
         values = [sample(v).value for v in values]
     except (TypeError, ValueError, OverflowError) as error:
         message = f"{name}: real standard uncertainties required"

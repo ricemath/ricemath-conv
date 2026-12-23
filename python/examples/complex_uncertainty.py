@@ -6,13 +6,15 @@ from array import array
 import pyrmathconv as conv
 
 out = array("d", [0.0, 0.0])
-count, uncertainty = conv.convolve(
+result = conv.convolve(
     [2 + 3j],
     [4 + 5j],
     conv.Mode.FULL,
-    out,
+    memoryview(out),
     std_dev={"real": 0.1, "imag": 0.2},
 )
+assert isinstance(result, tuple)
+count, uncertainty = result
 assert isinstance(uncertainty, conv.ComplexUncertainty)
 value = complex(*out)
 amplitude, phase = uncertainty.amplitude_phase([value])
