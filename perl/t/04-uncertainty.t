@@ -152,20 +152,30 @@ subtest 'Given inverse data, when uncertainty variants run, then value bits agre
     }
 };
 
-subtest 'Given a volume, when new transforms run, then they match a one-dimensional lane' => sub {
-    for my $suffix ( q{}, '_f32' ) {
-        my $f   = Math::RiceMath::Conv->can( 'convolve_3d' . $suffix );
-        my @out = (0) x 4;
-        $f->( [ 1, 2, 3 ], [ 1, 1, 3 ], [ 1, 2 ], [ 1, 1, 2 ], 0, \@out );
-        is \@out, [ 1, 4, 7, 6 ], 'volume values';
-        my $r = $f->( [ 1, 2, 3 ], [ 1, 1, 3 ], [ 1, 2 ], [ 1, 1, 2 ], 0, \@out,
-            { std_dev => 0.125 } );
-        is $r->{value}, [ 1, 4, 7, 6 ], 'uncertain volume values';
-        my $len = Math::RiceMath::Conv->can( 'output_len_3d' . $suffix );
-        is $len->( [ 1, 1, 3 ], [ 1, 1, 2 ], 0 ), 4, 'volume output helper';
-    }
-};
+sub check_volume {
+    subtest 'Given a volume, when new transforms run, then they match a one-dimensional lane' =>
+        sub {
+        for my $suffix ( q{}, '_f32' ) {
+            my $f   = Math::RiceMath::Conv->can( 'convolve_3d' . $suffix );
+            my @out = (0) x 4;
+            $f->( [ 1, 2, 3 ], [ 1, 1, 3 ], [ 1, 2 ], [ 1, 1, 2 ], 0, \@out );
+            is \@out, [ 1, 4, 7, 6 ], 'volume values';
+            my $r = $f->(
+                [ 1, 2, 3 ],
+                [ 1, 1, 3 ],
+                [ 1, 2 ],
+                [ 1, 1, 2 ],
+                0, \@out, { std_dev => 0.125 }
+            );
+            is $r->{value}, [ 1, 4, 7, 6 ], 'uncertain volume values';
+            my $len = Math::RiceMath::Conv->can( 'output_len_3d' . $suffix );
+            is $len->( [ 1, 1, 3 ], [ 1, 1, 2 ], 0 ), 4, 'volume output helper';
+        }
+        };
 
+    return;
+}
+check_volume();
 subtest
     'Given metadata and dimensions, when helper functions run, then results agree with the header'
     => sub {
