@@ -416,6 +416,10 @@ Sample errors are independent. For convolution with uncertainty in both inputs,
 the exact variance includes the product of the two variances. Deconvolution
 propagates noise through the selected linear inverse filter; selection of a
 regularization parameter is held fixed. No uncertainty in that selection is included.
+GCV score uncertainty uses the first derivative. Inverse calls propagate sample
+uncertainty with the selected regularization held fixed. Their values have the
+observed-sample unit divided by the kernel unit; GCV scores have squared
+observed-sample units. SNR and NSR are dimensionless.
 The current C header exposes real f64 and f32 samples. It does not expose complex
 uncertainty or amplitude/phase helpers.
 
