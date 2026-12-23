@@ -259,13 +259,38 @@ fn volume_uncertainty_f32_matches_core_and_zero_errors() {
 
 #[test]
 fn lcurve_and_gcv_uncertainties_preserve_core_bits() {
-    let y = [1.0_f64, 2.0, -0.5, 3.0, 0.25, 2.5, -1.0, 0.75];
-    let k = [0.75_f64, 0.25];
+    const N: usize = 64;
+    let mut k: Vec<f64> = (0..5)
+        .map(|i| {
+            let d = f64::from(i) - 2.0;
+            (-d * d / 2.0).exp()
+        })
+        .collect();
+    let total: f64 = k.iter().sum();
+    for v in &mut k {
+        *v /= total;
+    }
+    let signal: Vec<_> = (0..N)
+        .map(|i| {
+            let t = f64::from(u32::try_from(i).unwrap());
+            (if (20..30).contains(&i) { 1.0 } else { 0.0 }) + 0.5 * (0.2 * t).sin()
+        })
+        .collect();
+    let y: Vec<_> = (0..N)
+        .map(|i| {
+            let t = f64::from(u32::try_from(i).unwrap());
+            k.iter()
+                .enumerate()
+                .map(|(j, v)| v * signal[(i + N - j) % N])
+                .sum::<f64>()
+                + 0.02 * (2.9 * t * t).sin()
+        })
+        .collect();
     let sd = [0.1_f64];
-    let mut expected = [0.0_f64; 8];
-    let mut es = [0.0_f64; 8];
-    let mut ew = [0.0_f64; 32];
-    let mut scratch = [ricemath_conv::Complex::ZERO; 20];
+    let mut expected = [0.0_f64; N];
+    let mut es = [0.0_f64; N];
+    let mut ew = [0.0_f64; 4 * N];
+    let mut scratch = [ricemath_conv::Complex::ZERO; 160];
     let expected_lambda = ricemath_conv::lcurve::tikhonov_lcurve_u(
         &y,
         &k,
@@ -276,31 +301,31 @@ fn lcurve_and_gcv_uncertainties_preserve_core_bits() {
         &mut scratch,
     )
     .unwrap();
-    let mut out = [0.0_f64; 8];
-    let mut std = [0.0_f64; 8];
-    let mut work = [0.0_f64; 32];
+    let mut out = [0.0_f64; N];
+    let mut std = [0.0_f64; N];
+    let mut work = [0.0_f64; 4 * N];
     let mut cs = [RmConvComplex {
         re: 0.0_f64,
         im: 0.0,
-    }; 20];
+    }; 160];
     let mut lambda = 0.0_f64;
     // SAFETY: arrays and scalar outputs are live, disjoint and correctly sized.
     let code = unsafe {
         rm_conv_tikhonov_lcurve_u(
             y.as_ptr(),
-            8,
+            N,
             k.as_ptr(),
-            2,
+            k.len(),
             sd.as_ptr(),
             1,
             std.as_mut_ptr(),
-            8,
+            N,
             work.as_mut_ptr(),
-            32,
+            4 * N,
             cs.as_mut_ptr(),
-            20,
+            160,
             out.as_mut_ptr(),
-            8,
+            N,
             &raw mut lambda,
             core::ptr::null_mut(),
         )
@@ -320,16 +345,16 @@ fn lcurve_and_gcv_uncertainties_preserve_core_bits() {
     let code = unsafe {
         rm_conv_tikhonov_gcv_u(
             y.as_ptr(),
-            8,
+            N,
             k.as_ptr(),
-            2,
+            k.len(),
             0.5,
             sd.as_ptr(),
             1,
             work.as_mut_ptr(),
-            32,
+            4 * N,
             cs.as_mut_ptr(),
-            20,
+            160,
             &raw mut score,
             &raw mut score_std,
             core::ptr::null_mut(),
