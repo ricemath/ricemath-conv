@@ -8,3 +8,4 @@ Verified MATLAB equals merged source head exactly. Gate passed page validation a
 Focused JavaScript uncertainty/header/propagation tests and executable README examples all pass (10 tests, under four seconds total). Fixing retained WASM lint/MSRV failures before rerunning the gate.
 WASM workspace clippy now passes without exceptions; used byte-preserving signed/unsigned conversion compatible with the declared MSRV. Added extended JavaScript checks to the project gate; running full Excel importer replay.
 Excel replay passed all 2615 supported f64 cases with no unbound rows. Its build test needs target/wasm prepared as in the gate; prepared it and reran. Legacy raw WASM replay exposes the native/wasm integer-width boundary cases.
+All 20 Excel tests pass after gate-equivalent module preparation. Full offline gate remains in progress; MATLAB source remains untouched.
