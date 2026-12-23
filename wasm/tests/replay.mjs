@@ -64,6 +64,18 @@ for (const line of readFileSync(tsvPath, "utf8").split("\n")) {
     gotStatus = e.status;
     gotDetail = e.input === "" ? "-" : e.input;
   }
+  // Native fixtures use 64-bit usize; WebAssembly uses 32-bit usize. Verify the
+  // narrower boundary explicitly rather than comparing it to a native success.
+  const lengthCall = name.endsWith("_len") || name === "method_cost" || name === "choose_method";
+  const exceedsWasmInput = list(args).map(fromHex).some((value) => value > 0xffffffff);
+  if (status === "0" && lengthCall && exceedsWasmInput) {
+    if (gotStatus !== 100 || gotDetail !== "call") diffs.push(`${at}: expected bad_call for a size above u32`);
+    continue;
+  }
+  if (status === "0" && name === "method_cost" && list(results).map(fromHex).some((value) => value > 0xffffffff)) {
+    if (gotStatus !== 0 || got.length !== 1 || got[0] !== 0xffffffff) diffs.push(`${at}: expected saturated u32 method cost`);
+    continue;
+  }
   if (gotStatus !== Number(status)) diffs.push(`${at}: status ${gotStatus}, native ${status}`);
   else if (gotDetail !== detail) diffs.push(`${at}: field ${gotDetail}, native ${detail}`);
   else {
