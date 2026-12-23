@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -80,12 +81,26 @@ func integrationReferenceAPI(t *testing.T) map[string]string {
 	return names
 }
 
+func integrationMissing(exports map[string]bool, reference map[string]string) []string {
+	var missing []string
+	for name, source := range reference {
+		if !exports[name] {
+			missing = append(missing, source+" requires exported Go function "+name)
+		}
+	}
+	slices.Sort(missing)
+	return missing
+}
+
 // Given the Rust public modules and C header, every numeric API has a Go export.
 func TestCompleteReferenceAPI(t *testing.T) {
-	exports := integrationExports(t)
-	for name, source := range integrationReferenceAPI(t) {
+	exports, reference := integrationExports(t), integrationReferenceAPI(t)
+	if missing := integrationMissing(exports, reference); len(missing) != 0 {
+		t.Fatal(missing)
+	}
+	for _, name := range []string{"AmplitudePhase", "CircularConvolve3dU"} {
 		if !exports[name] {
-			t.Errorf("%s requires exported Go function %s", source, name)
+			t.Errorf("missing Go uncertainty extension %s", name)
 		}
 	}
 	for from, want := range map[string]string{"convolve_3d_u_f32": "Convolve3dU", "u3_work_len": "U3WorkLen", "overlap_save": "ComputeOverlapSave"} {
@@ -93,11 +108,13 @@ func TestCompleteReferenceAPI(t *testing.T) {
 			t.Errorf("%s: %s != %s", from, got, want)
 		}
 	}
-	// Demonstrate that removal cannot be hidden by normalization or a stale inventory.
+	// Exercise the same comparison after an export deletion and an unmapped API addition.
 	delete(exports, "ConvolveU")
-	if exports[integrationGoName("convolve_u_f32")] {
-		t.Fatal("missing mapping escaped detection")
+	reference["FutureHelper"] = "synthetic reference addition"
+	if missing := integrationMissing(exports, reference); len(missing) != 2 {
+		t.Fatalf("missing mappings escaped detection: %v", missing)
 	}
+	t.Logf("%d source-derived numeric APIs mapped", len(reference)-1)
 }
 
 // Given the reference inventory, each new function documents inputs, units and results.

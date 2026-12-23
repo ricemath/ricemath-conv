@@ -190,3 +190,47 @@ func integrationRecoveryFixtures[T Float](t *testing.T) {
 
 func TestCompleteRecoveryFixtureFloat64(t *testing.T) { integrationRecoveryFixtures[float64](t) }
 func TestCompleteRecoveryFixtureFloat32(t *testing.T) { integrationRecoveryFixtures[float32](t) }
+
+// Given the generated Wiener inputs, measured output retains O/X bounds and
+// ordinary bits, including error rows. The independent Rust uncertainty values
+// are checked at runtime by TestOneDimensionalRustReference, not stored as state.
+func integrationWienerFixtures[T Float](t *testing.T) {
+	t.Helper()
+	count := 0
+	for _, r := range rows[T]() {
+		if r.function != "wiener_deconvolve" || r.kind != "r" {
+			continue
+		}
+		y, k := samplesOf[T, Real[T]](r.x, false), samplesOf[T, Real[T]](r.k, false)
+		scratch := make([]Complex[T], 0)
+		if n := uint(len(y)); n > 0 && n&(n-1) == 0 {
+			scratch = make([]Complex[T], must(WienerScratchLen(n)))
+		}
+		plain, out, std := make([]Real[T], r.out), make([]Real[T], r.out), make([]Real[T], r.out)
+		work := make([]Real[T], 2*len(y))
+		n, err := WienerDeconvolve(y, k, T(num(r.param)), plain, scratch)
+		got, measuredErr := WienerDeconvolveU(y, k, T(num(r.param)), []Real[T]{{Value: T(0.001)}}, out, std, work, scratch)
+		if r.err != "" {
+			if !errorMatches(r.err, measuredErr) {
+				t.Fatal(r.caseName, measuredErr)
+			}
+		} else {
+			if err != nil || measuredErr != nil || got != n {
+				t.Fatal(r.caseName, err, measuredErr)
+			}
+			integrationValueBits(t, plain[:n], out[:n])
+			var report Report
+			if faults := floatChecks[T](&r, outputsOf[T](out[:n]), &report, r.caseName); len(faults) != 0 {
+				t.Fatal(faults)
+			}
+		}
+		count++
+	}
+	if count == 0 {
+		t.Fatal("no Wiener fixture rows")
+	}
+	t.Logf("%s: %d measured Wiener rows", fileOf[T](), count)
+}
+
+func TestCompleteWienerFixtureFloat64(t *testing.T) { integrationWienerFixtures[float64](t) }
+func TestCompleteWienerFixtureFloat32(t *testing.T) { integrationWienerFixtures[float32](t) }
