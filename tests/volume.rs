@@ -54,8 +54,7 @@ fn definition(
                 for a in 0..ks[0] {
                     for b in 0..ks[1] {
                         for c in 0..ks[2] {
-                            v[at(i + a, j + b, l + c, full)] +=
-                                f(at(i, j, l, s), at(a, b, c, ks));
+                            v[at(i + a, j + b, l + c, full)] += f(at(i, j, l, s), at(a, b, c, ks));
                         }
                     }
                 }
@@ -148,12 +147,70 @@ fn input_errors_name_the_argument() {
         Err(Error::InvalidInput { name, .. }) => name,
         other => panic!("{other:?}"),
     };
-    assert_eq!(r(convolve_3d(&x, [1, 2, 4], &[1.0], [1, 1, 1], Mode::Full, &mut out)), "shape");
-    assert_eq!(r(convolve_3d(&x, [1, 2, 3], &[1.0], [1, 1, 2], Mode::Full, &mut out)), "k_shape");
-    assert_eq!(r(convolve_3d(&x, [1, 2, 3], &[1.0; 4], [1, 1, 4], Mode::Valid, &mut out)), "k");
-    assert_eq!(r(convolve_3d(&x, [1, 2, 3], &[1.0], [1, 1, 1], Mode::Full, &mut out[..2])), "out");
-    assert_eq!(r(circular_convolve_3d(&x, [1, 2, 3], &[1.0; 8], [2, 2, 2], &mut out)), "k_shape");
-    assert_eq!(r(circular_convolve_3d(&[], [1, 1, 1], &[1.0], [1, 1, 1], &mut out)), "x");
+    assert_eq!(
+        r(convolve_3d(
+            &x,
+            [1, 2, 4],
+            &[1.0],
+            [1, 1, 1],
+            Mode::Full,
+            &mut out
+        )),
+        "shape"
+    );
+    assert_eq!(
+        r(convolve_3d(
+            &x,
+            [1, 2, 3],
+            &[1.0],
+            [1, 1, 2],
+            Mode::Full,
+            &mut out
+        )),
+        "k_shape"
+    );
+    assert_eq!(
+        r(convolve_3d(
+            &x,
+            [1, 2, 3],
+            &[1.0; 4],
+            [1, 1, 4],
+            Mode::Valid,
+            &mut out
+        )),
+        "k"
+    );
+    assert_eq!(
+        r(convolve_3d(
+            &x,
+            [1, 2, 3],
+            &[1.0],
+            [1, 1, 1],
+            Mode::Full,
+            &mut out[..2]
+        )),
+        "out"
+    );
+    assert_eq!(
+        r(circular_convolve_3d(
+            &x,
+            [1, 2, 3],
+            &[1.0; 8],
+            [2, 2, 2],
+            &mut out
+        )),
+        "k_shape"
+    );
+    assert_eq!(
+        r(circular_convolve_3d(
+            &[],
+            [1, 1, 1],
+            &[1.0],
+            [1, 1, 1],
+            &mut out
+        )),
+        "x"
+    );
 }
 
 #[test]
@@ -165,20 +222,31 @@ fn uncertainty_agrees_with_the_direct_sum_of_squares() {
     let sk: Vec<f64> = signal(12, 2.1).iter().map(|v| v.abs() + 0.01).collect();
     for mode in MODES {
         let want = definition(&x, s, &k, ks, mode, |a, b| {
-            sx[a] * sx[a] * k[b] * k[b] + x[a] * x[a] * sk[b] * sk[b] + sx[a] * sx[a] * sk[b] * sk[b]
+            sx[a] * sx[a] * k[b] * k[b]
+                + x[a] * x[a] * sk[b] * sk[b]
+                + sx[a] * sx[a] * sk[b] * sk[b]
         });
         let n = output_len_3d(s, ks, mode).unwrap();
         let (mut out, mut plain) = (vec![0.0; n], vec![0.0; n]);
         let (mut std, mut work) = (vec![0.0; n], vec![0.0; u3_work_len(s, ks, mode).unwrap()]);
-        let sd = StdDevs { std_dev: &sx, std_dev_k: &sk };
-        assert_eq!(convolve_3d_u(&x, s, &k, ks, sd, mode, &mut out, &mut std, &mut work), Ok(n));
+        let sd = StdDevs {
+            std_dev: &sx,
+            std_dev_k: &sk,
+        };
+        assert_eq!(
+            convolve_3d_u(&x, s, &k, ks, sd, mode, &mut out, &mut std, &mut work),
+            Ok(n)
+        );
         convolve_3d(&x, s, &k, ks, mode, &mut plain).unwrap();
         for ((a, b), (u, w)) in out.iter().zip(&plain).zip(std.iter().zip(&want)) {
             assert_eq!(a.to_bits(), b.to_bits());
             assert!((u - w.sqrt()).abs() < 1e-12 * (1.0 + u.abs()));
         }
         let (z, one) = ([0.0], [0.0]);
-        let sd = StdDevs { std_dev: &z, std_dev_k: &one };
+        let sd = StdDevs {
+            std_dev: &z,
+            std_dev_k: &one,
+        };
         convolve_3d_u(&x, s, &k, ks, sd, mode, &mut out, &mut std, &mut work).unwrap();
         assert!(std.iter().all(|v| *v == 0.0));
     }
@@ -189,12 +257,38 @@ fn bad_std_dev_names_std_dev() {
     let (s, ks) = ([1, 1, 3], [1, 1, 2]);
     let (x, k) = ([1.0, 2.0, 3.0], [1.0, 1.0]);
     let (mut out, mut std, mut work) = ([0.0; 4], [0.0; 4], [0.0; 20]);
-    for bad in [vec![-1.0], vec![f64::NAN], vec![f64::INFINITY], vec![0.1, 0.1]] {
-        let sd = StdDevs { std_dev: &bad, std_dev_k: &[0.0] };
+    for bad in [
+        vec![-1.0],
+        vec![f64::NAN],
+        vec![f64::INFINITY],
+        vec![0.1, 0.1],
+    ] {
+        let sd = StdDevs {
+            std_dev: &bad,
+            std_dev_k: &[0.0],
+        };
         let r = convolve_3d_u(&x, s, &k, ks, sd, Mode::Full, &mut out, &mut std, &mut work);
-        assert!(matches!(r, Err(Error::InvalidInput { name: "std_dev", .. })), "{bad:?}");
+        assert!(
+            matches!(
+                r,
+                Err(Error::InvalidInput {
+                    name: "std_dev",
+                    ..
+                })
+            ),
+            "{bad:?}"
+        );
     }
-    let sd = StdDevs { std_dev: &[0.1], std_dev_k: &[-0.1] };
+    let sd = StdDevs {
+        std_dev: &[0.1],
+        std_dev_k: &[-0.1],
+    };
     let r = convolve_3d_u(&x, s, &k, ks, sd, Mode::Full, &mut out, &mut std, &mut work);
-    assert!(matches!(r, Err(Error::InvalidInput { name: "std_dev_k", .. })));
+    assert!(matches!(
+        r,
+        Err(Error::InvalidInput {
+            name: "std_dev_k",
+            ..
+        })
+    ));
 }

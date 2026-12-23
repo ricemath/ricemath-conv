@@ -42,7 +42,8 @@ fn power(v: &[f64]) -> Vec<f64> {
         .map(|f| {
             let (mut re, mut im) = (0.0, 0.0);
             for (t, a) in v.iter().enumerate() {
-                let ang = -2.0 * pi * f64::from(u32::try_from(f * t % N).unwrap()) / f64::from(u32::try_from(N).unwrap());
+                let ang = -2.0 * pi * f64::from(u32::try_from(f * t % N).unwrap())
+                    / f64::from(u32::try_from(N).unwrap());
                 re += a * libm::cos(ang);
                 im += a * libm::sin(ang);
             }
@@ -97,7 +98,11 @@ fn corner_agrees_with_the_closed_form_curvature() {
     assert!((libm::log(lambda / want)).abs() < 0.3, "{lambda} {want}");
     let mut same = vec![0.0; N];
     wiener_deconvolve(&y, &k, 1.0 / lambda, &mut same, &mut scratch).unwrap();
-    assert!(out.iter().zip(&same).all(|(a, b)| a.to_bits() == b.to_bits()));
+    assert!(
+        out.iter()
+            .zip(&same)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
+    );
 }
 
 #[test]
@@ -121,11 +126,17 @@ fn uncertainty_forms() {
     let mut scratch = vec![Complex::ZERO; wiener_scratch_len(N).unwrap()];
     let mut plain = vec![0.0; N];
     let lambda = tikhonov_lcurve(&y, &k, &mut plain, &mut scratch).unwrap();
-    let sd: Vec<f64> = (0..N).map(|i| 0.01 + 0.001 * f64::from(u32::try_from(i).unwrap())).collect();
+    let sd: Vec<f64> = (0..N)
+        .map(|i| 0.01 + 0.001 * f64::from(u32::try_from(i).unwrap()))
+        .collect();
     let (mut out, mut std, mut work) = (vec![0.0; N], vec![0.0; N], vec![0.0; 2 * N]);
     let l = tikhonov_lcurve_u(&y, &k, &sd, &mut out, &mut std, &mut work, &mut scratch).unwrap();
     assert_eq!(l.to_bits(), lambda.to_bits());
-    assert!(out.iter().zip(&plain).all(|(a, b)| a.to_bits() == b.to_bits()));
+    assert!(
+        out.iter()
+            .zip(&plain)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
+    );
     // The map is linear: column j is the estimate for the unit signal at j.
     let mut var = vec![0.0; N];
     for j in 0..N {
@@ -144,6 +155,15 @@ fn uncertainty_forms() {
     assert!(std.iter().all(|v| *v == 0.0));
     for bad in [vec![-1.0], vec![f64::NAN], vec![0.1; 3]] {
         let r = tikhonov_lcurve_u(&y, &k, &bad, &mut out, &mut std, &mut work, &mut scratch);
-        assert!(matches!(r, Err(Error::InvalidInput { name: "std_dev", .. })), "{bad:?}");
+        assert!(
+            matches!(
+                r,
+                Err(Error::InvalidInput {
+                    name: "std_dev",
+                    ..
+                })
+            ),
+            "{bad:?}"
+        );
     }
 }

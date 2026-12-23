@@ -241,10 +241,16 @@ pub fn convolve_exact(
         .take(count)
     {
         *slot = *p;
-        for (d, v) in a.iter_mut().zip(x.iter().map(Some).chain(core::iter::repeat(None))) {
+        for (d, v) in a
+            .iter_mut()
+            .zip(x.iter().map(Some).chain(core::iter::repeat(None)))
+        {
             *d = v.map_or(0, |v| residue(*v, *p));
         }
-        for (d, v) in b.iter_mut().zip(k.iter().map(Some).chain(core::iter::repeat(None))) {
+        for (d, v) in b
+            .iter_mut()
+            .zip(k.iter().map(Some).chain(core::iter::repeat(None)))
+        {
             *d = v.map_or(0, |v| residue(*v, *p));
         }
         ntt(a, *p, *g, false);

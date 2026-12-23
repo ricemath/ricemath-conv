@@ -136,11 +136,7 @@ fn check<S: Sample>(y: &[S], k: &[S]) -> Result<usize, Error> {
 }
 
 /// The strength at the corner of the L-curve (see the module text), no output written.
-fn choose<S: Sample>(
-    y: &[S],
-    k: &[S],
-    scratch: &mut [Complex<S::Real>],
-) -> Result<S::Real, Error> {
+fn choose<S: Sample>(y: &[S], k: &[S], scratch: &mut [Complex<S::Real>]) -> Result<S::Real, Error> {
     let n = check(y, k)?;
     at_least("scratch", scratch.len(), wiener_scratch_len(n)?)?;
     let (a, b, w) = split_scratch(scratch, n)?;

@@ -24,7 +24,10 @@ fn volume(name: &'static str, shape: [usize; 3], len: usize) -> Result<(), Error
     let [a, b, c] = shape;
     let product = a.checked_mul(b).and_then(|v| v.checked_mul(c));
     if a == 0 || b == 0 || c == 0 || product != Some(len) {
-        return Err(invalid(name, "dimensions must multiply to the slice length"));
+        return Err(invalid(
+            name,
+            "dimensions must multiply to the slice length",
+        ));
     }
     Ok(())
 }
@@ -66,7 +69,10 @@ fn point<S: Sample>(
                     continue;
                 };
                 let xv = x.get(flat([i0, i1, i2], shape)).copied().unwrap_or(S::ZERO);
-                let kv = k.get(flat([j0, j1, j2], k_shape)).copied().unwrap_or(S::ZERO);
+                let kv = k
+                    .get(flat([j0, j1, j2], k_shape))
+                    .copied()
+                    .unwrap_or(S::ZERO);
                 acc = acc + kv * xv;
             }
         }
@@ -111,7 +117,10 @@ pub fn circular_convolve_3d<S: Sample>(
     not_empty("k", k.len())?;
     volume("k_shape", k_shape, k.len())?;
     if k_shape.iter().zip(shape.iter()).any(|(a, b)| a > b) {
-        return Err(invalid("k_shape", "must not be longer than shape on any axis"));
+        return Err(invalid(
+            "k_shape",
+            "must not be longer than shape on any axis",
+        ));
     }
     at_least("out", out.len(), x.len())?;
     let [_, n1, n2] = shape;
@@ -136,11 +145,7 @@ fn out_shape(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<[usiz
 ///
 /// # Errors
 /// The errors of [`output_len`] on each axis; [`Error::NoValue`] for a length overflow.
-pub fn output_len_3d(
-    shape: [usize; 3],
-    k_shape: [usize; 3],
-    mode: Mode,
-) -> Result<usize, Error> {
+pub fn output_len_3d(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<usize, Error> {
     let [a, b, c] = out_shape(shape, k_shape, mode)?;
     a.checked_mul(b)
         .and_then(|v| v.checked_mul(c))
@@ -197,11 +202,7 @@ pub fn convolve_3d<S: Sample>(
 ///
 /// # Errors
 /// The errors of [`output_len_3d`].
-pub fn u3_work_len(
-    shape: [usize; 3],
-    k_shape: [usize; 3],
-    mode: Mode,
-) -> Result<usize, Error> {
+pub fn u3_work_len(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<usize, Error> {
     let nx = shape.iter().product::<usize>();
     let nk = k_shape.iter().product::<usize>();
     let nout = output_len_3d(shape, k_shape, mode)?;
@@ -217,7 +218,10 @@ pub(crate) fn check_sd<S: Sample<Real = S> + Float>(
     n: usize,
 ) -> Result<(), Error> {
     if sd.len() != 1 && sd.len() != n {
-        return Err(invalid(name, "needs one value or one value for each sample"));
+        return Err(invalid(
+            name,
+            "needs one value or one value for each sample",
+        ));
     }
     if sd
         .iter()

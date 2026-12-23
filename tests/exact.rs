@@ -1,6 +1,6 @@
 //! Exact integer convolution (route P: the direct sum in `i128`, written in this file).
-use ricemath_conv::exact::{convolve_exact, exact_scratch_len};
 use ricemath_conv::Error;
+use ricemath_conv::exact::{convolve_exact, exact_scratch_len};
 
 /// Test numbers made by a linear congruential formula, in `[-m, m]`.
 fn numbers(n: usize, seed: u64, m: i64) -> Vec<i64> {
@@ -96,7 +96,10 @@ fn input_errors() {
     let mut out = vec![0_i128; 199];
     assert!(matches!(
         convolve_exact(&x, &x, &mut out, &mut [0; 10]),
-        Err(Error::InvalidInput { name: "scratch", .. })
+        Err(Error::InvalidInput {
+            name: "scratch",
+            ..
+        })
     ));
     assert_eq!(exact_scratch_len(3, 3), Ok(0));
 }
