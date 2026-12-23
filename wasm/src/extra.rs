@@ -186,11 +186,7 @@ fn exact(r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()> {
         return bad("buffer too large");
     }
     let mut buf = vec![0_i128; n];
-    let words = if x.is_empty() || k.is_empty() {
-        0
-    } else {
-        core(c::exact::exact_scratch_len(x.len(), k.len()))?
-    };
+    let words = core(c::exact::exact_scratch_len(x.len(), k.len()))?;
     let mut scratch = vec![0_u64; words];
     let w = core(c::exact::convolve_exact(&x, &k, &mut buf, &mut scratch))?;
     for &v in buf.iter().take(w) {

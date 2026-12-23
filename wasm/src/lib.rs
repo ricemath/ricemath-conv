@@ -15,7 +15,7 @@ pub const RM_CONV_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
 
 /// Function names; the index is the function number (the order of the C export lines).
-pub const FUNCTION_NAMES: [&CStr; 31] = [
+pub const FUNCTION_NAMES: [&CStr; 52] = [
     c"fft_len",
     c"fft_scratch_len",
     c"oa_block_len",
@@ -47,7 +47,30 @@ pub const FUNCTION_NAMES: [&CStr; 31] = [
     c"wiener_deconvolve_nsr",
     c"tikhonov_gcv",
     c"richardson_lucy",
+    c"convolve_u",
+    c"correlate_u",
+    c"fftconvolve_u",
+    c"fftcorrelate_u",
+    c"oaconvolve_u",
+    c"oacorrelate_u",
+    c"circular_convolve_u",
+    c"circular_correlate_u",
+    c"wiener_deconvolve_u",
+    c"wiener_deconvolve_nsr_u",
+    c"tikhonov_gcv_u",
+    c"tikhonov_lcurve",
+    c"tikhonov_lcurve_u",
+    c"convolve_3d",
+    c"circular_convolve_3d",
+    c"convolve_3d_u",
+    c"exact_scratch_len",
+    c"convolve_exact",
+    c"output_len_3d",
+    c"u_work_len",
+    c"u3_work_len",
 ];
+
+mod extra;
 
 /// A float type the calls run on: `f32` or `f64`.
 pub trait Num: Float + Sample<Real = Self> {}
@@ -419,6 +442,7 @@ pub fn call<T: Num>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(
         23 | 24 => axis::<T>(function, r, out),
         25 | 26 => stream::<T>(function, r, out),
         27..=30 => wiener::<T>(function, r, out),
+        31..=51 => extra::dispatch::<T>(function, r, out),
         _ => bad("unknown function"),
     };
     let res = res.and_then(|()| r.done());
@@ -765,9 +789,9 @@ mod tests {
     }
     #[test]
     fn function_names_count() {
-        // 31 C export lines; no core function lacks one.
-        assert_eq!(FUNCTION_NAMES.len(), 31);
-        assert_eq!(rm_conv_wasm_function_count(), 31);
-        assert_eq!(rm_conv_wasm_function_name(31), 0);
+        // 52 numbered calls; no core function lacks one.
+        assert_eq!(FUNCTION_NAMES.len(), 52);
+        assert_eq!(rm_conv_wasm_function_count(), 52);
+        assert_eq!(rm_conv_wasm_function_name(52), 0);
     }
 }

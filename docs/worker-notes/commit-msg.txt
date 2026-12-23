@@ -1,0 +1,3 @@
+wasm: add uncertainty, 3-D, exact and L-curve calls 31 to 51
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
