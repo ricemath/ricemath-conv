@@ -568,6 +568,41 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **Method:** It transforms the inputs and sums residual weights in frequency order to compute a GCV score.
 
+### tikhonov_lcurve
+
+**In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
+
+**Inputs:**
+
+- `y`: observations in `U`; length is a nonzero power of two; sample values are not restricted.
+- `k`: weights with no unit; between 1 and `y.len()` elements.
+- `out`: space in `U`; at least `y.len()` samples.
+- `scratch`: complex work elements; at least `wiener_scratch_len(y.len())`.
+
+**Result:** Writes `y.len()` estimated samples and returns the chosen strength, with no unit. The strength is at the corner of the L-curve, the point where the curve bends most.
+
+**It fails when:** The observation length is not a nonzero power of two, the kernel is empty or longer than the observations, or a required buffer is too short. It also fails when the curve has no corner: a zero signal or kernel, a straight curve, or a bend at the end of the tested range.
+
+**Method:** It tests 321 strengths, measures the bend of the curve of residual size against solution size, and refines the best one with a parabola.
+
+### tikhonov_lcurve_u
+
+**In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
+
+**Inputs:**
+
+- `y`, `k`: as for `tikhonov_lcurve`.
+- `std_dev`: uncertainty of each observation in `U`; one value for all or one for each; finite and not negative.
+- `out`, `out_std`: space in `U`; at least `y.len()` samples each.
+- `work`: real work elements; at least `2 * y.len()` samples.
+- `scratch`: complex work elements; at least `wiener_scratch_len(y.len())`.
+
+**Result:** Writes the same estimate as `tikhonov_lcurve`, with the same bits, and one standard uncertainty for each sample. Returns the strength. Errors of two observations are independent, and the strength is treated as fixed.
+
+**It fails when:** `tikhonov_lcurve` fails, or `std_dev` has a wrong length or a value that is negative or not finite (the error names `std_dev`), or a buffer is too short.
+
+**Method:** It picks the strength as `tikhonov_lcurve` does, then adds the squared filter weights times the squared uncertainties.
+
 ### richardson_lucy
 
 **In plain words:** Estimates a nonnegative record before a known filter spread it out. Use it when negative measurements have no meaning and you want repeated corrections.
