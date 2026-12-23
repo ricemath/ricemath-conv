@@ -162,8 +162,8 @@ fn exact_integer_limbs_match_core_without_float_conversion() {
         let mut core_work = vec![0_u64; ricemath_conv::exact::exact_scratch_len(n, n).unwrap()];
         ricemath_conv::exact::convolve_exact(&x, &k, &mut expected, &mut core_work).unwrap();
         let mut need = 0;
-        // SAFETY: the scalar result pointer is valid and exclusive.
         assert_eq!(
+            // SAFETY: the scalar result pointer is valid and exclusive.
             unsafe { rm_conv_exact_scratch_len(n, n, &raw mut need, core::ptr::null_mut()) },
             0
         );

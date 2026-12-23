@@ -220,12 +220,72 @@ public final class Replay {
         }
         System.out.println("Java four-thread and error checks passed");
     }
+    private static void expanded() throws Exception {
+        double[] x = {1, -2, 3}, k = {2, -0.5}, sd = {0.1, 0.2, 0.3}, sk = {0.05};
+        for (String name : new String[]{"convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate", "circular_convolve", "circular_correlate"}) {
+            for (boolean single : new boolean[]{false, true}) {
+                Method uncertain = method(name + "_u", single), plain = method(name, single);
+                int n = name.startsWith("circular") ? 3 : 4;
+                Object output = array(new double[n], single), deviation = array(new double[n], single);
+                Object[] args = new Object[uncertain.getParameterCount()];
+                for (int i = 0; i < args.length; i++) args[i] = switch (uncertain.getParameters()[i].getName()) {
+                    case "x" -> array(x, single); case "k" -> array(k, single);
+                    case "stdDev" -> array(sd, single); case "stdDevK" -> array(sk, single);
+                    case "mode" -> 0; case "out" -> output; case "outStd" -> deviation;
+                    default -> array(new double[64], single);
+                };
+                require(((Number)call(uncertain, args)).intValue() == n, name);
+                Object expected = array(new double[n], single);
+                Object[] ordinary = new Object[plain.getParameterCount()];
+                for (int i = 0; i < ordinary.length; i++) ordinary[i] = switch (plain.getParameters()[i].getName()) {
+                    case "x" -> array(x, single); case "k" -> array(k, single);
+                    case "mode" -> 0; case "out" -> expected; default -> array(new double[64], single);
+                };
+                call(plain, ordinary);
+                require(single ? Arrays.equals((float[])output, (float[])expected) : Arrays.equals((double[])output, (double[])expected), name + " value bits");
+                for (int t = 0; t < n; t++) {
+                    double variance = 0;
+                    for (int j = 0; j < k.length; j++) {
+                        int index = name.startsWith("circular") ? Math.floorMod(t + (name.endsWith("correlate") ? j : -j), x.length) : t - j;
+                        int tap = name.endsWith("correlate") && !name.startsWith("circular") ? k.length - 1 - j : j;
+                        if (index >= 0 && index < x.length) variance += Math.pow(sd[index] * k[tap], 2) + Math.pow(x[index] * sk[0], 2) + Math.pow(sd[index] * sk[0], 2);
+                    }
+                    double u = single ? ((float[])deviation)[t] : ((double[])deviation)[t];
+                    require(Math.abs(u * u - variance) < (single ? 1e-6 : 1e-13), name + " direct variance");
+                }
+                int sdIndex = -1;
+                for (int i = 0; i < args.length; i++) if (uncertain.getParameters()[i].getName().equals("stdDev")) sdIndex = i;
+                for (double[] invalid : new double[][]{{-1}, {Double.NaN}, {Double.POSITIVE_INFINITY}, {}, {0, 0}}) {
+                    args[sdIndex] = array(invalid, single);
+                    try { call(uncertain, args); throw new AssertionError("accepted invalid std_dev"); }
+                    catch (ConvException e) { require(e.detail().field().equals("std_dev"), name + " error field"); }
+                }
+                args[sdIndex] = array(new double[]{0}, single);
+                for (int i = 0; i < args.length; i++) if (uncertain.getParameters()[i].getName().equals("stdDevK")) args[i] = array(new double[]{0}, single);
+                call(uncertain, args);
+                for (int i = 0; i < n; i++) require((single ? ((float[])deviation)[i] : ((double[])deviation)[i]) == 0, "zero uncertainty");
+            }
+        }
+        for (int n : new int[]{2, 33}) {
+            long[] a = new long[n], b = new long[n]; Arrays.fill(a, Long.MIN_VALUE / 16); Arrays.fill(b, 17);
+            long[] low = new long[2 * n - 1], high = new long[low.length];
+            require(Conv.convolveExact(a, b, new long[(int)Conv.exactScratchLen(n, n)], low, high) == low.length, "integer count");
+            for (int i = 0; i < low.length; i++) {
+                var got = java.math.BigInteger.valueOf(high[i]).shiftLeft(64).add(new java.math.BigInteger(Long.toUnsignedString(low[i])));
+                var want = java.math.BigInteger.valueOf(a[0]).multiply(java.math.BigInteger.valueOf(17L * Math.min(i + 1, low.length - i)));
+                require(got.equals(want), "wide integer result");
+            }
+        }
+        double[] out = new double[6];
+        require(Conv.convolve3d(new double[]{1, -2, 3, 0.5}, new long[]{1, 2, 2}, new double[]{0.25, -0.5}, new long[]{1, 1, 2}, 0, out) == 6, "volume count");
+        System.out.println("Java expanded: uncertainty bits, direct variances, invalid inputs, zero uncertainty, wide integers and volume passed");
+    }
     /** Runs all checks.
      *
      * @param args unused
      * @throws Exception on failure
      */
     public static void main(String[] args) throws Exception {
-        coverage(); replay(false); replay(true); exact(); threadsAndErrors();
+        coverage(); replay(false); replay(true); exact(); threadsAndErrors(); expanded();
     }
 }
