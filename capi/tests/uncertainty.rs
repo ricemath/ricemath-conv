@@ -271,16 +271,16 @@ fn recovery_data() -> (Vec<f64>, Vec<f64>) {
     }
     let signal: Vec<_> = (0..N)
         .map(|i| {
-            let t = f64::from(u32::try_from(i).unwrap());
+            let t = f64::from(u32::try_from(i).unwrap_or(0));
             (if (20..30).contains(&i) { 1.0 } else { 0.0 }) + 0.5 * (0.2 * t).sin()
         })
         .collect();
     let y: Vec<_> = (0..N)
         .map(|i| {
-            let t = f64::from(u32::try_from(i).unwrap());
+            let t = f64::from(u32::try_from(i).unwrap_or(0));
             k.iter()
                 .enumerate()
-                .map(|(j, v)| v * signal[(i + N - j) % N])
+                .map(|(j, v)| v * signal.get((i + N - j) % N).copied().unwrap_or(0.0))
                 .sum::<f64>()
                 + 0.02 * (2.9 * t * t).sin()
         })
