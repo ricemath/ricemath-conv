@@ -147,6 +147,16 @@ fn choose<S: Sample>(y: &[S], k: &[S], scratch: &mut [Complex<S::Real>]) -> Resu
     Ok(S::Real::from_f64(corner(a, b)?))
 }
 
+/// Estimates a record before a known filter blurred it, and picks the smoothing strength itself.
+/// Use it when you have no good value for the strength.
+///
+/// # How it fits
+///
+/// Use [`tikhonov_gcv`](crate::wiener::tikhonov_gcv) to compare strengths with a different score.
+/// [`tikhonov_lcurve_u`](crate::lcurve::tikhonov_lcurve_u) also propagates observation
+/// uncertainties. Read about [L-curve method](https://en.wikipedia.org/wiki/L-curve) on English
+/// Wikipedia.
+///
 /// Tikhonov deconvolution of `y` by `k` with the strength `lambda` at the corner of the L-curve.
 /// Writes the estimate to `out[..n]` (the estimate of [`wiener_deconvolve`] with
 /// `snr = 1 / lambda`) and returns `lambda`.
@@ -175,6 +185,16 @@ pub fn tikhonov_lcurve<S: Sample>(
     Ok(lambda)
 }
 
+/// Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is.
+/// Use it when each observation has a known uncertainty.
+///
+/// # How it fits
+///
+/// Use [`tikhonov_lcurve`](crate::lcurve::tikhonov_lcurve) when uncertainties are not needed.
+/// [`wiener_deconvolve_u`](crate::uncertainty::wiener_deconvolve_u) propagates uncertainties for
+/// a supplied strength instead. Read about [L-curve
+/// method](https://en.wikipedia.org/wiki/L-curve) on English Wikipedia.
+///
 /// [`tikhonov_lcurve`] and the standard uncertainty `out_std` of each output from the
 /// uncertainty `std_dev` of `y` (one value or one for each sample; the kernel and the strength
 /// have none). `work` needs `2 y.len()`; `out_std` needs `y.len()`.
