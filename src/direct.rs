@@ -22,7 +22,7 @@
 
 use crate::error::Error;
 use crate::mode::{Mode, check_linear};
-use crate::sample::Sample;
+use crate::sample::{Sample, all_finite};
 
 /// The direct sum of full output `t`; `correlate` uses the kernel `conj(k[nk - 1 - j])`.
 fn sum<S: Sample>(x: &[S], k: &[S], t: usize, correlate: bool) -> S {
@@ -45,6 +45,15 @@ fn sum<S: Sample>(x: &[S], k: &[S], t: usize, correlate: bool) -> S {
     }
 }
 
+// Independent sums let the compiler vectorise across outputs without a reduction.
+#[inline]
+fn accumulate<S: Sample>(sums: &mut [S; 16], x: &[S], start: usize, a: S) {
+    let samples = x.get(start..start + 16).unwrap_or(&[]);
+    for (acc, b) in sums.iter_mut().zip(samples) {
+        *acc = *acc + a * *b;
+    }
+}
+
 fn run<S: Sample>(
     x: &[S],
     k: &[S],
@@ -53,8 +62,46 @@ fn run<S: Sample>(
     correlate: bool,
 ) -> Result<usize, Error> {
     let (start, n) = check_linear(x.len(), k.len(), mode, out.len())?;
-    for (i, o) in out.iter_mut().take(n).enumerate() {
+    // Scalar and vector instructions can select different NaN payloads. Keep the
+    // original loop for non-finite samples, including correlations of complex NaNs.
+    if !all_finite(x) || !all_finite(k) {
+        for (i, o) in out.iter_mut().take(n).enumerate() {
+            *o = sum(x, k, start + i, correlate);
+        }
+        return Ok(n);
+    }
+    let outputs = out.get_mut(..n).unwrap_or(&mut []);
+    // Only the middle has the same kernel range for every output in a block.
+    let head_len = (k.len() - 1).saturating_sub(start).min(n);
+    let (head, rest) = outputs.split_at_mut(head_len);
+    for (i, o) in head.iter_mut().enumerate() {
         *o = sum(x, k, start + i, correlate);
+    }
+    let middle_start = start + head_len;
+    let middle_len = x.len().saturating_sub(middle_start).min(rest.len());
+    let (middle, tail) = rest.split_at_mut(middle_len);
+    let mut blocks = middle.chunks_exact_mut(16);
+    for (block, outputs) in blocks.by_ref().enumerate() {
+        let t = middle_start + block * 16;
+        let mut sums = [S::ZERO; 16];
+        if correlate {
+            for (j, a) in k.iter().rev().enumerate() {
+                accumulate(&mut sums, x, t - j, a.conj());
+            }
+        } else {
+            for (j, a) in k.iter().enumerate() {
+                accumulate(&mut sums, x, t - j, *a);
+            }
+        }
+        outputs.copy_from_slice(&sums);
+    }
+    let remainder = blocks.into_remainder();
+    let remainder_start = middle_start + middle_len - remainder.len();
+    for (i, o) in remainder.iter_mut().enumerate() {
+        *o = sum(x, k, remainder_start + i, correlate);
+    }
+    for (i, o) in tail.iter_mut().enumerate() {
+        *o = sum(x, k, middle_start + middle_len + i, correlate);
     }
     Ok(n)
 }

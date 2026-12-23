@@ -11,6 +11,8 @@ Go is not released: `go get` does not work yet.
 
 ## Unreleased
 
+- Direct convolution and correlation compute 16 outputs together for finite inputs, preserving scalar result bits. Automatic method estimates and scratch lengths stay the same.
+
 - New `uncertainty` module: `_u` forms of the convolution, correlation, Wiener and Tikhonov GCV functions with `std_dev`; real samples only.
 
 ## Python 0.1.2 — 2026-12-14
