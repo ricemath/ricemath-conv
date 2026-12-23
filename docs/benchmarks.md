@@ -50,8 +50,10 @@ first two. The line printed is the ratio old / new. The test asserts nothing.
 
 | Points | Before: natural order | After: bit-reversed slots | Ratio before / after |
 |---:|---:|---:|---:|
-| 65,536 | 4428.1 µs | 5454.0 µs | 0.812 |
+| 65,536 | 2723.1 µs | 3512.8 µs | 0.775 |
 
-This run is slower than the previous code, so the layout does not yet meet the goal of a
+Two runs of the same program gave ratios of 0.695 and 0.775 (the stage loop was changed between
+them: the twiddle is read once per stage, and each block is visited for that twiddle). Both runs
+are slower than the previous code, so the layout does not yet meet the goal of a
 1.15 times speedup at 65,536 points. The earlier layout (inner loop over the stage index) ran at
 ratio 0.467 and was replaced.
