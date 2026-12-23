@@ -220,3 +220,20 @@ func checkAdvancedGcv[T Float](t *testing.T, y, k []Real[T], scratch []Complex[T
 		}
 	}
 }
+
+func TestAdvancedLcurveLimits(t *testing.T) {
+	y, k := advancedData[float64]()
+	out, sc := make([]rf, 64), make([]Complex[float64], must(WienerScratchLen(64)))
+	for _, tc := range []struct {
+		y, k []rf
+		name string
+	}{{y[:3], k, "y"}, {y, nil, "k"}, {make([]rf, 64), k, "y"}, {y, reals(0), "y"}, {reals(math.NaN(), 0, 0, 0), reals(1), "y"}} {
+		_, err := TikhonovLcurve(tc.y, tc.k, out, sc)
+		if uErrName(t, err) != tc.name {
+			t.Fatal(err)
+		}
+	}
+	if _, _, err := TikhonovGcvU(y, k, 0.1, reals(0.1), make([]rf, 127), sc); uErrName(t, err) != "work" {
+		t.Fatal(err)
+	}
+}
