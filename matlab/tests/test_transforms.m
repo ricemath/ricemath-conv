@@ -81,8 +81,13 @@ end
 %!     assert(all(zero.std_dev == 0));
 %!   end
 %!   result = ricemath.conv.convolve(x, k, 0, 0.1, 0);
-%!   expected = 0.1 * sqrt(conv(ones(size(x)), double(k).^2));
-%!   assert(double(result.std_dev), expected.', 1e-7);
+%!   variance = zeros(numel(x) + numel(k) - 1, 1);
+%!   for i = 1:numel(x)
+%!     for j = 1:numel(k)
+%!       variance(i + j - 1) = variance(i + j - 1) + (0.1 * double(k(j)))^2;
+%!     end
+%!   end
+%!   assert(double(result.std_dev), sqrt(variance), 1e-7);
 %! end
 
 %!test
