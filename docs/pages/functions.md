@@ -4,58 +4,110 @@
 
 ## In plain words
 
-This library helps a program work with a list of measurements.
-It can smooth sudden changes in the list.
-It can find where a known pattern best matches the measurements.
-It can also estimate the original measurements after a known effect has spread them out.
-For example, a program can smooth a room temperature record to make a daily trend easier to see.
-People who write measurement, sound, and control programs can use it.
+This library works on lists of numbers, such as a day of temperature readings.
+It smooths them, finds patterns in them, and undoes blurring.
+
+**What you can do with it**
+
+
+- Smooth a noisy record with [`convolve`](#convolve).
+- Find where a known pattern best matches a record with [`correlate`](#correlate).
+- Filter a long record faster with [`fftconvolve`](#fftconvolve) or [`oaconvolve`](#oaconvolve).
+- Let the library pick a method with [`choose_method`](#choose_method).
+- Filter live input piece by piece with [`OverlapSave::new`](#overlapsavenew).
+- Sharpen a blurred record with [`wiener_deconvolve`](#wiener_deconvolve).
+- Combine whole numbers with no rounding using [`convolve_exact`](#convolve_exact).
+
+**Who uses it**
+
+
+- Audio engineers remove hiss from a recording.
+- Lab scientists sharpen a blurred instrument reading.
+- Control engineers filter a sensor signal before they act on it.
+- Radar and sonar programmers find an echo pattern in a received signal.
+
+**Main topics**
+
+
+- [Convolution](https://en.wikipedia.org/wiki/Convolution) mixes each value with its neighbours using chosen weights.
+- [Cross-correlation](https://en.wikipedia.org/wiki/Cross-correlation) scores how well a pattern matches at each shift.
+- [Deconvolution](https://en.wikipedia.org/wiki/Deconvolution) estimates the record before a known blur.
+- The [fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) makes long filters quicker.
+- [Regularization](https://en.wikipedia.org/wiki/Regularization_(mathematics)) keeps an undone blur from magnifying noise.
+
+**A short example**
+
+
+Take the <abbr title="A signal is an ordered list of samples.">signal</abbr> 1, 2, 3 and the <abbr title="A kernel is a short list of weights.">kernel</abbr> 1, 1.
+Each output adds the samples that sit under the weights.
+The outputs are 1, 1+2 = 3, 2+3 = 5, and 3.
+So `convolve` with `Mode::Full` returns 1, 3, 5, 3.
+
+![Worked example: the signal 1, 2, 3 and the weights 1, 1 give the output 1, 3, 5, 3.](../images/conv-worked-example.svg)
+
+*Figure: the sums of the worked example, in order.*
 
 ## Words to know
 
-- A **sample** is one value in a list of measurements.
-- A **signal** is an ordered list of samples.
-- A **kernel** is a short list of weights that describes a filter or a pattern.
-- A **filter** changes a signal with a chosen set of weights.
-- **Convolution** applies the kernel at each position to combine nearby samples.
-- **Correlation** measures how well a pattern matches a signal at each shift.
-- **Deconvolution** estimates a signal before a known filter changed it.
-- **Noise** is an unwanted change in a measurement.
-- A **circular** signal repeats, so its end joins its start.
-- A **buffer** is space that your program supplies to hold values.
+- A **[sample](https://en.wikipedia.org/wiki/Sampling_(signal_processing))** is one value in a list of measurements.
+- A **[signal](https://en.wikipedia.org/wiki/Signal_(electrical_engineering))** is an ordered list of samples.
+- A **[kernel](https://en.wikipedia.org/wiki/Kernel_(image_processing))** is a short list of weights that describes a filter or a pattern.
+- A **[filter](https://en.wikipedia.org/wiki/Filter_(signal_processing))** changes a signal with a chosen set of weights.
+- **[Convolution](https://en.wikipedia.org/wiki/Convolution)** applies the kernel at each position to combine nearby samples.
+- **[Correlation](https://en.wikipedia.org/wiki/Cross-correlation)** measures how well a pattern matches a signal at each shift.
+- **[Deconvolution](https://en.wikipedia.org/wiki/Deconvolution)** estimates a signal before a known filter changed it.
+- **[Noise](https://en.wikipedia.org/wiki/Noise_(signal_processing))** is an unwanted change in a measurement.
+- A **[circular](https://en.wikipedia.org/wiki/Circular_convolution)** signal repeats, so its end joins its start.
+- A **[buffer](https://en.wikipedia.org/wiki/Data_buffer)** is space that your program supplies to hold values.
 - **Scratch** is a buffer used for temporary work; its final values have no specified meaning.
 - **History** is a buffer that holds earlier input samples for the next call.
 - A **block** is a group of samples processed in one step.
-- A **complex number** has a real part and an imaginary part.
-- A **conjugate** changes the sign of a complex number's imaginary part.
-- A **magnitude** is a number's distance from zero.
-- A **real number** has no imaginary part.
-- A **floating-point number** stores an approximate real value with limited precision.
-- **NaN** means that a floating-point value is not a number.
+- A **[complex number](https://en.wikipedia.org/wiki/Complex_number)** has a real part and an imaginary part.
+- A **[conjugate](https://en.wikipedia.org/wiki/Complex_conjugate)** changes the sign of a complex number's imaginary part.
+- A **[magnitude](https://en.wikipedia.org/wiki/Magnitude_(mathematics))** is a number's distance from zero.
+- A **[real number](https://en.wikipedia.org/wiki/Real_number)** has no imaginary part.
+- A **[floating-point number](https://en.wikipedia.org/wiki/Floating-point_arithmetic)** stores an approximate real value with limited precision.
+- **[NaN](https://en.wikipedia.org/wiki/NaN)** means that a floating-point value is not a number.
 - A **finite** value is neither NaN nor positive or negative infinity.
-- An **FFT**, or fast Fourier transform, separates a signal into frequency parts.
-- **Frequency** says how often a change repeats.
+- An **[FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform)**, or fast Fourier transform, separates a signal into frequency parts.
+- **[Frequency](https://en.wikipedia.org/wiki/Frequency)** says how often a change repeats.
 - A **frequency bin** is one position in the transform's list of frequency parts.
-- **Overlap-add** filters blocks with an FFT and adds their shared output parts.
-- **Overlap-save** filters blocks with an FFT and discards their repeated output parts.
-- A **FIR**, or finite impulse response filter, uses a fixed, finite list of weights.
-- **Regularization** limits the effect of noise when a filter is undone.
+- **[Overlap-add](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method)** filters blocks with an FFT and adds their shared output parts.
+- **[Overlap-save](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method)** filters blocks with an FFT and discards their repeated output parts.
+- A **[FIR](https://en.wikipedia.org/wiki/Finite_impulse_response)**, or finite impulse response filter, uses a fixed, finite list of weights.
+- **[Regularization](https://en.wikipedia.org/wiki/Regularization_(mathematics))** limits the effect of noise when a filter is undone.
 - A **signal-to-noise power ratio** compares the wanted signal power with the unwanted noise power.
 - A **noise-to-signal power ratio** compares the same powers in the opposite order.
-- A **Wiener filter** undoes a circular filter with a supplied signal-to-noise estimate.
-- **Tikhonov smoothing** limits unstable changes with a positive strength setting.
+- A **[Wiener filter](https://en.wikipedia.org/wiki/Wiener_deconvolution)** undoes a circular filter with a supplied signal-to-noise estimate.
+- **[Tikhonov smoothing](https://en.wikipedia.org/wiki/Tikhonov_regularization)** limits unstable changes with a positive strength setting.
 - **GCV**, or generalized cross-validation, gives a score to compare smoothing settings.
-- **Richardson-Lucy** recovery repeatedly corrects a nonnegative signal estimate.
-- A **row-major** grid stores each row's samples together, in row order.
+- **[Richardson-Lucy](https://en.wikipedia.org/wiki/Richardson%E2%80%93Lucy_deconvolution)** recovery repeatedly corrects a nonnegative signal estimate.
+- A **[row-major](https://en.wikipedia.org/wiki/Row-_and_column-major_order)** grid stores each row's samples together, in row order.
 - An **axis** selects rows or columns of a grid.
-- A **trait** is a Rust set of operations that a type must provide.
+- A **[trait](https://en.wikipedia.org/wiki/Trait_(computer_programming))** is a Rust set of operations that a type must provide.
 - A **sealed trait** permits only the implementations supplied by this library.
-- A **power of two** is a whole number made by starting at 1 and repeatedly doubling it.
-- A **rotation factor** is a complex weight used within a transform.
-- A **residual** is the part left after an estimate is removed.
-- A **gain** is a factor that changes a sample's size.
-- **Overflow** occurs when a result is too large for its number type.
+- A **[power of two](https://en.wikipedia.org/wiki/Power_of_two)** is a whole number made by starting at 1 and repeatedly doubling it.
+- A **[rotation factor](https://en.wikipedia.org/wiki/Twiddle_factor)** is a complex weight used within a transform.
+- A **[residual](https://en.wikipedia.org/wiki/Errors_and_residuals)** is the part left after an estimate is removed.
+- A **[gain](https://en.wikipedia.org/wiki/Gain_(electronics))** is a factor that changes a sample's size.
+- **[Overflow](https://en.wikipedia.org/wiki/Integer_overflow)** occurs when a result is too large for its number type.
 - `usize` is Rust's unsigned integer type for buffer lengths.
+
+## How the parts fit together
+
+- **Space helpers** tell you how much to reserve: `output_len`, `fft_len`, `fft_scratch_len`, `oa_block_len` and the other `*_scratch_len` functions. Call them first.
+- **Method choice** compares costs: `method_cost` feeds `choose_method`. `convolve_auto` and `correlate_auto` make that choice for you.
+- **Filter and match** functions take a signal, a kernel and a `Mode`, and write into your output buffer. The usual order is: size the output, optionally choose a method, then call the filter.
+- **Alternatives** give the same answer by another method: `convolve`, `fftconvolve` and `oaconvolve` all convolve. Use `convolve` for short inputs and `oaconvolve` for a short kernel on a long signal.
+- **Repeating signals and grids** use the `circular_*` functions.
+- **Batches and axes** run one filter over many signals or over one axis of a grid.
+- **Streams** use `OverlapSave` or `DirectFir`: call `new`, then `process` for each piece, then `flush` at the end.
+- **Recovery** functions estimate a signal before filtering. `wiener_deconvolve` needs a noise estimate; `tikhonov_gcv` and `tikhonov_lcurve` pick a strength; `richardson_lucy` needs nonnegative input.
+- **Exact integers and volumes** use `convolve_exact` and the `*_3d` functions, with their own length helpers.
+
+![Map of the function groups: reserve space, choose a method, then filter, with repeating, batch, stream and recovery groups beside them.](../images/function-map.svg)
+
+*Figure: illustration, not to scale. Arrows show the usual call order.*
 
 ## Input and output rules
 
