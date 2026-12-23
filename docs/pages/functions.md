@@ -76,7 +76,7 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - A **[noise-to-signal power ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio)** compares the same powers in the opposite order.
 - A **[Wiener filter](https://en.wikipedia.org/wiki/Wiener_deconvolution)** undoes a circular filter with a supplied signal-to-noise estimate.
 - **[Tikhonov smoothing](https://en.wikipedia.org/wiki/Tikhonov_regularization)** limits unstable changes with a positive strength setting.
-- **[GCV](https://en.wikipedia.org/wiki/Generalized_cross-validation)**, or generalized cross-validation, gives a score to compare smoothing settings.
+- **[GCV](https://en.wikipedia.org/wiki/Cross-validation_(statistics))**, or generalized cross-validation, gives a score to compare smoothing settings.
 - **[Richardson-Lucy](https://en.wikipedia.org/wiki/Richardson%E2%80%93Lucy_deconvolution)** recovery repeatedly corrects a nonnegative signal estimate.
 - A **[row-major](https://en.wikipedia.org/wiki/Row-_and_column-major_order)** grid stores each row's samples together, in row order.
 - An **<abbr title="An axis selects rows or columns of a grid.">axis</abbr>** selects rows or columns of a grid.
@@ -97,7 +97,7 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - **[IEEE arithmetic](https://en.wikipedia.org/wiki/IEEE_754)** follows the floating-point representation and operation rules of IEEE 754.
 - **[A radix-2 transform](https://en.wikipedia.org/wiki/Radix)** splits its work into groups of two at each stage.
 - **[A DFT](https://en.wikipedia.org/wiki/Discrete_Fourier_transform)** represents a finite list by its discrete frequency parts.
-- **[Zero padding](https://en.wikipedia.org/wiki/Zero_padding)** extends a list with zeros before a transform.
+- **[Zero padding](https://en.wikipedia.org/wiki/Discrete_Fourier_transform)** extends a list with zeros before a transform.
 - **[A norm bound](https://en.wikipedia.org/wiki/Norm_(mathematics))** limits the total size of an error across the output.
 - **[Relative error](https://en.wikipedia.org/wiki/Approximation_error)** compares the size of an error with the size of the value being estimated.
 - **[A linear map](https://en.wikipedia.org/wiki/Linear_map)** preserves sums and multiplication by a constant.
@@ -743,7 +743,7 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Scores a smoothing setting for a blurred record. Compare scores for several settings when you need help choosing a strength.
 
-**More detail:** The result scores one proposed smoothing strength rather than returning a recovered signal. [Generalized cross-validation](https://en.wikipedia.org/wiki/Generalized_cross-validation) divides a sum of squared residual contributions by the square of their total weight. A smaller score favours a strength by this rule without proving it is best for the unknown signal. The FFT calculation uses the circular model and a positive finite strength.
+**More detail:** The result scores one proposed smoothing strength rather than returning a recovered signal. [Generalized cross-validation](https://en.wikipedia.org/wiki/Cross-validation_(statistics)) divides a sum of squared residual contributions by the square of their total weight. A smaller score favours a strength by this rule without proving it is best for the unknown signal. The FFT calculation uses the circular model and a positive finite strength.
 
 **How it fits:** Compare scores across strengths, then use [wiener_deconvolve](#wiener_deconvolve) with the reciprocal strength as its signal-to-noise ratio. [tikhonov_lcurve](#tikhonov_lcurve) selects a strength by another rule.
 

@@ -99,6 +99,9 @@ fn terminology_and_reading_links_are_well_formed() {
         assert_ne!(article, "");
         assert!(!article.contains(char::is_whitespace));
     }
+    for missing_article in ["Generalized_cross-validation", "Zero_padding"] {
+        assert!(!text.contains(&format!("https://en.wikipedia.org/wiki/{missing_article}")));
+    }
     let glossary = text
         .split_once("## Words to know\n")
         .map_or("", |(_, rest)| {
