@@ -1526,11 +1526,11 @@ Output:
 - `Complex`: a complex sample with the fields `re` (real part) and `im` (imaginary part).
 - `__version__`: the version text of the compiled library.
 
-Not in this language: `OverlapSave::new`, `OverlapSave::process`, `OverlapSave::flush`, `DirectFir::new`, `DirectFir::process`, `DirectFir::flush`, `Complex::new`, `Complex::conj`, `Complex::scale`, `Complex::norm_sqr`, `Complex::abs`, `Complex::is_finite`, `Float::from_f64`, `Float::to_f64`, `Float::abs`, `Float::sqrt`, `Float::hypot`, `Float::is_finite`, `Sample::conj`, `Sample::to_complex`, `Sample::from_complex`, `Sample::scale`, `Sample::modulus`, `Sample::is_finite`, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
+Not in this language: `OverlapSave::new`, `OverlapSave::process`, `OverlapSave::flush`, `DirectFir::new`, `DirectFir::process`, `DirectFir::flush`, `Complex::new`, `Complex::conj`, `Complex::scale`, `Complex::norm_sqr`, `Complex::abs`, `Complex::is_finite`, `Float::from_f64`, `Float::to_f64`, `Float::abs`, `Float::sqrt`, `Float::hypot`, `Float::is_finite`, `Sample::conj`, `Sample::to_complex`, `Sample::from_complex`, `Sample::scale`, `Sample::modulus`, `Sample::is_finite`
 
 ### `u_work_len`
 
-**In plain words:** Counts output or workspace elements before allocation.
+**In plain words:** Gives the size of the work space that the `_u` functions need.
 
 **Call:** `u_work_len(nx, nk, mode)`
 
@@ -1567,7 +1567,7 @@ Output:
 
 ### `output_len_3d`
 
-**In plain words:** Counts output or workspace elements before allocation.
+**In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
 
 **Call:** `output_len_3d(shape, k_shape, mode)`
 
@@ -1604,7 +1604,7 @@ Output:
 
 ### `u3_work_len`
 
-**In plain words:** Counts output or workspace elements before allocation.
+**In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
 
 **Call:** `u3_work_len(shape, k_shape, mode)`
 
@@ -1641,7 +1641,7 @@ Output:
 
 ### `circular_convolve_3d`
 
-**In plain words:** Computes the row-major volume transform.
+**In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
 
 **Call:** `circular_convolve_3d(x, shape, k, k_shape, out)`
 
@@ -1678,7 +1678,7 @@ Output:
 
 ### `convolve_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `convolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, out)`
 
@@ -1715,7 +1715,7 @@ Output:
 
 ### `correlate_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `correlate_u(x, k, std_dev, std_dev_k, mode, out_std, work, out)`
 
@@ -1752,7 +1752,7 @@ Output:
 
 ### `fftconvolve_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `fftconvolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
 
@@ -1789,7 +1789,7 @@ Output:
 
 ### `fftcorrelate_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `fftcorrelate_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
 
@@ -1826,7 +1826,7 @@ Output:
 
 ### `oaconvolve_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `oaconvolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
 
@@ -1863,7 +1863,7 @@ Output:
 
 ### `oacorrelate_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `oacorrelate_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
 
@@ -1900,7 +1900,7 @@ Output:
 
 ### `circular_convolve_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `circular_convolve_u(x, k, std_dev, std_dev_k, out_std, work, out)`
 
@@ -1937,7 +1937,7 @@ Output:
 
 ### `circular_correlate_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `circular_correlate_u(x, k, std_dev, std_dev_k, out_std, work, out)`
 
@@ -1974,7 +1974,7 @@ Output:
 
 ### `convolve_3d_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
 
 **Call:** `convolve_3d_u(x, shape, k, k_shape, std_dev, std_dev_k, mode, out_std, work, out)`
 
@@ -2011,7 +2011,7 @@ Output:
 
 ### `wiener_deconvolve_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `wiener_deconvolve_u(y, k, snr, std_dev, out_std, work, out, scratch)`
 
@@ -2048,7 +2048,7 @@ Output:
 
 ### `wiener_deconvolve_nsr_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `wiener_deconvolve_nsr_u(y, k, nsr, std_dev, out_std, work, out, scratch)`
 
@@ -2085,7 +2085,7 @@ Output:
 
 ### `tikhonov_lcurve_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
 
 **Call:** `tikhonov_lcurve_u(y, k, std_dev, out_std, work, out, scratch)`
 
@@ -2122,7 +2122,7 @@ True
 
 ### `exact_scratch_len`
 
-**In plain words:** Counts integer-only uint64 workspace words for exact convolution.
+**In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
 
 **Call:** `exact_scratch_len(nx: 'object', nk: 'object') -> 'object'`
 
@@ -2151,7 +2151,7 @@ True
 
 ### `convolve_exact`
 
-**In plain words:** Computes integer-only exact convolution without floating conversion.
+**In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
 
 **Call:** `convolve_exact(x: 'object', k: 'object') -> 'object'`
 
@@ -2180,7 +2180,7 @@ Output:
 
 ### `tikhonov_gcv_u`
 
-**In plain words:** Computes a transform and its independent standard uncertainties.
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `tikhonov_gcv_u(*args: 'object', _single: 'object' = False, **kwargs: 'object') -> 'object'`
 
@@ -2217,7 +2217,7 @@ True True
 
 ### `convolve_3d`
 
-**In plain words:** Computes the row-major volume transform.
+**In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
 
 **Call:** `convolve_3d(x, shape, k, k_shape, mode, out, *, std_dev=None, std_dev_k=None)`
 
@@ -2254,7 +2254,7 @@ Output:
 
 ### `tikhonov_lcurve`
 
-**In plain words:** Chooses regularisation at the L-curve corner and writes the recovered signal.
+**In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
 
 **Call:** `tikhonov_lcurve(y, k, out, scratch, *, std_dev=None, std_dev_k=None)`
 
@@ -2357,7 +2357,7 @@ The package gives the results of the Rust core. It does not change them. The
 The largest error is 4.05 units. One unit is the machine epsilon (the smallest relative step
 of the number type) times the size of the values. This is a count of units, not a percentage.
 
-Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
+
 
 Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
