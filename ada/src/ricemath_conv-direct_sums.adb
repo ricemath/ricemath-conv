@@ -1,4 +1,4 @@
-package body Ricemath_Conv.Direct is
+package body Ricemath_Conv.Direct_Sums is
 
    use Modes;
    use RT;
@@ -100,4 +100,4 @@ package body Ricemath_Conv.Direct is
       Run_Complex (X, K, M, Output, True, Result);
    end Correlate;
 
-end Ricemath_Conv.Direct;
+end Ricemath_Conv.Direct_Sums;
