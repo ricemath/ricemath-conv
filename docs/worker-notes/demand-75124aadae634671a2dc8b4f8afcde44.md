@@ -3,3 +3,4 @@ Read repository rules and provenance before reviewing permitted source files.
 Keep MATLAB unchanged; verify the already merged baseline addresses the mechanical findings.
 Run focused JavaScript and Excel importer checks, then the offline project gate.
 Corrected shared JavaScript descriptions and documented optional uncertainty mappings; replaced the banned Excel wording. Next: focused replay and documentation tests.
+Documented each supported raw uncertainty operation through its JavaScript option overload, rather than listing supported operations as unavailable. The shared page checker passes.

@@ -1,10 +1,10 @@
 //! Calls 31 to 51: the uncertainty (`_u`) functions, the L-curve, the 3-D functions, the exact
 //! integer convolution and the length helpers of those. The result list of a `_u` call is the
 //! values, then the standard uncertainties (equal lengths); see `wasm/README.md`.
-use super::{Fault, Num, Rd, Res, bad, core, czeros, emit, put, written, zeros};
+use super::{bad, core, czeros, emit, put, written, zeros, Fault, Num, Rd, Res};
 use ricemath_conv as c;
 use ricemath_conv::mode::{fft_scratch_len, oa_scratch_len, output_len, wiener_scratch_len};
-use ricemath_conv::uncertainty::{StdDevs, u_work_len};
+use ricemath_conv::uncertainty::{u_work_len, StdDevs};
 use ricemath_conv::volume::{output_len_3d, u3_work_len};
 use ricemath_conv::{Complex, Mode};
 
@@ -66,24 +66,49 @@ fn deconv_u<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
     let sd = r.vec::<T>(nsd)?;
     let wl = core(wiener_scratch_len(ny))?.saturating_add(ny.saturating_mul(4));
     let mut scratch: Vec<Complex<T>> = czeros(wl)?;
-    let (mut buf, mut std, mut work) = (zeros::<T>(ny)?, zeros::<T>(ny)?, zeros::<T>(ny.saturating_mul(4))?);
+    let (mut buf, mut std, mut work) = (
+        zeros::<T>(ny)?,
+        zeros::<T>(ny)?,
+        zeros::<T>(ny.saturating_mul(4))?,
+    );
     match function {
         39 => {
             let n = core(u::wiener_deconvolve_u(
-                &y, &k, scalar, &sd, &mut buf, &mut std, &mut work, &mut scratch,
+                &y,
+                &k,
+                scalar,
+                &sd,
+                &mut buf,
+                &mut std,
+                &mut work,
+                &mut scratch,
             ))?;
             written(out, &buf, n);
             written(out, &std, n);
         }
         40 => {
             let n = core(u::wiener_deconvolve_nsr_u(
-                &y, &k, &nsr, &sd, &mut buf, &mut std, &mut work, &mut scratch,
+                &y,
+                &k,
+                &nsr,
+                &sd,
+                &mut buf,
+                &mut std,
+                &mut work,
+                &mut scratch,
             ))?;
             written(out, &buf, n);
             written(out, &std, n);
         }
         41 => {
-            let (score, s) = core(u::tikhonov_gcv_u(&y, &k, scalar, &sd, &mut work, &mut scratch))?;
+            let (score, s) = core(u::tikhonov_gcv_u(
+                &y,
+                &k,
+                scalar,
+                &sd,
+                &mut work,
+                &mut scratch,
+            ))?;
             emit(out, &[score, s]);
         }
         42 => {
@@ -93,7 +118,13 @@ fn deconv_u<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
         }
         _ => {
             let lambda = core(c::lcurve::tikhonov_lcurve_u(
-                &y, &k, &sd, &mut buf, &mut std, &mut work, &mut scratch,
+                &y,
+                &k,
+                &sd,
+                &mut buf,
+                &mut std,
+                &mut work,
+                &mut scratch,
             ))?;
             emit(out, &[lambda]);
             written(out, &buf, ny);
@@ -115,9 +146,17 @@ fn volume(d: [usize; 3]) -> Res<usize> {
 /// Calls 44 to 46: `[mode,] shape(3), k_shape(3), [n_sd, n_sd_k,] x, k, [std_dev, std_dev_k]`.
 fn volume_call<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()> {
     use c::volume as v;
-    let mode = if function == 45 { Mode::Full } else { r.mode()? };
+    let mode = if function == 45 {
+        Mode::Full
+    } else {
+        r.mode()?
+    };
     let (shape, kshape) = (dims(r)?, dims(r)?);
-    let (nsd, nsdk) = if function == 46 { (r.us()?, r.us()?) } else { (0, 0) };
+    let (nsd, nsdk) = if function == 46 {
+        (r.us()?, r.us()?)
+    } else {
+        (0, 0)
+    };
     let (x, k) = (r.vec::<T>(volume(shape)?)?, r.vec::<T>(volume(kshape)?)?);
     let (sd, sdk) = (r.vec::<T>(nsd)?, r.vec::<T>(nsdk)?);
     let n = if function == 45 {
@@ -190,7 +229,11 @@ fn to_i64(v: f64) -> Res<i64> {
 /// each limb an exact f64, of the two's complement 128-bit value.
 fn exact(r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()> {
     let nx = r.us()?;
-    let x = r.slice(nx)?.iter().map(|&v| to_i64(v)).collect::<Res<Vec<_>>>()?;
+    let x = r
+        .slice(nx)?
+        .iter()
+        .map(|&v| to_i64(v))
+        .collect::<Res<Vec<_>>>()?;
     let rest = r.slice(r.v.len().saturating_sub(r.i))?;
     let k = rest.iter().map(|&v| to_i64(v)).collect::<Res<Vec<_>>>()?;
     let n = nx.saturating_add(k.len()).saturating_sub(1);
