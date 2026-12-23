@@ -153,7 +153,7 @@ fn choose<S: Sample>(y: &[S], k: &[S], scratch: &mut [Complex<S::Real>]) -> Resu
 /// # How it fits
 ///
 /// Use [`tikhonov_gcv`](crate::wiener::tikhonov_gcv) to compare strengths with a different score.
-/// [`tikhonov_lcurve_u`](crate::lcurve::tikhonov_lcurve_u) also propagates observation
+/// [`tikhonov_lcurve_u`] also propagates observation
 /// uncertainties. Read about [L-curve method](https://en.wikipedia.org/wiki/L-curve) on English
 /// Wikipedia.
 ///
@@ -190,8 +190,8 @@ pub fn tikhonov_lcurve<S: Sample>(
 ///
 /// # How it fits
 ///
-/// Use [`tikhonov_lcurve`](crate::lcurve::tikhonov_lcurve) when uncertainties are not needed.
-/// [`wiener_deconvolve_u`](crate::uncertainty::wiener_deconvolve_u) propagates uncertainties for
+/// Use [`tikhonov_lcurve`] when uncertainties are not needed.
+/// [`wiener_deconvolve_u`] propagates uncertainties for
 /// a supplied strength instead. Read about [L-curve
 /// method](https://en.wikipedia.org/wiki/L-curve) on English Wikipedia.
 ///

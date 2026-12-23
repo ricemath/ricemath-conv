@@ -48,7 +48,7 @@ use crate::mode::{Method, fft_len, oa_block_len};
 ///
 /// # How it fits
 ///
-/// Use [`choose_method`](crate::method::choose_method) to select the smallest count.
+/// Use [`choose_method`] to select the smallest count.
 /// [`convolve_auto`](crate::auto::convolve_auto) makes that choice during filtering. Read about
 /// [algorithm analysis](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English
 /// Wikipedia.
@@ -118,7 +118,7 @@ pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Resul
 ///
 /// # How it fits
 ///
-/// Use [`method_cost`](crate::method::method_cost) to inspect individual estimates.
+/// Use [`method_cost`] to inspect individual estimates.
 /// [`convolve_auto`](crate::auto::convolve_auto) and
 /// [`correlate_auto`](crate::auto::correlate_auto) check sample finiteness and run the choice.
 /// Read about [cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English

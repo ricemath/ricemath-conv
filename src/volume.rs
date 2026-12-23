@@ -94,7 +94,7 @@ fn source(t: usize, j: usize, n: usize, wrap: bool) -> Option<usize> {
 ///
 /// # How it fits
 ///
-/// Use [`convolve_3d`](crate::volume::convolve_3d) when opposite faces must remain separate.
+/// Use [`convolve_3d`] when opposite faces must remain separate.
 /// [`circular_convolve_2d`](crate::circular::circular_convolve_2d) handles a repeating surface.
 /// Read about [circular convolution](https://en.wikipedia.org/wiki/Circular_convolution) on
 /// English Wikipedia.
@@ -154,8 +154,8 @@ fn out_shape(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<[usiz
 ///
 /// # How it fits
 ///
-/// Use this before [`convolve_3d`](crate::volume::convolve_3d).
-/// [`output_len`](crate::mode::output_len) provides the rule applied to each axis. Read about
+/// Use this before [`convolve_3d`].
+/// [`output_len`] provides the rule applied to each axis. Read about
 /// [Discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on
 /// English Wikipedia.
 ///
@@ -174,8 +174,8 @@ pub fn output_len_3d(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Resu
 ///
 /// # How it fits
 ///
-/// Use [`output_len_3d`](crate::volume::output_len_3d) to reserve the result.
-/// [`convolve_3d_u`](crate::volume::convolve_3d_u) also returns its uncertainty. Read about
+/// Use [`output_len_3d`] to reserve the result.
+/// [`convolve_3d_u`] also returns its uncertainty. Read about
 /// [discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on
 /// English Wikipedia.
 ///
@@ -229,8 +229,8 @@ pub fn convolve_3d<S: Sample>(
 ///
 /// # How it fits
 ///
-/// Use this before [`convolve_3d_u`](crate::volume::convolve_3d_u).
-/// [`output_len_3d`](crate::volume::output_len_3d) sizes the value and uncertainty outputs. Read
+/// Use this before [`convolve_3d_u`].
+/// [`output_len_3d`] sizes the value and uncertainty outputs. Read
 /// about [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty)
 /// on English Wikipedia.
 ///
@@ -286,8 +286,8 @@ pub(crate) fn clamp_sqrt<S: Sample<Real = S> + Float>(v: S) -> S {
 ///
 /// # How it fits
 ///
-/// Use [`u3_work_len`](crate::volume::u3_work_len) to reserve work space.
-/// [`convolve_3d`](crate::volume::convolve_3d) returns only the values. Read about [Propagation
+/// Use [`u3_work_len`] to reserve work space.
+/// [`convolve_3d`] returns only the values. Read about [Propagation
 /// of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English
 /// Wikipedia.
 ///

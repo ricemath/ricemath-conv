@@ -92,7 +92,7 @@ fn run<S: Sample>(
 ///
 /// # How it fits
 ///
-/// Use [`oa_block_len`](crate::mode::oa_block_len) and
+/// Use [`oa_block_len`] and
 /// [`oa_scratch_len`](crate::mode::oa_scratch_len) to plan work space.
 /// [`fftconvolve`](crate::fftconv::fftconvolve) instead transforms the whole record at once. Read
 /// about [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) on

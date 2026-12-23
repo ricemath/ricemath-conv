@@ -41,7 +41,7 @@ pub enum Method {
 /// # How it fits
 ///
 /// Use the count to reserve output for [`convolve`](crate::direct::convolve) or
-/// [`correlate`](crate::direct::correlate). [`fft_scratch_len`](crate::mode::fft_scratch_len)
+/// [`correlate`](crate::direct::correlate). [`fft_scratch_len`]
 /// separately sizes transform work space. Read about [Discrete
 /// convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English
 /// Wikipedia.
@@ -123,7 +123,7 @@ fn scratch_of(n: usize) -> Result<usize, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`fft_scratch_len`](crate::mode::fft_scratch_len) to turn this transform size into work
+/// Use [`fft_scratch_len`] to turn this transform size into work
 /// space. [`fftconvolve`](crate::fftconv::fftconvolve) uses that work space for filtering. Read
 /// about [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform) on English Wikipedia.
 ///
@@ -152,7 +152,7 @@ pub fn fft_len(nx: usize, nk: usize) -> Result<usize, Error> {
 ///
 /// Use this before [`fftconvolve`](crate::fftconv::fftconvolve),
 /// [`fftcorrelate`](crate::fftconv::fftcorrelate), or
-/// [`convolve_auto`](crate::auto::convolve_auto). [`output_len`](crate::mode::output_len) sizes
+/// [`convolve_auto`](crate::auto::convolve_auto). [`output_len`] sizes
 /// their separate result buffer. Read about
 /// [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform) on English Wikipedia.
 ///
@@ -177,7 +177,7 @@ pub fn fft_scratch_len(nx: usize, nk: usize) -> Result<usize, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`oa_scratch_len`](crate::mode::oa_scratch_len) to size the corresponding work space.
+/// Use [`oa_scratch_len`] to size the corresponding work space.
 /// [`oaconvolve`](crate::overlap_add::oaconvolve) uses the selected block transform length. Read
 /// about [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) on
 /// English Wikipedia.
@@ -210,7 +210,7 @@ pub fn oa_block_len(nx: usize, nk: usize) -> Result<usize, Error> {
 /// # How it fits
 ///
 /// Use this before [`oaconvolve`](crate::overlap_add::oaconvolve) or
-/// [`oacorrelate`](crate::overlap_add::oacorrelate). [`oa_block_len`](crate::mode::oa_block_len)
+/// [`oacorrelate`](crate::overlap_add::oacorrelate). [`oa_block_len`]
 /// reports their transform length. Read about [overlap-add
 /// method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) on English Wikipedia.
 ///

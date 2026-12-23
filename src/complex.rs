@@ -80,7 +80,7 @@ impl<T: Float> Complex<T> {
     /// # How it fits
     ///
     /// Use [`Complex::abs`](crate::complex::Complex::abs) when you need the magnitude with safer
-    /// intermediate range. [`Float::sqrt`](crate::float::Float::sqrt) converts a representable
+    /// intermediate range. [`Float::sqrt`] converts a representable
     /// squared size to a size. Read about [complex
     /// magnitude](https://en.wikipedia.org/wiki/Absolute_value#Complex_numbers) on English
     /// Wikipedia.
@@ -112,7 +112,7 @@ impl<T: Float> Complex<T> {
     ///
     /// # How it fits
     ///
-    /// Use [`Float::is_finite`](crate::float::Float::is_finite) for one real value.
+    /// Use [`Float::is_finite`] for one real value.
     /// [`Sample::is_finite`](crate::sample::Sample::is_finite) accepts either sample kind. Read
     /// about [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on English
     /// Wikipedia.

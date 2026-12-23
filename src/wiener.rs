@@ -56,8 +56,8 @@ use crate::sample::Sample;
 ///
 /// # How it fits
 ///
-/// Reserve work space with [`wiener_scratch_len`](crate::mode::wiener_scratch_len). Use
-/// [`wiener_deconvolve_nsr`](crate::wiener::wiener_deconvolve_nsr) when the noise ratio varies
+/// Reserve work space with [`wiener_scratch_len`]. Use
+/// [`wiener_deconvolve_nsr`] when the noise ratio varies
 /// across frequencies. Read about [Wiener
 /// deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution) on English Wikipedia.
 ///
@@ -130,8 +130,8 @@ pub fn wiener_deconvolve<S: Sample>(
 ///
 /// # How it fits
 ///
-/// Use [`wiener_deconvolve`](crate::wiener::wiener_deconvolve) for a single signal-to-noise
-/// ratio. Both calls use [`wiener_scratch_len`](crate::mode::wiener_scratch_len) to size scratch.
+/// Use [`wiener_deconvolve`] for a single signal-to-noise
+/// ratio. Both calls use [`wiener_scratch_len`] to size scratch.
 /// Read about [Wiener deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution) on
 /// English Wikipedia.
 ///
@@ -187,7 +187,7 @@ pub fn wiener_deconvolve_nsr<S: Sample>(
 /// # How it fits
 ///
 /// Compare scores across strengths, then use
-/// [`wiener_deconvolve`](crate::wiener::wiener_deconvolve) with the reciprocal strength as its
+/// [`wiener_deconvolve`] with the reciprocal strength as its
 /// signal-to-noise ratio. [`tikhonov_lcurve`](crate::lcurve::tikhonov_lcurve) selects a strength
 /// by another rule. Read about [Generalized
 /// cross-validation](https://en.wikipedia.org/wiki/Cross-validation_(statistics)) on English
@@ -251,8 +251,8 @@ fn check_inputs<S: Sample>(y: &[S], k: &[S]) -> Result<usize, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`circular_convolve`](crate::circular::circular_convolve) to form a forward blur with the
-/// same boundary model. [`wiener_deconvolve`](crate::wiener::wiener_deconvolve) is an alternative
+/// Use [`circular_convolve`] to form a forward blur with the
+/// same boundary model. [`wiener_deconvolve`] is an alternative
 /// that uses a supplied noise ratio. Read about [Richardson-Lucy
 /// deconvolution](https://en.wikipedia.org/wiki/Richardson%E2%80%93Lucy_deconvolution) on English
 /// Wikipedia.

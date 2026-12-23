@@ -228,7 +228,7 @@ impl<'a, S: Sample> OverlapSave<'a, S> {
     /// # How it fits
     ///
     /// Call this after the final [`OverlapSave::process`](crate::stream::OverlapSave::process).
-    /// [`overlap_save`](crate::stream::overlap_save) handles construction, processing, and
+    /// [`overlap_save`] handles construction, processing, and
     /// flushing in one call. Read about [overlap-save
     /// method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) on English Wikipedia.
     ///
@@ -414,7 +414,7 @@ impl<'a, S: Sample> DirectFir<'a, S> {
     /// # How it fits
     ///
     /// Call this after [`DirectFir::process`](crate::stream::DirectFir::process).
-    /// [`direct_fir`](crate::stream::direct_fir) returns a whole record and its tail in one call.
+    /// [`direct_fir`] returns a whole record and its tail in one call.
     /// Read about [finite impulse response
     /// filter](https://en.wikipedia.org/wiki/Finite_impulse_response) on English Wikipedia.
     ///
@@ -445,7 +445,7 @@ impl<'a, S: Sample> DirectFir<'a, S> {
 /// # How it fits
 ///
 /// Use [`DirectFir::new`](crate::stream::DirectFir::new) for input arriving in separate calls.
-/// [`overlap_save`](crate::stream::overlap_save) is the transform alternative for a complete
+/// [`overlap_save`] is the transform alternative for a complete
 /// record. Read about [finite impulse response
 /// filter](https://en.wikipedia.org/wiki/Finite_impulse_response) on English Wikipedia.
 ///

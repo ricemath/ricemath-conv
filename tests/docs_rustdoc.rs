@@ -32,17 +32,32 @@ fn public_functions_explain_use_and_link_related_calls() {
                 continue;
             }
             let public = line.starts_with("pub fn ") || line.starts_with("pub const fn ");
-            let trait_method = matches!(path.file_stem().and_then(|s| s.to_str()), Some("float" | "sample"))
-                && line.starts_with("fn ") && line.ends_with(';');
+            let trait_method = matches!(
+                path.file_stem().and_then(|s| s.to_str()),
+                Some("float" | "sample")
+            ) && line.starts_with("fn ")
+                && line.ends_with(';');
             if public || trait_method {
                 count += 1;
                 let intro = docs.split("\n\n").next().unwrap_or_default();
-                assert!(intro.replace('\n', " ").contains(". "), "{}: {line}: plain introduction", path.display());
+                assert!(
+                    intro.replace('\n', " ").contains(". "),
+                    "{}: {line}: plain introduction",
+                    path.display()
+                );
                 let fits = docs.split_once("# How it fits\n").map_or("", |(_, rest)| {
                     rest.split("\n\n").next().unwrap_or_default()
                 });
-                assert!(fits.contains("](crate::"), "{}: {line}: related call", path.display());
-                assert!(fits.contains("https://en.wikipedia.org/wiki/"), "{}: {line}: reading link", path.display());
+                assert!(
+                    fits.contains("[`"),
+                    "{}: {line}: related call",
+                    path.display()
+                );
+                assert!(
+                    fits.contains("https://en.wikipedia.org/wiki/"),
+                    "{}: {line}: reading link",
+                    path.display()
+                );
             }
             docs.clear();
         }

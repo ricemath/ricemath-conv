@@ -59,8 +59,8 @@ pub struct StdDevs<'a, S> {
 ///
 /// # How it fits
 ///
-/// Use this before [`convolve_u`](crate::uncertainty::convolve_u) or
-/// [`correlate_u`](crate::uncertainty::correlate_u). Circular forms use the separate work count
+/// Use this before [`convolve_u`] or
+/// [`correlate_u`]. Circular forms use the separate work count
 /// stated in their inputs. Read about [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
 ///
@@ -153,8 +153,8 @@ where
 ///
 /// # How it fits
 ///
-/// Use [`convolve`](crate::direct::convolve) when uncertainties are not needed. Reserve real work
-/// space with [`u_work_len`](crate::uncertainty::u_work_len). Read about [Propagation of
+/// Use [`convolve`] when uncertainties are not needed. Reserve real work
+/// space with [`u_work_len`]. Read about [Propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
 ///
 /// Direct convolution and its output uncertainty. Returns the output length.
@@ -181,8 +181,8 @@ pub fn convolve_u<S: Sample<Real = S> + Float>(
 ///
 /// # How it fits
 ///
-/// Use [`correlate`](crate::direct::correlate) when uncertainties are not needed. Reserve real
-/// work space with [`u_work_len`](crate::uncertainty::u_work_len). Read about [Propagation of
+/// Use [`correlate`] when uncertainties are not needed. Reserve real
+/// work space with [`u_work_len`]. Read about [Propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
 ///
 /// Direct correlation and its output uncertainty. Returns the output length.
@@ -209,8 +209,8 @@ pub fn correlate_u<S: Sample<Real = S> + Float>(
 ///
 /// # How it fits
 ///
-/// Use [`fftconvolve`](crate::fftconv::fftconvolve) when uncertainties are not needed. Reserve
-/// real work space with [`u_work_len`](crate::uncertainty::u_work_len). Read about [Propagation
+/// Use [`fftconvolve`] when uncertainties are not needed. Reserve
+/// real work space with [`u_work_len`]. Read about [Propagation
 /// of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English
 /// Wikipedia.
 ///
@@ -239,8 +239,8 @@ pub fn fftconvolve_u<S: Sample<Real = S> + Float>(
 ///
 /// # How it fits
 ///
-/// Use [`fftcorrelate`](crate::fftconv::fftcorrelate) when uncertainties are not needed. Reserve
-/// real work space with [`u_work_len`](crate::uncertainty::u_work_len). Read about [Propagation
+/// Use [`fftcorrelate`] when uncertainties are not needed. Reserve
+/// real work space with [`u_work_len`]. Read about [Propagation
 /// of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English
 /// Wikipedia.
 ///
@@ -269,8 +269,8 @@ pub fn fftcorrelate_u<S: Sample<Real = S> + Float>(
 ///
 /// # How it fits
 ///
-/// Use [`oaconvolve`](crate::overlap_add::oaconvolve) when uncertainties are not needed. Reserve
-/// real work space with [`u_work_len`](crate::uncertainty::u_work_len). Read about [Propagation
+/// Use [`oaconvolve`] when uncertainties are not needed. Reserve
+/// real work space with [`u_work_len`]. Read about [Propagation
 /// of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English
 /// Wikipedia.
 ///
@@ -299,8 +299,8 @@ pub fn oaconvolve_u<S: Sample<Real = S> + Float>(
 ///
 /// # How it fits
 ///
-/// Use [`oacorrelate`](crate::overlap_add::oacorrelate) when uncertainties are not needed.
-/// Reserve real work space with [`u_work_len`](crate::uncertainty::u_work_len). Read about
+/// Use [`oacorrelate`] when uncertainties are not needed.
+/// Reserve real work space with [`u_work_len`]. Read about
 /// [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on
 /// English Wikipedia.
 ///
@@ -329,7 +329,7 @@ pub fn oacorrelate_u<S: Sample<Real = S> + Float>(
 ///
 /// # How it fits
 ///
-/// Use [`circular_convolve`](crate::circular::circular_convolve) when uncertainties are not
+/// Use [`circular_convolve`] when uncertainties are not
 /// needed. Reserve the work count stated below for the circular form. Read about [Propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
 ///
@@ -356,7 +356,7 @@ pub fn circular_convolve_u<S: Sample<Real = S> + Float>(
 ///
 /// # How it fits
 ///
-/// Use [`circular_correlate`](crate::circular::circular_correlate) when uncertainties are not
+/// Use [`circular_correlate`] when uncertainties are not
 /// needed. Reserve the work count stated below for the circular form. Read about [Propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
 ///
@@ -421,8 +421,8 @@ where
 ///
 /// # How it fits
 ///
-/// Use [`wiener_deconvolve`](crate::wiener::wiener_deconvolve) for the value-only estimate.
-/// [`wiener_scratch_len`](crate::mode::wiener_scratch_len) sizes the complex scratch in addition
+/// Use [`wiener_deconvolve`] for the value-only estimate.
+/// [`wiener_scratch_len`] sizes the complex scratch in addition
 /// to the real work buffer. Read about [Propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
 ///
@@ -462,8 +462,8 @@ pub fn wiener_deconvolve_u<S: Sample<Real = S> + Float>(
 ///
 /// # How it fits
 ///
-/// Use [`wiener_deconvolve_nsr`](crate::wiener::wiener_deconvolve_nsr) for the value-only
-/// estimate. [`wiener_scratch_len`](crate::mode::wiener_scratch_len) sizes the complex scratch in
+/// Use [`wiener_deconvolve_nsr`] for the value-only
+/// estimate. [`wiener_scratch_len`] sizes the complex scratch in
 /// addition to the real work buffer. Read about [Propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
 ///
@@ -500,8 +500,8 @@ pub fn wiener_deconvolve_nsr_u<S: Sample<Real = S> + Float>(
 ///
 /// # How it fits
 ///
-/// Use [`tikhonov_gcv`](crate::wiener::tikhonov_gcv) for a score alone.
-/// [`wiener_deconvolve_u`](crate::uncertainty::wiener_deconvolve_u) instead returns recovered
+/// Use [`tikhonov_gcv`] for a score alone.
+/// [`wiener_deconvolve_u`] instead returns recovered
 /// samples and their uncertainties. Read about [propagation of
 /// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
 ///

@@ -37,7 +37,7 @@ fn uses_direct(nx: usize, nk: usize) -> bool {
 ///
 /// # How it fits
 ///
-/// Use this before [`convolve_exact`](crate::exact::convolve_exact).
+/// Use this before [`convolve_exact`].
 /// [`fft_scratch_len`](crate::mode::fft_scratch_len) serves the separate floating-point transform
 /// path. Read about [number-theoretic
 /// transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) on English
@@ -200,7 +200,7 @@ fn garner(c: &mut [u64], primes: &[u64], invs: &[u64]) -> i128 {
 ///
 /// # How it fits
 ///
-/// Use [`exact_scratch_len`](crate::exact::exact_scratch_len) to reserve integer work space.
+/// Use [`exact_scratch_len`] to reserve integer work space.
 /// [`convolve`](crate::direct::convolve) instead accepts floating-point samples and supports mode
 /// windows. Read about [number-theoretic
 /// transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) on English

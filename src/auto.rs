@@ -56,8 +56,8 @@ fn checked_method<S: Sample>(
 ///
 /// # How it fits
 ///
-/// Use [`choose_method`](crate::method::choose_method) to inspect the choice. Reserve
-/// [`fft_scratch_len`](crate::mode::fft_scratch_len) elements even when the choice is
+/// Use [`choose_method`] to inspect the choice. Reserve
+/// [`fft_scratch_len`] elements even when the choice is
 /// [`convolve`](crate::direct::convolve). Read about [cost
 /// model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English Wikipedia.
 ///
@@ -106,7 +106,7 @@ pub fn convolve_auto<S: Sample>(
 ///
 /// # How it fits
 ///
-/// Use [`choose_method`](crate::method::choose_method) to inspect the choice.
+/// Use [`choose_method`] to inspect the choice.
 /// [`correlate`](crate::direct::correlate), [`fftcorrelate`](crate::fftconv::fftcorrelate), and
 /// [`oacorrelate`](crate::overlap_add::oacorrelate) let you select a method explicitly. Read
 /// about [cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English Wikipedia.
@@ -190,8 +190,8 @@ fn check_batch(
 ///
 /// # How it fits
 ///
-/// Use [`convolve_auto`](crate::auto::convolve_auto) for one record.
-/// [`convolve_axis`](crate::auto::convolve_axis) applies the same idea to rows or columns of a
+/// Use [`convolve_auto`] for one record.
+/// [`convolve_axis`] applies the same idea to rows or columns of a
 /// grid. Read about [automatic convolution
 /// method](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English Wikipedia.
 ///
@@ -238,8 +238,8 @@ pub fn convolve_batch<S: Sample>(
 ///
 /// # How it fits
 ///
-/// Use [`correlate_auto`](crate::auto::correlate_auto) for one record.
-/// [`correlate_axis`](crate::auto::correlate_axis) applies the same idea to rows or columns of a
+/// Use [`correlate_auto`] for one record.
+/// [`correlate_axis`] applies the same idea to rows or columns of a
 /// grid. Read about [automatic convolution
 /// method](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English Wikipedia.
 ///
@@ -337,8 +337,8 @@ fn axis_run<S: Sample>(
 ///
 /// # How it fits
 ///
-/// Use [`convolve_batch`](crate::auto::convolve_batch) for consecutive records of different
-/// lengths. [`output_len`](crate::mode::output_len) gives the new size along the selected axis.
+/// Use [`convolve_batch`] for consecutive records of different
+/// lengths. [`output_len`] gives the new size along the selected axis.
 /// Read about [Discrete
 /// convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English
 /// Wikipedia.
@@ -376,8 +376,8 @@ pub fn convolve_axis<S: Sample>(
 ///
 /// # How it fits
 ///
-/// Use [`correlate_batch`](crate::auto::correlate_batch) for consecutive records of different
-/// lengths. [`output_len`](crate::mode::output_len) gives the new size along the selected axis.
+/// Use [`correlate_batch`] for consecutive records of different
+/// lengths. [`output_len`] gives the new size along the selected axis.
 /// Read about [Discrete
 /// convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English
 /// Wikipedia.
