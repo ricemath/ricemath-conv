@@ -9,25 +9,22 @@ It smooths them, finds patterns in them, and undoes blurring.
 
 **What you can do with it**
 
-
-- Smooth a noisy record with [`convolve`](#convolve).
+- Smooth a <abbr title="Noise is an unwanted change in a measurement.">noisy</abbr> record with [`convolve`](#convolve).
 - Find where a known pattern best matches a record with [`correlate`](#correlate).
-- Filter a long record faster with [`fftconvolve`](#fftconvolve) or [`oaconvolve`](#oaconvolve).
+- <abbr title="A filter changes a signal with a chosen set of weights.">Filter</abbr> a long record faster with [`fftconvolve`](#fftconvolve) or [`oaconvolve`](#oaconvolve).
 - Let the library pick a method with [`choose_method`](#choose_method).
 - Filter live input piece by piece with [`OverlapSave::new`](#overlapsavenew).
 - Sharpen a blurred record with [`wiener_deconvolve`](#wiener_deconvolve).
-- Combine whole numbers with no rounding using [`convolve_exact`](#convolve_exact).
+- Combine whole numbers with no <abbr title="Rounding replaces a number with a nearby value that fits the chosen number type.">rounding</abbr> using [`convolve_exact`](#convolve_exact).
 
 **Who uses it**
 
-
 - Audio engineers remove hiss from a recording.
 - Lab scientists sharpen a blurred instrument reading.
-- Control engineers filter a sensor signal before they act on it.
+- Control engineers filter a sensor <abbr title="A signal is an ordered list of samples.">signal</abbr> before they act on it.
 - Radar and sonar programmers find an echo pattern in a received signal.
 
 **Main topics**
-
 
 - [Convolution](https://en.wikipedia.org/wiki/Convolution) mixes each value with its neighbours using chosen weights.
 - [Cross-correlation](https://en.wikipedia.org/wiki/Cross-correlation) scores how well a pattern matches at each shift.
@@ -37,11 +34,10 @@ It smooths them, finds patterns in them, and undoes blurring.
 
 **A short example**
 
-
-Take the <abbr title="A signal is an ordered list of samples.">signal</abbr> 1, 2, 3 and the <abbr title="A kernel is a short list of weights.">kernel</abbr> 1, 1.
-Each output adds the samples that sit under the weights.
+Take the signal 1, 2, 3 and the <abbr title="A kernel is a short list of weights.">kernel</abbr> 1, 1.
+Each output adds the <abbr title="A sample is one value in a list of measurements.">samples</abbr> that sit under the weights.
 The outputs are 1, 1+2 = 3, 2+3 = 5, and 3.
-So `convolve` with `Mode::Full` returns 1, 3, 5, 3.
+So `convolve` with <abbr title="Mode::Full keeps every output position, including those where only part of the kernel overlaps the signal.">`Mode::Full`</abbr> returns 1, 3, 5, 3.
 
 ![Worked example: the signal 1, 2, 3 and the weights 1, 1 give the output 1, 3, 5, 3.](../images/conv-worked-example.svg)
 
@@ -62,7 +58,7 @@ So `convolve` with `Mode::Full` returns 1, 3, 5, 3.
 - **Scratch** is a buffer used for temporary work; its final values have no specified meaning.
 - **History** is a buffer that holds earlier input samples for the next call.
 - A **block** is a group of samples processed in one step.
-- A **[complex number](https://en.wikipedia.org/wiki/Complex_number)** has a real part and an imaginary part.
+- A **[complex number](https://en.wikipedia.org/wiki/Complex_number)** has a real part and an <abbr title="An imaginary part is the coefficient of the square root of minus one.">imaginary part</abbr>.
 - A **[conjugate](https://en.wikipedia.org/wiki/Complex_conjugate)** changes the sign of a complex number's imaginary part.
 - A **[magnitude](https://en.wikipedia.org/wiki/Magnitude_(mathematics))** is a number's distance from zero.
 - A **[real number](https://en.wikipedia.org/wiki/Real_number)** has no imaginary part.
@@ -76,11 +72,11 @@ So `convolve` with `Mode::Full` returns 1, 3, 5, 3.
 - **[Overlap-save](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method)** filters blocks with an FFT and discards their repeated output parts.
 - A **[FIR](https://en.wikipedia.org/wiki/Finite_impulse_response)**, or finite impulse response filter, uses a fixed, finite list of weights.
 - **[Regularization](https://en.wikipedia.org/wiki/Regularization_(mathematics))** limits the effect of noise when a filter is undone.
-- A **signal-to-noise power ratio** compares the wanted signal power with the unwanted noise power.
-- A **noise-to-signal power ratio** compares the same powers in the opposite order.
+- A **[signal-to-noise power ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio)** compares the wanted signal power with the unwanted noise power.
+- A **[noise-to-signal power ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio)** compares the same powers in the opposite order.
 - A **[Wiener filter](https://en.wikipedia.org/wiki/Wiener_deconvolution)** undoes a circular filter with a supplied signal-to-noise estimate.
 - **[Tikhonov smoothing](https://en.wikipedia.org/wiki/Tikhonov_regularization)** limits unstable changes with a positive strength setting.
-- **GCV**, or generalized cross-validation, gives a score to compare smoothing settings.
+- **[GCV](https://en.wikipedia.org/wiki/Cross-validation_(statistics))**, or generalized cross-validation, gives a score to compare smoothing settings.
 - **[Richardson-Lucy](https://en.wikipedia.org/wiki/Richardson%E2%80%93Lucy_deconvolution)** recovery repeatedly corrects a nonnegative signal estimate.
 - A **[row-major](https://en.wikipedia.org/wiki/Row-_and_column-major_order)** grid stores each row's samples together, in row order.
 - An **axis** selects rows or columns of a grid.
@@ -98,10 +94,11 @@ So `convolve` with `Mode::Full` returns 1, 3, 5, 3.
 - **Space helpers** tell you how much to reserve: `output_len`, `fft_len`, `fft_scratch_len`, `oa_block_len` and the other `*_scratch_len` functions. Call them first.
 - **Method choice** compares costs: `method_cost` feeds `choose_method`. `convolve_auto` and `correlate_auto` make that choice for you.
 - **Filter and match** functions take a signal, a kernel and a `Mode`, and write into your output buffer. The usual order is: size the output, optionally choose a method, then call the filter.
-- **Alternatives** give the same answer by another method: `convolve`, `fftconvolve` and `oaconvolve` all convolve. Use `convolve` for short inputs and `oaconvolve` for a short kernel on a long signal.
+- **Alternatives** compute the same mathematical operation with different rounding: `convolve`, `fftconvolve` and `oaconvolve` all convolve. Use `convolve` for short inputs and `oaconvolve` for a short kernel on a long signal. Correlation has the matching alternatives `correlate`, `fftcorrelate` and `oacorrelate`.
 - **Repeating signals and grids** use the `circular_*` functions.
 - **Batches and axes** run one filter over many signals or over one axis of a grid.
-- **Streams** use `OverlapSave` or `DirectFir`: call `new`, then `process` for each piece, then `flush` at the end.
+- **Buffers** carry results between calls: the length helpers give element counts for output and scratch buffers. A filter writes samples into its output buffer. Those samples can become the signal input of another filter.
+- **Streams** use `OverlapSave` or `DirectFir`: call `new`, then `process` for each piece, then `flush` at the end. Reserve scratch and history buffers before `OverlapSave::new`; pass its returned object to `process` and `flush`.
 - **Recovery** functions estimate a signal before filtering. `wiener_deconvolve` needs a noise estimate; `tikhonov_gcv` and `tikhonov_lcurve` pick a strength; `richardson_lucy` needs nonnegative input.
 - **Exact integers and volumes** use `convolve_exact` and the `*_3d` functions, with their own length helpers.
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="380" viewBox="0 0 720 380" role="img">
   <title>How the function groups fit together</title>
-  <desc>Length helpers and method choice feed the filtering functions. Filtering functions write to an output buffer. Repeating, batch, stream and recovery groups sit beside them. Arrows show the usual call order.</desc>
+  <desc>Length helpers and method choice feed the filtering functions. Filtering functions write to an output buffer. Repeating, batch, stream and recovery groups are independent alternatives below them. Arrows show the usual call order.</desc>
   <rect width="720" height="380" fill="#ffffff"/>
   <defs>
     <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
@@ -41,8 +41,5 @@
   <g stroke="#222222" stroke-width="2" fill="none" marker-end="url(#a)">
     <path d="M220,65 L258,65"/>
     <path d="M460,65 L498,65"/>
-    <path d="M600,110 L600,168"/>
-    <path d="M500,215 L462,215"/>
-    <path d="M260,215 L222,215"/>
   </g>
 </svg>
