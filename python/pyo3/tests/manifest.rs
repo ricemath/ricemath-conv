@@ -359,6 +359,22 @@ for name in ('convolve','correlate','fftconvolve','fftcorrelate','oaconvolve','o
     else: raise AssertionError('zero phase must be rejected')
     _, zero = fn(**args,std_dev=0)
     assert zero.real == zero.imag == zero.covariance == [0.]
+    for invalid in ({'real': -1., 'imag': 0.}, {'real': [1.,2.], 'imag': 0.},
+                    {'real': 0., 'imag': float('nan')}, {'real': 0.}):
+        try: fn(**args, std_dev=invalid)
+        except ValueError as e: assert 'std_dev' in str(e)
+        else: raise AssertionError('complex std_dev accepted')
+    single_args = dict(args, out=array.array('f',[0.,0.]))
+    if 'scratch' in args: single_args['scratch'] = array.array('f',[0.])*16
+    fn32 = getattr(rc,name+'_f32')
+    fn32(**single_args)
+    bits32 = single_args['out'].tobytes()
+    _, u32 = fn32(**single_args,std_dev={'real':.1,'imag':.2},
+                 std_dev_k={'real':.3,'imag':.4})
+    assert bits32 == single_args['out'].tobytes()
+    assert abs(u32.real[0]**2-vr)<1e-6
+    assert abs(u32.imag[0]**2-vi)<1e-6
+    assert abs(u32.covariance[0]-cov)<1e-6
 # GCV is quadratic: compare its first-derivative uncertainty with small Gaussian perturbations.
 rng = random.Random(90210)
 y, k = [1.,2.,3.,1.], [1.,.25]
