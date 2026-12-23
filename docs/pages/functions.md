@@ -985,6 +985,204 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **Method:** It checks the finite flag of each part.
 
+## Uncertainty of the output
+
+The `_u` functions take `std_dev` (one standard uncertainty for each sample of the signal, or one value for all) and `std_dev_k` (the same for the kernel), each in the unit of the sample, finite and not negative. A zero is allowed. The errors of two samples are independent. They write the same values as the function without `_u` and, in `out_std`, the standard uncertainty of each output, from the exact variance `conv(sx^2, k^2) + conv(x^2, sk^2) + conv(sx^2, sk^2)`; a small negative round-off value becomes zero. Only real samples (`f32`, `f64`) are supported; complex samples are not written yet. `richardson_lucy` has no `_u` form: it is not linear and has no simple rule. Run it again on copies of `y` with noise of size `std_dev` and a fixed seed, and take the standard deviation of the outputs.
+
+### convolve_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `k`: signal and kernel as for the function without `_u`.
+- `std_dev`, `std_dev_k`: standard uncertainty of `x` and `k`; one value or one for each sample.
+- `out_std`, `work`: output uncertainty and work space; at least `nout` and `u_work_len(x.len(), k.len(), mode)` (circular: `3 x.len() + 2 k.len()`).
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** It computes the variance of the output from the squares of the signal, the kernel and their uncertainties, with the same method as the value.
+
+### correlate_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `k`: signal and kernel as for the function without `_u`.
+- `std_dev`, `std_dev_k`: standard uncertainty of `x` and `k`; one value or one for each sample.
+- `out_std`, `work`: output uncertainty and work space; at least `nout` and `u_work_len(x.len(), k.len(), mode)` (circular: `3 x.len() + 2 k.len()`).
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** It computes the variance of the output from the squares of the signal, the kernel and their uncertainties, with the same method as the value.
+
+### fftconvolve_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `k`: signal and kernel as for the function without `_u`.
+- `std_dev`, `std_dev_k`: standard uncertainty of `x` and `k`; one value or one for each sample.
+- `out_std`, `work`: output uncertainty and work space; at least `nout` and `u_work_len(x.len(), k.len(), mode)` (circular: `3 x.len() + 2 k.len()`).
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** It computes the variance of the output from the squares of the signal, the kernel and their uncertainties, with the same method as the value.
+
+### fftcorrelate_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `k`: signal and kernel as for the function without `_u`.
+- `std_dev`, `std_dev_k`: standard uncertainty of `x` and `k`; one value or one for each sample.
+- `out_std`, `work`: output uncertainty and work space; at least `nout` and `u_work_len(x.len(), k.len(), mode)` (circular: `3 x.len() + 2 k.len()`).
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** It computes the variance of the output from the squares of the signal, the kernel and their uncertainties, with the same method as the value.
+
+### oaconvolve_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `k`: signal and kernel as for the function without `_u`.
+- `std_dev`, `std_dev_k`: standard uncertainty of `x` and `k`; one value or one for each sample.
+- `out_std`, `work`: output uncertainty and work space; at least `nout` and `u_work_len(x.len(), k.len(), mode)` (circular: `3 x.len() + 2 k.len()`).
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** It computes the variance of the output from the squares of the signal, the kernel and their uncertainties, with the same method as the value.
+
+### oacorrelate_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `k`: signal and kernel as for the function without `_u`.
+- `std_dev`, `std_dev_k`: standard uncertainty of `x` and `k`; one value or one for each sample.
+- `out_std`, `work`: output uncertainty and work space; at least `nout` and `u_work_len(x.len(), k.len(), mode)` (circular: `3 x.len() + 2 k.len()`).
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** It computes the variance of the output from the squares of the signal, the kernel and their uncertainties, with the same method as the value.
+
+### circular_convolve_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `k`: signal and kernel as for the function without `_u`.
+- `std_dev`, `std_dev_k`: standard uncertainty of `x` and `k`; one value or one for each sample.
+- `out_std`, `work`: output uncertainty and work space; at least `nout` and `u_work_len(x.len(), k.len(), mode)` (circular: `3 x.len() + 2 k.len()`).
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** It computes the variance of the output from the squares of the signal, the kernel and their uncertainties, with the same method as the value.
+
+### circular_correlate_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `k`: signal and kernel as for the function without `_u`.
+- `std_dev`, `std_dev_k`: standard uncertainty of `x` and `k`; one value or one for each sample.
+- `out_std`, `work`: output uncertainty and work space; at least `nout` and `u_work_len(x.len(), k.len(), mode)` (circular: `3 x.len() + 2 k.len()`).
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** It computes the variance of the output from the squares of the signal, the kernel and their uncertainties, with the same method as the value.
+
+### u_work_len
+
+**In plain words:** Gives the size of the work space that the `_u` functions need.
+
+**Inputs:**
+
+- `nx`, `nk`: signal and kernel lengths.
+- `mode`: `Full`, `Same`, or `Valid`.
+
+**Result:** Returns `2 nx + 2 nk + nout` work samples.
+
+**It fails when:** The mode rules of `output_len` fail.
+
+**Method:** It adds the lengths of the four squared inputs and the output.
+
+### wiener_deconvolve_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `y`, `k`: measured signal and kernel as for the function without `_u`.
+- `std_dev`: standard uncertainty of `y`, one value or one for each sample.
+- `out_std` (not for the score) and `work`: output and work space; at least `y.len()` and `2 y.len()`.
+- `scratch`: complex work elements; at least `wiener_scratch_len(y.len())`.
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** With a fixed filter the output is linear in the signal: the variance is the circular convolution of the squared `std_dev` with the squared filter response. The kernel and the regularisation have no uncertainty here, and the bias of the regularisation is not in the number.
+
+### wiener_deconvolve_nsr_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `y`, `k`: measured signal and kernel as for the function without `_u`.
+- `std_dev`: standard uncertainty of `y`, one value or one for each sample.
+- `out_std` (not for the score) and `work`: output and work space; at least `y.len()` and `2 y.len()`.
+- `scratch`: complex work elements; at least `wiener_scratch_len(y.len())`.
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** With a fixed filter the output is linear in the signal: the variance is the circular convolution of the squared `std_dev` with the squared filter response. The kernel and the regularisation have no uncertainty here, and the bias of the regularisation is not in the number.
+
+### tikhonov_gcv_u
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `y`, `k`: measured signal and kernel as for the function without `_u`.
+- `std_dev`: standard uncertainty of `y`, one value or one for each sample.
+- `out_std` (not for the score) and `work`: output and work space; at least `y.len()` and `2 y.len()`.
+- `scratch`: complex work elements; at least `wiener_scratch_len(y.len())`.
+
+**Result:** Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`).
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
+
+**Method:** The score is not linear: it uses the first derivative, so the number is approximate.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

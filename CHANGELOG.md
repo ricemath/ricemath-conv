@@ -6,6 +6,10 @@ For packages built from this checkout, use the build steps on the
 These packages have no registry release listed here.
 Go is not released: `go get` does not work yet.
 
+## Unreleased
+
+- New `uncertainty` module: `_u` forms of the convolution, correlation, Wiener and Tikhonov GCV functions with `std_dev`; real samples only.
+
 ## Python 0.1.2 — 2026-12-14
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.

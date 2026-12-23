@@ -719,6 +719,13 @@ Returns the C category name as a string for an encoded integer code, with no uni
 
 Takes no input and returns the native library version string.
 
+## Uncertainty support
+
+The uncertainty functions are currently available only in Rust. The Java binding does not
+accept sample standard uncertainties or return output uncertainties.
+
+Not in this language: convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
+
 ## Release notes
 
 The Java binding provides all real f64 and f32 functions of the C interface.

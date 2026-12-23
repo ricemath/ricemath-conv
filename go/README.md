@@ -205,7 +205,7 @@ All lengths count samples. A scratch length counts complex elements, not bytes. 
 | [`Sample.Modulus`](#samplemodulus) | Tells you the size of a sample of either kind. |
 | [`Sample.IsFinite`](#sampleisfinite) | Checks all parts of a sample for finite values. |
 
-Not in this language: Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, overlap_save, direct_fir
+Not in this language: Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, overlap_save, direct_fir, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
 
 Go names the functions `overlap_save` and `direct_fir` as `ComputeOverlapSave` and `ComputeDirectFir`. Their sections are below.
 

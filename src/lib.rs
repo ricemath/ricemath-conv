@@ -63,6 +63,7 @@ pub mod fftconv;
 pub mod method;
 pub mod overlap_add;
 pub mod stream;
+pub mod uncertainty;
 pub mod wiener;
 
 pub use complex::Complex;
