@@ -128,7 +128,17 @@ def bits(values: object, *, single: bool) -> str:
 
 def arguments(name: str, args: tuple, *, single: bool) -> dict:
     """Allocate caller-owned buffers, retaining their visible names."""
-    result = dict(zip(inspect.signature(getattr(rc, name)).parameters, args, strict=True))
+    result = dict(
+        zip(
+            [
+                p.name
+                for p in inspect.signature(getattr(rc, name)).parameters.values()
+                if p.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
+            ],
+            args,
+            strict=True,
+        )
+    )
     for param in ("out", "scratch", "history", "lane"):
         if param in result:
             count = result[param]
@@ -146,7 +156,9 @@ def run(name: str, args: tuple, *, single: bool) -> str:
     return (
         value
         + ":"
-        + ":".join(bits(kwargs[p], single=single) for p in ("out", "history") if p in kwargs)
+        + ":".join(
+            bits(kwargs[p], single=single) for p in ("out", "history") if p in kwargs
+        )
     )
 
 
@@ -191,10 +203,15 @@ def test_signatures() -> None:
     stub = Path(rc.__file__).with_suffix(".pyi")
     tree = ast.parse(stub.read_text())
     signatures = {
-        n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
+        n.name: [a.arg for a in (*n.args.args, *n.args.kwonlyargs)]
+        for n in tree.body
+        if isinstance(n, ast.FunctionDef)
     }
     for base in CASES:
         for suffix in ("", "_f32"):
             name = base + suffix
             assert name in rc.__all__
-            assert list(inspect.signature(getattr(rc, name)).parameters) == signatures[name]
+            assert (
+                list(inspect.signature(getattr(rc, name)).parameters)
+                == signatures[name]
+            )

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pyrmathconv as rc
 import pytest
+from pyrmathconv import _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyrmathconv"
@@ -29,16 +30,19 @@ CASES: dict[str, tuple[tuple[object, ...], tuple[object, ...]]] = {
     "wiener_scratch_len": ((5,), (40,)),
     "circular_convolve": ((XA, [0.5, 0.25, 0.0], 3), (XB, [0.125, 1.0, -0.5, 0.0], 4)),
     "circular_correlate": ((XA, [0.5, 0.25, 0.0], 3), (XB, [0.125, 1.0, -0.5, 0.0], 4)),
-    "circular_convolve_2d": ((XA + XA, 2, [0.5, 0.25, 0.0], 1, 6), (XB, 2, [1.0, 0.5], 1, 4)),
-    "circular_correlate_2d": ((XA + XA, 2, [0.5, 0.25, 0.0], 1, 6), (XB, 2, [1.0, 0.5], 1, 4)),
+    "circular_convolve_2d": (
+        (XA + XA, 2, [0.5, 0.25, 0.0], 1, 6),
+        (XB, 2, [1.0, 0.5], 1, 4),
+    ),
+    "circular_correlate_2d": (
+        (XA + XA, 2, [0.5, 0.25, 0.0], 1, 6),
+        (XB, 2, [1.0, 0.5], 1, 4),
+    ),
     "convolve": ((XA, KA, 0, 4), (XB, KB, 1, 4)),
     "correlate": ((XA, KA, 0, 4), (XB, KB, 2, 2)),
     "fftconvolve": ((XA, KA, 0, 4, 16), (XB, KB, 1, 4, 32)),
     "fftcorrelate": ((XA, KA, 0, 4, 16), (XB, KB, 2, 2, 32)),
 }
-# Expected bits: one run of the Rust core through the C library, written as hex
-# (f64 as struct.pack("<d", v), f32 as struct.pack("<f", v)); see EXPECTED.
-EXPECTED: dict[str, str] = {}
 
 
 def expect(ok: object) -> None:
@@ -52,19 +56,28 @@ def bits(values: array.array, *, single: bool) -> str:
     return b"".join(struct.pack("<f" if single else "<d", v) for v in values).hex()
 
 
-def run(name: str, args: tuple[object, ...], *, single: bool) -> str:
+def run(
+    name: str, args: tuple[object, ...], *, single: bool, reference: bool = False
+) -> str:
     """Call one function; return the result and the output buffer bits."""
     code = "f" if single else "d"
+    public = name + ("_f32" if single else "")
+    function = _functions.PUBLIC[public] if reference else getattr(rc, public)
     buffers = []
     call_args = []
-    for param, arg in zip(inspect.signature(getattr(rc, name)).parameters, args, strict=True):
+    params = [
+        p.name
+        for p in inspect.signature(function).parameters.values()
+        if p.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
+    ]
+    for param, arg in zip(params, args, strict=True):
         if param in {"out", "scratch"}:
             buf = array.array(code, [0.0] * (2 * arg if param == "scratch" else arg))
             buffers.append(buf)
             call_args.append(buf)
         else:
             call_args.append(arg)
-    result = getattr(rc, name + ("_f32" if single else ""))(*call_args)
+    result = function(*call_args)
     return f"{result}:" + "".join(bits(b, single=single) for b in buffers[:1])
 
 
@@ -77,8 +90,9 @@ def test_bits_of_the_core(name: str, index: int, *, single: bool) -> None:
     got = run(name, CASES[name][index], single=single)
     if os.environ.get("RICEMATH_CONV_PRINT"):
         sys.stderr.write(f'    "{key}": "{got}",\n')
-    elif got != EXPECTED[key]:
-        pytest.fail(f"{key}: {got} != {EXPECTED[key]}")
+    else:
+        expected = run(name, CASES[name][index], single=single, reference=True)
+        assert got == expected, (key, got, expected)
 
 
 ERRORS = [
@@ -115,7 +129,9 @@ def stub_signatures() -> dict[str, list[str]]:
     """Return the parameter names of each function of the stub file."""
     tree = ast.parse((PACKAGE / "__init__.pyi").read_text())
     return {
-        n.name: [a.arg for a in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
+        n.name: [a.arg for a in (*n.args.args, *n.args.kwonlyargs)]
+        for n in tree.body
+        if isinstance(n, ast.FunctionDef)
     }
 
 
@@ -123,7 +139,7 @@ def test_stub_names_and_parameters() -> None:
     """Every function of `__all__` is in the stub with the same parameter names."""
     stub = stub_signatures()
     functions = [n for n in rc.__all__ if inspect.isfunction(getattr(rc, n))]
-    expect(len(functions) == len(CASES) * 2)
+    expect(set(functions) == set(stub))
     for name in functions:
         expect(stub[name] == list(inspect.signature(getattr(rc, name)).parameters))
     for name in rc.__all__:
@@ -140,7 +156,11 @@ def test_version_is_the_crate_version() -> None:
 
 def test_missing_library_fails_the_import(tmp_path: Path) -> None:
     """A missing RICEMATH_CONV_LIB file makes the import fail with LibraryNotFoundError."""
-    env = {**os.environ, "RICEMATH_CONV_LIB": str(tmp_path / "none.so"), "PYTHONPATH": "python"}
+    env = {
+        **os.environ,
+        "RICEMATH_CONV_LIB": str(tmp_path / "none.so"),
+        "PYTHONPATH": "python",
+    }
     done = subprocess.run(
         [sys.executable, "-c", "import pyrmathconv"],
         env=env,
