@@ -47,7 +47,7 @@ is
    end Scratch_Result;
 
    function Window (Nx, Nk : Size; M : Mode) return Window_Result is
-      Full : Size;
+      Total : Size;
       Ok   : Boolean;
    begin
       if Nx = 0 then
@@ -58,11 +58,11 @@ is
       end if;
       case M is
          when Full  =>
-            Full_Len (Nx, Nk, Full, Ok);
+            Full_Len (Nx, Nk, Total, Ok);
             if not Ok then
                return Win_Fail (Too_Large);
             end if;
-            return (Ok => True, Start => 0, Length => Full);
+            return (Ok => True, Start => 0, Length => Total);
 
          when Same  =>
             return (Ok => True, Start => (Nk - 1) / 2, Length => Nx);
@@ -94,7 +94,9 @@ is
          return Win_Fail (Invalid ("k", "must not be empty"));
       end if;
       if M = Valid and then Nk > Nx then
-         return Win_Fail (Invalid ("k", "mode valid needs k.len() <= x.len()"));
+         return
+           Win_Fail
+             (Invalid ("k", "mode valid needs k.len() <= x.len()"));
       end if;
       declare
          W : constant Window_Result := Window (Nx, Nk, M);
