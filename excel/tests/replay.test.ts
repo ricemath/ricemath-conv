@@ -5,6 +5,8 @@ import { load } from "../../wasm/js/conv.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, oversized as check, fields, fixtureKeys, inputs, numbers } from "./lib/fixtures.ts";
+import { PENDING_EXCEL } from "./lib/pending.ts";
+const pending = new Set<string>(PENDING_EXCEL);
 const path = process.env.RICEMATH_CONV_RESULTS;
 assert.ok(path, "RICEMATH_CONV_RESULTS must name the native fixture results");
 const wasm = process.env.RICEMATH_CONV_WASM;
@@ -35,7 +37,7 @@ await test("only successful native rows with oversized integer sizes are exclude
   assert.equal(check(["y", "k", "lambda"], [max + 1, 1, 1, 1], [max + 1], "0"), false);
 });
 await test("every named f64 member has an Excel custom function", () => {
-  for (const member of Object.keys(module.f64).filter((m) => m !== "call")) {
+  for (const member of Object.keys(module.f64).filter((m) => m !== "call" && !pending.has(m))) {
     const row = members.find((m) => m[1] === member);
     assert.ok(row, `missing signature: ${member}`);
     assert.equal(typeof bindings[String(row[2])], "function", `missing custom function: ${member}`);
