@@ -898,6 +898,741 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "CONVOLVE_U",
+      "name": "CONVOLVE_U",
+      "description": "Compute direct convolution with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_dev",
+          "description": "Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev_k",
+          "description": "Kernel standard uncertainty: one number or one per sample; use 0 for none.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CORRELATE_U",
+      "name": "CORRELATE_U",
+      "description": "Compute direct correlation with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_dev",
+          "description": "Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev_k",
+          "description": "Kernel standard uncertainty: one number or one per sample; use 0 for none.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FFTCONVOLVE_U",
+      "name": "FFTCONVOLVE_U",
+      "description": "Compute FFT convolution with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_dev",
+          "description": "Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev_k",
+          "description": "Kernel standard uncertainty: one number or one per sample; use 0 for none.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FFTCORRELATE_U",
+      "name": "FFTCORRELATE_U",
+      "description": "Compute FFT correlation with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_dev",
+          "description": "Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev_k",
+          "description": "Kernel standard uncertainty: one number or one per sample; use 0 for none.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OACONVOLVE_U",
+      "name": "OACONVOLVE_U",
+      "description": "Compute overlap-add convolution with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_dev",
+          "description": "Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev_k",
+          "description": "Kernel standard uncertainty: one number or one per sample; use 0 for none.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OACORRELATE_U",
+      "name": "OACORRELATE_U",
+      "description": "Compute overlap-add correlation with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_dev",
+          "description": "Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev_k",
+          "description": "Kernel standard uncertainty: one number or one per sample; use 0 for none.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_CONVOLVE_U",
+      "name": "CIRCULAR_CONVOLVE_U",
+      "description": "Compute circular convolution with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev_k",
+          "description": "Kernel standard uncertainty: one number or one per sample; use 0 for none.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_CORRELATE_U",
+      "name": "CIRCULAR_CORRELATE_U",
+      "description": "Compute circular correlation with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev_k",
+          "description": "Kernel standard uncertainty: one number or one per sample; use 0 for none.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIENER_DECONVOLVE_U",
+      "name": "WIENER_DECONVOLVE_U",
+      "description": "Estimate a circularly blurred signal with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Observed samples, nonempty power-of-two length, in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "snr",
+          "description": "Signal-to-noise ratio, finite and positive, unitless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_dev",
+          "description": "Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIENER_DECONVOLVE_NSR_U",
+      "name": "WIENER_DECONVOLVE_NSR_U",
+      "description": "Estimate with noise-to-signal ratios and standard uncertainties.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Observed samples, nonempty power-of-two length, in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nsr",
+          "description": "Unitless finite positive ratios, exactly y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TIKHONOV_GCV_U",
+      "name": "TIKHONOV_GCV_U",
+      "description": "Return the circular Tikhonov GCV score with its standard uncertainty.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Observed samples, nonempty power-of-two length, in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lambda",
+          "description": "Regularization parameter, finite and positive, in squared kernel units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_dev",
+          "description": "Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TIKHONOV_LCURVE",
+      "name": "TIKHONOV_LCURVE",
+      "description": "Choose lambda by the L-curve and deconvolve.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Observed samples, nonempty power-of-two length, in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TIKHONOV_LCURVE_U",
+      "name": "TIKHONOV_LCURVE_U",
+      "description": "Choose lambda by the L-curve and deconvolve, with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Observed samples, nonempty power-of-two length, in row order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples, length 1..y length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONVOLVE_3D",
+      "name": "CONVOLVE_3D",
+      "description": "Compute row-major 3-D linear convolution.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row-major order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "shape",
+          "description": "Three signal dimensions in samples, product equal to x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row-major order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_shape",
+          "description": "Three kernel dimensions in samples, product equal to k length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONVOLVE_3D_U",
+      "name": "CONVOLVE_3D_U",
+      "description": "Compute row-major 3-D linear convolution with standard uncertainties.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row-major order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "shape",
+          "description": "Three signal dimensions in samples, product equal to x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty kernel samples in row-major order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_shape",
+          "description": "Three kernel dimensions in samples, product equal to k length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_dev",
+          "description": "Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev_k",
+          "description": "Kernel standard uncertainty: one number or one per sample; use 0 for none.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CIRCULAR_CONVOLVE_3D",
+      "name": "CIRCULAR_CONVOLVE_3D",
+      "description": "Compute row-major circular 3-D convolution.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty signal samples in row-major order, IEEE doubles.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "shape",
+          "description": "Three signal dimensions in samples, product equal to x length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Kernel samples in row-major order; each dimension at most the signal dimension.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_shape",
+          "description": "Three kernel dimensions in samples, product equal to k length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONVOLVE_EXACT",
+      "name": "CONVOLVE_EXACT",
+      "description": "Convolve integers exactly.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty integer samples in row order, magnitude at most 2^53.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Nonempty integer kernel samples in row order, magnitude at most 2^53.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OUTPUT_LEN_3D",
+      "name": "OUTPUT_LEN_3D",
+      "description": "Return the output length of a 3-D convolution.",
+      "parameters": [
+        {
+          "name": "shape",
+          "description": "Three signal dimensions in samples.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_shape",
+          "description": "Three kernel dimensions in samples.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "U3_WORK_LEN",
+      "name": "U3_WORK_LEN",
+      "description": "Return the work length of the 3-D uncertainty convolution.",
+      "parameters": [
+        {
+          "name": "shape",
+          "description": "Three signal dimensions in samples.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_shape",
+          "description": "Three kernel dimensions in samples.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "U_WORK_LEN",
+      "name": "U_WORK_LEN",
+      "description": "Return the work length of the uncertainty convolution.",
+      "parameters": [
+        {
+          "name": "nx",
+          "description": "Signal length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nk",
+          "description": "Kernel length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mode",
+          "description": "Unitless code: 0 full, 1 same, 2 valid.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXACT_SCRATCH_LEN",
+      "name": "EXACT_SCRATCH_LEN",
+      "description": "Return the scratch length of the exact convolution.",
+      "parameters": [
+        {
+          "name": "nx",
+          "description": "Signal length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nk",
+          "description": "Kernel length in samples, integer 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }
