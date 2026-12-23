@@ -206,13 +206,13 @@ int32_t rm_conv_tikhonov_lcurve_f32(const float *y, size_t ny, const float *k, s
 int32_t rm_conv_tikhonov_gcv_u(const double *y, size_t ny, const double *k, size_t nk, double lambda, const double *std_dev, size_t nstd_dev, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *score, double *score_std, RmConvErrorDetail *detail);
 /* Core `tikhonov_gcv_u`; first-derivative score uncertainty. */
 int32_t rm_conv_tikhonov_gcv_u_f32(const float *y, size_t ny, const float *k, size_t nk, float lambda, const float *std_dev, size_t nstd_dev, float *work, size_t nwork, RmConvComplex_f32 *scratch, size_t nscratch, float *score, float *score_std, RmConvErrorDetail *detail);
-/* Core `output_len_3d`; each shape points to three size_t dimensions. */
+/* Core `output_len_3d`; each shape points to three `size_t` dimensions. */
 int32_t rm_conv_output_len_3d(const size_t *shape, const size_t *k_shape, int32_t mode, size_t *out, RmConvErrorDetail *detail);
-/* Core `output_len_3d`; each shape points to three size_t dimensions. */
+/* Core `output_len_3d`; each shape points to three `size_t` dimensions. */
 int32_t rm_conv_output_len_3d_f32(const size_t *shape, const size_t *k_shape, int32_t mode, size_t *out, RmConvErrorDetail *detail);
-/* Core `u3_work_len`; each shape points to three size_t dimensions. */
+/* Core `u3_work_len`; each shape points to three `size_t` dimensions. */
 int32_t rm_conv_u3_work_len(const size_t *shape, const size_t *k_shape, int32_t mode, size_t *out, RmConvErrorDetail *detail);
-/* Core `u3_work_len`; each shape points to three size_t dimensions. */
+/* Core `u3_work_len`; each shape points to three `size_t` dimensions. */
 int32_t rm_conv_u3_work_len_f32(const size_t *shape, const size_t *k_shape, int32_t mode, size_t *out, RmConvErrorDetail *detail);
 /* Core `circular_convolve_3d`; row-major samples, three dimensions per shape. */
 int32_t rm_conv_circular_convolve_3d(const double *x, size_t nx, const size_t *shape, const double *k, size_t nk, const size_t *k_shape, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
@@ -226,9 +226,9 @@ int32_t rm_conv_convolve_3d_f32(const float *x, size_t nx, const size_t *shape, 
 int32_t rm_conv_convolve_3d_u(const double *x, size_t nx, const size_t *shape, const double *k, size_t nk, const size_t *k_shape, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
 /* Core `convolve_3d_u`; independent standard uncertainties in sample units. */
 int32_t rm_conv_convolve_3d_u_f32(const float *x, size_t nx, const size_t *shape, const float *k, size_t nk, const size_t *k_shape, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, int32_t mode, float *out_std, size_t nout_std, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
-/* Workspace in uint64_t words, including aligned result staging for `convolve_exact`. */
+/* Workspace in `uint64_t` words, including aligned result staging for `convolve_exact`. */
 int32_t rm_conv_exact_scratch_len(size_t nx, size_t nk, size_t *out, RmConvErrorDetail *detail);
-/* Exact i64 convolution; result = out_hi * 2^64 + out_lo. No floating conversion. */
+/* Exact i64 convolution; result = `out_hi * 2^64 + out_lo`. No floating conversion. */
 int32_t rm_conv_convolve_exact(const int64_t *x, size_t nx, const int64_t *k, size_t nk, uint64_t *scratch, size_t nscratch, uint64_t *out_lo, int64_t *out_hi, size_t nout, size_t *written, RmConvErrorDetail *detail);
 /* Return the low-byte error kind. */
 int32_t rm_conv_error_kind(int32_t code);

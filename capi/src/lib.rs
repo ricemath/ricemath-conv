@@ -487,8 +487,8 @@ fn shape3(values: &[usize]) -> [usize; 3] {
         _ => [0, 0, 0],
     }
 }
-export!("Core `output_len_3d`; each shape points to three size_t dimensions.", rm_conv_output_len_3d, rm_conv_output_len_3d_f32, (shape: lens, k_shape: lens, mode: mode, out: out), params, out, ricemath_conv::volume::output_len_3d, (shape3(read!(shape, THREE)), shape3(read!(k_shape, THREE)), self::mode(mode, params)?));
-export!("Core `u3_work_len`; each shape points to three size_t dimensions.", rm_conv_u3_work_len, rm_conv_u3_work_len_f32, (shape: lens, k_shape: lens, mode: mode, out: out), params, out, ricemath_conv::volume::u3_work_len, (shape3(read!(shape, THREE)), shape3(read!(k_shape, THREE)), self::mode(mode, params)?));
+export!("Core `output_len_3d`; each shape points to three `size_t` dimensions.", rm_conv_output_len_3d, rm_conv_output_len_3d_f32, (shape: lens, k_shape: lens, mode: mode, out: out), params, out, ricemath_conv::volume::output_len_3d, (shape3(read!(shape, THREE)), shape3(read!(k_shape, THREE)), self::mode(mode, params)?));
+export!("Core `u3_work_len`; each shape points to three `size_t` dimensions.", rm_conv_u3_work_len, rm_conv_u3_work_len_f32, (shape: lens, k_shape: lens, mode: mode, out: out), params, out, ricemath_conv::volume::u3_work_len, (shape3(read!(shape, THREE)), shape3(read!(k_shape, THREE)), self::mode(mode, params)?));
 export!("Core `circular_convolve_3d`; row-major samples, three dimensions per shape.", rm_conv_circular_convolve_3d, rm_conv_circular_convolve_3d_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::circular_convolve_3d, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), write!(out, nout)));
 export!("Core `convolve_3d`; row-major samples, three dimensions per shape.", rm_conv_convolve_3d, rm_conv_convolve_3d_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, mode: mode, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::convolve_3d, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), self::mode(mode, params)?, write!(out, nout)));
 export!("Core `convolve_3d_u`; independent standard uncertainties in sample units.", rm_conv_convolve_3d_u, rm_conv_convolve_3d_u_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, mode: mode, out_std: output, nout_std: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::convolve_3d_u, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), ricemath_conv::uncertainty::StdDevs { std_dev: read!(std_dev, nstd_dev), std_dev_k: read!(std_dev_k, nstd_dev_k) }, self::mode(mode, params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork)));
@@ -505,8 +505,8 @@ fn integer_workspace(nx: usize, nk: usize) -> Result<usize, Error> {
             reason: "length overflow",
         })
 }
-export!("Workspace in uint64_t words, including aligned result staging for `convolve_exact`.", rm_conv_exact_scratch_len, none, (nx: usize, nk: usize, out: out), params, out, integer_workspace, (nx, nk));
-export!("Exact i64 convolution; result = out_hi * 2^64 + out_lo. No floating conversion.", rm_conv_convolve_exact, none,
+export!("Workspace in `uint64_t` words, including aligned result staging for `convolve_exact`.", rm_conv_exact_scratch_len, none, (nx: usize, nk: usize, out: out), params, out, integer_workspace, (nx, nk));
+export!("Exact i64 convolution; result = `out_hi * 2^64 + out_lo`. No floating conversion.", rm_conv_convolve_exact, none,
 (x: integers, nx: usize, k: integers, nk: usize, scratch: words, nscratch: usize, out_lo: words, out_hi: signed_words, nout: usize, written: out),
 |params, x, nx, k, nk, scratch, nscratch, out_lo, out_hi, nout, written| {
     let need = integer_workspace(nx, nk).map_err(|e| fault_of(&e, params))?;
