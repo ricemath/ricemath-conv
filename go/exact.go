@@ -101,7 +101,8 @@ func ConvolveExact(x, k []int64, out []Int128, scratch []uint64) (uint, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err = atLeast("out", len(out), int(nout)); err != nil {
+	err = atLeast("out", len(out), int(nout))
+	if err != nil {
 		return 0, err
 	}
 	bound := new(big.Int).Mul(maxAbs64(x), maxAbs64(k))

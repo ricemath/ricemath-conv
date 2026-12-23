@@ -83,7 +83,10 @@ func varianceDefinition[T Float](f measured1D[T], x, k []Real[T], sd StdDevs[T],
 	if f.circular {
 		return full
 	}
-	start, nout, _ := window(uint(len(x)), uint(len(k)), mode)
+	start, nout, err := window(uint(len(x)), uint(len(k)), mode)
+	if err != nil {
+		panic(err)
+	}
 	return full[start : start+nout]
 }
 
