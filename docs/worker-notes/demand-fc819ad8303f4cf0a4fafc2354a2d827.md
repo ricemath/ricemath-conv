@@ -13,3 +13,6 @@ WebAssembly transform checks and Perl suites passed; the gate has reached the Py
 Offline wheel creation succeeded; the installed-package tests and downstream gate checks are running.
 Installed wheel: 179 tests passed; pyo3 importer/parity suite: 559 passed and 6 skipped; all ten Rust-hosted Python criteria checks passed in 0.83 seconds. MATLAB checks are now running.
 Python wheel, importer, fixture, uncertainty and documentation validations are green. MATLAB fixture replay reports 3390 rows with zero differences; waiting for the final gate sections.
+MATLAB and Excel checks passed, including 3390 MATLAB fixture rows and 2615 Excel f64 rows. The gate has reached the final XLL cross-build and validation sections.
+XLL cross-build and Wine harness passed with zero differences and zero failures. R package installation and tests are the remaining full-gate work.
+Completed: all reported lint/type/bloat findings are addressed; targeted static checks and all Python criteria tests pass. Full offline gate exited zero with GATE GREEN after 179 wheel tests, 559 importer/parity tests and all language checks. No core Rust, C ABI, fixtures, plan or operational controls were changed.
