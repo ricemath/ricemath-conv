@@ -190,6 +190,8 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`.
 
+**Example:** `convolve([1, 2, 3], [1, 1], Full)` writes `[1, 3, 5, 3]`. These numbers have no unit. The `direct_filtering_example` test checks the output.
+
 **Method:** It sums weighted input samples in increasing kernel order. It computes groups of 16 results together where the whole kernel fits, with the same rounding order for each result. Non-finite inputs use scalar sums to preserve NaN bits. See [direct filtering timings](../benchmarks.md).
 
 ### correlate
@@ -210,6 +212,8 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 **Result:** Returns the number of samples written to `out`, for the chosen mode.
 
 **It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`.
+
+**Example:** `correlate([1, 2, 3], [1, 1], Full)` writes `[1, 3, 5, 3]`. These numbers have no unit. The `direct_filtering_example` test checks the output.
 
 **Method:** It uses direct sums with the reversed conjugate kernel. It computes groups of 16 results together where the whole kernel fits. Each result keeps its term order. Non-finite inputs use scalar sums to preserve NaN bits.
 

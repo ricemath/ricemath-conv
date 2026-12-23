@@ -178,3 +178,18 @@ fn benchmark_10000_by_64() {
         assert!(ratio >= 3.0, "speedup {ratio:.3} is below 3");
     }
 }
+
+#[test]
+fn direct_filtering_example() {
+    let mut out = [0.0_f64; 4];
+    for run in [convolve, correlate] {
+        assert_eq!(
+            run(&[1.0, 2.0, 3.0], &[1.0, 1.0], Mode::Full, &mut out),
+            Ok(4)
+        );
+        assert_eq!(
+            out.map(f64::to_bits),
+            [1.0_f64, 3.0, 5.0, 3.0].map(f64::to_bits)
+        );
+    }
+}
