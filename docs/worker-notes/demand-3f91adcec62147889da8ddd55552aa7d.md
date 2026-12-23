@@ -20,3 +20,4 @@ Waiting for the remaining declared gate integrations; no implementation failures
 Perl integration tests pass (303 tests) and the standalone distribution smoke test is running. The final deliverable still changes only the four authorized Go/documentation files.
 Perl standalone distribution tests also pass (151 tests). Gate has reached the offline Python wheel build; awaiting remaining binding checks before recording the final result.
 Offline Python wheel installation/replay passes (13 tests); native pyo3 lint passes. Gate continues with native-module and remaining language checks.
+Python native checks pass (343 passed, 6 skipped); MATLAB lint and 3390-row replay pass with zero differences. Awaiting the final Excel/XLL and later gate steps.
