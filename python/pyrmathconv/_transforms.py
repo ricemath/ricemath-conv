@@ -8,6 +8,7 @@ import ctypes
 import functools
 import inspect
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -37,10 +38,16 @@ NONLINEAR = (
 )
 
 
-def _sd(value: Any, n: int, name: str, single: bool) -> list[float]:
+def _sd(value: object, n: int, name: str, *, single: bool) -> list[float]:
     sample, _ = _native.sample_types(single=single)
+    if not isinstance(value, (int, float, Iterable)):
+        message = f"{name}: real standard uncertainties required"
+        raise ValueError(message)
     try:
-        values = [value] if isinstance(value, (int, float)) else list(value)
+        if isinstance(value, (int, float)):
+            values = [value]
+        else:
+            values = list(value)
         values = [sample(v).value for v in values]
     except (TypeError, ValueError, OverflowError) as error:
         message = f"{name}: real standard uncertainties required"
@@ -51,7 +58,7 @@ def _sd(value: Any, n: int, name: str, single: bool) -> list[float]:
     return values
 
 
-def _buffer(n: int, single: bool) -> array.array[float]:
+def _buffer(n: int, *, single: bool) -> array.array[float]:
     return array.array("f" if single else "d", [0]) * n
 
 
@@ -140,7 +147,7 @@ def _gcv_u(data: Mapping[str, Any], *, single: bool = False) -> tuple[float, flo
         ctypes.POINTER(_native.Detail),
     ]
     fn.restype = ctypes.c_int32
-    sy = _sd(std_dev, len(y), "std_dev", single)
+    sy = _sd(std_dev, len(y), "std_dev", single=single)
     scalar: Any = sample
     arrays = [(scalar * len(v))(*v) for v in (y, k, sy)]
     w = (scalar * len(work)).from_buffer(work)
@@ -208,7 +215,8 @@ def _complex_call(
     base: str,
     ordinary: Callable[..., Any],
     args: Mapping[str, Any],
-    uncertainties: tuple[Any, Any],
+    uncertainties: tuple[object, object],
+    *,
     single: bool,
 ) -> int | tuple[int, ComplexUncertainty]:
     sd, sdk = uncertainties
@@ -218,8 +226,8 @@ def _complex_call(
     capacity = memoryview(args["out"]).nbytes // (8 if single else 16)
 
     def op(a: Sequence[float], b: Sequence[float]) -> list[float]:
-        out = _buffer(capacity, single)
-        call = dict(args, x=a, k=b, out=out)
+        out = _buffer(capacity, single=single)
+        call = dict(args) | {"x": a, "k": b, "out": out}
         n = ordinary(**call)
         return list(out[:n])
 
@@ -234,7 +242,7 @@ def _complex_call(
     uncertainty = None
     if sd is not None or sdk is not None:
 
-        def components(s: Any, n: int, name: str) -> list[list[float]]:
+        def components(s: object, n: int, name: str) -> list[list[float]]:
             if isinstance(s, dict):
                 if set(s) != {"real", "imag"}:
                     message = f"{name}: real and imag components required"
@@ -242,7 +250,7 @@ def _complex_call(
                 a, b = s["real"], s["imag"]
             else:
                 a = b = 0 if s is None else s
-            return [(_sd(v, n, name, single) * n)[:n] for v in (a, b)]
+            return [(_sd(v, n, name, single=single) * n)[:n] for v in (a, b)]
 
         sxr, sxi = components(sd, len(x), "std_dev")
         skr, ski = components(sdk, len(k), "std_dev_k")
@@ -280,7 +288,7 @@ def _complex_call(
     flat = [component for z in values for component in (z.real, z.imag)]
     target = memoryview(args["out"]).cast("B").cast("f" if single else "d")
     target[: len(flat)] = (
-        _buffer(0, single) if not flat else array.array("f" if single else "d", flat)
+        _buffer(0, single=single) if not flat else array.array("f" if single else "d", flat)
     )
     if uncertainty is not None:
         return len(values), uncertainty
@@ -292,6 +300,7 @@ def _optional(
     ordinary: Callable[..., Any],
     raw: Mapping[str, Callable[..., Any]],
     public: str,
+    *,
     single: bool,
 ) -> Callable[..., Any]:
     signature = inspect.signature(raw[public])
@@ -307,23 +316,23 @@ def _optional(
             isinstance(v, complex) or hasattr(v, "im")
             for v in (*bound["x"], *bound["k"])
         ):
-            return _complex_call(base, ordinary, bound, (std_dev, std_dev_k), single)
-        if std_dev is None and std_dev_k is None:
+            return _complex_call(base, ordinary, bound, (std_dev, std_dev_k), single=single)
+        if std_dev is std_dev_k is None:
             return ordinary(*args, **kwargs)
         signal = bound["x" if "x" in bound else "y"]
-        sy = _sd(0 if std_dev is None else std_dev, len(signal), "std_dev", single)
+        sy = _sd(0 if std_dev is None else std_dev, len(signal), "std_dev", single=single)
         n = (
             len(signal)
             if base == "tikhonov_lcurve"
             else (len(bound["out"]) if "out" in bound else 1)
         )
-        extra = dict(bound, std_dev=sy)
+        extra = bound | {"std_dev": sy}
         if base in LINEAR:
             extra["std_dev_k"] = _sd(
                 0 if std_dev_k is None else std_dev_k,
                 len(bound["k"]),
                 "std_dev_k",
-                single,
+                single=single,
             )
             helper = "u3_work_len" if base == "convolve_3d" else "u_work_len"
             lengths = (
@@ -338,11 +347,11 @@ def _optional(
                 message = "std_dev_k: kernel and regularisation are fixed"
                 raise ValueError(message)
             work_len = 4 * len(signal)
-        extra["work"] = _buffer(work_len, single)
+        extra["work"] = _buffer(work_len, single=single)
         suffix = "_f32" if single else ""
         if base == "tikhonov_gcv":
             return _gcv_u(extra, single=single)
-        out_std = _buffer(n, single)
+        out_std = _buffer(n, single=single)
         result = raw[base + "_u" + suffix](**extra, out_std=out_std)
         return result, list(out_std[: n if base == "tikhonov_lcurve" else int(result)])
 
@@ -366,7 +375,7 @@ def install(public: dict[str, Any], raw: Mapping[str, Callable[..., Any]]) -> No
     for base in (*LINEAR, *NONLINEAR):
         for suffix in ("", "_f32"):
             name = base + suffix
-            public[name] = _optional(base, public[name], raw, name, bool(suffix))
+            public[name] = _optional(base, public[name], raw, name, single=bool(suffix))
     public.update(
         exact_scratch_len=exact_scratch_len,
         convolve_exact=convolve_exact,

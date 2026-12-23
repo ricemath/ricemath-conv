@@ -161,7 +161,7 @@ def _make(
             if param in {"std_dev", "std_dev_k"}:
                 signal = bound.arguments["x" if "x" in bound.arguments else "y"]
                 count = len(bound.arguments["k"] if param == "std_dev_k" else signal)
-                value = _sd(value, count, param, single)
+                value = _sd(value, count, param, single=single)
             if param == "shape" and kind == "u" and len(value) != 2:  # type: ignore[arg-type]
                 msg = "shape must contain exactly two dimensions"
                 raise ValueError(msg)
