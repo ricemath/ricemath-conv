@@ -34,6 +34,8 @@ is
       return V;
    end List;
 
+   Vec_Empty : constant Vec := Fixture.Float_Vectors.Empty_Vector;
+
    function Len (V : Vec) return Natural
    is (Natural (Ada.Containers.Count_Type'(V.Length)));
 
@@ -129,14 +131,19 @@ is
       Cmplx   : constant Boolean := Field ("kind") = "c";
       Want_E  : constant String := Field ("error");
       Id      : constant String := "overlap_save " & Field ("case");
-      Xv      : constant Vec := List (Field ("x"));
-      Kv      : constant Vec := List (Field ("k"));
-      Block   : constant Natural := Natural'Value (Field ("param"));
-      Out_Len : constant Natural := Natural'Value (Field ("out"));
+      Mine    : constant Boolean := Field ("function") = "overlap_save";
+      Xv      : constant Vec :=
+        (if Mine then List (Field ("x")) else Vec_Empty);
+      Kv      : constant Vec :=
+        (if Mine then List (Field ("k")) else Vec_Empty);
+      Block   : constant Natural :=
+        (if Mine then Natural'Value (Field ("param")) else 0);
+      Out_Len : constant Natural :=
+        (if Mine then Natural'Value (Field ("out")) else 0);
       Res     : Size_Result;
       Gotv    : Vec;
    begin
-      if Field ("function") /= "overlap_save" then
+      if not Mine then
          return;
       end if;
       Rows_Seen := Rows_Seen + 1;
