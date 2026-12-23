@@ -127,6 +127,7 @@ func ConvolveExact(x, k []int64, out []Int128, scratch []uint64) (uint, error) {
 			p.Mul(big.NewInt(k[j]), big.NewInt(x[t-j]))
 			acc.Add(acc, p)
 		}
+		//nolint:gosec // out is checked and truncated to nout above; t ranges over that same slice.
 		out[t] = int128Of(acc)
 	}
 	return nout, nil

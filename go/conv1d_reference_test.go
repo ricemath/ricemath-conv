@@ -3,6 +3,7 @@ package conv
 import (
 	"context"
 	"math"
+	"math/big"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -45,7 +46,17 @@ macro_rules! run {
  }
  }};
 }
-fn main(){run!(f64);run!(f32);}
+fn main(){
+ run!(f64);run!(f32);
+ for nk in [31,32,33,70] {
+ let x:Vec<i64>=(0..107).map(|i| (i%7-3)*(1_i64<<51)).collect();
+ let k:Vec<i64>=(0..nk).map(|i| (i as i64%5-2)*(1_i64<<49)).collect();
+ let mut o=vec![0_i128;x.len()+k.len()-1];
+ let mut s=vec![0;ricemath_conv::exact::exact_scratch_len(x.len(),k.len()).unwrap()];
+ ricemath_conv::exact::convolve_exact(&x,&k,&mut o,&mut s).unwrap();
+ for (i,v) in o.iter().enumerate(){println!("i128 {} 0 {} {} 0",nk,i,v);}
+ }
+}
 `
 
 func referenceOutput(t *testing.T) string {
@@ -130,6 +141,39 @@ func compareReference[T Float](t *testing.T, fields [][]string, kind string) {
 	}
 }
 
+func compareExactReference(t *testing.T, fields [][]string) {
+	t.Helper()
+	count := 0
+	for _, nk := range []int{31, 32, 33, 70} {
+		x, k := make([]int64, 107), make([]int64, nk)
+		for i := range x {
+			x[i] = int64(i%7-3) * (1 << 51)
+		}
+		for i := range k {
+			k[i] = int64(i%5-2) * (1 << 49)
+		}
+		out := make([]Int128, len(x)+len(k)-1)
+		scratch := make([]uint64, must(ExactScratchLen(uint(len(x)), uint(len(k)))))
+		if _, err := ConvolveExact(x, k, out, scratch); err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range fields {
+			if r[0] != "i128" || r[1] != strconv.Itoa(nk) {
+				continue
+			}
+			i := must(strconv.Atoi(r[3]))
+			want, ok := new(big.Int).SetString(r[4], 10)
+			if !ok || out[i].Big().Cmp(want) != 0 {
+				t.Fatalf("exact %d/%d: %v vs %s", nk, i, out[i].Big(), r[4])
+			}
+			count++
+		}
+	}
+	if count != 4*106+31+32+33+70 {
+		t.Fatalf("exact rows: %d", count)
+	}
+}
+
 func TestOneDimensionalRustReference(t *testing.T) {
 	var fields [][]string
 	for line := range strings.Lines(referenceOutput(t)) {
@@ -141,4 +185,5 @@ func TestOneDimensionalRustReference(t *testing.T) {
 	}
 	compareReference[float64](t, fields, "f64")
 	compareReference[float32](t, fields, "f32")
+	compareExactReference(t, fields)
 }
