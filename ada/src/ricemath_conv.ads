@@ -14,7 +14,7 @@ is
    --  A fixed-size text, so that an error needs no heap.
    type Text is record
       Length : Text_Length := 0;
-      Data   : String (1 .. Max_Text) := (others => ' ');
+      Data   : String (1 .. Max_Text) := [others => ' '];
    end record;
 
    function To_Text (S : String) return Text

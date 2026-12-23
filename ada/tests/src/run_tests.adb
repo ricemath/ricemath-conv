@@ -1,6 +1,7 @@
 with AUnit;
 with AUnit.Reporter.Text;
 with AUnit.Run;
+with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Conv_Tests;
 with GNAT.OS_Lib;
@@ -9,16 +10,15 @@ procedure Run_Tests is
 
    use type AUnit.Status;
 
-   type Case_Access is access Conv_Tests.Test_Case;
-
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
-      Item   : constant Case_Access := new Conv_Tests.Test_Case;
+      Item   : constant AUnit.Test_Cases.Test_Case_Access :=
+        new Conv_Tests.Test_Case;
    begin
-      Result.Add_Test (AUnit.Test_Cases.Test_Case_Access (Item));
+      Result.Add_Test (Item);
       return Result;
    end Suite;
 
