@@ -31,7 +31,8 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
     elif "k_shape" in call:
         lines += ["    size_t nout = 0;",
                   f"    if ({call['nshape']} != 3 || {call['nk_shape']} != 3) {{",
-                  '        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected three dimensions");',
+                  ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                   '"Expected three dimensions");'),
                   "    }"]
         if "mode" in call:
             lines.append("    (void)rm_conv_output_len_3d(shape, k_shape, mode, &nout, &detail);")
@@ -47,6 +48,21 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
                       "    const size_t nout = total == 0 ? 0 : total - 1;"))
     elif "double *out" in params:
         lines.append("    const size_t nout = nx;")
+    lines += scratch_lengths(name, params, call, length)
+    if name.endswith("_u"):
+        count = ("mul_size(nx, 2)" if "y" in call
+                 else "add_size(mul_size(add_size(nx, nk), 2), nout)")
+        lines.append(f"    const size_t nwork = {count};")
+    if name == "convolve_exact":
+        lines += ["    size_t nscratch = 0;",
+                  "    (void)rm_conv_exact_scratch_len(nx, nk, &nscratch, &detail);"]
+    return lines
+
+
+def scratch_lengths(name: str, params: list[str], call: dict[str, str],
+                    length: str) -> list[str]:
+    """Choose the existing C scratch helper for the algorithm."""
+    lines = []
     if "RmConvComplex *scratch" in params:
         if name == "overlap_save":
             helper_args = "nk, block"
@@ -65,13 +81,6 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
         lines.extend(("    const size_t nscratch = mul_size(nx, 2);",
                       "    size_t checked_length = 0;",
                       "    (void)rm_conv_wiener_scratch_len(nx, &checked_length, &detail);"))
-    if name.endswith("_u"):
-        count = ("mul_size(nx, 2)" if "y" in call
-                 else "add_size(mul_size(add_size(nx, nk), 2), nout)")
-        lines.append(f"    const size_t nwork = {count};")
-    if name == "convolve_exact":
-        lines += ["    size_t nscratch = 0;",
-                  "    (void)rm_conv_exact_scratch_len(nx, nk, &nscratch, &detail);"]
     return lines
 
 
@@ -85,10 +94,13 @@ def vector_inputs(inputs: list[tuple[str, str]], real: str, suffix: str
             if "int64_t" in kind:
                 ctype = "int64_t"
                 lines += [f"    if (!mxIsInt64(a[{i}])) {{",
-                          '        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected int64 samples");',
+                          ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                           '"Expected int64 samples");'),
                           "    }",
-                          f"    int64_t *{arg} = buffer(mxGetNumberOfElements(a[{i}]), sizeof(int64_t));",
-                          f"    memcpy({arg}, mxGetData(a[{i}]), mxGetNumberOfElements(a[{i}]) * sizeof(int64_t));"]
+                          (f"    int64_t *{arg} = buffer(mxGetNumberOfElements(a[{i}]), "
+                           "sizeof(int64_t));"),
+                          (f"    memcpy({arg}, mxGetData(a[{i}]), "
+                           f"mxGetNumberOfElements(a[{i}]) * sizeof(int64_t));")]
             else:
                 lines.append(f"    {ctype} *{arg} = input(a[{i}], {str(bool(suffix)).lower()}, "
                              f"{str(ctype == 'size_t').lower()});")
@@ -105,7 +117,7 @@ def vector_inputs(inputs: list[tuple[str, str]], real: str, suffix: str
     return lines, call, free
 
 
-def vector_result(name: str, real: str, suffix: str) -> list[str]:
+def vector_result(name: str, real: str) -> list[str]:
     """Copy returned arrays into independent MATLAB values and structures."""
     fields = [("values", "out", real)]
     if name.endswith("_u"):
@@ -125,7 +137,8 @@ def vector_result(name: str, real: str, suffix: str) -> list[str]:
     for field, pointer, ctype in fields:
         count = "(code == 0 ? 1 : 0)" if field == "lambda" else "written"
         variable = f"result_{field}" if structured else "result"
-        lines += [f"    mxArray *{variable} = mxCreateNumericMatrix((mwSize){count}, 1, {classes[ctype]}, mxREAL);",
+        lines += [(f"    mxArray *{variable} = mxCreateNumericMatrix((mwSize){count}, "
+                   f"1, {classes[ctype]}, mxREAL);"),
                   f"    memcpy(mxGetData({variable}), {pointer}, {count} * sizeof({ctype}));"]
         if structured:
             lines.append(f'    mxSetField(result, 0, "{field}", {variable});')
@@ -178,7 +191,7 @@ def typed_vector(name: str, params: list[str], inputs: list[tuple[str, str]],
         lines.append(f"    const {real} *out_std = &deviation;")
     if name.startswith("tikhonov_lcurve"):
         lines.append("    if (code == 0) { written = nout; }")
-    lines += vector_result(name, real, suffix)
+    lines += vector_result(name, real)
     lines += [f"    mxFree({arg});" for arg in free]
     lines.append("    return result;")
     return (f"static mxArray *vector_{name}{suffix}(const mxArray **a, "
@@ -257,7 +270,8 @@ def optional_wrapper(name: str, inputs: list[tuple[str, str]], wrapper: str) -> 
 def shape_adapter(name: str) -> str:
     """Wrap three-dimensional shape-only length helpers."""
     return (
-        f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {{\n"
+        f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single, "
+        "RmConvErrorDetail *failure) {\n"
         "    (void)single;\n"
         "    if (mxGetNumberOfElements(a[0]) != 3 || mxGetNumberOfElements(a[1]) != 3) {\n"
         '        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected three dimensions");\n'
