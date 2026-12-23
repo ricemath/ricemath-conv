@@ -1147,6 +1147,10 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blo
 
 Ask a question or report a fault on [the issues page](https://github.com/ricemath/ricemath-conv/issues).
 
+Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
+
+Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
+
 ## Technical notes
 
 The module and the wrapper are described in [docs/wasm.md](https://github.com/ricemath/ricemath-conv/blob/main/docs/wasm.md). The wrapper source is `wasm/js/conv.js`; the types are `wasm/js/conv.d.ts`. The page tests in `wasm/tests/readme.mjs` run each example block of this page on the built module and compare the output with the block after it.

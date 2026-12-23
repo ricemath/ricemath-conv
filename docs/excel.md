@@ -1222,6 +1222,10 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blob/main/
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conv/issues).
 
+Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
+
+Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
+
 ## Technical notes
 
 ### How it works

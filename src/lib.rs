@@ -59,11 +59,14 @@ pub mod mode;
 pub mod auto;
 pub mod circular;
 pub mod direct;
+pub mod exact;
 pub mod fftconv;
+pub mod lcurve;
 pub mod method;
 pub mod overlap_add;
 pub mod stream;
 pub mod uncertainty;
+pub mod volume;
 pub mod wiener;
 
 pub use complex::Complex;
