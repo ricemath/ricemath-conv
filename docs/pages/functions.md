@@ -58,7 +58,7 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - **<abbr title="Scratch is a buffer used for temporary work.">Scratch</abbr>** is a buffer used for temporary work; its final values have no specified meaning.
 - **<abbr title="History holds earlier input samples for the next call.">History</abbr>** is a buffer that holds earlier input samples for the next call.
 - A **<abbr title="A block is a group of samples processed in one step.">block</abbr>** is a group of samples processed in one step.
-- A **[complex number](https://en.wikipedia.org/wiki/Complex_number)** has a real part and an <abbr title="An imaginary part is the coefficient of the square root of minus one.">imaginary part</abbr>.
+- A **[complex number](https://en.wikipedia.org/wiki/Complex_number)** has a <abbr title="The real part is the component of a complex number without the imaginary unit.">real part</abbr> and an <abbr title="An imaginary part is the coefficient of the square root of minus one.">imaginary part</abbr>.
 - A **[conjugate](https://en.wikipedia.org/wiki/Complex_conjugate)** changes the sign of a complex number's imaginary part.
 - A **[magnitude](https://en.wikipedia.org/wiki/Magnitude_(mathematics))** is a number's distance from zero.
 - A **[real number](https://en.wikipedia.org/wiki/Real_number)** has no imaginary part.
@@ -101,8 +101,8 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - **[A norm bound](https://en.wikipedia.org/wiki/Norm_(mathematics))** limits the total size of an error across the output.
 - **[Relative error](https://en.wikipedia.org/wiki/Approximation_error)** compares the size of an error with the size of the value being estimated.
 - **[A linear map](https://en.wikipedia.org/wiki/Linear_map)** preserves sums and multiplication by a constant.
-- **[Variance](https://en.wikipedia.org/wiki/Variance)** is the square of a standard uncertainty for an error with zero mean.
-- **[A standard uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty)** describes the spread of a measurement error as a standard deviation.
+- **[Variance](https://en.wikipedia.org/wiki/Variance)** is the square of a <abbr title="A standard uncertainty describes the spread of a measurement error as a standard deviation.">standard uncertainty</abbr> for an error with zero <abbr title="The mean is the average value.">mean</abbr>.
+- **[A standard uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty)** describes the spread of a measurement error as a [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
 - **[Independent errors](https://en.wikipedia.org/wiki/Independence_(probability_theory))** have joint probabilities that factor into their separate probabilities.
 - **[Bias](https://en.wikipedia.org/wiki/Bias_of_an_estimator)** is a systematic difference between an estimate and the value it estimates.
 - **[An L-curve](https://en.wikipedia.org/wiki/L-curve)** compares residual size with solution size as the smoothing strength changes.
@@ -111,10 +111,10 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - **[A derivative](https://en.wikipedia.org/wiki/Derivative)** measures how fast an output changes as an input changes.
 - **[A quadratic expression](https://en.wikipedia.org/wiki/Quadratic_function)** contains squared input terms and no higher powers.
 - **<abbr title="A nonnegative value is zero or greater.">A nonnegative value</abbr>** is zero or greater.
-- **[A number-theoretic transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring)** computes frequency-like parts with exact remainder arithmetic.
+- **[A number-theoretic transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring)** computes frequency-like parts with exact [remainder arithmetic](https://en.wikipedia.org/wiki/Modular_arithmetic).
 - **[A prime](https://en.wikipedia.org/wiki/Prime_number)** is a whole number greater than one divisible only by itself and one.
 - **[A remainder](https://en.wikipedia.org/wiki/Modulo)** is the part left after division into whole multiples.
-- **[The Chinese remainder theorem](https://en.wikipedia.org/wiki/Chinese_remainder_theorem)** reconstructs an integer from its remainders under suitable coprime moduli.
+- **[The Chinese remainder theorem](https://en.wikipedia.org/wiki/Chinese_remainder_theorem)** reconstructs an integer from its remainders under suitable <abbr title="Coprime moduli are divisors that share no common factor greater than one.">coprime moduli</abbr>.
 - **[A cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms)** estimates arithmetic work using fixed weights for operations.
 - **[Saturation](https://en.wikipedia.org/wiki/Saturation_arithmetic)** caps a result at the largest representable value instead of wrapping it.
 - **<abbr title="A lane is one row or column processed as a separate signal.">A lane</abbr>** is one row or column processed as a separate signal.
@@ -217,7 +217,7 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Applies your filter to a whole signal with a fast transform. Use it when direct filtering would need too many sums.
 
-**More detail:** The output describes the same linear filter as direct convolution. A [fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) separates both zero-padded inputs into frequency parts, multiplies matching parts, and transforms back. Padding prevents the end from wrapping into the start. Accuracy is bounded for the output as a whole, so very small outputs beside large ones can have large relative errors.
+**More detail:** The output describes the same linear filter as direct convolution. A [fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) separates both zero-padded inputs into frequency parts. The method multiplies matching parts and transforms back. Padding prevents the end from wrapping into the start. Accuracy is bounded for the output as a whole, so very small outputs beside large ones can have large relative errors.
 
 **How it fits:** Reserve work space with [fft_scratch_len](#fft_scratch_len). Use [convolve](#convolve) when accuracy of small individual outputs matters.
 
@@ -699,7 +699,7 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **In plain words:** Estimates a record before a known filter changed it. Use it when you know one noise level for the whole repeating record.
 
-**More detail:** The estimate reduces blur while limiting the amplification of noise. [Wiener deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution) multiplies each observed frequency part by the conjugate kernel response divided by its squared magnitude plus the reciprocal signal-to-noise ratio. The model is circular and requires a power-of-two record length. Regularization introduces bias, so the estimate need not recover the original exactly.
+**More detail:** The estimate reduces blur while limiting the amplification of noise. [Wiener deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution) scales each observed frequency part by a recovery weight. That weight is the conjugate kernel response divided by the sum of its squared magnitude and the reciprocal signal-to-noise ratio. The model is circular and requires a power-of-two record length. Regularization introduces bias, so the estimate need not recover the original exactly.
 
 **How it fits:** Reserve work space with [wiener_scratch_len](#wiener_scratch_len). Use [wiener_deconvolve_nsr](#wiener_deconvolve_nsr) when the noise ratio varies across frequencies.
 
