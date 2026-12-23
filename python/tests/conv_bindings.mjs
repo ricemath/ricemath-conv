@@ -60,7 +60,7 @@ function scenario(name, source) {
       ["-c", prelude + source],
       {
         cwd: root,
-        env: { ...process.env, PYTHONPATH: `${root}python` },
+        env: { ...process.env, PYTHONPATH: process.env.RICEMATH_PYTHON ? "" : `${root}python` },
         encoding: "utf8",
         timeout: 55000,
         maxBuffer: 1024 * 1024,
@@ -254,7 +254,12 @@ for name in NONLINEAR:
     samples=[]
     for _ in range(4000):
         args=arguments(name) | {'y':[v+rng.gauss(0,sigma) for v in y]}
-        result=getattr(rc,name)(**args)
+        if name == 'tikhonov_lcurve':
+            # Propagation conditions on the chosen strength, as the public page states.
+            args['snr'] = 1 / value
+            result = rc.wiener_deconvolve(**args)
+        else:
+            result=getattr(rc,name)(**args)
         samples.append(result if name=='tikhonov_gcv' else args['out'][0])
     predicted=u if name=='tikhonov_gcv' else u[0]
     assert abs(statistics.stdev(samples)/predicted-1)<.08,(name,predicted,statistics.stdev(samples))

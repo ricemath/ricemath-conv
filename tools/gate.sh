@@ -436,6 +436,10 @@ mkdir -p target/wheel-run
   RICEMATH_CONV_RESULTS="$OLDPWD/target/perl/fixture_results.tsv" RICEMATH_CONV_WHEEL="$WHEEL" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests"
 )
 
+step "Python: transform header coverage, fixture replay and uncertainty references"
+node --test python/tests/conv_bindings.mjs
+RICEMATH_PYTHON="$PWD/target/wheel-venv/bin/python" node --test python/tests/conv_bindings.mjs
+
 step "Python: pyo3 module pyrmathconv._native_pyo3 (build, lint, tests)"
 PYO3_CARGO=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3)
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
