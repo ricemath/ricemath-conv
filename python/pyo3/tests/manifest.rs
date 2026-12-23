@@ -279,9 +279,13 @@ for suffix, code, eps, tiny in (('', 'd', 2**-52, sys.float_info.min), ('_f32', 
     for line in Path(path).read_text().splitlines():
         if line.startswith('#') or not line: continue
         fn, case, kind, mode, param, x, k, out, error, expected, tol, scale, xr = line.split('\t')
-        if fn not in (*LINEAR, 'wiener_deconvolve') or kind != 'r': continue
-        args = dict(k=vector(k), out=array.array(code,[0.])*int(out))
-        args['y' if fn == 'wiener_deconvolve' else 'x'] = vector(x)
+        if fn not in (*LINEAR, 'wiener_deconvolve'): continue
+        if kind == 'c' and fn not in LINEAR: continue
+        def samples(v):
+            flat = vector(v)
+            return flat if kind == 'r' else [complex(*flat[i:i+2]) for i in range(0,len(flat),2)]
+        args = dict(k=samples(k), out=array.array(code,[0.])*(int(out)*(2 if kind == 'c' else 1)))
+        args['y' if fn == 'wiener_deconvolve' else 'x'] = samples(x)
         if fn in LINEAR and not fn.startswith('circular'):
             args['mode'] = {'full':0, 'same':1, 'valid':2}[mode]
         if fn == 'wiener_deconvolve': args['snr'] = float(param)
@@ -293,14 +297,17 @@ for suffix, code, eps, tiny in (('', 'd', 2**-52, sys.float_info.min), ('_f32', 
             count += 1
             continue
         assert error == '-', (fn,case,error)
-        want = vector(expected)
+        want = samples(expected)
         assert n == len(want), (fn,case,n,len(want))
         scales = vector(scale)
         factor = float(tol.split(':')[1])
         finite = []
-        for i, (a,b) in enumerate(zip(args['out'],want)):
-            if math.isnan(b): assert math.isnan(a), (fn,case)
-            elif math.isinf(b): assert a == b, (fn,case)
+        actual = (list(args['out']) if kind == 'r' else
+                  [complex(*args['out'][i:i+2]) for i in range(0,2*n,2)])
+        for i, (a,b) in enumerate(zip(actual,want)):
+            if math.isnan(abs(b)): assert math.isnan(abs(a)), (fn,case)
+            elif math.isinf(abs(b)):
+                assert (a == b if kind == 'r' else not math.isfinite(abs(a))), (fn,case)
             elif tol.startswith('elem:'):
                 assert abs(a-b) <= factor*(eps*scales[i]+tiny), (fn,case,i)
             else: finite.append(a-b)
