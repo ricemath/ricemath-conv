@@ -69,22 +69,22 @@ package body Ricemath_Conv.Uncertainty is
       Result  : out Size_Result) is
    begin
       case Kind is
-         when Conv =>
+         when Conv      =>
             D.Convolve (A, B, M, Output, Result);
 
-         when Corr =>
+         when Corr      =>
             D.Correlate (A, B, M, Output, Result);
 
-         when Fft_Conv =>
+         when Fft_Conv  =>
             W.F.Fftconvolve (A, B, M, Output, Scratch, Result);
 
-         when Fft_Corr =>
+         when Fft_Corr  =>
             W.F.Fftcorrelate (A, B, M, Output, Scratch, Result);
 
-         when Oa_Conv =>
+         when Oa_Conv   =>
             O.Oaconvolve (A, B, M, Output, Scratch, Result);
 
-         when Oa_Corr =>
+         when Oa_Corr   =>
             O.Oacorrelate (A, B, M, Output, Scratch, Result);
 
          when Circ_Conv =>
@@ -212,7 +212,16 @@ package body Ricemath_Conv.Uncertainty is
       Dummy : Complex_Array := No_Scratch;
    begin
       Run
-        (Conv, X, K, Std_Dev, Std_Dev_K, M, Output, Out_Std, Work, Dummy,
+        (Conv,
+         X,
+         K,
+         Std_Dev,
+         Std_Dev_K,
+         M,
+         Output,
+         Out_Std,
+         Work,
+         Dummy,
          Result);
    end Convolve_U;
 
@@ -225,7 +234,16 @@ package body Ricemath_Conv.Uncertainty is
       Dummy : Complex_Array := No_Scratch;
    begin
       Run
-        (Corr, X, K, Std_Dev, Std_Dev_K, M, Output, Out_Std, Work, Dummy,
+        (Corr,
+         X,
+         K,
+         Std_Dev,
+         Std_Dev_K,
+         M,
+         Output,
+         Out_Std,
+         Work,
+         Dummy,
          Result);
    end Correlate_U;
 
@@ -237,8 +255,17 @@ package body Ricemath_Conv.Uncertainty is
       Result                   : out Size_Result) is
    begin
       Run
-        (Fft_Conv, X, K, Std_Dev, Std_Dev_K, M, Output, Out_Std, Work,
-         Scratch, Result);
+        (Fft_Conv,
+         X,
+         K,
+         Std_Dev,
+         Std_Dev_K,
+         M,
+         Output,
+         Out_Std,
+         Work,
+         Scratch,
+         Result);
    end Fftconvolve_U;
 
    procedure Fftcorrelate_U
@@ -249,8 +276,17 @@ package body Ricemath_Conv.Uncertainty is
       Result                   : out Size_Result) is
    begin
       Run
-        (Fft_Corr, X, K, Std_Dev, Std_Dev_K, M, Output, Out_Std, Work,
-         Scratch, Result);
+        (Fft_Corr,
+         X,
+         K,
+         Std_Dev,
+         Std_Dev_K,
+         M,
+         Output,
+         Out_Std,
+         Work,
+         Scratch,
+         Result);
    end Fftcorrelate_U;
 
    procedure Oaconvolve_U
@@ -261,8 +297,17 @@ package body Ricemath_Conv.Uncertainty is
       Result                   : out Size_Result) is
    begin
       Run
-        (Oa_Conv, X, K, Std_Dev, Std_Dev_K, M, Output, Out_Std, Work,
-         Scratch, Result);
+        (Oa_Conv,
+         X,
+         K,
+         Std_Dev,
+         Std_Dev_K,
+         M,
+         Output,
+         Out_Std,
+         Work,
+         Scratch,
+         Result);
    end Oaconvolve_U;
 
    procedure Oacorrelate_U
@@ -273,8 +318,17 @@ package body Ricemath_Conv.Uncertainty is
       Result                   : out Size_Result) is
    begin
       Run
-        (Oa_Corr, X, K, Std_Dev, Std_Dev_K, M, Output, Out_Std, Work,
-         Scratch, Result);
+        (Oa_Corr,
+         X,
+         K,
+         Std_Dev,
+         Std_Dev_K,
+         M,
+         Output,
+         Out_Std,
+         Work,
+         Scratch,
+         Result);
    end Oacorrelate_U;
 
    procedure Circular_Convolve_U
@@ -285,8 +339,17 @@ package body Ricemath_Conv.Uncertainty is
       Dummy : Complex_Array := No_Scratch;
    begin
       Run
-        (Circ_Conv, X, K, Std_Dev, Std_Dev_K, Full, Output, Out_Std, Work,
-         Dummy, Result);
+        (Circ_Conv,
+         X,
+         K,
+         Std_Dev,
+         Std_Dev_K,
+         Full,
+         Output,
+         Out_Std,
+         Work,
+         Dummy,
+         Result);
    end Circular_Convolve_U;
 
    procedure Circular_Correlate_U
@@ -297,8 +360,17 @@ package body Ricemath_Conv.Uncertainty is
       Dummy : Complex_Array := No_Scratch;
    begin
       Run
-        (Circ_Corr, X, K, Std_Dev, Std_Dev_K, Full, Output, Out_Std, Work,
-         Dummy, Result);
+        (Circ_Corr,
+         X,
+         K,
+         Std_Dev,
+         Std_Dev_K,
+         Full,
+         Output,
+         Out_Std,
+         Work,
+         Dummy,
+         Result);
    end Circular_Correlate_U;
 
    --  Variance of the Wiener-type output: h = IDFT (conj (K) / (|K|^2 +

@@ -43,42 +43,42 @@ is
    --  an axis (name k); Output shorter than the length (name out).
    --  No_Value when the output length does not fit.
    procedure Convolve_3d
-     (X       : RT.Real_Array;
-      Sx      : Shape;
-      K       : RT.Real_Array;
-      Sk      : Shape;
-      M       : Mode;
-      Output  : in out RT.Real_Array;
-      Result  : out Modes.Size_Result);
+     (X      : RT.Real_Array;
+      Sx     : Shape;
+      K      : RT.Real_Array;
+      Sk     : Shape;
+      M      : Mode;
+      Output : in out RT.Real_Array;
+      Result : out Modes.Size_Result);
 
    procedure Convolve_3d
-     (X       : RT.Complex_Array;
-      Sx      : Shape;
-      K       : RT.Complex_Array;
-      Sk      : Shape;
-      M       : Mode;
-      Output  : in out RT.Complex_Array;
-      Result  : out Modes.Size_Result);
+     (X      : RT.Complex_Array;
+      Sx     : Shape;
+      K      : RT.Complex_Array;
+      Sk     : Shape;
+      M      : Mode;
+      Output : in out RT.Complex_Array;
+      Result : out Modes.Size_Result);
 
    --  Formula: Output (t) = sum over j of k (j) x ((t - j) mod n) on
    --  each axis. Errors: as Convolve_3d for x, shape, k, k_shape; then
    --  k_shape longer than shape on an axis (name k_shape); Output
    --  shorter than x (name out). Result.Value is the length of x.
    procedure Circular_Convolve_3d
-     (X       : RT.Real_Array;
-      Sx      : Shape;
-      K       : RT.Real_Array;
-      Sk      : Shape;
-      Output  : in out RT.Real_Array;
-      Result  : out Modes.Size_Result);
+     (X      : RT.Real_Array;
+      Sx     : Shape;
+      K      : RT.Real_Array;
+      Sk     : Shape;
+      Output : in out RT.Real_Array;
+      Result : out Modes.Size_Result);
 
    procedure Circular_Convolve_3d
-     (X       : RT.Complex_Array;
-      Sx      : Shape;
-      K       : RT.Complex_Array;
-      Sk      : Shape;
-      Output  : in out RT.Complex_Array;
-      Result  : out Modes.Size_Result);
+     (X      : RT.Complex_Array;
+      Sx     : Shape;
+      K      : RT.Complex_Array;
+      Sk     : Shape;
+      Output : in out RT.Complex_Array;
+      Result : out Modes.Size_Result);
 
    --  Formula: Output = Convolve_3d (x, k); Out_Std = sqrt (conv3 (sx^2,
    --  k^2 + sk^2) + conv3 (x^2, sk^2)), a negative value from round-off

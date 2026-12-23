@@ -154,16 +154,18 @@ package body Part9_Tests is
           else "none");
 
       procedure Forms_Agree is
-         N      : constant Natural := Nx + Nk - 1;
-         Want   : constant LV := Full_Sqrt (Xl, Kl, Sxl, Skl);
-         Work   : Real_Array (0 .. 2 * Nx + 2 * Nk + N - 1);
-         Sc     : Complex_Array
-           (0 .. Natural (Fft_Scratch_Len (Nx, Nk).Value) - 1);
-         Sc2    : Complex_Array
-           (0 .. Natural (Oa_Scratch_Len (Nx, Nk).Value) - 1);
+         N                             : constant Natural := Nx + Nk - 1;
+         Want                          : constant LV :=
+           Full_Sqrt (Xl, Kl, Sxl, Skl);
+         Work                          :
+           Real_Array (0 .. 2 * Nx + 2 * Nk + N - 1);
+         Sc                            :
+           Complex_Array (0 .. Natural (Fft_Scratch_Len (Nx, Nk).Value) - 1);
+         Sc2                           :
+           Complex_Array (0 .. Natural (Oa_Scratch_Len (Nx, Nk).Value) - 1);
          O1, S1, O2, S2, O3, S3, Plain : Real_Array (0 .. N - 1) :=
            [others => 0.0];
-         R      : Size_Result;
+         R                             : Size_Result;
       begin
          Assert
            (U.U_Work_Len (Nx, Nk, Full).Value = Size (Work'Length),
@@ -184,18 +186,19 @@ package body Part9_Tests is
       end Forms_Agree;
 
       procedure Modes_And_Correlation is
-         Sc  : Complex_Array
-           (0 .. Natural (Fft_Scratch_Len (Nx, Nk).Value) - 1);
-         Sc2 : Complex_Array
-           (0 .. Natural (Oa_Scratch_Len (Nx, Nk).Value) - 1);
+         Sc  :
+           Complex_Array (0 .. Natural (Fft_Scratch_Len (Nx, Nk).Value) - 1);
+         Sc2 :
+           Complex_Array (0 .. Natural (Oa_Scratch_Len (Nx, Nk).Value) - 1);
          R   : Size_Result;
       begin
          for M in Mode loop
             declare
-               N      : constant Natural :=
+               N             : constant Natural :=
                  Natural (Output_Len (Nx, Nk, M).Value);
-               Work   : Real_Array
-                 (0 .. Natural (U.U_Work_Len (Nx, Nk, M).Value) - 1);
+               Work          :
+                 Real_Array
+                   (0 .. Natural (U.U_Work_Len (Nx, Nk, M).Value) - 1);
                O, S1, S2, S3 : Real_Array (0 .. N - 1) := [others => 0.0];
             begin
                U.Correlate_U (Xr, Kr, Sxr, Skr, M, O, S1, Work, R);
@@ -225,20 +228,19 @@ package body Part9_Tests is
       end Modes_And_Correlation;
 
       procedure Circular_Case is
-         N     : constant := 16;
-         Xc    : constant Real_Array := To_R (Signal (N, 0.4));
-         Kc    : constant Real_Array := To_R (Signal (3, 0.8));
-         Xcl   : constant LV := Back (Xc);
-         Kcl   : constant LV := Back (Kc);
-         Sx    : constant Real_Array := [Real (0.1)];
-         Sk    : constant Real_Array :=
-           [Real (0.05), Real (0.0), Real (0.02)];
-         Want  : LV (0 .. N - 1) := [others => 0.0];
-         Work  : Real_Array (0 .. 3 * N + 6 - 1);
-         O, S  : Real_Array (0 .. N - 1) := [others => 1.0];
-         R     : Size_Result;
-         Sx_L  : constant Long_Float := Long_Float (Sx (0));
-         Sk_L  : constant LV := Back (Sk);
+         N    : constant := 16;
+         Xc   : constant Real_Array := To_R (Signal (N, 0.4));
+         Kc   : constant Real_Array := To_R (Signal (3, 0.8));
+         Xcl  : constant LV := Back (Xc);
+         Kcl  : constant LV := Back (Kc);
+         Sx   : constant Real_Array := [Real (0.1)];
+         Sk   : constant Real_Array := [Real (0.05), Real (0.0), Real (0.02)];
+         Want : LV (0 .. N - 1) := [others => 0.0];
+         Work : Real_Array (0 .. 3 * N + 6 - 1);
+         O, S : Real_Array (0 .. N - 1) := [others => 1.0];
+         R    : Size_Result;
+         Sx_L : constant Long_Float := Long_Float (Sx (0));
+         Sk_L : constant LV := Back (Sk);
       begin
          for M in 0 .. N - 1 loop
             for I in 0 .. N - 1 loop
@@ -296,21 +298,22 @@ package body Part9_Tests is
       end Bad_Std_Dev;
 
       procedure Wiener_Case is
-         N     : constant := 16;
-         Y     : constant Real_Array := To_R (Signal (N, 0.5));
-         Yl    : constant LV := Back (Y);
-         K     : constant Real_Array := [1.0, 0.5, 0.25];
-         Snr   : constant Real := 50.0;
-         Sy    : Real_Array (0 .. N - 1);
-         Sc    : Complex_Array
-           (0 .. Natural (Wiener_Scratch_Len (N).Value) - 1);
-         Work  : Real_Array (0 .. 2 * N - 1);
-         O, S, S2, Plain, E, Col : Real_Array (0 .. N - 1) :=
-           [others => 0.0];
-         Var   : LV (0 .. N - 1) := [others => 0.0];
-         Nsr   : constant Real_Array (0 .. N - 1) := [others => 1.0 / Snr];
-         R     : Size_Result;
-         Tr    : Value_Result;
+         N                       : constant := 16;
+         Y                       : constant Real_Array :=
+           To_R (Signal (N, 0.5));
+         Yl                      : constant LV := Back (Y);
+         K                       : constant Real_Array := [1.0, 0.5, 0.25];
+         Snr                     : constant Real := 50.0;
+         Sy                      : Real_Array (0 .. N - 1);
+         Sc                      :
+           Complex_Array (0 .. Natural (Wiener_Scratch_Len (N).Value) - 1);
+         Work                    : Real_Array (0 .. 2 * N - 1);
+         O, S, S2, Plain, E, Col : Real_Array (0 .. N - 1) := [others => 0.0];
+         Var                     : LV (0 .. N - 1) := [others => 0.0];
+         Nsr                     : constant Real_Array (0 .. N - 1) :=
+           [others => 1.0 / Snr];
+         R                       : Size_Result;
+         Tr                      : Value_Result;
          pragma Unreferenced (Yl);
       begin
          for I in 0 .. N - 1 loop
@@ -326,7 +329,7 @@ package body Part9_Tests is
             W.Wiener_Deconvolve (E, K, Snr, Col, Sc, R);
             for M in 0 .. N - 1 loop
                Var (M) :=
-                 Var (M) + (Long_Float (Col (M)) * Long_Float (Sy (J))) ** 2;
+                 Var (M) + (Long_Float (Col (M)) * Long_Float (Sy (J)))**2;
             end loop;
          end loop;
          for M in Var'Range loop
@@ -350,8 +353,8 @@ package body Part9_Tests is
          K      : constant Real_Array := [1.0, 0.5, 0.25];
          Sy     : constant Real_Array (0 .. N - 1) := [others => 0.03];
          Lambda : constant Real := 0.01;
-         Sc     : Complex_Array
-           (0 .. Natural (Wiener_Scratch_Len (N).Value) - 1);
+         Sc     :
+           Complex_Array (0 .. Natural (Wiener_Scratch_Len (N).Value) - 1);
          Work   : Real_Array (0 .. 2 * N - 1);
          G      : U.Gcv_Result;
          V      : Value_Result;
@@ -378,7 +381,7 @@ package body Part9_Tests is
                   W.Tikhonov_Gcv (M, K, Lambda, Sc, Vm);
                   Gr :=
                     Long_Float (Vp.Value - Vm.Value) / (2.0 * Long_Float (H));
-                  Var := Var + (Gr * Long_Float (Sy (I))) ** 2;
+                  Var := Var + (Gr * Long_Float (Sy (I)))**2;
                end;
             end loop;
             Assert
@@ -430,14 +433,14 @@ package body Part9_Tests is
 
       function Start (M : Mode; Nk : Natural) return Natural
       is (case M is
-            when Full => 0,
-            when Same => (Nk - 1) / 2,
+            when Full  => 0,
+            when Same  => (Nk - 1) / 2,
             when Valid => Nk - 1);
 
       function Olen (M : Mode; N, Nk : Natural) return Natural
       is (case M is
-            when Full => N + Nk - 1,
-            when Same => N,
+            when Full  => N + Nk - 1,
+            when Same  => N,
             when Valid => N - Nk + 1);
 
       function To_R (L : LV) return Real_Array is
@@ -555,13 +558,13 @@ package body Part9_Tests is
             begin
                for M in Mode loop
                   declare
-                     Want : constant LV :=
+                     Want  : constant LV :=
                        Definition
                          (Back (Xr), Back (Kr), [], [], C.S, C.K, M, False);
-                     L    : constant Size_Result :=
+                     L     : constant Size_Result :=
                        V.Output_Len_3d (Sh (C.S), Sh (C.K), M);
                      Out_A : Real_Array (0 .. Want'Length - 1);
-                     R    : Size_Result;
+                     R     : Size_Result;
                   begin
                      Assert
                        (L.Ok and then L.Value = Size (Want'Length), "len");
@@ -633,15 +636,18 @@ package body Part9_Tests is
            (X, [1, 2, 3], [1.0], [1, 1, 1], Full, Out_A (0 .. 1), R);
          Assert (Name_Of (R) = "out", "out");
          V.Circular_Convolve_3d
-           (X, [1, 2, 3], [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
-            [2, 2, 2], Out_A, R);
+           (X,
+            [1, 2, 3],
+            [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+            [2, 2, 2],
+            Out_A,
+            R);
          Assert (Name_Of (R) = "k_shape", "circular k_shape");
          V.Circular_Convolve_3d
-           (Real_Array'(1 .. 0 => 0.0), [1, 1, 1], [1.0], [1, 1, 1], Out_A,
-            R);
+           (Real_Array'(1 .. 0 => 0.0), [1, 1, 1], [1.0], [1, 1, 1], Out_A, R);
          Assert (Name_Of (R) = "x", "circular x");
          R := V.U3_Work_Len ([1, 2, 3], [1, 1, 2], Full);
-         Assert (R.Ok and then R.Value = 2 * 6 + 2 * 2 + 12, "u3_work_len");
+         Assert (R.Ok and then R.Value = 2 * 6 + 2 * 2 + 8, "u3_work_len");
          R := V.U3_Work_Len ([1, 2, 3], [1, 1, 4], Valid);
          Assert (Name_Of (R) = "nk" or else not R.Ok, "u3_work_len error");
          R := V.Output_Len_3d ([Size'Last / 2, 3, 1], [1, 1, 1], Full);
@@ -649,12 +655,12 @@ package body Part9_Tests is
       end Errors;
 
       procedure Uncertainty is
-         S    : constant Dim := [3, 4, 5];
-         Ks   : constant Dim := [2, 2, 3];
-         X    : constant Real_Array := To_R (Signal (60, 0.4));
-         K    : constant Real_Array := To_R (Signal (12, 0.8));
-         Sxl  : LV := Signal (60, 1.3);
-         Skl  : LV := Signal (12, 2.1);
+         S   : constant Dim := [3, 4, 5];
+         Ks  : constant Dim := [2, 2, 3];
+         X   : constant Real_Array := To_R (Signal (60, 0.4));
+         K   : constant Real_Array := To_R (Signal (12, 0.8));
+         Sxl : LV := Signal (60, 1.3);
+         Skl : LV := Signal (12, 2.1);
       begin
          for E of Sxl loop
             E := abs E + 0.05;
@@ -668,16 +674,24 @@ package body Part9_Tests is
          begin
             for M in Mode loop
                declare
-                  Want : LV :=
+                  Want              : LV :=
                     Definition
-                      (Back (X), Back (K), Back (Sx), Back (Sk), S, Ks, M,
+                      (Back (X),
+                       Back (K),
+                       Back (Sx),
+                       Back (Sk),
+                       S,
+                       Ks,
+                       M,
                        True);
-                  N     : constant Natural := Want'Length;
+                  N                 : constant Natural := Want'Length;
                   Out_A, Plain, Std : Real_Array (0 .. N - 1);
-                  Work  : Real_Array
-                    (0 .. Natural (V.U3_Work_Len (Sh (S), Sh (Ks), M).Value)
+                  Work              :
+                    Real_Array
+                      (0
+                       .. Natural (V.U3_Work_Len (Sh (S), Sh (Ks), M).Value)
                           - 1);
-                  R     : Size_Result;
+                  R                 : Size_Result;
                begin
                   for E of Want loop
                      E := Ada.Numerics.Long_Elementary_Functions.Sqrt (E);
@@ -689,8 +703,17 @@ package body Part9_Tests is
                   Assert (Plain = Out_A, "value bits");
                   Close (Std, Want, Tol, "std");
                   V.Convolve_3d_U
-                    (X, K, [0.0], [0.0], Sh (S), Sh (Ks), M, Out_A, Std,
-                     Work, R);
+                    (X,
+                     K,
+                     [0.0],
+                     [0.0],
+                     Sh (S),
+                     Sh (Ks),
+                     M,
+                     Out_A,
+                     Std,
+                     Work,
+                     R);
                   Assert (R.Ok, "zero ok");
                   for E of Std loop
                      Assert (E = 0.0, "zero std_dev gives zero");

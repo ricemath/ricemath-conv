@@ -31,13 +31,15 @@ package body Ricemath_Conv.Volume is
    end Product;
 
    --  The shape must be nonzero on each axis and multiply to the length.
-   function Check_Shape (Name : String; S : Shape; Len : Size) return Status
-   is
+   function Check_Shape (Name : String; S : Shape; Len : Size) return Status is
       Ok : Boolean;
       P  : constant Size := Product (S, Ok);
    begin
-      if S (1) = 0 or else S (2) = 0 or else S (3) = 0
-        or else not Ok or else P /= Len
+      if S (1) = 0
+        or else S (2) = 0
+        or else S (3) = 0
+        or else not Ok
+        or else P /= Len
       then
          return
            (Ok      => False,
@@ -50,12 +52,12 @@ package body Ricemath_Conv.Volume is
    --  The first output on an axis for a kernel of nk samples.
    function Start (M : Mode; Nk : Size) return Size
    is (case M is
-         when Full => 0,
-         when Same => (Nk - 1) / 2,
+         when Full  => 0,
+         when Same  => (Nk - 1) / 2,
          when Valid => Nk - 1);
 
-   function Source (T, J, N : Size; Wrap : Boolean; Ok : out Boolean)
-      return Size is
+   function Source
+     (T, J, N : Size; Wrap : Boolean; Ok : out Boolean) return Size is
    begin
       Ok := True;
       if Wrap then
@@ -94,8 +96,7 @@ package body Ricemath_Conv.Volume is
       end loop;
    end Out_Shape;
 
-   function Output_Len_3d (S, K_Shape : Shape; M : Mode) return Size_Result
-   is
+   function Output_Len_3d (S, K_Shape : Shape; M : Mode) return Size_Result is
       O  : Axis_Lens;
       Ok : Boolean;
       P  : Size;
@@ -125,8 +126,10 @@ package body Ricemath_Conv.Volume is
    begin
       if not R.Ok then
          return R;
-      elsif not (Ok1 and then Ok2) or else Nx > Size'Last / 4
-        or else Nk > Size'Last / 4 or else R.Value > Size'Last / 2
+      elsif not (Ok1 and then Ok2)
+        or else Nx > Size'Last / 4
+        or else Nk > Size'Last / 4
+        or else R.Value > Size'Last / 2
       then
          return Fail (Too_Large);
       end if;
@@ -141,24 +144,24 @@ package body Ricemath_Conv.Volume is
       with function "+" (A, B : Elem) return Elem is <>;
       with function "*" (A, B : Elem) return Elem is <>;
    procedure Run_Volume
-     (X       : Elem_Array;
-      Sx      : Shape;
-      K       : Elem_Array;
-      Sk      : Shape;
-      M       : Mode;
-      Wrap    : Boolean;
-      Output  : in out Elem_Array;
-      Result  : out Size_Result);
+     (X      : Elem_Array;
+      Sx     : Shape;
+      K      : Elem_Array;
+      Sk     : Shape;
+      M      : Mode;
+      Wrap   : Boolean;
+      Output : in out Elem_Array;
+      Result : out Size_Result);
 
    procedure Run_Volume
-     (X       : Elem_Array;
-      Sx      : Shape;
-      K       : Elem_Array;
-      Sk      : Shape;
-      M       : Mode;
-      Wrap    : Boolean;
-      Output  : in out Elem_Array;
-      Result  : out Size_Result)
+     (X      : Elem_Array;
+      Sx     : Shape;
+      K      : Elem_Array;
+      Sk     : Shape;
+      M      : Mode;
+      Wrap   : Boolean;
+      Output : in out Elem_Array;
+      Result : out Size_Result)
    is
       O     : Axis_Lens := [others => 0];
       Total : Size;
@@ -169,7 +172,7 @@ package body Ricemath_Conv.Volume is
 
       --  The sum at output index T (full-output coordinates).
       function Point (T : Axis_Lens) return Elem is
-         Acc : Elem := Zero;
+         Acc           : Elem := Zero;
          Ok0, Ok1, Ok2 : Boolean;
          I0, I1, I2    : Size;
       begin
@@ -255,47 +258,47 @@ package body Ricemath_Conv.Volume is
    procedure Run_Complex is new Run_Volume (Complex, Complex_Array, Zero);
 
    procedure Convolve_3d
-     (X       : Real_Array;
-      Sx      : Shape;
-      K       : Real_Array;
-      Sk      : Shape;
-      M       : Mode;
-      Output  : in out Real_Array;
-      Result  : out Size_Result) is
+     (X      : Real_Array;
+      Sx     : Shape;
+      K      : Real_Array;
+      Sk     : Shape;
+      M      : Mode;
+      Output : in out Real_Array;
+      Result : out Size_Result) is
    begin
       Run_Real (X, Sx, K, Sk, M, False, Output, Result);
    end Convolve_3d;
 
    procedure Convolve_3d
-     (X       : Complex_Array;
-      Sx      : Shape;
-      K       : Complex_Array;
-      Sk      : Shape;
-      M       : Mode;
-      Output  : in out Complex_Array;
-      Result  : out Size_Result) is
+     (X      : Complex_Array;
+      Sx     : Shape;
+      K      : Complex_Array;
+      Sk     : Shape;
+      M      : Mode;
+      Output : in out Complex_Array;
+      Result : out Size_Result) is
    begin
       Run_Complex (X, Sx, K, Sk, M, False, Output, Result);
    end Convolve_3d;
 
    procedure Circular_Convolve_3d
-     (X       : Real_Array;
-      Sx      : Shape;
-      K       : Real_Array;
-      Sk      : Shape;
-      Output  : in out Real_Array;
-      Result  : out Size_Result) is
+     (X      : Real_Array;
+      Sx     : Shape;
+      K      : Real_Array;
+      Sk     : Shape;
+      Output : in out Real_Array;
+      Result : out Size_Result) is
    begin
       Run_Real (X, Sx, K, Sk, Full, True, Output, Result);
    end Circular_Convolve_3d;
 
    procedure Circular_Convolve_3d
-     (X       : Complex_Array;
-      Sx      : Shape;
-      K       : Complex_Array;
-      Sk      : Shape;
-      Output  : in out Complex_Array;
-      Result  : out Size_Result) is
+     (X      : Complex_Array;
+      Sx     : Shape;
+      K      : Complex_Array;
+      Sk     : Shape;
+      Output : in out Complex_Array;
+      Result : out Size_Result) is
    begin
       Run_Complex (X, Sx, K, Sk, Full, True, Output, Result);
    end Circular_Convolve_3d;
@@ -374,7 +377,8 @@ package body Ricemath_Conv.Volume is
          for I in 0 .. Nk - 1 loop
             B2 (B2'First + I) := Sd_At (Std_Dev_K, I) * Sd_At (Std_Dev_K, I);
             B1 (B1'First + I) :=
-              K (K'First + I) * K (K'First + I)
+              K (K'First + I)
+              * K (K'First + I)
               + Sd_At (Std_Dev_K, I) * Sd_At (Std_Dev_K, I);
          end loop;
          Convolve_3d (A1, Sx, B1, Sk, M, T, Result);
