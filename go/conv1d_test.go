@@ -42,6 +42,16 @@ func measuredForms[T Float]() []measured1D[T] {
 		}, func(x, k []Real[T], s StdDevs[T], _ Mode, o, u, w []Real[T], _ []Complex[T]) (uint, error) {
 			return CircularCorrelateU(x, k, s, o, u, w)
 		}},
+		{"volume", false, false, func(x, k []Real[T], m Mode, o []Real[T], _ []Complex[T]) (uint, error) {
+			return Convolve3d[T](x, [3]uint{1, 1, uint(len(x))}, k, [3]uint{1, 1, uint(len(k))}, m, o)
+		}, func(x, k []Real[T], sd StdDevs[T], m Mode, o, u, w []Real[T], _ []Complex[T]) (uint, error) {
+			return Convolve3dU(x, [3]uint{1, 1, uint(len(x))}, k, [3]uint{1, 1, uint(len(k))}, sd, m, o, u, w)
+		}},
+		{"circularvolume", true, false, func(x, k []Real[T], _ Mode, o []Real[T], _ []Complex[T]) (uint, error) {
+			return CircularConvolve3d[T](x, [3]uint{1, 1, uint(len(x))}, k, [3]uint{1, 1, uint(len(k))}, o)
+		}, func(x, k []Real[T], sd StdDevs[T], _ Mode, o, u, w []Real[T], _ []Complex[T]) (uint, error) {
+			return CircularConvolve3dU(x, [3]uint{1, 1, uint(len(x))}, k, [3]uint{1, 1, uint(len(k))}, sd, o, u, w)
+		}},
 	}
 }
 

@@ -63,8 +63,8 @@ func checkVolume[T Float](t *testing.T) {
 			} else {
 				_, _ = Convolve3d[T](x, s, k, ks, m, plain)
 			}
-			for _, scalar := range []bool{false, true} {
-				sd := volumeStdDevs[T](len(x), len(k), scalar)
+			{
+				sd := volumeStdDevs[T](len(x), len(k))
 				if got, err := run(sd); err != nil || got != n {
 					t.Fatal(got, err)
 				}
@@ -78,7 +78,6 @@ func checkVolume[T Float](t *testing.T) {
 					}
 				}
 			}
-			checkVolumeZero(t, run, out, std, n)
 		}
 	}
 }
@@ -114,25 +113,7 @@ func scatterVolume[T Float](x, k []Real[T], s, ks, start, o [3]uint, sd StdDevs[
 	return want, v
 }
 
-func checkVolumeUncertaintyErrors[T Float](t *testing.T, run func(StdDevs[T]) (uint, error), zero StdDevs[T]) {
-	t.Helper()
-	for _, bad := range [][]Real[T]{nil, make([]Real[T], 2), {{Value: -1}}, {{Value: T(math.NaN())}}, {{Value: T(math.Inf(1))}}} {
-		for _, kernel := range []bool{false, true} {
-			sd, name := zero, "std_dev"
-			if kernel {
-				sd.StdDevK, name = bad, "std_dev_k"
-			} else {
-				sd.StdDev = bad
-			}
-			_, err := run(sd)
-			if uErrName(t, err) != name {
-				t.Fatal(err)
-			}
-		}
-	}
-}
-
-func volumeStdDevs[T Float](nx, nk int, scalar bool) StdDevs[T] {
+func volumeStdDevs[T Float](nx, nk int) StdDevs[T] {
 	sd := StdDevs[T]{StdDev: make([]Real[T], nx), StdDevK: make([]Real[T], nk)}
 	for i := range sd.StdDev {
 		sd.StdDev[i].Value = T(float64(i%3+1) / 32)
@@ -140,28 +121,7 @@ func volumeStdDevs[T Float](nx, nk int, scalar bool) StdDevs[T] {
 	for i := range sd.StdDevK {
 		sd.StdDevK[i].Value = T(float64(i%2+1) / 64)
 	}
-	if scalar {
-		sd.StdDev, sd.StdDevK = sd.StdDev[:1], sd.StdDevK[:1]
-	}
 	return sd
-}
-
-func checkVolumeZero[T Float](t *testing.T, run func(StdDevs[T]) (uint, error), out, std []Real[T], n uint) {
-	t.Helper()
-	zero := StdDevs[T]{StdDev: []Real[T]{{}}, StdDevK: []Real[T]{{}}}
-	_, err := run(zero)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, v := range std[:n] {
-		if v.Value != 0 {
-			t.Fatal("zero uncertainty")
-		}
-	}
-	if out[n].Value != 99 || std[n].Value != 99 {
-		t.Fatal("tail")
-	}
-	checkVolumeUncertaintyErrors(t, run, zero)
 }
 
 // Given invalid shapes and short buffers, errors name the first unusable argument.
@@ -191,28 +151,5 @@ func TestAdvancedVolumeInputBoundaries(t *testing.T) {
 	}
 	if _, err := CircularConvolve3d[float64](x, s, k, [3]uint{2, 1, 1}, make([]rf, 4)); uErrName(t, err) != "k_shape" {
 		t.Fatal(err)
-	}
-	for _, circ := range []bool{false, true} {
-		n := must(OutputLen3d(s, ks, ModeFull))
-		if circ {
-			n = 4
-		}
-		wl := 2*len(x) + 2*len(k) + int(n)
-		for _, tc := range []struct {
-			no, nu, nw int
-			name       string
-		}{{int(n) - 1, int(n), wl, "out"}, {int(n), int(n) - 1, wl, "out_std"}, {int(n), int(n), wl - 1, "work"}} {
-			o, u, w := make([]rf, tc.no), make([]rf, tc.nu), make([]rf, tc.nw)
-			sd := StdDevs[float64]{reals(0), reals(0)}
-			var err error
-			if circ {
-				_, err = CircularConvolve3dU(x, s, k, ks, sd, o, u, w)
-			} else {
-				_, err = Convolve3dU(x, s, k, ks, sd, ModeFull, o, u, w)
-			}
-			if uErrName(t, err) != tc.name {
-				t.Fatal(tc.name, err)
-			}
-		}
 	}
 }

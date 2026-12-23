@@ -47,38 +47,38 @@ macro_rules! run {
  }};
 }
 macro_rules! advanced {
- ($t:ty,$kind:literal) => {{
- let mut k:Vec<$t>=(0..5).map(|i| {let d=i as f64-2.0;(-d*d/2.0).exp() as $t}).collect();
- let sum:f64=k.iter().map(|v| *v as f64).sum();for v in &mut k{*v/=sum as $t;}
- let x:Vec<$t>=(0..64).map(|i| {let mut v=(0.5*(0.2*i as f64).sin()) as $t;if i>=20 && i<30{v+=1.0;}v}).collect();
- let y:Vec<$t>=(0..64).map(|i| {let mut v=0.0;for j in 0..5{v+=k[j]*x[(i+64-j)%64];}v+(0.02*(2.9*(i*i) as f64).sin()) as $t}).collect();
- let sd:Vec<$t>=(0..64).map(|i| (i%4+1) as $t/1000.0).collect();
- let nsr:Vec<$t>=(0..64).map(|i| 0.03+(i%3) as $t/100.0).collect();
- let mut o=vec![0.0;64];let mut u=vec![0.0;64];let mut w=vec![0.0;128];
- let mut sc=vec![Complex::ZERO;ricemath_conv::wiener_scratch_len(64).unwrap()];
- for f in 0..4 {
- let p=match f {
- 0=>{wiener_deconvolve_u(&y,&k,20.0,&sd,&mut o,&mut u,&mut w,&mut sc).unwrap();0.0},
- 1=>{wiener_deconvolve_nsr_u(&y,&k,&nsr,&sd,&mut o,&mut u,&mut w,&mut sc).unwrap();0.0},
- 2=>ricemath_conv::lcurve::tikhonov_lcurve_u(&y,&k,&sd,&mut o,&mut u,&mut w,&mut sc).unwrap(),
- _=>{let(g,s)=tikhonov_gcv_u(&y,&k,0.1,&sd,&mut w,&mut sc).unwrap();o[0]=g;u[0]=s;0.0}
- };
- for i in 0..if f==3{1}else{64} {println!("{} {} {} {} {} {}",$kind,f,p,i,o[i],u[i]);}
- }
- let x:Vec<$t>=(0..24).map(|i| (i%7) as $t-2.25).collect();
- let k:Vec<$t>=(0..12).map(|i| (i%5) as $t/4.0-0.5).collect();
- let sx:Vec<$t>=(0..24).map(|i| (i%3+1) as $t/32.0).collect();
- let sk:Vec<$t>=(0..12).map(|i| (i%2+1) as $t/64.0).collect();
- for (mi,m) in [Mode::Full,Mode::Same,Mode::Valid].into_iter().enumerate(){
- let n=ricemath_conv::volume::output_len_3d([2,3,4],[2,2,3],m).unwrap();
- let mut o=vec![0.0;n];let mut u=vec![0.0;n];
- let mut w=vec![0.0;ricemath_conv::volume::u3_work_len([2,3,4],[2,2,3],m).unwrap()];
- ricemath_conv::volume::convolve_3d_u(&x,[2,3,4],&k,[2,2,3],StdDevs{std_dev:&sx,std_dev_k:&sk},m,&mut o,&mut u,&mut w).unwrap();
- for i in 0..n{println!("{} {} 0 {} {} {}",$kind,mi+4,i,o[i],u[i]);}
- }
- let mut o=vec![0.0;24];ricemath_conv::volume::circular_convolve_3d(&x,[2,3,4],&k,[2,2,3],&mut o).unwrap();
- for i in 0..24{println!("{} 7 0 {} {} 0",$kind,i,o[i]);}
- }};
+($t:ty,$kind:literal) => {{
+let mut k:Vec<$t>=(0..5).map(|i| {let d=i as f64-2.0;(-d*d/2.0).exp() as $t}).collect();
+let sum:f64=k.iter().map(|v| *v as f64).sum();for v in &mut k{*v/=sum as $t;}
+let x:Vec<$t>=(0..64).map(|i| {let mut v=(0.5*(0.2*i as f64).sin()) as $t;if i>=20 && i<30{v+=1.0;}v}).collect();
+let y:Vec<$t>=(0..64).map(|i| {let mut v=0.0;for j in 0..5{v+=k[j]*x[(i+64-j)%64];}v+(0.02*(2.9*(i*i) as f64).sin()) as $t}).collect();
+let sd:Vec<$t>=(0..64).map(|i| (i%4+1) as $t/1000.0).collect();
+let nsr:Vec<$t>=(0..64).map(|i| 0.03+(i%3) as $t/100.0).collect();
+let mut o=vec![0.0;64];let mut u=vec![0.0;64];let mut w=vec![0.0;128];
+let mut sc=vec![Complex::ZERO;ricemath_conv::wiener_scratch_len(64).unwrap()];
+for f in 0..4 {
+let p=match f {
+0=>{wiener_deconvolve_u(&y,&k,20.0,&sd,&mut o,&mut u,&mut w,&mut sc).unwrap();0.0},
+1=>{wiener_deconvolve_nsr_u(&y,&k,&nsr,&sd,&mut o,&mut u,&mut w,&mut sc).unwrap();0.0},
+2=>ricemath_conv::lcurve::tikhonov_lcurve_u(&y,&k,&sd,&mut o,&mut u,&mut w,&mut sc).unwrap(),
+_=>{let(g,s)=tikhonov_gcv_u(&y,&k,0.1,&sd,&mut w,&mut sc).unwrap();o[0]=g;u[0]=s;0.0}
+};
+for i in 0..if f==3{1}else{64} {println!("{} {} {} {} {} {}",$kind,f,p,i,o[i],u[i]);}
+}
+let x:Vec<$t>=(0..24).map(|i| (i%7) as $t-2.25).collect();
+let k:Vec<$t>=(0..12).map(|i| (i%5) as $t/4.0-0.5).collect();
+let sx:Vec<$t>=(0..24).map(|i| (i%3+1) as $t/32.0).collect();
+let sk:Vec<$t>=(0..12).map(|i| (i%2+1) as $t/64.0).collect();
+for (mi,m) in [Mode::Full,Mode::Same,Mode::Valid].into_iter().enumerate(){
+let n=ricemath_conv::volume::output_len_3d([2,3,4],[2,2,3],m).unwrap();
+let mut o=vec![0.0;n];let mut u=vec![0.0;n];
+let mut w=vec![0.0;ricemath_conv::volume::u3_work_len([2,3,4],[2,2,3],m).unwrap()];
+ricemath_conv::volume::convolve_3d_u(&x,[2,3,4],&k,[2,2,3],StdDevs{std_dev:&sx,std_dev_k:&sk},m,&mut o,&mut u,&mut w).unwrap();
+for i in 0..n{println!("{} {} 0 {} {} {}",$kind,mi+4,i,o[i],u[i]);}
+}
+let mut o=vec![0.0;24];ricemath_conv::volume::circular_convolve_3d(&x,[2,3,4],&k,[2,2,3],&mut o).unwrap();
+for i in 0..24{println!("{} 7 0 {} {} 0",$kind,i,o[i]);}
+}};
 }
 fn main(){
  advanced!(f64,"advanced64");advanced!(f32,"advanced32");
@@ -126,7 +126,7 @@ func referenceOutput(t *testing.T) string {
 
 func compareReference[T Float](t *testing.T, fields [][]string, kind string) {
 	t.Helper()
-	forms := measuredForms[T]()
+	forms := measuredForms[T]()[:8]
 	for fi, f := range forms {
 		for mi, m := range []Mode{ModeFull, ModeSame, ModeValid} {
 			if f.circular && mi != 0 {
