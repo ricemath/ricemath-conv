@@ -13,11 +13,11 @@ package body Conv_Tests is
    package Long_Types is new Ricemath_Conv.Real_Types (Long_Float);
 
    --  The version of Cargo.toml: the first line that starts with
-   --  'version = "'. The gate runs the tests in the folder ada/.
+   --  'version = "'. The gate runs the tests in the repository root.
    function Cargo_Version return String is
       File : Ada.Text_IO.File_Type;
    begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../Cargo.toml");
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
