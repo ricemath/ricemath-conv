@@ -16,9 +16,25 @@ fn convolution_uncertainty_preserves_bits_and_direct_variance() {
     ricemath_conv::convolve(&x, &k, ricemath_conv::Mode::Full, &mut expected).unwrap();
     // SAFETY: all buffers are live, disjoint and sized as stated.
     let code = unsafe {
-        rm_conv_convolve_u(x.as_ptr(), 3, k.as_ptr(), 2, sx.as_ptr(), 3,
-            sk.as_ptr(), 1, 0, std.as_mut_ptr(), 4, work.as_mut_ptr(), 14,
-            value.as_mut_ptr(), 4, &raw mut written, &raw mut detail)
+        rm_conv_convolve_u(
+            x.as_ptr(),
+            3,
+            k.as_ptr(),
+            2,
+            sx.as_ptr(),
+            3,
+            sk.as_ptr(),
+            1,
+            0,
+            std.as_mut_ptr(),
+            4,
+            work.as_mut_ptr(),
+            14,
+            value.as_mut_ptr(),
+            4,
+            &raw mut written,
+            &raw mut detail,
+        )
     };
     assert_eq!(code, 0);
     assert_eq!(written, 4);
@@ -28,8 +44,8 @@ fn convolution_uncertainty_preserves_bits_and_direct_variance() {
         for j in 0..2 {
             if t >= j && t - j < 3 {
                 let i = t - j;
-                variance += (sx[i] * k[j]).powi(2) + (x[i] * sk[0]).powi(2)
-                    + (sx[i] * sk[0]).powi(2);
+                variance +=
+                    (sx[i] * k[j]).powi(2) + (x[i] * sk[0]).powi(2) + (sx[i] * sk[0]).powi(2);
             }
         }
         assert!((std[t] * std[t] - variance).abs() < 1e-14);
@@ -38,7 +54,13 @@ fn convolution_uncertainty_preserves_bits_and_direct_variance() {
 
 #[test]
 fn invalid_uncertainty_names_std_dev_and_preserves_count() {
-    for sd in [vec![-1.0], vec![f64::NAN], vec![f64::INFINITY], vec![], vec![0.1; 3]] {
+    for sd in [
+        vec![-1.0],
+        vec![f64::NAN],
+        vec![f64::INFINITY],
+        vec![],
+        vec![0.1; 3],
+    ] {
         let x = [1.0_f64; 2];
         let k = [1.0_f64];
         let sk = [0.0_f64];
@@ -49,14 +71,34 @@ fn invalid_uncertainty_names_std_dev_and_preserves_count() {
         let mut detail = RmConvErrorDetail::default();
         // SAFETY: the pointers refer to disjoint, correctly sized live arrays.
         let code = unsafe {
-            rm_conv_convolve_u(x.as_ptr(), 2, k.as_ptr(), 1, sd.as_ptr(), sd.len(),
-                sk.as_ptr(), 1, 0, std.as_mut_ptr(), 2, work.as_mut_ptr(), 8,
-                out.as_mut_ptr(), 2, &raw mut written, &raw mut detail)
+            rm_conv_convolve_u(
+                x.as_ptr(),
+                2,
+                k.as_ptr(),
+                1,
+                sd.as_ptr(),
+                sd.len(),
+                sk.as_ptr(),
+                1,
+                0,
+                std.as_mut_ptr(),
+                2,
+                work.as_mut_ptr(),
+                8,
+                out.as_mut_ptr(),
+                2,
+                &raw mut written,
+                &raw mut detail,
+            )
         };
         assert_eq!(rm_conv_error_kind(code), RM_CONV_INVALID_INPUT);
         assert_eq!(written, usize::MAX);
-        let field: Vec<_> = detail.field.into_iter().take_while(|v| *v != 0)
-            .map(|v| v.to_ne_bytes()[0]).collect();
+        let field: Vec<_> = detail
+            .field
+            .into_iter()
+            .take_while(|v| *v != 0)
+            .map(|v| v.to_ne_bytes()[0])
+            .collect();
         assert_eq!(field, b"std_dev");
     }
 }
