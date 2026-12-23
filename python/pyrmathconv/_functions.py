@@ -141,7 +141,7 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
         c_args: list[object] = []
         for kind, param in zip(kinds, c_params, strict=True):
             value = bound.arguments[param]
-            if param == "shape" and len(value) != 2:  # type: ignore[arg-type]
+            if param == "shape" and kind == "u" and len(value) != 2:  # type: ignore[arg-type]
                 msg = "shape must contain exactly two dimensions"
                 raise ValueError(msg)
             converted = _argument(kind, value, single=single, keep=keep)
@@ -151,7 +151,7 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
         result = result_type[_native.PROTOTYPES[name][-1]]()
         c_args += [ctypes.byref(result), ctypes.byref(detail)]
         function = getattr(_native.load(), c_name)
-        if "shape" in params:
+        if "shape" in params and "s" not in kinds:
             # The C shape pointer always has two entries and has no length argument.
             types = _native.argtypes(_native.PROTOTYPES[name], single=single)
             del types[3]

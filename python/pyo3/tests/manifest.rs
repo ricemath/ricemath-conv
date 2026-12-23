@@ -167,3 +167,64 @@ assert rc.u3_work_len((1, 2, 2), (1, 1, 1), 0) > 0
 assert rc.u_work_len(2, 2, 0) > 0
 "#)
 }
+
+// Given independent errors, when all uncertainty adapters run, then value bits and zeros agree.
+#[test]
+fn python_uncertainty_parity() -> Outcome {
+    python_check(r#"
+import array
+import pyrmathconv as rc
+from pyrmathconv._transforms import LINEAR, NONLINEAR
+for suffix, code in (('', 'd'), ('_f32', 'f')):
+    for name in (*LINEAR, *NONLINEAR):
+        fn = getattr(rc, name + suffix)
+        x, k = [1., 2., 3., 1.], [1., .25]
+        args = dict(k=k)
+        args['y' if name in NONLINEAR else 'x'] = x
+        if name in LINEAR and not name.startswith('circular'):
+            args['mode'] = 0
+        if name == 'convolve_3d':
+            args.update(shape=[1,1,4], k_shape=[1,1,2])
+        if name == 'wiener_deconvolve': args['snr'] = 10.
+        if name == 'wiener_deconvolve_nsr': args['nsr'] = [.1]
+        if name == 'tikhonov_gcv': args['lambda_'] = .1
+        if name.startswith(('fft', 'oa')) or name in NONLINEAR:
+            args['scratch'] = array.array(code, [0.]) * 64
+        if name != 'tikhonov_gcv':
+            n = 5 if name in LINEAR and not name.startswith('circular') else 4
+            args['out'] = array.array(code, [0.]) * n
+        result = fn(**args)
+        bits = args['out'].tobytes() if 'out' in args else array.array(code,[result]).tobytes()
+        measured, sd = fn(**args, std_dev=.01)
+        assert array.array(code,[result]).tobytes() == array.array(code,[measured]).tobytes(), name
+        assert bits == (args['out'].tobytes() if 'out' in args else array.array(code,[measured]).tobytes()), name
+        assert all(v >= 0 for v in (sd if isinstance(sd,list) else [sd]))
+        _, zero = fn(**args, std_dev=0.)
+        assert all(v == 0 for v in (zero if isinstance(zero,list) else [zero])), name
+        fn(**args, std_dev=[.01] * len(x))
+"#)
+}
+
+// Given malformed uncertainties, when called, then errors name std_dev before output writes.
+#[test]
+fn python_invalid_uncertainty() -> Outcome {
+    python_check(r#"
+import array
+import pyrmathconv as rc
+from pyrmathconv._transforms import LINEAR, NONLINEAR
+for name in (*LINEAR, *NONLINEAR):
+    args = dict(k=[1.])
+    args['y' if name in NONLINEAR else 'x'] = [1.,2.]
+    if name in LINEAR and not name.startswith('circular'): args['mode'] = 0
+    if name == 'convolve_3d': args.update(shape=[1,1,2], k_shape=[1,1,1])
+    if name == 'wiener_deconvolve': args['snr'] = 10.
+    if name == 'wiener_deconvolve_nsr': args['nsr'] = [.1]
+    if name == 'tikhonov_gcv': args['lambda_'] = .1
+    if name.startswith(('fft','oa')) or name in NONLINEAR: args['scratch'] = array.array('d',[0.])*32
+    if name != 'tikhonov_gcv': args['out'] = array.array('d',[99.])*2
+    for bad in (-1., float('nan'), float('inf'), [], [1.,2.,3.]):
+        try: getattr(rc,name)(**args, std_dev=bad)
+        except ValueError as e: assert 'std_dev' in str(e), (name,e)
+        else: raise AssertionError(name)
+"#)
+}
