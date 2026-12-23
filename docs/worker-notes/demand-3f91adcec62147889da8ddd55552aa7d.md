@@ -16,3 +16,5 @@ Gate completed Go cross-platform builds and reached the standalone-module check.
 Standalone Go module tests pass (3.669 s), along with Java header/fixture/uncertainty checks and C header/smoke checks. Gate is continuing through the existing language integrations.
 C documentation examples pass; WebAssembly documentation/build checks are running. No further implementation edits are needed after full Go test and lint success.
 WebAssembly documentation examples and JavaScript uncertainty/header coverage pass. Gate is now checking Perl; the Go change remains fully tested and lint-clean.
+Waiting for the remaining declared gate integrations; no implementation failures remain. Perl syntax and severity-3 lint checks have passed.
+Perl integration tests pass (303 tests) and the standalone distribution smoke test is running. The final deliverable still changes only the four authorized Go/documentation files.
