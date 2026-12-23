@@ -29,10 +29,9 @@ is
    begin
       case E.Kind is
          when Invalid_Input =>
-            return
-              "invalid input " & Image (E.Name) & ": " & Image (E.Reason);
+            return "invalid input " & Image (E.Name) & ": " & Image (E.Reason);
 
-         when No_Value =>
+         when No_Value      =>
             return "no value: " & Image (E.Reason);
       end case;
    end Display;

@@ -3,8 +3,8 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Conv.Real_Types
-  with SPARK_Mode => Off  --  Float arithmetic: gnatprove does not prove it.
+package Ricemath_Conv.Real_Types with
+    SPARK_Mode => Off  --  Float arithmetic: gnatprove does not prove it.
 is
 
    type Complex is record

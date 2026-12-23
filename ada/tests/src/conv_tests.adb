@@ -22,8 +22,7 @@ package body Conv_Tests is
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            if Line'Length > 11 and then Line (1 .. 11) = "version = """
-            then
+            if Line'Length > 11 and then Line (1 .. 11) = "version = """ then
                Ada.Text_IO.Close (File);
                return
                  Line (12 .. Ada.Strings.Fixed.Index (Line, """", 12) - 1);
@@ -40,8 +39,7 @@ package body Conv_Tests is
       Assert (Version = Cargo_Version, "Version differs from Cargo.toml");
    end Test_Version;
 
-   procedure Test_Invalid_Text (T : in out AUnit.Test_Cases.Test_Case'Class)
-   is
+   procedure Test_Invalid_Text (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       E : constant Error := Invalid ("x", "must not be empty");
    begin
@@ -49,8 +47,9 @@ package body Conv_Tests is
         (Display (E) = "invalid input x: must not be empty",
          "invalid input text: " & Display (E));
       Assert
-        (Display (Invalid ("out", "the slice is too short (see the length "
-                                  & "helper)"))
+        (Display
+           (Invalid
+              ("out", "the slice is too short (see the length " & "helper)"))
          = "invalid input out: the slice is too short (see the length "
            & "helper)",
          "too short text");
@@ -77,8 +76,7 @@ package body Conv_Tests is
       Assert (Bad.Failure.Kind = No_Value, "status failure kind");
    end Test_Status;
 
-   procedure Test_Constants_Float
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Constants_Float (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       use Float_Types;
@@ -89,8 +87,7 @@ package body Conv_Tests is
       Assert (not R.Ok, "Float result");
    end Test_Constants_Float;
 
-   procedure Test_Constants_Long
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Constants_Long (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       use Long_Types;
@@ -105,8 +102,9 @@ package body Conv_Tests is
       pragma Unreferenced (T);
    begin
       Assert (Mode'Pos (Full) = 0 and then Mode'Pos (Valid) = 2, "Mode");
-      Assert (Method'Pos (Direct) = 0 and then Method'Pos (Overlap_Add) = 2,
-              "Method");
+      Assert
+        (Method'Pos (Direct) = 0 and then Method'Pos (Overlap_Add) = 2,
+         "Method");
    end Test_Enums;
 
    overriding
@@ -118,8 +116,7 @@ package body Conv_Tests is
       Register_Routine (T, Test_No_Value_Text'Access, "no value text");
       Register_Routine (T, Test_Status'Access, "status");
       Register_Routine (T, Test_Constants_Float'Access, "Float constants");
-      Register_Routine
-        (T, Test_Constants_Long'Access, "Long_Float constants");
+      Register_Routine (T, Test_Constants_Long'Access, "Long_Float constants");
       Register_Routine (T, Test_Enums'Access, "enums");
    end Register_Tests;
 

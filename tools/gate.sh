@@ -7,7 +7,7 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
-[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -266,7 +266,7 @@ gprbuild -q -p -P ada/tests/ricemath_conv_tests.gpr
 
 step "Ada: gnatformat --check"
 gnatformat --check -P ada/ricemath_conv.gpr
-gnatformat --check -P ada/tests/ricemath_conv_tests.gpr
+gnatformat --check -P ada/tests/format_tests.gpr
 
 step "Ada: gnatcheck"
 gnatcheck -q -P ada/ricemath_conv.gpr -rules -from=ada/gnatcheck.rules
@@ -278,11 +278,9 @@ step "Ada: AUnit tests (Float and Long_Float)"
 "$ADA_OBJ/bin/run_tests"
 
 step "Ada: the build left no file under ada/"
-if [ -n "$(git status --porcelain --untracked-files=all -- ada)" ] && [ -z "${RICEMATH_GATE_DIRTY_OK:-}" ]; then
-  git status --porcelain --untracked-files=all -- ada >&2
-  if [ -n "$(git ls-files --others --exclude-standard -- ada)" ]; then
-    fail "the Ada build left a file under ada/"
-  fi
+if [ -n "$(git ls-files --others --exclude-standard -- ada)" ]; then
+  git ls-files --others --exclude-standard -- ada >&2
+  fail "the Ada build left a file under ada/ (or a new file is not added)"
 fi
 
 step "C library: header is generated"
