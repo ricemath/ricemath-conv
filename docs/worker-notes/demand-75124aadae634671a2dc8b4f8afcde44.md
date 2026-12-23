@@ -15,3 +15,4 @@ Gate rerun continues with a writable temporary tool cache; native-width and WASM
 Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
 Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
 Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
+Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
