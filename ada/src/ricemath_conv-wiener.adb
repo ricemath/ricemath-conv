@@ -84,7 +84,8 @@ package body Ricemath_Conv.Wiener is
          end;
       end if;
       Result :=
-        (if St.Ok then (Ok => True, Value => N)
+        (if St.Ok
+         then (Ok => True, Value => N)
          else (Ok => False, Failure => St.Failure));
    end Prepare;
 
@@ -189,8 +190,17 @@ package body Ricemath_Conv.Wiener is
       V : constant Boolean := Snr_Valid (Snr);
    begin
       Deconvolve_Real
-        (Y, K, "snr", Snr_Reason, V, (if V then 1.0 / Snr else 0.0), Empty,
-         False, Output, Scratch, Result);
+        (Y,
+         K,
+         "snr",
+         Snr_Reason,
+         V,
+         (if V then 1.0 / Snr else 0.0),
+         Empty,
+         False,
+         Output,
+         Scratch,
+         Result);
    end Wiener_Deconvolve;
 
    procedure Wiener_Deconvolve
@@ -203,8 +213,17 @@ package body Ricemath_Conv.Wiener is
       V : constant Boolean := Snr_Valid (Snr);
    begin
       Deconvolve_Complex
-        (Y, K, "snr", Snr_Reason, V, (if V then 1.0 / Snr else 0.0), Empty,
-         False, Output, Scratch, Result);
+        (Y,
+         K,
+         "snr",
+         Snr_Reason,
+         V,
+         (if V then 1.0 / Snr else 0.0),
+         Empty,
+         False,
+         Output,
+         Scratch,
+         Result);
    end Wiener_Deconvolve;
 
    procedure Wiener_Deconvolve_Nsr
@@ -215,8 +234,17 @@ package body Ricemath_Conv.Wiener is
       Result  : out Size_Result) is
    begin
       Deconvolve_Real
-        (Y, K, "nsr", Nsr_Reason, Nsr_Valid (Nsr, Y'Length), 0.0, Nsr, True,
-         Output, Scratch, Result);
+        (Y,
+         K,
+         "nsr",
+         Nsr_Reason,
+         Nsr_Valid (Nsr, Y'Length),
+         0.0,
+         Nsr,
+         True,
+         Output,
+         Scratch,
+         Result);
    end Wiener_Deconvolve_Nsr;
 
    procedure Wiener_Deconvolve_Nsr
@@ -227,8 +255,17 @@ package body Ricemath_Conv.Wiener is
       Result  : out Size_Result) is
    begin
       Deconvolve_Complex
-        (Y, K, "nsr", Nsr_Reason, Nsr_Valid (Nsr, Y'Length), 0.0, Nsr, True,
-         Output, Scratch, Result);
+        (Y,
+         K,
+         "nsr",
+         Nsr_Reason,
+         Nsr_Valid (Nsr, Y'Length),
+         0.0,
+         Nsr,
+         True,
+         Output,
+         Scratch,
+         Result);
    end Wiener_Deconvolve_Nsr;
 
    generic
@@ -253,8 +290,7 @@ package body Ricemath_Conv.Wiener is
       Valid : constant Boolean := Is_Finite (Lambda) and then Lambda > 0.0;
       P     : Size_Result;
    begin
-      Setup
-        (Y, K, "lambda", Snr_Reason, Valid, -1, Scratch, P);
+      Setup (Y, K, "lambda", Snr_Reason, Valid, -1, Scratch, P);
       if not P.Ok then
          Result := (Ok => False, Failure => P.Failure);
          return;
@@ -323,8 +359,7 @@ package body Ricemath_Conv.Wiener is
       then
          return
            Fail
-             ("k",
-              "must be nonempty, no longer than y, finite, not negative");
+             ("k", "must be nonempty, no longer than y, finite, not negative");
       end if;
       for V of K loop
          Sum := Sum + V;
@@ -356,11 +391,12 @@ package body Ricemath_Conv.Wiener is
          return;
       end if;
       declare
-         N  : constant Natural := Y'Length;
-         S1 : constant Natural := Scratch'First;
-         Cv : Real_Array renames Scratch (S1 .. S1 + N - 1);
-         Cr : Real_Array renames Scratch (S1 + N .. S1 + 2 * N - 1);
-         U  : Real_Array renames Output (Output'First .. Output'First + N - 1);
+         N   : constant Natural := Y'Length;
+         S1  : constant Natural := Scratch'First;
+         Cv  : Real_Array renames Scratch (S1 .. S1 + N - 1);
+         Cr  : Real_Array renames Scratch (S1 + N .. S1 + 2 * N - 1);
+         U   : Real_Array renames
+           Output (Output'First .. Output'First + N - 1);
          Sub : Size_Result;
       begin
          U := Y;
@@ -369,7 +405,8 @@ package body Ricemath_Conv.Wiener is
             C.Circular_Convolve (U, K, Cv, Sub);
             for I in 0 .. N - 1 loop
                Cv (S1 + I) :=
-                 (if Cv (S1 + I) > 0.0 then Y (Y'First + I) / Cv (S1 + I)
+                 (if Cv (S1 + I) > 0.0
+                  then Y (Y'First + I) / Cv (S1 + I)
                   else 0.0);
             end loop;
             if Sub.Ok then

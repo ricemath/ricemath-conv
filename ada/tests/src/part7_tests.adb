@@ -205,8 +205,7 @@ package body Part7_Tests is
       W.Wiener_Deconvolve_Nsr ([4.0], [1.0], [1.0], O, S, R);
       Assert (R.Ok and then abs (O (0) - 2.0) < 1.0e-14, "nsr example");
       W.Wiener_Deconvolve_Nsr ([4.0], [1.0], [1.0, 1.0], O, S, R);
-      Assert
-        (not R.Ok and then Image (R.Failure.Name) = "nsr", "nsr length");
+      Assert (not R.Ok and then Image (R.Failure.Name) = "nsr", "nsr length");
       W.Wiener_Deconvolve_Nsr ([4.0], [1.0], [0.0], O, S, R);
       Assert (not R.Ok and then Image (R.Failure.Name) = "nsr", "nsr zero");
       W.Tikhonov_Gcv (RT.Real_Array'[4.0], RT.Real_Array'[1.0], 1.0, S, G);
@@ -228,9 +227,7 @@ package body Part7_Tests is
 
       procedure Check (Want : String; Why : String) is
       begin
-         Assert
-           (not R.Ok and then Image (R.Failure.Name) = Want,
-            "rl " & Why);
+         Assert (not R.Ok and then Image (R.Failure.Name) = Want, "rl " & Why);
       end Check;
    begin
       W.Richardson_Lucy ([-1.0, 2.0], [1.0], 1, O, S, R);
