@@ -44,6 +44,25 @@ static const char *const types[] = {
 #define NSR "QQQQ$"
 #define GCV "QQQB$"
 #define RL "QQQB$"
+#define EXT_CONVOLVE_U "QQQQQB$"
+#define EXT_CORRELATE_U "QQQQQB$"
+#define EXT_FFTCONVOLVE_U "QQQQQB$"
+#define EXT_FFTCORRELATE_U "QQQQQB$"
+#define EXT_OACONVOLVE_U "QQQQQB$"
+#define EXT_OACORRELATE_U "QQQQQB$"
+#define EXT_CIRCULAR_CONVOLVE_U "QQQQQ$"
+#define EXT_CIRCULAR_CORRELATE_U "QQQQQ$"
+#define EXT_WIENER_DECONVOLVE_U "QQQBQ$"
+#define EXT_WIENER_DECONVOLVE_NSR_U "QQQQQ$"
+#define EXT_TIKHONOV_LCURVE_U "QQQQ$"
+#define EXT_TIKHONOV_LCURVE "QQQ$"
+#define EXT_TIKHONOV_GCV_U "QQQBQ$"
+#define EXT_OUTPUT_LEN_3D "QQQB$"
+#define EXT_U3_WORK_LEN "QQQB$"
+#define EXT_CIRCULAR_CONVOLVE_3D "QQQQQ$"
+#define EXT_CONVOLVE_3D "QQQQQB$"
+#define EXT_CONVOLVE_3D_U "QQQQQQQB$"
+#define EXT_CONVOLVE_EXACT "QQQ$"
 #define UDF(fn, id, shape, help) shape,
 #include "udf_list.h"
 #undef UDF
@@ -151,6 +170,26 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
 #define CHECK_NSR(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; v.nz=4; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.z, v.nz, v.scratch, v.ns, v.out, v.no, &n, NULL); double wire[]={ 4,1,1,2,3,4,1,1,1,1,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("NSR",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
 #define CHECK_GCV(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; (void)v; size_t n=0; double score=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, 1, v.scratch, v.ns, &score, NULL); double wire[]={ 1,4,1,2,3,4,1 }; double want[8]={0}; want[0]=score; n=1; struct Operands o={0}; if (code!=0 || !unpack("GCV",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
 #define CHECK_RL(fn) static void check_##fn(HMODULE module) { double x[]={1,2,3,4}; double k[]={1}; double z[]={1,1,1,1}; double out[8]={0}; double lane[32]={0}; size_t indices[]={2,2}; RmConvComplex scratch[64]={{0}}; struct { double *x,*k,*z,*out,*lane; size_t nx,nk,nz,no,ns,nl,a,b; size_t *indices; RmConvComplex *scratch; } v={x,k,z,out,lane,4,1,2,8,64,32,0,1,indices,scratch}; v.a=1; (void)v; size_t n=0; int32_t code=rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.a, v.lane, v.nl, v.out, v.no, &n, NULL); double wire[]={ 1,4,1,2,3,4,1 }; double want[8]={0}; memcpy(want,out,n*sizeof *want); struct Operands o={0}; if (code!=0 || !unpack("RL",wire,sizeof wire/sizeof wire[0],&o) || !equal_result(invoke(module,#fn,&o),want,n,code)) { (void)fprintf(stderr,"XLL valid: rm_conv_%s differs\n",#fn); ++failures; } if (o.cells!=NULL) { o.x.val.array.lparray[0].xltype=xltypeErr; if (!equal_result(invoke(module,#fn,&o),NULL,0,RM_CONV_INVALID_INPUT)) { ++failures; } } free(o.cells); }
+#include "extended.inc"
+#define CHECK_EXT_CONVOLVE_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_CORRELATE_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_FFTCONVOLVE_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_FFTCORRELATE_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_OACONVOLVE_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_OACORRELATE_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_CIRCULAR_CONVOLVE_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_CIRCULAR_CORRELATE_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_WIENER_DECONVOLVE_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_WIENER_DECONVOLVE_NSR_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_TIKHONOV_LCURVE_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_TIKHONOV_LCURVE(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_TIKHONOV_GCV_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_OUTPUT_LEN_3D(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_U3_WORK_LEN(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_CIRCULAR_CONVOLVE_3D(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_CONVOLVE_3D(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_CONVOLVE_3D_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_EXT_CONVOLVE_EXACT(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
 #define UDF(fn, id, shape, help) CHECK_##shape(fn)
 #include "udf_list.h"
 #undef UDF
@@ -186,6 +225,6 @@ int main(int argc, char **argv) {
     memcpy((void *)&close, (const void *)&address, sizeof close);
     if (close == NULL || close() != 1) { ++failures; }
     (void)FreeLibrary(module);
-    (void)printf("XLL: 31 registrations and UDF checks, %d failures\n", failures);
+    (void)printf("XLL: %llu registrations and UDF checks, %d failures\n", (unsigned long long)(sizeof names / sizeof names[0]), failures);
     return failures == 0 ? 0 : 1;
 }
