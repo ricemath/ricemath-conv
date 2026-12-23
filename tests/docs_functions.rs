@@ -50,7 +50,10 @@ fn preserve_contracts_and_explain_each_result() {
         }
         let detail = paragraph(body, "**More detail:**");
         let sentences = detail.matches(". ").count() + usize::from(detail.ends_with('.'));
-        assert!((2..=6).contains(&sentences), "{name}: {sentences} sentences");
+        assert!(
+            (2..=6).contains(&sentences),
+            "{name}: {sentences} sentences"
+        );
         assert!(detail.contains("https://en.wikipedia.org/wiki/"), "{name}");
         assert!(!paragraph(body, "**In plain words:**").is_empty(), "{name}");
     }
@@ -71,7 +74,10 @@ fn connect_related_functions() {
             .filter_map(|rest| rest.split_once(')').map(|(target, _)| target))
             .collect();
         assert!(!targets.is_empty(), "{name}");
-        assert!(targets.iter().any(|target| *target != anchor(name)), "{name}");
+        assert!(
+            targets.iter().any(|target| *target != anchor(name)),
+            "{name}"
+        );
         for target in targets {
             assert!(names.contains(target), "{name}: {target}");
         }
@@ -95,8 +101,17 @@ fn terminology_and_reading_links_are_well_formed() {
     }
     let glossary = text
         .split_once("## Words to know\n")
-        .map_or("", |(_, rest)| rest.split("\n## ").next().unwrap_or_default());
-    for term in ["variance", "standard uncertainty", "L-curve", "number-theoretic", "Chinese remainder", "rounding"] {
+        .map_or("", |(_, rest)| {
+            rest.split("\n## ").next().unwrap_or_default()
+        });
+    for term in [
+        "variance",
+        "standard uncertainty",
+        "L-curve",
+        "number-theoretic",
+        "Chinese remainder",
+        "rounding",
+    ] {
         assert!(glossary.contains(term), "missing term: {term}");
     }
 }

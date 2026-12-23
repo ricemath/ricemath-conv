@@ -89,6 +89,41 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - **[Overflow](https://en.wikipedia.org/wiki/Integer_overflow)** occurs when a result is too large for its number type.
 - <abbr title="usize is Rust's unsigned integer type for buffer lengths.">`usize`</abbr> is Rust's unsigned integer type for buffer lengths.
 
+- **[Rounding](https://en.wikipedia.org/wiki/Floating-point_arithmetic#Rounding_modes)** replaces a number with a nearby representable value.
+- **[Precision](https://en.wikipedia.org/wiki/Significand)** describes how many significant digits a number type can retain.
+- **[A bit](https://en.wikipedia.org/wiki/Bit)** is one binary digit, either zero or one.
+- **[Infinity](https://en.wikipedia.org/wiki/IEEE_754)** is a floating-point value beyond the finite range.
+- **[Underflow](https://en.wikipedia.org/wiki/Arithmetic_underflow)** occurs when a nonzero result is too small to retain its usual precision.
+- **[IEEE arithmetic](https://en.wikipedia.org/wiki/IEEE_754)** follows the floating-point representation and operation rules of IEEE 754.
+- **[A radix-2 transform](https://en.wikipedia.org/wiki/Radix)** splits its work into groups of two at each stage.
+- **[A DFT](https://en.wikipedia.org/wiki/Discrete_Fourier_transform)** represents a finite list by its discrete frequency parts.
+- **[Zero padding](https://en.wikipedia.org/wiki/Zero_padding)** extends a list with zeros before a transform.
+- **[A norm bound](https://en.wikipedia.org/wiki/Norm_(mathematics))** limits the total size of an error across the output.
+- **[Relative error](https://en.wikipedia.org/wiki/Approximation_error)** compares the size of an error with the size of the value being estimated.
+- **[A linear map](https://en.wikipedia.org/wiki/Linear_map)** preserves sums and multiplication by a constant.
+- **[Variance](https://en.wikipedia.org/wiki/Variance)** is the square of a standard uncertainty for an error with zero mean.
+- **[A standard uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty)** describes the spread of a measurement error as a standard deviation.
+- **[Independent errors](https://en.wikipedia.org/wiki/Independence_(probability_theory))** have joint probabilities that factor into their separate probabilities.
+- **[Bias](https://en.wikipedia.org/wiki/Bias_of_an_estimator)** is a systematic difference between an estimate and the value it estimates.
+- **[An L-curve](https://en.wikipedia.org/wiki/L-curve)** compares residual size with solution size as the smoothing strength changes.
+- **[A logarithmic scale](https://en.wikipedia.org/wiki/Logarithmic_scale)** places equal ratios at equal distances.
+- **[A parabola](https://en.wikipedia.org/wiki/Parabola)** is the curve of a quadratic expression used here to refine a nearby peak.
+- **[A derivative](https://en.wikipedia.org/wiki/Derivative)** measures how fast an output changes as an input changes.
+- **[A quadratic expression](https://en.wikipedia.org/wiki/Quadratic_function)** contains squared input terms and no higher powers.
+- **<abbr title="A nonnegative value is zero or greater.">A nonnegative value</abbr>** is zero or greater.
+- **[A number-theoretic transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring)** computes frequency-like parts with exact remainder arithmetic.
+- **[A prime](https://en.wikipedia.org/wiki/Prime_number)** is a whole number greater than one divisible only by itself and one.
+- **[A remainder](https://en.wikipedia.org/wiki/Modulo)** is the part left after division into whole multiples.
+- **[The Chinese remainder theorem](https://en.wikipedia.org/wiki/Chinese_remainder_theorem)** reconstructs an integer from its remainders under suitable coprime moduli.
+- **[A cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms)** estimates arithmetic work using fixed weights for operations.
+- **[Saturation](https://en.wikipedia.org/wiki/Saturation_arithmetic)** caps a result at the largest representable value instead of wrapping it.
+- **<abbr title="A lane is one row or column processed as a separate signal.">A lane</abbr>** is one row or column processed as a separate signal.
+- **<abbr title="A volume is a grid with three dimensions.">A volume</abbr>** is a grid with three dimensions.
+- **[Scalar multiplication](https://en.wikipedia.org/wiki/Scalar_multiplication)** multiplies every component by the same single number.
+- **[A projection](https://en.wikipedia.org/wiki/Projection_(linear_algebra))** keeps a selected part of a value.
+- **[An exponent](https://en.wikipedia.org/wiki/Floating-point_arithmetic)** sets the scale of a floating-point value.
+- **<abbr title="libm is the math library used here for square roots and hypotenuse calculations.">libm</abbr>** is the math library used here for square roots and hypotenuse calculations.
+
 ## How the parts fit together
 
 - **Space helpers** tell you how much to reserve: `output_len`, `fft_len`, `fft_scratch_len`, `oa_block_len` and the other `*_scratch_len` functions. Call them first.
@@ -109,7 +144,7 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 ## Input and output rules
 
 Sample values can be `f32`, `f64`, `Complex<f32>`, or `Complex<f64>` unless stated otherwise.
-`f32` stores a real value in 32 bits; `f64` uses 64 bits for more precision.
+<abbr title="f32 is a floating-point type stored in 32 bits.">`f32`</abbr> stores a real value in 32 bits; <abbr title="f64 is a floating-point type stored in 64 bits.">`f64`</abbr> uses 64 bits for more precision.
 A bit is one binary digit.
 Use the same sample type throughout a call.
 Let `U` be the signal unit and `V` be the kernel unit.
