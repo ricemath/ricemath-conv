@@ -14,3 +14,5 @@ Gate Go race tests pass (13.732 s); cross-platform builds are running. Source ma
 All 28 new test/subtest cases passed; maximum observed duration 0.21 s. The integration inventory maps 52 numeric reference APIs. Final diff checks confirm unchanged Rust, C and generated fixtures.
 Gate completed Go cross-platform builds and reached the standalone-module check. Scope is four files: Go README, two Go integration tests, and this required narrative note; 625 added lines remain below the row limit.
 Standalone Go module tests pass (3.669 s), along with Java header/fixture/uncertainty checks and C header/smoke checks. Gate is continuing through the existing language integrations.
+C documentation examples pass; WebAssembly documentation/build checks are running. No further implementation edits are needed after full Go test and lint success.
+WebAssembly documentation examples and JavaScript uncertainty/header coverage pass. Gate is now checking Perl; the Go change remains fully tested and lint-clean.
