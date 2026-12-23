@@ -2086,6 +2086,10 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 The licence is MIT OR Apache-2.0, at your option. The texts are in [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 
+Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
+
+Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
+
 ## Technical notes
 
 This part is for people who work on the package.

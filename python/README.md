@@ -1596,6 +1596,10 @@ The package gives the results of the Rust core. It does not change them. The
 The largest error is 4.05 units. One unit is the machine epsilon (the smallest relative step
 of the number type) times the size of the values. This is a count of units, not a percentage.
 
+Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
+
+Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
+
 ## Release notes
 
 Newest first. This list shows only changes that a Python user sees.
