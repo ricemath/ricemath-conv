@@ -1,7 +1,7 @@
 with Ricemath_Conv.Direct_Sums;
 with Ricemath_Conv.Fftconv;
 with Ricemath_Conv.Methods;
-with Ricemath_Conv.Overlap_Add;
+with Ricemath_Conv.Overlap_Blocks;
 
 package body Ricemath_Conv.Auto is
 
@@ -10,7 +10,7 @@ package body Ricemath_Conv.Auto is
 
    package D is new Ricemath_Conv.Direct_Sums (RT);
    package F is new Ricemath_Conv.Fftconv (RT);
-   package O is new Ricemath_Conv.Overlap_Add (RT);
+   package O is new Ricemath_Conv.Overlap_Blocks (RT);
 
    function Fail (E : Error) return Size_Result
    is (Ok => False, Failure => E);
@@ -102,20 +102,40 @@ package body Ricemath_Conv.Auto is
    end Run;
 
    procedure Conv_Real is new
-     Run (Real, Real_Array, False, Direct => D.Convolve,
-          Transform => F.Fftconvolve, Blocked => O.Oaconvolve);
+     Run
+       (Real,
+        Real_Array,
+        False,
+        Direct    => D.Convolve,
+        Transform => F.Fftconvolve,
+        Blocked   => O.Oaconvolve);
 
    procedure Conv_Complex is new
-     Run (Complex, Complex_Array, True, Direct => D.Convolve,
-          Transform => F.Fftconvolve, Blocked => O.Oaconvolve);
+     Run
+       (Complex,
+        Complex_Array,
+        True,
+        Direct    => D.Convolve,
+        Transform => F.Fftconvolve,
+        Blocked   => O.Oaconvolve);
 
    procedure Corr_Real is new
-     Run (Real, Real_Array, False, Direct => D.Correlate,
-          Transform => F.Fftcorrelate, Blocked => O.Oacorrelate);
+     Run
+       (Real,
+        Real_Array,
+        False,
+        Direct    => D.Correlate,
+        Transform => F.Fftcorrelate,
+        Blocked   => O.Oacorrelate);
 
    procedure Corr_Complex is new
-     Run (Complex, Complex_Array, True, Direct => D.Correlate,
-          Transform => F.Fftcorrelate, Blocked => O.Oacorrelate);
+     Run
+       (Complex,
+        Complex_Array,
+        True,
+        Direct    => D.Correlate,
+        Transform => F.Fftcorrelate,
+        Blocked   => O.Oacorrelate);
 
    procedure Convolve_Auto
      (X, K    : RT.Real_Array;
@@ -187,7 +207,8 @@ package body Ricemath_Conv.Auto is
             return;
          elsif Sum > Size'Last - Size (N) then
             Result :=
-              (Ok => False, Failure => Invalid ("lens", "sum overflows usize"));
+              (Ok      => False,
+               Failure => Invalid ("lens", "sum overflows usize"));
             return;
          end if;
          Sum := Sum + Size (N);

@@ -1,7 +1,7 @@
 with Ricemath_Conv.Fftconv;
 with Ricemath_Conv.Float_Ops;
 
-package body Ricemath_Conv.Overlap_Add is
+package body Ricemath_Conv.Overlap_Blocks is
 
    use Modes;
    use RT;
@@ -88,8 +88,7 @@ package body Ricemath_Conv.Overlap_Add is
             declare
                Bl : constant Natural := Natural'Min (P, X'Length - S0);
             begin
-               Load
-                 (A, X (X'First + S0 .. X'First + S0 + Bl - 1), False);
+               Load (A, X (X'First + S0 .. X'First + S0 + Bl - 1), False);
                F.Fft (A, Tw, False, S);
                for I in A'Range loop
                   A (I) := A (I) * B (I - A'First + B'First);
@@ -157,4 +156,4 @@ package body Ricemath_Conv.Overlap_Add is
       Run_Complex (X, K, M, Output, Scratch, True, Result);
    end Oacorrelate;
 
-end Ricemath_Conv.Overlap_Add;
+end Ricemath_Conv.Overlap_Blocks;

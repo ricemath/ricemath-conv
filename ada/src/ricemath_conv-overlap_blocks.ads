@@ -11,7 +11,7 @@ with Ricemath_Conv.Real_Types;
 
 generic
    with package RT is new Ricemath_Conv.Real_Types (<>);
-package Ricemath_Conv.Overlap_Add with
+package Ricemath_Conv.Overlap_Blocks with
     SPARK_Mode => Off  --  Float arithmetic: gnatprove does not prove it.
 is
 
@@ -53,4 +53,4 @@ is
       Scratch : in out RT.Complex_Array;
       Result  : out Modes.Size_Result);
 
-end Ricemath_Conv.Overlap_Add;
+end Ricemath_Conv.Overlap_Blocks;

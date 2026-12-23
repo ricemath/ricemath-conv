@@ -56,8 +56,7 @@ is
          Fft    : constant Size :=
            Sat_Mul
              (Sat_Mul
-                (Sat_Mul (Sat_Add (1, Sat_Mul (2, Blocks)), 10),
-                 N.Value / 2),
+                (Sat_Mul (Sat_Add (1, Sat_Mul (2, Blocks)), 10), N.Value / 2),
               Log2 (N.Value));
       begin
          return
@@ -78,7 +77,8 @@ is
          when Direct      =>
             return
               (Ok    => True,
-               Value => Sat_Mul (Sat_Mul ((if Complex then 8 else 2), Nx), Nk));
+               Value =>
+                 Sat_Mul (Sat_Mul ((if Complex then 8 else 2), Nx), Nk));
 
          when Fft         =>
             return Fft_Cost (Nx, Nk);
