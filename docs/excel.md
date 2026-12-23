@@ -1219,7 +1219,7 @@ Not in Excel yet: the JavaScript package has these members and Excel has no func
 - Raw operations: `convolve_exact`, `convolve_3d`, `circular_convolve_3d`, `tikhonov_lcurve`, `output_len_3d`, `u_work_len`, `u3_work_len`, `exact_scratch_len`.
 - Raw uncertainty operations: `convolve_u`, `correlate_u`, `fftconvolve_u`, `fftcorrelate_u`, `oaconvolve_u`, `oacorrelate_u`, `circular_convolve_u`, `circular_correlate_u`, `wiener_deconvolve_u`, `wiener_deconvolve_nsr_u`, `tikhonov_gcv_u`, `tikhonov_lcurve_u`, `convolve_3d_u`.
 
-Every function that Excel has today keeps its full fixture replay.
+Every function that Excel has today keeps its full replay of reference cases.
 
 - Core 0.1.1 (2026-12-08): keeps the filtering, matching, streaming, and recovery API of 0.1.0.
 - Core 0.1.0 (2026-12-07): adds direct, FFT, overlap-add, circular, automatic, and Wiener functions and length helpers. Excel uses real double precision.

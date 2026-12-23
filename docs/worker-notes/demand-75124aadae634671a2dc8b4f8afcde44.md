@@ -2,3 +2,4 @@ Continue the retained JavaScript binding implementation and resolve the reported
 Read repository rules and provenance before reviewing permitted source files.
 Keep MATLAB unchanged; verify the already merged baseline addresses the mechanical findings.
 Run focused JavaScript and Excel importer checks, then the offline project gate.
+Corrected shared JavaScript descriptions and documented optional uncertainty mappings; replaced the banned Excel wording. Next: focused replay and documentation tests.

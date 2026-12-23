@@ -1095,7 +1095,7 @@ console.log(JSON.stringify(m.f64.wienerScratchLen(8)));
 
 ### `tikhonovLcurve`
 
-- **In plain words:** Chooses the smoothing setting `lambda` from the corner of the L-curve and recovers the record with it.
+- **In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
 
 - **Call:** `m.f64.tikhonovLcurve(y, k)` or `m.f64.tikhonovLcurve(y, k, { stdDev })`. TypeScript: `tikhonovLcurve(y: Samples, k: Samples, u?: StdDevOptions)`
 - **Inputs:**
@@ -1127,7 +1127,7 @@ console.log(r.value.length, r.lambda > 0, r.stdDev.length);
 
 ### `convolve3d`
 
-- **In plain words:** Filters a three-dimensional block of samples with a three-dimensional kernel.
+- **In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
 
 - **Call:** `m.f64.convolve3d(x, shape, k, kShape, mode)` or with `{ stdDev, stdDevK }` as a sixth argument. TypeScript: `convolve3d(x, shape, k, kShape, mode, u?)`
 - **Inputs:**
@@ -1159,7 +1159,7 @@ console.log(r.value.join(","), r.stdDev[0].toFixed(4));
 
 ### `circularConvolve3d`
 
-- **In plain words:** Filters a three-dimensional block whose opposite faces join.
+- **In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
 
 - **Call:** `m.f64.circularConvolve3d(x, shape, k, kShape)`. TypeScript: `circularConvolve3d(x, shape, k, kShape): number[]`
 - **Inputs:**
@@ -1188,7 +1188,7 @@ console.log(m.f64.circularConvolve3d([1, 2, 3, 4, 5, 6, 7, 8], [2, 2, 2], [1], [
 
 ### `outputLen3d`
 
-- **In plain words:** Tells you how many values `convolve3d` gives.
+- **In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
 
 - **Call:** `m.f64.outputLen3d(shape, kShape, mode)`. TypeScript: `outputLen3d(shape, kShape, mode): number`
 - **Inputs:**
@@ -1217,7 +1217,7 @@ console.log(m.f64.outputLen3d([2, 2, 2], [1, 1, 3], 0));
 
 ### `uWorkLen`
 
-- **In plain words:** Tells you the work length of the uncertainty variants of the one-dimensional filters. The module reserves it for you; call it to check sizes.
+- **In plain words:** Gives the size of the work space that the `_u` functions need.
 
 - **Call:** `m.f64.uWorkLen(nx, nk, mode)`. TypeScript: `uWorkLen(nx, nk, mode): number`
 - **Inputs:**
@@ -1246,7 +1246,7 @@ console.log(m.f64.uWorkLen(8, 3, 0));
 
 ### `u3WorkLen`
 
-- **In plain words:** Tells you the work length of `convolve3d` with uncertainty.
+- **In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
 
 - **Call:** `m.f64.u3WorkLen(shape, kShape, mode)`. TypeScript: `u3WorkLen(shape, kShape, mode): number`
 - **Inputs:**
@@ -1275,7 +1275,7 @@ console.log(m.f64.u3WorkLen([2, 2, 2], [1, 1, 3], 0));
 
 ### `exactScratchLen`
 
-- **In plain words:** Tells you the work space of the exact integer convolution, in 64-bit words.
+- **In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
 
 - **Call:** `m.f64.exactScratchLen(nx, nk)`. TypeScript: `exactScratchLen(nx, nk): number`
 - **Inputs:**
@@ -1303,7 +1303,7 @@ console.log(m.f64.exactScratchLen(3, 2));
 
 ### `convolveExact`
 
-- **In plain words:** Convolves whole numbers with no rounding. Each result is an exact 128-bit whole number, returned as a `bigint`.
+- **In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
 
 - **Call:** `m.f64.convolveExact(x, k)`. TypeScript: `convolveExact(x, k): bigint[]`
 - **Inputs:**
@@ -1345,7 +1345,9 @@ console.log(JSON.stringify(r.value), r.stdDev.map((s) => s.toFixed(4)).join(",")
 [1,4,7,6] 0.1000,0.2236,0.2236,0.2000
 ```
 
-Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite
+Not in this language: convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u, tikhonov_lcurve_u, convolve_3d_u, OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite
+
+The separate Rust `_u` function names use the optional `{ stdDev, stdDevK }` argument of the corresponding JavaScript function, described above.
 
 The JavaScript functions `overlapSave` and `directFir` filter a whole record in one call. The streaming objects and the complex and number helpers of the Rust crate do not exist here.
 
