@@ -11,10 +11,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   switch (op) {
   case 0: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -22,7 +22,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_fft_len(nx, nk, out, &d);
@@ -38,10 +38,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 1: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -49,7 +49,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_fft_len_f32(nx, nk, out, &d);
@@ -65,10 +65,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 2: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -76,7 +76,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_fft_scratch_len(nx, nk, out, &d);
@@ -92,10 +92,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 3: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -103,7 +103,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_fft_scratch_len_f32(nx, nk, out, &d);
@@ -119,10 +119,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 4: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -130,7 +130,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_oa_block_len(nx, nk, out, &d);
@@ -146,10 +146,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 5: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -157,7 +157,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_oa_block_len_f32(nx, nk, out, &d);
@@ -173,10 +173,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 6: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -184,7 +184,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_oa_scratch_len(nx, nk, out, &d);
@@ -200,10 +200,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 7: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -211,7 +211,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_oa_scratch_len_f32(nx, nk, out, &d);
@@ -227,10 +227,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 8: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("block: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("block: invalid integer");
     size_t block = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -238,7 +238,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_stream_scratch_len(nk, block, out, &d);
@@ -254,10 +254,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 9: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("block: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("block: invalid integer");
     size_t block = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -265,7 +265,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_stream_scratch_len_f32(nk, block, out, &d);
@@ -281,7 +281,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 10: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v0;
     SEXP a1 = VECTOR_ELT(args, 1);
     size_t z1 = (size_t)XLENGTH(a1);
@@ -289,7 +289,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a1) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z1; ++i) {
       double v = REAL(a1)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_wiener_scratch_len(ny, out, &d);
@@ -305,7 +305,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 11: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v0;
     SEXP a1 = VECTOR_ELT(args, 1);
     size_t z1 = (size_t)XLENGTH(a1);
@@ -313,7 +313,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a1) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z1; ++i) {
       double v = REAL(a1)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_wiener_scratch_len_f32(ny, out, &d);
@@ -334,7 +334,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -342,7 +342,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -350,7 +350,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) out[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -358,7 +358,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) {
       double v = REAL(a6)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -386,7 +386,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -394,7 +394,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -402,7 +402,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) out[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -410,7 +410,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) {
       double v = REAL(a6)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -438,7 +438,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -446,7 +446,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -454,7 +454,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) out[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -462,7 +462,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) {
       double v = REAL(a6)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -490,7 +490,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -498,7 +498,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -506,7 +506,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) out[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -514,7 +514,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) {
       double v = REAL(a6)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -542,10 +542,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
-    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || floor(v2) != v2) Rf_error("rows: invalid integer");
+    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || v2 > (double)SIZE_MAX || floor(v2) != v2) Rf_error("rows: invalid integer");
     size_t rows = (size_t)v2;
     SEXP a3 = VECTOR_ELT(args, 3);
     size_t z3 = (size_t)XLENGTH(a3);
@@ -553,10 +553,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) k[i] = (double)REAL(a3)[i];
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v4;
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("k_rows: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("k_rows: invalid integer");
     size_t k_rows = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -564,7 +564,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -572,7 +572,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) {
       double v = REAL(a8)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -600,10 +600,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
-    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || floor(v2) != v2) Rf_error("rows: invalid integer");
+    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || v2 > (double)SIZE_MAX || floor(v2) != v2) Rf_error("rows: invalid integer");
     size_t rows = (size_t)v2;
     SEXP a3 = VECTOR_ELT(args, 3);
     size_t z3 = (size_t)XLENGTH(a3);
@@ -611,10 +611,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) k[i] = (float)REAL(a3)[i];
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v4;
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("k_rows: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("k_rows: invalid integer");
     size_t k_rows = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -622,7 +622,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -630,7 +630,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) {
       double v = REAL(a8)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -658,10 +658,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
-    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || floor(v2) != v2) Rf_error("rows: invalid integer");
+    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || v2 > (double)SIZE_MAX || floor(v2) != v2) Rf_error("rows: invalid integer");
     size_t rows = (size_t)v2;
     SEXP a3 = VECTOR_ELT(args, 3);
     size_t z3 = (size_t)XLENGTH(a3);
@@ -669,10 +669,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) k[i] = (double)REAL(a3)[i];
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v4;
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("k_rows: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("k_rows: invalid integer");
     size_t k_rows = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -680,7 +680,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -688,7 +688,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) {
       double v = REAL(a8)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -716,10 +716,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
-    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || floor(v2) != v2) Rf_error("rows: invalid integer");
+    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || v2 > (double)SIZE_MAX || floor(v2) != v2) Rf_error("rows: invalid integer");
     size_t rows = (size_t)v2;
     SEXP a3 = VECTOR_ELT(args, 3);
     size_t z3 = (size_t)XLENGTH(a3);
@@ -727,10 +727,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) k[i] = (float)REAL(a3)[i];
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v4;
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("k_rows: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("k_rows: invalid integer");
     size_t k_rows = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -738,7 +738,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -746,7 +746,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) {
       double v = REAL(a8)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -774,7 +774,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -782,7 +782,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -793,7 +793,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) out[i] = (double)REAL(a5)[i];
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -801,7 +801,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) {
       double v = REAL(a7)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -829,7 +829,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -837,7 +837,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -848,7 +848,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) out[i] = (float)REAL(a5)[i];
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -856,7 +856,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) {
       double v = REAL(a7)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -884,7 +884,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -892,7 +892,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -903,7 +903,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) out[i] = (double)REAL(a5)[i];
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -911,7 +911,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) {
       double v = REAL(a7)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -939,7 +939,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -947,7 +947,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -958,7 +958,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) out[i] = (float)REAL(a5)[i];
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -966,7 +966,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) {
       double v = REAL(a7)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -994,7 +994,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1002,7 +1002,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1012,7 +1012,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z5 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1020,7 +1020,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1028,7 +1028,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1057,7 +1057,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1065,7 +1065,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1075,7 +1075,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z5 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex_f32));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1083,7 +1083,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1091,7 +1091,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1120,7 +1120,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1128,7 +1128,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1138,7 +1138,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z5 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1146,7 +1146,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1154,7 +1154,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1183,7 +1183,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1191,7 +1191,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1201,7 +1201,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z5 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex_f32));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1209,7 +1209,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1217,7 +1217,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1241,10 +1241,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 28: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
     if (!R_FINITE(v2) || v2 < -2147483648.0 || v2 > 2147483647.0 || floor(v2) != v2) Rf_error("mode: invalid integer");
@@ -1255,7 +1255,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) {
       double v = REAL(a3)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_output_len(nx, nk, mode, out, &d);
@@ -1271,10 +1271,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 29: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
     if (!R_FINITE(v2) || v2 < -2147483648.0 || v2 > 2147483647.0 || floor(v2) != v2) Rf_error("mode: invalid integer");
@@ -1285,7 +1285,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) {
       double v = REAL(a3)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_output_len_f32(nx, nk, mode, out, &d);
@@ -1304,10 +1304,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (!R_FINITE(v0) || v0 < -2147483648.0 || v0 > 2147483647.0 || floor(v0) != v0) Rf_error("method: invalid integer");
     int32_t method = (int32_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
-    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || floor(v2) != v2) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || v2 > (double)SIZE_MAX || floor(v2) != v2) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v2;
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
     if (!R_FINITE(v3) || v3 < -2147483648.0 || v3 > 2147483647.0 || floor(v3) != v3) Rf_error("complex: invalid integer");
@@ -1318,7 +1318,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) {
       double v = REAL(a4)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     int32_t status = rm_conv_method_cost(method, nx, nk, complex, written, &d);
@@ -1337,10 +1337,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (!R_FINITE(v0) || v0 < -2147483648.0 || v0 > 2147483647.0 || floor(v0) != v0) Rf_error("method: invalid integer");
     int32_t method = (int32_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
-    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || floor(v2) != v2) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v2) || v2 < 0 || v2 > 4503599627370496.0 || v2 > (double)SIZE_MAX || floor(v2) != v2) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v2;
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
     if (!R_FINITE(v3) || v3 < -2147483648.0 || v3 > 2147483647.0 || floor(v3) != v3) Rf_error("complex: invalid integer");
@@ -1351,7 +1351,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) {
       double v = REAL(a4)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     int32_t status = rm_conv_method_cost_f32(method, nx, nk, complex, written, &d);
@@ -1367,10 +1367,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 32: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
     if (!R_FINITE(v2) || v2 < -2147483648.0 || v2 > 2147483647.0 || floor(v2) != v2) Rf_error("complex: invalid integer");
@@ -1396,10 +1396,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 33: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
     if (!R_FINITE(v2) || v2 < -2147483648.0 || v2 > 2147483647.0 || floor(v2) != v2) Rf_error("complex: invalid integer");
@@ -1430,7 +1430,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1438,7 +1438,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1448,7 +1448,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z5 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1456,7 +1456,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1464,7 +1464,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1493,7 +1493,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1501,7 +1501,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1511,7 +1511,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z5 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex_f32));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1519,7 +1519,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1527,7 +1527,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1556,7 +1556,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1564,7 +1564,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1574,7 +1574,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z5 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1582,7 +1582,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1590,7 +1590,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1619,7 +1619,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1627,7 +1627,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1637,7 +1637,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z5 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex_f32));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1645,7 +1645,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1653,7 +1653,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1682,7 +1682,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1690,7 +1690,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1700,7 +1700,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z5 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1708,7 +1708,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1716,7 +1716,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1745,7 +1745,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1753,7 +1753,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1763,7 +1763,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z5 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex_f32));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1771,7 +1771,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1779,7 +1779,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1808,7 +1808,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1816,7 +1816,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1826,7 +1826,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z5 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1834,7 +1834,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1842,7 +1842,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1871,7 +1871,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1879,7 +1879,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
     if (!R_FINITE(v4) || v4 < -2147483648.0 || v4 > 2147483647.0 || floor(v4) != v4) Rf_error("mode: invalid integer");
@@ -1889,7 +1889,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z5 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex_f32));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -1897,7 +1897,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1905,7 +1905,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -1934,7 +1934,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -1942,11 +1942,11 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("lens: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("lens: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("lens: invalid integer");
       lens[i] = (size_t)v;
     }
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nlens: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nlens: invalid integer");
     size_t nlens = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -1954,7 +1954,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) k[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v5;
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
     if (!R_FINITE(v6) || v6 < -2147483648.0 || v6 > 2147483647.0 || floor(v6) != v6) Rf_error("mode: invalid integer");
@@ -1964,7 +1964,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z7 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z7 + 1u) * sizeof(RmConvComplex));
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -1972,7 +1972,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -1980,7 +1980,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) {
       double v = REAL(a11)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2010,7 +2010,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2018,11 +2018,11 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("lens: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("lens: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("lens: invalid integer");
       lens[i] = (size_t)v;
     }
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nlens: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nlens: invalid integer");
     size_t nlens = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -2030,7 +2030,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) k[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v5;
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
     if (!R_FINITE(v6) || v6 < -2147483648.0 || v6 > 2147483647.0 || floor(v6) != v6) Rf_error("mode: invalid integer");
@@ -2040,7 +2040,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z7 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z7 + 1u) * sizeof(RmConvComplex_f32));
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2048,7 +2048,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -2056,7 +2056,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) {
       double v = REAL(a11)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2086,7 +2086,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2094,11 +2094,11 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("lens: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("lens: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("lens: invalid integer");
       lens[i] = (size_t)v;
     }
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nlens: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nlens: invalid integer");
     size_t nlens = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -2106,7 +2106,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) k[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v5;
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
     if (!R_FINITE(v6) || v6 < -2147483648.0 || v6 > 2147483647.0 || floor(v6) != v6) Rf_error("mode: invalid integer");
@@ -2116,7 +2116,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z7 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z7 + 1u) * sizeof(RmConvComplex));
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2124,7 +2124,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -2132,7 +2132,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) {
       double v = REAL(a11)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2162,7 +2162,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2170,11 +2170,11 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("lens: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("lens: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("lens: invalid integer");
       lens[i] = (size_t)v;
     }
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nlens: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nlens: invalid integer");
     size_t nlens = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -2182,7 +2182,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) k[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v5;
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
     if (!R_FINITE(v6) || v6 < -2147483648.0 || v6 > 2147483647.0 || floor(v6) != v6) Rf_error("mode: invalid integer");
@@ -2192,7 +2192,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z7 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z7 + 1u) * sizeof(RmConvComplex_f32));
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2200,7 +2200,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -2208,7 +2208,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) {
       double v = REAL(a11)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2238,7 +2238,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2247,11 +2247,11 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("axis: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("axis: invalid integer");
     size_t axis = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -2259,7 +2259,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) k[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v5;
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
     if (!R_FINITE(v6) || v6 < -2147483648.0 || v6 > 2147483647.0 || floor(v6) != v6) Rf_error("mode: invalid integer");
@@ -2269,7 +2269,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z7 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z7 + 1u) * sizeof(RmConvComplex));
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2277,7 +2277,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("lane: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) lane[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nlane: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nlane: invalid integer");
     size_t nlane = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -2285,7 +2285,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) out[i] = (double)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -2293,7 +2293,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) {
       double v = REAL(a13)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2327,7 +2327,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2336,11 +2336,11 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("axis: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("axis: invalid integer");
     size_t axis = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -2348,7 +2348,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) k[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v5;
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
     if (!R_FINITE(v6) || v6 < -2147483648.0 || v6 > 2147483647.0 || floor(v6) != v6) Rf_error("mode: invalid integer");
@@ -2358,7 +2358,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z7 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z7 + 1u) * sizeof(RmConvComplex_f32));
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2366,7 +2366,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("lane: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) lane[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nlane: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nlane: invalid integer");
     size_t nlane = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -2374,7 +2374,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) out[i] = (float)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -2382,7 +2382,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) {
       double v = REAL(a13)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2416,7 +2416,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2425,11 +2425,11 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("axis: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("axis: invalid integer");
     size_t axis = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -2437,7 +2437,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) k[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v5;
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
     if (!R_FINITE(v6) || v6 < -2147483648.0 || v6 > 2147483647.0 || floor(v6) != v6) Rf_error("mode: invalid integer");
@@ -2447,7 +2447,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z7 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z7 + 1u) * sizeof(RmConvComplex));
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2455,7 +2455,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("lane: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) lane[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nlane: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nlane: invalid integer");
     size_t nlane = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -2463,7 +2463,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) out[i] = (double)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -2471,7 +2471,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) {
       double v = REAL(a13)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2505,7 +2505,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2514,11 +2514,11 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("axis: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("axis: invalid integer");
     size_t axis = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -2526,7 +2526,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) k[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v5;
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
     if (!R_FINITE(v6) || v6 < -2147483648.0 || v6 > 2147483647.0 || floor(v6) != v6) Rf_error("mode: invalid integer");
@@ -2536,7 +2536,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z7 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z7 + 1u) * sizeof(RmConvComplex_f32));
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2544,7 +2544,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("lane: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) lane[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nlane: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nlane: invalid integer");
     size_t nlane = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -2552,7 +2552,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) out[i] = (float)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -2560,7 +2560,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) {
       double v = REAL(a13)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2594,7 +2594,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2602,17 +2602,17 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("block: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("block: invalid integer");
     size_t block = (size_t)v4;
     SEXP a5 = VECTOR_ELT(args, 5);
     size_t z5 = (size_t)XLENGTH(a5);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z5 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -2620,7 +2620,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("history: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) history[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nhistory: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nhistory: invalid integer");
     size_t nhistory = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2628,7 +2628,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -2636,7 +2636,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) {
       double v = REAL(a11)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2670,7 +2670,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2678,17 +2678,17 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("block: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("block: invalid integer");
     size_t block = (size_t)v4;
     SEXP a5 = VECTOR_ELT(args, 5);
     size_t z5 = (size_t)XLENGTH(a5);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z5 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex_f32));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -2696,7 +2696,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("history: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) history[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nhistory: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nhistory: invalid integer");
     size_t nhistory = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2704,7 +2704,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -2712,7 +2712,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) {
       double v = REAL(a11)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2746,7 +2746,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2754,7 +2754,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -2762,7 +2762,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("history: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) history[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nhistory: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nhistory: invalid integer");
     size_t nhistory = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -2770,7 +2770,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -2778,7 +2778,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) {
       double v = REAL(a8)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2811,7 +2811,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2819,7 +2819,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -2827,7 +2827,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("history: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) history[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nhistory: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nhistory: invalid integer");
     size_t nhistory = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -2835,7 +2835,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -2843,7 +2843,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) {
       double v = REAL(a8)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -2876,7 +2876,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2884,7 +2884,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double snr = (double)Rf_asReal(VECTOR_ELT(args, 4));
     SEXP a5 = VECTOR_ELT(args, 5);
@@ -2892,7 +2892,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z5 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -2900,7 +2900,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2908,7 +2908,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (ny > z0) Rf_error("ny: exceeds buffer");
@@ -2937,7 +2937,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -2945,7 +2945,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     float snr = (float)Rf_asReal(VECTOR_ELT(args, 4));
     SEXP a5 = VECTOR_ELT(args, 5);
@@ -2953,7 +2953,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z5 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex_f32));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -2961,7 +2961,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -2969,7 +2969,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (ny > z0) Rf_error("ny: exceeds buffer");
@@ -2998,7 +2998,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3006,7 +3006,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -3014,14 +3014,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("nsr: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) nsr[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nnsr: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nnsr: invalid integer");
     size_t nnsr = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z6 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z6 + 1u) * sizeof(RmConvComplex));
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -3029,7 +3029,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) out[i] = (double)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v9;
     SEXP a10 = VECTOR_ELT(args, 10);
     size_t z10 = (size_t)XLENGTH(a10);
@@ -3037,7 +3037,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a10) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z10; ++i) {
       double v = REAL(a10)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (ny > z0) Rf_error("ny: exceeds buffer");
@@ -3067,7 +3067,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3075,7 +3075,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -3083,14 +3083,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("nsr: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) nsr[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nnsr: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nnsr: invalid integer");
     size_t nnsr = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z6 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z6 + 1u) * sizeof(RmConvComplex_f32));
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -3098,7 +3098,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) out[i] = (float)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v9;
     SEXP a10 = VECTOR_ELT(args, 10);
     size_t z10 = (size_t)XLENGTH(a10);
@@ -3106,7 +3106,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a10) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z10; ++i) {
       double v = REAL(a10)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (ny > z0) Rf_error("ny: exceeds buffer");
@@ -3136,7 +3136,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3144,7 +3144,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double lambda = (double)Rf_asReal(VECTOR_ELT(args, 4));
     SEXP a5 = VECTOR_ELT(args, 5);
@@ -3152,7 +3152,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z5 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -3180,7 +3180,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3188,7 +3188,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     float lambda = (float)Rf_asReal(VECTOR_ELT(args, 4));
     SEXP a5 = VECTOR_ELT(args, 5);
@@ -3196,7 +3196,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z5 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z5 + 1u) * sizeof(RmConvComplex_f32));
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -3224,7 +3224,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3232,10 +3232,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("iterations: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("iterations: invalid integer");
     size_t iterations = (size_t)v4;
     SEXP a5 = VECTOR_ELT(args, 5);
     size_t z5 = (size_t)XLENGTH(a5);
@@ -3243,7 +3243,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("scratch: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) scratch[i] = (double)REAL(a5)[i];
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -3251,7 +3251,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -3259,7 +3259,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (ny > z0) Rf_error("ny: exceeds buffer");
@@ -3292,7 +3292,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3300,10 +3300,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("iterations: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("iterations: invalid integer");
     size_t iterations = (size_t)v4;
     SEXP a5 = VECTOR_ELT(args, 5);
     size_t z5 = (size_t)XLENGTH(a5);
@@ -3311,7 +3311,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("scratch: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) scratch[i] = (float)REAL(a5)[i];
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -3319,7 +3319,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -3327,7 +3327,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (ny > z0) Rf_error("ny: exceeds buffer");
@@ -3355,10 +3355,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 62: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
     if (!R_FINITE(v2) || v2 < -2147483648.0 || v2 > 2147483647.0 || floor(v2) != v2) Rf_error("mode: invalid integer");
@@ -3369,7 +3369,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) {
       double v = REAL(a3)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     int32_t status = rm_conv_u_work_len(nx, nk, mode, written, &d);
@@ -3385,10 +3385,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 63: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
     if (!R_FINITE(v2) || v2 < -2147483648.0 || v2 > 2147483647.0 || floor(v2) != v2) Rf_error("mode: invalid integer");
@@ -3399,7 +3399,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) {
       double v = REAL(a3)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     int32_t status = rm_conv_u_work_len_f32(nx, nk, mode, written, &d);
@@ -3420,7 +3420,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3428,7 +3428,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -3436,7 +3436,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -3444,7 +3444,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -3455,7 +3455,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -3463,7 +3463,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (double)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -3471,7 +3471,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) out[i] = (double)REAL(a13)[i];
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -3479,7 +3479,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) {
       double v = REAL(a15)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -3519,7 +3519,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3527,7 +3527,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -3535,7 +3535,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -3543,7 +3543,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -3554,7 +3554,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -3562,7 +3562,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (float)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -3570,7 +3570,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) out[i] = (float)REAL(a13)[i];
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -3578,7 +3578,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) {
       double v = REAL(a15)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -3618,7 +3618,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3626,7 +3626,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -3634,7 +3634,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -3642,7 +3642,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -3653,7 +3653,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -3661,7 +3661,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (double)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -3669,7 +3669,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) out[i] = (double)REAL(a13)[i];
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -3677,7 +3677,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) {
       double v = REAL(a15)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -3717,7 +3717,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3725,7 +3725,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -3733,7 +3733,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -3741,7 +3741,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -3752,7 +3752,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -3760,7 +3760,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (float)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -3768,7 +3768,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) out[i] = (float)REAL(a13)[i];
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -3776,7 +3776,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) {
       double v = REAL(a15)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -3816,7 +3816,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3824,7 +3824,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -3832,7 +3832,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -3840,7 +3840,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -3851,7 +3851,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -3859,14 +3859,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (double)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z13 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z13 + 1u) * sizeof(RmConvComplex));
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -3874,7 +3874,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) out[i] = (double)REAL(a15)[i];
     double v16 = Rf_asReal(VECTOR_ELT(args, 16));
-    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || floor(v16) != v16) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || v16 > (double)SIZE_MAX || floor(v16) != v16) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v16;
     SEXP a17 = VECTOR_ELT(args, 17);
     size_t z17 = (size_t)XLENGTH(a17);
@@ -3882,7 +3882,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a17) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z17; ++i) {
       double v = REAL(a17)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -3923,7 +3923,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -3931,7 +3931,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -3939,7 +3939,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -3947,7 +3947,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -3958,7 +3958,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -3966,14 +3966,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (float)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z13 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z13 + 1u) * sizeof(RmConvComplex_f32));
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -3981,7 +3981,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) out[i] = (float)REAL(a15)[i];
     double v16 = Rf_asReal(VECTOR_ELT(args, 16));
-    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || floor(v16) != v16) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || v16 > (double)SIZE_MAX || floor(v16) != v16) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v16;
     SEXP a17 = VECTOR_ELT(args, 17);
     size_t z17 = (size_t)XLENGTH(a17);
@@ -3989,7 +3989,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a17) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z17; ++i) {
       double v = REAL(a17)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -4030,7 +4030,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -4038,7 +4038,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -4046,7 +4046,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -4054,7 +4054,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -4065,7 +4065,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -4073,14 +4073,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (double)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z13 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z13 + 1u) * sizeof(RmConvComplex));
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -4088,7 +4088,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) out[i] = (double)REAL(a15)[i];
     double v16 = Rf_asReal(VECTOR_ELT(args, 16));
-    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || floor(v16) != v16) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || v16 > (double)SIZE_MAX || floor(v16) != v16) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v16;
     SEXP a17 = VECTOR_ELT(args, 17);
     size_t z17 = (size_t)XLENGTH(a17);
@@ -4096,7 +4096,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a17) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z17; ++i) {
       double v = REAL(a17)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -4137,7 +4137,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -4145,7 +4145,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -4153,7 +4153,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -4161,7 +4161,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -4172,7 +4172,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -4180,14 +4180,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (float)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z13 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z13 + 1u) * sizeof(RmConvComplex_f32));
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -4195,7 +4195,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) out[i] = (float)REAL(a15)[i];
     double v16 = Rf_asReal(VECTOR_ELT(args, 16));
-    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || floor(v16) != v16) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || v16 > (double)SIZE_MAX || floor(v16) != v16) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v16;
     SEXP a17 = VECTOR_ELT(args, 17);
     size_t z17 = (size_t)XLENGTH(a17);
@@ -4203,7 +4203,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a17) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z17; ++i) {
       double v = REAL(a17)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -4244,7 +4244,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -4252,7 +4252,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -4260,7 +4260,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -4268,7 +4268,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -4279,7 +4279,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -4287,14 +4287,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (double)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z13 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z13 + 1u) * sizeof(RmConvComplex));
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -4302,7 +4302,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) out[i] = (double)REAL(a15)[i];
     double v16 = Rf_asReal(VECTOR_ELT(args, 16));
-    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || floor(v16) != v16) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || v16 > (double)SIZE_MAX || floor(v16) != v16) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v16;
     SEXP a17 = VECTOR_ELT(args, 17);
     size_t z17 = (size_t)XLENGTH(a17);
@@ -4310,7 +4310,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a17) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z17; ++i) {
       double v = REAL(a17)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -4351,7 +4351,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -4359,7 +4359,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -4367,7 +4367,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -4375,7 +4375,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -4386,7 +4386,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -4394,14 +4394,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (float)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z13 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z13 + 1u) * sizeof(RmConvComplex_f32));
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -4409,7 +4409,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) out[i] = (float)REAL(a15)[i];
     double v16 = Rf_asReal(VECTOR_ELT(args, 16));
-    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || floor(v16) != v16) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || v16 > (double)SIZE_MAX || floor(v16) != v16) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v16;
     SEXP a17 = VECTOR_ELT(args, 17);
     size_t z17 = (size_t)XLENGTH(a17);
@@ -4417,7 +4417,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a17) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z17; ++i) {
       double v = REAL(a17)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -4458,7 +4458,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -4466,7 +4466,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -4474,7 +4474,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -4482,7 +4482,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -4493,7 +4493,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -4501,14 +4501,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (double)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z13 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z13 + 1u) * sizeof(RmConvComplex));
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -4516,7 +4516,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) out[i] = (double)REAL(a15)[i];
     double v16 = Rf_asReal(VECTOR_ELT(args, 16));
-    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || floor(v16) != v16) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || v16 > (double)SIZE_MAX || floor(v16) != v16) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v16;
     SEXP a17 = VECTOR_ELT(args, 17);
     size_t z17 = (size_t)XLENGTH(a17);
@@ -4524,7 +4524,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a17) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z17; ++i) {
       double v = REAL(a17)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -4565,7 +4565,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -4573,7 +4573,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -4581,7 +4581,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -4589,7 +4589,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
     if (!R_FINITE(v8) || v8 < -2147483648.0 || v8 > 2147483647.0 || floor(v8) != v8) Rf_error("mode: invalid integer");
@@ -4600,7 +4600,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) out_std[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -4608,14 +4608,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) work[i] = (float)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z13 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z13 + 1u) * sizeof(RmConvComplex_f32));
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -4623,7 +4623,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) out[i] = (float)REAL(a15)[i];
     double v16 = Rf_asReal(VECTOR_ELT(args, 16));
-    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || floor(v16) != v16) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || v16 > (double)SIZE_MAX || floor(v16) != v16) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v16;
     SEXP a17 = VECTOR_ELT(args, 17);
     size_t z17 = (size_t)XLENGTH(a17);
@@ -4631,7 +4631,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a17) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z17; ++i) {
       double v = REAL(a17)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -4672,7 +4672,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -4680,7 +4680,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -4688,7 +4688,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -4696,7 +4696,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -4704,7 +4704,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) out_std[i] = (double)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v9;
     SEXP a10 = VECTOR_ELT(args, 10);
     size_t z10 = (size_t)XLENGTH(a10);
@@ -4712,7 +4712,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a10) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z10; ++i) work[i] = (double)REAL(a10)[i];
     double v11 = Rf_asReal(VECTOR_ELT(args, 11));
-    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || floor(v11) != v11) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || v11 > (double)SIZE_MAX || floor(v11) != v11) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v11;
     SEXP a12 = VECTOR_ELT(args, 12);
     size_t z12 = (size_t)XLENGTH(a12);
@@ -4720,7 +4720,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a12) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z12; ++i) out[i] = (double)REAL(a12)[i];
     double v13 = Rf_asReal(VECTOR_ELT(args, 13));
-    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || floor(v13) != v13) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || v13 > (double)SIZE_MAX || floor(v13) != v13) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v13;
     SEXP a14 = VECTOR_ELT(args, 14);
     size_t z14 = (size_t)XLENGTH(a14);
@@ -4728,7 +4728,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a14) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z14; ++i) {
       double v = REAL(a14)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -4768,7 +4768,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -4776,7 +4776,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -4784,7 +4784,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -4792,7 +4792,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -4800,7 +4800,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) out_std[i] = (float)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v9;
     SEXP a10 = VECTOR_ELT(args, 10);
     size_t z10 = (size_t)XLENGTH(a10);
@@ -4808,7 +4808,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a10) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z10; ++i) work[i] = (float)REAL(a10)[i];
     double v11 = Rf_asReal(VECTOR_ELT(args, 11));
-    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || floor(v11) != v11) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || v11 > (double)SIZE_MAX || floor(v11) != v11) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v11;
     SEXP a12 = VECTOR_ELT(args, 12);
     size_t z12 = (size_t)XLENGTH(a12);
@@ -4816,7 +4816,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a12) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z12; ++i) out[i] = (float)REAL(a12)[i];
     double v13 = Rf_asReal(VECTOR_ELT(args, 13));
-    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || floor(v13) != v13) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || v13 > (double)SIZE_MAX || floor(v13) != v13) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v13;
     SEXP a14 = VECTOR_ELT(args, 14);
     size_t z14 = (size_t)XLENGTH(a14);
@@ -4824,7 +4824,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a14) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z14; ++i) {
       double v = REAL(a14)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -4864,7 +4864,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -4872,7 +4872,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -4880,7 +4880,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -4888,7 +4888,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -4896,7 +4896,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) out_std[i] = (double)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v9;
     SEXP a10 = VECTOR_ELT(args, 10);
     size_t z10 = (size_t)XLENGTH(a10);
@@ -4904,7 +4904,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a10) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z10; ++i) work[i] = (double)REAL(a10)[i];
     double v11 = Rf_asReal(VECTOR_ELT(args, 11));
-    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || floor(v11) != v11) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || v11 > (double)SIZE_MAX || floor(v11) != v11) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v11;
     SEXP a12 = VECTOR_ELT(args, 12);
     size_t z12 = (size_t)XLENGTH(a12);
@@ -4912,7 +4912,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a12) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z12; ++i) out[i] = (double)REAL(a12)[i];
     double v13 = Rf_asReal(VECTOR_ELT(args, 13));
-    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || floor(v13) != v13) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || v13 > (double)SIZE_MAX || floor(v13) != v13) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v13;
     SEXP a14 = VECTOR_ELT(args, 14);
     size_t z14 = (size_t)XLENGTH(a14);
@@ -4920,7 +4920,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a14) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z14; ++i) {
       double v = REAL(a14)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -4960,7 +4960,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -4968,7 +4968,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -4976,7 +4976,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -4984,7 +4984,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev_k[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -4992,7 +4992,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) out_std[i] = (float)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v9;
     SEXP a10 = VECTOR_ELT(args, 10);
     size_t z10 = (size_t)XLENGTH(a10);
@@ -5000,7 +5000,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a10) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z10; ++i) work[i] = (float)REAL(a10)[i];
     double v11 = Rf_asReal(VECTOR_ELT(args, 11));
-    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || floor(v11) != v11) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || v11 > (double)SIZE_MAX || floor(v11) != v11) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v11;
     SEXP a12 = VECTOR_ELT(args, 12);
     size_t z12 = (size_t)XLENGTH(a12);
@@ -5008,7 +5008,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a12) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z12; ++i) out[i] = (float)REAL(a12)[i];
     double v13 = Rf_asReal(VECTOR_ELT(args, 13));
-    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || floor(v13) != v13) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || v13 > (double)SIZE_MAX || floor(v13) != v13) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v13;
     SEXP a14 = VECTOR_ELT(args, 14);
     size_t z14 = (size_t)XLENGTH(a14);
@@ -5016,7 +5016,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a14) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z14; ++i) {
       double v = REAL(a14)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -5056,7 +5056,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -5064,7 +5064,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double snr = (double)Rf_asReal(VECTOR_ELT(args, 4));
     SEXP a5 = VECTOR_ELT(args, 5);
@@ -5073,7 +5073,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) std_dev[i] = (double)REAL(a5)[i];
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -5081,7 +5081,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out_std[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -5089,14 +5089,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) work[i] = (double)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z11 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z11 + 1u) * sizeof(RmConvComplex));
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -5104,7 +5104,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) out[i] = (double)REAL(a13)[i];
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -5112,7 +5112,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) {
       double v = REAL(a15)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (ny > z0) Rf_error("ny: exceeds buffer");
@@ -5152,7 +5152,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -5160,7 +5160,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     float snr = (float)Rf_asReal(VECTOR_ELT(args, 4));
     SEXP a5 = VECTOR_ELT(args, 5);
@@ -5169,7 +5169,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) std_dev[i] = (float)REAL(a5)[i];
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -5177,7 +5177,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out_std[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -5185,14 +5185,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) work[i] = (float)REAL(a9)[i];
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z11 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z11 + 1u) * sizeof(RmConvComplex_f32));
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -5200,7 +5200,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) out[i] = (float)REAL(a13)[i];
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -5208,7 +5208,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) {
       double v = REAL(a15)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (ny > z0) Rf_error("ny: exceeds buffer");
@@ -5248,7 +5248,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -5256,7 +5256,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -5264,7 +5264,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("nsr: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) nsr[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nnsr: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nnsr: invalid integer");
     size_t nnsr = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -5272,7 +5272,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -5280,7 +5280,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) out_std[i] = (double)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v9;
     SEXP a10 = VECTOR_ELT(args, 10);
     size_t z10 = (size_t)XLENGTH(a10);
@@ -5288,14 +5288,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a10) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z10; ++i) work[i] = (double)REAL(a10)[i];
     double v11 = Rf_asReal(VECTOR_ELT(args, 11));
-    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || floor(v11) != v11) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || v11 > (double)SIZE_MAX || floor(v11) != v11) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v11;
     SEXP a12 = VECTOR_ELT(args, 12);
     size_t z12 = (size_t)XLENGTH(a12);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z12 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z12 + 1u) * sizeof(RmConvComplex));
     double v13 = Rf_asReal(VECTOR_ELT(args, 13));
-    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || floor(v13) != v13) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || v13 > (double)SIZE_MAX || floor(v13) != v13) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v13;
     SEXP a14 = VECTOR_ELT(args, 14);
     size_t z14 = (size_t)XLENGTH(a14);
@@ -5303,7 +5303,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a14) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z14; ++i) out[i] = (double)REAL(a14)[i];
     double v15 = Rf_asReal(VECTOR_ELT(args, 15));
-    if (!R_FINITE(v15) || v15 < 0 || v15 > 4503599627370496.0 || floor(v15) != v15) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v15) || v15 < 0 || v15 > 4503599627370496.0 || v15 > (double)SIZE_MAX || floor(v15) != v15) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v15;
     SEXP a16 = VECTOR_ELT(args, 16);
     size_t z16 = (size_t)XLENGTH(a16);
@@ -5311,7 +5311,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a16) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z16; ++i) {
       double v = REAL(a16)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (ny > z0) Rf_error("ny: exceeds buffer");
@@ -5352,7 +5352,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -5360,7 +5360,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -5368,7 +5368,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("nsr: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) nsr[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nnsr: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nnsr: invalid integer");
     size_t nnsr = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -5376,7 +5376,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -5384,7 +5384,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) out_std[i] = (float)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v9;
     SEXP a10 = VECTOR_ELT(args, 10);
     size_t z10 = (size_t)XLENGTH(a10);
@@ -5392,14 +5392,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a10) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z10; ++i) work[i] = (float)REAL(a10)[i];
     double v11 = Rf_asReal(VECTOR_ELT(args, 11));
-    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || floor(v11) != v11) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || v11 > (double)SIZE_MAX || floor(v11) != v11) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v11;
     SEXP a12 = VECTOR_ELT(args, 12);
     size_t z12 = (size_t)XLENGTH(a12);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z12 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z12 + 1u) * sizeof(RmConvComplex_f32));
     double v13 = Rf_asReal(VECTOR_ELT(args, 13));
-    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || floor(v13) != v13) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || v13 > (double)SIZE_MAX || floor(v13) != v13) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v13;
     SEXP a14 = VECTOR_ELT(args, 14);
     size_t z14 = (size_t)XLENGTH(a14);
@@ -5407,7 +5407,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a14) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z14; ++i) out[i] = (float)REAL(a14)[i];
     double v15 = Rf_asReal(VECTOR_ELT(args, 15));
-    if (!R_FINITE(v15) || v15 < 0 || v15 > 4503599627370496.0 || floor(v15) != v15) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v15) || v15 < 0 || v15 > 4503599627370496.0 || v15 > (double)SIZE_MAX || floor(v15) != v15) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v15;
     SEXP a16 = VECTOR_ELT(args, 16);
     size_t z16 = (size_t)XLENGTH(a16);
@@ -5415,7 +5415,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a16) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z16; ++i) {
       double v = REAL(a16)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (ny > z0) Rf_error("ny: exceeds buffer");
@@ -5456,7 +5456,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -5464,7 +5464,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -5472,7 +5472,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (double)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -5480,7 +5480,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out_std[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -5488,14 +5488,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) work[i] = (double)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v9;
     SEXP a10 = VECTOR_ELT(args, 10);
     size_t z10 = (size_t)XLENGTH(a10);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z10 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z10 + 1u) * sizeof(RmConvComplex));
     double v11 = Rf_asReal(VECTOR_ELT(args, 11));
-    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || floor(v11) != v11) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || v11 > (double)SIZE_MAX || floor(v11) != v11) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v11;
     SEXP a12 = VECTOR_ELT(args, 12);
     size_t z12 = (size_t)XLENGTH(a12);
@@ -5503,7 +5503,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a12) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z12; ++i) out[i] = (double)REAL(a12)[i];
     double v13 = Rf_asReal(VECTOR_ELT(args, 13));
-    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || floor(v13) != v13) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || v13 > (double)SIZE_MAX || floor(v13) != v13) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v13;
     SEXP a14 = VECTOR_ELT(args, 14);
     size_t z14 = (size_t)XLENGTH(a14);
@@ -5547,7 +5547,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -5555,7 +5555,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -5563,7 +5563,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a4) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z4; ++i) std_dev[i] = (float)REAL(a4)[i];
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -5571,7 +5571,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out_std[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -5579,14 +5579,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) work[i] = (float)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v9;
     SEXP a10 = VECTOR_ELT(args, 10);
     size_t z10 = (size_t)XLENGTH(a10);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z10 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z10 + 1u) * sizeof(RmConvComplex_f32));
     double v11 = Rf_asReal(VECTOR_ELT(args, 11));
-    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || floor(v11) != v11) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v11) || v11 < 0 || v11 > 4503599627370496.0 || v11 > (double)SIZE_MAX || floor(v11) != v11) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v11;
     SEXP a12 = VECTOR_ELT(args, 12);
     size_t z12 = (size_t)XLENGTH(a12);
@@ -5594,7 +5594,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a12) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z12; ++i) out[i] = (float)REAL(a12)[i];
     double v13 = Rf_asReal(VECTOR_ELT(args, 13));
-    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || floor(v13) != v13) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v13) || v13 < 0 || v13 > 4503599627370496.0 || v13 > (double)SIZE_MAX || floor(v13) != v13) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v13;
     SEXP a14 = VECTOR_ELT(args, 14);
     size_t z14 = (size_t)XLENGTH(a14);
@@ -5638,7 +5638,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -5646,14 +5646,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z4 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z4 + 1u) * sizeof(RmConvComplex));
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -5661,7 +5661,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -5694,7 +5694,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -5702,14 +5702,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z4 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z4 + 1u) * sizeof(RmConvComplex_f32));
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -5717,7 +5717,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -5750,7 +5750,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -5758,7 +5758,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (double)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     double lambda = (double)Rf_asReal(VECTOR_ELT(args, 4));
     SEXP a5 = VECTOR_ELT(args, 5);
@@ -5767,7 +5767,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) std_dev[i] = (double)REAL(a5)[i];
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -5775,14 +5775,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) work[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
     RmConvComplex *scratch = (RmConvComplex *)R_alloc(z9 + 1u, sizeof(RmConvComplex));
     memset(scratch, 0, (z9 + 1u) * sizeof(RmConvComplex));
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -5825,7 +5825,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("y: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) y[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("ny: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("ny: invalid integer");
     size_t ny = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -5833,7 +5833,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) k[i] = (float)REAL(a2)[i];
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     float lambda = (float)Rf_asReal(VECTOR_ELT(args, 4));
     SEXP a5 = VECTOR_ELT(args, 5);
@@ -5842,7 +5842,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) std_dev[i] = (float)REAL(a5)[i];
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
-    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || floor(v6) != v6) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v6) || v6 < 0 || v6 > 4503599627370496.0 || v6 > (double)SIZE_MAX || floor(v6) != v6) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v6;
     SEXP a7 = VECTOR_ELT(args, 7);
     size_t z7 = (size_t)XLENGTH(a7);
@@ -5850,14 +5850,14 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) work[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
     RmConvComplex_f32 *scratch = (RmConvComplex_f32 *)R_alloc(z9 + 1u, sizeof(RmConvComplex_f32));
     memset(scratch, 0, (z9 + 1u) * sizeof(RmConvComplex_f32));
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
-    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || floor(v10) != v10) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v10) || v10 < 0 || v10 > 4503599627370496.0 || v10 > (double)SIZE_MAX || floor(v10) != v10) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v10;
     SEXP a11 = VECTOR_ELT(args, 11);
     size_t z11 = (size_t)XLENGTH(a11);
@@ -5901,7 +5901,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) {
       double v = REAL(a0)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     SEXP a1 = VECTOR_ELT(args, 1);
@@ -5911,7 +5911,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a1) != REALSXP) Rf_error("k_shape: use a numeric vector");
     for (size_t i = 0; i < z1; ++i) {
       double v = REAL(a1)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("k_shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("k_shape: invalid integer");
       k_shape[i] = (size_t)v;
     }
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
@@ -5923,7 +5923,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) {
       double v = REAL(a3)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_output_len_3d(shape, k_shape, mode, out, &d);
@@ -5945,7 +5945,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) {
       double v = REAL(a0)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     SEXP a1 = VECTOR_ELT(args, 1);
@@ -5955,7 +5955,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a1) != REALSXP) Rf_error("k_shape: use a numeric vector");
     for (size_t i = 0; i < z1; ++i) {
       double v = REAL(a1)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("k_shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("k_shape: invalid integer");
       k_shape[i] = (size_t)v;
     }
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
@@ -5967,7 +5967,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) {
       double v = REAL(a3)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_output_len_3d_f32(shape, k_shape, mode, out, &d);
@@ -5989,7 +5989,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) {
       double v = REAL(a0)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     SEXP a1 = VECTOR_ELT(args, 1);
@@ -5999,7 +5999,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a1) != REALSXP) Rf_error("k_shape: use a numeric vector");
     for (size_t i = 0; i < z1; ++i) {
       double v = REAL(a1)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("k_shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("k_shape: invalid integer");
       k_shape[i] = (size_t)v;
     }
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
@@ -6011,7 +6011,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) {
       double v = REAL(a3)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_u3_work_len(shape, k_shape, mode, out, &d);
@@ -6033,7 +6033,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) {
       double v = REAL(a0)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     SEXP a1 = VECTOR_ELT(args, 1);
@@ -6043,7 +6043,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a1) != REALSXP) Rf_error("k_shape: use a numeric vector");
     for (size_t i = 0; i < z1; ++i) {
       double v = REAL(a1)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("k_shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("k_shape: invalid integer");
       k_shape[i] = (size_t)v;
     }
     double v2 = Rf_asReal(VECTOR_ELT(args, 2));
@@ -6055,7 +6055,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) {
       double v = REAL(a3)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_u3_work_len_f32(shape, k_shape, mode, out, &d);
@@ -6076,7 +6076,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -6085,7 +6085,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     SEXP a3 = VECTOR_ELT(args, 3);
@@ -6094,7 +6094,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) k[i] = (double)REAL(a3)[i];
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v4;
     SEXP a5 = VECTOR_ELT(args, 5);
     size_t z5 = (size_t)XLENGTH(a5);
@@ -6103,7 +6103,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("k_shape: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) {
       double v = REAL(a5)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("k_shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("k_shape: invalid integer");
       k_shape[i] = (size_t)v;
     }
     SEXP a6 = VECTOR_ELT(args, 6);
@@ -6112,7 +6112,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -6120,7 +6120,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) {
       double v = REAL(a8)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -6148,7 +6148,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -6157,7 +6157,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     SEXP a3 = VECTOR_ELT(args, 3);
@@ -6166,7 +6166,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) k[i] = (float)REAL(a3)[i];
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v4;
     SEXP a5 = VECTOR_ELT(args, 5);
     size_t z5 = (size_t)XLENGTH(a5);
@@ -6175,7 +6175,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("k_shape: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) {
       double v = REAL(a5)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("k_shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("k_shape: invalid integer");
       k_shape[i] = (size_t)v;
     }
     SEXP a6 = VECTOR_ELT(args, 6);
@@ -6184,7 +6184,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) out[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -6192,7 +6192,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) {
       double v = REAL(a8)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -6220,7 +6220,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -6229,7 +6229,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     SEXP a3 = VECTOR_ELT(args, 3);
@@ -6238,7 +6238,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) k[i] = (double)REAL(a3)[i];
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v4;
     SEXP a5 = VECTOR_ELT(args, 5);
     size_t z5 = (size_t)XLENGTH(a5);
@@ -6247,7 +6247,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("k_shape: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) {
       double v = REAL(a5)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("k_shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("k_shape: invalid integer");
       k_shape[i] = (size_t)v;
     }
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
@@ -6259,7 +6259,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (double)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -6267,7 +6267,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -6295,7 +6295,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -6304,7 +6304,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     SEXP a3 = VECTOR_ELT(args, 3);
@@ -6313,7 +6313,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) k[i] = (float)REAL(a3)[i];
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v4;
     SEXP a5 = VECTOR_ELT(args, 5);
     size_t z5 = (size_t)XLENGTH(a5);
@@ -6322,7 +6322,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("k_shape: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) {
       double v = REAL(a5)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("k_shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("k_shape: invalid integer");
       k_shape[i] = (size_t)v;
     }
     double v6 = Rf_asReal(VECTOR_ELT(args, 6));
@@ -6334,7 +6334,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a7) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z7; ++i) out[i] = (float)REAL(a7)[i];
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -6342,7 +6342,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -6370,7 +6370,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (double)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -6379,7 +6379,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     SEXP a3 = VECTOR_ELT(args, 3);
@@ -6388,7 +6388,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) k[i] = (double)REAL(a3)[i];
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v4;
     SEXP a5 = VECTOR_ELT(args, 5);
     size_t z5 = (size_t)XLENGTH(a5);
@@ -6397,7 +6397,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("k_shape: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) {
       double v = REAL(a5)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("k_shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("k_shape: invalid integer");
       k_shape[i] = (size_t)v;
     }
     SEXP a6 = VECTOR_ELT(args, 6);
@@ -6406,7 +6406,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev[i] = (double)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -6414,7 +6414,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) std_dev_k[i] = (double)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v9;
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
     if (!R_FINITE(v10) || v10 < -2147483648.0 || v10 > 2147483647.0 || floor(v10) != v10) Rf_error("mode: invalid integer");
@@ -6425,7 +6425,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) out_std[i] = (double)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -6433,7 +6433,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) work[i] = (double)REAL(a13)[i];
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -6441,7 +6441,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) out[i] = (double)REAL(a15)[i];
     double v16 = Rf_asReal(VECTOR_ELT(args, 16));
-    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || floor(v16) != v16) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || v16 > (double)SIZE_MAX || floor(v16) != v16) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v16;
     SEXP a17 = VECTOR_ELT(args, 17);
     size_t z17 = (size_t)XLENGTH(a17);
@@ -6449,7 +6449,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a17) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z17; ++i) {
       double v = REAL(a17)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -6489,7 +6489,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a0) != REALSXP) Rf_error("x: use a numeric vector");
     for (size_t i = 0; i < z0; ++i) x[i] = (float)REAL(a0)[i];
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -6498,7 +6498,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("shape: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("shape: invalid integer");
       shape[i] = (size_t)v;
     }
     SEXP a3 = VECTOR_ELT(args, 3);
@@ -6507,7 +6507,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a3) != REALSXP) Rf_error("k: use a numeric vector");
     for (size_t i = 0; i < z3; ++i) k[i] = (float)REAL(a3)[i];
     double v4 = Rf_asReal(VECTOR_ELT(args, 4));
-    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || floor(v4) != v4) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v4) || v4 < 0 || v4 > 4503599627370496.0 || v4 > (double)SIZE_MAX || floor(v4) != v4) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v4;
     SEXP a5 = VECTOR_ELT(args, 5);
     size_t z5 = (size_t)XLENGTH(a5);
@@ -6516,7 +6516,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a5) != REALSXP) Rf_error("k_shape: use a numeric vector");
     for (size_t i = 0; i < z5; ++i) {
       double v = REAL(a5)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("k_shape: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("k_shape: invalid integer");
       k_shape[i] = (size_t)v;
     }
     SEXP a6 = VECTOR_ELT(args, 6);
@@ -6525,7 +6525,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a6) != REALSXP) Rf_error("std_dev: use a numeric vector");
     for (size_t i = 0; i < z6; ++i) std_dev[i] = (float)REAL(a6)[i];
     double v7 = Rf_asReal(VECTOR_ELT(args, 7));
-    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || floor(v7) != v7) Rf_error("nstd_dev: invalid integer");
+    if (!R_FINITE(v7) || v7 < 0 || v7 > 4503599627370496.0 || v7 > (double)SIZE_MAX || floor(v7) != v7) Rf_error("nstd_dev: invalid integer");
     size_t nstd_dev = (size_t)v7;
     SEXP a8 = VECTOR_ELT(args, 8);
     size_t z8 = (size_t)XLENGTH(a8);
@@ -6533,7 +6533,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a8) != REALSXP) Rf_error("std_dev_k: use a numeric vector");
     for (size_t i = 0; i < z8; ++i) std_dev_k[i] = (float)REAL(a8)[i];
     double v9 = Rf_asReal(VECTOR_ELT(args, 9));
-    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || floor(v9) != v9) Rf_error("nstd_dev_k: invalid integer");
+    if (!R_FINITE(v9) || v9 < 0 || v9 > 4503599627370496.0 || v9 > (double)SIZE_MAX || floor(v9) != v9) Rf_error("nstd_dev_k: invalid integer");
     size_t nstd_dev_k = (size_t)v9;
     double v10 = Rf_asReal(VECTOR_ELT(args, 10));
     if (!R_FINITE(v10) || v10 < -2147483648.0 || v10 > 2147483647.0 || floor(v10) != v10) Rf_error("mode: invalid integer");
@@ -6544,7 +6544,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a11) != REALSXP) Rf_error("out_std: use a numeric vector");
     for (size_t i = 0; i < z11; ++i) out_std[i] = (float)REAL(a11)[i];
     double v12 = Rf_asReal(VECTOR_ELT(args, 12));
-    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || floor(v12) != v12) Rf_error("nout_std: invalid integer");
+    if (!R_FINITE(v12) || v12 < 0 || v12 > 4503599627370496.0 || v12 > (double)SIZE_MAX || floor(v12) != v12) Rf_error("nout_std: invalid integer");
     size_t nout_std = (size_t)v12;
     SEXP a13 = VECTOR_ELT(args, 13);
     size_t z13 = (size_t)XLENGTH(a13);
@@ -6552,7 +6552,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a13) != REALSXP) Rf_error("work: use a numeric vector");
     for (size_t i = 0; i < z13; ++i) work[i] = (float)REAL(a13)[i];
     double v14 = Rf_asReal(VECTOR_ELT(args, 14));
-    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || floor(v14) != v14) Rf_error("nwork: invalid integer");
+    if (!R_FINITE(v14) || v14 < 0 || v14 > 4503599627370496.0 || v14 > (double)SIZE_MAX || floor(v14) != v14) Rf_error("nwork: invalid integer");
     size_t nwork = (size_t)v14;
     SEXP a15 = VECTOR_ELT(args, 15);
     size_t z15 = (size_t)XLENGTH(a15);
@@ -6560,7 +6560,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a15) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z15; ++i) out[i] = (float)REAL(a15)[i];
     double v16 = Rf_asReal(VECTOR_ELT(args, 16));
-    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || floor(v16) != v16) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v16) || v16 < 0 || v16 > 4503599627370496.0 || v16 > (double)SIZE_MAX || floor(v16) != v16) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v16;
     SEXP a17 = VECTOR_ELT(args, 17);
     size_t z17 = (size_t)XLENGTH(a17);
@@ -6568,7 +6568,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a17) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z17; ++i) {
       double v = REAL(a17)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
@@ -6603,10 +6603,10 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
   }
   case 100: {
     double v0 = Rf_asReal(VECTOR_ELT(args, 0));
-    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || floor(v0) != v0) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v0) || v0 < 0 || v0 > 4503599627370496.0 || v0 > (double)SIZE_MAX || floor(v0) != v0) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v0;
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -6614,7 +6614,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a2) != REALSXP) Rf_error("out: use a numeric vector");
     for (size_t i = 0; i < z2; ++i) {
       double v = REAL(a2)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("out: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("out: invalid integer");
       out[i] = (size_t)v;
     }
     int32_t status = rm_conv_exact_scratch_len(nx, nk, out, &d);
@@ -6640,7 +6640,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
       if (errno || end == text || *end != '\0' ) Rf_error("x: invalid 64-bit integer");
     }
     double v1 = Rf_asReal(VECTOR_ELT(args, 1));
-    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || floor(v1) != v1) Rf_error("nx: invalid integer");
+    if (!R_FINITE(v1) || v1 < 0 || v1 > 4503599627370496.0 || v1 > (double)SIZE_MAX || floor(v1) != v1) Rf_error("nx: invalid integer");
     size_t nx = (size_t)v1;
     SEXP a2 = VECTOR_ELT(args, 2);
     size_t z2 = (size_t)XLENGTH(a2);
@@ -6653,7 +6653,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
       if (errno || end == text || *end != '\0' ) Rf_error("k: invalid 64-bit integer");
     }
     double v3 = Rf_asReal(VECTOR_ELT(args, 3));
-    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || floor(v3) != v3) Rf_error("nk: invalid integer");
+    if (!R_FINITE(v3) || v3 < 0 || v3 > 4503599627370496.0 || v3 > (double)SIZE_MAX || floor(v3) != v3) Rf_error("nk: invalid integer");
     size_t nk = (size_t)v3;
     SEXP a4 = VECTOR_ELT(args, 4);
     size_t z4 = (size_t)XLENGTH(a4);
@@ -6666,7 +6666,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
       if (errno || end == text || *end != '\0' || *text == '-') Rf_error("scratch: invalid 64-bit integer");
     }
     double v5 = Rf_asReal(VECTOR_ELT(args, 5));
-    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || floor(v5) != v5) Rf_error("nscratch: invalid integer");
+    if (!R_FINITE(v5) || v5 < 0 || v5 > 4503599627370496.0 || v5 > (double)SIZE_MAX || floor(v5) != v5) Rf_error("nscratch: invalid integer");
     size_t nscratch = (size_t)v5;
     SEXP a6 = VECTOR_ELT(args, 6);
     size_t z6 = (size_t)XLENGTH(a6);
@@ -6689,7 +6689,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
       if (errno || end == text || *end != '\0' ) Rf_error("out_hi: invalid 64-bit integer");
     }
     double v8 = Rf_asReal(VECTOR_ELT(args, 8));
-    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || floor(v8) != v8) Rf_error("nout: invalid integer");
+    if (!R_FINITE(v8) || v8 < 0 || v8 > 4503599627370496.0 || v8 > (double)SIZE_MAX || floor(v8) != v8) Rf_error("nout: invalid integer");
     size_t nout = (size_t)v8;
     SEXP a9 = VECTOR_ELT(args, 9);
     size_t z9 = (size_t)XLENGTH(a9);
@@ -6697,7 +6697,7 @@ static SEXP rmr_native(SEXP op_, SEXP args) {
     if (TYPEOF(a9) != REALSXP) Rf_error("written: use a numeric vector");
     for (size_t i = 0; i < z9; ++i) {
       double v = REAL(a9)[i];
-      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || floor(v) != v) Rf_error("written: invalid integer");
+      if (!R_FINITE(v) || v < 0 || v > 4503599627370496.0 || v > (double)SIZE_MAX || floor(v) != v) Rf_error("written: invalid integer");
       written[i] = (size_t)v;
     }
     if (nx > z0) Rf_error("nx: exceeds buffer");
