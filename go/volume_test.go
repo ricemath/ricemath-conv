@@ -43,7 +43,7 @@ func checkVolume[T Float](t *testing.T) {
 			o := [3]uint{}
 			start := [3]uint{}
 			for a := range 3 {
-				start[a], o[a], _ = window(s[a], ks[a], m)
+				start[a], o[a], _ = window(s[a], ks[a], m) // third result is the pad, unused here
 				if circ {
 					start[a], o[a] = 0, s[a]
 				}
@@ -59,9 +59,13 @@ func checkVolume[T Float](t *testing.T) {
 				return Convolve3dU(x, s, k, ks, sd, m, out, std, work)
 			}
 			if circ {
-				_, _ = CircularConvolve3d[T](x, s, k, ks, plain)
+				if _, err := CircularConvolve3d[T](x, s, k, ks, plain); err != nil {
+					t.Fatal(err)
+				}
 			} else {
-				_, _ = Convolve3d[T](x, s, k, ks, m, plain)
+				if _, err := Convolve3d[T](x, s, k, ks, m, plain); err != nil {
+					t.Fatal(err)
+				}
 			}
 			{
 				sd := volumeStdDevs[T](len(x), len(k))

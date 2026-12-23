@@ -32,7 +32,8 @@ func integrationMeasuredFixtures[T Float](t *testing.T) {
 	for _, f := range measuredForms[T]() {
 		t.Run(f.name, func(t *testing.T) {
 			count, variances := 0, 0
-			for _, r := range all {
+			for ri := range all {
+				r := &all[ri]
 				if r.function != integrationFixtureFunction(f) || r.kind != "r" {
 					continue
 				}
@@ -68,7 +69,7 @@ func integrationMeasuredFixtures[T Float](t *testing.T) {
 				if !integrationModerate(r.xr) && !integrationModerate(r.x, r.k) {
 					r.hasXr = false
 				}
-				if faults := floatChecks[T](&r, outputsOf[T](out[:n]), &rep, r.caseName); len(faults) != 0 {
+				if faults := floatChecks[T](r, outputsOf[T](out[:n]), &rep, r.caseName); len(faults) != 0 {
 					t.Fatal(faults)
 				}
 				count++
@@ -197,7 +198,8 @@ func TestCompleteRecoveryFixtureFloat32(t *testing.T) { integrationRecoveryFixtu
 func integrationWienerFixtures[T Float](t *testing.T) {
 	t.Helper()
 	count := 0
-	for _, r := range rows[T]() {
+	for ri, rs := 0, rows[T](); ri < len(rs); ri++ {
+		r := &rs[ri]
 		if r.function != "wiener_deconvolve" || r.kind != "r" {
 			continue
 		}
@@ -220,7 +222,7 @@ func integrationWienerFixtures[T Float](t *testing.T) {
 			}
 			integrationValueBits(t, plain[:n], out[:n])
 			var report Report
-			if faults := floatChecks[T](&r, outputsOf[T](out[:n]), &report, r.caseName); len(faults) != 0 {
+			if faults := floatChecks[T](r, outputsOf[T](out[:n]), &report, r.caseName); len(faults) != 0 {
 				t.Fatal(faults)
 			}
 		}

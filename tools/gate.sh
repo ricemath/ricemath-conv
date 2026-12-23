@@ -25,7 +25,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove \
+for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc gnat gnatcheck gnatformat gnatprove \
   go gofumpt goimports golangci-lint gprbuild gprls \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
@@ -350,6 +350,15 @@ maven_yml=.github/workflows/maven.yml
 grep -q "tags: \['v\*'\]" "$maven_yml"
 grep -q 'environment: maven-central' "$maven_yml"
 if grep -E '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+ricemath/' "$maven_yml"; then fail "maven.yml uses a ricemath workflow"; fi
+
+step "C#: restore without a package source, build with warnings as errors, format check, console tests"
+require_tool dotnet
+dotnet restore csharp/tests/RiceMath.Conv.Tests.csproj --configfile csharp/NuGet.config
+dotnet build csharp/tests/RiceMath.Conv.Tests.csproj --no-restore -warnaserror -nologo
+dotnet format csharp/tests/RiceMath.Conv.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so" \
+  dotnet run --no-build --project csharp/tests/RiceMath.Conv.Tests.csproj
+if git ls-files csharp | grep -E '(^|/)(obj|bin)/'; then fail "a file of an obj or bin folder is tracked under csharp/"; fi
 
 step "C library: header names equal the exported symbols"
 python3 -I - <<'PY_C_SYMBOLS'

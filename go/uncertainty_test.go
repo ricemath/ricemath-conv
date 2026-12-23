@@ -42,14 +42,14 @@ func TestUncertaintyMatchesDirectSumAndKeepsValues(t *testing.T) {
 	sx := realsOf(40, func(i int) float64 { return 0.01 * float64(i%3+1) })
 	sk := realsOf(1, func(int) float64 { return 0.02 })
 	sd := StdDevs[float64]{StdDev: sx, StdDevK: sk}
-	n, _ := OutputLen(40, 5, ModeFull)
+	n := must(OutputLen(40, 5, ModeFull))
 	want := make([]Real[float64], n)
 	if _, err := Convolve[float64](x, k, ModeFull, want); err != nil {
 		t.Fatal(err)
 	}
-	wl, _ := UWorkLen(40, 5, ModeFull)
-	sl, _ := FftScratchLen(40, 5)
-	ol, _ := OaScratchLen(40, 5)
+	wl := must(UWorkLen(40, 5, ModeFull))
+	sl := must(FftScratchLen(40, 5))
+	ol := must(OaScratchLen(40, 5))
 	scratch := make([]Complex[float64], max(sl, ol))
 	run := map[string]func(o, s, w []Real[float64]) (uint, error){
 		"direct": func(o, s, w []Real[float64]) (uint, error) { return ConvolveU[float64](x, k, sd, ModeFull, o, s, w) },
@@ -161,23 +161,23 @@ func TestConvolveExactBoundaries(t *testing.T) {
 			t.Fatalf("out[%d]=%v", i, out[i].Big())
 		}
 	}
-	if _, err := ConvolveExact(nil, []int64{1}, out, nil); uErrName(t, err) != "x" {
+	if _, err = ConvolveExact(nil, []int64{1}, out, nil); uErrName(t, err) != "x" {
 		t.Fatal("x")
 	}
-	if _, err := ConvolveExact([]int64{1}, nil, out, nil); uErrName(t, err) != "k" {
+	if _, err = ConvolveExact([]int64{1}, nil, out, nil); uErrName(t, err) != "k" {
 		t.Fatal("k")
 	}
-	if _, err := ConvolveExact([]int64{1, 2}, []int64{1, 2}, out[:2], nil); uErrName(t, err) != "out" {
+	if _, err = ConvolveExact([]int64{1, 2}, []int64{1, 2}, out[:2], nil); uErrName(t, err) != "out" {
 		t.Fatal("out")
 	}
 	big := []int64{math.MinInt64, math.MinInt64}
-	if _, err := ConvolveExact(big, big, out, nil); uErrName(t, err) != "x" {
+	if _, err = ConvolveExact(big, big, out, nil); uErrName(t, err) != "x" {
 		t.Fatal("bound")
 	}
-	if l, err := ExactScratchLen(3, 3); l != 0 || err != nil {
-		t.Fatal(l, err)
+	if l, e := ExactScratchLen(3, 3); l != 0 || e != nil {
+		t.Fatal(l, e)
 	}
-	if _, err := ExactScratchLen(0, 3); uErrName(t, err) != "x" {
+	if _, err = ExactScratchLen(0, 3); uErrName(t, err) != "x" {
 		t.Fatal("len x")
 	}
 	long := make([]int64, 40)
