@@ -41,20 +41,23 @@ is
       return V;
    end List;
 
+   function Len (V : Vec) return Natural
+   is (Natural (Ada.Containers.Count_Type'(V.Length)));
+
    function Reals (V : Vec) return RT.Real_Array is
-      R : RT.Real_Array (0 .. Natural (V.Length) - 1);
+      R : RT.Real_Array (0 .. Len (V) - 1);
    begin
       for I in R'Range loop
-         R (I) := Real (V (I + 1));
+         R (I) := Real (V.Element (I + 1));
       end loop;
       return R;
    end Reals;
 
    function Cplx (V : Vec) return RT.Complex_Array is
-      R : RT.Complex_Array (0 .. Natural (V.Length) / 2 - 1);
+      R : RT.Complex_Array (0 .. Len (V) / 2 - 1);
    begin
       for I in R'Range loop
-         R (I) := (Re => Real (V (2 * I + 1)), Im => Real (V (2 * I + 2)));
+         R (I) := (Re => Real (V.Element (2 * I + 1)), Im => Real (V.Element (2 * I + 2)));
       end loop;
       return R;
    end Cplx;

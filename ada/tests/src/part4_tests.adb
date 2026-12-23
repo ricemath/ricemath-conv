@@ -17,6 +17,8 @@ package body Part4_Tests is
    package C is new Ricemath_Conv.Circular (RT);
    package F is new Ricemath_Conv.Fftconv (RT);
 
+   use type RT.Real_Array;
+
    procedure Replay64 is new
      Part4_Replay (Long_Float, Long_Float'Model_Epsilon, 2.0**(-1022));
    procedure Replay32 is new
@@ -31,7 +33,7 @@ package body Part4_Tests is
       B : String (1 .. 80);
    begin
       Replay64 ("tests/fixtures/values.tsv", N, B);
-      Assert (B = (B'Range => ' '), "f64 row failed: " & B);
+      Assert (B = [B'Range => ' '], "f64 row failed: " & B);
       Assert (N = Rows, "f64 rows replayed:" & N'Image);
    end Test_Replay_F64;
 
@@ -41,7 +43,7 @@ package body Part4_Tests is
       B : String (1 .. 80);
    begin
       Replay32 ("tests/fixtures/values_f32.tsv", N, B);
-      Assert (B = (B'Range => ' '), "f32 row failed: " & B);
+      Assert (B = [B'Range => ' '], "f32 row failed: " & B);
       Assert (N = Rows, "f32 rows replayed:" & N'Image);
    end Test_Replay_F32;
 
@@ -51,34 +53,34 @@ package body Part4_Tests is
    --  Port of the direct modes: full, same and valid of one example.
    procedure Test_Direct (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      X : constant RT.Real_Array := (1.0, 2.0, 3.0);
-      K : constant RT.Real_Array := (0.0, 1.0, 0.5);
-      O : RT.Real_Array (0 .. 4) := (others => -9.0);
+      X : constant RT.Real_Array := [1.0, 2.0, 3.0];
+      K : constant RT.Real_Array := [0.0, 1.0, 0.5];
+      O : RT.Real_Array (0 .. 4) := [others => -9.0];
       R : Size_Result;
-      E : constant RT.Real_Array := (0.0, 1.0, 2.5, 4.0, 1.5);
+      E : constant RT.Real_Array := [0.0, 1.0, 2.5, 4.0, 1.5];
    begin
       D.Convolve (X, K, Full, O, R);
       Assert (R.Ok and then R.Value = 5, "full length");
       Assert (O = E, "full values");
-      O := (others => -9.0);
+      O := [others => -9.0];
       D.Convolve (X, K, Same, O, R);
       Assert (R.Ok and then R.Value = 3, "same length");
-      Assert (O (0 .. 2) = (1.0, 2.5, 4.0) and then O (3) = -9.0, "same");
+      Assert (O (0 .. 2) = [1.0, 2.5, 4.0] and then O (3) = -9.0, "same");
       D.Convolve (X, K, Valid, O, R);
       Assert (R.Ok and then R.Value = 1 and then O (0) = 2.5, "valid");
       D.Correlate (X, K, Full, O, R);
       Assert
-        (R.Ok and then O = (0.5, 2.0, 3.5, 3.0, 0.0), "correlate full");
+        (R.Ok and then O = [0.5, 2.0, 3.5, 3.0, 0.0], "correlate full");
    end Test_Direct;
 
    procedure Test_Direct_Errors
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      X : constant RT.Real_Array := (1.0, 2.0);
-      K : constant RT.Real_Array := (1.0, 1.0, 1.0);
-      N : constant RT.Real_Array (1 .. 0) := (others => 0.0);
-      O : RT.Real_Array (0 .. 1) := (7.0, 7.0);
+      X : constant RT.Real_Array := [1.0, 2.0];
+      K : constant RT.Real_Array := [1.0, 1.0, 1.0];
+      N : constant RT.Real_Array (1 .. 0) := [others => 0.0];
+      O : RT.Real_Array (0 .. 1) := [7.0, 7.0];
       R : Size_Result;
    begin
       D.Convolve (N, K, Full, O, R);
@@ -89,21 +91,21 @@ package body Part4_Tests is
       Assert (not R.Ok and then Image (R.Failure.Name) = "k", "k long");
       D.Convolve (X, X, Full, O, R);
       Assert (not R.Ok and then Image (R.Failure.Name) = "out", "out short");
-      Assert (O = (7.0, 7.0), "output untouched");
+      Assert (O = [7.0, 7.0], "output untouched");
    end Test_Direct_Errors;
 
    --  Ports of tests/circular.rs: identity and shift, commutation, fold of
    --  the linear output, sum of outputs, conjugate kernel and error order.
    procedure Test_Circular (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      X   : constant RT.Real_Array := (1.0, -2.0, 3.0, 0.5, 4.0);
-      K   : constant RT.Real_Array := (0.25, 1.5, -1.0);
-      One : constant RT.Real_Array := (1 => 1.0);
-      Sh  : constant RT.Real_Array := (0.0, 1.0);
-      O   : RT.Real_Array (0 .. 4) := (others => 0.0);
-      P   : RT.Real_Array (0 .. 4) := (others => 0.0);
-      L   : RT.Real_Array (0 .. 6) := (others => 0.0);
-      Fold : RT.Real_Array (0 .. 4) := (others => 0.0);
+      X   : constant RT.Real_Array := [1.0, -2.0, 3.0, 0.5, 4.0];
+      K   : constant RT.Real_Array := [0.25, 1.5, -1.0];
+      One : constant RT.Real_Array := [1 => 1.0];
+      Sh  : constant RT.Real_Array := [0.0, 1.0];
+      O   : RT.Real_Array (0 .. 4) := [others => 0.0];
+      P   : RT.Real_Array (0 .. 4) := [others => 0.0];
+      L   : RT.Real_Array (0 .. 6) := [others => 0.0];
+      Fold : RT.Real_Array (0 .. 4) := [others => 0.0];
       Sum_O, Sum_X, Sum_K : Long_Float := 0.0;
       R   : Size_Result;
    begin
@@ -111,7 +113,7 @@ package body Part4_Tests is
       Assert (R.Ok and then R.Value = 5 and then O = X, "delta identity");
       C.Circular_Convolve (X, Sh, O, R);
       Assert
-        (R.Ok and then O = (4.0, 1.0, -2.0, 3.0, 0.5), "delta shift");
+        (R.Ok and then O = [4.0, 1.0, -2.0, 3.0, 0.5], "delta shift");
       C.Circular_Convolve (X, X, O, R);
       C.Circular_Convolve (X, X, P, R);
       Assert (O = P, "commutes with itself");
@@ -146,10 +148,10 @@ package body Part4_Tests is
      (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
-      X : constant RT.Real_Array := (1.0, 2.0, 3.0);
-      N : constant RT.Real_Array (1 .. 0) := (others => 0.0);
-      L : constant RT.Real_Array := (1.0, 1.0, 1.0, 1.0);
-      O : RT.Real_Array (0 .. 1) := (7.0, 7.0);
+      X : constant RT.Real_Array := [1.0, 2.0, 3.0];
+      N : constant RT.Real_Array (1 .. 0) := [others => 0.0];
+      L : constant RT.Real_Array := [1.0, 1.0, 1.0, 1.0];
+      O : RT.Real_Array (0 .. 1) := [7.0, 7.0];
       R : Size_Result;
    begin
       C.Circular_Convolve (N, N, O, R);
@@ -160,22 +162,22 @@ package body Part4_Tests is
       Assert (not R.Ok and then Image (R.Failure.Name) = "k", "k longer");
       C.Circular_Convolve (X, X, O, R);
       Assert (not R.Ok and then Image (R.Failure.Name) = "out", "out short");
-      Assert (O = (7.0, 7.0), "output untouched");
+      Assert (O = [7.0, 7.0], "output untouched");
    end Test_Circular_Errors;
 
    --  The 2-D functions: a 2 x 2 signal and a delta shifted one row.
    procedure Test_Circular_2d (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      X : constant RT.Real_Array := (1.0, 2.0, 3.0, 4.0);
-      K : constant RT.Real_Array := (0.0, 0.0, 1.0, 0.0);
-      O : RT.Real_Array (0 .. 3) := (others => 0.0);
+      X : constant RT.Real_Array := [1.0, 2.0, 3.0, 4.0];
+      K : constant RT.Real_Array := [0.0, 0.0, 1.0, 0.0];
+      O : RT.Real_Array (0 .. 3) := [others => 0.0];
       R : Size_Result;
    begin
       C.Circular_Convolve_2d (X, 2, K, 2, O, R);
       Assert (R.Ok and then R.Value = 4, "2d length");
-      Assert (O = (3.0, 4.0, 1.0, 2.0), "2d shift by one row");
+      Assert (O = [3.0, 4.0, 1.0, 2.0], "2d shift by one row");
       C.Circular_Correlate_2d (X, 2, K, 2, O, R);
-      Assert (R.Ok and then O = (3.0, 4.0, 1.0, 2.0), "2d correlate");
+      Assert (R.Ok and then O = [3.0, 4.0, 1.0, 2.0], "2d correlate");
       C.Circular_Convolve_2d (X, 3, K, 2, O, R);
       Assert (not R.Ok and then Image (R.Failure.Name) = "rows", "rows");
       C.Circular_Convolve_2d (X, 2, K, 3, O, R);
@@ -186,14 +188,14 @@ package body Part4_Tests is
    --  and an agreement of fftconvolve with the direct sums.
    procedure Test_Fft (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      X  : constant RT.Real_Array := (1.0, 2.0, 3.0, -1.0, 0.5);
-      K  : constant RT.Real_Array := (0.5, -1.0, 2.0);
+      X  : constant RT.Real_Array := [1.0, 2.0, 3.0, -1.0, 0.5];
+      K  : constant RT.Real_Array := [0.5, -1.0, 2.0];
       W  : RT.Complex_Array (0 .. 3);
       Dt : RT.Complex_Array (0 .. 7);
-      Sv : constant RT.Complex_Array := (0 .. 7 => (1.0, 0.0));
-      S  : RT.Complex_Array (0 .. 39) := (others => RT.Zero);
-      Od : RT.Real_Array (0 .. 6) := (others => 0.0);
-      Of : RT.Real_Array (0 .. 6) := (others => 0.0);
+      Sv : constant RT.Complex_Array := [0 .. 7 => (1.0, 0.0)];
+      S  : RT.Complex_Array (0 .. 39) := [others => RT.Zero];
+      Od : RT.Real_Array (0 .. 6) := [others => 0.0];
+      Ft : RT.Real_Array (0 .. 6) := [others => 0.0];
       R  : Size_Result;
       St : Status;
    begin
@@ -209,17 +211,17 @@ package body Part4_Tests is
       F.Fft (Dt (0 .. 5), W, False, St);
       Assert (not St.Ok, "not a power of two");
       D.Convolve (X, K, Full, Od, R);
-      F.Fftconvolve (X, K, Full, Of, S, R);
+      F.Fftconvolve (X, K, Full, Ft, S, R);
       Assert (R.Ok and then R.Value = 7, "fft length");
       for I in Od'Range loop
-         Assert (Near (Od (I), Of (I)), "fft agrees with direct");
+         Assert (Near (Od (I), Ft (I)), "fft agrees with direct");
       end loop;
-      F.Fftcorrelate (X, K, Full, Of, S, R);
+      F.Fftcorrelate (X, K, Full, Ft, S, R);
       D.Correlate (X, K, Full, Od, R);
       for I in Od'Range loop
-         Assert (Near (Od (I), Of (I)), "fft correlate agrees");
+         Assert (Near (Od (I), Ft (I)), "fft correlate agrees");
       end loop;
-      F.Fftconvolve (X, K, Full, Of, S (0 .. 5), R);
+      F.Fftconvolve (X, K, Full, Ft, S (0 .. 5), R);
       Assert
         (not R.Ok and then Image (R.Failure.Name) = "scratch",
          "scratch too short");
