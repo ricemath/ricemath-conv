@@ -1,5 +1,6 @@
 with Ada.Numerics.Long_Elementary_Functions;
 with AUnit.Assertions;
+with Ricemath_Conv.Float_Ops;
 with Ricemath_Conv.Modes;
 with Ricemath_Conv.Real_Types;
 with Ricemath_Conv.Uncertainty;
@@ -49,6 +50,7 @@ package body Part9_Tests is
    procedure Uncertainty_Cases is
       package RT is new Ricemath_Conv.Real_Types (Real);
       package U is new Ricemath_Conv.Uncertainty (RT);
+      package Ops is new Ricemath_Conv.Float_Ops (Real);
       package W is new Ricemath_Conv.Wiener (RT);
       package D is new Ricemath_Conv.Direct_Sums (RT);
       package F is new Ricemath_Conv.Fftconv (RT);
@@ -273,7 +275,7 @@ package body Part9_Tests is
          Work : Real_Array (0 .. 199);
          O, S : Real_Array (0 .. 49) := [others => 0.0];
          R    : Size_Result;
-         Nan  : constant Real := Real'Last * 2.0 - Real'Last * 2.0;
+         Nan  : constant Real := Ops.NaN;
 
          function Call (A, B : Real_Array) return String is
          begin
@@ -283,7 +285,7 @@ package body Part9_Tests is
       begin
          Assert (Call ([-1.0], Skr) = "std_dev", "negative");
          Assert (Call ([Nan], Skr) = "std_dev", "nan");
-         Assert (Call ([Real'Last * 2.0], Skr) = "std_dev", "inf");
+         Assert (Call ([Ops.Infinity], Skr) = "std_dev", "inf");
          Assert (Call (Sxr (0 .. 4), Skr) = "std_dev", "count");
          Assert (Call (Sxr, [1.0, 2.0]) = "std_dev_k", "k count");
          Assert (Call (Sxr, [-0.5]) = "std_dev_k", "k negative");
@@ -411,6 +413,7 @@ package body Part9_Tests is
    procedure Volume_Cases is
       package RT is new Ricemath_Conv.Real_Types (Real);
       package V is new Ricemath_Conv.Volume (RT);
+      package Ops is new Ricemath_Conv.Float_Ops (Real);
 
       use RT;
 
@@ -703,7 +706,7 @@ package body Part9_Tests is
          O, S : Real_Array (0 .. 3) := [others => 0.0];
          Work : Real_Array (0 .. 19);
          R    : Size_Result;
-         Nan  : constant Real := Real'Last * 2.0 - Real'Last * 2.0;
+         Nan  : constant Real := Ops.NaN;
 
          procedure Try (Sd : Real_Array; Sdk : Real_Array; Want : String) is
          begin
@@ -714,7 +717,7 @@ package body Part9_Tests is
       begin
          Try ([-1.0], [0.0], "std_dev");
          Try ([Nan], [0.0], "std_dev");
-         Try ([Real'Last * 2.0], [0.0], "std_dev");
+         Try ([Ops.Infinity], [0.0], "std_dev");
          Try ([0.1, 0.1], [0.0], "std_dev");
          Try ([0.1], [-0.1], "std_dev_k");
       end Bad_Std_Dev;
