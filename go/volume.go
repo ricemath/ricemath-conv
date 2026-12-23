@@ -48,13 +48,14 @@ func volumeSource(t,j,n uint,circular bool) (uint,bool) {
 }
 
 func volumePoint[T Float,S Sample[T,S]](x []S,s [3]uint,k []S,ks,t [3]uint,circular bool) S {
- var sum S
+ sum := NewComplex(T(0),T(0))
  for a:=uint(0);a<ks[0];a++ { i,ok:=volumeSource(t[0],a,s[0],circular); if !ok { continue }
   for b:=uint(0);b<ks[1];b++ { j,ok:=volumeSource(t[1],b,s[1],circular); if !ok { continue }
-   for c:=uint(0);c<ks[2];c++ { l,ok:=volumeSource(t[2],c,s[2],circular); if ok { sum=sum.Add(k[(a*ks[1]+b)*ks[2]+c].Mul(x[(i*s[1]+j)*s[2]+l])) } }
+   for c:=uint(0);c<ks[2];c++ { l,ok:=volumeSource(t[2],c,s[2],circular); if ok { sum=sum.Add(term[T](k[(a*ks[1]+b)*ks[2]+c],x[(i*s[1]+j)*s[2]+l],false)) } }
   }
  }
- return sum
+ var zero S
+ return zero.FromComplex(sum)
 }
 
 func volumeRun[T Float,S Sample[T,S]](x []S,s [3]uint,k []S,ks [3]uint,m Mode,out []S,circular bool) (uint,error) {
