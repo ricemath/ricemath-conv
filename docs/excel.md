@@ -133,6 +133,27 @@ call order; their ranges and units apply to every listed call.
 | `CONV.WIENER_DECONVOLVE_NSR` | `y`: Observed samples, nonempty power-of-two length, in row order; `k`: Kernel samples, length 1..y length; `nsr`: Unitless finite positive ratios, exactly y length. | [`wiener_deconvolve_nsr`](#wiener_deconvolve_nsr) |
 | `CONV.TIKHONOV_GCV` | `y`: Observed samples, nonempty power-of-two length, in row order; `k`: Kernel samples, length 1..y length; `lambda`: Regularization parameter, finite and positive, in squared kernel units. | [`tikhonov_gcv`](#tikhonov_gcv) |
 | `CONV.RICHARDSON_LUCY` | `y`: Nonempty finite nonnegative observed samples in row order; `k`: Finite nonnegative kernel, positive sum, length 1..y length; `iterations`: Iteration count, unitless integer 1..4294967295. | [`richardson_lucy`](#richardson_lucy) |
+| `CONV.CONVOLVE_U` | `x`: Nonempty signal samples in row order, IEEE doubles.; `k`: Nonempty kernel samples in row order, IEEE doubles.; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.; `std_dev`: Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.; `std_dev_k`: Kernel standard uncertainty: one number or one per sample; use 0 for none.. | [`convolve_u`](#convolve_u) |
+| `CONV.CORRELATE_U` | `x`: Nonempty signal samples in row order, IEEE doubles.; `k`: Nonempty kernel samples in row order, IEEE doubles.; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.; `std_dev`: Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.; `std_dev_k`: Kernel standard uncertainty: one number or one per sample; use 0 for none.. | [`correlate_u`](#correlate_u) |
+| `CONV.FFTCONVOLVE_U` | `x`: Nonempty signal samples in row order, IEEE doubles.; `k`: Nonempty kernel samples in row order, IEEE doubles.; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.; `std_dev`: Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.; `std_dev_k`: Kernel standard uncertainty: one number or one per sample; use 0 for none.. | [`fftconvolve_u`](#fftconvolve_u) |
+| `CONV.FFTCORRELATE_U` | `x`: Nonempty signal samples in row order, IEEE doubles.; `k`: Nonempty kernel samples in row order, IEEE doubles.; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.; `std_dev`: Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.; `std_dev_k`: Kernel standard uncertainty: one number or one per sample; use 0 for none.. | [`fftcorrelate_u`](#fftcorrelate_u) |
+| `CONV.OACONVOLVE_U` | `x`: Nonempty signal samples in row order, IEEE doubles.; `k`: Nonempty kernel samples in row order, IEEE doubles.; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.; `std_dev`: Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.; `std_dev_k`: Kernel standard uncertainty: one number or one per sample; use 0 for none.. | [`oaconvolve_u`](#oaconvolve_u) |
+| `CONV.OACORRELATE_U` | `x`: Nonempty signal samples in row order, IEEE doubles.; `k`: Nonempty kernel samples in row order, IEEE doubles.; `mode`: Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid.; `std_dev`: Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.; `std_dev_k`: Kernel standard uncertainty: one number or one per sample; use 0 for none.. | [`oacorrelate_u`](#oacorrelate_u) |
+| `CONV.CIRCULAR_CONVOLVE_U` | `x`: Nonempty signal samples in row order, IEEE doubles.; `k`: Kernel samples, length 1..x length.; `std_dev`: Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.; `std_dev_k`: Kernel standard uncertainty: one number or one per sample; use 0 for none.. | [`circular_convolve_u`](#circular_convolve_u) |
+| `CONV.CIRCULAR_CORRELATE_U` | `x`: Nonempty signal samples in row order, IEEE doubles.; `k`: Kernel samples, length 1..x length.; `std_dev`: Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.; `std_dev_k`: Kernel standard uncertainty: one number or one per sample; use 0 for none.. | [`circular_correlate_u`](#circular_correlate_u) |
+| `CONV.WIENER_DECONVOLVE_U` | `y`: Observed samples, nonempty power-of-two length, in row order.; `k`: Kernel samples, length 1..y length.; `snr`: Signal-to-noise ratio, finite and positive, unitless.; `std_dev`: Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.. | [`wiener_deconvolve_u`](#wiener_deconvolve_u) |
+| `CONV.WIENER_DECONVOLVE_NSR_U` | `y`: Observed samples, nonempty power-of-two length, in row order.; `k`: Kernel samples, length 1..y length.; `nsr`: Unitless finite positive ratios, exactly y length.; `std_dev`: Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.. | [`wiener_deconvolve_nsr_u`](#wiener_deconvolve_nsr_u) |
+| `CONV.TIKHONOV_GCV_U` | `y`: Observed samples, nonempty power-of-two length, in row order.; `k`: Kernel samples, length 1..y length.; `lambda`: Regularization parameter, finite and positive, in squared kernel units.; `std_dev`: Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.. | [`tikhonov_gcv_u`](#tikhonov_gcv_u) |
+| `CONV.TIKHONOV_LCURVE` | `y`: Observed samples, nonempty power-of-two length, in row order.; `k`: Kernel samples, length 1..y length.. | [`tikhonov_lcurve`](#tikhonov_lcurve) |
+| `CONV.TIKHONOV_LCURVE_U` | `y`: Observed samples, nonempty power-of-two length, in row order.; `k`: Kernel samples, length 1..y length.; `std_dev`: Observed standard uncertainty: one number or one per sample, finite, not negative, sample units.. | [`tikhonov_lcurve_u`](#tikhonov_lcurve_u) |
+| `CONV.CONVOLVE_3D` | `x`: Nonempty signal samples in row-major order, IEEE doubles.; `shape`: Three signal dimensions in samples, product equal to x length.; `k`: Nonempty kernel samples in row-major order, IEEE doubles.; `k_shape`: Three kernel dimensions in samples, product equal to k length.; `mode`: Unitless code: 0 full, 1 same, 2 valid.. | [`convolve_3d`](#convolve_3d) |
+| `CONV.CONVOLVE_3D_U` | `x`: Nonempty signal samples in row-major order, IEEE doubles.; `shape`: Three signal dimensions in samples, product equal to x length.; `k`: Nonempty kernel samples in row-major order, IEEE doubles.; `k_shape`: Three kernel dimensions in samples, product equal to k length.; `mode`: Unitless code: 0 full, 1 same, 2 valid.; `std_dev`: Signal standard uncertainty: one number or one per sample, finite, not negative, sample units.; `std_dev_k`: Kernel standard uncertainty: one number or one per sample; use 0 for none.. | [`convolve_3d_u`](#convolve_3d_u) |
+| `CONV.CIRCULAR_CONVOLVE_3D` | `x`: Nonempty signal samples in row-major order, IEEE doubles.; `shape`: Three signal dimensions in samples, product equal to x length.; `k`: Kernel samples in row-major order; each dimension at most the signal dimension.; `k_shape`: Three kernel dimensions in samples, product equal to k length.. | [`circular_convolve_3d`](#circular_convolve_3d) |
+| `CONV.CONVOLVE_EXACT` | `x`: Nonempty integer samples in row order, magnitude at most 2^53.; `k`: Nonempty integer kernel samples in row order, magnitude at most 2^53.. | [`convolve_exact`](#convolve_exact) |
+| `CONV.OUTPUT_LEN_3D` | `shape`: Three signal dimensions in samples.; `k_shape`: Three kernel dimensions in samples.; `mode`: Unitless code: 0 full, 1 same, 2 valid.. | [`output_len_3d`](#output_len_3d) |
+| `CONV.U3_WORK_LEN` | `shape`: Three signal dimensions in samples.; `k_shape`: Three kernel dimensions in samples.; `mode`: Unitless code: 0 full, 1 same, 2 valid.. | [`u3_work_len`](#u3_work_len) |
+| `CONV.U_WORK_LEN` | `nx`: Signal length in samples, integer 1..4294967295.; `nk`: Kernel length in samples, integer 1..4294967295.; `mode`: Unitless code: 0 full, 1 same, 2 valid.. | [`u_work_len`](#u_work_len) |
+| `CONV.EXACT_SCRATCH_LEN` | `nx`: Signal length in samples, integer 1..4294967295.; `nk`: Kernel length in samples, integer 1..4294967295.. | [`exact_scratch_len`](#exact_scratch_len) |
 
 Finite positive regularization parameters are required for Wiener and Tikhonov.
 Wiener and GCV observations have power-of-two length. Richardson-Lucy requires
@@ -1179,6 +1200,727 @@ Printed:
 
 Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
 
+### `convolve_u`
+
+**In plain words:** Compute direct convolution with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.CONVOLVE_U(x,k,mode,std_dev,std_dev_k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row order, IEEE doubles. | Nonempty signal samples in row order, IEEE doubles. |
+| `k` | numeric range or array constant | V | Nonempty kernel samples in row order, IEEE doubles. | Nonempty kernel samples in row order, IEEE doubles. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+| `std_dev_k` | numeric range or array constant | V (same as the kernel) | Kernel standard uncertainty: one number or one per sample; use 0 for none. | Kernel standard uncertainty: one number or one per sample; use 0 for none. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.CONVOLVE_U({1,2,3,4},{0.5,0.25},0,{0.1,0.1,0.1,0.1},{0.01,0.01})
+```
+
+Printed:
+
+```text
+0.5, 0.051, 1.25, 0.0602245796997, 2, 0.0665357047006, 2.75, 0.0750133321484, 1, 0.0471805044483
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `correlate_u`
+
+**In plain words:** Compute direct correlation with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.CORRELATE_U(x,k,mode,std_dev,std_dev_k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row order, IEEE doubles. | Nonempty signal samples in row order, IEEE doubles. |
+| `k` | numeric range or array constant | V | Nonempty kernel samples in row order, IEEE doubles. | Nonempty kernel samples in row order, IEEE doubles. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+| `std_dev_k` | numeric range or array constant | V (same as the kernel) | Kernel standard uncertainty: one number or one per sample; use 0 for none. | Kernel standard uncertainty: one number or one per sample; use 0 for none. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.CORRELATE_U({1,2,3,4},{0.5,0.25},0,{0.1,0.1,0.1,0.1},{0.01,0.01})
+```
+
+Printed:
+
+```text
+0.25, 0.0269443871706, 1, 0.0602245796997, 1.75, 0.0665357047006, 2.5, 0.0750133321484, 2, 0.0640390505863
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `fftconvolve_u`
+
+**In plain words:** Compute FFT convolution with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.FFTCONVOLVE_U(x,k,mode,std_dev,std_dev_k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row order, IEEE doubles. | Nonempty signal samples in row order, IEEE doubles. |
+| `k` | numeric range or array constant | V | Nonempty kernel samples in row order, IEEE doubles. | Nonempty kernel samples in row order, IEEE doubles. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+| `std_dev_k` | numeric range or array constant | V (same as the kernel) | Kernel standard uncertainty: one number or one per sample; use 0 for none. | Kernel standard uncertainty: one number or one per sample; use 0 for none. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.FFTCONVOLVE_U({1,2,3,4},{0.5,0.25},0,{0.1,0.1,0.1,0.1},{0.01,0.01})
+```
+
+Printed:
+
+```text
+0.5, 0.051, 1.25, 0.0602245796997, 2, 0.0665357047006, 2.75, 0.0750133321484, 1, 0.0471805044483
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `fftcorrelate_u`
+
+**In plain words:** Compute FFT correlation with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.FFTCORRELATE_U(x,k,mode,std_dev,std_dev_k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row order, IEEE doubles. | Nonempty signal samples in row order, IEEE doubles. |
+| `k` | numeric range or array constant | V | Nonempty kernel samples in row order, IEEE doubles. | Nonempty kernel samples in row order, IEEE doubles. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+| `std_dev_k` | numeric range or array constant | V (same as the kernel) | Kernel standard uncertainty: one number or one per sample; use 0 for none. | Kernel standard uncertainty: one number or one per sample; use 0 for none. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.FFTCORRELATE_U({1,2,3,4},{0.5,0.25},0,{0.1,0.1,0.1,0.1},{0.01,0.01})
+```
+
+Printed:
+
+```text
+0.25, 0.0269443871706, 1, 0.0602245796997, 1.75, 0.0665357047006, 2.5, 0.0750133321484, 2, 0.0640390505863
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `oaconvolve_u`
+
+**In plain words:** Compute overlap-add convolution with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.OACONVOLVE_U(x,k,mode,std_dev,std_dev_k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row order, IEEE doubles. | Nonempty signal samples in row order, IEEE doubles. |
+| `k` | numeric range or array constant | V | Nonempty kernel samples in row order, IEEE doubles. | Nonempty kernel samples in row order, IEEE doubles. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+| `std_dev_k` | numeric range or array constant | V (same as the kernel) | Kernel standard uncertainty: one number or one per sample; use 0 for none. | Kernel standard uncertainty: one number or one per sample; use 0 for none. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.OACONVOLVE_U({1,2,3,4},{0.5,0.25},0,{0.1,0.1,0.1,0.1},{0.01,0.01})
+```
+
+Printed:
+
+```text
+0.5, 0.051, 1.25, 0.0602245796997, 2, 0.0665357047006, 2.75, 0.0750133321484, 1, 0.0471805044483
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `oacorrelate_u`
+
+**In plain words:** Compute overlap-add correlation with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.OACORRELATE_U(x,k,mode,std_dev,std_dev_k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row order, IEEE doubles. | Nonempty signal samples in row order, IEEE doubles. |
+| `k` | numeric range or array constant | V | Nonempty kernel samples in row order, IEEE doubles. | Nonempty kernel samples in row order, IEEE doubles. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. | Unitless code: 0 full, 1 same, 2 valid; k no longer than signal for valid. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+| `std_dev_k` | numeric range or array constant | V (same as the kernel) | Kernel standard uncertainty: one number or one per sample; use 0 for none. | Kernel standard uncertainty: one number or one per sample; use 0 for none. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.OACORRELATE_U({1,2,3,4},{0.5,0.25},0,{0.1,0.1,0.1,0.1},{0.01,0.01})
+```
+
+Printed:
+
+```text
+0.25, 0.0269443871706, 1, 0.0602245796997, 1.75, 0.0665357047006, 2.5, 0.0750133321484, 2, 0.0640390505863
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `circular_convolve_u`
+
+**In plain words:** Compute circular convolution with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.CIRCULAR_CONVOLVE_U(x,k,std_dev,std_dev_k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row order, IEEE doubles. | Nonempty signal samples in row order, IEEE doubles. |
+| `k` | numeric range or array constant | V | Kernel samples, length 1..x length. | Kernel samples, length 1..x length. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+| `std_dev_k` | numeric range or array constant | V (same as the kernel) | Kernel standard uncertainty: one number or one per sample; use 0 for none. | Kernel standard uncertainty: one number or one per sample; use 0 for none. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.CIRCULAR_CONVOLVE_U({1,2,3,4},{1,1},{0.1,0.1,0.1,0.1},{0.01,0.01})
+```
+
+Printed:
+
+```text
+5, 0.147315986912, 3, 0.143185194765, 5, 0.14595204692, 7, 0.150006666519
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `circular_correlate_u`
+
+**In plain words:** Compute circular correlation with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.CIRCULAR_CORRELATE_U(x,k,std_dev,std_dev_k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row order, IEEE doubles. | Nonempty signal samples in row order, IEEE doubles. |
+| `k` | numeric range or array constant | V | Kernel samples, length 1..x length. | Kernel samples, length 1..x length. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+| `std_dev_k` | numeric range or array constant | V (same as the kernel) | Kernel standard uncertainty: one number or one per sample; use 0 for none. | Kernel standard uncertainty: one number or one per sample; use 0 for none. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.CIRCULAR_CORRELATE_U({1,2,3,4},{1,1},{0.1,0.1,0.1,0.1},{0.01,0.01})
+```
+
+Printed:
+
+```text
+3, 0.143185194765, 5, 0.14595204692, 7, 0.150006666519, 5, 0.147315986912
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `wiener_deconvolve_u`
+
+**In plain words:** Estimate a circularly blurred signal with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.WIENER_DECONVOLVE_U(y,k,snr,std_dev)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | U | Observed samples, nonempty power-of-two length, in row order. | Observed samples, nonempty power-of-two length, in row order. |
+| `k` | numeric range or array constant | V | Kernel samples, length 1..y length. | Kernel samples, length 1..y length. |
+| `snr` | numeric cell or constant | none | Signal-to-noise ratio, finite and positive, unitless. | Signal-to-noise ratio, finite and positive, unitless. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Observed standard uncertainty: one number or one per sample, finite, not negative, sample units. | Observed standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.WIENER_DECONVOLVE_U({1,2,3,4},{1,0.5},10,{0.1,0.1,0.1,0.1})
+```
+
+Printed:
+
+```text
+-0.229652144546, 0.0977238790272, 1.93966002477, 0.0977238790272, 1.99257007768, 0.0977238790272, 2.68040076551, 0.0977238790272
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `wiener_deconvolve_nsr_u`
+
+**In plain words:** Estimate with noise-to-signal ratios and standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.WIENER_DECONVOLVE_NSR_U(y,k,nsr,std_dev)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | U | Observed samples, nonempty power-of-two length, in row order. | Observed samples, nonempty power-of-two length, in row order. |
+| `k` | numeric range or array constant | V | Kernel samples, length 1..y length. | Kernel samples, length 1..y length. |
+| `nsr` | numeric range or array constant | none | Unitless finite positive ratios, exactly y length. | Unitless finite positive ratios, exactly y length. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Observed standard uncertainty: one number or one per sample, finite, not negative, sample units. | Observed standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.WIENER_DECONVOLVE_NSR_U({1,2,3,4},{1,0.5},{0.1,0.1,0.1,0.1},{0.1,0.1,0.1,0.1})
+```
+
+Printed:
+
+```text
+-0.229652144546, 0.0977238790272, 1.93966002477, 0.0977238790272, 1.99257007768, 0.0977238790272, 2.68040076551, 0.0977238790272
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `tikhonov_gcv_u`
+
+**In plain words:** Return the circular Tikhonov GCV score with its standard uncertainty.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.TIKHONOV_GCV_U(y,k,lambda,std_dev)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | U | Observed samples, nonempty power-of-two length, in row order. | Observed samples, nonempty power-of-two length, in row order. |
+| `k` | numeric range or array constant | V | Kernel samples, length 1..y length. | Kernel samples, length 1..y length. |
+| `lambda` | numeric cell or constant | V² | Regularization parameter, finite and positive, in squared kernel units. | Regularization parameter, finite and positive, in squared kernel units. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Observed standard uncertainty: one number or one per sample, finite, not negative, sample units. | Observed standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.TIKHONOV_GCV_U({1,2,3,4},{1,0.5},0.1,{0.1,0.1,0.1,0.1})
+```
+
+Printed:
+
+```text
+2.62323069171, 0.292064694315
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `tikhonov_lcurve`
+
+**In plain words:** Choose lambda by the L-curve and deconvolve.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.TIKHONOV_LCURVE(y,k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | U | Observed samples, nonempty power-of-two length, in row order. | Observed samples, nonempty power-of-two length, in row order. |
+| `k` | numeric range or array constant | V | Kernel samples, length 1..y length. | Kernel samples, length 1..y length. |
+
+**Result:** A numeric spill column in sample product units (an L-curve call returns the chosen lambda first, then the estimate).
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.TIKHONOV_LCURVE({1,2,4,8,6,3,2,1},{0.5,0.3,0.2})
+```
+
+Printed:
+
+```text
+1.58489319246e-14, 0.611432384342, 3.49918446026, 5.65591637011, 11.2067763938, 3.01356761566, -0.290851126927, 2.96908362989, 0.334890272835
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `tikhonov_lcurve_u`
+
+**In plain words:** Choose lambda by the L-curve and deconvolve, with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.TIKHONOV_LCURVE_U(y,k,std_dev)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | U | Observed samples, nonempty power-of-two length, in row order. | Observed samples, nonempty power-of-two length, in row order. |
+| `k` | numeric range or array constant | V | Kernel samples, length 1..y length. | Kernel samples, length 1..y length. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Observed standard uncertainty: one number or one per sample, finite, not negative, sample units. | Observed standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.TIKHONOV_LCURVE_U({1,2,4,8,6,3,2,1},{0.5,0.3,0.2},{0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1})
+```
+
+Printed:
+
+```text
+1.58489319246e-14, 0, 0.611432384342, 0.238241931805, 3.49918446026, 0.238241931805, 5.65591637011, 0.238241931805, 11.2067763938, 0.238241931805, 3.01356761566, 0.238241931805, -0.290851126927, 0.238241931805, 2.96908362989, 0.238241931805, 0.334890272835, 0.238241931805
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `convolve_3d`
+
+**In plain words:** Compute row-major 3-D linear convolution.
+
+**Call:** `=CONV.CONVOLVE_3D(x,shape,k,k_shape,mode)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row-major order, IEEE doubles. | Nonempty signal samples in row-major order, IEEE doubles. |
+| `shape` | numeric range or array constant | none | Three signal dimensions in samples, product equal to x length. | Three signal dimensions in samples, product equal to x length. |
+| `k` | numeric range or array constant | V | Nonempty kernel samples in row-major order, IEEE doubles. | Nonempty kernel samples in row-major order, IEEE doubles. |
+| `k_shape` | numeric range or array constant | none | Three kernel dimensions in samples, product equal to k length. | Three kernel dimensions in samples, product equal to k length. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid. | Unitless code: 0 full, 1 same, 2 valid. |
+
+**Result:** A numeric spill column in sample product units (an L-curve call returns the chosen lambda first, then the estimate).
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.CONVOLVE_3D({1,2,3,4,5,6,7,8},{2,2,2},{1,-1},{1,2,1},0)
+```
+
+Printed:
+
+```text
+1, 2, 2, 2, -3, -4, 5, 6, 2, 2, -7, -8
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `convolve_3d_u`
+
+**In plain words:** Compute row-major 3-D linear convolution with standard uncertainties.
+
+**Uncertainty:** Every `std_dev` cell is a finite non-negative standard uncertainty of the matching sample, in the units of that sample, and a single cell is repeated for every sample. Sample errors are independent. Linear functions propagate them exactly; nonlinear functions (Wiener, GCV and L-curve) propagate by first-derivative (linear) propagation. A negative, non-finite or wrongly sized `std_dev` gives `#NUM!` with a message naming `std_dev`. Zero uncertainties give zero output uncertainties.
+
+**Call:** `=CONV.CONVOLVE_3D_U(x,shape,k,k_shape,mode,std_dev,std_dev_k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row-major order, IEEE doubles. | Nonempty signal samples in row-major order, IEEE doubles. |
+| `shape` | numeric range or array constant | none | Three signal dimensions in samples, product equal to x length. | Three signal dimensions in samples, product equal to x length. |
+| `k` | numeric range or array constant | V | Nonempty kernel samples in row-major order, IEEE doubles. | Nonempty kernel samples in row-major order, IEEE doubles. |
+| `k_shape` | numeric range or array constant | none | Three kernel dimensions in samples, product equal to k length. | Three kernel dimensions in samples, product equal to k length. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid. | Unitless code: 0 full, 1 same, 2 valid. |
+| `std_dev` | numeric range or array constant | U (same as the signal) | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. | Signal standard uncertainty: one number or one per sample, finite, not negative, sample units. |
+| `std_dev_k` | numeric range or array constant | V (same as the kernel) | Kernel standard uncertainty: one number or one per sample; use 0 for none. | Kernel standard uncertainty: one number or one per sample; use 0 for none. |
+
+**Result:** A numeric spill column of value and standard-uncertainty pairs (value then uncertainty, row by row; the first cell of an L-curve result pair is the chosen lambda), in the units of the plain function. The values have the same bits as the call without uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.CONVOLVE_3D_U({1,2,3,4,5,6,7,8},{2,2,2},{1,-1},{1,2,1},0,{0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1},{0.01,0.01})
+```
+
+Printed:
+
+```text
+1, 0.100503731274, 2, 0.101985293057, 2, 0.144920667953, 2, 0.148330711587, -3, 0.104407854111, -4, 0.107707938426, 5, 0.111807870922, 6, 0.116623325283, 2, 0.165535494683, 2, 0.173210854163, -7, 0.122069652248, -8, 0.128066389033
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `circular_convolve_3d`
+
+**In plain words:** Compute row-major circular 3-D convolution.
+
+**Call:** `=CONV.CIRCULAR_CONVOLVE_3D(x,shape,k,k_shape)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty signal samples in row-major order, IEEE doubles. | Nonempty signal samples in row-major order, IEEE doubles. |
+| `shape` | numeric range or array constant | none | Three signal dimensions in samples, product equal to x length. | Three signal dimensions in samples, product equal to x length. |
+| `k` | numeric range or array constant | V | Kernel samples in row-major order; each dimension at most the signal dimension. | Kernel samples in row-major order; each dimension at most the signal dimension. |
+| `k_shape` | numeric range or array constant | none | Three kernel dimensions in samples, product equal to k length. | Three kernel dimensions in samples, product equal to k length. |
+
+**Result:** A numeric spill column in sample product units (an L-curve call returns the chosen lambda first, then the estimate).
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.CIRCULAR_CONVOLVE_3D({1,2,3,4,5,6,7,8},{2,2,2},{1,-1},{1,2,1})
+```
+
+Printed:
+
+```text
+-2, -2, 2, 2, -2, -2, 2, 2
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `convolve_exact`
+
+**In plain words:** Convolve integers exactly.
+
+**Call:** `=CONV.CONVOLVE_EXACT(x,k)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | U | Nonempty integer samples in row order, magnitude at most 2^53. | Nonempty integer samples in row order, magnitude at most 2^53. |
+| `k` | numeric range or array constant | V | Nonempty integer kernel samples in row order, magnitude at most 2^53. | Nonempty integer kernel samples in row order, magnitude at most 2^53. |
+
+**Result:** A numeric spill column in sample product units (an L-curve call returns the chosen lambda first, then the estimate).
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.CONVOLVE_EXACT({1,2,3},{4,5})
+```
+
+Printed:
+
+```text
+4, 13, 22, 15
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `output_len_3d`
+
+**In plain words:** Return the output length of a 3-D convolution.
+
+**Call:** `=CONV.OUTPUT_LEN_3D(shape,k_shape,mode)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `shape` | numeric range or array constant | none | Three signal dimensions in samples. | Three signal dimensions in samples. |
+| `k_shape` | numeric range or array constant | none | Three kernel dimensions in samples. | Three kernel dimensions in samples. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid. | Unitless code: 0 full, 1 same, 2 valid. |
+
+**Result:** One number, a count of samples or complex values, unitless.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.OUTPUT_LEN_3D({2,2,2},{1,2,1},0)
+```
+
+Printed:
+
+```text
+12
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `u3_work_len`
+
+**In plain words:** Return the work length of the 3-D uncertainty convolution.
+
+**Call:** `=CONV.U3_WORK_LEN(shape,k_shape,mode)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `shape` | numeric range or array constant | none | Three signal dimensions in samples. | Three signal dimensions in samples. |
+| `k_shape` | numeric range or array constant | none | Three kernel dimensions in samples. | Three kernel dimensions in samples. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid. | Unitless code: 0 full, 1 same, 2 valid. |
+
+**Result:** One number, a count of samples or complex values, unitless.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.U3_WORK_LEN({2,2,2},{1,2,1},0)
+```
+
+Printed:
+
+```text
+32
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `u_work_len`
+
+**In plain words:** Return the work length of the uncertainty convolution.
+
+**Call:** `=CONV.U_WORK_LEN(nx,nk,mode)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | numeric cell or constant | none | Signal length in samples, integer 1..4294967295. | Signal length in samples, integer 1..4294967295. |
+| `nk` | numeric cell or constant | none | Kernel length in samples, integer 1..4294967295. | Kernel length in samples, integer 1..4294967295. |
+| `mode` | numeric cell or constant | none | Unitless code: 0 full, 1 same, 2 valid. | Unitless code: 0 full, 1 same, 2 valid. |
+
+**Result:** One number, a count of samples or complex values, unitless.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.U_WORK_LEN(4,2,0)
+```
+
+Printed:
+
+```text
+17
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `exact_scratch_len`
+
+**In plain words:** Return the scratch length of the exact convolution.
+
+**Call:** `=CONV.EXACT_SCRATCH_LEN(nx,nk)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | numeric cell or constant | none | Signal length in samples, integer 1..4294967295. | Signal length in samples, integer 1..4294967295. |
+| `nk` | numeric cell or constant | none | Kernel length in samples, integer 1..4294967295. | Kernel length in samples, integer 1..4294967295. |
+
+**Result:** One number, a count of samples or complex values, unitless.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.EXACT_SCRATCH_LEN(4,2)
+```
+
+Printed:
+
+```text
+0
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
 ## Errors
 
 | Failure | Excel cell | Hover message |
@@ -1213,13 +1955,7 @@ These comparisons check that the binding preserves the core results. They do not
 
 The Excel add-ins have no registry release. Build them from this checkout.
 
-Not in Excel yet: the JavaScript package has these members and Excel has no function for them. The Excel functions come in part 3 (CONV-FFT-BINDINGS-JAVASCRIPT-PYTHON-AND-EXCEL-3). The list `PENDING_EXCEL` in `excel/tests/lib/pending.ts` holds the same names, and a test fails when a listed name gets an Excel function.
-
-- JavaScript members: `convolveExact`, `convolve3d`, `circularConvolve3d`, `tikhonovLcurve`, `outputLen3d`, `uWorkLen`, `u3WorkLen`, `exactScratchLen`.
-- Raw operations: `convolve_exact`, `convolve_3d`, `circular_convolve_3d`, `tikhonov_lcurve`, `output_len_3d`, `u_work_len`, `u3_work_len`, `exact_scratch_len`.
-- Raw uncertainty operations: `convolve_u`, `correlate_u`, `fftconvolve_u`, `fftcorrelate_u`, `oaconvolve_u`, `oacorrelate_u`, `circular_convolve_u`, `circular_correlate_u`, `wiener_deconvolve_u`, `wiener_deconvolve_nsr_u`, `tikhonov_gcv_u`, `tikhonov_lcurve_u`, `convolve_3d_u`.
-
-Every function that Excel has today keeps its full replay of reference cases.
+Every function in the header has an Excel function, except the allocation-only helpers that stay internal to the wasm module.
 
 - Core 0.1.1 (2026-12-08): keeps the filtering, matching, streaming, and recovery API of 0.1.0.
 - Core 0.1.0 (2026-12-07): adds direct, FFT, overlap-add, circular, automatic, and Wiener functions and length helpers. Excel uses real double precision.
@@ -1229,10 +1965,6 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blob/main/
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conv/issues).
-
-Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
-
-Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
 ## Technical notes
 
