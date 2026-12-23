@@ -2603,11 +2603,10 @@ public final class Conv {
      * @param scratch caller input or buffer in C units
      * @param outLo caller input or buffer in C units
      * @param outHi caller input or buffer in C units
-     * @param nout caller input or buffer in C units
      * @return scalar result or written count
      * @throws ConvException when the native input is invalid
      */
-    public static long convolveExact(long[] x, long[] k, long[] scratch, long[] outLo, long[] outHi, long nout) {
+    public static long convolveExact(long[] x, long[] k, long[] scratch, long[] outLo, long[] outHi) {
         try (Arena arena = Arena.ofConfined()) {
         MemorySegment detail = arena.allocate(208, 8);
         MemorySegment result = arena.allocate(8, 8);
@@ -2616,7 +2615,7 @@ public final class Conv {
         MemorySegment scratchMemory = Native.array(arena, scratch);
         MemorySegment outLoMemory = Native.array(arena, outLo);
         MemorySegment outHiMemory = Native.array(arena, outHi);
-        Native.check((int) Native.invoke("rm_conv_convolve_exact", "plplplpplpp", 'i', xMemory, (long) x.length, kMemory, (long) k.length, scratchMemory, (long) scratch.length, outLoMemory, outHiMemory, nout, result, detail), detail);
+        Native.check((int) Native.invoke("rm_conv_convolve_exact", "plplplpplpp", 'i', xMemory, (long) x.length, kMemory, (long) k.length, scratchMemory, (long) scratch.length, outLoMemory, outHiMemory, (long)Math.min(outLo.length, outHi.length), result, detail), detail);
         Native.copy(scratchMemory, scratch);
         Native.copy(outLoMemory, outLo);
         Native.copy(outHiMemory, outHi);

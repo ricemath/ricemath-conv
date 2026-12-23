@@ -1602,7 +1602,7 @@ printf("%s\n", rm_conv_version());
 
 - **Method:** It returns the version of the crate that built the library.
 
-Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
+Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite
 
 The Rust crate has streaming objects, complex number helpers and number helpers. The C library has none of them. Use `rm_conv_overlap_save` and `rm_conv_direct_fir` to filter a whole record.
 
@@ -1691,9 +1691,468 @@ The C library has no registry release. It is built from a checkout. The library 
 
 Ask a question or report a fault on [the issues page](https://github.com/ricemath/ricemath-conv/issues).
 
-Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
 
-Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
+
+## Measured samples, volume data and exact integers
+
+Standard uncertainties have the same unit as their sample. Use one value for all samples or one per sample. Each must be finite and nonnegative. The errors of different samples are independent. Convolution includes both input uncertainties and their product term. Recovery holds the kernel fixed. L-curve recovery also holds the selected strength fixed. GCV uses the first derivative. These real-sample APIs return standard uncertainties; they do not accept complex samples.
+
+### `convolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_convolve_u` (and `_f32` for real single precision).
+
+**Inputs:** `x` has unit U and `k` has unit V. Supply output buffers for the chosen mode. For uncertainty calls, `std_dev` and `std_dev_k` contain standard uncertainties in U and V; `out_std` has output unit U times V. Use `u_work_len` for real work space and the method scratch helper for complex scratch.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_convolve_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `correlate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_correlate_u` (and `_f32` for real single precision).
+
+**Inputs:** `x` has unit U and `k` has unit V. Supply output buffers for the chosen mode. For uncertainty calls, `std_dev` and `std_dev_k` contain standard uncertainties in U and V; `out_std` has output unit U times V. Use `u_work_len` for real work space and the method scratch helper for complex scratch.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_correlate_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `fftconvolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_fftconvolve_u` (and `_f32` for real single precision).
+
+**Inputs:** `x` has unit U and `k` has unit V. Supply output buffers for the chosen mode. For uncertainty calls, `std_dev` and `std_dev_k` contain standard uncertainties in U and V; `out_std` has output unit U times V. Use `u_work_len` for real work space and the method scratch helper for complex scratch.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_fftconvolve_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `fftcorrelate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_fftcorrelate_u` (and `_f32` for real single precision).
+
+**Inputs:** `x` has unit U and `k` has unit V. Supply output buffers for the chosen mode. For uncertainty calls, `std_dev` and `std_dev_k` contain standard uncertainties in U and V; `out_std` has output unit U times V. Use `u_work_len` for real work space and the method scratch helper for complex scratch.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_fftcorrelate_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `oaconvolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_oaconvolve_u` (and `_f32` for real single precision).
+
+**Inputs:** `x` has unit U and `k` has unit V. Supply output buffers for the chosen mode. For uncertainty calls, `std_dev` and `std_dev_k` contain standard uncertainties in U and V; `out_std` has output unit U times V. Use `u_work_len` for real work space and the method scratch helper for complex scratch.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_oaconvolve_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `oacorrelate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_oacorrelate_u` (and `_f32` for real single precision).
+
+**Inputs:** `x` has unit U and `k` has unit V. Supply output buffers for the chosen mode. For uncertainty calls, `std_dev` and `std_dev_k` contain standard uncertainties in U and V; `out_std` has output unit U times V. Use `u_work_len` for real work space and the method scratch helper for complex scratch.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_oacorrelate_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `circular_convolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_circular_convolve_u` (and `_f32` for real single precision).
+
+**Inputs:** `x` has unit U and `k` has unit V. Supply output buffers for the chosen mode. For uncertainty calls, `std_dev` and `std_dev_k` contain standard uncertainties in U and V; `out_std` has output unit U times V. Use `u_work_len` for real work space and the method scratch helper for complex scratch.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_circular_convolve_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `circular_correlate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_circular_correlate_u` (and `_f32` for real single precision).
+
+**Inputs:** `x` has unit U and `k` has unit V. Supply output buffers for the chosen mode. For uncertainty calls, `std_dev` and `std_dev_k` contain standard uncertainties in U and V; `out_std` has output unit U times V. Use `u_work_len` for real work space and the method scratch helper for complex scratch.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_circular_correlate_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `u_work_len`
+
+**In plain words:** Gives the size of the work space that the `_u` functions need.
+
+**Call:** `rm_conv_u_work_len` (and `_f32` for real single precision).
+
+**Inputs:** `nx` and `nk` count samples; `mode` selects full, same or valid. The result counts real workspace elements.
+
+**Result:** The required element count, with no physical unit.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_u_work_len(size_t nx, size_t nk, int32_t mode, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `wiener_deconvolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_wiener_deconvolve_u` (and `_f32` for real single precision).
+
+**Inputs:** `y` holds observations in unit U; `k` holds dimensionless weights. The observation count must be a nonzero power of two. Use the Wiener scratch length helper. `work` holds at least four times the observation count for uncertainty calls.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_wiener_deconvolve_u(const double *y, size_t ny, const double *k, size_t nk, double snr, const double *std_dev, size_t nstd_dev, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `wiener_deconvolve_nsr_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_wiener_deconvolve_nsr_u` (and `_f32` for real single precision).
+
+**Inputs:** `y` holds observations in unit U; `k` holds dimensionless weights. The observation count must be a nonzero power of two. Use the Wiener scratch length helper. `work` holds at least four times the observation count for uncertainty calls.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_wiener_deconvolve_nsr_u(const double *y, size_t ny, const double *k, size_t nk, const double *nsr, size_t nnsr, const double *std_dev, size_t nstd_dev, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `tikhonov_gcv_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `rm_conv_tikhonov_gcv_u` (and `_f32` for real single precision).
+
+**Inputs:** `y` holds observations in unit U; `k` holds dimensionless weights. The observation count must be a nonzero power of two. Use the Wiener scratch length helper. `work` holds at least four times the observation count for uncertainty calls.
+
+**Result:** The dimensionless GCV score and its standard uncertainty, in `score` and `score_std`.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_tikhonov_gcv_u(const double *y, size_t ny, const double *k, size_t nk, double lambda, const double *std_dev, size_t nstd_dev, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *score, double *score_std, RmConvErrorDetail *detail);
+```
+
+
+### `convolve_exact`
+
+**In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
+
+**Call:** `rm_conv_convolve_exact` (and `_f32` for real single precision).
+
+**Inputs:** Inputs are signed 64-bit integers. The output has `nx + nk - 1` entries. The helper counts 64-bit workspace words, including space for aligned result staging; this count can exceed the Rust helper count.
+
+**Result:** The written count. Each signed 128-bit result is `out_hi * 2^64 + out_lo`, with a signed high limb and unsigned low limb. No float conversion occurs.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_convolve_exact(const int64_t *x, size_t nx, const int64_t *k, size_t nk, uint64_t *scratch, size_t nscratch, uint64_t *out_lo, int64_t *out_hi, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `exact_scratch_len`
+
+**In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
+
+**Call:** `rm_conv_exact_scratch_len` (and `_f32` for real single precision).
+
+**Inputs:** Inputs are signed 64-bit integers. The output has `nx + nk - 1` entries. The helper counts 64-bit workspace words, including space for aligned result staging; this count can exceed the Rust helper count.
+
+**Result:** The required element count, with no physical unit.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_exact_scratch_len(size_t nx, size_t nk, size_t *out, RmConvErrorDetail *detail);
+```
+
+
+### `circular_convolve_3d`
+
+**In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
+
+**Call:** `rm_conv_circular_convolve_3d` (and `_f32` for real single precision).
+
+**Inputs:** `shape` and `k_shape` have three positive dimensions in row-major order. Signal and kernel lengths must equal the products of their dimensions. Modes apply separately on each axis.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_circular_convolve_3d(const double *x, size_t nx, const size_t *shape, const double *k, size_t nk, const size_t *k_shape, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `convolve_3d`
+
+**In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
+
+**Call:** `rm_conv_convolve_3d` (and `_f32` for real single precision).
+
+**Inputs:** `shape` and `k_shape` have three positive dimensions in row-major order. Signal and kernel lengths must equal the products of their dimensions. Modes apply separately on each axis.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_convolve_3d(const double *x, size_t nx, const size_t *shape, const double *k, size_t nk, const size_t *k_shape, int32_t mode, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `convolve_3d_u`
+
+**In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
+
+**Call:** `rm_conv_convolve_3d_u` (and `_f32` for real single precision).
+
+**Inputs:** `shape` and `k_shape` have three positive dimensions in row-major order. Signal and kernel lengths must equal the products of their dimensions. Modes apply separately on each axis.
+
+**Result:** The written sample count; values and standard uncertainties use the output buffers.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_convolve_3d_u(const double *x, size_t nx, const size_t *shape, const double *k, size_t nk, const size_t *k_shape, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+```
+
+
+### `output_len_3d`
+
+**In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
+
+**Call:** `rm_conv_output_len_3d` (and `_f32` for real single precision).
+
+**Inputs:** `shape` and `k_shape` have three positive dimensions in row-major order. Signal and kernel lengths must equal the products of their dimensions. Modes apply separately on each axis.
+
+**Result:** The required element count, with no physical unit.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_output_len_3d(const size_t *shape, const size_t *k_shape, int32_t mode, size_t *out, RmConvErrorDetail *detail);
+```
+
+
+### `u3_work_len`
+
+**In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
+
+**Call:** `rm_conv_u3_work_len` (and `_f32` for real single precision).
+
+**Inputs:** `shape` and `k_shape` have three positive dimensions in row-major order. Signal and kernel lengths must equal the products of their dimensions. Modes apply separately on each axis.
+
+**Result:** The required element count, with no physical unit.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_u3_work_len(const size_t *shape, const size_t *k_shape, int32_t mode, size_t *out, RmConvErrorDetail *detail);
+```
+
+
+### `tikhonov_lcurve`
+
+**In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
+
+**Call:** `rm_conv_tikhonov_lcurve` (and `_f32` for real single precision).
+
+**Inputs:** `y` holds observations in unit U; `k` holds dimensionless weights. The observation count must be a nonzero power of two. Use the Wiener scratch length helper. `work` holds at least four times the observation count for uncertainty calls.
+
+**Result:** The selected strength in `lambda`; the recovered values and optional standard uncertainties use the supplied buffers, in U.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_tikhonov_lcurve(const double *y, size_t ny, const double *k, size_t nk, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, double *lambda, RmConvErrorDetail *detail);
+```
+
+
+### `tikhonov_lcurve_u`
+
+**In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
+
+**Call:** `rm_conv_tikhonov_lcurve_u` (and `_f32` for real single precision).
+
+**Inputs:** `y` holds observations in unit U; `k` holds dimensionless weights. The observation count must be a nonzero power of two. Use the Wiener scratch length helper. `work` holds at least four times the observation count for uncertainty calls.
+
+**Result:** The selected strength in `lambda`; the recovered values and optional standard uncertainties use the supplied buffers, in U.
+
+**Errors:** Invalid lengths or values name the input. Invalid sample uncertainties name `std_dev` or `std_dev_k`. A length overflow gives no value.
+
+**Example:** The measured-sample example below prints a value and its standard uncertainty. The executable tests also cover volume modes and wide integer results.
+
+**Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
+
+```c
+int32_t rm_conv_tikhonov_lcurve_u(const double *y, size_t ny, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, double *lambda, RmConvErrorDetail *detail);
+```
+
+
+### Measured-sample example
+
+```c
+double x[] = {2.0}, k[] = {3.0}, sx[] = {0.5}, sk[] = {0.0};
+double out[1], uncertainty[1], work[5];
+size_t written = 0;
+int32_t code = rm_conv_convolve_u(x, 1, k, 1, sx, 1, sk, 1, 0,
+    uncertainty, 1, work, 5, out, 1, &written, NULL);
+if (code != 0) { return 1; }
+printf("%.1f +/- %.1f\n", out[0], uncertainty[0]);
+```
+
+```text
+6.0 +/- 1.5
+```
 
 ## Technical notes
 
