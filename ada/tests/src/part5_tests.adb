@@ -24,6 +24,7 @@ package body Part5_Tests is
    package F is new Ricemath_Conv.Fftconv (RT);
    package Ops is new Ricemath_Conv.Float_Ops (Long_Float);
 
+   use type RT.Complex;
    use type RT.Real_Array;
    use type RT.Complex_Array;
    use type Methods.Method_Result;
