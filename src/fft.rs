@@ -18,8 +18,8 @@
 //! ```
 
 use crate::complex::Complex;
-use crate::error::{invalid, Error};
-use crate::float::{index_f64, Float};
+use crate::error::{Error, invalid};
+use crate::float::{Float, index_f64};
 
 /// Fills `w` with the twiddle factors of FFT length `2 w.len()`:
 /// `w[j] = exp(-2 pi i j / n)`, computed in `f64` by `libm` for each index.
@@ -102,7 +102,7 @@ pub(crate) fn fft<T: Float>(
 mod tests {
     use super::{fft, twiddles};
     use crate::complex::Complex;
-    use crate::float::{index_f64, Float};
+    use crate::float::{Float, index_f64};
 
     /// The naive DFT in f64 (twiddles by libm per product index), for comparison.
     fn dft(v: &[Complex<f64>], sign: f64) -> [Complex<f64>; 16] {
@@ -216,7 +216,7 @@ mod packed_tests {
     use super::{fft, reverse_low_bits, twiddles};
     use crate::complex::Complex;
     use crate::error::Error;
-    use crate::float::{index_f64, Float};
+    use crate::float::{Float, index_f64};
     use std::time::Instant;
     use std::vec::Vec;
 
