@@ -50,7 +50,9 @@ and GCV uncertainty need `4*len(y)` real workspace entries.
 `std_dev` is a finite nonnegative scalar, a one-element sequence, or one value per signal sample,
 in the same units as that sample. `std_dev_k` supplies the kernel uncertainties by the same rule.
 A missing side is exactly known. Invalid sizes, negative values and NaN or infinity raise an error
-naming `std_dev` or `std_dev_k`. Independent sample errors are assumed, including independence
+naming `std_dev` or `std_dev_k`. Validation precedes f32 rounding, so even a negative
+uncertainty that would round to zero is rejected; values outside the f32 range are also rejected.
+Independent sample errors are assumed, including independence
 between the signal and kernel. Exact product variances include the product of both input variances.
 Zero uncertainties give zero output uncertainty, and supplying uncertainties preserves value bits.
 
@@ -82,3 +84,7 @@ print('value', out[0], 'uncertainty', uncertainty[0])
 
 Run `python/examples/complex_uncertainty.py` for complex component uncertainties and
 covariance-aware amplitude and phase conversion. Phase uncertainty is printed in radians.
+
+Run `node --test python/tests/conv_bindings.mjs` from the checkout after building the C library
+to check header coverage, fixture parity, propagation references and this example. The project
+gate also runs these checks through the installed wheel.
