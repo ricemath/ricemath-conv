@@ -248,7 +248,7 @@ static void verify_wiener_deconvolve_nsr_u(HMODULE module) {
     double out[8] = {0}; double deviation[8] = {0}; double work[64] = {0}; double lambda = 0;
     RmConvComplex scratch[64] = {{0}};
     (void)values; (void)kernel; (void)sigma; (void)out; (void)deviation; (void)work; (void)lambda; (void)scratch;
-    double nsr_values[] = {0.1, 0.1, 0.1, 0.1};
+    const double nsr_values[] = {0.1, 0.1, 0.1, 0.1};
     int32_t status = rm_conv_wiener_deconvolve_nsr_u(values, 4, kernel, 1, nsr_values, 4, sigma, 1, deviation, 8, work, 64, scratch, 64, out, 8, &n, NULL);
     const XLOPER12 *got = call(&x, &k, &nsr, &sd);
     if (status != 0 || !extra_equal(got, out, deviation, n, lambda, 1, 0)) { (void)fprintf(stderr, "XLL wiener_deconvolve_nsr_u differs\n"); ++failures; }
