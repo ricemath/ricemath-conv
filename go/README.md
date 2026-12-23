@@ -221,11 +221,17 @@ All lengths count samples. A scratch length counts complex elements, not bytes. 
 | [`Sample.Modulus`](#samplemodulus) | Tells you the size of a sample of either kind. |
 | [`Sample.IsFinite`](#sampleisfinite) | Checks all parts of a sample for finite values. |
 
-Not in this language: Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, overlap_save, direct_fir, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u
+Not in this language: Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite
 
 Go names the functions `overlap_save` and `direct_fir` as `ComputeOverlapSave` and `ComputeDirectFir`. Their sections are below.
 
 ### `CircularConvolve3d`
+
+**Inputs:** Nonempty row-major x and k, three positive dimensions each; k fits x on each axis; out has len(x) slots.
+
+**Units:** x in U, k in V; shapes count samples.
+
+**Result:** Writes len(x) periodic samples in U·V; returns the count or an error.
 
 **In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
 
@@ -235,6 +241,12 @@ See [volume.go](volume.go) for input limits, units, workspace requirements, and 
 
 ### `Convolve3d`
 
+**Inputs:** Nonempty row-major x and k with matching three-dimensional shapes; mode applies on every axis; out sized by OutputLen3d.
+
+**Units:** x in U, k in V; shapes count samples.
+
+**Result:** Writes the selected volume in U·V; returns the count or an error.
+
 **In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
 
 **Call:** `Convolve3d[T Float, S Sample[T, S]](x []S, shape [3]uint, k []S, kShape [3]uint, mode Mode, out []S) (uint, error)`
@@ -242,6 +254,12 @@ See [volume.go](volume.go) for input limits, units, workspace requirements, and 
 See [volume.go](volume.go) for input limits, units, workspace requirements, and ordered errors.
 
 ### `Convolve3dU`
+
+**Inputs:** Convolve3d inputs plus StdDevs, outStd sized like out, and work sized by U3WorkLen.
+
+**Units:** StdDev in U, StdDevK in V; out and outStd in U·V.
+
+**Result:** Writes ordinary value bits and independent standard uncertainties; returns the count or an error.
 
 **In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
 
@@ -251,6 +269,12 @@ See [volume.go](volume.go) for input limits, units, workspace requirements, and 
 
 ### `OutputLen3d`
 
+**Inputs:** Two positive three-dimensional shapes and a mode; valid requires the kernel to fit every axis.
+
+**Units:** Dimensions and output are sample counts.
+
+**Result:** Returns the product of the three mode-selected output lengths or an error.
+
 **In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
 
 **Call:** `OutputLen3d(shape, kShape [3]uint, mode Mode) (uint, error)`
@@ -258,6 +282,12 @@ See [volume.go](volume.go) for input limits, units, workspace requirements, and 
 See [volume.go](volume.go) for input limits, units, workspace requirements, and ordered errors.
 
 ### `U3WorkLen`
+
+**Inputs:** Positive signal and kernel shapes and a mode accepted by OutputLen3d.
+
+**Units:** Work length counts real elements, not bytes.
+
+**Result:** Returns 2*product(shape)+2*product(kShape)+OutputLen3d, or an overflow/input error.
 
 **In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
 
@@ -267,6 +297,12 @@ See [volume.go](volume.go) for input limits, units, workspace requirements, and 
 
 ### `UWorkLen`
 
+**Inputs:** Positive nx, nk and a mode accepted by OutputLen.
+
+**Units:** Lengths count real samples, not bytes.
+
+**Result:** Returns 2*nx+2*nk+OutputLen(nx,nk,mode), or an input error.
+
 **In plain words:** Gives the size of the work space that the `_u` functions need.
 
 **Call:** `UWorkLen(nx, nk uint, mode Mode) (uint, error)`
@@ -274,6 +310,12 @@ See [volume.go](volume.go) for input limits, units, workspace requirements, and 
 See [uncertainty.go](uncertainty.go) for input limits, units, workspace requirements, and ordered errors.
 
 ### `WienerDeconvolveU`
+
+**Inputs:** Power-of-two y, nonempty k no longer than y, finite positive snr, scalar or per-sample stdDev; len(y) output buffers, 2*len(y) real work and WienerScratchLen complex scratch.
+
+**Units:** With a dimensionless k, y, out and outStd share units U; snr is a dimensionless power ratio.
+
+**Result:** Returns len(y), writes recovered values and exact linear standard uncertainties with fixed k and snr, or returns an error.
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -283,6 +325,12 @@ See [advanced_u.go](advanced_u.go) for input limits, units, workspace requiremen
 
 ### `WienerDeconvolveNsrU`
 
+**Inputs:** WienerDeconvolveU inputs, replacing snr with len(y) finite positive per-frequency nsr values.
+
+**Units:** nsr is dimensionless; observations, recovered values and uncertainties have units U for dimensionless k.
+
+**Result:** Returns len(y), writes values and exact linear standard uncertainties with fixed k and nsr, or returns an error.
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `WienerDeconvolveNsrU[T Float](y, k []Real[T], nsr []T, stdDev, out, outStd, work []Real[T], scratch []Complex[T]) (uint, error)`
@@ -290,6 +338,12 @@ See [advanced_u.go](advanced_u.go) for input limits, units, workspace requiremen
 See [advanced_u.go](advanced_u.go) for input limits, units, workspace requirements, and ordered errors.
 
 ### `TikhonovGcvU`
+
+**Inputs:** Power-of-two y, nonempty k no longer than y, finite positive lambda, scalar or per-sample stdDev, 2*len(y) real work and WienerScratchLen complex scratch.
+
+**Units:** For dimensionless k and lambda, score and standard uncertainty have units U² when y has units U.
+
+**Result:** Returns the ordinary GCV score bits, a first-derivative standard uncertainty and an error.
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -299,6 +353,12 @@ See [advanced_u.go](advanced_u.go) for input limits, units, workspace requiremen
 
 ### `TikhonovLcurve`
 
+**Inputs:** Power-of-two y, nonempty k no longer than y, len(y) output slots and WienerScratchLen complex scratch.
+
+**Units:** For dimensionless k, recovered out has units U and the selected strength is dimensionless.
+
+**Result:** Writes recovered samples and returns the selected positive strength, or an error if no corner is found.
+
 **In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
 
 **Call:** `TikhonovLcurve[T Float, S Sample[T, S]](y, k []S, out []S, scratch []Complex[T]) (T, error)`
@@ -306,6 +366,12 @@ See [advanced_u.go](advanced_u.go) for input limits, units, workspace requiremen
 See [lcurve.go](lcurve.go) for input limits, units, workspace requirements, and ordered errors.
 
 ### `TikhonovLcurveU`
+
+**Inputs:** TikhonovLcurve inputs plus scalar or per-sample stdDev, len(y) outStd slots and 2*len(y) real work slots.
+
+**Units:** For dimensionless k, out, stdDev and outStd have units U; strength is dimensionless.
+
+**Result:** Returns the same strength and value bits as TikhonovLcurve and writes standard uncertainties conditional on that strength; an error can report no corner.
 
 **In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
 
@@ -315,7 +381,171 @@ See [lcurve.go](lcurve.go) for input limits, units, workspace requirements, and 
 
 ### `CircularConvolve3dU`
 
+**Inputs:** CircularConvolve3d inputs plus StdDevs, outStd with len(x) slots and U3WorkLen(shape, kShape, ModeSame) work slots.
+
+**Units:** StdDev in U, StdDevK in V; outputs in U·V.
+
+**Result:** Writes periodic values and standard uncertainties; returns len(x) or an error.
+
 Adds independent sample uncertainties to `CircularConvolve3d`, preserving its value bits. Inputs and errors follow `Convolve3dU`; workspace uses `U3WorkLen(shape, kShape, ModeSame)`.
+
+### `ConvolveU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+Uncertainty assumes independent sample errors and independent signal and kernel errors.
+`StdDevs.StdDev` and `StdDevs.StdDevK` each contain one scalar standard deviation
+or a per-sample list of the matching length, in the corresponding sample units.
+Negative, nonfinite and wrong-length errors name `std_dev` or `std_dev_k`.
+Zero standard deviations give zero uncertainty for finite inputs. Values preserve
+ordinary-output bits. With a fixed kernel, linear variance propagation is exact.
+For two independently measured inputs it also includes the product-of-variances
+term: var(x*k) = sx²*k² + x²*sk² + sx²*sk². Output samples can be correlated;
+these APIs return marginal standard uncertainties, not a full covariance matrix.
+
+Measured convolution APIs accept real samples. For a complex result, supply its
+component variances and covariance to `ComplexVariance` and `AmplitudePhase`;
+complex-component covariance is not inferred by the real measured API.
+Amplitude/phase and GCV use first-derivative nonlinear propagation, reliable only
+for sufficiently small errors. At zero amplitude phase uncertainty is undefined.
+L-curve uncertainty treats the chosen strength as fixed and excludes selection
+uncertainty. Wiener recovery treats the kernel and regularization as exact.
+
+The following executable example uses test numbers and prints a value and its uncertainty:
+
+**Example:**
+
+```go
+x, k := reals(2), reals(3)
+sd := conv.StdDevs[float64]{StdDev: reals(0.5), StdDevK: reals(0)}
+out, std := reals(0), reals(0)
+work := make([]conv.Real[float64], ok(conv.UWorkLen(1, 1, conv.ModeFull)))
+ok(conv.ConvolveU(x, k, sd, conv.ModeFull, out, std, work))
+fmt.Printf("value=%.1f uncertainty=%.1f\n", out[0].Value, std[0].Value)
+```
+
+Printed result:
+
+```text
+value=6.0 uncertainty=1.5
+```
+
+
+**Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen.
+
+**Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
+
+**Result:** Returns the written count or an error. Writes the same value bits as `Convolve` and the standard uncertainty of each output, including both measured inputs.
+
+### `CorrelateU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen.
+
+**Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
+
+**Result:** Returns the written count or an error. Writes the same value bits as `Correlate` and the standard uncertainty of each output, including both measured inputs.
+
+### `FftconvolveU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen. Complex scratch uses FftScratchLen.
+
+**Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
+
+**Result:** Returns the written count or an error. Writes the same value bits as `Fftconvolve` and the standard uncertainty of each output, including both measured inputs.
+
+### `FftcorrelateU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen. Complex scratch uses FftScratchLen.
+
+**Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
+
+**Result:** Returns the written count or an error. Writes the same value bits as `Fftcorrelate` and the standard uncertainty of each output, including both measured inputs.
+
+### `OaconvolveU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen. Complex scratch uses OaScratchLen.
+
+**Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
+
+**Result:** Returns the written count or an error. Writes the same value bits as `Oaconvolve` and the standard uncertainty of each output, including both measured inputs.
+
+### `OacorrelateU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen. Complex scratch uses OaScratchLen.
+
+**Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
+
+**Result:** Returns the written count or an error. Writes the same value bits as `Oacorrelate` and the standard uncertainty of each output, including both measured inputs.
+
+### `CircularConvolveU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. k is no longer than x; each output needs len(x) slots; work uses UWorkLen(nx,nk,ModeSame).
+
+**Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
+
+**Result:** Returns the written count or an error. Writes the same value bits as `CircularConvolve` and the standard uncertainty of each output, including both measured inputs.
+
+### `CircularCorrelateU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. k is no longer than x; each output needs len(x) slots; work uses UWorkLen(nx,nk,ModeSame).
+
+**Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
+
+**Result:** Returns the written count or an error. Writes the same value bits as `CircularCorrelate` and the standard uncertainty of each output, including both measured inputs.
+
+### `ExactScratchLen`
+
+**In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
+
+**Inputs:** Positive signal and kernel lengths nx and nk, supported up to a transform length of 2²³.
+
+**Units:** Counts uint64 words, not bytes.
+
+**Result:** Returns zero for a shorter input of at most 32 taps, otherwise the required workspace, or an input/overflow error.
+
+### `ConvolveExact`
+
+**In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
+
+**Inputs:** Nonempty int64 x and k, len(x)+len(k)-1 Int128 output slots, and ExactScratchLen uint64 scratch words.
+
+**Units:** Integer sample products, with no floating conversion or sample-interval factor.
+
+**Result:** Returns the full convolution length or an error on unsupported lengths or signed 128-bit overflow. Each Int128 is Hi*2⁶⁴+Lo; Big converts it to big.Int.
+
+### `AmplitudePhase`
+
+**Inputs:** Complex z and ComplexVariance containing VarRe, VarIm and Cov of its components. Variances must be finite and nonnegative; |Cov| must not exceed sqrt(VarRe*VarIm).
+
+**Units:** Components and amplitude in U, variances and covariance in U²; phase and phase uncertainty in radians.
+
+**Result:** Returns amplitude, phase, amplitude standard uncertainty, phase standard uncertainty and a flag. At zero amplitude, invalid covariance, nonfinite input or amplitude no larger than its uncertainty, the flag is true and both uncertainties are NaN. Amplitude and atan2 phase are still returned.
+
+### `overlap_save`
+
+**In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
+Go calls this function `ComputeOverlapSave`; its inputs, units, result and executable example are in that section.
+
+### `direct_fir`
+
+**In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
+Go calls this function `ComputeDirectFir`; its inputs, units, result and executable example are in that section.
 
 ### `Convolve`
 
@@ -2194,7 +2424,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 The licence is MIT OR Apache-2.0, at your option. The texts are in [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 
-Not in this language: convolve_exact, exact_scratch_len
+
 
 Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
