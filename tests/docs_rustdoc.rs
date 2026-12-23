@@ -64,3 +64,52 @@ fn public_functions_explain_use_and_link_related_calls() {
     }
     assert_eq!(count, 76, "update coverage when the public API changes");
 }
+
+// Given the reading links, when HTTPS is available, then every destination is an English article.
+#[test]
+#[ignore = "requires live HTTPS access to English Wikipedia; the repository gate is offline"]
+fn wikipedia_reading_links_return_existing_english_articles() {
+    // Python supplies HTTPS from its standard library without a crate dependency.
+    let script = r#"
+import concurrent.futures
+import pathlib
+import re
+import urllib.request
+
+root = pathlib.Path.cwd()
+paths = list((root / 'src').glob('*.rs')) + [root / 'docs/pages/functions.md']
+urls = set()
+for path in paths:
+    for url in re.findall(r'https://en\.wikipedia\.org/wiki/[^\s<>"`]+', path.read_text()):
+        url = url.rstrip('.')
+        while url.endswith(')') and url.count(')') > url.count('('):
+            url = url[:-1]
+        urls.add(url.split('#')[0])
+
+def check(url):
+    request = urllib.request.Request(url, headers={'User-Agent': 'ricemath-conv documentation link check'})
+    with urllib.request.urlopen(request, timeout=5) as response:
+        assert response.status == 200, (url, response.status)
+        assert response.url.startswith('https://en.wikipedia.org/wiki/'), (url, response.url)
+        assert response.headers.get_content_type() == 'text/html', url
+    return url
+
+assert urls
+with concurrent.futures.ThreadPoolExecutor(max_workers=32) as pool:
+    for url in pool.map(check, sorted(urls)):
+        print('HTTP 200 English article:', url)
+print('Verified', len(urls), 'distinct reading destinations')
+"#;
+    let output = std::process::Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("Python standard-library HTTPS checker must start");
+    assert!(
+        output.status.success(),
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    println!("{}", String::from_utf8_lossy(&output.stdout));
+}
