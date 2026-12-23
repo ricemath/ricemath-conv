@@ -54,7 +54,8 @@ package body Part7_Tests is
    begin
       for I in V'Range loop
          V (I) :=
-           LF.Sin (0.31 * Long_Float (I)) + 0.25 * LF.Cos (1.7 * Long_Float (I));
+           LF.Sin (0.31 * Long_Float (I))
+           + 0.25 * LF.Cos (1.7 * Long_Float (I));
       end loop;
       return V;
    end Signal;
@@ -94,7 +95,8 @@ package body Part7_Tests is
       W.Wiener_Deconvolve (Y, Kernel, 1.0e12, O, S, R);
       Assert (R.Ok and then R.Value = 64, "returns n");
       Assert
-        (LF.Sqrt (Dist2 (O, X)) <= 1.0e-6 * LF.Sqrt (Dist2 (X, [X'Range => 0.0])),
+        (LF.Sqrt (Dist2 (O, X))
+         <= 1.0e-6 * LF.Sqrt (Dist2 (X, [X'Range => 0.0])),
          "recovery");
    end Test_Recovers;
 
@@ -108,7 +110,7 @@ package body Part7_Tests is
       R    : Size_Result;
       Prev : Long_Float := Long_Float'Last;
    begin
-      for Snr of [1.0, 10.0, 100.0, 1.0e4] loop
+      for Snr of Snrs loop
          W.Wiener_Deconvolve (Y, Kernel, Snr, O, S, R);
          Assert (R.Ok, "ok");
          Assert (Dist2 (O, X) <= Prev, "error grows at snr" & Snr'Image);
