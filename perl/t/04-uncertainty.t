@@ -73,6 +73,7 @@ subtest 'Given signed integer samples, when exact convolution runs, then both ou
     is \@lo, [ 3, 18446744073709551614, 18446744073709551608 ], 'unsigned low words';
     };
 
+sub check_fixture_replay {
 subtest
     'Given repository fixtures, when zero-uncertainty calls replay them, then value bits agree' =>
     sub {
@@ -87,9 +88,7 @@ subtest
         chomp $line;
         my ( $fn, undef, $kind, $mode, undef, $xs, $ks, $nout, $error ) = split /\t/x, $line;
         next if $kind ne 'r' || $error ne q{-} || $nout > 128;
-        next
-            if $fn
-            !~ /\A(?:convolve|correlate|fftconvolve|fftcorrelate|oaconvolve|oacorrelate|circular_convolve|circular_correlate)\z/x;
+        next if !$supported{$fn};
         my @x = split /,/x, $xs;
         my @k = split /,/x, $ks;
         next if grep { !/\A[-+0-9.eE]+\z/x || abs($_) > 1e100 } ( @x, @k );
@@ -110,6 +109,9 @@ subtest
     }
     ok $checks > 100, 'many repository fixtures replayed';
     };
+return;
+}
+check_fixture_replay();
 subtest 'Given inverse data, when uncertainty variants run, then value bits agree' => sub {
     my @k     = map { exp( -( $_ - 2 )**2 / 2 ) } 0 .. 4;
     my $total = 0;
@@ -141,6 +143,8 @@ subtest 'Given inverse data, when uncertainty variants run, then value bits agre
             is pack( $fmt, @out ), pack( $fmt, @values ), "$name$suffix value bits";
             is pack( $fmt, $name eq 'tikhonov_gcv' ? $result->{value} : $result->{result} ),
                 pack( $fmt, $plain ), 'scalar bits';
+            my $error = dies { $f->(@args, {std_dev => [-1]}) };
+            is $error->field, 'std_dev', 'inverse uncertainty error field';
             my @errors
                 = ref( $result->{std_dev} ) ? @{ $result->{std_dev} } : ( $result->{std_dev} );
             ok !scalar( grep { $_ < 0 } @errors ), 'nonnegative uncertainties';
