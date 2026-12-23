@@ -75,3 +75,12 @@ test_that("Given inverse data, when uncertainty variants run, then value bits ag
     }
   }
 })
+
+test_that("Given shapes and lengths, when new helpers run, then buffer counts agree", {
+  for (single in c(FALSE, TRUE)) {
+    expect_identical(conv_output_len_3d(c(1,1,3), c(1,1,2), single = single), 4)
+    expect_identical(conv_u3_work_len(c(1,1,3), c(1,1,2), single = single), 14)
+    expect_identical(conv_u_work_len(3, 2, single = single), 14)
+  }
+  expect_gt(conv_exact_scratch_len(2, 2), 0)
+})
