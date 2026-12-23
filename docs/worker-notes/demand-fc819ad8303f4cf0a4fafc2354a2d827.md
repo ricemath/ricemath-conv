@@ -8,3 +8,5 @@ Restored the original std_dev conversion/error behavior using a typed iterable c
 The executable complex example and its Rust documentation check pass. Public linear stubs now accept the supported complex inputs, and all reported static-analysis findings are clear.
 The writable-cache gate now passes Go lint, race tests and cross-builds. Python static checks are clean; waiting for remaining language bindings and wheel validation.
 Java header coverage, both floating fixture replays, exact replay and expanded uncertainty checks passed in the full gate. No source changes remain pending verification beyond the ongoing gate.
+C header/export checks and documented C examples passed. The full gate is progressing through WebAssembly and the remaining binding checks.
+WebAssembly transform checks and Perl suites passed; the gate has reached the Python wheel build and installed-package replay.
