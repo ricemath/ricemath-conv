@@ -194,3 +194,148 @@ fn exact_integer_limbs_match_core_without_float_conversion() {
         }
     }
 }
+
+#[test]
+fn volume_uncertainty_f32_matches_core_and_zero_errors() {
+    let x = [1.0_f32, -2.0, 3.0, 0.5];
+    let k = [0.25_f32, -0.5];
+    let shape = [1_usize, 2, 2];
+    let ks = [1_usize, 1, 2];
+    let sx = [0.1_f32];
+    let sk = [0.0_f32];
+    let mut expected = [0.0_f32; 6];
+    let mut es = [0.0_f32; 6];
+    let mut ew = [0.0_f32; 18];
+    let sd = ricemath_conv::uncertainty::StdDevs {
+        std_dev: &sx,
+        std_dev_k: &sk,
+    };
+    ricemath_conv::volume::convolve_3d_u(
+        &x,
+        shape,
+        &k,
+        ks,
+        sd,
+        ricemath_conv::Mode::Full,
+        &mut expected,
+        &mut es,
+        &mut ew,
+    )
+    .unwrap();
+    let mut actual = [0.0_f32; 6];
+    let mut uncertainty = [0.0_f32; 6];
+    let mut work = [0.0_f32; 18];
+    let mut n = 0;
+    // SAFETY: every pointer refers to a live disjoint array with the declared length.
+    let code = unsafe {
+        rm_conv_convolve_3d_u_f32(
+            x.as_ptr(),
+            4,
+            shape.as_ptr(),
+            k.as_ptr(),
+            2,
+            ks.as_ptr(),
+            sx.as_ptr(),
+            1,
+            sk.as_ptr(),
+            1,
+            0,
+            uncertainty.as_mut_ptr(),
+            6,
+            work.as_mut_ptr(),
+            18,
+            actual.as_mut_ptr(),
+            6,
+            &raw mut n,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!((code, n), (0, 6));
+    for ((a, b), (u, v)) in actual.iter().zip(expected).zip(uncertainty.iter().zip(es)) {
+        assert_eq!(a.to_bits(), b.to_bits());
+        assert_eq!(u.to_bits(), v.to_bits());
+    }
+}
+
+#[test]
+fn lcurve_and_gcv_uncertainties_preserve_core_bits() {
+    let y = [1.0_f64, 2.0, -0.5, 3.0, 0.25, 2.5, -1.0, 0.75];
+    let k = [0.75_f64, 0.25];
+    let sd = [0.1_f64];
+    let mut expected = [0.0_f64; 8];
+    let mut es = [0.0_f64; 8];
+    let mut ew = [0.0_f64; 32];
+    let mut scratch = [ricemath_conv::Complex::ZERO; 20];
+    let expected_lambda = ricemath_conv::lcurve::tikhonov_lcurve_u(
+        &y,
+        &k,
+        &sd,
+        &mut expected,
+        &mut es,
+        &mut ew,
+        &mut scratch,
+    )
+    .unwrap();
+    let mut out = [0.0_f64; 8];
+    let mut std = [0.0_f64; 8];
+    let mut work = [0.0_f64; 32];
+    let mut cs = [RmConvComplex {
+        re: 0.0_f64,
+        im: 0.0,
+    }; 20];
+    let mut lambda = 0.0_f64;
+    // SAFETY: arrays and scalar outputs are live, disjoint and correctly sized.
+    let code = unsafe {
+        rm_conv_tikhonov_lcurve_u(
+            y.as_ptr(),
+            8,
+            k.as_ptr(),
+            2,
+            sd.as_ptr(),
+            1,
+            std.as_mut_ptr(),
+            8,
+            work.as_mut_ptr(),
+            32,
+            cs.as_mut_ptr(),
+            20,
+            out.as_mut_ptr(),
+            8,
+            &raw mut lambda,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(lambda.to_bits(), expected_lambda.to_bits());
+    for ((a, b), (u, v)) in out.iter().zip(expected).zip(std.iter().zip(es)) {
+        assert_eq!(a.to_bits(), b.to_bits());
+        assert_eq!(u.to_bits(), v.to_bits());
+    }
+    let expected_score =
+        ricemath_conv::uncertainty::tikhonov_gcv_u(&y, &k, 0.5, &sd, &mut ew, &mut scratch)
+            .unwrap();
+    let mut score = 0.0_f64;
+    let mut score_std = 0.0_f64;
+    // SAFETY: buffers and scalar outputs are disjoint initialized storage of the stated sizes.
+    let code = unsafe {
+        rm_conv_tikhonov_gcv_u(
+            y.as_ptr(),
+            8,
+            k.as_ptr(),
+            2,
+            0.5,
+            sd.as_ptr(),
+            1,
+            work.as_mut_ptr(),
+            32,
+            cs.as_mut_ptr(),
+            20,
+            &raw mut score,
+            &raw mut score_std,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(score.to_bits(), expected_score.0.to_bits());
+    assert_eq!(score_std.to_bits(), expected_score.1.to_bits());
+}

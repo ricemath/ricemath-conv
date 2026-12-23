@@ -242,6 +242,9 @@ macro_rules! null {
     };
 }
 macro_rules! names {
+    (out_lo) => {
+        &["out_lo", "out"]
+    };
     ($name:ident) => {
         &[stringify!($name)]
     };
@@ -513,15 +516,15 @@ export!("Core `convolve_3d_u`; independent standard uncertainties in sample unit
 const THREE: usize = 3;
 
 fn integer_workspace(nx: usize, nk: usize) -> Result<usize, Error> {
+    let work = ricemath_conv::exact::exact_scratch_len(nx, nk)?;
     let n = ricemath_conv::output_len(nx, nk, Mode::Full)?;
-    ricemath_conv::exact::exact_scratch_len(nx, nk)?
-        .checked_add(n.checked_mul(2).ok_or(Error::NoValue {
-            reason: "length overflow",
-        })?)
-        .and_then(|v| v.checked_add(1))
-        .ok_or(Error::NoValue {
-            reason: "length overflow",
-        })
+    work.checked_add(n.checked_mul(2).ok_or(Error::NoValue {
+        reason: "length overflow",
+    })?)
+    .and_then(|v| v.checked_add(1))
+    .ok_or(Error::NoValue {
+        reason: "length overflow",
+    })
 }
 export!("Workspace in `uint64_t` words, including aligned result staging for `convolve_exact`.", rm_conv_exact_scratch_len, none, (nx: usize, nk: usize, out: out), params, out, integer_workspace, (nx, nk));
 export!("Exact i64 convolution; result = `out_hi * 2^64 + out_lo`. No floating conversion.", rm_conv_convolve_exact, none,
