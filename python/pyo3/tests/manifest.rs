@@ -181,8 +181,13 @@ import re
 from pathlib import Path
 import pyrmathconv as rc
 from pyrmathconv import _native
-names = set(re.findall(r'int32_t rm_conv_(\w+)\(', Path('capi/include/ricemath_conv.h').read_text()))
-assert names - {'error_kind'} <= set(rc.__all__), names - set(rc.__all__)
+names = set(re.findall(r'\brm_conv_(\w+)\(', Path('capi/include/ricemath_conv.h').read_text()))
+internal = {name.removeprefix('rm_conv_') for name in _native.FIXED}
+assert internal == {'error_kind','error_kind_name','version'}
+assert names <= set(rc.__all__) | internal, names - set(rc.__all__) - internal
+assert _native.load().rm_conv_error_kind(0) == 0
+assert _native.load().rm_conv_error_kind_name(0)
+assert _native.load().rm_conv_version()
 for name in ('exact_scratch_len', 'output_len_3d', 'u_work_len', 'u3_work_len'):
     assert callable(getattr(rc, name))
 assert rc.exact_scratch_len(2, 2) > 0

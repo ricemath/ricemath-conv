@@ -32,9 +32,9 @@ NONLINEAR = (
 
 
 def _sd(value: object, n: object, name: object, single: object) -> object:
-    values = [value] if isinstance(value, (int, float)) else list(value)
     sample, _ = _native.sample_types(single=single)
     try:
+        values = [value] if isinstance(value, (int, float)) else list(value)
         values = [sample(v).value for v in values]
     except (TypeError, ValueError, OverflowError) as error:
         message = f"{name}: real standard uncertainties required"
