@@ -6,7 +6,7 @@
 
 generic
    type Real is digits <>;
-   Eps  : Long_Float;
+   Eps : Long_Float;
    Tiny : Long_Float;
 procedure Part4_Replay
   (Path : String; Count : out Natural; Failed : out String);

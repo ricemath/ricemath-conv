@@ -173,8 +173,7 @@ is
             X : constant RT.Complex_Array := Cplx (Xv);
             K : constant RT.Complex_Array := Cplx (Kv);
             O : RT.Complex_Array (0 .. Out_Len - 1) := [others => RT.Zero];
-            S : RT.Complex_Array
-                  (0 .. Scratch_Len (X'Length, K'Length) - 1) :=
+            S : RT.Complex_Array (0 .. Scratch_Len (X'Length, K'Length) - 1) :=
               [others => RT.Zero];
          begin
             if Fn = "convolve" then
@@ -197,8 +196,7 @@ is
             X : constant RT.Real_Array := Reals (Xv);
             K : constant RT.Real_Array := Reals (Kv);
             O : RT.Real_Array (0 .. Out_Len - 1) := [others => 0.0];
-            S : RT.Complex_Array
-                  (0 .. Scratch_Len (X'Length, K'Length) - 1) :=
+            S : RT.Complex_Array (0 .. Scratch_Len (X'Length, K'Length) - 1) :=
               [others => RT.Zero];
          begin
             if Fn = "convolve" then

@@ -17,7 +17,6 @@ is
    function New_Complex (Re, Im : Real) return Complex
    is (Re => Re, Im => Im);
 
-
    --  Arrays of samples. The index of the first sample may be any Natural.
    type Real_Array is array (Natural range <>) of Real;
 

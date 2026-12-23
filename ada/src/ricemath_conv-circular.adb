@@ -112,8 +112,7 @@ package body Ricemath_Conv.Circular is
 
       function Term (T, J : Size) return Sample is
          R : constant Size := Wrap (T / Cols, J / K_Cols, Rows, Correlate);
-         C : constant Size :=
-           Wrap (T mod Cols, J mod K_Cols, Cols, Correlate);
+         C : constant Size := Wrap (T mod Cols, J mod K_Cols, Cols, Correlate);
          A : constant Sample := K (K'First + Natural (J));
       begin
          return

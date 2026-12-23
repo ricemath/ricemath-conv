@@ -69,12 +69,10 @@ package body Part4_Tests is
       D.Convolve (X, K, Valid, O, R);
       Assert (R.Ok and then R.Value = 1 and then O (0) = 2.5, "valid");
       D.Correlate (X, K, Full, O, R);
-      Assert
-        (R.Ok and then O = [0.5, 2.0, 3.5, 3.0, 0.0], "correlate full");
+      Assert (R.Ok and then O = [0.5, 2.0, 3.5, 3.0, 0.0], "correlate full");
    end Test_Direct;
 
-   procedure Test_Direct_Errors
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Direct_Errors (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       X : constant RT.Real_Array := [1.0, 2.0];
@@ -98,22 +96,22 @@ package body Part4_Tests is
    --  the linear output, sum of outputs, conjugate kernel and error order.
    procedure Test_Circular (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      X   : constant RT.Real_Array := [1.0, -2.0, 3.0, 0.5, 4.0];
-      K   : constant RT.Real_Array := [0.25, 1.5, -1.0];
-      One : constant RT.Real_Array := [1 => 1.0];
-      Sh  : constant RT.Real_Array := [0.0, 1.0];
-      O   : RT.Real_Array (0 .. 4) := [others => 0.0];
-      P   : RT.Real_Array (0 .. 4) := [others => 0.0];
-      L   : RT.Real_Array (0 .. 6) := [others => 0.0];
-      Fold : RT.Real_Array (0 .. 4) := [others => 0.0];
+      X                   : constant RT.Real_Array :=
+        [1.0, -2.0, 3.0, 0.5, 4.0];
+      K                   : constant RT.Real_Array := [0.25, 1.5, -1.0];
+      One                 : constant RT.Real_Array := [1 => 1.0];
+      Sh                  : constant RT.Real_Array := [0.0, 1.0];
+      O                   : RT.Real_Array (0 .. 4) := [others => 0.0];
+      P                   : RT.Real_Array (0 .. 4) := [others => 0.0];
+      L                   : RT.Real_Array (0 .. 6) := [others => 0.0];
+      Fold                : RT.Real_Array (0 .. 4) := [others => 0.0];
       Sum_O, Sum_X, Sum_K : Long_Float := 0.0;
-      R   : Size_Result;
+      R                   : Size_Result;
    begin
       C.Circular_Convolve (X, One, O, R);
       Assert (R.Ok and then R.Value = 5 and then O = X, "delta identity");
       C.Circular_Convolve (X, Sh, O, R);
-      Assert
-        (R.Ok and then O = [4.0, 1.0, -2.0, 3.0, 0.5], "delta shift");
+      Assert (R.Ok and then O = [4.0, 1.0, -2.0, 3.0, 0.5], "delta shift");
       C.Circular_Convolve (X, X, O, R);
       C.Circular_Convolve (X, X, P, R);
       Assert (O = P, "commutes with itself");
@@ -144,8 +142,7 @@ package body Part4_Tests is
       end loop;
    end Test_Circular;
 
-   procedure Test_Circular_Errors
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Circular_Errors (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       X : constant RT.Real_Array := [1.0, 2.0, 3.0];

@@ -33,16 +33,12 @@ is
    --  n / 2 values with the twiddles of n. Errors: Invalid_Input scratch
    --  when it is too short. Units: complex values.
    procedure Split_Scratch
-     (Scratch : in out RT.Complex_Array;
-      N       : Modes.Size;
-      Result  : out Status);
+     (Scratch : in out RT.Complex_Array; N : Modes.Size; Result : out Status);
 
    --  Formula: Dst = Src as complex values, then zeros; with Reverse_Conj
    --  the values conj (src (len - 1 - j)), the kernel of a correlation.
    procedure Load
-     (Dst          : out RT.Complex_Array;
-      Src          : RT.Real_Array;
-      Reverse_Conj : Boolean);
+     (Dst : out RT.Complex_Array; Src : RT.Real_Array; Reverse_Conj : Boolean);
 
    procedure Load
      (Dst          : out RT.Complex_Array;

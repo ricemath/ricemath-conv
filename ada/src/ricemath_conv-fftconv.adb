@@ -18,8 +18,7 @@ package body Ricemath_Conv.Fftconv is
    begin
       for J in W'Range loop
          declare
-            T : constant Long_Float :=
-              Tau * (Long_Float (J - W'First) / N);
+            T : constant Long_Float := Tau * (Long_Float (J - W'First) / N);
          begin
             W (J) :=
               (Re => Ops.From_F64 (Trig.Cos (T)),
@@ -53,13 +52,13 @@ package body Ricemath_Conv.Fftconv is
    begin
       if N = 0 or else (Size (N) and (Size (N) - 1)) /= 0 then
          Result :=
-           (Ok => False,
+           (Ok      => False,
             Failure =>
               Invalid ("data", "the FFT length must be a power of two"));
          return;
       elsif W'Length /= N / 2 then
          Result :=
-           (Ok => False,
+           (Ok      => False,
             Failure =>
               Invalid ("w", "the twiddle table must have n / 2 values"));
          return;
@@ -111,9 +110,8 @@ package body Ricemath_Conv.Fftconv is
    end Fft;
 
    procedure Split_Scratch
-     (Scratch : in out RT.Complex_Array;
-      N       : Modes.Size;
-      Result  : out Status) is
+     (Scratch : in out RT.Complex_Array; N : Modes.Size; Result : out Status)
+   is
    begin
       if Size (Scratch'Length) < 2 * N + N / 2 then
          Result :=
@@ -137,14 +135,10 @@ package body Ricemath_Conv.Fftconv is
       with function Conj (A : Sample) return Sample is <>;
       with function To_Complex (A : Sample) return Complex is <>;
    procedure Load_Of
-     (Dst          : out Complex_Array;
-      Src          : Samples;
-      Reverse_Conj : Boolean);
+     (Dst : out Complex_Array; Src : Samples; Reverse_Conj : Boolean);
 
    procedure Load_Of
-     (Dst          : out Complex_Array;
-      Src          : Samples;
-      Reverse_Conj : Boolean) is
+     (Dst : out Complex_Array; Src : Samples; Reverse_Conj : Boolean) is
    begin
       for I in Dst'Range loop
          declare
@@ -166,9 +160,8 @@ package body Ricemath_Conv.Fftconv is
    procedure Load_Complex is new Load_Of (Complex, Complex_Array);
 
    procedure Load
-     (Dst          : out RT.Complex_Array;
-      Src          : RT.Real_Array;
-      Reverse_Conj : Boolean) is
+     (Dst : out RT.Complex_Array; Src : RT.Real_Array; Reverse_Conj : Boolean)
+   is
    begin
       Load_Real (Dst, Src, Reverse_Conj);
    end Load;
@@ -189,9 +182,8 @@ package body Ricemath_Conv.Fftconv is
       with function From_Complex (A : Complex) return Sample is <>;
       with
         procedure Load
-          (Dst          : out Complex_Array;
-           Src          : Samples;
-           Reverse_Conj : Boolean) is <>;
+          (Dst : out Complex_Array; Src : Samples; Reverse_Conj : Boolean)
+        is <>;
    procedure Run
      (X, K      : Samples;
       M         : Mode;
@@ -264,8 +256,8 @@ package body Ricemath_Conv.Fftconv is
 
    procedure Run_Real is new Run (Real, Real_Array, Ops.NaN);
 
-   procedure Run_Complex is new Run
-     (Complex, Complex_Array, (Ops.NaN, Ops.NaN));
+   procedure Run_Complex is new
+     Run (Complex, Complex_Array, (Ops.NaN, Ops.NaN));
 
    procedure Fftconvolve
      (X, K    : RT.Real_Array;
