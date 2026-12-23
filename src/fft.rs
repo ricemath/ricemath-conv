@@ -18,8 +18,8 @@
 //! ```
 
 use crate::complex::Complex;
-use crate::error::{Error, invalid};
-use crate::float::{Float, index_f64};
+use crate::error::{invalid, Error};
+use crate::float::{index_f64, Float};
 
 /// Fills `w` with the twiddle factors of FFT length `2 w.len()`:
 /// `w[j] = exp(-2 pi i j / n)`, computed in `f64` by `libm` for each index.
@@ -78,7 +78,10 @@ pub(crate) fn fft<T: Float>(
         let half = m / 2;
         let lg = half.trailing_zeros();
         for j in 0..half {
-            let t = w.get(reverse_low_bits(j, lg)).copied().unwrap_or(Complex::ZERO);
+            let t = w
+                .get(reverse_low_bits(j, lg))
+                .copied()
+                .unwrap_or(Complex::ZERO);
             let t = if inverse { t.conj() } else { t };
             for block in data.chunks_exact_mut(m) {
                 let (lo, hi) = block.split_at_mut(half);
@@ -99,7 +102,7 @@ pub(crate) fn fft<T: Float>(
 mod tests {
     use super::{fft, twiddles};
     use crate::complex::Complex;
-    use crate::float::{Float, index_f64};
+    use crate::float::{index_f64, Float};
 
     /// The naive DFT in f64 (twiddles by libm per product index), for comparison.
     fn dft(v: &[Complex<f64>], sign: f64) -> [Complex<f64>; 16] {
@@ -213,7 +216,7 @@ mod packed_tests {
     use super::{fft, reverse_low_bits, twiddles};
     use crate::complex::Complex;
     use crate::error::Error;
-    use crate::float::{Float, index_f64};
+    use crate::float::{index_f64, Float};
     use std::time::Instant;
     use std::vec::Vec;
 
@@ -227,7 +230,11 @@ mod packed_tests {
     }
 
     /// Copy of the previous butterfly loop with the strided table (kept only for bit comparison).
-    fn old_fft<T: Float>(data: &mut [Complex<T>], w: &[Complex<T>], inverse: bool) -> Result<(), Error> {
+    fn old_fft<T: Float>(
+        data: &mut [Complex<T>],
+        w: &[Complex<T>],
+        inverse: bool,
+    ) -> Result<(), Error> {
         let n = data.len();
         if !n.is_power_of_two() || w.len() != n / 2 {
             return Err(crate::error::invalid("data", "bad length"));
@@ -248,7 +255,11 @@ mod packed_tests {
             let stride = n / m;
             for block in data.chunks_exact_mut(m) {
                 let (lo, hi) = block.split_at_mut(half);
-                for ((a, b), t) in lo.iter_mut().zip(hi.iter_mut()).zip(w.iter().step_by(stride)) {
+                for ((a, b), t) in lo
+                    .iter_mut()
+                    .zip(hi.iter_mut())
+                    .zip(w.iter().step_by(stride))
+                {
                     let t = if inverse { t.conj() } else { *t };
                     let p = *b * t;
                     let x = *a;
