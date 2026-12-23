@@ -305,7 +305,7 @@ package body Part8_Tests is
             E1 : constant Long_Float := Q1 / (2.0 * Q);
             E2 : constant Long_Float := (Q2 * Q - Q1 * Q1) / (2.0 * Q * Q);
          begin
-            return (R1 * E2 - R2 * E1) / ((R1 * R1 + E1 * E1) ** 1.5);
+            return (R1 * E2 - R2 * E1) / LF."**" (R1 * R1 + E1 * E1, 1.5);
          end;
       end Kappa;
 
