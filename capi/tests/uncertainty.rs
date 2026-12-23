@@ -142,3 +142,54 @@ fn volume_bindings_preserve_core_bits_in_all_modes() {
         );
     }
 }
+
+#[test]
+fn exact_integer_limbs_match_core_without_float_conversion() {
+    for n in [2_usize, 33, 40] {
+        let x: Vec<_> = (0..n)
+            .map(|i| {
+                if i % 2 == 0 {
+                    i64::MIN / 16
+                } else {
+                    i64::MAX / 16
+                }
+            })
+            .collect();
+        let k = vec![17_i64; n];
+        let count = 2 * n - 1;
+        let mut expected = vec![0_i128; count];
+        let mut core_work = vec![0_u64; ricemath_conv::exact::exact_scratch_len(n, n).unwrap()];
+        ricemath_conv::exact::convolve_exact(&x, &k, &mut expected, &mut core_work).unwrap();
+        let mut need = 0;
+        // SAFETY: the scalar result pointer is valid and exclusive.
+        assert_eq!(
+            unsafe { rm_conv_exact_scratch_len(n, n, &raw mut need, core::ptr::null_mut()) },
+            0
+        );
+        let mut work = vec![0_u64; need];
+        let mut lo = vec![0_u64; count];
+        let mut hi = vec![0_i64; count];
+        let mut written = 0;
+        // SAFETY: arrays are live, disjoint and have the lengths supplied to C.
+        let status = unsafe {
+            rm_conv_convolve_exact(
+                x.as_ptr(),
+                n,
+                k.as_ptr(),
+                n,
+                work.as_mut_ptr(),
+                need,
+                lo.as_mut_ptr(),
+                hi.as_mut_ptr(),
+                count,
+                &raw mut written,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(status, 0);
+        assert_eq!(written, count);
+        for ((low, high), want) in lo.iter().zip(&hi).zip(expected) {
+            assert_eq!(i128::from(*high) * (1_i128 << 64) + i128::from(*low), want);
+        }
+    }
+}
