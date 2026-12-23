@@ -2,7 +2,6 @@ package conv
 
 import (
 	"context"
-	"fmt"
 	"math"
 	"os"
 	"os/exec"
@@ -62,12 +61,14 @@ func referenceOutput(t *testing.T) string {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
+	//nolint:gosec // Arguments are fixed build options and a private test temporary directory.
 	build := exec.CommandContext(ctx, "cargo", "build", "--offline", "--locked", "-j", "2", "--lib", "--target-dir", dir)
 	build.Dir = root
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build reference: %v\n%s", err, out)
 	}
 	binary := filepath.Join(dir, "reference")
+	//nolint:gosec // Arguments refer only to this test source and its local build artifacts.
 	compile := exec.CommandContext(ctx, "rustc", "--edition=2024", src, "--extern", "ricemath_conv="+filepath.Join(dir, "debug", "libricemath_conv.rlib"), "-L", "dependency="+filepath.Join(dir, "debug", "deps"), "-o", binary)
 	if out, err := compile.CombinedOutput(); err != nil {
 		t.Fatalf("compile reference: %v\n%s", err, out)
@@ -120,7 +121,7 @@ func compareReference[T Float](t *testing.T, fields [][]string, kind string) {
 						tol = 2e-5
 					}
 					if math.Abs(float64(got)-want) > tol*(1+math.Abs(want)) {
-						t.Fatal(fmt.Sprintf("%s/%s/%s/%d: %g vs %g", kind, f.name, m, i, got, want))
+						t.Fatalf("%s/%s/%s/%d: %g vs %g", kind, f.name, m, i, got, want)
 					}
 				}
 				count++
