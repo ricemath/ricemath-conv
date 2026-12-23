@@ -13,3 +13,4 @@ Go cross-platform builds passed; the gate moved to the standalone-module test. T
 The full gate passed JavaScript coverage/uncertainty/propagation checks, C and Java validation, and Perl tests. It is now building the Python wheel offline before Python integration checks.
 Python wheel tests passed (179 tests), and both source and installed-wheel transform suites passed all seven coverage, fixture, uncertainty, propagation and documentation checks. The gate continues through PyO3 and remaining package checks.
 PyO3 validation passed (559 tests, 6 skips, plus 10 Rust manifest checks). MATLAB replay passed 3,390 rows across 52 functions with zero differences; waiting for the gate's final Excel and XLL stages.
+The full gate's Excel stage passed all strict checks, all 24 Node tests, and the add-in build. The wasm replay matched all 3,390 rows bit for bit. XLL validation is the remaining numerical-package stage.
