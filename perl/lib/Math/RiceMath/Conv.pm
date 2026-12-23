@@ -77,12 +77,14 @@ my %SIZE  = ( f64 => [ 'd', 8 ], f32 => [ 'f', 4 ] );
 my %BITS  = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
 sub _buffer {
-    my ( $name, $value, $type, $keep, $real_scratch ) = @_;
+    my ( $name, $value, $type, $keep, $real_scratch, $dimensions ) = @_;
     my ( $fmt, $size ) = @{ $SIZE{$type} };
     ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $name =~ /\A(?:lens|shape|k_shape)\z/x;
     my $count = scalar @{$value};
-    croak 'shape must contain two dimensions'
-        if $name =~ /\A(?:shape|k_shape)\z/x && $count != 2 && $count != 3;
+    croak( $dimensions == 3
+        ? 'shape must contain three dimensions'
+        : 'shape must contain two dimensions' )
+        if $name =~ /\A(?:shape|k_shape)\z/x && $count != $dimensions;
     my $cells = $name eq 'scratch' && !$real_scratch ? 2 * $count : $count;
     $keep->{$name} = (
         $INPUT{$name}
@@ -143,7 +145,11 @@ sub _make {
         my ( %keep, $written, $score_std );
         my @call = map {
             $ARRAY{$_}
-                ? _buffer( $_, $arg{$_}, $type, \%keep, $name eq 'richardson_lucy' )
+                ? _buffer(
+                $_, $arg{$_}, $type, \%keep,
+                $name eq 'richardson_lucy',
+                ( $name =~ /_3d/x || $name eq 'u3_work_len' ? 3 : 2 )
+                )
                 : $arg{$_}
         } @{$order};
         my $detail = Math::RiceMath::Conv::FFI::Detail->new;
