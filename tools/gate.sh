@@ -284,6 +284,43 @@ java --enable-native-access=ALL-UNNAMED \
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/javadoc \
   $(find java/src/main/java -name '*.java' | sort)
 
+step "Java: jar with the native library, replay from the jar, pom.xml and maven.yml checks"
+jar_dir=target/java/jar-root
+rm -rf "$jar_dir"
+mkdir -p "$jar_dir/native/linux-x86_64"
+cp target/release/libricemath_conv_capi.so "$jar_dir/native/linux-x86_64/"
+case "$(uname -m)" in
+  x86_64) ;;
+  aarch64) mv "$jar_dir/native/linux-x86_64" "$jar_dir/native/linux-aarch64" ;;
+esac
+jar --create --file target/java/ricemath-conv.jar -C target/java/classes . -C "$jar_dir" .
+env -u RICEMATH_CONV_LIB java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/java/ricemath-conv.jar com.ricemath.conv.Replay
+cargo_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+python3 -I - "$cargo_version" <<'PY'
+import sys, xml.etree.ElementTree as ET
+ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
+root = ET.parse('java/pom.xml').getroot()
+def text(tag):
+    node = root.find('m:' + tag, ns)
+    return node.text if node is not None else None
+assert text('groupId') == 'com.ricemath', 'groupId'
+assert text('artifactId') == 'ricemath-conv', 'artifactId'
+assert text('version') == sys.argv[1], 'pom version differs from Cargo.toml'
+for tag in ('name', 'description', 'url'):
+    assert text(tag), tag
+assert len(root.findall('m:licenses/m:license', ns)) == 2, 'licenses'
+assert root.find('m:developers/m:developer', ns) is not None, 'developer'
+assert root.find('m:scm/m:url', ns) is not None, 'scm'
+assert root.find('m:dependencies', ns) is None, 'pom has a dependency'
+body = open('java/pom.xml').read()
+assert 'maven-source-plugin' in body and 'maven-javadoc-plugin' in body
+PY
+maven_yml=.github/workflows/maven.yml
+grep -q "tags: \['v\*'\]" "$maven_yml"
+grep -q 'environment: maven-central' "$maven_yml"
+if grep -E '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+ricemath/' "$maven_yml"; then fail "maven.yml uses a ricemath workflow"; fi
+
 step "C library: header names equal the exported symbols"
 grep -E '^[^ /#].*[ *]rm_conv_[a-z0-9_]+\(' capi/include/ricemath_conv.h | grep -oE 'rm_conv_[a-z0-9_]+\(' | tr -d '(' | sort > target/capi/declared.txt
 nm -D --defined-only target/release/libricemath_conv_capi.so | awk '$3 ~ /^rm_conv_/ { print $3 }' | sort > target/capi/exported.txt
