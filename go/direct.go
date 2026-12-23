@@ -63,8 +63,12 @@ func directRun[T Float, S Sample[T, S]](x, k []S, mode Mode, out []S, correlate 
 		t := middleStart + block*16
 		var sums [16]S
 		for j := range k {
+			kj := k[j]
+			if correlate {
+				kj = k[len(k)-1-j]
+			}
 			for lane := range sums {
-				sums[lane] = sums[lane].FromComplex(sums[lane].ToComplex().Add(term[T](k[j], x[t+lane-j], correlate)))
+				sums[lane] = sums[lane].FromComplex(sums[lane].ToComplex().Add(term[T](kj, x[t+lane-j], correlate)))
 			}
 		}
 		copy(out[headLen+block*16:headLen+(block+1)*16], sums[:])
