@@ -6,7 +6,9 @@ cd "${BASH_SOURCE[0]%/*}/../.."
 sudo apt-get update
 sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
   gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl \
-  libtest2-suite-perl octave cpanminus wine wine64
+  libtest2-suite-perl octave cpanminus wine wine64 gnat gprbuild libaunit-dev
+# Ada: gnatformat, gnatcheck and gnatprove come from Alire (alr install).
+alr -n install gnatformat gnatprove gnatcheck
 # One fixed Perl::Tidy, so the output does not depend on the runner image.
 sudo cpanm --notest Perl::Tidy@20260826
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
