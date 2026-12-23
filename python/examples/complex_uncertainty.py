@@ -13,7 +13,9 @@ count, uncertainty = conv.convolve(
     out,
     std_dev={"real": 0.1, "imag": 0.2},
 )
+assert isinstance(uncertainty, conv.ComplexUncertainty)
 value = complex(*out)
 amplitude, phase = uncertainty.amplitude_phase([value])
-print("value", value, "component uncertainties", uncertainty.real[0], uncertainty.imag[0])
+print("count", count, "value", value)
+print("component uncertainties", uncertainty.real[0], uncertainty.imag[0])
 print("amplitude uncertainty", amplitude[0], "phase uncertainty (rad)", phase[0])

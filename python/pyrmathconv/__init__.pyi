@@ -179,32 +179,32 @@ def stream_scratch_len_f32(nk: int, block: int) -> int: ...
 def wiener_scratch_len(ny: int) -> int: ...
 def wiener_scratch_len_f32(ny: int) -> int: ...
 def circular_convolve(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     out: memoryview,
     *,
     std_dev: StdDev | None = None,
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def circular_convolve_f32(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     out: memoryview,
     *,
     std_dev: StdDev | None = None,
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def circular_correlate(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     out: memoryview,
     *,
     std_dev: StdDev | None = None,
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def circular_correlate_f32(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     out: memoryview,
     *,
     std_dev: StdDev | None = None,
@@ -239,8 +239,8 @@ def circular_correlate_2d_f32(
     out: memoryview,
 ) -> int: ...
 def convolve(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     *,
@@ -248,8 +248,8 @@ def convolve(
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def convolve_f32(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     *,
@@ -257,8 +257,8 @@ def convolve_f32(
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def correlate(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     *,
@@ -266,8 +266,8 @@ def correlate(
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def correlate_f32(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     *,
@@ -275,8 +275,8 @@ def correlate_f32(
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def fftconvolve(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     scratch: memoryview,
@@ -285,8 +285,8 @@ def fftconvolve(
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def fftconvolve_f32(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     scratch: memoryview,
@@ -295,8 +295,8 @@ def fftconvolve_f32(
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def fftcorrelate(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     scratch: memoryview,
@@ -305,8 +305,8 @@ def fftcorrelate(
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def fftcorrelate_f32(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     scratch: memoryview,
@@ -339,8 +339,8 @@ def choose_method_f32(
     finite: bool,
 ) -> int: ...
 def oaconvolve(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     scratch: memoryview,
@@ -349,8 +349,8 @@ def oaconvolve(
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def oaconvolve_f32(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     scratch: memoryview,
@@ -359,8 +359,8 @@ def oaconvolve_f32(
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def oacorrelate(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     scratch: memoryview,
@@ -369,8 +369,8 @@ def oacorrelate(
     std_dev_k: StdDev | None = None,
 ) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
 def oacorrelate_f32(
-    x: Sequence[float],
-    k: Sequence[float],
+    x: Sequence[float | complex | Complex],
+    k: Sequence[float | complex | Complex],
     mode: int,
     out: memoryview,
     scratch: memoryview,
