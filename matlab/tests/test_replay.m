@@ -39,6 +39,7 @@ function test_replay(errors_only)
     assert(isscalar(ending) && count == ending, 'Replay count differs from END');
     names = ricemath_conv_mex('functions');
     names(strcmp(names, 'version')) = [];
+    seen = [seen, test_transforms()];
     assert(all(ismember(names, seen)), 'A bound function has no replay line');
     fprintf('MATLAB replay: %d rows, %d functions, %d differences\n', ...
             count, numel(unique(seen)), numel(differences));

@@ -150,6 +150,86 @@ int32_t rm_conv_tikhonov_gcv_f32(const float *y, size_t ny, const float *k, size
 int32_t rm_conv_richardson_lucy(const double *y, size_t ny, const double *k, size_t nk, size_t iterations, double *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
 /* Core `richardson_lucy`; the scratch holds real values; returns the written sample count. */
 int32_t rm_conv_richardson_lucy_f32(const float *y, size_t ny, const float *k, size_t nk, size_t iterations, float *scratch, size_t nscratch, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `u_work_len`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_u_work_len(size_t nx, size_t nk, int32_t mode, size_t *written, RmConvErrorDetail *detail);
+/* Core `u_work_len`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_u_work_len_f32(size_t nx, size_t nk, int32_t mode, size_t *written, RmConvErrorDetail *detail);
+/* Core `convolve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_convolve_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `convolve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_convolve_u_f32(const float *x, size_t nx, const float *k, size_t nk, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, int32_t mode, float *out_std, size_t nout_std, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `correlate_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_correlate_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `correlate_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_correlate_u_f32(const float *x, size_t nx, const float *k, size_t nk, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, int32_t mode, float *out_std, size_t nout_std, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `fftconvolve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_fftconvolve_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `fftconvolve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_fftconvolve_u_f32(const float *x, size_t nx, const float *k, size_t nk, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, int32_t mode, float *out_std, size_t nout_std, float *work, size_t nwork, RmConvComplex_f32 *scratch, size_t nscratch, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `fftcorrelate_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_fftcorrelate_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `fftcorrelate_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_fftcorrelate_u_f32(const float *x, size_t nx, const float *k, size_t nk, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, int32_t mode, float *out_std, size_t nout_std, float *work, size_t nwork, RmConvComplex_f32 *scratch, size_t nscratch, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `oaconvolve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_oaconvolve_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `oaconvolve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_oaconvolve_u_f32(const float *x, size_t nx, const float *k, size_t nk, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, int32_t mode, float *out_std, size_t nout_std, float *work, size_t nwork, RmConvComplex_f32 *scratch, size_t nscratch, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `oacorrelate_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_oacorrelate_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `oacorrelate_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_oacorrelate_u_f32(const float *x, size_t nx, const float *k, size_t nk, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, int32_t mode, float *out_std, size_t nout_std, float *work, size_t nwork, RmConvComplex_f32 *scratch, size_t nscratch, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `circular_convolve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_circular_convolve_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `circular_convolve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_circular_convolve_u_f32(const float *x, size_t nx, const float *k, size_t nk, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, float *out_std, size_t nout_std, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `circular_correlate_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_circular_correlate_u(const double *x, size_t nx, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `circular_correlate_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_circular_correlate_u_f32(const float *x, size_t nx, const float *k, size_t nk, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, float *out_std, size_t nout_std, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `wiener_deconvolve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_wiener_deconvolve_u(const double *y, size_t ny, const double *k, size_t nk, double snr, const double *std_dev, size_t nstd_dev, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `wiener_deconvolve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_wiener_deconvolve_u_f32(const float *y, size_t ny, const float *k, size_t nk, float snr, const float *std_dev, size_t nstd_dev, float *out_std, size_t nout_std, float *work, size_t nwork, RmConvComplex_f32 *scratch, size_t nscratch, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `wiener_deconvolve_nsr_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_wiener_deconvolve_nsr_u(const double *y, size_t ny, const double *k, size_t nk, const double *nsr, size_t nnsr, const double *std_dev, size_t nstd_dev, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `wiener_deconvolve_nsr_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_wiener_deconvolve_nsr_u_f32(const float *y, size_t ny, const float *k, size_t nk, const float *nsr, size_t nnsr, const float *std_dev, size_t nstd_dev, float *out_std, size_t nout_std, float *work, size_t nwork, RmConvComplex_f32 *scratch, size_t nscratch, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `tikhonov_lcurve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_tikhonov_lcurve_u(const double *y, size_t ny, const double *k, size_t nk, const double *std_dev, size_t nstd_dev, double *out_std, size_t nout_std, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, double *lambda, RmConvErrorDetail *detail);
+/* Core `tikhonov_lcurve_u`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_tikhonov_lcurve_u_f32(const float *y, size_t ny, const float *k, size_t nk, const float *std_dev, size_t nstd_dev, float *out_std, size_t nout_std, float *work, size_t nwork, RmConvComplex_f32 *scratch, size_t nscratch, float *out, size_t nout, float *lambda, RmConvErrorDetail *detail);
+/* Core `tikhonov_lcurve`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_tikhonov_lcurve(const double *y, size_t ny, const double *k, size_t nk, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, double *lambda, RmConvErrorDetail *detail);
+/* Core `tikhonov_lcurve`; independent sample errors, standard uncertainties in sample units. */
+int32_t rm_conv_tikhonov_lcurve_f32(const float *y, size_t ny, const float *k, size_t nk, RmConvComplex_f32 *scratch, size_t nscratch, float *out, size_t nout, float *lambda, RmConvErrorDetail *detail);
+/* Core `tikhonov_gcv_u`; first-derivative score uncertainty. */
+int32_t rm_conv_tikhonov_gcv_u(const double *y, size_t ny, const double *k, size_t nk, double lambda, const double *std_dev, size_t nstd_dev, double *work, size_t nwork, RmConvComplex *scratch, size_t nscratch, double *score, double *score_std, RmConvErrorDetail *detail);
+/* Core `tikhonov_gcv_u`; first-derivative score uncertainty. */
+int32_t rm_conv_tikhonov_gcv_u_f32(const float *y, size_t ny, const float *k, size_t nk, float lambda, const float *std_dev, size_t nstd_dev, float *work, size_t nwork, RmConvComplex_f32 *scratch, size_t nscratch, float *score, float *score_std, RmConvErrorDetail *detail);
+/* Core `output_len_3d`; each shape points to three `size_t` dimensions. */
+int32_t rm_conv_output_len_3d(const size_t *shape, const size_t *k_shape, int32_t mode, size_t *out, RmConvErrorDetail *detail);
+/* Core `output_len_3d`; each shape points to three `size_t` dimensions. */
+int32_t rm_conv_output_len_3d_f32(const size_t *shape, const size_t *k_shape, int32_t mode, size_t *out, RmConvErrorDetail *detail);
+/* Core `u3_work_len`; each shape points to three `size_t` dimensions. */
+int32_t rm_conv_u3_work_len(const size_t *shape, const size_t *k_shape, int32_t mode, size_t *out, RmConvErrorDetail *detail);
+/* Core `u3_work_len`; each shape points to three `size_t` dimensions. */
+int32_t rm_conv_u3_work_len_f32(const size_t *shape, const size_t *k_shape, int32_t mode, size_t *out, RmConvErrorDetail *detail);
+/* Core `circular_convolve_3d`; row-major samples, three dimensions per shape. */
+int32_t rm_conv_circular_convolve_3d(const double *x, size_t nx, const size_t *shape, const double *k, size_t nk, const size_t *k_shape, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `circular_convolve_3d`; row-major samples, three dimensions per shape. */
+int32_t rm_conv_circular_convolve_3d_f32(const float *x, size_t nx, const size_t *shape, const float *k, size_t nk, const size_t *k_shape, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `convolve_3d`; row-major samples, three dimensions per shape. */
+int32_t rm_conv_convolve_3d(const double *x, size_t nx, const size_t *shape, const double *k, size_t nk, const size_t *k_shape, int32_t mode, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `convolve_3d`; row-major samples, three dimensions per shape. */
+int32_t rm_conv_convolve_3d_f32(const float *x, size_t nx, const size_t *shape, const float *k, size_t nk, const size_t *k_shape, int32_t mode, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `convolve_3d_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_convolve_3d_u(const double *x, size_t nx, const size_t *shape, const double *k, size_t nk, const size_t *k_shape, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `convolve_3d_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_convolve_3d_u_f32(const float *x, size_t nx, const size_t *shape, const float *k, size_t nk, const size_t *k_shape, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, int32_t mode, float *out_std, size_t nout_std, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Workspace in `uint64_t` words, including aligned result staging for `convolve_exact`. */
+int32_t rm_conv_exact_scratch_len(size_t nx, size_t nk, size_t *out, RmConvErrorDetail *detail);
+/* Exact i64 convolution; result = `out_hi * 2^64 + out_lo`. No floating conversion. */
+int32_t rm_conv_convolve_exact(const int64_t *x, size_t nx, const int64_t *k, size_t nk, uint64_t *scratch, size_t nscratch, uint64_t *out_lo, int64_t *out_hi, size_t nout, size_t *written, RmConvErrorDetail *detail);
 /* Return the low-byte error kind. */
 int32_t rm_conv_error_kind(int32_t code);
 /* Return a static NUL-terminated kind name. */

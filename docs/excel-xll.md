@@ -185,3 +185,48 @@ circular_correlate: 1 1.75 2.5 2.25
 wiener_deconvolve: 0.5 1 1.5 2
 convolve: #NUM!
 ```
+
+
+## Standard uncertainties, volumes and exact integers
+
+The following functions extend the C library interface. Ranges contain real samples;
+`std_dev` and `std_dev_k` contain one standard uncertainty for all samples or one per sample,
+in the corresponding input unit. Each value must be finite and nonnegative.
+Sample errors are independent. Each `_U` result spills two rows: values first, then
+standard uncertainties in the same output unit. The value row has the same bits as the
+base function. Linear propagation is exact; GCV uses a first derivative approximation.
+For deconvolution, the kernel and regularisation are fixed and the result does not include
+regularisation bias. L-curve calls append a row holding the selected lambda.
+Shapes are three positive integer dimensions; volumes are flattened in row-major order.
+Modes are 0 full, 1 same and 2 valid. Length results are counts without a physical unit.
+Convolution outputs have signal units times kernel units. Recovered samples have signal
+units divided by kernel units; lambda has squared kernel units.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `CONV.U_WORK_LEN` | `nx, nk, mode` | Buffer length in samples; exact_scratch_len counts uint64 words. |
+| `CONV.EXACT_SCRATCH_LEN` | `nx, nk` | Buffer length in samples; exact_scratch_len counts uint64 words. |
+| `CONV.CONVOLVE_U` | `x, k, std_dev, std_dev_k, mode` | Sample values and standard uncertainties. |
+| `CONV.CORRELATE_U` | `x, k, std_dev, std_dev_k, mode` | Sample values and standard uncertainties. |
+| `CONV.FFTCONVOLVE_U` | `x, k, std_dev, std_dev_k, mode` | Sample values and standard uncertainties. |
+| `CONV.FFTCORRELATE_U` | `x, k, std_dev, std_dev_k, mode` | Sample values and standard uncertainties. |
+| `CONV.OACONVOLVE_U` | `x, k, std_dev, std_dev_k, mode` | Sample values and standard uncertainties. |
+| `CONV.OACORRELATE_U` | `x, k, std_dev, std_dev_k, mode` | Sample values and standard uncertainties. |
+| `CONV.CIRCULAR_CONVOLVE_U` | `x, k, std_dev, std_dev_k` | Sample values and standard uncertainties. |
+| `CONV.CIRCULAR_CORRELATE_U` | `x, k, std_dev, std_dev_k` | Sample values and standard uncertainties. |
+| `CONV.WIENER_DECONVOLVE_U` | `y, k, snr, std_dev` | Sample values and standard uncertainties. |
+| `CONV.WIENER_DECONVOLVE_NSR_U` | `y, k, nsr, std_dev` | Sample values and standard uncertainties. |
+| `CONV.TIKHONOV_LCURVE_U` | `y, k, std_dev` | Sample values and standard uncertainties. |
+| `CONV.TIKHONOV_LCURVE` | `y, k` | Samples. |
+| `CONV.TIKHONOV_GCV_U` | `y, k, lambda, std_dev` | Sample values and standard uncertainties. |
+| `CONV.OUTPUT_LEN_3D` | `shape, k_shape, mode` | Buffer length in samples; exact_scratch_len counts uint64 words. |
+| `CONV.U3_WORK_LEN` | `shape, k_shape, mode` | Buffer length in samples; exact_scratch_len counts uint64 words. |
+| `CONV.CIRCULAR_CONVOLVE_3D` | `x, shape, k, k_shape` | Samples. |
+| `CONV.CONVOLVE_3D` | `x, shape, k, k_shape, mode` | Samples. |
+| `CONV.CONVOLVE_3D_U` | `x, shape, k, k_shape, std_dev, std_dev_k, mode` | Sample values and standard uncertainties. |
+| `CONV.CONVOLVE_EXACT` | `x, k` | Two rows of exact decimal strings: signed high limb, unsigned low limb. Value = high * 2^64 + low. Inputs are int64 decimal strings or exact integers within ±(2^53 - 1). |
+
+For example, put 2 in A1, 3 in B1, 0.5 in C1 and 0 in D1.
+`=CONV.CONVOLVE_U(A1,B1,C1,D1,0)` returns 6 in its first row and 1.5 in
+its second row: the value with its standard uncertainty.
+
