@@ -2,7 +2,7 @@ function [result, err] = output_len_3d(shape, k_shape, mode)
 % OUTPUT_LEN_3D Call the C output_len_3d function.
 %   result = ricemath.conv.output_len_3d(shape, k_shape, mode)
 %   Inputs: full real vectors; rows, k_rows, axis, mode, block, iterations are scalars.
-%   lens and shape contain integer lengths; shape has two entries; axis is zero-based.
+%   lens and shape contain integer lengths; shape and k_shape have three entries; axis is zero-based.
 %   Output: column vector, single if any input is single; GCV returns a scalar.
 %   Work buffers are private; FIR history starts at zero on every call.
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.

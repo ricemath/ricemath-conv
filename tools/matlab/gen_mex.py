@@ -231,6 +231,17 @@ def vector_adapter(name: str, params: list[str]) -> tuple[str, str, int]:
         "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
         + COPYRIGHT
         + f"\n    [result, err] = ricemath_conv_call(nargout, '{name}', {{{arguments}}});\nend\n")
+    if "3d" in name or name == "u3_work_len":
+        wrapper = wrapper.replace("shape has two entries", "shape and k_shape have three entries")
+    if name.endswith("_u"):
+        wrapper = wrapper.replace("%   Work buffers",
+                                  "%   Result fields: values and std_dev; independent sample errors.\n"
+                                  "%   Work buffers")
+    if name == "convolve_exact":
+        wrapper = wrapper.replace("full real vectors", "full int64 vectors")
+        wrapper = wrapper.replace("%   Work buffers",
+                                  "%   Result fields: hi (int64), lo (uint64);\n"
+                                  "%   value = hi * 2^64 + lo.\n%   Work buffers")
     header = (ROOT / "capi/include/ricemath_conv.h").read_text()
     if f"rm_conv_{name}_u(" in header:
         wrapper = optional_wrapper(name, inputs, wrapper)
@@ -241,10 +252,11 @@ def vector_adapter(name: str, params: list[str]) -> tuple[str, str, int]:
                                 else (("", "double", "RmConvComplex"),
                                       ("_f32", "float", "RmConvComplex_f32")))]
     narrow = name if name == "convolve_exact" else f"{name}_f32"
+    dispatch = (f"vector_{name}(a, failure)" if name == "convolve_exact" else
+                f"single ? vector_{narrow}(a, failure) : vector_{name}(a, failure)")
     bodies.append(f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single, "
                   "RmConvErrorDetail *failure) {\n"
-                  f"    (void)single; return single ? vector_{narrow}(a, failure) "
-                  f": vector_{name}(a, failure);\n}}\n")
+                  f"    (void)single; return {dispatch};\n}}\n")
     return "".join(bodies), wrapper, len(inputs)
 
 
@@ -271,6 +283,10 @@ def optional_wrapper(name: str, inputs: list[tuple[str, str]], wrapper: str) -> 
                  "        end\n")
     body += (f"        [result, err] = ricemath_conv_call(nargout, '{name}_u', {{{call}}});\n"
              "        return;\n    end\n")
+    wrapper = wrapper.replace("%   Work buffers",
+                              "%   Optional std_dev: scalar or one per sample; finite, nonnegative.\n"
+                              "%   Returns values and std_dev; sample errors are independent.\n"
+                              "%   Work buffers")
     return wrapper.replace("    [result, err] =", body + "    [result, err] =", 1)
 
 
@@ -312,12 +328,13 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                 for i, (kind, _) in enumerate(inputs)]
         call = ", ".join([*args, "&value", "detail"])
         narrow = name if name == "exact_scratch_len" else f"{name}_f32"
+        invocation = (f"rm_conv_{name}({call})" if name == "exact_scratch_len" else
+                      f"single ? rm_conv_{narrow}({call}) : rm_conv_{name}({call})")
         adapters.append(
             f"static int32_t call_{name}(const double *a, bool single, "
             "double *out, RmConvErrorDetail *detail) {\n"
             f"    {output_type} value = 0;\n"
-            f"    int32_t code = single ? rm_conv_{narrow}({call}) "
-            f": rm_conv_{name}({call});\n"
+            f"    (void)single; int32_t code = {invocation};\n"
             "    *out = (double)value;\n    return code;\n}\n")
         entries.append(f'    {{"{name}", {len(inputs)}, call_{name}, NULL}},\n')
         arguments = ", ".join(item[1] for item in inputs)
