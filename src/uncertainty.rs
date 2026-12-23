@@ -54,6 +54,16 @@ pub struct StdDevs<'a, S> {
     pub std_dev_k: &'a [S],
 }
 
+/// Gives the size of the work space that the `_u` functions need. Call it before reserving the
+/// real work buffer.
+///
+/// # How it fits
+///
+/// Use this before [`convolve_u`](crate::uncertainty::convolve_u) or
+/// [`correlate_u`](crate::uncertainty::correlate_u). Circular forms use the separate work count
+/// stated in their inputs. Read about [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
+///
 /// Length of the `work` slice of the convolution and correlation `_u` functions.
 ///
 /// # Errors
@@ -138,6 +148,15 @@ where
     Ok(nout)
 }
 
+/// Combines nearby measurements with your chosen weights and gives the uncertainty of each
+/// output. Use it when the measurements have known independent uncertainties.
+///
+/// # How it fits
+///
+/// Use [`convolve`](crate::direct::convolve) when uncertainties are not needed. Reserve real work
+/// space with [`u_work_len`](crate::uncertainty::u_work_len). Read about [Propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
+///
 /// Direct convolution and its output uncertainty. Returns the output length.
 ///
 /// # Errors
@@ -157,6 +176,15 @@ pub fn convolve_u<S: Sample<Real = S> + Float>(
     })
 }
 
+/// Shows where a known pattern matches your measurements and gives the uncertainty of each
+/// output. Use it when the measurements have known independent uncertainties.
+///
+/// # How it fits
+///
+/// Use [`correlate`](crate::direct::correlate) when uncertainties are not needed. Reserve real
+/// work space with [`u_work_len`](crate::uncertainty::u_work_len). Read about [Propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
+///
 /// Direct correlation and its output uncertainty. Returns the output length.
 ///
 /// # Errors
@@ -176,6 +204,16 @@ pub fn correlate_u<S: Sample<Real = S> + Float>(
     })
 }
 
+/// Applies your filter to a whole signal with a fast transform and gives the uncertainty of each
+/// output. Use it when the measurements have known independent uncertainties.
+///
+/// # How it fits
+///
+/// Use [`fftconvolve`](crate::fftconv::fftconvolve) when uncertainties are not needed. Reserve
+/// real work space with [`u_work_len`](crate::uncertainty::u_work_len). Read about [Propagation
+/// of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English
+/// Wikipedia.
+///
 /// FFT convolution and its output uncertainty (the three terms by FFT).
 ///
 /// # Errors
@@ -196,6 +234,16 @@ pub fn fftconvolve_u<S: Sample<Real = S> + Float>(
     })
 }
 
+/// Compares a pattern with a whole signal with a fast transform and gives the uncertainty of each
+/// output. Use it when the measurements have known independent uncertainties.
+///
+/// # How it fits
+///
+/// Use [`fftcorrelate`](crate::fftconv::fftcorrelate) when uncertainties are not needed. Reserve
+/// real work space with [`u_work_len`](crate::uncertainty::u_work_len). Read about [Propagation
+/// of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English
+/// Wikipedia.
+///
 /// FFT correlation and its output uncertainty. Not part of the task list, but the same rule.
 ///
 /// # Errors
@@ -216,6 +264,16 @@ pub fn fftcorrelate_u<S: Sample<Real = S> + Float>(
     })
 }
 
+/// Filters a long record in smaller pieces and gives the uncertainty of each output. Use it when
+/// the measurements have known independent uncertainties.
+///
+/// # How it fits
+///
+/// Use [`oaconvolve`](crate::overlap_add::oaconvolve) when uncertainties are not needed. Reserve
+/// real work space with [`u_work_len`](crate::uncertainty::u_work_len). Read about [Propagation
+/// of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English
+/// Wikipedia.
+///
 /// Overlap-add convolution and its output uncertainty.
 ///
 /// # Errors
@@ -236,6 +294,16 @@ pub fn oaconvolve_u<S: Sample<Real = S> + Float>(
     })
 }
 
+/// Searches a long record for a short pattern in smaller pieces and gives the uncertainty of each
+/// output. Use it when the measurements have known independent uncertainties.
+///
+/// # How it fits
+///
+/// Use [`oacorrelate`](crate::overlap_add::oacorrelate) when uncertainties are not needed.
+/// Reserve real work space with [`u_work_len`](crate::uncertainty::u_work_len). Read about
+/// [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on
+/// English Wikipedia.
+///
 /// Overlap-add correlation and its output uncertainty.
 ///
 /// # Errors
@@ -256,6 +324,15 @@ pub fn oacorrelate_u<S: Sample<Real = S> + Float>(
     })
 }
 
+/// Filters a repeating record and gives the uncertainty of each output. Use it when the
+/// measurements have known independent uncertainties.
+///
+/// # How it fits
+///
+/// Use [`circular_convolve`](crate::circular::circular_convolve) when uncertainties are not
+/// needed. Reserve the work count stated below for the circular form. Read about [Propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
+///
 /// Circular convolution and its output uncertainty; `work` needs `3 x.len() + 2 k.len()`.
 ///
 /// # Errors
@@ -274,6 +351,15 @@ pub fn circular_convolve_u<S: Sample<Real = S> + Float>(
     })
 }
 
+/// Finds pattern matches in a repeating record and gives the uncertainty of each output. Use it
+/// when the measurements have known independent uncertainties.
+///
+/// # How it fits
+///
+/// Use [`circular_correlate`](crate::circular::circular_correlate) when uncertainties are not
+/// needed. Reserve the work count stated below for the circular form. Read about [Propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
+///
 /// Circular correlation and its output uncertainty; `work` needs `3 x.len() + 2 k.len()`.
 ///
 /// # Errors
@@ -330,6 +416,16 @@ where
     Ok(n)
 }
 
+/// Estimates a record before a known filter changed it and gives the uncertainty of each output.
+/// Use it when the measurements have known independent uncertainties.
+///
+/// # How it fits
+///
+/// Use [`wiener_deconvolve`](crate::wiener::wiener_deconvolve) for the value-only estimate.
+/// [`wiener_scratch_len`](crate::mode::wiener_scratch_len) sizes the complex scratch in addition
+/// to the real work buffer. Read about [Propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
+///
 /// Wiener deconvolution and its output uncertainty from the uncertainty `std_dev` of `y`.
 /// `work` needs `2 y.len()`; `out_std` needs `y.len()`. The kernel and `snr` have no uncertainty.
 ///
@@ -360,6 +456,17 @@ pub fn wiener_deconvolve_u<S: Sample<Real = S> + Float>(
     )
 }
 
+/// Estimates a record before filtering with a different noise level for each frequency and gives
+/// the uncertainty of each output. Use it when the measurements have known independent
+/// uncertainties.
+///
+/// # How it fits
+///
+/// Use [`wiener_deconvolve_nsr`](crate::wiener::wiener_deconvolve_nsr) for the value-only
+/// estimate. [`wiener_scratch_len`](crate::mode::wiener_scratch_len) sizes the complex scratch in
+/// addition to the real work buffer. Read about [Propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
+///
 /// Wiener deconvolution with a noise-to-signal ratio for each bin, and its output uncertainty.
 ///
 /// # Errors
@@ -388,6 +495,16 @@ pub fn wiener_deconvolve_nsr_u<S: Sample<Real = S> + Float>(
     )
 }
 
+/// Scores a smoothing setting and estimates the uncertainty of that score. Use it to compare
+/// settings when measurement errors are known.
+///
+/// # How it fits
+///
+/// Use [`tikhonov_gcv`](crate::wiener::tikhonov_gcv) for a score alone.
+/// [`wiener_deconvolve_u`](crate::uncertainty::wiener_deconvolve_u) instead returns recovered
+/// samples and their uncertainties. Read about [propagation of
+/// uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English Wikipedia.
+///
 /// The Tikhonov GCV score and its standard uncertainty by the first derivative.
 /// The score is `num / tr^2` with `num = y^T M y`, `M` circulant with the symbol `r_f^2`
 /// (`r_f = lambda / (|K_f|^2 + lambda)`); the gradient is `2 n M y / tr^2` (the DFT is not normalised), and

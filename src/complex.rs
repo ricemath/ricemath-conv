@@ -24,12 +24,30 @@ impl<T: Float> Complex<T> {
         im: T::ZERO,
     };
 
+    /// Makes a number with two parts. Use it to supply a complex sample.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Sample::to_complex`](crate::sample::Sample::to_complex) to convert an existing
+    /// sample. [`Complex::abs`](crate::complex::Complex::abs) then measures its magnitude. Read
+    /// about [complex number](https://en.wikipedia.org/wiki/Complex_number) on English Wikipedia.
+    ///
     /// The complex number `re + i im`.
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
 
+    /// Changes the direction of the imaginary part. Use it when a complex pattern needs its
+    /// conjugate.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`correlate`](crate::direct::correlate) when the library should conjugate pattern
+    /// weights for you. [`Sample::conj`](crate::sample::Sample::conj) also accepts real samples.
+    /// Read about [complex conjugation](https://en.wikipedia.org/wiki/Complex_conjugate) on
+    /// English Wikipedia.
+    ///
     /// The complex conjugate `re - i im`.
     #[must_use]
     pub fn conj(self) -> Self {
@@ -39,6 +57,15 @@ impl<T: Float> Complex<T> {
         }
     }
 
+    /// Changes the size of a complex sample by a real factor. Use it to change the sample gain.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Sample::scale`](crate::sample::Sample::scale) for either real or complex samples.
+    /// [`Complex::abs`](crate::complex::Complex::abs) measures the resulting size. Read about
+    /// [scalar multiplication](https://en.wikipedia.org/wiki/Scalar_multiplication) on English
+    /// Wikipedia.
+    ///
     /// The product with a real factor: `(re s, im s)`.
     #[must_use]
     pub fn scale(self, s: T) -> Self {
@@ -48,18 +75,48 @@ impl<T: Float> Complex<T> {
         }
     }
 
+    /// Tells you the squared size of a complex number. Use it when you need a power-like value.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Complex::abs`](crate::complex::Complex::abs) when you need the magnitude with safer
+    /// intermediate range. [`Float::sqrt`](crate::float::Float::sqrt) converts a representable
+    /// squared size to a size. Read about [complex
+    /// magnitude](https://en.wikipedia.org/wiki/Absolute_value#Complex_numbers) on English
+    /// Wikipedia.
+    ///
     /// `re^2 + im^2` (plain arithmetic; it can overflow where the modulus does not).
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
     }
 
+    /// Tells you the size of a complex number without its direction. Use it to compare sample
+    /// sizes.
+    ///
+    /// # How it fits
+    ///
+    /// Compare [`Complex::norm_sqr`](crate::complex::Complex::norm_sqr) when a squared magnitude
+    /// is sufficient. [`Sample::modulus`](crate::sample::Sample::modulus) also handles real
+    /// samples. Read about [hypotenuse](https://en.wikipedia.org/wiki/Hypot) on English
+    /// Wikipedia.
+    ///
     /// The modulus `|z|` by `libm::hypot` (no overflow of the squares).
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
     }
 
+    /// Checks whether both parts can describe finite measurements. Use it before a calculation
+    /// that must exclude invalid numbers.
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Float::is_finite`](crate::float::Float::is_finite) for one real value.
+    /// [`Sample::is_finite`](crate::sample::Sample::is_finite) accepts either sample kind. Read
+    /// about [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on English
+    /// Wikipedia.
+    ///
     /// True when both parts are finite.
     #[must_use]
     pub fn is_finite(self) -> bool {

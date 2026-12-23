@@ -90,6 +90,15 @@ fn source(t: usize, j: usize, n: usize, wrap: bool) -> Option<usize> {
     }
 }
 
+/// Filters a block of values whose opposite faces join. Use it for a repeating volume.
+///
+/// # How it fits
+///
+/// Use [`convolve_3d`](crate::volume::convolve_3d) when opposite faces must remain separate.
+/// [`circular_convolve_2d`](crate::circular::circular_convolve_2d) handles a repeating surface.
+/// Read about [circular convolution](https://en.wikipedia.org/wiki/Circular_convolution) on
+/// English Wikipedia.
+///
 /// Circular convolution of the row-major `x` (`shape`) with `k` (`k_shape`, zero padded):
 /// `out[t] = sum_j k[j] x[(t - j) mod shape]`. Writes `shape` outputs and returns their number.
 ///
@@ -141,6 +150,15 @@ fn out_shape(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<[usiz
     ])
 }
 
+/// Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
+///
+/// # How it fits
+///
+/// Use this before [`convolve_3d`](crate::volume::convolve_3d).
+/// [`output_len`](crate::mode::output_len) provides the rule applied to each axis. Read about
+/// [Discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on
+/// English Wikipedia.
+///
 /// Length of the output of [`convolve_3d`].
 ///
 /// # Errors
@@ -152,6 +170,15 @@ pub fn output_len_3d(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Resu
         .ok_or_else(too_large)
 }
 
+/// Filters a block of values in three directions. Use it for a volume of measurements.
+///
+/// # How it fits
+///
+/// Use [`output_len_3d`](crate::volume::output_len_3d) to reserve the result.
+/// [`convolve_3d_u`](crate::volume::convolve_3d_u) also returns its uncertainty. Read about
+/// [discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on
+/// English Wikipedia.
+///
 /// Linear convolution in three dimensions with the mode rule of each axis (see the module
 /// text). Writes the row-major output and returns its length [`output_len_3d`].
 ///
@@ -198,6 +225,15 @@ pub fn convolve_3d<S: Sample>(
     Ok(total)
 }
 
+/// Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
+///
+/// # How it fits
+///
+/// Use this before [`convolve_3d_u`](crate::volume::convolve_3d_u).
+/// [`output_len_3d`](crate::volume::output_len_3d) sizes the value and uncertainty outputs. Read
+/// about [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty)
+/// on English Wikipedia.
+///
 /// Length of the `work` slice of [`convolve_3d_u`].
 ///
 /// # Errors
@@ -245,6 +281,16 @@ pub(crate) fn clamp_sqrt<S: Sample<Real = S> + Float>(v: S) -> S {
     }
 }
 
+/// Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when
+/// each sample has a known uncertainty.
+///
+/// # How it fits
+///
+/// Use [`u3_work_len`](crate::volume::u3_work_len) to reserve work space.
+/// [`convolve_3d`](crate::volume::convolve_3d) returns only the values. Read about [Propagation
+/// of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) on English
+/// Wikipedia.
+///
 /// Three-dimensional convolution and its output standard uncertainty (real samples).
 /// `sd.std_dev` and `sd.std_dev_k` hold one value or one value for each sample; errors are
 /// independent. Writes `out` and `out_std`, returns the output length.

@@ -37,7 +37,7 @@ fn public_functions_explain_use_and_link_related_calls() {
             if public || trait_method {
                 count += 1;
                 let intro = docs.split("\n\n").next().unwrap_or_default();
-                assert!(intro.contains(". "), "{}: {line}: plain introduction", path.display());
+                assert!(intro.replace('\n', " ").contains(". "), "{}: {line}: plain introduction", path.display());
                 let fits = docs.split_once("# How it fits\n").map_or("", |(_, rest)| {
                     rest.split("\n\n").next().unwrap_or_default()
                 });

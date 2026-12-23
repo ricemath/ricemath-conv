@@ -59,6 +59,17 @@ fn run<S: Sample>(
     Ok(n)
 }
 
+/// Combines nearby measurements with your chosen weights. Use it to smooth a record or apply a
+/// known filter.
+///
+/// # How it fits
+///
+/// Use [`output_len`](crate::mode::output_len) first to reserve the result. For long inputs,
+/// compare [`fftconvolve`](crate::fftconv::fftconvolve) or let
+/// [`convolve_auto`](crate::auto::convolve_auto) choose. Read about [discrete
+/// convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English
+/// Wikipedia.
+///
 /// Linear convolution of the signal `x` with the kernel `k` by direct sums; writes the outputs
 /// of `mode` into `out[..n]` and returns `n` (`crate::mode::output_len`).
 ///
@@ -84,6 +95,16 @@ pub fn convolve<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S]) -> Resul
     run(x, k, mode, out, false)
 }
 
+/// Shows where a known pattern matches your measurements. Use it to compare the pattern at each
+/// possible shift.
+///
+/// # How it fits
+///
+/// Use [`output_len`](crate::mode::output_len) to size the result.
+/// [`fftcorrelate`](crate::fftconv::fftcorrelate) computes the same mathematical scores with
+/// different rounding. Read about
+/// [cross-correlation](https://en.wikipedia.org/wiki/Cross-correlation) on English Wikipedia.
+///
 /// Linear correlation of the signal `x` with the kernel `k` by direct sums:
 /// `convolve(x, reverse(conj(k)))`; writes the outputs of `mode` into `out[..n]` and returns
 /// `n`.

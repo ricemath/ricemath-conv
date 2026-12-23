@@ -87,6 +87,17 @@ fn run<S: Sample>(
     Ok(n)
 }
 
+/// Filters a long record in smaller pieces. Use it when the filter is short compared with the
+/// record.
+///
+/// # How it fits
+///
+/// Use [`oa_block_len`](crate::mode::oa_block_len) and
+/// [`oa_scratch_len`](crate::mode::oa_scratch_len) to plan work space.
+/// [`fftconvolve`](crate::fftconv::fftconvolve) instead transforms the whole record at once. Read
+/// about [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) on
+/// English Wikipedia.
+///
 /// Linear convolution: full output `t` is `sum_j k[j] x[t - j]`, evaluated by overlap-add.
 /// Writes the mode window into `out[..n]` and returns `n`; see the module's norm bound.
 ///
@@ -123,6 +134,16 @@ pub fn oaconvolve<S: Sample>(
     run(x, k, mode, out, scratch, false)
 }
 
+/// Searches a long record for a short pattern in smaller pieces. Use it to avoid one transform of
+/// the whole record.
+///
+/// # How it fits
+///
+/// Reserve work space with [`oa_scratch_len`](crate::mode::oa_scratch_len).
+/// [`correlate`](crate::direct::correlate) provides direct sums when small scores need individual
+/// accuracy. Read about [overlap-add
+/// method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) on English Wikipedia.
+///
 /// Linear correlation by overlap-add: `oaconvolve(x, reverse(conj(k)))` bit for bit.
 /// Full output `t` is `sum_j conj(k[k.len() - 1 - j]) x[t - j]`.
 /// Writes the mode window into `out[..n]` and returns `n`.
