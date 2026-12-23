@@ -251,7 +251,7 @@ def _complex_call(
         skr, ski = components(sdk, len(k), "std_dev_k")
         vxr, vxi, vkr, vki = [[v * v for v in s] for s in (sxr, sxi, skr, ski)]
 
-        def sq(v: Sequence[float]) -> list[float]:
+        def sq(v: Iterable[float]) -> list[float]:
             return [a * a for a in v]
 
         def add(a: Sequence[float], b: Sequence[float]) -> list[float]:
