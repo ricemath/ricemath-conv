@@ -1,0 +1,189 @@
+package conv
+
+import (
+	"context"
+	"math"
+	"math/big"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+// Runtime comparison with the Rust reference; no generated fixture is changed.
+const measuredReference = `
+use ricemath_conv::{Complex,Mode};
+use ricemath_conv::uncertainty::*;
+macro_rules! run {
+ ($t:ty) => {{
+ let x:Vec<$t>=(0..73).map(|i| (i%11) as $t-4.25).collect();
+ let k:Vec<$t>=(0..5).map(|i| i as $t-1.5).collect();
+ let sx:Vec<$t>=(0..73).map(|i| (i%3+1) as $t/16.0).collect();
+ let sk:Vec<$t>=(0..5).map(|i| (i%2+1) as $t/32.0).collect();
+ for (mi,m) in [Mode::Full,Mode::Same,Mode::Valid].into_iter().enumerate() {
+ for fi in 0..8 {
+ if fi>=6 && mi!=0 {continue}
+ let n=if fi>=6 {x.len()} else {ricemath_conv::output_len(x.len(),k.len(),m).unwrap()};
+ let mut o=vec![0.0;n];let mut s=vec![0.0;n];
+ let mut w=vec![0.0;2*x.len()+2*k.len()+n];
+ let mut sc=vec![Complex::ZERO;ricemath_conv::fft_scratch_len(x.len(),k.len()).unwrap()];
+ let sd=StdDevs{std_dev:&sx,std_dev_k:&sk};
+ match fi {
+ 0=>convolve_u(&x,&k,sd,m,&mut o,&mut s,&mut w),
+ 1=>correlate_u(&x,&k,sd,m,&mut o,&mut s,&mut w),
+ 2=>fftconvolve_u(&x,&k,sd,m,&mut o,&mut s,&mut w,&mut sc),
+ 3=>fftcorrelate_u(&x,&k,sd,m,&mut o,&mut s,&mut w,&mut sc),
+ 4=>oaconvolve_u(&x,&k,sd,m,&mut o,&mut s,&mut w,&mut sc),
+ 5=>oacorrelate_u(&x,&k,sd,m,&mut o,&mut s,&mut w,&mut sc),
+ 6=>circular_convolve_u(&x,&k,sd,&mut o,&mut s,&mut w),
+ _=>circular_correlate_u(&x,&k,sd,&mut o,&mut s,&mut w)
+ }.unwrap();
+ for i in 0..n {println!("{} {} {} {} {} {}",stringify!($t),fi,mi,i,o[i],s[i]);}
+ }
+ }
+ }};
+}
+fn main(){
+ run!(f64);run!(f32);
+ for nk in [31,32,33,70] {
+ let x:Vec<i64>=(0..107).map(|i| (i%7-3)*(1_i64<<51)).collect();
+ let k:Vec<i64>=(0..nk).map(|i| (i as i64%5-2)*(1_i64<<49)).collect();
+ let mut o=vec![0_i128;x.len()+k.len()-1];
+ let mut s=vec![0;ricemath_conv::exact::exact_scratch_len(x.len(),k.len()).unwrap()];
+ ricemath_conv::exact::convolve_exact(&x,&k,&mut o,&mut s).unwrap();
+ for (i,v) in o.iter().enumerate(){println!("i128 {} 0 {} {} 0",nk,i,v);}
+ }
+}
+`
+
+func referenceOutput(t *testing.T) string {
+	t.Helper()
+	root := filepath.Dir(repoPath(t, "Cargo.toml"))
+	if _, err := exec.LookPath("cargo"); err != nil {
+		t.Skip("Rust reference requires cargo")
+	}
+	dir := t.TempDir()
+
+	src := filepath.Join(dir, "reference.rs")
+	if err := os.WriteFile(src, []byte(measuredReference), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	manifest := "[package]\nname=\"conv-reference\"\nversion=\"0.0.0\"\nedition=\"2024\"\n[[bin]]\nname=\"conv-reference\"\npath=\"reference.rs\"\n[dependencies]\nricemath-conv={path=" + strconv.Quote(root) + "}\n"
+	manifestPath := filepath.Join(dir, "Cargo.toml")
+	if err := os.WriteFile(manifestPath, []byte(manifest), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	//nolint:gosec // Arguments are fixed offline options and a private temporary test manifest.
+	build := exec.CommandContext(ctx, "cargo", "run", "--quiet", "--offline", "-j", "2", "--manifest-path", manifestPath, "--target-dir", filepath.Join(dir, "target"))
+	build.Dir = root
+	out, err := build.Output()
+	if err != nil {
+		t.Fatalf("Rust reference: %v", err)
+	}
+
+	return string(out)
+}
+
+func compareReference[T Float](t *testing.T, fields [][]string, kind string) {
+	t.Helper()
+	forms := measuredForms[T]()
+	for fi, f := range forms {
+		for mi, m := range []Mode{ModeFull, ModeSame, ModeValid} {
+			if f.circular && mi != 0 {
+				continue
+			}
+			x, k := make([]Real[T], 73), make([]Real[T], 5)
+			sd := StdDevs[T]{StdDev: make([]Real[T], 73), StdDevK: make([]Real[T], 5)}
+			for i := range x {
+				x[i].Value = T(float64(i%11) - 4.25)
+				sd.StdDev[i].Value = T(float64(i%3+1) / 16)
+			}
+			for i := range k {
+				k[i].Value = T(float64(i) - 1.5)
+				sd.StdDevK[i].Value = T(float64(i%2+1) / 32)
+			}
+			n := must(OutputLen(73, 5, m))
+			if f.circular {
+				n = 73
+			}
+			o, s, w := make([]Real[T], n), make([]Real[T], n), make([]Real[T], 2*73+2*5+int(n))
+			sc := make([]Complex[T], must(FftScratchLen(73, 5)))
+			if _, err := f.measured(x, k, sd, m, o, s, w, sc); err != nil {
+				t.Fatal(err)
+			}
+			count := 0
+			for _, r := range fields {
+				if r[0] != kind || r[1] != strconv.Itoa(fi) || r[2] != strconv.Itoa(mi) {
+					continue
+				}
+				i := must(strconv.Atoi(r[3]))
+				for j, got := range []T{o[i].Value, s[i].Value} {
+					want := num(r[j+4])
+					tol := 1e-12
+					if kind == "f32" {
+						tol = 2e-5
+					}
+					if math.Abs(float64(got)-want) > tol*(1+math.Abs(want)) {
+						t.Fatalf("%s/%s/%s/%d: %g vs %g", kind, f.name, m, i, got, want)
+					}
+				}
+				count++
+			}
+			if count != int(n) {
+				t.Fatalf("%s/%s: %d rows, want %d", kind, f.name, count, n)
+			}
+		}
+	}
+}
+
+func compareExactReference(t *testing.T, fields [][]string) {
+	t.Helper()
+	count := 0
+	for _, nk := range []int{31, 32, 33, 70} {
+		x, k := make([]int64, 107), make([]int64, nk)
+		for i := range x {
+			x[i] = int64(i%7-3) * (1 << 51)
+		}
+		for i := range k {
+			k[i] = int64(i%5-2) * (1 << 49)
+		}
+		out := make([]Int128, len(x)+len(k)-1)
+		scratch := make([]uint64, must(ExactScratchLen(uint(len(x)), uint(len(k)))))
+		if _, err := ConvolveExact(x, k, out, scratch); err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range fields {
+			if r[0] != "i128" || r[1] != strconv.Itoa(nk) {
+				continue
+			}
+			i := must(strconv.Atoi(r[3]))
+			want, ok := new(big.Int).SetString(r[4], 10)
+			if !ok || out[i].Big().Cmp(want) != 0 {
+				t.Fatalf("exact %d/%d: %v vs %s", nk, i, out[i].Big(), r[4])
+			}
+			count++
+		}
+	}
+	if count != 4*106+31+32+33+70 {
+		t.Fatalf("exact rows: %d", count)
+	}
+}
+
+func TestOneDimensionalRustReference(t *testing.T) {
+	var fields [][]string
+	for line := range strings.Lines(referenceOutput(t)) {
+		r := strings.Fields(line)
+		if len(r) != 6 {
+			t.Fatalf("reference row: %q", line)
+		}
+		fields = append(fields, r)
+	}
+	compareReference[float64](t, fields, "f64")
+	compareReference[float32](t, fields, "f32")
+	compareExactReference(t, fields)
+}
