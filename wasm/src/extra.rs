@@ -1,10 +1,10 @@
 //! Calls 31 to 51: the uncertainty (`_u`) functions, the L-curve, the 3-D functions, the exact
 //! integer convolution and the length helpers of those. The result list of a `_u` call is the
 //! values, then the standard uncertainties (equal lengths); see `wasm/README.md`.
-use super::{bad, core, czeros, emit, put, written, zeros, Fault, Num, Rd, Res};
+use super::{Fault, Num, Rd, Res, bad, core, czeros, emit, put, written, zeros};
 use ricemath_conv as c;
 use ricemath_conv::mode::{fft_scratch_len, oa_scratch_len, output_len, wiener_scratch_len};
-use ricemath_conv::uncertainty::{u_work_len, StdDevs};
+use ricemath_conv::uncertainty::{StdDevs, u_work_len};
 use ricemath_conv::volume::{output_len_3d, u3_work_len};
 use ricemath_conv::{Complex, Mode};
 
@@ -58,11 +58,11 @@ fn deconv_u<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
     };
     let ny = r.us()?;
     let nk = r.us()?;
-    let nnsr = if function == 40 { r.us()? } else { 0 };
+    let nsr_len = if function == 40 { r.us()? } else { 0 };
     let nsd = if function == 42 { 0 } else { r.us()? };
     let y = r.vec::<T>(ny)?;
     let k = r.vec::<T>(nk)?;
-    let nsr = r.vec::<T>(nnsr)?;
+    let nsr = r.vec::<T>(nsr_len)?;
     let sd = r.vec::<T>(nsd)?;
     let wl = core(wiener_scratch_len(ny))?.saturating_add(ny.saturating_mul(4));
     let mut scratch: Vec<Complex<T>> = czeros(wl)?;
@@ -111,24 +111,25 @@ fn deconv_u<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
             ))?;
             emit(out, &[score, s]);
         }
-        42 => {
-            let lambda = core(c::lcurve::tikhonov_lcurve(&y, &k, &mut buf, &mut scratch))?;
-            emit(out, &[lambda]);
-            written(out, &buf, ny);
-        }
         _ => {
-            let lambda = core(c::lcurve::tikhonov_lcurve_u(
-                &y,
-                &k,
-                &sd,
-                &mut buf,
-                &mut std,
-                &mut work,
-                &mut scratch,
-            ))?;
+            let lambda = if function == 42 {
+                core(c::lcurve::tikhonov_lcurve(&y, &k, &mut buf, &mut scratch))?
+            } else {
+                core(c::lcurve::tikhonov_lcurve_u(
+                    &y,
+                    &k,
+                    &sd,
+                    &mut buf,
+                    &mut std,
+                    &mut work,
+                    &mut scratch,
+                ))?
+            };
             emit(out, &[lambda]);
             written(out, &buf, ny);
-            written(out, &std, ny);
+            if function != 42 {
+                written(out, &std, ny);
+            }
         }
     }
     Ok(())
@@ -245,7 +246,7 @@ fn exact(r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()> {
     let mut scratch = vec![0_u64; words];
     let w = core(c::exact::convolve_exact(&x, &k, &mut buf, &mut scratch))?;
     for &v in buf.iter().take(w) {
-        let u = v.cast_unsigned();
+        let u = u128::from_le_bytes(v.to_le_bytes());
         for shift in [0_u32, 32, 64, 96] {
             let limb = u32::try_from((u >> shift) & 0xffff_ffff).or_else(|_| bad("limb"))?;
             out.push(f64::from(limb));

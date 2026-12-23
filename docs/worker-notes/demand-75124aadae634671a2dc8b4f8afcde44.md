@@ -4,3 +4,4 @@ Keep MATLAB unchanged; verify the already merged baseline addresses the mechanic
 Run focused JavaScript and Excel importer checks, then the offline project gate.
 Corrected shared JavaScript descriptions and documented optional uncertainty mappings; replaced the banned Excel wording. Next: focused replay and documentation tests.
 Documented each supported raw uncertainty operation through its JavaScript option overload, rather than listing supported operations as unavailable. The shared page checker passes.
+Verified MATLAB equals merged source head exactly. Gate passed page validation and then exposed formatting in retained wasm/src/extra.rs; applied crate formatter.
