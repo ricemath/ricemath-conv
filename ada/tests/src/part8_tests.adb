@@ -11,6 +11,7 @@ with Ricemath_Conv.Wiener;
 --  Part 8 tests: ports of tests/exact.rs and tests/lcurve.rs. The fixture
 --  files hold no row of convolve_exact, exact_scratch_len or
 --  tikhonov_lcurve, so there is no replay to run for these functions.
+
 package body Part8_Tests is
 
    use AUnit.Assertions;
@@ -42,7 +43,8 @@ package body Part8_Tests is
       for I in 0 .. X'Length - 1 loop
          for J in 0 .. K'Length - 1 loop
             V (I + J) :=
-              V (I + J) + Int_128 (X (X'First + I)) * Int_128 (K (K'First + J));
+              V (I + J)
+              + Int_128 (X (X'First + I)) * Int_128 (K (K'First + J));
          end loop;
       end loop;
       return V;
@@ -110,20 +112,19 @@ package body Part8_Tests is
    begin
       for N in 31 .. 34 loop
          Assert
-           (Equals_Definition (Numbers (N + 5, 9, 2**50), Numbers (N, 10, 2**50)),
+           (Equals_Definition
+              (Numbers (N + 5, 9, 2**50), Numbers (N, 10, 2**50)),
             "limit" & N'Image);
       end loop;
       Assert
-        (Equals_Definition
-           ([1 .. 40 => Int_64'First], [1 .. 40 => 1]),
+        (Equals_Definition ([1 .. 40 => Int_64'First], [1 .. 40 => 1]),
          "minimum");
       Assert
         (Equals_Definition ([1 .. 60 => Int_64'Last], [-1, 1]), "maximum");
    end Test_Exact_Edges;
 
    --  Given a result that can pass Int_128, then error x and no write.
-   procedure Test_Exact_Overflow
-     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   procedure Test_Exact_Overflow (T : in out AUnit.Test_Cases.Test_Case'Class)
    is
       pragma Unreferenced (T);
       X : constant Int_64_Array (1 .. 4) := [others => Int_64'Last];
@@ -201,6 +202,8 @@ package body Part8_Tests is
       package W is new Ricemath_Conv.Wiener (RT);
       package Ops is new Ricemath_Conv.Float_Ops (Real);
 
+      use type RT.Real_Array;
+
       N : constant := 64;
 
       type LArray is array (0 .. N - 1) of Long_Float;
@@ -230,7 +233,8 @@ package body Part8_Tests is
       begin
          for I in 0 .. N - 1 loop
             X (I) :=
-              (if I in 20 .. 29 then 1.0 else 0.0) + 0.5 * LF.Sin (0.2 * Long_Float (I));
+              (if I in 20 .. 29 then 1.0 else 0.0)
+              + 0.5 * LF.Sin (0.2 * Long_Float (I));
          end loop;
          for T in 0 .. N - 1 loop
             for J in 0 .. Kernel_Len - 1 loop
@@ -265,7 +269,10 @@ package body Part8_Tests is
             Im := 0.0;
             for T in 0 .. Len - 1 loop
                Ang :=
-                 -2.0 * Ada.Numerics.Pi * Long_Float (F * T mod N) / Long_Float (N);
+                 -2.0
+                 * Ada.Numerics.Pi
+                 * Long_Float (F * T mod N)
+                 / Long_Float (N);
                Re := Re + V (T) * LF.Cos (Ang);
                Im := Im + V (T) * LF.Sin (Ang);
             end loop;
@@ -296,7 +303,11 @@ package body Part8_Tests is
                Q := Q + W (F) * V * V / S (F);
                Q1 := Q1 + W (F) / S (F) * (-2.0 * U * V * V);
                Q2 :=
-                 Q2 + W (F) / S (F) * (-2.0) * (U * V * V * V - 2.0 * U * U * V * V);
+                 Q2
+                 + W (F)
+                   / S (F)
+                   * (-2.0)
+                   * (U * V * V * V - 2.0 * U * U * V * V);
             end if;
          end loop;
          declare
@@ -310,19 +321,21 @@ package body Part8_Tests is
       end Kappa;
 
       function Reference_Corner (Y, K : LArray) return Long_Float is
-         Wp    : constant Powers := Power (Y, N);
-         Sp    : constant Powers := Power (K, Kernel_Len);
-         Smax  : Long_Float := 0.0;
-         Best  : Long_Float := -Long_Float'Last;
-         At_T  : Long_Float := 0.0;
-         T     : Long_Float;
-         C     : Long_Float;
+         Wp   : constant Powers := Power (Y, N);
+         Sp   : constant Powers := Power (K, Kernel_Len);
+         Smax : Long_Float := 0.0;
+         Best : Long_Float := -Long_Float'Last;
+         At_T : Long_Float := 0.0;
+         T    : Long_Float;
+         C    : Long_Float;
       begin
          for S of Sp loop
             Smax := Long_Float'Max (Smax, S);
          end loop;
          for I in 0 .. 3999 loop
-            T := LF.Log (Smax) + (-12.0 + 12.0 * Long_Float (I) / 4000.0) * LF.Log (10.0);
+            T :=
+              LF.Log (Smax)
+              + (-12.0 + 12.0 * Long_Float (I) / 4000.0) * LF.Log (10.0);
             C := Kappa (Wp, Sp, T);
             if C > Best then
                Best := C;
@@ -403,14 +416,16 @@ package body Part8_Tests is
          Var    : array (0 .. N - 1) of Long_Float := [others => 0.0];
          Col    : RT.Real_Array (0 .. N - 1);
          E      : RT.Real_Array (0 .. N - 1);
-         Tol    : constant Long_Float := (if Real'Digits > 8 then 1.0e-9 else 1.0e-3);
+         Tol    : constant Long_Float :=
+           (if Real'Digits > 8 then 1.0e-9 else 1.0e-3);
       begin
          for I in Sd'Range loop
             Sd (I) := Real (0.01 + 0.001 * Long_Float (I));
          end loop;
          LC.Tikhonov_Lcurve (Y, K, Plain, S, R);
          LC.Tikhonov_Lcurve_U (Y, K, Sd, O, Sd_Out, Work, S, R2);
-         Assert (R.Ok and then R2.Ok and then R.Value = R2.Value, Name & " lambda");
+         Assert
+           (R.Ok and then R2.Ok and then R.Value = R2.Value, Name & " lambda");
          Assert (O = Plain, Name & " value part");
          for J in 0 .. N - 1 loop
             E := [others => 0.0];
@@ -418,7 +433,8 @@ package body Part8_Tests is
             W.Wiener_Deconvolve (E, K, 1.0 / R.Value, Col, S, Sr);
             for I in 0 .. N - 1 loop
                Var (I) :=
-                 Var (I) + Long_Float ((Col (I) * Sd (J)) * (Col (I) * Sd (J)));
+                 Var (I)
+                 + Long_Float ((Col (I) * Sd (J)) * (Col (I) * Sd (J)));
             end loop;
          end loop;
          for I in 0 .. N - 1 loop
@@ -429,7 +445,8 @@ package body Part8_Tests is
          end loop;
          LC.Tikhonov_Lcurve_U (Y, K, [0.0], O, Sd_Out, Work, S, R2);
          Assert
-           (R2.Ok and then (for all V of Sd_Out => V = 0.0), Name & " zero sd");
+           (R2.Ok and then (for all V of Sd_Out => V = 0.0),
+            Name & " zero sd");
          LC.Tikhonov_Lcurve_U (Y, K, [-1.0], O, Sd_Out, Work, S, R2);
          Want_Name (R2, "std_dev");
          LC.Tikhonov_Lcurve_U (Y, K, [Ops.NaN], O, Sd_Out, Work, S, R2);
@@ -461,7 +478,9 @@ package body Part8_Tests is
          end loop;
          LC.Tikhonov_Lcurve (Y, K, O, S, R);
          LC.Tikhonov_Lcurve (Yc, Kc, Oc, S, Rc);
-         Assert (R.Ok and then Rc.Ok and then R.Value = Rc.Value, Name & " complex");
+         Assert
+           (R.Ok and then Rc.Ok and then R.Value = Rc.Value,
+            Name & " complex");
       end Complex_Form;
 
    begin
@@ -491,7 +510,8 @@ package body Part8_Tests is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Test_Exact_Random'Access, "exact equals direct sum");
+      Register_Routine
+        (T, Test_Exact_Random'Access, "exact equals direct sum");
       Register_Routine (T, Test_Exact_Edges'Access, "exact edges");
       Register_Routine (T, Test_Exact_Overflow'Access, "exact i128 bound");
       Register_Routine (T, Test_Exact_Inputs'Access, "exact input rules");
