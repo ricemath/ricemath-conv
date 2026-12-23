@@ -130,3 +130,26 @@ signed high word and an unsigned low word of each signed 128-bit result.
 | `rm_conv_error_kind` | `int32_t code`; returns int32_t |
 | `rm_conv_error_kind_name` | `int32_t code`; returns const char * |
 | `rm_conv_version` | ; returns const char * |
+
+## Example with standard uncertainty
+
+```fortran
+program example
+  use, intrinsic :: iso_c_binding
+  use ricemath_conv_c
+  implicit none
+  real(c_double) :: x(3) = [1d0,2d0,3d0], k(2) = [1d0,2d0]
+  real(c_double) :: sx(1) = [0.125d0], sk(1) = [0d0]
+  real(c_double) :: out(4), sd(4), work(128)
+  integer(c_size_t) :: written
+  integer(c_int32_t) :: status
+  type(rm_detail) :: detail
+  status = rm_conv_convolve_u(x,3_c_size_t,k,2_c_size_t,sx,1_c_size_t, &
+      sk,1_c_size_t,0_c_int32_t,sd,4_c_size_t,work,128_c_size_t, &
+      out,4_c_size_t,written,detail)
+  if (status /= 0) error stop "invalid input"
+  print *, out(1), "+/-", sd(1)
+end program
+```
+
+This prints the value 1 with standard uncertainty 0.125.

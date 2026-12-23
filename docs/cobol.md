@@ -130,3 +130,21 @@ uses signed 64-bit inputs and high words, unsigned 64-bit low words and scratch.
 | `rm_conv_error_kind` | `int32_t code`; returns int32_t |
 | `rm_conv_error_kind_name` | `int32_t code`; returns const char * |
 | `rm_conv_version` | ; returns const char * |
+
+## Example with standard uncertainty
+
+`cobol/tests/uncertainty.cob` is a complete executable example. It sets
+`x = [1, 2, 3]`, `k = [1, 2]`, `std_dev = 0.125` and `std_dev_k = 0`.
+Set `RM-out` and `RM-out-std` to the addresses of four-element FLOAT-LONG
+arrays, then use:
+
+```cobol
+    perform rm-conv-convolve-u
+    if RM-STATUS not = 0 stop run returning 1 end-if
+    display ov(1) " +/- " sv(1)
+```
+
+This prints the value 1 with standard uncertainty 0.125. Link
+`cobol/src/float_args.c` with the C library: it adapts COBOL's promoted
+by-value floating arguments to the C f32 scalar parameters. Sample arrays
+remain f32 arrays. The copybook paragraphs select those adapters automatically.

@@ -63,6 +63,7 @@ main.
     if RM-STATUS not = 0 display "oacorrelate failed" stop run returning 1 end-if
     if function abs(sv(2) ** 2 - 0.078125) > 0.000000000001
         display "variance mismatch" stop run returning 1 end-if
+    display ov(1) " +/- " sv(1)
     move -1 to sx
     perform rm-conv-convolve-u
     if RM-STATUS = 0 or RM-DETAIL-FIELD(1:7) not = "std_dev"

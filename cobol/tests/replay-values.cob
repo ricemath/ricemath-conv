@@ -55,6 +55,7 @@
        01 CHECKS         PIC 9(9) VALUE 0.
        01 FAILS          PIC 9(9) VALUE 0.
        01 ZERO-SD USAGE COMP-2 VALUE 0.
+       01 ZERO-SD-K USAGE COMP-2 VALUE 0.
        01 STD-OUT.
           05 STD-VALUE USAGE COMP-2 OCCURS 140 TIMES.
        01 U-WORK.
@@ -135,7 +136,7 @@
                    BY REFERENCE XS BY VALUE NX
                    BY REFERENCE KS BY VALUE NK
                    BY REFERENCE ZERO-SD BY VALUE ONE-N
-                   BY REFERENCE ZERO-SD BY VALUE ONE-N MODE-I
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
                    BY REFERENCE STD-OUT BY VALUE NOUT
                    BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE OS BY VALUE NOUT
@@ -146,7 +147,7 @@
                    BY REFERENCE XS BY VALUE NX
                    BY REFERENCE KS BY VALUE NK
                    BY REFERENCE ZERO-SD BY VALUE ONE-N
-                   BY REFERENCE ZERO-SD BY VALUE ONE-N MODE-I
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
                    BY REFERENCE STD-OUT BY VALUE NOUT
                    BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE OS BY VALUE NOUT
@@ -157,7 +158,7 @@
                    BY REFERENCE XS BY VALUE NX
                    BY REFERENCE KS BY VALUE NK
                    BY REFERENCE ZERO-SD BY VALUE ONE-N
-                   BY REFERENCE ZERO-SD BY VALUE ONE-N MODE-I
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
                    BY REFERENCE STD-OUT BY VALUE NOUT
                    BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE RM-CONV-SCRATCH-TABLE BY VALUE NSCR
@@ -169,7 +170,7 @@
                    BY REFERENCE XS BY VALUE NX
                    BY REFERENCE KS BY VALUE NK
                    BY REFERENCE ZERO-SD BY VALUE ONE-N
-                   BY REFERENCE ZERO-SD BY VALUE ONE-N MODE-I
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
                    BY REFERENCE STD-OUT BY VALUE NOUT
                    BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE RM-CONV-SCRATCH-TABLE BY VALUE NSCR
@@ -181,7 +182,7 @@
                    BY REFERENCE XS BY VALUE NX
                    BY REFERENCE KS BY VALUE NK
                    BY REFERENCE ZERO-SD BY VALUE ONE-N
-                   BY REFERENCE ZERO-SD BY VALUE ONE-N MODE-I
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
                    BY REFERENCE STD-OUT BY VALUE NOUT
                    BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE RM-CONV-SCRATCH-TABLE BY VALUE NSCR
@@ -193,7 +194,7 @@
                    BY REFERENCE XS BY VALUE NX
                    BY REFERENCE KS BY VALUE NK
                    BY REFERENCE ZERO-SD BY VALUE ONE-N
-                   BY REFERENCE ZERO-SD BY VALUE ONE-N MODE-I
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N MODE-I
                    BY REFERENCE STD-OUT BY VALUE NOUT
                    BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE RM-CONV-SCRATCH-TABLE BY VALUE NSCR
@@ -221,7 +222,7 @@
                    BY REFERENCE XS BY VALUE NX
                    BY REFERENCE KS BY VALUE NK
                    BY REFERENCE ZERO-SD BY VALUE ONE-N
-                   BY REFERENCE ZERO-SD BY VALUE ONE-N
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N
                    BY REFERENCE STD-OUT BY VALUE NOUT
                    BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE OS BY VALUE NOUT
@@ -232,7 +233,7 @@
                    BY REFERENCE XS BY VALUE NX
                    BY REFERENCE KS BY VALUE NK
                    BY REFERENCE ZERO-SD BY VALUE ONE-N
-                   BY REFERENCE ZERO-SD BY VALUE ONE-N
+                   BY REFERENCE ZERO-SD-K BY VALUE ONE-N
                    BY REFERENCE STD-OUT BY VALUE NOUT
                    BY REFERENCE U-WORK BY VALUE WORK-N
                    BY REFERENCE OS BY VALUE NOUT

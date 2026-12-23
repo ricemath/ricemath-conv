@@ -26,7 +26,11 @@ test_that("Given independent errors, when every linear wrapper runs, then values
 })
 
 test_that("Given repository fixtures, when zero-uncertainty variants replay them, then value bits agree", {
-  rows <- fixtures("values.tsv")
+  dir <- Sys.getenv("RICEMATH_CONV_FIXTURES", test_path("..", "..", "..", "tests", "fixtures"))
+  lines <- readLines(file.path(dir, "values.tsv"))
+  rows <- read.delim(text = lines[!startsWith(lines, "#")], colClasses = "character", quote = "")
+  names(rows)[1] <- "fn"
+  values <- function(text) as.numeric(strsplit(text, ",", fixed = TRUE)[[1]])
   supported <- c("convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate", "circular_convolve", "circular_correlate")
   rows <- rows[rows$kind == "r" & rows$error == "-" & rows$fn %in% supported, ]
   for (i in seq_len(nrow(rows))) {
