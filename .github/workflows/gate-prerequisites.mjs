@@ -11,7 +11,7 @@ import test from 'node:test';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
 const tools = [
-  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'gnat', 'gnatcheck',
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'dotnet', 'g++', 'gcc', 'gnat', 'gnatcheck',
   'gnatformat', 'gnatprove', 'go', 'gofumpt', 'goimports', 'golangci-lint', 'gprbuild', 'gprls', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'nm',
   'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove', 'ruff',
   'python3', 'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc', 'eslint', 'prettier',
