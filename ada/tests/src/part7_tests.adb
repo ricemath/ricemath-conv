@@ -16,6 +16,9 @@ package body Part7_Tests is
    package RT is new Ricemath_Conv.Real_Types (Long_Float);
    package W is new Ricemath_Conv.Wiener (RT);
 
+   use type RT.Complex;
+   use type RT.Real_Array;
+
    package Ops is new Ricemath_Conv.Float_Ops (Long_Float);
 
    package LF renames Ada.Numerics.Long_Elementary_Functions;
