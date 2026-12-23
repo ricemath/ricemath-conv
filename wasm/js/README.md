@@ -104,6 +104,16 @@ const m = await load(bytes);
 | [`oaScratchLen`](#oascratchlen) | Tells you how much work space piece-by-piece filtering needs. |
 | [`streamScratchLen`](#streamscratchlen) | Tells you how much work space a stream filter needs. |
 | [`wienerScratchLen`](#wienerscratchlen) | Tells you how much work space transform-based signal recovery needs. |
+| [`tikhonovLcurve`](#tikhonovlcurve) | Picks the smoothing setting from the L-curve and recovers the record. |
+| [`convolve3d`](#convolve3d) | Filters a three-dimensional block. |
+| [`circularConvolve3d`](#circularconvolve3d) | Filters a three-dimensional block whose faces join. |
+| [`outputLen3d`](#outputlen3d) | Tells you the output size of a three-dimensional filter. |
+| [`uWorkLen`](#uworklen) | Tells you the work length of the uncertainty filters. |
+| [`u3WorkLen`](#u3worklen) | Tells you the work length of the three-dimensional uncertainty filter. |
+| [`exactScratchLen`](#exactscratchlen) | Tells you the work space of the exact integer convolution. |
+| [`convolveExact`](#convolveexact) | Convolves whole numbers with no rounding. |
+
+Uncertainty: read [Uncertainty](#uncertainty) below the function sections for `stdDev`, independence and propagation.
 
 ### `load`
 
@@ -1083,7 +1093,259 @@ console.log(JSON.stringify(m.f64.wienerScratchLen(8)));
 - **Method:** It counts two transform buffers and rotation factors.
 - **Single precision:** `m.f32.wienerScratchLen` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
 
-Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
+### `tikhonovLcurve`
+
+- **In plain words:** Chooses the smoothing setting `lambda` from the corner of the L-curve and recovers the record with it.
+
+- **Call:** `m.f64.tikhonovLcurve(y, k)` or `m.f64.tikhonovLcurve(y, k, { stdDev })`. TypeScript: `tikhonovLcurve(y: Samples, k: Samples, u?: StdDevOptions)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `y` | `number[]` | signal unit | observed signal | power-of-two length |
+  | `k` | `number[]` | none | kernel | not longer than `y` |
+  | `stdDev` | `number` or `number[]` | signal unit | optional standard uncertainty of each `y` sample | finite, not negative, one value or one per sample |
+- **Result:** `{ lambda, value }`; with `stdDev` also `stdDev`, the standard uncertainty of each value (independent sample errors, first-derivative propagation; `lambda` is held fixed).
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an argument is not valid, the L-curve has no corner, or `std_dev` is negative, not finite or of the wrong length. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong or a list has more than 16777216 values. Fix the call.
+- **Example:**
+
+```js
+const y = Array.from({ length: 64 }, (_, i) => Math.sin(i / 5) + 0.05 * Math.sin(i * 2.7));
+const r = m.f64.tikhonovLcurve(y, [0.5, 0.25, 0.125], { stdDev: 0.1 });
+console.log(r.value.length, r.lambda > 0, r.stdDev.length);
+```
+
+```text
+64 true 64
+```
+
+- **Method:** It scans `lambda`, takes the corner of the L-curve, then runs the Wiener filter with `snr = 1 / lambda`.
+- **Single precision:** `m.f32.tikhonovLcurve` takes the same arguments.
+
+### `convolve3d`
+
+- **In plain words:** Filters a three-dimensional block of samples with a three-dimensional kernel.
+
+- **Call:** `m.f64.convolve3d(x, shape, k, kShape, mode)` or with `{ stdDev, stdDevK }` as a sixth argument. TypeScript: `convolve3d(x, shape, k, kShape, mode, u?)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x`, `k` | `number[]` | sample unit | row-major blocks | length equals the product of the shape |
+  | `shape`, `kShape` | `number[3]` | samples | the three dimensions | each at least 1 |
+  | `mode` | `number` | none | `0` full, `1` same, `2` valid | 0, 1 or 2 |
+  | `stdDev`, `stdDevK` | `number` or `number[]` | sample unit | optional standard uncertainties of `x` and `k` | finite, not negative, one value or one per sample |
+- **Result:** `number[]` in row-major order; with options `{ value, stdDev }`. The errors of the samples are independent; the product terms add in variance.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a shape does not match the length, or `std_dev` or `std_dev_k` is not valid. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use smaller blocks.
+  - `bad_call` (status 100) when the argument count is wrong or a list has more than 16777216 values. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.convolve3d([1, 2, 3, 4, 5, 6, 7, 8], [2, 2, 2], [1], [1, 1, 1], 0, { stdDev: 0.1 });
+console.log(r.value.join(","), r.stdDev[0].toFixed(4));
+```
+
+```text
+1,2,3,4,5,6,7,8 0.1000
+```
+
+- **Method:** It sums the products of every kernel position; the variance is the sum of `k² sx² + x² sk² + sx² sk²` over the same products.
+- **Single precision:** `m.f32.convolve3d` takes the same arguments.
+
+### `circularConvolve3d`
+
+- **In plain words:** Filters a three-dimensional block whose opposite faces join.
+
+- **Call:** `m.f64.circularConvolve3d(x, shape, k, kShape)`. TypeScript: `circularConvolve3d(x, shape, k, kShape): number[]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x`, `k` | `number[]` | sample unit | row-major blocks | length equals the product of the shape |
+  | `shape`, `kShape` | `number[3]` | samples | the three dimensions | `kShape` not larger than `shape` |
+- **Result:** `number[]` with the length of `x`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a shape does not match the length. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use smaller blocks.
+  - `bad_call` (status 100) when the argument count is wrong or a list has more than 16777216 values. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.circularConvolve3d([1, 2, 3, 4, 5, 6, 7, 8], [2, 2, 2], [1], [1, 1, 1]).join(","));
+```
+
+```text
+1,2,3,4,5,6,7,8
+```
+
+- **Method:** It wraps each index around its axis.
+- **Single precision:** `m.f32.circularConvolve3d` takes the same arguments.
+
+### `outputLen3d`
+
+- **In plain words:** Tells you how many values `convolve3d` gives.
+
+- **Call:** `m.f64.outputLen3d(shape, kShape, mode)`. TypeScript: `outputLen3d(shape, kShape, mode): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `shape`, `kShape` | `number[3]` | samples | the three dimensions | each at least 1 |
+  | `mode` | `number` | none | `0` full, `1` same, `2` valid | 0, 1 or 2 |
+- **Result:** `number`, the sample count.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a shape is not valid. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use smaller blocks.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.outputLen3d([2, 2, 2], [1, 1, 3], 0));
+```
+
+```text
+16
+```
+
+- **Method:** It multiplies the output size of each axis.
+- **Single precision:** `m.f32.outputLen3d` takes the same arguments.
+
+### `uWorkLen`
+
+- **In plain words:** Tells you the work length of the uncertainty variants of the one-dimensional filters. The module reserves it for you; call it to check sizes.
+
+- **Call:** `m.f64.uWorkLen(nx, nk, mode)`. TypeScript: `uWorkLen(nx, nk, mode): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nx`, `nk` | `number` | samples | signal and kernel lengths | at least 1 |
+  | `mode` | `number` | none | `0` full, `1` same, `2` valid | 0, 1 or 2 |
+- **Result:** `number`, `2 * nx + 2 * nk + output length` values.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a length is zero or the kernel is longer in valid mode. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong or the mode is not valid. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.uWorkLen(8, 3, 0));
+```
+
+```text
+32
+```
+
+- **Method:** It adds the squared signal, the squared kernel and one output staging area.
+- **Single precision:** `m.f32.uWorkLen` takes the same arguments.
+
+### `u3WorkLen`
+
+- **In plain words:** Tells you the work length of `convolve3d` with uncertainty.
+
+- **Call:** `m.f64.u3WorkLen(shape, kShape, mode)`. TypeScript: `u3WorkLen(shape, kShape, mode): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `shape`, `kShape` | `number[3]` | samples | the three dimensions | each at least 1 |
+  | `mode` | `number` | none | `0` full, `1` same, `2` valid | 0, 1 or 2 |
+- **Result:** `number`, `2 * nx + 2 * nk + output length` values.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a shape is not valid. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use smaller blocks.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.u3WorkLen([2, 2, 2], [1, 1, 3], 0));
+```
+
+```text
+38
+```
+
+- **Method:** It adds the squared block, the squared kernel and one output staging area.
+- **Single precision:** `m.f32.u3WorkLen` takes the same arguments.
+
+### `exactScratchLen`
+
+- **In plain words:** Tells you the work space of the exact integer convolution, in 64-bit words.
+
+- **Call:** `m.f64.exactScratchLen(nx, nk)`. TypeScript: `exactScratchLen(nx, nk): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nx`, `nk` | `number` | samples | signal and kernel lengths | at least 1 |
+- **Result:** `number`, the word count (0 when the direct method is used).
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a length is zero. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.exactScratchLen(3, 2));
+```
+
+```text
+0
+```
+
+- **Method:** It sizes the transform buffers of the exact method.
+- **Single precision:** `m.f32.exactScratchLen` gives the same value.
+
+### `convolveExact`
+
+- **In plain words:** Convolves whole numbers with no rounding. Each result is an exact 128-bit whole number, returned as a `bigint`.
+
+- **Call:** `m.f64.convolveExact(x, k)`. TypeScript: `convolveExact(x, k): bigint[]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x`, `k` | `number[]` or `bigint[]` | whole numbers | signal and kernel | each value an integer of at most 2^53 in magnitude; not empty |
+- **Result:** `bigint[]` of length `x.length + k.length - 1`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when a list is empty. Read `error.input`.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when a value is not an exact integer up to 2^53, or the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.convolveExact([1, 2, 3], [4, -5]).join(","));
+```
+
+```text
+4,3,2,-15
+```
+
+- **Method:** It computes in whole numbers modulo `2^128`, with a size check first.
+- **Single precision:** `m.f32.convolveExact` gives the same values.
+
+### Uncertainty
+
+Give `{ stdDev, stdDevK }` as the last argument of `convolve`, `correlate`, `fftconvolve`, `fftcorrelate`, `oaconvolve`, `oacorrelate`, `circularConvolve`, `circularCorrelate`, `convolve3d`, and `{ stdDev }` for `wienerDeconvolve`, `wienerDeconvolveNsr`, `tikhonovGcv` and `tikhonovLcurve`. The function then returns `{ value, stdDev }` (`tikhonovLcurve` adds `lambda`). Each is a standard uncertainty in the unit of the samples: one number for all samples, or one number for each sample; it is finite and not negative, or the call throws a `ConvError` whose `input` is `std_dev` or `std_dev_k`. The sample errors are independent. For the linear functions the variance is exact, `k² sx² + x² sk² + sx² sk²` summed over the products. For the Wiener and Tikhonov functions the result is a first-derivative propagation (the filter is fixed, `lambda` is not varied). The values equal the call without options, bit for bit. For a complex value use `amplitudePhase(re, im, sdRe, sdIm, cov)`, which gives the amplitude, the phase and their uncertainties from the two component uncertainties and their covariance, and throws a `ConvError` when the amplitude cannot be told from zero, because the phase is then undefined.
+
+```js
+import { load } from "@ricemath/conv";
+
+const m = await load();
+const r = m.f64.convolve([1, 2, 3], [1, 2], 0, { stdDev: 0.1 });
+console.log(JSON.stringify(r.value), r.stdDev.map((s) => s.toFixed(4)).join(","));
+```
+
+```text
+[1,4,7,6] 0.1000,0.2236,0.2236,0.2000
+```
+
+Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite
 
 The JavaScript functions `overlapSave` and `directFir` filter a whole record in one call. The streaming objects and the complex and number helpers of the Rust crate do not exist here.
 
@@ -1146,10 +1408,6 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-conv/blo
 ## Help
 
 Ask a question or report a fault on [the issues page](https://github.com/ricemath/ricemath-conv/issues).
-
-Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
-
-Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
 ## Technical notes
 
