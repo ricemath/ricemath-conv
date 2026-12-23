@@ -16,3 +16,4 @@ Gate rerun continues with a writable temporary tool cache; native-width and WASM
 Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
 Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
 Gate rerun continues with a writable temporary tool cache; native-width and WASM-width replay checks both remain covered.
+Completed: XDG_CACHE_HOME=/tmp/conv-task-cache nice -n 10 tools/gate.sh exited zero with GATE GREEN as its final line. MATLAB matches merged source head; focused JS/README (10), Excel (20), and raw WASM replay (3390 rows) pass.
