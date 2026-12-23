@@ -76,7 +76,7 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - A **[noise-to-signal power ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio)** compares the same powers in the opposite order.
 - A **[Wiener filter](https://en.wikipedia.org/wiki/Wiener_deconvolution)** undoes a circular filter with a supplied signal-to-noise estimate.
 - **[Tikhonov smoothing](https://en.wikipedia.org/wiki/Tikhonov_regularization)** limits unstable changes with a positive strength setting.
-- **[GCV](https://en.wikipedia.org/wiki/Cross-validation_(statistics))**, or generalized cross-validation, gives a score to compare smoothing settings.
+- **[GCV](https://en.wikipedia.org/wiki/Generalized_cross-validation)**, or generalized cross-validation, gives a score to compare smoothing settings.
 - **[Richardson-Lucy](https://en.wikipedia.org/wiki/Richardson%E2%80%93Lucy_deconvolution)** recovery repeatedly corrects a nonnegative signal estimate.
 - A **[row-major](https://en.wikipedia.org/wiki/Row-_and_column-major_order)** grid stores each row's samples together, in row order.
 - An **<abbr title="An axis selects rows or columns of a grid.">axis</abbr>** selects rows or columns of a grid.
@@ -104,7 +104,7 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - **[Variance](https://en.wikipedia.org/wiki/Variance)** is the square of a <abbr title="A standard uncertainty describes the spread of a measurement error as a standard deviation.">standard uncertainty</abbr> for an error with zero <abbr title="The mean is the average value.">mean</abbr>.
 - **[A standard uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty)** describes the spread of a measurement error as a [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
 - **[Independent errors](https://en.wikipedia.org/wiki/Independence_(probability_theory))** have joint probabilities that factor into their separate probabilities.
-- **[Bias](https://en.wikipedia.org/wiki/Bias_of_an_estimator)** is a systematic difference between an estimate and the value it estimates.
+- **[Bias](https://en.wikipedia.org/wiki/Bias_of_an_estimator)** is the difference between an estimate's average and the value it estimates.
 - **[An L-curve](https://en.wikipedia.org/wiki/L-curve)** compares residual size with solution size as the smoothing strength changes.
 - **[A logarithmic scale](https://en.wikipedia.org/wiki/Logarithmic_scale)** places equal ratios at equal distances.
 - **[A parabola](https://en.wikipedia.org/wiki/Parabola)** is the curve of a quadratic expression used here to refine a nearby peak.
