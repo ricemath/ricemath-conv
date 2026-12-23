@@ -311,7 +311,7 @@ const linearU = (
       f64()[member](x.flat(), k.flat(), modeCode(mode), {
         stdDev: sdArg(sd),
         stdDevK: sdArg(sdk),
-      }),
+      }) as Pairs,
     ),
   );
 const circularU = (
