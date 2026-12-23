@@ -345,3 +345,18 @@ assert abs(statistics.stdev(samples)/uncertainty-1)<.08
 "#,
     )
 }
+
+// Given the public user page, when its example executes, then it documents and prints uncertainty.
+#[test]
+fn python_documented_api() -> Outcome {
+    python_check(r#"
+from pathlib import Path
+from pyrmathconv._transforms import LINEAR, NONLINEAR
+page = Path('docs/pages/python.md').read_text()
+for name in (*LINEAR,*NONLINEAR,'convolve_exact','circular_convolve_3d','convolve_3d_u'):
+    assert '`'+name+'`' in page, name
+assert 'Independent sample errors' in page
+assert 'first-derivative propagation for nonlinear functions' in page
+exec(page.split('```python\n')[1].split('```')[0])
+"#)
+}

@@ -5,3 +5,4 @@ I will keep changes within Python, documentation and gate tooling and run the pr
 The header has real-only C uncertainty exports; I am adding those bindings and preserving the buffer API, with Python complex linear propagation above the real calls.
 - 2026-12-23T07:02:10Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-fc819ad8303f4cf0a4fafc2354a2d827.md, python/pyo3/tests/manifest.rs, python/pyrmathconv/_functions.py, python/pyrmathconv/_native.py.
 The new header-coverage test failed on the unmodified bindings as expected. Exact and 3-D adapters are written; focused tests now cover uncertainty bits, zero uncertainty and invalid inputs in both precisions. The gate is running.
+Both precisions now pass the header, uncertainty parity and invalid-input Rust integration tests. Independent complex covariance and fixed-seed GCV checks and generated fixture replay are added next; no core or C source changed.
