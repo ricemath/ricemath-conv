@@ -292,7 +292,10 @@ export const tikhonov_gcv = (y: Range, k: Range, lambda: number): number =>
  * @returns Estimated sample column. */
 export const richardson_lucy = (y: Range, k: Range, iterations: number): Range =>
   samples(() => f64().richardsonLucy(y.flat(), k.flat(), idx(iterations, "iterations")));
-type Pairs = { value: number[]; stdDev: number[] };
+interface Pairs {
+  value: number[];
+  stdDev: number[];
+}
 const sdArg = (value: Range): number[] => value.flat();
 const pairs = (r: Pairs): Range => r.value.map((v, i) => [v, r.stdDev[i] ?? 0]);
 const linearU = (
@@ -305,12 +308,10 @@ const linearU = (
 ): Range =>
   call(() =>
     pairs(
-      Reflect.apply(f64()[member], undefined, [
-        x.flat(),
-        k.flat(),
-        modeCode(mode),
-        { stdDev: sdArg(sd), stdDevK: sdArg(sdk) },
-      ]) as Pairs,
+      f64()[member](x.flat(), k.flat(), modeCode(mode), {
+        stdDev: sdArg(sd),
+        stdDevK: sdArg(sdk),
+      }),
     ),
   );
 const circularU = (
@@ -322,11 +323,7 @@ const circularU = (
 ): Range =>
   call(() =>
     pairs(
-      Reflect.apply(f64()[member], undefined, [
-        x.flat(),
-        k.flat(),
-        { stdDev: sdArg(sd), stdDevK: sdArg(sdk) },
-      ]) as Pairs,
+      f64()[member](x.flat(), k.flat(), { stdDev: sdArg(sd), stdDevK: sdArg(sdk) }),
     ),
   );
 /** Compute direct convolution with standard uncertainties.
