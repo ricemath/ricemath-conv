@@ -1948,7 +1948,7 @@ public static unsafe partial class Conv
         return o_lambda;
     }
 
-    /// <summary>Result of <see cref="TikhonovGcvU"/>.</summary>
+    /// <summary>Result of the method TikhonovGcvU.</summary>
     public readonly record struct TikhonovGcvUResult(double Score, double ScoreStd);
 
     public static unsafe TikhonovGcvUResult TikhonovGcvU(ReadOnlySpan<double> y, ReadOnlySpan<double> k, double lambda, ReadOnlySpan<double> std_dev, Span<double> work, Span<ComplexF64> scratch)
@@ -1975,7 +1975,7 @@ public static unsafe partial class Conv
         return new TikhonovGcvUResult(o_score, o_score_std);
     }
 
-    /// <summary>Result of <see cref="TikhonovGcvU"/>.</summary>
+    /// <summary>Result of the method TikhonovGcvU.</summary>
     public readonly record struct TikhonovGcvUResultF32(float Score, float ScoreStd);
 
     public static unsafe TikhonovGcvUResultF32 TikhonovGcvU(ReadOnlySpan<float> y, ReadOnlySpan<float> k, float lambda, ReadOnlySpan<float> std_dev, Span<float> work, Span<ComplexF32> scratch)
@@ -2266,7 +2266,7 @@ public static unsafe partial class Conv
         return checked((long)o_output);
     }
 
-    /// <summary>Result of <see cref="ConvolveExact"/>.</summary>
+    /// <summary>Result of the method ConvolveExact.</summary>
     public readonly record struct ConvolveExactResult(ulong OutLo, long OutHi, nuint Written);
 
     public static unsafe ConvolveExactResult ConvolveExact(ReadOnlySpan<long> x, ReadOnlySpan<long> k, Span<ulong> scratch, long nout)
@@ -2290,25 +2290,5 @@ public static unsafe partial class Conv
         }
 
         return new ConvolveExactResult(o_out_lo, o_out_hi, o_written);
-    }
-
-    /// <summary>Result of <see cref="ErrorKind"/>.</summary>
-    public readonly record struct ErrorKindResult();
-
-    public static unsafe ErrorKindResult ErrorKind(int code)
-    {
-        byte* dummy = stackalloc byte[16];
-        NativeDetail detail = default;
-        int code;
-        {
-            code = Native.NErrorKind(code);
-        }
-
-        if (code != 0)
-        {
-            throw ConvException.From(code, in detail);
-        }
-
-        return new ErrorKindResult();
     }
 }

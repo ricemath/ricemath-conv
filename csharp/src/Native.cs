@@ -319,10 +319,10 @@ internal static unsafe partial class Native
     internal static partial int NConvolveExact(long* x, nuint nx, long* k, nuint nk, ulong* scratch, nuint nscratch, ulong* out_lo, long* out_hi, nuint nout, nuint* written, NativeDetail* detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_conv_error_kind")]
-    internal static partial int NErrorKind(int code);
+    internal static partial int ErrorKind(int code);
 
     [LibraryImport(Lib, EntryPoint = "rm_conv_error_kind_name")]
-    internal static partial nint ErrorKindName();
+    internal static partial nint ErrorKindName(int code);
 
     [LibraryImport(Lib, EntryPoint = "rm_conv_version")]
     internal static partial nint Version();
