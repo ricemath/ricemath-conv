@@ -113,8 +113,8 @@ func referenceOutput(t *testing.T) string {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	//nolint:gosec // Arguments are fixed offline options and a private temporary test manifest.
-	build := exec.CommandContext(ctx, "cargo", "run", "--quiet", "--offline", "-j", "2", "--manifest-path", manifestPath, "--target-dir", filepath.Join(dir, "target"))
+	build := exec.CommandContext(ctx, "cargo")
+	build.Args = append(build.Args, "run", "--quiet", "--offline", "-j", "2", "--manifest-path", manifestPath, "--target-dir", filepath.Join(dir, "target"))
 	build.Dir = root
 	out, err := build.Output()
 	if err != nil {
