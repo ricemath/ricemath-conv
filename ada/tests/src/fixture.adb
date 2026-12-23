@@ -1,11 +1,17 @@
 with Ada.Characters.Latin_1;
+with Ada.Containers;
 with Ada.Text_IO;
 
 package body Fixture is
 
    use Ada.Strings.Unbounded;
+   use type Ada.Containers.Count_Type;
 
    Tab : constant Character := Ada.Characters.Latin_1.HT;
+
+   --  A call, so that the compiler does not fold the overflow.
+   function Largest return Long_Float
+   is (Long_Float'Last);
 
    function Fail (Line : Natural; Text : String) return Read_Result
    is (Ok => False, Line => Line, Message => To_Unbounded_String (Text));
@@ -28,7 +34,8 @@ package body Fixture is
    end Split;
 
    --  Adds one line to the state. The state keeps its first error.
-   procedure Feed (State : in out Read_Result; Raw : String; Number : Positive)
+   procedure Feed
+     (State : in out Read_Result; Raw : String; Number : Positive)
    is
       Last : constant Natural :=
         (if Raw'Length > 0 and then Raw (Raw'Last) = Ada.Characters.Latin_1.CR
@@ -36,7 +43,8 @@ package body Fixture is
          else Raw'Last);
       Line : constant String := Raw (Raw'First .. Last);
    begin
-      if not State.Ok or else (Line'Length > 0 and then Line (Line'First) = '#')
+      if not State.Ok
+        or else (Line'Length > 0 and then Line (Line'First) = '#')
       then
          return;
       end if;
@@ -52,9 +60,10 @@ package body Fixture is
                  "fixture line"
                  & Natural'Image (Number)
                  & ": got"
-                 & Count_Type'Image (Fields.Length)
+                 & Ada.Containers.Count_Type'Image (Fields.Length)
                  & " fields, want"
-                 & Count_Type'Image (State.Data.Columns.Length));
+                 & Ada.Containers.Count_Type'Image
+                     (State.Data.Columns.Length));
          else
             State.Data.Rows.Append (Fields);
          end if;
@@ -115,7 +124,8 @@ package body Fixture is
      (Field : String; Value : out Long_Float; Ok : out Boolean)
    is
       Zero : constant Long_Float := 0.0;
-      Inf  : constant Long_Float := Long_Float'Last * 2.0;
+      Last : constant Long_Float := Largest;
+      Inf  : constant Long_Float := Last * 2.0;
    begin
       Ok := True;
       Value := 0.0;

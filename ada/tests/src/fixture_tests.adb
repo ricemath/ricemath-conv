@@ -1,4 +1,5 @@
 with Ada.Characters.Latin_1;
+with Ada.Containers;
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixture;
