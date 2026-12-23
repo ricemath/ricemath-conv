@@ -7,7 +7,7 @@ use ricemath_conv::{Complex, Error};
 const N: usize = 64;
 
 fn kernel() -> Vec<f64> {
-    let mut k = vec![0.0; 5];
+    let mut k = [0.0; 5];
     for (i, v) in k.iter_mut().enumerate() {
         let d = f64::from(u32::try_from(i).unwrap()) - 2.0;
         *v = libm::exp(-d * d / 2.0);
