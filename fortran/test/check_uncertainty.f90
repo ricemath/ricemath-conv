@@ -8,9 +8,9 @@ program check_uncertainty
   type(rm_detail) :: d
   integer :: i, j
   real(c_double) :: x(3) = [1d0, 2d0, 3d0], k(2) = [1d0, 2d0]
-  real(c_double) :: sx(1) = [0.125d0], sk(1) = [0d0]
+  real(c_double) :: sx(3) = [0.125d0,0d0,0d0], sk(1) = [0d0]
   real(c_double) :: out(4), plain(4), sd(4), work(128), v(4)
-  real(c_float) :: xf(3), kf(2), sxf(1), skf(1), of(4), pf(4), sf(4), wf(128)
+  real(c_float) :: xf(3), kf(2), sxf(3), skf(1), of(4), pf(4), sf(4), wf(128)
   type(rm_complex) :: sc(64)
   type(rm_complex_f32) :: scf(64)
   integer(c_size_t) :: shape(3) = [1_c_size_t, 1_c_size_t, 3_c_size_t]
@@ -752,5 +752,17 @@ program check_uncertainty
       0_c_int32_t,sd,4_c_size_t,work,128_c_size_t,out,4_c_size_t,n,d)
   if (st == 0 .or. any(d%field(1:7) /= [character(c_char) :: "s","t","d","_","d","e","v"])) &
       error stop "std_dev error"
+  sx(1) = ieee_value(0d0,ieee_quiet_nan)
+  st = rm_conv_convolve_u(x,3_c_size_t,k,2_c_size_t,sx,1_c_size_t,sk,1_c_size_t, &
+      0_c_int32_t,sd,4_c_size_t,work,128_c_size_t,out,4_c_size_t,n,d)
+  if (st == 0) error stop "invalid std_dev accepted"
+  sx(1) = ieee_value(0d0,ieee_positive_inf)
+  st = rm_conv_convolve_u(x,3_c_size_t,k,2_c_size_t,sx,1_c_size_t,sk,1_c_size_t, &
+      0_c_int32_t,sd,4_c_size_t,work,128_c_size_t,out,4_c_size_t,n,d)
+  if (st == 0) error stop "invalid std_dev accepted"
+  sx(1) = 0d0
+  st = rm_conv_convolve_u(x,3_c_size_t,k,2_c_size_t,sx,2_c_size_t,sk,1_c_size_t, &
+      0_c_int32_t,sd,4_c_size_t,work,128_c_size_t,out,4_c_size_t,n,d)
+  if (st == 0) error stop "invalid std_dev accepted"
   print *, "check_uncertainty: all passed"
 end program
