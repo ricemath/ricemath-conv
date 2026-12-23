@@ -864,3 +864,43 @@ def tikhonov_gcv_u_f32(
     work: memoryview,
     scratch: memoryview,
 ) -> tuple[float, float]: ...
+def convolve_3d(
+    x: Sequence[float | complex | Complex],
+    shape: Sequence[int],
+    k: Sequence[float | complex | Complex],
+    k_shape: Sequence[int],
+    mode: int,
+    out: memoryview,
+    *,
+    std_dev: StdDev | None = None,
+    std_dev_k: StdDev | None = None,
+) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
+def convolve_3d_f32(
+    x: Sequence[float | complex | Complex],
+    shape: Sequence[int],
+    k: Sequence[float | complex | Complex],
+    k_shape: Sequence[int],
+    mode: int,
+    out: memoryview,
+    *,
+    std_dev: StdDev | None = None,
+    std_dev_k: StdDev | None = None,
+) -> int | tuple[int, list[float] | ComplexUncertainty]: ...
+def tikhonov_lcurve(
+    y: Sequence[float],
+    k: Sequence[float],
+    out: memoryview,
+    scratch: memoryview,
+    *,
+    std_dev: StdDev | None = None,
+    std_dev_k: StdDev | None = None,
+) -> float | tuple[float, list[float]]: ...
+def tikhonov_lcurve_f32(
+    y: Sequence[float],
+    k: Sequence[float],
+    out: memoryview,
+    scratch: memoryview,
+    *,
+    std_dev: StdDev | None = None,
+    std_dev_k: StdDev | None = None,
+) -> float | tuple[float, list[float]]: ...

@@ -5,12 +5,13 @@ from __future__ import annotations
 
 import array
 import ctypes
+import functools
 import inspect
 import math
 from dataclasses import dataclass
 
 from pyrmathconv import _native
-from pyrmathconv._errors import check
+from pyrmathconv._errors import ConvError, check
 
 LINEAR = (
     "convolve",
@@ -366,3 +367,18 @@ def install(public: object, raw: object) -> object:
             return _gcv_u(signature.bind(*args, **kwargs).arguments, single=_single)
 
         public["tikhonov_gcv_u" + suffix] = gcv
+
+
+def translate(function: object, backend: object) -> object:
+    """Keep C adapter errors in the active compiled backend's public exception hierarchy."""
+
+    @functools.wraps(function)
+    def call(*args: object, **kwargs: object) -> object:
+        try:
+            return function(*args, **kwargs)
+        except ConvError as error:
+            converted = getattr(backend, type(error).__name__)(str(error))
+            converted.__dict__.update(error.__dict__)
+            raise converted from error
+
+    return call

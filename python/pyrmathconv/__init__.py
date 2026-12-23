@@ -52,9 +52,15 @@ else:
     ):
         globals()[_name] = getattr(_native_pyo3, _name)
 from pyrmathconv._transforms import install as _install
+from pyrmathconv._transforms import translate as _translate
 
 _extended = {name: globals()[name] for name in PUBLIC}
 _install(_extended, PUBLIC)
+if _native_pyo3 is not None:
+    _extended = {
+        name: fn if isinstance(fn, type) else _translate(fn, _native_pyo3)
+        for name, fn in _extended.items()
+    }
 globals().update(_extended)
 if _native_pyo3 is not None:
     for _name, _function in _extended.items():
