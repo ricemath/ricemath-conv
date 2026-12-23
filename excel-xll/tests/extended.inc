@@ -237,6 +237,9 @@ static void verify_wiener_deconvolve_nsr_u(HMODULE module) {
     kc[0].xltype = xltypeNum; kc[0].val.num = 1;
     dc[0].xltype = xltypeNum; dc[0].val.num = 0.1;
     for (size_t i = 0; i < 3; ++i) { sc[i].xltype = xltypeNum; tc[i].xltype = xltypeNum; sc[i].val.num = i == 2 ? 4 : 1; tc[i].val.num = 1; }
+    XLOPER12 nsr_cells[4] = {0};
+    for (size_t i = 0; i < 4; ++i) { nsr_cells[i].xltype = xltypeNum; nsr_cells[i].val.num = 0.1; }
+    XLOPER12 nsr = range(nsr_cells, 4);
     XLOPER12 x = range(xc, 4); XLOPER12 k = range(kc, 1); XLOPER12 sd = range(dc, 1); XLOPER12 shape = range(sc, 3); XLOPER12 ks = range(tc, 3);
     (void)x; (void)k; (void)sd; (void)shape; (void)ks;
     size_t dims[] = {1, 1, 4}; size_t kdims[] = {1, 1, 1}; size_t n = 0;
@@ -245,10 +248,11 @@ static void verify_wiener_deconvolve_nsr_u(HMODULE module) {
     double out[8] = {0}; double deviation[8] = {0}; double work[64] = {0}; double lambda = 0;
     RmConvComplex scratch[64] = {{0}};
     (void)values; (void)kernel; (void)sigma; (void)out; (void)deviation; (void)work; (void)lambda; (void)scratch;
-    int32_t status = rm_conv_wiener_deconvolve_nsr_u(values, 4, kernel, 1, sigma, 1, sigma, 1, deviation, 8, work, 64, scratch, 64, out, 8, &n, NULL);
-    const XLOPER12 *got = call(&x, &k, &sd, &sd);
+    double nsr_values[] = {0.1, 0.1, 0.1, 0.1};
+    int32_t status = rm_conv_wiener_deconvolve_nsr_u(values, 4, kernel, 1, nsr_values, 4, sigma, 1, deviation, 8, work, 64, scratch, 64, out, 8, &n, NULL);
+    const XLOPER12 *got = call(&x, &k, &nsr, &sd);
     if (status != 0 || !extra_equal(got, out, deviation, n, lambda, 1, 0)) { (void)fprintf(stderr, "XLL wiener_deconvolve_nsr_u differs\n"); ++failures; }
-    dc[0].val.num = -1; got = call(&x, &k, &sd, &sd);
+    dc[0].val.num = -1; got = call(&x, &k, &nsr, &sd);
     if (got == NULL || got->xltype != xltypeErr || got->val.err != xlerrNum) { ++failures; }
 }
 static void verify_tikhonov_lcurve_u(HMODULE module) {

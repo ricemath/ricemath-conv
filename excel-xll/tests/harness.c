@@ -225,6 +225,6 @@ int main(int argc, char **argv) {
     memcpy((void *)&close, (const void *)&address, sizeof close);
     if (close == NULL || close() != 1) { ++failures; }
     (void)FreeLibrary(module);
-    (void)printf("XLL: %llu registrations and UDF checks, %d failures\n", (sizeof names / sizeof names[0]), failures);
+    (void)printf("XLL: %zu registrations and UDF checks, %d failures\n", (sizeof names / sizeof names[0]), failures);
     return failures == 0 ? 0 : 1;
 }

@@ -51,7 +51,7 @@ static XLOPER12 *extra_result(int32_t code, struct Extra *e, size_t n, int uncer
 static int32_t exact_cell(const XLOPER12 *cell, int64_t *out) {
     if (cell->xltype == xltypeNum) {
         double v = cell->val.num;
-        if (!(v >= -0x1fffffffffffffp0 && v <= 0x1fffffffffffffp0) || trunc(v) != v) { return RM_CONV_INVALID_INPUT; }
+        if (!(v >= -9007199254740991.0 && v <= 9007199254740991.0) || trunc(v) != v) { return RM_CONV_INVALID_INPUT; }
         *out = (int64_t)v; return RM_CONV_OK;
     }
     if (cell->xltype != xltypeStr || cell->val.str == NULL || cell->val.str[0] == 0 || cell->val.str[0] > 20) { return RM_CONV_INVALID_INPUT; }
