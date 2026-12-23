@@ -90,10 +90,6 @@ pub use overlap_add::{oaconvolve, oacorrelate};
 pub use stream::{OverlapSave, overlap_save};
 pub use wiener::wiener_deconvolve;
 
-pub use exact::{convolve_exact, exact_scratch_len};
-pub use lcurve::{tikhonov_lcurve, tikhonov_lcurve_u};
-pub use volume::{circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len};
-
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
