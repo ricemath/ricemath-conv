@@ -42,12 +42,9 @@ def _sd(value: object, n: int, name: str, *, single: bool) -> list[float]:
     sample, _ = _native.sample_types(single=single)
     if not isinstance(value, (int, float, Iterable)):
         message = f"{name}: real standard uncertainties required"
-        raise ValueError(message)
+        raise TypeError(message)
     try:
-        if isinstance(value, (int, float)):
-            values = [value]
-        else:
-            values = list(value)
+        values = [value] if isinstance(value, (int, float)) else list(value)
         values = [sample(v).value for v in values]
     except (TypeError, ValueError, OverflowError) as error:
         message = f"{name}: real standard uncertainties required"

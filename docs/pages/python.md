@@ -79,3 +79,6 @@ out = array('d', [0.0, 0.0])
 count, uncertainty = conv.convolve([1.0, 2.0], [3.0], conv.Mode.FULL, out, std_dev=0.1)
 print('value', out[0], 'uncertainty', uncertainty[0])
 ```
+
+Run `python/examples/complex_uncertainty.py` for complex component uncertainties and
+covariance-aware amplitude and phase conversion. Phase uncertainty is printed in radians.

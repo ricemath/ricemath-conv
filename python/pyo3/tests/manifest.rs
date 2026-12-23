@@ -406,6 +406,8 @@ for name in (*LINEAR,*NONLINEAR,'convolve_exact','circular_convolve_3d','convolv
 assert 'Independent sample errors' in page
 assert 'first-derivative propagation for nonlinear functions' in page
 exec(page.split('```python\n')[1].split('```')[0])
+import runpy
+runpy.run_path('python/examples/complex_uncertainty.py')
 ",
     )
 }
