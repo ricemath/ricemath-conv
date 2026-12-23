@@ -49,6 +49,13 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
     elif "double *out" in params:
         lines.append("    const size_t nout = nx;")
     lines += scratch_lengths(name, params, call, length)
+    lines += extra_lengths(name, call)
+    return lines
+
+
+def extra_lengths(name: str, call: dict[str, str]) -> list[str]:
+    """Size uncertainty and exact-integer workspaces."""
+    lines = []
     if name.endswith("_u"):
         count = ("mul_size(nx, 2)" if "y" in call
                  else "add_size(mul_size(add_size(nx, nk), 2), nout)")

@@ -1338,3 +1338,59 @@ output_len status 769: invalid input mode: must be 0, 1 or 2
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Uncertainties, volumes and exact integers
+
+Measured-sample functions with a corresponding `_u` form accept optional `std_dev`
+and, for convolution and correlation, optional `std_dev_k` after their usual inputs.
+The kernel uncertainty defaults to zero. Supply one standard uncertainty for all samples,
+or one per sample, in the same unit as that input. Values must be finite and nonnegative;
+invalid signal uncertainties name `std_dev`. Sample errors are independent.
+The result is a structure with `values` and `std_dev` column vectors, in the usual
+output unit. Its values have the same bits as a call without uncertainty.
+Zero input uncertainties give zero output uncertainties. Linear propagation is exact;
+GCV score uncertainty uses the first derivative. Deconvolution holds the kernel and
+regularisation fixed and does not include regularisation bias.
+
+The explicit `_u` calls below expose the same operation. Their real input arrays may be
+`single` or `double`. Work buffers are private. Modes are 0 full, 1 same and 2 valid.
+Three-dimensional shapes contain three positive integer dimensions; samples are flattened
+in row-major order. Length helpers return counts in samples, except `exact_scratch_len`,
+which returns a count of 64-bit workspace words.
+
+| Call | Result |
+|---|---|
+| `ricemath.conv.circular_convolve_3d(x, shape, k, k_shape)` | Sample column vector in signal units times kernel units. |
+| `ricemath.conv.circular_convolve_u(x, k, std_dev, std_dev_k)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.circular_correlate_u(x, k, std_dev, std_dev_k)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.convolve_3d(x, shape, k, k_shape, mode[, std_dev])` | Sample column vector in signal units times kernel units. |
+| `ricemath.conv.convolve_3d_u(x, shape, k, k_shape, std_dev, std_dev_k, mode)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.convolve_exact(x, k)` | Exact signed 128-bit products in `hi` (int64) and `lo` (uint64) columns; value = hi * 2^64 + lo. Inputs must be int64. |
+| `ricemath.conv.convolve_u(x, k, std_dev, std_dev_k, mode)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.correlate_u(x, k, std_dev, std_dev_k, mode)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.exact_scratch_len(nx, nk)` | Integer buffer length, with no physical unit. |
+| `ricemath.conv.fftconvolve_u(x, k, std_dev, std_dev_k, mode)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.fftcorrelate_u(x, k, std_dev, std_dev_k, mode)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.oaconvolve_u(x, k, std_dev, std_dev_k, mode)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.oacorrelate_u(x, k, std_dev, std_dev_k, mode)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.output_len_3d(shape, k_shape, mode)` | Integer buffer length, with no physical unit. |
+| `ricemath.conv.tikhonov_gcv_u(y, k, lambda, std_dev)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.tikhonov_lcurve(y, k[, std_dev])` | Recovered samples in the signal unit in `values`, selected `lambda` in squared kernel units. |
+| `ricemath.conv.tikhonov_lcurve_u(y, k, std_dev)` | Recovered samples in the signal unit in `values`, selected `lambda` in squared kernel units, and `std_dev` in the signal unit. |
+| `ricemath.conv.u3_work_len(shape, k_shape, mode)` | Integer buffer length, with no physical unit. |
+| `ricemath.conv.u_work_len(nx, nk, mode)` | Integer buffer length, with no physical unit. |
+| `ricemath.conv.wiener_deconvolve_nsr_u(y, k, nsr, std_dev)` | Standard uncertainty structure (`values`, `std_dev`). |
+| `ricemath.conv.wiener_deconvolve_u(y, k, snr, std_dev)` | Standard uncertainty structure (`values`, `std_dev`). |
+
+Example with standard uncertainties in the sample unit:
+
+```matlab
+result = ricemath.conv.convolve(2, 3, 0, 0.5);
+fprintf('%g +/- %g\n', result.values, result.std_dev);
+```
+
+Printed:
+
+```text
+6 +/- 1.5
+```
