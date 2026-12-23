@@ -159,7 +159,7 @@ def _make(
         for kind, param in zip(kinds, c_params, strict=True):
             value = bound.arguments[param]
             if param in {"std_dev", "std_dev_k"}:
-                signal = bound.arguments.get("x", bound.arguments.get("y"))
+                signal = bound.arguments["x" if "x" in bound.arguments else "y"]
                 count = len(bound.arguments["k"] if param == "std_dev_k" else signal)
                 value = _sd(value, count, param, single)
             if param == "shape" and kind == "u" and len(value) != 2:  # type: ignore[arg-type]

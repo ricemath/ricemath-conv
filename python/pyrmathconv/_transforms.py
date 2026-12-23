@@ -9,6 +9,11 @@ import functools
 import inspect
 import math
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
+    from types import ModuleType
 
 from pyrmathconv import _native
 from pyrmathconv._errors import ConvError, check
@@ -32,7 +37,7 @@ NONLINEAR = (
 )
 
 
-def _sd(value: object, n: object, name: object, single: object) -> object:
+def _sd(value: Any, n: int, name: str, single: bool) -> list[float]:
     sample, _ = _native.sample_types(single=single)
     try:
         values = [value] if isinstance(value, (int, float)) else list(value)
@@ -46,11 +51,11 @@ def _sd(value: object, n: object, name: object, single: object) -> object:
     return values
 
 
-def _buffer(n: object, single: object) -> object:
+def _buffer(n: int, single: bool) -> array.array[float]:
     return array.array("f" if single else "d", [0]) * n
 
 
-def exact_scratch_len(nx: object, nk: object) -> object:
+def exact_scratch_len(nx: int, nk: int) -> int:
     """Return the checked number of uint64 workspace words for exact convolution."""
     fn = _native.load().rm_conv_exact_scratch_len
     fn.argtypes = [
@@ -65,7 +70,7 @@ def exact_scratch_len(nx: object, nk: object) -> object:
     return result.value
 
 
-def convolve_exact(x: object, k: object) -> object:
+def convolve_exact(x: Sequence[int], k: Sequence[int]) -> list[int]:
     """Return exact Python integers for signed i64 inputs, without floating conversion."""
     if any(not isinstance(v, int) or not -(1 << 63) <= v < (1 << 63) for v in (*x, *k)):
         message = "x and k must contain signed i64 integers"
@@ -110,7 +115,7 @@ def convolve_exact(x: object, k: object) -> object:
     return [(high[i] << 64) + low[i] for i in range(written.value)]
 
 
-def _gcv_u(data: object, *, single: object = False) -> object:
+def _gcv_u(data: Mapping[str, Any], *, single: bool = False) -> tuple[float, float]:
     y, k, lambda_, std_dev, work, scratch = (
         data[p] for p in ("y", "k", "lambda_", "std_dev", "work", "scratch")
     )
@@ -136,9 +141,11 @@ def _gcv_u(data: object, *, single: object = False) -> object:
     ]
     fn.restype = ctypes.c_int32
     sy = _sd(std_dev, len(y), "std_dev", single)
-    arrays = [(sample * len(v))(*v) for v in (y, k, sy)]
-    w = (sample * len(work)).from_buffer(work)
-    c = (cplx * (memoryview(scratch).nbytes // ctypes.sizeof(cplx))).from_buffer(
+    scalar: Any = sample
+    arrays = [(scalar * len(v))(*v) for v in (y, k, sy)]
+    w = (scalar * len(work)).from_buffer(work)
+    complex_type: Any = cplx
+    c = (complex_type * (memoryview(scratch).nbytes // ctypes.sizeof(cplx))).from_buffer(
         scratch
     )
     score, sd, detail = sample(), sample(), _native.Detail()
@@ -172,7 +179,7 @@ class ComplexUncertainty:
     imag: list[float]
     covariance: list[float]
 
-    def amplitude_phase(self, values: object) -> object:
+    def amplitude_phase(self, values: Sequence[complex]) -> tuple[list[float], list[float]]:
         """Return amplitude and phase uncertainties; reject unresolved amplitudes."""
         if len(values) != len(self.real):
             message = "values must match the uncertainty length"
@@ -198,15 +205,19 @@ class ComplexUncertainty:
 
 
 def _complex_call(
-    base: object, ordinary: object, args: object, uncertainties: object, single: object
-) -> object:
+    base: str,
+    ordinary: Callable[..., Any],
+    args: Mapping[str, Any],
+    uncertainties: tuple[Any, Any],
+    single: bool,
+) -> int | tuple[int, ComplexUncertainty]:
     sd, sdk = uncertainties
     x, k = args["x"], args["k"]
     x = [complex(v.re, v.im) if hasattr(v, "re") else complex(v) for v in x]
     k = [complex(v.re, v.im) if hasattr(v, "re") else complex(v) for v in k]
     capacity = memoryview(args["out"]).nbytes // (8 if single else 16)
 
-    def op(a: object, b: object) -> object:
+    def op(a: Sequence[float], b: Sequence[float]) -> list[float]:
         out = _buffer(capacity, single)
         call = dict(args, x=a, k=b, out=out)
         n = ordinary(**call)
@@ -222,7 +233,7 @@ def _complex_call(
     ]
     if sd is not None or sdk is not None:
 
-        def components(s: object, n: object, name: object) -> object:
+        def components(s: Any, n: int, name: str) -> list[list[float]]:
             if isinstance(s, dict):
                 if set(s) != {"real", "imag"}:
                     message = f"{name}: real and imag components required"
@@ -236,10 +247,10 @@ def _complex_call(
         skr, ski = components(sdk, len(k), "std_dev_k")
         vxr, vxi, vkr, vki = [[v * v for v in s] for s in (sxr, sxi, skr, ski)]
 
-        def sq(v: object) -> object:
+        def sq(v: Sequence[float]) -> list[float]:
             return [a * a for a in v]
 
-        def add(a: object, b: object) -> object:
+        def add(a: Sequence[float], b: Sequence[float]) -> list[float]:
             return [p + q for p, q in zip(a, b, strict=True)]
 
         vr = add(
@@ -270,12 +281,18 @@ def _complex_call(
     target[: len(flat)] = (
         _buffer(0, single) if not flat else array.array("f" if single else "d", flat)
     )
-    return len(values) if sd is None and sdk is None else (len(values), uncertainty)
+    if sd is not None or sdk is not None:
+        return len(values), uncertainty
+    return len(values)
 
 
 def _optional(
-    base: object, ordinary: object, raw: object, public: object, single: object
-) -> object:
+    base: str,
+    ordinary: Callable[..., Any],
+    raw: Mapping[str, Callable[..., Any]],
+    public: str,
+    single: bool,
+) -> Callable[..., Any]:
     signature = inspect.signature(raw[public])
 
     def call(
@@ -292,7 +309,7 @@ def _optional(
             return _complex_call(base, ordinary, bound, (std_dev, std_dev_k), single)
         if std_dev is None and std_dev_k is None:
             return ordinary(*args, **kwargs)
-        signal = bound.get("x", bound.get("y"))
+        signal = bound["x" if "x" in bound else "y"]
         sy = _sd(0 if std_dev is None else std_dev, len(signal), "std_dev", single)
         n = (
             len(signal)
@@ -328,9 +345,9 @@ def _optional(
         result = raw[base + "_u" + suffix](**extra, out_std=out_std)
         return result, list(out_std[: n if base == "tikhonov_lcurve" else int(result)])
 
+    functools.update_wrapper(call, ordinary)
     call.__name__ = public
-    call.__wrapped__ = ordinary
-    call.__signature__ = signature.replace(
+    call.__dict__["__signature__"] = signature.replace(
         parameters=[
             *signature.parameters.values(),
             inspect.Parameter("std_dev", inspect.Parameter.KEYWORD_ONLY, default=None),
@@ -343,7 +360,7 @@ def _optional(
     return call
 
 
-def install(public: object, raw: object) -> object:
+def install(public: dict[str, Any], raw: Mapping[str, Callable[..., Any]]) -> None:
     """Extend existing backend calls with optional uncertainty; retain legacy call behavior."""
     for base in (*LINEAR, *NONLINEAR):
         for suffix in ("", "_f32"):
@@ -357,7 +374,7 @@ def install(public: object, raw: object) -> object:
     for single in (False, True):
         suffix = "_f32" if single else ""
 
-        def gcv(*args: object, _single: object = single, **kwargs: object) -> object:
+        def gcv(*args: object, _single: bool = single, **kwargs: object) -> object:
             signature = inspect.Signature(
                 [
                     inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
@@ -366,7 +383,7 @@ def install(public: object, raw: object) -> object:
             )
             return _gcv_u(signature.bind(*args, **kwargs).arguments, single=_single)
 
-        gcv.__signature__ = inspect.Signature(
+        gcv.__dict__["__signature__"] = inspect.Signature(
             [
                 inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
                 for p in ("y", "k", "lambda_", "std_dev", "work", "scratch")
@@ -375,7 +392,7 @@ def install(public: object, raw: object) -> object:
         public["tikhonov_gcv_u" + suffix] = gcv
 
 
-def translate(function: object, backend: object) -> object:
+def translate(function: Callable[..., Any], backend: ModuleType) -> Callable[..., Any]:
     """Keep C adapter errors in the active compiled backend's public exception hierarchy."""
 
     @functools.wraps(function)
