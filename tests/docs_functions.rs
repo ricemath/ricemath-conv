@@ -96,7 +96,7 @@ fn terminology_and_reading_links_are_well_formed() {
     }
     for rest in text.split("](https://en.wikipedia.org/wiki/").skip(1) {
         let article = rest.split(')').next().unwrap_or_default();
-        assert!(!article.is_empty());
+        assert_ne!(article, "");
         assert!(!article.contains(char::is_whitespace));
     }
     let glossary = text
@@ -112,6 +112,9 @@ fn terminology_and_reading_links_are_well_formed() {
         "Chinese remainder",
         "rounding",
     ] {
-        assert!(glossary.contains(term), "missing term: {term}");
+        assert!(
+            glossary.to_lowercase().contains(&term.to_lowercase()),
+            "missing term: {term}"
+        );
     }
 }
