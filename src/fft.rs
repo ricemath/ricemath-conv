@@ -44,6 +44,21 @@ fn reverse_low_bits(p: usize, bits: u32) -> usize {
     p.reverse_bits().checked_shr(shift).unwrap_or(0)
 }
 
+/// The slot after `r` for the next index: adds one at the top of the `lg` reversed bits, with carry
+/// downward. For `r = reverse_low_bits(j, lg)` the result is `reverse_low_bits(j + 1, lg)`.
+fn next_reversed(r: usize, lg: u32) -> usize {
+    if lg == 0 {
+        return r;
+    }
+    let mut bit = 1_usize << (lg - 1);
+    let mut r = r;
+    while bit != 0 && r & bit != 0 {
+        r ^= bit;
+        bit >>= 1;
+    }
+    if bit != 0 { r ^ bit } else { r }
+}
+
 /// The in-place radix-2 FFT of `data` (forward: `sum_t data[t] exp(-2 pi i t f / n)`; inverse:
 /// the sign `+`, not scaled). `w` holds the twiddles of `n = data.len()` ([`twiddles`]).
 ///
@@ -77,20 +92,18 @@ pub(crate) fn fft<T: Float>(
     while m <= n {
         let half = m / 2;
         let lg = half.trailing_zeros();
-        for j in 0..half {
-            let t = w
-                .get(reverse_low_bits(j, lg))
-                .copied()
-                .unwrap_or(Complex::ZERO);
-            let t = if inverse { t.conj() } else { t };
-            for block in data.chunks_exact_mut(m) {
-                let (lo, hi) = block.split_at_mut(half);
-                if let (Some(a), Some(b)) = (lo.get_mut(j), hi.get_mut(j)) {
-                    let p = *b * t;
-                    let x = *a;
-                    *a = x + p;
-                    *b = x - p;
-                }
+        for block in data.chunks_exact_mut(m) {
+            let (lo, hi) = block.split_at_mut(half);
+            // `r` is the slot of index j: `reverse_low_bits(j, lg)`, stepped without bit reversal.
+            let mut r = 0_usize;
+            for (a, b) in lo.iter_mut().zip(hi.iter_mut()) {
+                let t = w.get(r).copied().unwrap_or(Complex::ZERO);
+                let t = if inverse { t.conj() } else { t };
+                let p = *b * t;
+                let x = *a;
+                *a = x + p;
+                *b = x - p;
+                r = next_reversed(r, lg);
             }
         }
         m *= 2;
