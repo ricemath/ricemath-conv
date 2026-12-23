@@ -1450,33 +1450,6 @@ The exact, 3-D and L-curve C functions are available.
 
 Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
-## Technical notes
-
-This part is for people who work on the module.
-
-### Why this route
-
-The dist does not port the mathematics again. It calls the C library of `capi/` (see [the C page](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md)) with FFI::Platypus, its only run-time dependency. Every Perl result has the same bits, codes and detail fields as the Rust core.
-
-### Lint and tests
-
-The gate (`tools/gate.sh`) has these Perl steps:
-
-- `perl -c` on every file and `podchecker` on every module;
-- `perlcritic` with `perl/.perlcriticrc` (severity 3);
-- `perltidy` with `perl/.perltidyrc` (no change allowed);
-- `prove -I perl/lib -r perl/t`, which needs FFI::Platypus and Test2::V0 (the step prints `SKIPPED` when one is missing).
-
-A lint exception is written only as `## no critic (Policy::Name) -- reason`. The gate rejects a line without a named policy and a reason.
-The test `perl/t/20-docs.t` keeps this document equal to the example. The test `perl/t/22-pages.t` runs every example of this page and compares its output with the page. The test `perl/t/21-dist.t` builds the dist in a temporary copy with `perl Makefile.PL`, `make distcheck` and `make dist`.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Added C functions and uncertainties
 
 The bindings call the C library and preserve its arithmetic and input checks.
@@ -1547,3 +1520,103 @@ my $r = Math::RiceMath::Conv::convolve([1, 2, 3], [1, 2], 0, \@out,
     {std_dev => 0.125});
 printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
 ```
+
+
+### `tikhonov_lcurve`
+
+**Purpose:** Call the C tikhonov_lcurve operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `tikhonov_lcurve_u`
+
+**Purpose:** Call the C tikhonov_lcurve_u operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_exact`
+
+**Purpose:** Call the C convolve_exact operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `exact_scratch_len`
+
+**Purpose:** Call the C exact_scratch_len operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `circular_convolve_3d`
+
+**Purpose:** Call the C circular_convolve_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_3d`
+
+**Purpose:** Call the C convolve_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_3d_u`
+
+**Purpose:** Call the C convolve_3d_u operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `output_len_3d`
+
+**Purpose:** Call the C output_len_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `u3_work_len`
+
+**Purpose:** Call the C u3_work_len operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+## Technical notes
+
+This part is for people who work on the module.
+
+### Why this route
+
+The dist does not port the mathematics again. It calls the C library of `capi/` (see [the C page](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md)) with FFI::Platypus, its only run-time dependency. Every Perl result has the same bits, codes and detail fields as the Rust core.
+
+### Lint and tests
+
+The gate (`tools/gate.sh`) has these Perl steps:
+
+- `perl -c` on every file and `podchecker` on every module;
+- `perlcritic` with `perl/.perlcriticrc` (severity 3);
+- `perltidy` with `perl/.perltidyrc` (no change allowed);
+- `prove -I perl/lib -r perl/t`, which needs FFI::Platypus and Test2::V0 (the step prints `SKIPPED` when one is missing).
+
+A lint exception is written only as `## no critic (Policy::Name) -- reason`. The gate rejects a line without a named policy and a reason.
+The test `perl/t/20-docs.t` keeps this document equal to the example. The test `perl/t/22-pages.t` runs every example of this page and compares its output with the page. The test `perl/t/21-dist.t` builds the dist in a temporary copy with `perl Makefile.PL`, `make distcheck` and `make dist`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

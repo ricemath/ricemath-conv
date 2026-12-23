@@ -538,3 +538,76 @@ cat(r$value[1], "+/-", r$std_dev[1], "\n")
 - `conv_c_error_kind(code)`: returns the named output buffers (or metadata scalar).
 - `conv_c_error_kind_name(code)`: returns the named output buffers (or metadata scalar).
 - `conv_c_version()`: returns the named output buffers (or metadata scalar).
+
+
+### `tikhonov_lcurve`
+
+**Purpose:** Call the C tikhonov_lcurve operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `tikhonov_lcurve_u`
+
+**Purpose:** Call the C tikhonov_lcurve_u operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_exact`
+
+**Purpose:** Call the C convolve_exact operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `exact_scratch_len`
+
+**Purpose:** Call the C exact_scratch_len operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `circular_convolve_3d`
+
+**Purpose:** Call the C circular_convolve_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_3d`
+
+**Purpose:** Call the C convolve_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `convolve_3d_u`
+
+**Purpose:** Call the C convolve_3d_u operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `output_len_3d`
+
+**Purpose:** Call the C output_len_3d operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.
+
+### `u3_work_len`
+
+**Purpose:** Call the C u3_work_len operation.
+
+**Inputs:** See the explicit C argument list above; samples and their standard uncertainties share their unit, shapes and lengths are dimensionless.
+
+**Result:** Output buffers and written count, or the length helper result. Exact outputs are signed 128-bit integers in two words; L-curve also returns lambda. Invalid arguments report their field.

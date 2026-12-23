@@ -659,7 +659,7 @@
                BY VALUE RM-ny
                BY VALUE RM-k
                BY VALUE RM-nk
-               BY VALUE RM-snr
+               BY VALUE RM-snr-f32
                BY VALUE RM-scratch
                BY VALUE RM-nscratch
                BY VALUE RM-out
@@ -1123,7 +1123,7 @@
                BY VALUE RM-ny
                BY VALUE RM-k
                BY VALUE RM-nk
-               BY VALUE RM-snr
+               BY VALUE RM-snr-f32
                BY VALUE RM-std-dev
                BY VALUE RM-nstd-dev
                BY VALUE RM-out-std

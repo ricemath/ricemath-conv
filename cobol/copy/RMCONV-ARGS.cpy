@@ -28,10 +28,13 @@
        01 RM-history usage pointer.
        01 RM-nhistory usage binary-double unsigned.
        01 RM-y usage pointer.
-       01 RM-snr usage float-short.
+       01 RM-snr usage float-long.
+       01 RM-snr-f32 usage float-short.
        01 RM-nsr usage pointer.
        01 RM-nnsr usage binary-double unsigned.
        01 RM-lambda usage float-long.
+       01 RM-lambda-f32 usage float-short.
+       01 RM-lambda-ref usage pointer.
        01 RM-lambda-f32 usage float-short.
        01 RM-iterations usage binary-double unsigned.
        01 RM-std-dev usage pointer.
