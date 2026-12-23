@@ -362,6 +362,7 @@ test -s target/wasm-example/expected.txt
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm > target/wasm-example/actual.txt
 diff -u target/wasm-example/expected.txt target/wasm-example/actual.txt
 node --test wasm/tests/readme.mjs
+RICEMATH_CONV_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm" node --test wasm/tests/extended.mjs
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 

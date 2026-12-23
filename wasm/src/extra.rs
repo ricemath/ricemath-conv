@@ -66,11 +66,8 @@ fn deconv_u<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
     let sd = r.vec::<T>(nsd)?;
     let wl = core(wiener_scratch_len(ny))?.saturating_add(ny.saturating_mul(4));
     let mut scratch: Vec<Complex<T>> = czeros(wl)?;
-    let (mut buf, mut std, mut work) = (
-        zeros::<T>(ny)?,
-        zeros::<T>(ny)?,
-        zeros::<T>(ny.saturating_mul(4))?,
-    );
+    let (mut buf, mut std) = (zeros::<T>(ny)?, zeros::<T>(ny)?);
+    let mut work = zeros::<T>(ny.saturating_mul(4))?;
     match function {
         39 => {
             let n = core(u::wiener_deconvolve_u(
