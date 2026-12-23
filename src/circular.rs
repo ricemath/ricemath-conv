@@ -61,12 +61,9 @@ fn run<S: Sample>(x: &[S], k: &[S], out: &mut [S], correlate: bool) -> Result<us
 
 /// Filters a repeating record. Use it when the end of the record must join its start.
 ///
-/// # How it fits
-///
-/// Use [`convolve`](crate::direct::convolve) for a record with separate ends.
-/// [`circular_correlate`] instead scores a repeating
-/// pattern. Read about [circular convolution](https://en.wikipedia.org/wiki/Circular_convolution)
-/// on English Wikipedia.
+/// **How it fits:** Use [`convolve`](crate::direct::convolve) for a record with separate ends.
+/// [`circular_correlate`] instead scores a repeating pattern. Read about [circular
+/// convolution](https://en.wikipedia.org/wiki/Circular_convolution) on English Wikipedia.
 ///
 /// Circular convolution of `x` with `k`, zero padded to `n = x.len()`.
 /// Writes `n` outputs and returns `n`, leaving any output tail unchanged.
@@ -96,11 +93,8 @@ pub fn circular_convolve<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<u
 /// Finds pattern matches in a repeating record. It also compares positions that cross the end of
 /// the record.
 ///
-/// # How it fits
-///
-/// Use [`correlate`](crate::direct::correlate) when the ends must stay separate.
-/// [`circular_convolve`] applies weights as a circular
-/// filter. Read about [circular
+/// **How it fits:** Use [`correlate`](crate::direct::correlate) when the ends must stay separate.
+/// [`circular_convolve`] applies weights as a circular filter. Read about [circular
 /// correlation](https://en.wikipedia.org/wiki/Cross-correlation#Cross-correlation_of_periodic_signals)
 /// on English Wikipedia.
 ///
@@ -169,12 +163,10 @@ fn run_2d<S: Sample>(
 }
 /// Filters a grid whose opposite edges join. Use it for a repeating surface or image.
 ///
-/// # How it fits
-///
-/// Use [`circular_convolve`] for one repeating direction.
-/// [`convolve_axis`](crate::auto::convolve_axis) filters independent rows or columns instead of a
-/// whole neighbourhood. Read about [circular
-/// convolution](https://en.wikipedia.org/wiki/Circular_convolution) on English Wikipedia.
+/// **How it fits:** Use [`circular_convolve`] for one repeating direction.
+/// [`convolve_axis`](crate::auto::convolve_axis) filters independent rows or columns instead of a whole
+/// neighbourhood. Read about [circular convolution](https://en.wikipedia.org/wiki/Circular_convolution)
+/// on English Wikipedia.
 ///
 /// Row-major circular convolution: `sum_i sum_j k[i,j] x[(r-i) mod rows,(c-j) mod cols]`.
 /// `cols = x.len()/rows`; `i`, then `j`, ascend from zero in one sum.
@@ -200,12 +192,9 @@ pub fn circular_convolve_2d<S: Sample>(
 /// Finds where a small pattern matches a repeating grid. Matches can cross either pair of
 /// opposite edges.
 ///
-/// # How it fits
-///
-/// Use [`circular_convolve_2d`] to apply a grid filter.
-/// [`correlate_axis`](crate::auto::correlate_axis) searches each row or column separately. Read
-/// about [cross-correlation](https://en.wikipedia.org/wiki/Cross-correlation) on English
-/// Wikipedia.
+/// **How it fits:** Use [`circular_convolve_2d`] to apply a grid filter.
+/// [`correlate_axis`](crate::auto::correlate_axis) searches each row or column separately. Read about
+/// [cross-correlation](https://en.wikipedia.org/wiki/Cross-correlation) on English Wikipedia.
 ///
 /// Row-major circular correlation: `sum_i sum_j conj(k[i,j]) x[(r+i) mod rows,(c+j) mod cols]`.
 /// Uses the order, dimensions, return value and locality of [`circular_convolve_2d`].

@@ -108,12 +108,9 @@ fn run<S: Sample>(
 /// Applies your filter to a whole signal with a fast transform. Use it when direct filtering
 /// would need too many sums.
 ///
-/// # How it fits
-///
-/// Reserve work space with [`fft_scratch_len`](crate::mode::fft_scratch_len). Use
-/// [`convolve`](crate::direct::convolve) when accuracy of small individual outputs matters. Read
-/// about [fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) on
-/// English Wikipedia.
+/// **How it fits:** Reserve work space with [`fft_scratch_len`](crate::mode::fft_scratch_len). Use
+/// [`convolve`](crate::direct::convolve) when accuracy of small individual outputs matters. Read about
+/// [fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) on English Wikipedia.
 ///
 /// Linear convolution of `x` with `k` by one FFT of length `L = fft_len(x.len(), k.len())`;
 /// writes the outputs of `mode` into `out[..n]` and returns `n`. The same outputs as
@@ -155,11 +152,9 @@ pub fn fftconvolve<S: Sample>(
 /// Compares a pattern with a whole signal with a fast transform. Use it to search a long record
 /// for a match.
 ///
-/// # How it fits
-///
-/// Use [`correlate`](crate::direct::correlate) for direct sums or
-/// [`oacorrelate`](crate::overlap_add::oacorrelate) for a long record and short pattern. Reserve
-/// work space with [`fft_scratch_len`](crate::mode::fft_scratch_len). Read about
+/// **How it fits:** Use [`correlate`](crate::direct::correlate) for direct sums or
+/// [`oacorrelate`](crate::overlap_add::oacorrelate) for a long record and short pattern. Reserve work
+/// space with [`fft_scratch_len`](crate::mode::fft_scratch_len). Read about
 /// [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform) on English Wikipedia.
 ///
 /// Linear correlation of `x` with `k` by one FFT: `fftconvolve(x, reverse(conj(k)))`; the same

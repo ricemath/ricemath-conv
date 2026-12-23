@@ -35,11 +35,9 @@ fn uses_direct(nx: usize, nk: usize) -> bool {
 
 /// Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
 ///
-/// # How it fits
-///
-/// Use this before [`convolve_exact`].
-/// [`fft_scratch_len`](crate::mode::fft_scratch_len) serves the separate floating-point transform
-/// path. Read about [number-theoretic
+/// **How it fits:** Use this before [`convolve_exact`].
+/// [`fft_scratch_len`](crate::mode::fft_scratch_len) serves the separate floating-point transform path.
+/// Read about [number-theoretic
 /// transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) on English
 /// Wikipedia.
 ///
@@ -198,9 +196,7 @@ fn garner(c: &mut [u64], primes: &[u64], invs: &[u64]) -> i128 {
 
 /// Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
 ///
-/// # How it fits
-///
-/// Use [`exact_scratch_len`] to reserve integer work space.
+/// **How it fits:** Use [`exact_scratch_len`] to reserve integer work space.
 /// [`convolve`](crate::direct::convolve) instead accepts floating-point samples and supports mode
 /// windows. Read about [number-theoretic
 /// transform](https://en.wikipedia.org/wiki/Discrete_Fourier_transform_over_a_ring) on English

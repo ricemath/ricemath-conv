@@ -46,12 +46,9 @@ use crate::mode::{Method, fft_len, oa_block_len};
 /// Estimates how much arithmetic a filter method will need. Use it to compare methods before you
 /// reserve work space.
 ///
-/// # How it fits
-///
-/// Use [`choose_method`] to select the smallest count.
+/// **How it fits:** Use [`choose_method`] to select the smallest count.
 /// [`convolve_auto`](crate::auto::convolve_auto) makes that choice during filtering. Read about
-/// [algorithm analysis](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English
-/// Wikipedia.
+/// [algorithm analysis](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English Wikipedia.
 ///
 /// The stated real-operation cost of `method` for `nx >= 1` and `nk >= 1`.
 ///
@@ -116,13 +113,10 @@ pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Resul
 /// Suggests a filter method from the record and filter sizes. Use it when you want a repeatable
 /// choice without timing runs.
 ///
-/// # How it fits
-///
-/// Use [`method_cost`] to inspect individual estimates.
-/// [`convolve_auto`](crate::auto::convolve_auto) and
-/// [`correlate_auto`](crate::auto::correlate_auto) check sample finiteness and run the choice.
-/// Read about [cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English
-/// Wikipedia.
+/// **How it fits:** Use [`method_cost`] to inspect individual estimates.
+/// [`convolve_auto`](crate::auto::convolve_auto) and [`correlate_auto`](crate::auto::correlate_auto)
+/// check sample finiteness and run the choice. Read about [cost
+/// model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English Wikipedia.
 ///
 /// Chooses the least [`method_cost`] for `nx >= 1` and `nk >= 1`.
 ///

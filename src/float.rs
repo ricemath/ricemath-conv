@@ -46,23 +46,19 @@ pub trait Float:
     /// Converts a value to the real number type you need. Use it when a constant starts as an
     /// f64.
     ///
-    /// # How it fits
-    ///
-    /// Use [`Float::to_f64`](crate::float::Float::to_f64) for the reverse conversion.
-    /// [`Complex::new`](crate::complex::Complex::new) combines two converted real values. Read
-    /// about [Floating-point
-    /// rounding](https://en.wikipedia.org/wiki/Floating-point_arithmetic#Rounding_modes) on
-    /// English Wikipedia.
+    /// **How it fits:** Use [`Float::to_f64`](crate::float::Float::to_f64) for the reverse conversion.
+    /// [`Complex::new`](crate::complex::Complex::new) combines two converted real values. Read about
+    /// [Floating-point
+    /// rounding](https://en.wikipedia.org/wiki/Floating-point_arithmetic#Rounding_modes) on English
+    /// Wikipedia.
     ///
     /// The value nearest to `v` (IEEE 754 round to nearest, even on a tie).
     #[must_use]
     fn from_f64(v: f64) -> Self;
     /// Converts a real sample to the wider real type. Use it when later work needs f64.
     ///
-    /// # How it fits
-    ///
-    /// Use [`Float::from_f64`](crate::float::Float::from_f64) to select a target real type.
-    /// [`Sample::to_complex`](crate::sample::Sample::to_complex) changes the number of parts
+    /// **How it fits:** Use [`Float::from_f64`](crate::float::Float::from_f64) to select a target real
+    /// type. [`Sample::to_complex`](crate::sample::Sample::to_complex) changes the number of parts
     /// rather than the precision. Read about [floating-point
     /// conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on English Wikipedia.
     ///
@@ -72,12 +68,10 @@ pub trait Float:
     /// Tells you the size of a real value without its sign. Use it to compare positive and
     /// negative changes.
     ///
-    /// # How it fits
-    ///
-    /// Use [`Sample::modulus`](crate::sample::Sample::modulus) for real or complex samples.
-    /// [`Float::hypot`](crate::float::Float::hypot) combines the sizes of two perpendicular
-    /// components. Read about [absolute value](https://en.wikipedia.org/wiki/Absolute_value) on
-    /// English Wikipedia.
+    /// **How it fits:** Use [`Sample::modulus`](crate::sample::Sample::modulus) for real or complex
+    /// samples. [`Float::hypot`](crate::float::Float::hypot) combines the sizes of two perpendicular
+    /// components. Read about [absolute value](https://en.wikipedia.org/wiki/Absolute_value) on English
+    /// Wikipedia.
     ///
     /// The absolute value.
     #[must_use]
@@ -85,11 +79,10 @@ pub trait Float:
     /// Tells you which nonnegative size has a given square. Use it to turn a squared size into a
     /// size.
     ///
-    /// # How it fits
-    ///
-    /// Use [`Complex::norm_sqr`](crate::complex::Complex::norm_sqr) to form a squared magnitude.
-    /// [`Float::hypot`](crate::float::Float::hypot) avoids separately squaring two components.
-    /// Read about [square-root](https://en.wikipedia.org/wiki/Square_root) on English Wikipedia.
+    /// **How it fits:** Use [`Complex::norm_sqr`](crate::complex::Complex::norm_sqr) to form a squared
+    /// magnitude. [`Float::hypot`](crate::float::Float::hypot) avoids separately squaring two
+    /// components. Read about [square-root](https://en.wikipedia.org/wiki/Square_root) on English
+    /// Wikipedia.
     ///
     /// The square root (libm).
     #[must_use]
@@ -97,12 +90,9 @@ pub trait Float:
     /// Tells you the distance from two perpendicular changes. Use it when squaring the changes
     /// separately could lose range.
     ///
-    /// # How it fits
-    ///
-    /// Use [`Complex::abs`](crate::complex::Complex::abs) for a stored complex number.
-    /// [`Float::sqrt`](crate::float::Float::sqrt) instead takes an already formed squared
-    /// distance. Read about [hypotenuse](https://en.wikipedia.org/wiki/Hypot) on English
-    /// Wikipedia.
+    /// **How it fits:** Use [`Complex::abs`](crate::complex::Complex::abs) for a stored complex number.
+    /// [`Float::sqrt`](crate::float::Float::sqrt) instead takes an already formed squared distance.
+    /// Read about [hypotenuse](https://en.wikipedia.org/wiki/Hypot) on English Wikipedia.
     ///
     /// `sqrt(self^2 + other^2)` without overflow or underflow of the squares (libm).
     #[must_use]
@@ -110,13 +100,10 @@ pub trait Float:
     /// Checks whether a real value can describe a finite measurement. Use it to reject NaN and
     /// infinity.
     ///
-    /// # How it fits
-    ///
-    /// Use [`Complex::is_finite`](crate::complex::Complex::is_finite) to check both complex
-    /// parts. [`choose_method`](crate::method::choose_method) uses a finite flag to permit
+    /// **How it fits:** Use [`Complex::is_finite`](crate::complex::Complex::is_finite) to check both
+    /// complex parts. [`choose_method`](crate::method::choose_method) uses a finite flag to permit
     /// transform methods. Read about
-    /// [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on English
-    /// Wikipedia.
+    /// [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on English Wikipedia.
     ///
     /// True when the value is neither infinite nor NaN.
     #[must_use]

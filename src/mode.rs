@@ -38,13 +38,10 @@ pub enum Method {
 /// Tells you how much output space your chosen part of the result needs. Call it before you make
 /// the output buffer.
 ///
-/// # How it fits
-///
-/// Use the count to reserve output for [`convolve`](crate::direct::convolve) or
-/// [`correlate`](crate::direct::correlate). [`fft_scratch_len`]
-/// separately sizes transform work space. Read about [Discrete
-/// convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English
-/// Wikipedia.
+/// **How it fits:** Use the count to reserve output for [`convolve`](crate::direct::convolve) or
+/// [`correlate`](crate::direct::correlate). [`fft_scratch_len`] separately sizes transform work space.
+/// Read about [Discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on
+/// English Wikipedia.
 ///
 /// The number of outputs of `mode` for signal length `nx` and kernel length `nk`.
 ///
@@ -121,11 +118,9 @@ fn scratch_of(n: usize) -> Result<usize, Error> {
 /// Tells you how long a transform must be to filter the whole record. Use it to understand the
 /// transform size before processing.
 ///
-/// # How it fits
-///
-/// Use [`fft_scratch_len`] to turn this transform size into work
-/// space. [`fftconvolve`](crate::fftconv::fftconvolve) uses that work space for filtering. Read
-/// about [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform) on English Wikipedia.
+/// **How it fits:** Use [`fft_scratch_len`] to turn this transform size into work space.
+/// [`fftconvolve`](crate::fftconv::fftconvolve) uses that work space for filtering. Read about
+/// [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform) on English Wikipedia.
 ///
 /// The FFT length `L` of the method [`Method::Fft`]: the smallest power of two
 /// `>= nx + nk - 1`, so that the circular convolution of length `L` has no wrap-around.
@@ -148,12 +143,9 @@ pub fn fft_len(nx: usize, nk: usize) -> Result<usize, Error> {
 /// Tells you how much work space a whole-record transform needs. Use it before FFT or automatic
 /// filtering.
 ///
-/// # How it fits
-///
-/// Use this before [`fftconvolve`](crate::fftconv::fftconvolve),
-/// [`fftcorrelate`](crate::fftconv::fftcorrelate), or
-/// [`convolve_auto`](crate::auto::convolve_auto). [`output_len`] sizes
-/// their separate result buffer. Read about
+/// **How it fits:** Use this before [`fftconvolve`](crate::fftconv::fftconvolve),
+/// [`fftcorrelate`](crate::fftconv::fftcorrelate), or [`convolve_auto`](crate::auto::convolve_auto).
+/// [`output_len`] sizes their separate result buffer. Read about
 /// [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform) on English Wikipedia.
 ///
 /// The length of the `scratch` slice of `fftconvolve` and `fftcorrelate` (and of the `auto`
@@ -175,12 +167,9 @@ pub fn fft_scratch_len(nx: usize, nk: usize) -> Result<usize, Error> {
 /// Tells you the transform size for filtering in smaller pieces. Use it when you need to plan
 /// overlap-add work.
 ///
-/// # How it fits
-///
-/// Use [`oa_scratch_len`] to size the corresponding work space.
-/// [`oaconvolve`](crate::overlap_add::oaconvolve) uses the selected block transform length. Read
-/// about [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) on
-/// English Wikipedia.
+/// **How it fits:** Use [`oa_scratch_len`] to size the corresponding work space.
+/// [`oaconvolve`](crate::overlap_add::oaconvolve) uses the selected block transform length. Read about
+/// [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) on English Wikipedia.
 ///
 /// The FFT length `N` of the method [`Method::OverlapAdd`]: `min(L, P)` with
 /// `L = fft_len(nx, nk)` and `P` the smallest power of two `>= 8 nk` (`L` when `8 nk` or `P`
@@ -207,12 +196,10 @@ pub fn oa_block_len(nx: usize, nk: usize) -> Result<usize, Error> {
 /// Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add
 /// filtering.
 ///
-/// # How it fits
-///
-/// Use this before [`oaconvolve`](crate::overlap_add::oaconvolve) or
-/// [`oacorrelate`](crate::overlap_add::oacorrelate). [`oa_block_len`]
-/// reports their transform length. Read about [overlap-add
-/// method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) on English Wikipedia.
+/// **How it fits:** Use this before [`oaconvolve`](crate::overlap_add::oaconvolve) or
+/// [`oacorrelate`](crate::overlap_add::oacorrelate). [`oa_block_len`] reports their transform length.
+/// Read about [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) on English
+/// Wikipedia.
 ///
 /// The length of the `scratch` slice of `oaconvolve` and `oacorrelate`: `2 N + N / 2` complex
 /// values, `N = oa_block_len(nx, nk)`.
@@ -233,12 +220,10 @@ pub fn oa_scratch_len(nx: usize, nk: usize) -> Result<usize, Error> {
 /// Tells you how much work space a stream filter needs. Use it when you choose the largest input
 /// group you will send.
 ///
-/// # How it fits
-///
-/// Use the count before [`OverlapSave::new`](crate::stream::OverlapSave::new) or
-/// [`overlap_save`](crate::stream::overlap_save). Reserve the separate history buffer from the
-/// kernel length. Read about [overlap-save
-/// method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method) on English Wikipedia.
+/// **How it fits:** Use the count before [`OverlapSave::new`](crate::stream::OverlapSave::new) or
+/// [`overlap_save`](crate::stream::overlap_save). Reserve the separate history buffer from the kernel
+/// length. Read about [overlap-save method](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method)
+/// on English Wikipedia.
 ///
 /// The length of the `scratch` slice of the streaming overlap-save object: `2 N + N / 2`
 /// complex values, `N` the smallest power of two `>= block + nk - 1`.
@@ -266,13 +251,11 @@ pub fn stream_scratch_len(nk: usize, block: usize) -> Result<usize, Error> {
 /// Tells you how much work space transform-based signal recovery needs. Call it before you
 /// reserve the recovery buffer.
 ///
-/// # How it fits
-///
-/// Use this before [`wiener_deconvolve`](crate::wiener::wiener_deconvolve),
+/// **How it fits:** Use this before [`wiener_deconvolve`](crate::wiener::wiener_deconvolve),
 /// [`tikhonov_gcv`](crate::wiener::tikhonov_gcv), or
 /// [`tikhonov_lcurve`](crate::lcurve::tikhonov_lcurve). The returned count excludes their result
-/// buffers. Read about [Wiener deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution)
-/// on English Wikipedia.
+/// buffers. Read about [Wiener deconvolution](https://en.wikipedia.org/wiki/Wiener_deconvolution) on
+/// English Wikipedia.
 ///
 /// The length of the `scratch` slice of `wiener_deconvolve` for an observed signal of length
 /// `ny`: `2 ny + ny / 2` complex values.

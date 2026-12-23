@@ -45,9 +45,11 @@ fn public_functions_explain_use_and_link_related_calls() {
                     "{}: {line}: plain introduction",
                     path.display()
                 );
-                let fits = docs.split_once("# How it fits\n").map_or("", |(_, rest)| {
-                    rest.split("\n\n").next().unwrap_or_default()
-                });
+                let fits = docs
+                    .split_once("**How it fits:** ")
+                    .map_or("", |(_, rest)| {
+                        rest.split("\n\n").next().unwrap_or_default()
+                    });
                 assert!(
                     fits.contains("[`"),
                     "{}: {line}: related call",

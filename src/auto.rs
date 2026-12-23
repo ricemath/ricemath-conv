@@ -54,11 +54,8 @@ fn checked_method<S: Sample>(
 /// Applies your filter and chooses how to do the work. Use it when you want the library to choose
 /// a method from the input sizes.
 ///
-/// # How it fits
-///
-/// Use [`choose_method`] to inspect the choice. Reserve
-/// [`fft_scratch_len`] elements even when the choice is
-/// [`convolve`](crate::direct::convolve). Read about [cost
+/// **How it fits:** Use [`choose_method`] to inspect the choice. Reserve [`fft_scratch_len`] elements
+/// even when the choice is [`convolve`](crate::direct::convolve). Read about [cost
 /// model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English Wikipedia.
 ///
 /// Linear convolution using the deterministic cost model of [`choose_method`].
@@ -104,12 +101,10 @@ pub fn convolve_auto<S: Sample>(
 /// Finds pattern matches and chooses how to do the work. Use it when you do not want to choose a
 /// comparison method.
 ///
-/// # How it fits
-///
-/// Use [`choose_method`] to inspect the choice.
+/// **How it fits:** Use [`choose_method`] to inspect the choice.
 /// [`correlate`](crate::direct::correlate), [`fftcorrelate`](crate::fftconv::fftcorrelate), and
-/// [`oacorrelate`](crate::overlap_add::oacorrelate) let you select a method explicitly. Read
-/// about [cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English Wikipedia.
+/// [`oacorrelate`](crate::overlap_add::oacorrelate) let you select a method explicitly. Read about
+/// [cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) on English Wikipedia.
 ///
 /// Linear correlation using the deterministic cost model of [`choose_method`].
 ///
@@ -188,11 +183,8 @@ fn check_batch(
 /// Filters several separate records with one set of weights. Use it when the records have
 /// different lengths.
 ///
-/// # How it fits
-///
-/// Use [`convolve_auto`] for one record.
-/// [`convolve_axis`] applies the same idea to rows or columns of a
-/// grid. Read about [automatic convolution
+/// **How it fits:** Use [`convolve_auto`] for one record. [`convolve_axis`] applies the same idea to
+/// rows or columns of a grid. Read about [automatic convolution
 /// method](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English Wikipedia.
 ///
 /// Convolve signals partitioned by `lens`, concatenating their mode windows.
@@ -236,11 +228,8 @@ pub fn convolve_batch<S: Sample>(
 /// Finds pattern matches in several separate records with one set of weights. Use it when the
 /// records have different lengths.
 ///
-/// # How it fits
-///
-/// Use [`correlate_auto`] for one record.
-/// [`correlate_axis`] applies the same idea to rows or columns of a
-/// grid. Read about [automatic convolution
+/// **How it fits:** Use [`correlate_auto`] for one record. [`correlate_axis`] applies the same idea to
+/// rows or columns of a grid. Read about [automatic convolution
 /// method](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English Wikipedia.
 ///
 /// Correlate jagged signals using [`correlate_auto`] for each block.
@@ -335,13 +324,9 @@ fn axis_run<S: Sample>(
 /// Filters each row or column of a grid separately. Use it when you want to work in only one
 /// direction.
 ///
-/// # How it fits
-///
-/// Use [`convolve_batch`] for consecutive records of different
-/// lengths. [`output_len`] gives the new size along the selected axis.
-/// Read about [Discrete
-/// convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English
-/// Wikipedia.
+/// **How it fits:** Use [`convolve_batch`] for consecutive records of different lengths. [`output_len`]
+/// gives the new size along the selected axis. Read about [Discrete
+/// convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English Wikipedia.
 ///
 /// Convolve row-major `[rows, cols]` lanes using [`convolve_auto`], with its accuracy.
 /// Returns total length of `[m, cols]` (axis 0) or `[rows, m]` (axis 1), preserving
@@ -374,13 +359,9 @@ pub fn convolve_axis<S: Sample>(
 /// Finds pattern matches in each row or column of a grid separately. Use it when you want to work
 /// in only one direction.
 ///
-/// # How it fits
-///
-/// Use [`correlate_batch`] for consecutive records of different
-/// lengths. [`output_len`] gives the new size along the selected axis.
-/// Read about [Discrete
-/// convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English
-/// Wikipedia.
+/// **How it fits:** Use [`correlate_batch`] for consecutive records of different lengths.
+/// [`output_len`] gives the new size along the selected axis. Read about [Discrete
+/// convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution) on English Wikipedia.
 ///
 /// Correlate each lane using [`correlate_auto`] and the layout of [`convolve_axis`].
 /// # Errors
