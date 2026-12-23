@@ -49,37 +49,39 @@ my @TABLE = (
     [ 'wiener_deconvolve_nsr', [qw(y k nsr out scratch)],  [qw(y k nsr scratch out)] ],
     [ 'tikhonov_gcv',          [qw(y k lambda scratch)] ],
     [ 'richardson_lucy',       [qw(y k iterations out scratch)], [qw(y k iterations scratch out)] ],
-    [ 'u_work_len', [qw(nx nk mode)] ],
-    [ 'convolve_u', [qw(x k std_dev std_dev_k mode out_std work out)] ],
-    [ 'correlate_u', [qw(x k std_dev std_dev_k mode out_std work out)] ],
-    [ 'fftconvolve_u', [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
-    [ 'fftcorrelate_u', [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
-    [ 'oaconvolve_u', [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
-    [ 'oacorrelate_u', [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
-    [ 'circular_convolve_u', [qw(x k std_dev std_dev_k out_std work out)] ],
-    [ 'circular_correlate_u', [qw(x k std_dev std_dev_k out_std work out)] ],
-    [ 'wiener_deconvolve_u', [qw(y k snr std_dev out_std work scratch out)] ],
+    [ 'u_work_len',              [qw(nx nk mode)] ],
+    [ 'convolve_u',              [qw(x k std_dev std_dev_k mode out_std work out)] ],
+    [ 'correlate_u',             [qw(x k std_dev std_dev_k mode out_std work out)] ],
+    [ 'fftconvolve_u',           [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
+    [ 'fftcorrelate_u',          [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
+    [ 'oaconvolve_u',            [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
+    [ 'oacorrelate_u',           [qw(x k std_dev std_dev_k mode out_std work scratch out)] ],
+    [ 'circular_convolve_u',     [qw(x k std_dev std_dev_k out_std work out)] ],
+    [ 'circular_correlate_u',    [qw(x k std_dev std_dev_k out_std work out)] ],
+    [ 'wiener_deconvolve_u',     [qw(y k snr std_dev out_std work scratch out)] ],
     [ 'wiener_deconvolve_nsr_u', [qw(y k nsr std_dev out_std work scratch out)] ],
-    [ 'tikhonov_lcurve_u', [qw(y k std_dev out_std work scratch out)] ],
-    [ 'tikhonov_lcurve', [qw(y k scratch out)] ],
-    [ 'tikhonov_gcv_u', [qw(y k lambda std_dev work scratch)] ],
-    [ 'output_len_3d', [qw(shape k_shape mode)] ],
-    [ 'u3_work_len', [qw(shape k_shape mode)] ],
-    [ 'circular_convolve_3d', [qw(x shape k k_shape out)] ],
-    [ 'convolve_3d', [qw(x shape k k_shape mode out)] ],
-    [ 'convolve_3d_u', [qw(x shape k k_shape std_dev std_dev_k mode out_std work out)] ],
-    [ 'exact_scratch_len', [qw(nx nk)] ],
+    [ 'tikhonov_lcurve_u',       [qw(y k std_dev out_std work scratch out)] ],
+    [ 'tikhonov_lcurve',         [qw(y k scratch out)] ],
+    [ 'tikhonov_gcv_u',          [qw(y k lambda std_dev work scratch)] ],
+    [ 'output_len_3d',           [qw(shape k_shape mode)] ],
+    [ 'u3_work_len',             [qw(shape k_shape mode)] ],
+    [ 'circular_convolve_3d',    [qw(x shape k k_shape out)] ],
+    [ 'convolve_3d',             [qw(x shape k k_shape mode out)] ],
+    [ 'convolve_3d_u',           [qw(x shape k k_shape std_dev std_dev_k mode out_std work out)] ],
+    [ 'exact_scratch_len',       [qw(nx nk)] ],
 );
-my %ARRAY = map { $_ => 1 } qw(x y k nsr out scratch history lens shape k_shape lane std_dev std_dev_k out_std work);
-my %SIZE  = ( f64 => [ 'd', 8 ], f32 => [ 'f', 4 ] );
-my %BITS  = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
+my %ARRAY = map { $_ => 1 }
+    qw(x y k nsr out scratch history lens shape k_shape lane std_dev std_dev_k out_std work);
+my %SIZE = ( f64 => [ 'd', 8 ], f32 => [ 'f', 4 ] );
+my %BITS = ( expected => 1, found => 2, index => 4, expected_value => 8, found_value => 16 );
 
 sub _buffer {
     my ( $name, $value, $type, $keep, $real_scratch ) = @_;
     my ( $fmt, $size ) = @{ $SIZE{$type} };
     ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $name =~ /\A(?:lens|shape|k_shape)\z/x;
     my $count = scalar @{$value};
-    croak 'shape must contain two dimensions' if $name =~ /\A(?:shape|k_shape)\z/x && $count != 2 && $count != 3;
+    croak 'shape must contain two dimensions'
+        if $name =~ /\A(?:shape|k_shape)\z/x && $count != 2 && $count != 3;
     my $cells = $name eq 'scratch' && !$real_scratch ? 2 * $count : $count;
     $keep->{$name} = (
         $name =~ /\A(?:x|y|k|nsr|history|lens|shape|k_shape|std_dev|std_dev_k)\z/x
@@ -121,15 +123,22 @@ sub _make {
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
     my $real   = $type eq 'f32' ? 'float' : 'double';
     my @types  = map { _types( $_, $real ) } @{$order};
-    my %result = ( choose_method => 'sint32*', tikhonov_gcv => "$real*", tikhonov_gcv_u => "$real*", tikhonov_lcurve => "$real*", tikhonov_lcurve_u => "$real*" );
+    my %result = (
+        choose_method     => 'sint32*',
+        tikhonov_gcv      => "$real*",
+        tikhonov_gcv_u    => "$real*",
+        tikhonov_lcurve   => "$real*",
+        tikhonov_lcurve_u => "$real*"
+    );
     my $result = $result{$name} // 'size_t*';
     my $call;
     return sub {
-        return _with_uncertainty($name, $names, $type, @_) if @_ == @{$names} + 1;
+        return _with_uncertainty( $name, $names, $type, @_ )   if @_ == @{$names} + 1;
         croak "$name takes " . scalar @{$names} . ' arguments' if @_ != @{$names};
         my %arg;
         @arg{ @{$names} } = @_;
-        $call //= Math::RiceMath::Conv::FFI::function( $c_name, [ @types, $result, ($name eq 'tikhonov_gcv_u' ? ("$real*") : ()), 'detail_t' ] );
+        $call //= Math::RiceMath::Conv::FFI::function( $c_name,
+            [ @types, $result, ( $name eq 'tikhonov_gcv_u' ? ("$real*") : () ), 'detail_t' ] );
         my ( %keep, $written, $score_std );
         my @call = map {
             $ARRAY{$_}
@@ -137,10 +146,16 @@ sub _make {
                 : $arg{$_}
         } @{$order};
         my $detail = Math::RiceMath::Conv::FFI::Detail->new;
-        my $code   = $call->call( @call, \$written, ($name eq 'tikhonov_gcv_u' ? (\$score_std) : ()), $detail );
+        my $code
+            = $call->call( @call, \$written, ( $name eq 'tikhonov_gcv_u' ? ( \$score_std ) : () ),
+            $detail );
         _throw( $detail, $code ) if $code != 0;
-        @{ $arg{out_std} } = unpack "$SIZE{$type}[0]" . scalar( @{ $arg{out_std} } ), $keep{out_std} if $arg{out_std};
-        @{ $arg{out} } = unpack "$SIZE{$type}[0]" . ($name =~ /lcurve/ ? scalar(@{ $arg{out} }) : $written), $keep{out} if $arg{out};
+        @{ $arg{out_std} } = unpack "$SIZE{$type}[0]" . scalar( @{ $arg{out_std} } ), $keep{out_std}
+            if $arg{out_std};
+        @{ $arg{out} }
+            = unpack "$SIZE{$type}[0]"
+            . ( $name =~ /lcurve/ ? scalar( @{ $arg{out} } ) : $written ), $keep{out}
+            if $arg{out};
         if ( $arg{history} ) {
             my $n = scalar @{ $arg{history} };
             @{ $arg{history} } = unpack "$SIZE{$type}[0]$n", $keep{history};
@@ -160,32 +175,43 @@ for my $row (@TABLE) {
     }
 }
 
-
 sub error_kind {
     my ($code) = @_;
-    return Math::RiceMath::Conv::FFI::function('rm_conv_error_kind', ['sint32'])->call($code);
+    return Math::RiceMath::Conv::FFI::function( 'rm_conv_error_kind', ['sint32'] )->call($code);
 }
+
 sub error_kind_name {
     my ($code) = @_;
-    return Math::RiceMath::Conv::FFI::function('rm_conv_error_kind_name', ['sint32'], 'string')->call($code);
+    return Math::RiceMath::Conv::FFI::function( 'rm_conv_error_kind_name', ['sint32'], 'string' )
+        ->call($code);
 }
+
 sub version {
-    return Math::RiceMath::Conv::FFI::function('rm_conv_version', [], 'string')->call();
+    return Math::RiceMath::Conv::FFI::function( 'rm_conv_version', [], 'string' )->call();
 }
+
 sub convolve_exact {
-    my ($x, $k, $scratch, $lo, $hi) = @_;
+    my ( $x, $k, $scratch, $lo, $hi ) = @_;
     require FFI::Platypus::Buffer;
-    my @packed = (pack('q*', @{$x}), pack('q*', @{$k}), "\0" x (8 * @{$scratch} + 8),
-                  "\0" x (8 * @{$lo} + 8), "\0" x (8 * @{$hi} + 8));
-    my @ptr = map { scalar((FFI::Platypus::Buffer::scalar_to_buffer($_))[0]) } @packed;
-    my $f = Math::RiceMath::Conv::FFI::function('rm_conv_convolve_exact',
-        [qw(opaque size_t opaque size_t opaque size_t opaque opaque size_t size_t* detail_t)]);
+    my @packed = (
+        pack( 'q*', @{$x} ),
+        pack( 'q*', @{$k} ),
+        "\0" x ( 8 * @{$scratch} + 8 ),
+        "\0" x ( 8 * @{$lo} + 8 ),
+        "\0" x ( 8 * @{$hi} + 8 )
+    );
+    my @ptr = map { scalar( ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] ) } @packed;
+    my $f   = Math::RiceMath::Conv::FFI::function( 'rm_conv_convolve_exact',
+        [qw(opaque size_t opaque size_t opaque size_t opaque opaque size_t size_t* detail_t)] );
     croak 'out_hi is shorter than out_lo' if @{$hi} < @{$lo};
     my $n;
-    my $d = Math::RiceMath::Conv::FFI::Detail->new;
-    my $code = $f->call($ptr[0], scalar @{$x}, $ptr[1], scalar @{$k}, $ptr[2], scalar @{$scratch},
-                       $ptr[3], $ptr[4], scalar @{$lo}, \$n, $d);
-    _throw($d, $code) if $code;
+    my $d    = Math::RiceMath::Conv::FFI::Detail->new;
+    my $code = $f->call(
+        $ptr[0],       scalar @{$x},       $ptr[1], scalar @{$k},
+        $ptr[2],       scalar @{$scratch}, $ptr[3], $ptr[4],
+        scalar @{$lo}, \$n,                $d
+    );
+    _throw( $d, $code ) if $code;
     @{$lo} = unpack "Q$n", $packed[3];
     @{$hi} = unpack "q$n", $packed[4];
     return $n;
@@ -193,25 +219,28 @@ sub convolve_exact {
 push @EXPORT_OK, qw(error_kind error_kind_name version convolve_exact);
 
 sub _with_uncertainty {
-    my ($name, $names, $type, @values) = @_;
+    my ( $name, $names, $type, @values ) = @_;
     my $options = pop @values;
     croak 'expected final options hash with std_dev' if ref($options) ne 'HASH';
     my %arg;
-    @arg{@{$names}} = @values;
+    @arg{ @{$names} } = @values;
     croak 'std_dev is required' if !exists $options->{std_dev};
-    $arg{std_dev} = ref($options->{std_dev}) ? $options->{std_dev} : [$options->{std_dev}];
+    $arg{std_dev} = ref( $options->{std_dev} ) ? $options->{std_dev} : [ $options->{std_dev} ];
     my $sk = $options->{std_dev_k} // 0;
     $arg{std_dev_k} = ref($sk) ? $sk : [$sk];
-    my $n = $arg{out} ? scalar @{$arg{out}} : 1;
-    $arg{out_std} = [(0) x $n];
+    my $n = $arg{out} ? scalar @{ $arg{out} } : 1;
+    $arg{out_std} = [ (0) x $n ];
     my $nx = scalar @{ $arg{x} // $arg{y} };
-    $arg{work} = [(0) x (4 * $nx + 4 * @{$arg{k}} + 2 * $n + 16)];
+    $arg{work} = [ (0) x ( 4 * $nx + 4 * @{ $arg{k} } + 2 * $n + 16 ) ];
     my ($row) = grep { $_->[0] eq $name . '_u' } @TABLE;
     croak 'std_dev is unavailable for this function' if !$row;
-    my $u = __PACKAGE__->can($name . '_u' . ($type eq 'f32' ? '_f32' : q{}));
-    my $result = $u->(@arg{@{$row->[1]}});
-    return { value => $arg{out} // $result->[0],
-             std_dev => $name eq 'tikhonov_gcv' ? $result->[1] : $arg{out_std}, result => $result };
+    my $u      = __PACKAGE__->can( $name . '_u' . ( $type eq 'f32' ? '_f32' : q{} ) );
+    my $result = $u->( @arg{ @{ $row->[1] } } );
+    return {
+        value   => $arg{out} // $result->[0],
+        std_dev => $name eq 'tikhonov_gcv' ? $result->[1] : $arg{out_std},
+        result  => $result
+    };
 }
 
 1;
@@ -264,6 +293,10 @@ Nothing is exported by default. Select names from C<@Math::RiceMath::Conv::EXPOR
 =item output_len(nx, nk, mode), fft_len(nx, nk), fft_scratch_len(nx, nk), oa_block_len(nx, nk), oa_scratch_len(nx, nk), stream_scratch_len(nk, block), wiener_scratch_len(ny), circular_convolve(x, k, out), circular_correlate(x, k, out), circular_convolve_2d(x, rows, k, k_rows, out), circular_correlate_2d(x, rows, k, k_rows, out), convolve(x, k, mode, out), correlate(x, k, mode, out), fftconvolve(x, k, mode, out, scratch), fftcorrelate(x, k, mode, out, scratch), method_cost(method, nx, nk, complex), choose_method(nx, nk, complex, finite), oaconvolve(x, k, mode, out, scratch), oacorrelate(x, k, mode, out, scratch), convolve_auto(x, k, mode, out, scratch), correlate_auto(x, k, mode, out, scratch), convolve_batch(x, lens, k, mode, out, scratch), correlate_batch(x, lens, k, mode, out, scratch), convolve_axis(x, shape, axis, k, mode, out, scratch, lane), correlate_axis(x, shape, axis, k, mode, out, scratch, lane), overlap_save(x, k, block, out, scratch, history), direct_fir(x, k, out, history), wiener_deconvolve(y, k, snr, out, scratch), wiener_deconvolve_nsr(y, k, nsr, out, scratch), tikhonov_gcv(y, k, lambda, scratch), richardson_lucy(y, k, iterations, out, scratch)
 
 Call forms use Perl argument order. Domains and examples follow.
+
+=item fft_len(), fft_len(), fft_scratch_len(), fft_scratch_len(), oa_block_len(), oa_block_len(), oa_scratch_len(), oa_scratch_len(), stream_scratch_len(), stream_scratch_len(), wiener_scratch_len(), wiener_scratch_len(), circular_convolve(), circular_convolve(), circular_correlate(), circular_correlate(), circular_convolve_2d(), circular_convolve_2d(), circular_correlate_2d(), circular_correlate_2d(), convolve(), convolve(), correlate(), correlate(), fftconvolve(), fftconvolve(), fftcorrelate(), fftcorrelate(), output_len(), output_len(), method_cost(), method_cost(), choose_method(), choose_method(), oaconvolve(), oaconvolve(), oacorrelate(), oacorrelate(), convolve_auto(), convolve_auto(), correlate_auto(), correlate_auto(), convolve_batch(), convolve_batch(), correlate_batch(), correlate_batch(), convolve_axis(), convolve_axis(), correlate_axis(), correlate_axis(), overlap_save(), overlap_save(), direct_fir(), direct_fir(), wiener_deconvolve(), wiener_deconvolve(), wiener_deconvolve_nsr(), wiener_deconvolve_nsr(), tikhonov_gcv(), tikhonov_gcv(), richardson_lucy(), richardson_lucy(), u_work_len(), u_work_len(), convolve_u(), convolve_u(), correlate_u(), correlate_u(), fftconvolve_u(), fftconvolve_u(), fftcorrelate_u(), fftcorrelate_u(), oaconvolve_u(), oaconvolve_u(), oacorrelate_u(), oacorrelate_u(), circular_convolve_u(), circular_convolve_u(), circular_correlate_u(), circular_correlate_u(), wiener_deconvolve_u(), wiener_deconvolve_u(), wiener_deconvolve_nsr_u(), wiener_deconvolve_nsr_u(), tikhonov_lcurve_u(), tikhonov_lcurve_u(), tikhonov_lcurve(), tikhonov_lcurve(), tikhonov_gcv_u(), tikhonov_gcv_u(), output_len_3d(), output_len_3d(), u3_work_len(), u3_work_len(), circular_convolve_3d(), circular_convolve_3d(), convolve_3d(), convolve_3d(), convolve_3d_u(), convolve_3d_u(), exact_scratch_len(), convolve_exact(), error_kind(), error_kind_name(), version()
+
+The C header lists all argument orders.
 
 =back
 
@@ -522,6 +555,178 @@ Tells you how much work space transform-based signal recovery needs. Returns C<2
 =head2 wiener_scratch_len_f32
 
 Same operation, inputs, limits, return type and errors as L</wiener_scratch_len>. Uses C<float> for real values. Example: C<< print Math::RiceMath::Conv::wiener_scratch_len_f32(4); >>.
+
+=head2 u_work_len
+
+C ABI operation with inputs C<nx nk mode written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 u_work_len_f32
+
+C ABI operation with inputs C<nx nk mode written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 convolve_u
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 convolve_u_f32
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 correlate_u
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 correlate_u_f32
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 fftconvolve_u
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 fftconvolve_u_f32
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 fftcorrelate_u
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 fftcorrelate_u_f32
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 oaconvolve_u
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 oaconvolve_u_f32
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 oacorrelate_u
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 oacorrelate_u_f32
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 circular_convolve_u
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k out_std nout_std work nwork out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 circular_convolve_u_f32
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k out_std nout_std work nwork out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 circular_correlate_u
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k out_std nout_std work nwork out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 circular_correlate_u_f32
+
+C ABI operation with inputs C<x nx k nk std_dev nstd_dev std_dev_k nstd_dev_k out_std nout_std work nwork out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 wiener_deconvolve_u
+
+C ABI operation with inputs C<y ny k nk snr std_dev nstd_dev out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 wiener_deconvolve_u_f32
+
+C ABI operation with inputs C<y ny k nk snr std_dev nstd_dev out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 wiener_deconvolve_nsr_u
+
+C ABI operation with inputs C<y ny k nk nsr nnsr std_dev nstd_dev out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 wiener_deconvolve_nsr_u_f32
+
+C ABI operation with inputs C<y ny k nk nsr nnsr std_dev nstd_dev out_std nout_std work nwork scratch nscratch out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 tikhonov_lcurve_u
+
+C ABI operation with inputs C<y ny k nk std_dev nstd_dev out_std nout_std work nwork scratch nscratch out nout lambda>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 tikhonov_lcurve_u_f32
+
+C ABI operation with inputs C<y ny k nk std_dev nstd_dev out_std nout_std work nwork scratch nscratch out nout lambda>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 tikhonov_lcurve
+
+C ABI operation with inputs C<y ny k nk scratch nscratch out nout lambda>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 tikhonov_lcurve_f32
+
+C ABI operation with inputs C<y ny k nk scratch nscratch out nout lambda>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 tikhonov_gcv_u
+
+C ABI operation with inputs C<y ny k nk lambda std_dev nstd_dev work nwork scratch nscratch score score_std>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 tikhonov_gcv_u_f32
+
+C ABI operation with inputs C<y ny k nk lambda std_dev nstd_dev work nwork scratch nscratch score score_std>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 output_len_3d
+
+C ABI operation with inputs C<shape k_shape mode out>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 output_len_3d_f32
+
+C ABI operation with inputs C<shape k_shape mode out>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 u3_work_len
+
+C ABI operation with inputs C<shape k_shape mode out>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 u3_work_len_f32
+
+C ABI operation with inputs C<shape k_shape mode out>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 circular_convolve_3d
+
+C ABI operation with inputs C<x nx shape k nk k_shape out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 circular_convolve_3d_f32
+
+C ABI operation with inputs C<x nx shape k nk k_shape out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 convolve_3d
+
+C ABI operation with inputs C<x nx shape k nk k_shape mode out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 convolve_3d_f32
+
+C ABI operation with inputs C<x nx shape k nk k_shape mode out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 convolve_3d_u
+
+C ABI operation with inputs C<x nx shape k nk k_shape std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 convolve_3d_u_f32
+
+C ABI operation with inputs C<x nx shape k nk k_shape std_dev nstd_dev std_dev_k nstd_dev_k mode out_std nout_std work nwork out nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 exact_scratch_len
+
+C ABI operation with inputs C<nx nk out>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 convolve_exact
+
+C ABI operation with inputs C<x nx k nk scratch nscratch out_lo out_hi nout written>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 error_kind
+
+C ABI operation with inputs C<code>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 error_kind_name
+
+C ABI operation with inputs C<code>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 version
+
+C ABI operation with inputs C<>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
 
 =head1 ERRORS
 

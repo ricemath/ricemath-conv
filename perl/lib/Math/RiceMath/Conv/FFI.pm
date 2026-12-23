@@ -125,7 +125,7 @@ sub function {
         $platypus = FFI::Platypus->new( api => 2, lib => library_path() );
         $platypus->type( 'record(Math::RiceMath::Conv::FFI::Detail)*' => 'detail_t' );
     }
-    return $platypus->function( $c_name => $types => ($returns // 'sint32') );
+    return $platypus->function( $c_name => $types => ( $returns // 'sint32' ) );
 }
 
 1;

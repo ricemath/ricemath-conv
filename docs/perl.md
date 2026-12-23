@@ -1446,7 +1446,7 @@ The full list of releases for all languages is in [CHANGELOG.md](https://github.
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-conv/issues).
 
-Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
+The exact, 3-D and L-curve C functions are available.
 
 Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
@@ -1476,3 +1476,74 @@ The test `perl/t/20-docs.t` keeps this document equal to the example. The test `
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Added C functions and uncertainties
+
+The bindings call the C library and preserve its arithmetic and input checks.
+Samples have the caller's sample unit; kernels have the caller's kernel unit.
+Convolution outputs have their product unit. Standard uncertainties have the
+same unit as the associated value. Lengths, dimensions and modes are dimensionless.
+Sample errors are independent. For convolution with uncertainty in both inputs,
+the exact variance includes the product of the two variances. Deconvolution
+propagates noise through the selected linear inverse filter; selection of a
+regularization parameter is held fixed. No uncertainty in that selection is included.
+The current C header exposes real f64 and f32 samples. It does not expose complex
+uncertainty or amplitude/phase helpers.
+
+`std_dev` and `std_dev_k` accept a scalar or one value per sample. Values must be
+finite and nonnegative. Errors name `std_dev` (or `std_dev_k` for kernel errors).
+The `_u` calls produce the same value bits as their ordinary counterparts.
+Zero input uncertainties give zero output uncertainty.
+
+Pass a final `{std_dev => 0.125, std_dev_k => 0}` options hash to a supported ordinary function. The result is a hash with `value`, `std_dev` and `result`. Explicit `_u` functions use the table below. Scratch and output buffers remain caller-owned.
+
+- `u_work_len`: `nx`, `nk`, `mode`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `u_work_len_f32`: `nx`, `nk`, `mode`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `convolve_u`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `convolve_u_f32`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `correlate_u`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `correlate_u_f32`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `fftconvolve_u`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `fftconvolve_u_f32`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `fftcorrelate_u`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `fftcorrelate_u_f32`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `oaconvolve_u`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `oaconvolve_u_f32`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `oacorrelate_u`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `oacorrelate_u_f32`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `circular_convolve_u`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `out_std`, `nout_std`, `work`, `nwork`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `circular_convolve_u_f32`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `out_std`, `nout_std`, `work`, `nwork`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `circular_correlate_u`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `out_std`, `nout_std`, `work`, `nwork`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `circular_correlate_u_f32`: `x`, `nx`, `k`, `nk`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `out_std`, `nout_std`, `work`, `nwork`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `wiener_deconvolve_u`: `y`, `ny`, `k`, `nk`, `snr`, `std_dev`, `nstd_dev`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `wiener_deconvolve_u_f32`: `y`, `ny`, `k`, `nk`, `snr`, `std_dev`, `nstd_dev`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `wiener_deconvolve_nsr_u`: `y`, `ny`, `k`, `nk`, `nsr`, `nnsr`, `std_dev`, `nstd_dev`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `wiener_deconvolve_nsr_u_f32`: `y`, `ny`, `k`, `nk`, `nsr`, `nnsr`, `std_dev`, `nstd_dev`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `tikhonov_lcurve_u`: `y`, `ny`, `k`, `nk`, `std_dev`, `nstd_dev`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `lambda`. Result: status is thrown on failure; written count or helper scalar on success.
+- `tikhonov_lcurve_u_f32`: `y`, `ny`, `k`, `nk`, `std_dev`, `nstd_dev`, `out_std`, `nout_std`, `work`, `nwork`, `scratch`, `nscratch`, `out`, `nout`, `lambda`. Result: status is thrown on failure; written count or helper scalar on success.
+- `tikhonov_lcurve`: `y`, `ny`, `k`, `nk`, `scratch`, `nscratch`, `out`, `nout`, `lambda`. Result: status is thrown on failure; written count or helper scalar on success.
+- `tikhonov_lcurve_f32`: `y`, `ny`, `k`, `nk`, `scratch`, `nscratch`, `out`, `nout`, `lambda`. Result: status is thrown on failure; written count or helper scalar on success.
+- `tikhonov_gcv_u`: `y`, `ny`, `k`, `nk`, `lambda`, `std_dev`, `nstd_dev`, `work`, `nwork`, `scratch`, `nscratch`, `score`, `score_std`. Result: status is thrown on failure; written count or helper scalar on success.
+- `tikhonov_gcv_u_f32`: `y`, `ny`, `k`, `nk`, `lambda`, `std_dev`, `nstd_dev`, `work`, `nwork`, `scratch`, `nscratch`, `score`, `score_std`. Result: status is thrown on failure; written count or helper scalar on success.
+- `output_len_3d`: `shape`, `k_shape`, `mode`, `out`. Result: status is thrown on failure; written count or helper scalar on success.
+- `output_len_3d_f32`: `shape`, `k_shape`, `mode`, `out`. Result: status is thrown on failure; written count or helper scalar on success.
+- `u3_work_len`: `shape`, `k_shape`, `mode`, `out`. Result: status is thrown on failure; written count or helper scalar on success.
+- `u3_work_len_f32`: `shape`, `k_shape`, `mode`, `out`. Result: status is thrown on failure; written count or helper scalar on success.
+- `circular_convolve_3d`: `x`, `nx`, `shape`, `k`, `nk`, `k_shape`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `circular_convolve_3d_f32`: `x`, `nx`, `shape`, `k`, `nk`, `k_shape`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `convolve_3d`: `x`, `nx`, `shape`, `k`, `nk`, `k_shape`, `mode`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `convolve_3d_f32`: `x`, `nx`, `shape`, `k`, `nk`, `k_shape`, `mode`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `convolve_3d_u`: `x`, `nx`, `shape`, `k`, `nk`, `k_shape`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `convolve_3d_u_f32`: `x`, `nx`, `shape`, `k`, `nk`, `k_shape`, `std_dev`, `nstd_dev`, `std_dev_k`, `nstd_dev_k`, `mode`, `out_std`, `nout_std`, `work`, `nwork`, `out`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `exact_scratch_len`: `nx`, `nk`, `out`. Result: status is thrown on failure; written count or helper scalar on success.
+- `convolve_exact`: `x`, `nx`, `k`, `nk`, `scratch`, `nscratch`, `out_lo`, `out_hi`, `nout`, `written`. Result: status is thrown on failure; written count or helper scalar on success.
+- `error_kind`: `code`. Result: status is thrown on failure; written count or helper scalar on success.
+- `error_kind_name`: `code`. Result: status is thrown on failure; written count or helper scalar on success.
+- `version`: . Result: status is thrown on failure; written count or helper scalar on success.
+
+```perl
+my @out = (0) x 4;
+my $r = Math::RiceMath::Conv::convolve([1, 2, 3], [1, 2], 0, \@out,
+    {std_dev => 0.125});
+printf "%g +/- %g\n", $r->{value}[0], $r->{std_dev}[0];
+```
