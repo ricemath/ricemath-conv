@@ -42,26 +42,14 @@ func TestUncertaintyMatchesDirectSumAndKeepsValues(t *testing.T) {
 	sx := realsOf(40, func(i int) float64 { return 0.01 * float64(i%3+1) })
 	sk := realsOf(1, func(int) float64 { return 0.02 })
 	sd := StdDevs[float64]{StdDev: sx, StdDevK: sk}
-	n, err := OutputLen(40, 5, ModeFull)
-	if err != nil {
-		t.Fatal(err)
-	}
+	n := must(OutputLen(40, 5, ModeFull))
 	want := make([]Real[float64], n)
 	if _, err := Convolve[float64](x, k, ModeFull, want); err != nil {
 		t.Fatal(err)
 	}
-	wl, err := UWorkLen(40, 5, ModeFull)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sl, err := FftScratchLen(40, 5)
-	if err != nil {
-		t.Fatal(err)
-	}
-	ol, err := OaScratchLen(40, 5)
-	if err != nil {
-		t.Fatal(err)
-	}
+	wl := must(UWorkLen(40, 5, ModeFull))
+	sl := must(FftScratchLen(40, 5))
+	ol := must(OaScratchLen(40, 5))
 	scratch := make([]Complex[float64], max(sl, ol))
 	run := map[string]func(o, s, w []Real[float64]) (uint, error){
 		"direct": func(o, s, w []Real[float64]) (uint, error) { return ConvolveU[float64](x, k, sd, ModeFull, o, s, w) },
