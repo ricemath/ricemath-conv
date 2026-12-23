@@ -21,7 +21,7 @@ const packages = ['@types/node', 'typescript-eslint'];
 const marker = 'step "release files: CITATION.cff and .zenodo.json"';
 
 function runGate({
-  missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingPackage, workflow,
+  missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingPackage, missingAunit, checkAunitPath, workflow,
 } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
   try {
@@ -32,7 +32,7 @@ function runGate({
     for (const name of packages) {
       if (name !== missingPackage) mkdirSync(join(modules, name), { recursive: true });
     }
-    const blockCargo = missingTool || missingTarget || rustupFails || missingModule || missingPackage;
+    const blockCargo = missingTool || missingTarget || rustupFails || missingModule || missingPackage || missingAunit;
     for (const tool of tools) {
       if (tool === missingTool) continue;
       let body = 'exit 0';
@@ -43,6 +43,11 @@ function runGate({
         } else {
           body = 'case "$1 $2" in "fmt --version"|"clippy --version") exit 0 ;; esac\n'
             + 'echo "unexpected cargo invocation" >&2\nexit 73';
+        }
+      } else if (tool === 'gprls') {
+        if (missingAunit) body = 'exit 4';
+        else if (checkAunitPath) {
+          body = '[ "$GPR_PROJECT_PATH" = "/custom/gpr:/usr/share/gpr" ]';
         }
       } else if (tool === 'rustup') {
         const listed = targets.filter((item) => item !== missingTarget);
@@ -62,7 +67,7 @@ function runGate({
     writeFileSync(join(dir, 'tools/gate.sh'), gate.slice(0, at));
     return spawnSync('/bin/bash', ['tools/gate.sh'], {
       cwd: dir,
-      env: { HOME: bin, PATH: bin },
+      env: { HOME: bin, PATH: bin, GPR_PROJECT_PATH: '/custom/gpr' },
       encoding: 'utf8',
       timeout: 5000,
     });
@@ -95,6 +100,13 @@ for (const target of targets) {
     );
   });
 }
+test('Given AUnit in the system project directory, when checked, then existing project paths are preserved', () => {
+  assertPass(runGate({ checkAunitPath: true }));
+});
+test('Given no AUnit project, when the gate runs, then it names AUnit before cargo', () => {
+  assertFailure(runGate({ missingAunit: true }), 'required tool AUnit is not installed (no aunit.gpr)');
+});
+
 test('Given failing rustup, when the gate runs, then it reports the target-list failure', () => {
   assertFailure(runGate({ rustupFails: true }), 'cannot list installed Rust targets');
 });
