@@ -69,7 +69,7 @@ func integrationMeasuredFixtures[T Float](t *testing.T) {
 				if !integrationModerate(r.xr) && !integrationModerate(r.x, r.k) {
 					r.hasXr = false
 				}
-				if faults := floatChecks[T](&r, outputsOf[T](out[:n]), &rep, r.caseName); len(faults) != 0 {
+				if faults := floatChecks[T](r, outputsOf[T](out[:n]), &rep, r.caseName); len(faults) != 0 {
 					t.Fatal(faults)
 				}
 				count++
@@ -222,7 +222,7 @@ func integrationWienerFixtures[T Float](t *testing.T) {
 			}
 			integrationValueBits(t, plain[:n], out[:n])
 			var report Report
-			if faults := floatChecks[T](&r, outputsOf[T](out[:n]), &report, r.caseName); len(faults) != 0 {
+			if faults := floatChecks[T](r, outputsOf[T](out[:n]), &report, r.caseName); len(faults) != 0 {
 				t.Fatal(faults)
 			}
 		}
