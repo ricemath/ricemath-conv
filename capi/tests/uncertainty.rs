@@ -101,3 +101,23 @@ fn invalid_uncertainty_names_std_dev_and_preserves_count() {
         assert_eq!(field, b"std_dev");
     }
 }
+
+#[test]
+fn volume_bindings_preserve_core_bits_in_all_modes() {
+    let x = [1.0_f64, -2.0, 3.0, 0.5];
+    let k = [0.25_f64, -0.5];
+    let shape = [1_usize, 2, 2];
+    let k_shape = [1_usize, 1, 2];
+    for (code, mode) in [(0, ricemath_conv::Mode::Full), (1, ricemath_conv::Mode::Same), (2, ricemath_conv::Mode::Valid)] {
+        let n = ricemath_conv::volume::output_len_3d(shape, k_shape, mode).unwrap();
+        let mut expected = vec![0.0_f64; n];
+        ricemath_conv::volume::convolve_3d(&x, shape, &k, k_shape, mode, &mut expected).unwrap();
+        let mut actual = vec![0.0_f64; n];
+        let mut count = usize::MAX;
+        // SAFETY: inputs and outputs are disjoint live arrays with the stated sizes.
+        let status = unsafe { rm_conv_convolve_3d(x.as_ptr(), x.len(), shape.as_ptr(), k.as_ptr(), k.len(), k_shape.as_ptr(), code, actual.as_mut_ptr(), n, &raw mut count, core::ptr::null_mut()) };
+        assert_eq!(status, 0);
+        assert_eq!(count, n);
+        assert_eq!(actual.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
+    }
+}
