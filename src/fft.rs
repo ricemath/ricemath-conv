@@ -298,8 +298,8 @@ mod packed_tests {
         (0..n)
             .map(|i| {
                 Complex::new(
-                    T::from_f64(VALUES[(i * 5) % 12]),
-                    T::from_f64(VALUES[(i * 7 + 3) % 12]),
+                    T::from_f64(VALUES.get((i * 5) % 12).copied().unwrap_or(0.0)),
+                    T::from_f64(VALUES.get((i * 7 + 3) % 12).copied().unwrap_or(0.0)),
                 )
             })
             .collect()
@@ -315,13 +315,17 @@ mod packed_tests {
                 let bits_of = n.max(2).trailing_zeros() - 1;
                 for (p, z) in wn.iter().enumerate() {
                     let k = reverse_low_bits(p, bits_of);
-                    assert_eq!(bits(*z), bits(wo[k]), "table slot {p} for n {n}");
+                    assert_eq!(
+                        wo.get(k).map(|v| bits(*v)),
+                        Some(bits(*z)),
+                        "table slot {p} for n {n}"
+                    );
                 }
                 let src = input::<T>(n);
                 let mut old = src.clone();
                 let mut new = src;
-                old_fft(&mut old, &wo, inverse).unwrap();
-                fft(&mut new, &wn, inverse).unwrap();
+                assert!(old_fft(&mut old, &wo, inverse).is_ok());
+                assert!(fft(&mut new, &wn, inverse).is_ok());
                 for (i, (o, z)) in old.iter().zip(new.iter()).enumerate() {
                     assert_eq!(bits(*o), bits(*z), "n {n} inverse {inverse} index {i}");
                 }
