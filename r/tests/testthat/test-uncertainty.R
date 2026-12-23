@@ -53,3 +53,21 @@ test_that("Given integer and volume samples, when new calls run, then outputs ag
     expect_identical(got, want[c("value", "std_dev")])
   }
 })
+
+test_that("Given inverse data, when uncertainty variants run, then value bits agree", {
+  k <- exp(-(0:4 - 2)^2/2); k <- k / sum(k)
+  signal <- as.double(0:63 >= 20 & 0:63 < 30) + 0.5 * sin(0.2 * 0:63)
+  y <- vapply(0:63, function(i) sum(k * signal[(i + 64 - 0:4) %% 64 + 1]) + 0.02 * sin(2.9*i*i), double(1))
+  for (single in c(FALSE, TRUE)) {
+    for (name in c("wiener_deconvolve", "wiener_deconvolve_nsr", "tikhonov_gcv", "tikhonov_lcurve")) {
+      f <- get(paste0("conv_", name)); args <- list(y = y, k = k, single = single)
+      if (name == "wiener_deconvolve") args$snr <- 100
+      if (name == "wiener_deconvolve_nsr") args$nsr <- rep(0.01, 64)
+      if (name == "tikhonov_gcv") args$lambda <- 0.01
+      plain <- do.call(f, args)
+      got <- do.call(f, c(args, list(std_dev = 0.1)))
+      expect_identical(got$value, if (name == "tikhonov_lcurve") plain$value else plain)
+      expect_true(all(is.finite(got$std_dev) & got$std_dev >= 0))
+    }
+  }
+})

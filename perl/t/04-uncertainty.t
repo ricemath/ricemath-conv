@@ -2,6 +2,8 @@
 use 5.020;
 use strict;
 use warnings;
+use autodie;
+use FindBin qw($RealBin);
 use Test2::V0;
 use Math::RiceMath::Conv ();
 
@@ -65,4 +67,77 @@ subtest 'Given signed integer samples, when exact convolution runs, then both ou
     is \@hi, [ 0, -1,                   -1 ],                   'signed high words';
     is \@lo, [ 3, 18446744073709551614, 18446744073709551608 ], 'unsigned low words';
     };
+
+subtest
+    'Given repository fixtures, when zero-uncertainty calls replay them, then value bits agree' =>
+    sub {
+    open my $fh, '<', "$RealBin/../../tests/fixtures/values.tsv";
+    my $checks = 0;
+    while ( my $line = <$fh> ) {
+        next if $line =~ /\A[#]/x;
+        chomp $line;
+        my ( $fn, undef, $kind, $mode, undef, $xs, $ks, $nout, $error ) = split /\t/x, $line;
+        next if $kind ne 'r' || $error ne q{-} || $nout > 128;
+        next
+            if $fn
+            !~ /\A(?:convolve|correlate|fftconvolve|fftcorrelate|oaconvolve|oacorrelate|circular_convolve|circular_correlate)\z/x;
+        my @x = split /,/x, $xs;
+        my @k = split /,/x, $ks;
+        next if grep { !/\A[-+0-9.eE]+\z/x || abs($_) > 1e100 } ( @x, @k );
+        my @out   = (0) x $nout;
+        my @sc    = (0) x 4096;
+        my %modes = ( full => 0, same => 1, valid => 2 );
+        my @args  = (
+            \@x, \@k, ( $fn =~ /circular/x ? () : ( $modes{$mode} ) ),
+            \@out, ( $fn =~ /\A(?:fft|oa)/x ? ( \@sc ) : () )
+        );
+        my $f = Math::RiceMath::Conv->can($fn);
+        $f->(@args);
+        my $bits   = pack 'd*', @out;
+        my $result = $f->( @args, { std_dev => 0 } );
+        is pack( 'd*', @out ), $bits,           "$fn fixture bits";
+        is $result->{std_dev}, [ (0) x $nout ], "$fn fixture zero uncertainty";
+        $checks++;
+    }
+    close $fh;
+    ok $checks > 100, 'many repository fixtures replayed';
+    };
+subtest 'Given inverse data, when uncertainty variants run, then value bits agree' => sub {
+    my @k     = map { exp( -( $_ - 2 )**2 / 2 ) } 0 .. 4;
+    my $total = 0;
+    $total += $_     for @k;
+    $_     /= $total for @k;
+    my @signal = map { ( $_ >= 20 && $_ < 30 ? 1 : 0 ) + 0.5 * sin( 0.2 * $_ ) } 0 .. 63;
+    my @y;
+    for my $i ( 0 .. 63 ) {
+        my $v = 0;
+        $v += $k[$_] * $signal[ ( $i + 64 - $_ ) % 64 ] for 0 .. 4;
+        push @y, $v + 0.02 * sin( 2.9 * $i * $i );
+    }
+    for my $suffix ( q{}, '_f32' ) {
+        for my $name (qw(wiener_deconvolve wiener_deconvolve_nsr tikhonov_gcv tikhonov_lcurve)) {
+            my @out     = (0) x 64;
+            my @scratch = (0) x 160;
+            my @args    = ( \@y, \@k );
+            push @args, 100             if $name eq 'wiener_deconvolve';
+            push @args, [ (0.01) x 64 ] if $name eq 'wiener_deconvolve_nsr';
+            push @args, 0.01            if $name eq 'tikhonov_gcv';
+            push @args, \@out           if $name =~ /wiener/x;
+            push @args, \@scratch;
+            push @args, \@out if $name eq 'tikhonov_lcurve';
+            my $f      = Math::RiceMath::Conv->can( $name . $suffix );
+            my $plain  = $f->(@args);
+            my @values = @out;
+            my $result = $f->( @args, { std_dev => 0.1 } );
+            my $fmt    = $suffix ? 'f*' : 'd*';
+            is pack( $fmt, @out ), pack( $fmt, @values ), "$name$suffix value bits";
+            is pack( $fmt, $name eq 'tikhonov_gcv' ? $result->{value} : $result->{result} ),
+                pack( $fmt, $plain ), 'scalar bits';
+            ok !grep { $_ < 0 }
+                @{ ref( $result->{std_dev} ) ? $result->{std_dev} : [ $result->{std_dev} ] },
+                'nonnegative uncertainties';
+        }
+    }
+};
 done_testing;
+
