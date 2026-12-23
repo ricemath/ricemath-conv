@@ -37,8 +37,8 @@ def vector_lengths(name: str, params: list[str], call: dict[str, str]) -> list[s
         if "mode" in call:
             lines.append("    (void)rm_conv_output_len_3d(shape, k_shape, mode, &nout, &detail);")
         else:
-            lines.append("    const size_t circular_count = nx;")
-            lines.append("    nout = circular_count;")
+            lines.extend(("    const size_t circular_count = nx;",
+                          "    nout = circular_count;"))
     elif name == "convolve_exact":
         lines.append("    const size_t nout = output_size(nx, nk, 0, &detail);")
     elif "mode" in call:
@@ -283,11 +283,11 @@ def optional_wrapper(name: str, inputs: list[tuple[str, str]], wrapper: str) -> 
                  "        end\n")
     body += (f"        [result, err] = ricemath_conv_call(nargout, '{name}_u', {{{call}}});\n"
              "        return;\n    end\n")
-    wrapper = wrapper.replace("%   Work buffers",
-                              "%   std_dev: scalar or one per sample; finite, nonnegative.\n"
-                              "%   Returns values and std_dev; sample errors are independent.\n"
-                              "%   Work buffers")
-    return wrapper.replace("    [result, err] =", body + "    [result, err] =", 1)
+    return wrapper.replace("%   Work buffers",
+                           "%   std_dev: scalar or one per sample; finite, nonnegative.\n"
+                           "%   Returns values and std_dev; sample errors are independent.\n"
+                           "%   Work buffers").replace("    [result, err] =",
+                                                       body + "    [result, err] =", 1)
 
 
 def shape_adapter(name: str) -> str:
