@@ -3,6 +3,7 @@
 program check_fixtures
   use, intrinsic :: iso_c_binding, only: c_double
   use ricemath_conv
+  use ricemath_conv_c
   implicit none
   integer, parameter :: ncol = 13
   character(len=:), allocatable :: line, fields(:)
@@ -160,6 +161,7 @@ contains
       skipped = skipped + 1
       return
     end select
+    if (errname == "-" .and. st == 0) call replay_u(fn, x, k, mode, got)
     rows = rows + 1
     if (errname /= "-") then
       ok = st /= rm_ok
@@ -172,6 +174,188 @@ contains
       print '(4a,i0)', "FAILED: ", fn, " ", s(first(2):last(2)), " status ", st
     end if
   end subroutine replay_row
+
+  subroutine replay_u(fn, x, k, mode, expected)
+    character(len=*), intent(in) :: fn
+    real(c_double), intent(in) :: x(:), k(:), expected(:)
+    integer, intent(in) :: mode
+    real(c_double), allocatable :: out(:), sd(:), work(:)
+    type(rm_complex), allocatable :: sc(:)
+    type(rm_detail) :: d
+    integer(c_size_t) :: nx, nk, no, ns, nw, written
+    integer(c_int32_t) :: status
+    real(c_double) :: zero(1) = [0d0]
+    nx = size(x,kind=c_size_t); nk = size(k,kind=c_size_t); no = size(expected,kind=c_size_t)
+    ns = 16384; nw = 8*(nx+nk+no)+16
+    allocate(out(no), sd(no), work(nw), sc(ns))
+    select case(trim(fn))
+    case("convolve")
+      status = rm_conv_convolve_u( &
+          x, &
+          nx, &
+          k, &
+          nk, &
+          zero, &
+          1_c_size_t, &
+          zero, &
+          1_c_size_t, &
+          int(mode,c_int32_t), &
+          sd, &
+          no, &
+          work, &
+          nw, &
+          out, &
+          no, &
+          written, &
+          d)
+    case("correlate")
+      status = rm_conv_correlate_u( &
+          x, &
+          nx, &
+          k, &
+          nk, &
+          zero, &
+          1_c_size_t, &
+          zero, &
+          1_c_size_t, &
+          int(mode,c_int32_t), &
+          sd, &
+          no, &
+          work, &
+          nw, &
+          out, &
+          no, &
+          written, &
+          d)
+    case("fftconvolve")
+      status = rm_conv_fftconvolve_u( &
+          x, &
+          nx, &
+          k, &
+          nk, &
+          zero, &
+          1_c_size_t, &
+          zero, &
+          1_c_size_t, &
+          int(mode,c_int32_t), &
+          sd, &
+          no, &
+          work, &
+          nw, &
+          sc, &
+          ns, &
+          out, &
+          no, &
+          written, &
+          d)
+    case("fftcorrelate")
+      status = rm_conv_fftcorrelate_u( &
+          x, &
+          nx, &
+          k, &
+          nk, &
+          zero, &
+          1_c_size_t, &
+          zero, &
+          1_c_size_t, &
+          int(mode,c_int32_t), &
+          sd, &
+          no, &
+          work, &
+          nw, &
+          sc, &
+          ns, &
+          out, &
+          no, &
+          written, &
+          d)
+    case("oaconvolve")
+      status = rm_conv_oaconvolve_u( &
+          x, &
+          nx, &
+          k, &
+          nk, &
+          zero, &
+          1_c_size_t, &
+          zero, &
+          1_c_size_t, &
+          int(mode,c_int32_t), &
+          sd, &
+          no, &
+          work, &
+          nw, &
+          sc, &
+          ns, &
+          out, &
+          no, &
+          written, &
+          d)
+    case("oacorrelate")
+      status = rm_conv_oacorrelate_u( &
+          x, &
+          nx, &
+          k, &
+          nk, &
+          zero, &
+          1_c_size_t, &
+          zero, &
+          1_c_size_t, &
+          int(mode,c_int32_t), &
+          sd, &
+          no, &
+          work, &
+          nw, &
+          sc, &
+          ns, &
+          out, &
+          no, &
+          written, &
+          d)
+    case("circular_convolve")
+      status = rm_conv_circular_convolve_u( &
+          x, &
+          nx, &
+          k, &
+          nk, &
+          zero, &
+          1_c_size_t, &
+          zero, &
+          1_c_size_t, &
+          sd, &
+          no, &
+          work, &
+          nw, &
+          out, &
+          no, &
+          written, &
+          d)
+    case("circular_correlate")
+      status = rm_conv_circular_correlate_u( &
+          x, &
+          nx, &
+          k, &
+          nk, &
+          zero, &
+          1_c_size_t, &
+          zero, &
+          1_c_size_t, &
+          sd, &
+          no, &
+          work, &
+          nw, &
+          out, &
+          no, &
+          written, &
+          d)
+    case default
+      return
+    end select
+    if (status /= 0) error stop "uncertainty fixture status"
+    if (any(sd /= 0d0)) error stop "zero uncertainty fixture"
+    if (any(transfer(out,[0_c_int64_t],int(no)) /= transfer(expected,[0_c_int64_t],int(no)))) &
+        error stop "uncertainty fixture bits"
+  end subroutine replay_u
+
 
   !> The bound of the row against route O, as the fixture header states it.
   logical function within(got, want, scale, tol)

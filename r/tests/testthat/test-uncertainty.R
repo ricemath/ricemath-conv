@@ -24,3 +24,32 @@ test_that("Given independent errors, when every linear wrapper runs, then values
     }
   }
 })
+
+test_that("Given repository fixtures, when zero-uncertainty variants replay them, then value bits agree", {
+  rows <- fixtures("values.tsv")
+  supported <- c("convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate", "circular_convolve", "circular_correlate")
+  rows <- rows[rows$kind == "r" & rows$error == "-" & rows$fn %in% supported, ]
+  for (i in seq_len(nrow(rows))) {
+    row <- rows[i, ]; x <- values(row$x); k <- values(row$k)
+    if (length(x) > 128 || any(!is.finite(c(x, k)))) next
+    f <- get(paste0("conv_", row$fn))
+    args <- list(x = x, k = k)
+    if (!startsWith(row$fn, "circular")) args$mode <- row$mode
+    result <- do.call(f, c(args, list(std_dev = 0)))
+    expect_identical(result$value, do.call(f, args))
+    expect_identical(result$std_dev, double(length(result$value)))
+  }
+})
+
+test_that("Given integer and volume samples, when new calls run, then outputs agree", {
+  expect_identical(conv_convolve_exact(c("1", "-2"), c("3", "4")),
+                   list(lo = c("3", "18446744073709551614", "18446744073709551608"), hi = c("0", "-1", "-1")))
+  for (single in c(FALSE, TRUE)) {
+    x <- c(1, 2, 3); k <- c(1, 2)
+    expect_identical(conv_convolve_3d(x, c(1,1,3), k, c(1,1,2), single = single),
+                     conv_convolve(x, k, single = single))
+    got <- conv_convolve_3d(x, c(1,1,3), k, c(1,1,2), single = single, std_dev = 0.125)
+    want <- conv_convolve(x, k, single = single, std_dev = 0.125)
+    expect_identical(got, want[c("value", "std_dev")])
+  }
+})
