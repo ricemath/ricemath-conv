@@ -7,6 +7,9 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
+# Include the system AUnit project without replacing caller project paths.
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -22,7 +25,8 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove \
+  go gofumpt goimports golangci-lint gprbuild gprls \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
@@ -34,6 +38,7 @@ perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Plat
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
 [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required JavaScript package typescript-eslint is not installed"
+gprls -P aunit >/dev/null 2>&1 || fail "required tool AUnit is not installed (no aunit.gpr)"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
@@ -253,6 +258,31 @@ if command -v go >/dev/null 2>&1; then
     test "$(go list -m)" = ricemath.com/conv &&
     go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff) || { fail "the module alone failed in $tmp"; }
   rm -rf "$tmp"
+fi
+
+step "Ada: build with warnings as errors (ada/, objects in target/ada)"
+ADA_OBJ="$PWD/target/ada"
+export RICEMATH_ADA_OBJ="$ADA_OBJ"
+gprbuild -q -p -P ada/ricemath_conv.gpr
+gprbuild -q -p -P ada/tests/ricemath_conv_tests.gpr
+
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_conv.gpr
+gnatformat --check -P ada/tests/format_tests.gpr
+
+step "Ada: gnatcheck"
+gnatcheck -q -P ada/ricemath_conv.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+
+step "Ada: gnatprove level 2 (silver) on the SPARK units"
+gnatprove -P ada/ricemath_conv.gpr --level=2 --report=all -j2 --warnings=error
+
+step "Ada: AUnit tests (Float and Long_Float)"
+"$ADA_OBJ/bin/run_tests"
+
+step "Ada: the build left no file under ada/"
+if [ -n "$(git ls-files --others --exclude-standard -- ada)" ]; then
+  git ls-files --others --exclude-standard -- ada >&2
+  fail "the Ada build left a file under ada/ (or a new file is not added)"
 fi
 
 step "C library: header is generated"

@@ -1,0 +1,22 @@
+with "aunit";
+with "../ricemath_conv.gpr";
+
+project Ricemath_Conv_Tests is
+
+   for Source_Dirs use ("src");
+   for Object_Dir use Ricemath_Conv.Obj_Root & "/tests";
+   for Exec_Dir use Ricemath_Conv.Obj_Root & "/bin";
+   for Create_Missing_Dirs use "True";
+   for Main use ("run_tests.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-gnatyabcefhiklmnprt", "-ffp-contract=off", "-O1");
+   end Compiler;
+
+   package Format is
+      for Default_Switches ("Ada") use ("--width", "79");
+   end Format;
+
+end Ricemath_Conv_Tests;
