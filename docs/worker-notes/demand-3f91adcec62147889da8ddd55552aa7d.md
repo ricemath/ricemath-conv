@@ -22,3 +22,4 @@ Perl standalone distribution tests also pass (151 tests). Gate has reached the o
 Offline Python wheel installation/replay passes (13 tests); native pyo3 lint passes. Gate continues with native-module and remaining language checks.
 Python native checks pass (343 passed, 6 skipped); MATLAB lint and 3390-row replay pass with zero differences. Awaiting the final Excel/XLL and later gate steps.
 Excel strict type/lint/build checks and all 20 Node tests pass; wasm replay has 3390 equal-bit rows. Gate is building the Windows XLL dependency.
+Windows C static dependency compiled successfully; XLL cross-build is running with warnings treated as errors. Awaiting final gate completion.
