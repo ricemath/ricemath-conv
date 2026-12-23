@@ -162,6 +162,26 @@ static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; int32_t code = prepare(GCV, &v, x,k,NULL,a,0,0); double score = 0; if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, a, v.scratch, v.ns, &score, NULL); } release(&v); (void)finish(code,0); if (code == 0) { result.val.num = score; } return &result; }
 #define RL(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(RL, &v, x,k,NULL,a,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.a, v.lane, v.nl, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
+#include "extended.inc"
+#define EXT_CONVOLVE_U(fn)
+#define EXT_CORRELATE_U(fn)
+#define EXT_FFTCONVOLVE_U(fn)
+#define EXT_FFTCORRELATE_U(fn)
+#define EXT_OACONVOLVE_U(fn)
+#define EXT_OACORRELATE_U(fn)
+#define EXT_CIRCULAR_CONVOLVE_U(fn)
+#define EXT_CIRCULAR_CORRELATE_U(fn)
+#define EXT_WIENER_DECONVOLVE_U(fn)
+#define EXT_WIENER_DECONVOLVE_NSR_U(fn)
+#define EXT_TIKHONOV_LCURVE_U(fn)
+#define EXT_TIKHONOV_LCURVE(fn)
+#define EXT_TIKHONOV_GCV_U(fn)
+#define EXT_OUTPUT_LEN_3D(fn)
+#define EXT_U3_WORK_LEN(fn)
+#define EXT_CIRCULAR_CONVOLVE_3D(fn)
+#define EXT_CONVOLVE_3D(fn)
+#define EXT_CONVOLVE_3D_U(fn)
+#define EXT_CONVOLVE_EXACT(fn)
 #define UDF(fn, id, shape, help) shape(fn)
 #include "udf_list.h"
 #undef UDF
@@ -182,6 +202,25 @@ static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *
 #undef NSR
 #undef GCV
 #undef RL
+#undef EXT_CONVOLVE_U
+#undef EXT_CORRELATE_U
+#undef EXT_FFTCONVOLVE_U
+#undef EXT_FFTCORRELATE_U
+#undef EXT_OACONVOLVE_U
+#undef EXT_OACORRELATE_U
+#undef EXT_CIRCULAR_CONVOLVE_U
+#undef EXT_CIRCULAR_CORRELATE_U
+#undef EXT_WIENER_DECONVOLVE_U
+#undef EXT_WIENER_DECONVOLVE_NSR_U
+#undef EXT_TIKHONOV_LCURVE_U
+#undef EXT_TIKHONOV_LCURVE
+#undef EXT_TIKHONOV_GCV_U
+#undef EXT_OUTPUT_LEN_3D
+#undef EXT_U3_WORK_LEN
+#undef EXT_CIRCULAR_CONVOLVE_3D
+#undef EXT_CONVOLVE_3D
+#undef EXT_CONVOLVE_3D_U
+#undef EXT_CONVOLVE_EXACT
 struct Row { const char *procedure; const char *types; const char *name; const char *arguments; const char *help; int count; };
 static const struct Row rows[] = {
 #define LEN2 "QBB$"
@@ -218,6 +257,44 @@ static const struct Row rows[] = {
 #define ARGS_GCV "y,k,lambda"
 #define RL "QQQB$"
 #define ARGS_RL "y,k,iterations"
+#define EXT_CONVOLVE_U "QQQQQB$"
+#define ARGS_EXT_CONVOLVE_U "x,k,std_dev,std_dev_k,mode"
+#define EXT_CORRELATE_U "QQQQQB$"
+#define ARGS_EXT_CORRELATE_U "x,k,std_dev,std_dev_k,mode"
+#define EXT_FFTCONVOLVE_U "QQQQQB$"
+#define ARGS_EXT_FFTCONVOLVE_U "x,k,std_dev,std_dev_k,mode"
+#define EXT_FFTCORRELATE_U "QQQQQB$"
+#define ARGS_EXT_FFTCORRELATE_U "x,k,std_dev,std_dev_k,mode"
+#define EXT_OACONVOLVE_U "QQQQQB$"
+#define ARGS_EXT_OACONVOLVE_U "x,k,std_dev,std_dev_k,mode"
+#define EXT_OACORRELATE_U "QQQQQB$"
+#define ARGS_EXT_OACORRELATE_U "x,k,std_dev,std_dev_k,mode"
+#define EXT_CIRCULAR_CONVOLVE_U "QQQQQ$"
+#define ARGS_EXT_CIRCULAR_CONVOLVE_U "x,k,std_dev,std_dev_k"
+#define EXT_CIRCULAR_CORRELATE_U "QQQQQ$"
+#define ARGS_EXT_CIRCULAR_CORRELATE_U "x,k,std_dev,std_dev_k"
+#define EXT_WIENER_DECONVOLVE_U "QQQBQ$"
+#define ARGS_EXT_WIENER_DECONVOLVE_U "y,k,snr,std_dev"
+#define EXT_WIENER_DECONVOLVE_NSR_U "QQQQQ$"
+#define ARGS_EXT_WIENER_DECONVOLVE_NSR_U "y,k,nsr,std_dev"
+#define EXT_TIKHONOV_LCURVE_U "QQQQ$"
+#define ARGS_EXT_TIKHONOV_LCURVE_U "y,k,std_dev"
+#define EXT_TIKHONOV_LCURVE "QQQ$"
+#define ARGS_EXT_TIKHONOV_LCURVE "y,k"
+#define EXT_TIKHONOV_GCV_U "QQQBQ$"
+#define ARGS_EXT_TIKHONOV_GCV_U "y,k,lambda,std_dev"
+#define EXT_OUTPUT_LEN_3D "QQQB$"
+#define ARGS_EXT_OUTPUT_LEN_3D "shape,k_shape,mode"
+#define EXT_U3_WORK_LEN "QQQB$"
+#define ARGS_EXT_U3_WORK_LEN "shape,k_shape,mode"
+#define EXT_CIRCULAR_CONVOLVE_3D "QQQQQ$"
+#define ARGS_EXT_CIRCULAR_CONVOLVE_3D "x,shape,k,k_shape"
+#define EXT_CONVOLVE_3D "QQQQQB$"
+#define ARGS_EXT_CONVOLVE_3D "x,shape,k,k_shape,mode"
+#define EXT_CONVOLVE_3D_U "QQQQQQQB$"
+#define ARGS_EXT_CONVOLVE_3D_U "x,shape,k,k_shape,std_dev,std_dev_k,mode"
+#define EXT_CONVOLVE_EXACT "QQQ$"
+#define ARGS_EXT_CONVOLVE_EXACT "x,k"
 #define UDF(fn, id, shape, help) {"xll_" #fn, shape, "CONV." #id, ARGS_##shape, help, sizeof(shape) - 3},
 #include "udf_list.h"
 #undef UDF
@@ -248,9 +325,9 @@ int WINAPI xlAutoOpen(void) {
     if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-        const struct Row *row = &rows[i]; XLOPER12 operands[15] = {0};
-        XLOPER12 *args[15]; XCHAR strings[15][256];
-        for (size_t j = 0; j < 15; ++j) { args[j] = &operands[j]; text(args[j], strings[j], ""); }
+        const struct Row *row = &rows[i]; XLOPER12 operands[32] = {0};
+        XLOPER12 *args[32]; XCHAR strings[32][256];
+        for (size_t j = 0; j < 32; ++j) { args[j] = &operands[j]; text(args[j], strings[j], ""); }
         *args[0] = module;
         text(args[1], strings[1], row->procedure); text(args[2], strings[2], row->types);
         text(args[3], strings[3], row->name); text(args[4], strings[4], row->arguments);

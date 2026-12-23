@@ -189,6 +189,9 @@ macro_rules! abi {
     (real, $real:ty) => { $real };
     (value, $real:ty) => { *mut $real };
     ($kind:ident, $real:ty) => { abi!($kind) };
+    (integers) => { *const i64 };
+    (words) => { *mut u64 };
+    (signed_words) => { *mut i64 };
     (lens) => { *const usize };
     (method) => { i32 };
     (flag) => { i32 };
@@ -198,6 +201,15 @@ macro_rules! abi {
     (out) => { *mut usize };
 }
 macro_rules! null {
+    ($value:ident, integers) => {
+        $value.is_null()
+    };
+    ($value:ident, words) => {
+        $value.is_null()
+    };
+    ($value:ident, signed_words) => {
+        $value.is_null()
+    };
     ($value:ident, input) => {
         $value.is_null()
     };
@@ -230,6 +242,9 @@ macro_rules! null {
     };
 }
 macro_rules! names {
+    (out_lo) => {
+        &["out_lo", "out"]
+    };
     ($name:ident) => {
         &[stringify!($name)]
     };
@@ -242,6 +257,9 @@ macro_rules! export {
             unsafe { put($written, value); }
             Ok(())
         });
+    };
+    ($doc:literal, $name:ident, none, ($($param:ident: $kind:ident),*), $body:expr) => {
+        export!(@one $doc, $name, f64, ($($param: $kind),*), $body);
     };
     ($doc:literal, $name:ident, $f32:ident, ($($param:ident: $kind:ident),*), $body:expr) => {
         export!(@one $doc, $name, f64, ($($param: $kind),*), $body);
@@ -442,6 +460,98 @@ export!("Core `wiener_deconvolve`; returns the written sample count.", rm_conv_w
 export!("Core `wiener_deconvolve_nsr`; returns the written sample count.", rm_conv_wiener_deconvolve_nsr, rm_conv_wiener_deconvolve_nsr_f32, (y: input, ny: usize, k: input, nk: usize, nsr: input, nnsr: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::wiener::wiener_deconvolve_nsr, (read!(y, ny), read!(k, nk), read!(nsr, nnsr), write!(out, nout), scratch!(scratch, nscratch)));
 export!("Core `tikhonov_gcv`; returns the generalized cross-validation value.", rm_conv_tikhonov_gcv, rm_conv_tikhonov_gcv_f32, (y: input, ny: usize, k: input, nk: usize, lambda: real, scratch: scratch, nscratch: usize, written: value), params, written, ricemath_conv::wiener::tikhonov_gcv, (read!(y, ny), read!(k, nk), lambda, scratch!(scratch, nscratch)));
 export!("Core `richardson_lucy`; the scratch holds real values; returns the written sample count.", rm_conv_richardson_lucy, rm_conv_richardson_lucy_f32, (y: input, ny: usize, k: input, nk: usize, iterations: usize, scratch: output, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::wiener::richardson_lucy, (read!(y, ny), read!(k, nk), iterations, write!(out, nout), write!(scratch, nscratch)));
+fn checked_sd<'a, T: ricemath_conv::Float>(
+    values: &'a [T],
+    expected: usize,
+    name: &'static str,
+    params: &[&[&str]],
+) -> Result<&'a [T], Fault> {
+    if values.len() != 1 && values.len() != expected {
+        return Err(invalid(
+            name,
+            "must hold one value or one per sample",
+            params,
+        ));
+    }
+    if values.iter().any(|v| !v.is_finite() || *v < T::ZERO) {
+        return Err(invalid(name, "must be finite and nonnegative", params));
+    }
+    Ok(values)
+}
+export!("Core `u_work_len`; independent sample errors, standard uncertainties in sample units.", rm_conv_u_work_len, rm_conv_u_work_len_f32, (nx: usize, nk: usize, mode: mode, written: out), params, written, ricemath_conv::uncertainty::u_work_len, (nx, nk, self::mode(mode, params)?));
+export!("Core `convolve_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_convolve_u, rm_conv_convolve_u_f32, (x: input, nx: usize, k: input, nk: usize, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, mode: mode, out_std: output, nout_std: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::uncertainty::convolve_u, (read!(x, nx), read!(k, nk), ricemath_conv::uncertainty::StdDevs { std_dev: checked_sd(read!(std_dev, nstd_dev), nx, "std_dev", params)?, std_dev_k: checked_sd(read!(std_dev_k, nstd_dev_k), nk, "std_dev_k", params)? }, self::mode(mode, params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork)));
+export!("Core `correlate_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_correlate_u, rm_conv_correlate_u_f32, (x: input, nx: usize, k: input, nk: usize, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, mode: mode, out_std: output, nout_std: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::uncertainty::correlate_u, (read!(x, nx), read!(k, nk), ricemath_conv::uncertainty::StdDevs { std_dev: checked_sd(read!(std_dev, nstd_dev), nx, "std_dev", params)?, std_dev_k: checked_sd(read!(std_dev_k, nstd_dev_k), nk, "std_dev_k", params)? }, self::mode(mode, params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork)));
+export!("Core `fftconvolve_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_fftconvolve_u, rm_conv_fftconvolve_u_f32, (x: input, nx: usize, k: input, nk: usize, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, mode: mode, out_std: output, nout_std: usize, work: output, nwork: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::uncertainty::fftconvolve_u, (read!(x, nx), read!(k, nk), ricemath_conv::uncertainty::StdDevs { std_dev: checked_sd(read!(std_dev, nstd_dev), nx, "std_dev", params)?, std_dev_k: checked_sd(read!(std_dev_k, nstd_dev_k), nk, "std_dev_k", params)? }, self::mode(mode, params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork), scratch!(scratch, nscratch)));
+export!("Core `fftcorrelate_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_fftcorrelate_u, rm_conv_fftcorrelate_u_f32, (x: input, nx: usize, k: input, nk: usize, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, mode: mode, out_std: output, nout_std: usize, work: output, nwork: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::uncertainty::fftcorrelate_u, (read!(x, nx), read!(k, nk), ricemath_conv::uncertainty::StdDevs { std_dev: checked_sd(read!(std_dev, nstd_dev), nx, "std_dev", params)?, std_dev_k: checked_sd(read!(std_dev_k, nstd_dev_k), nk, "std_dev_k", params)? }, self::mode(mode, params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork), scratch!(scratch, nscratch)));
+export!("Core `oaconvolve_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_oaconvolve_u, rm_conv_oaconvolve_u_f32, (x: input, nx: usize, k: input, nk: usize, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, mode: mode, out_std: output, nout_std: usize, work: output, nwork: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::uncertainty::oaconvolve_u, (read!(x, nx), read!(k, nk), ricemath_conv::uncertainty::StdDevs { std_dev: checked_sd(read!(std_dev, nstd_dev), nx, "std_dev", params)?, std_dev_k: checked_sd(read!(std_dev_k, nstd_dev_k), nk, "std_dev_k", params)? }, self::mode(mode, params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork), scratch!(scratch, nscratch)));
+export!("Core `oacorrelate_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_oacorrelate_u, rm_conv_oacorrelate_u_f32, (x: input, nx: usize, k: input, nk: usize, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, mode: mode, out_std: output, nout_std: usize, work: output, nwork: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::uncertainty::oacorrelate_u, (read!(x, nx), read!(k, nk), ricemath_conv::uncertainty::StdDevs { std_dev: checked_sd(read!(std_dev, nstd_dev), nx, "std_dev", params)?, std_dev_k: checked_sd(read!(std_dev_k, nstd_dev_k), nk, "std_dev_k", params)? }, self::mode(mode, params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork), scratch!(scratch, nscratch)));
+export!("Core `circular_convolve_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_circular_convolve_u, rm_conv_circular_convolve_u_f32, (x: input, nx: usize, k: input, nk: usize, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, out_std: output, nout_std: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::uncertainty::circular_convolve_u, (read!(x, nx), read!(k, nk), ricemath_conv::uncertainty::StdDevs { std_dev: checked_sd(read!(std_dev, nstd_dev), nx, "std_dev", params)?, std_dev_k: checked_sd(read!(std_dev_k, nstd_dev_k), nk, "std_dev_k", params)? }, write!(out, nout), write!(out_std, nout_std), write!(work, nwork)));
+export!("Core `circular_correlate_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_circular_correlate_u, rm_conv_circular_correlate_u_f32, (x: input, nx: usize, k: input, nk: usize, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, out_std: output, nout_std: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::uncertainty::circular_correlate_u, (read!(x, nx), read!(k, nk), ricemath_conv::uncertainty::StdDevs { std_dev: checked_sd(read!(std_dev, nstd_dev), nx, "std_dev", params)?, std_dev_k: checked_sd(read!(std_dev_k, nstd_dev_k), nk, "std_dev_k", params)? }, write!(out, nout), write!(out_std, nout_std), write!(work, nwork)));
+export!("Core `wiener_deconvolve_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_wiener_deconvolve_u, rm_conv_wiener_deconvolve_u_f32, (y: input, ny: usize, k: input, nk: usize, snr: real, std_dev: input, nstd_dev: usize, out_std: output, nout_std: usize, work: output, nwork: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::uncertainty::wiener_deconvolve_u, (read!(y, ny), read!(k, nk), snr, checked_sd(read!(std_dev, nstd_dev), ny, "std_dev", params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork), scratch!(scratch, nscratch)));
+export!("Core `wiener_deconvolve_nsr_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_wiener_deconvolve_nsr_u, rm_conv_wiener_deconvolve_nsr_u_f32, (y: input, ny: usize, k: input, nk: usize, nsr: input, nnsr: usize, std_dev: input, nstd_dev: usize, out_std: output, nout_std: usize, work: output, nwork: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::uncertainty::wiener_deconvolve_nsr_u, (read!(y, ny), read!(k, nk), read!(nsr, nnsr), checked_sd(read!(std_dev, nstd_dev), ny, "std_dev", params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork), scratch!(scratch, nscratch)));
+export!("Core `tikhonov_lcurve_u`; independent sample errors, standard uncertainties in sample units.", rm_conv_tikhonov_lcurve_u, rm_conv_tikhonov_lcurve_u_f32, (y: input, ny: usize, k: input, nk: usize, std_dev: input, nstd_dev: usize, out_std: output, nout_std: usize, work: output, nwork: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, lambda: value), params, lambda, ricemath_conv::lcurve::tikhonov_lcurve_u, (read!(y, ny), read!(k, nk), checked_sd(read!(std_dev, nstd_dev), ny, "std_dev", params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork), scratch!(scratch, nscratch)));
+export!("Core `tikhonov_lcurve`; independent sample errors, standard uncertainties in sample units.", rm_conv_tikhonov_lcurve, rm_conv_tikhonov_lcurve_f32, (y: input, ny: usize, k: input, nk: usize, scratch: scratch, nscratch: usize, out: output, nout: usize, lambda: value), params, lambda, ricemath_conv::lcurve::tikhonov_lcurve, (read!(y, ny), read!(k, nk), write!(out, nout), scratch!(scratch, nscratch)));
+export!("Core `tikhonov_gcv_u`; first-derivative score uncertainty.", rm_conv_tikhonov_gcv_u, rm_conv_tikhonov_gcv_u_f32,
+(y: input, ny: usize, k: input, nk: usize, lambda: real, std_dev: input, nstd_dev: usize, work: output, nwork: usize, scratch: scratch, nscratch: usize, score: value, score_std: value),
+|params, y, ny, k, nk, lambda, std_dev, nstd_dev, work, nwork, scratch, nscratch, score, score_std| {
+let (v, u) = ricemath_conv::uncertainty::tikhonov_gcv_u(read!(y, ny), read!(k, nk), lambda, checked_sd(read!(std_dev, nstd_dev), ny, "std_dev", params)?, write!(work, nwork), scratch!(scratch, nscratch)).map_err(|e| fault_of(&e, params))?;
+// SAFETY: run checked both pointers; the caller guarantees disjoint writable storage.
+unsafe { put(score, v); }
+// SAFETY: run checked score_std; the caller guarantees writable storage.
+unsafe { put(score_std, u); }
+Ok(())
+});
+
+fn shape3(values: &[usize]) -> [usize; 3] {
+    match values {
+        [a, b, c] => [*a, *b, *c],
+        _ => [0, 0, 0],
+    }
+}
+export!("Core `output_len_3d`; each shape points to three `size_t` dimensions.", rm_conv_output_len_3d, rm_conv_output_len_3d_f32, (shape: lens, k_shape: lens, mode: mode, out: out), params, out, ricemath_conv::volume::output_len_3d, (shape3(read!(shape, THREE)), shape3(read!(k_shape, THREE)), self::mode(mode, params)?));
+export!("Core `u3_work_len`; each shape points to three `size_t` dimensions.", rm_conv_u3_work_len, rm_conv_u3_work_len_f32, (shape: lens, k_shape: lens, mode: mode, out: out), params, out, ricemath_conv::volume::u3_work_len, (shape3(read!(shape, THREE)), shape3(read!(k_shape, THREE)), self::mode(mode, params)?));
+export!("Core `circular_convolve_3d`; row-major samples, three dimensions per shape.", rm_conv_circular_convolve_3d, rm_conv_circular_convolve_3d_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::circular_convolve_3d, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), write!(out, nout)));
+export!("Core `convolve_3d`; row-major samples, three dimensions per shape.", rm_conv_convolve_3d, rm_conv_convolve_3d_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, mode: mode, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::convolve_3d, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), self::mode(mode, params)?, write!(out, nout)));
+export!("Core `convolve_3d_u`; independent standard uncertainties in sample units.", rm_conv_convolve_3d_u, rm_conv_convolve_3d_u_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, mode: mode, out_std: output, nout_std: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::convolve_3d_u, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), ricemath_conv::uncertainty::StdDevs { std_dev: checked_sd(read!(std_dev, nstd_dev), nx, "std_dev", params)?, std_dev_k: checked_sd(read!(std_dev_k, nstd_dev_k), nk, "std_dev_k", params)? }, self::mode(mode, params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork)));
+const THREE: usize = 3;
+
+fn integer_workspace(nx: usize, nk: usize) -> Result<usize, Error> {
+    let work = ricemath_conv::exact::exact_scratch_len(nx, nk)?;
+    let n = ricemath_conv::output_len(nx, nk, Mode::Full)?;
+    work.checked_add(n.checked_mul(2).ok_or(Error::NoValue {
+        reason: "length overflow",
+    })?)
+    .and_then(|v| v.checked_add(1))
+    .ok_or(Error::NoValue {
+        reason: "length overflow",
+    })
+}
+export!("Workspace in `uint64_t` words, including aligned result staging for `convolve_exact`.", rm_conv_exact_scratch_len, none, (nx: usize, nk: usize, out: out), params, out, integer_workspace, (nx, nk));
+export!("Exact i64 convolution; result = `out_hi * 2^64 + out_lo`. No floating conversion.", rm_conv_convolve_exact, none,
+(x: integers, nx: usize, k: integers, nk: usize, scratch: words, nscratch: usize, out_lo: words, out_hi: signed_words, nout: usize, written: out),
+|params, x, nx, k, nk, scratch, nscratch, out_lo, out_hi, nout, written| {
+    let need = integer_workspace(nx, nk).map_err(|e| fault_of(&e, params))?;
+    if nscratch < need { return Err(invalid("scratch", "buffer too short", params)); }
+    let n = ricemath_conv::output_len(nx, nk, Mode::Full).map_err(|e| fault_of(&e, params))?;
+    if nout < n { return Err(invalid("out", "buffer too short", params)); }
+    let core_need = ricemath_conv::exact::exact_scratch_len(nx, nk).map_err(|e| fault_of(&e, params))?;
+    let (work, storage) = write!(scratch, nscratch).split_at_mut(core_need);
+    // SAFETY: storage is exclusive initialized u64 memory, i128 accepts all bit patterns;
+    // align_to_mut returns an aligned middle slice with no overlap with work.
+    let (_, staged, _) = unsafe { storage.align_to_mut::<i128>() };
+    let staged = staged.get_mut(..n).ok_or_else(|| invalid("scratch", "buffer too short", params))?;
+    ricemath_conv::exact::convolve_exact(read!(x, nx), read!(k, nk), staged, work).map_err(|e| fault_of(&e, params))?;
+    for ((value, lo), hi) in staged.iter().zip(write!(out_lo, nout)).zip(write!(out_hi, nout)) {
+        let bytes = value.to_le_bytes();
+        let (low, high) = bytes.split_at(8);
+        *lo = u64::from_le_bytes(low.try_into().unwrap_or([0; 8]));
+        *hi = i64::from_le_bytes(high.try_into().unwrap_or([0; 8]));
+    }
+    // SAFETY: run checked written; the caller guarantees exclusive valid storage.
+    unsafe { put(written, n); }
+    Ok(())
+});
+
 #[cfg(test)]
 mod tests {
     use super::*;

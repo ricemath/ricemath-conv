@@ -113,7 +113,8 @@ static void validate(const Entry *entry, int nrhs, const mxArray *prhs[])
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Wrong argument count");
     }
     for (int j = 1; j < nrhs; ++j) {
-        if ((!mxIsDouble(prhs[j]) && !mxIsSingle(prhs[j])) || mxIsComplex(prhs[j]) ||
+        if ((!mxIsDouble(prhs[j]) && !mxIsSingle(prhs[j]) &&
+            !(strcmp(entry->name, "convolve_exact") == 0 && mxIsInt64(prhs[j]))) || mxIsComplex(prhs[j]) ||
             mxIsSparse(prhs[j])) {
             mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected full real floating arrays");
         }
