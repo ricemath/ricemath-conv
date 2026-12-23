@@ -139,12 +139,17 @@ fn no_unsafe_and_no_numpy() -> Outcome {
 }
 
 fn python_check(source: &str) -> Outcome {
+    let started = std::time::Instant::now();
     let output = Command::new("python3")
         .arg("-c")
         .arg(source)
         .env("PYTHONPATH", root().join("python"))
         .current_dir(root())
         .output()?;
+    assert!(
+        started.elapsed().as_secs() < 60,
+        "Python check exceeded one minute"
+    );
     assert!(
         output.status.success(),
         "{}",
@@ -279,9 +284,9 @@ for suffix, code, eps, tiny in (('', 'd', 2**-52, sys.float_info.min), ('_f32', 
             elif math.isinf(b): assert a == b, (fn,case)
             elif tol.startswith('elem:'):
                 assert abs(a-b) <= factor*(eps*scales[i]+tiny), (fn,case,i)
-            else: finite.append((a-b)**2)
+            else: finite.append(a-b)
         if tol.startswith('norm:'):
-            assert math.sqrt(sum(finite)) <= factor*(eps*scales[0]+tiny), (fn,case)
+            assert math.hypot(*finite) <= factor*(eps*scales[0]+tiny), (fn,case)
         count += 1
     assert count > 100, count
 assert rc.convolve_exact([2**60,-1], [3,2]) == [3*2**60,2**61-3,-2]

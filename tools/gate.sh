@@ -442,7 +442,7 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy "${PYO3_CARGO[@]}" --release --all-targets -- -D warnings
 cargo build "${PYO3_CARGO[@]}" --release
 cargo test "${PYO3_CARGO[@]}" --release --test manifest
-ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/test_pyo3_errors.py python/pyo3/tests/test_pyo3_parity.py python/pyrmathconv/__init__.py python/tests/test_replay.py python/tests/test_pyo3_wheel.py
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/test_pyo3_errors.py python/pyo3/tests/test_pyo3_parity.py python/pyrmathconv/__init__.py python/pyrmathconv/_functions.py python/pyrmathconv/_native.py python/pyrmathconv/_transforms.py python/tests/test_replay.py python/tests/test_pyo3_wheel.py
 # The installed wheel of the wheel step holds the pyo3 module; these tests run against it.
 (
   cd target/wheel-run
