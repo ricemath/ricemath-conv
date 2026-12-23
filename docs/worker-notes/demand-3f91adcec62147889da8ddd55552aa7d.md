@@ -3,3 +3,4 @@ I will add missing integration checks and document uncertainty inputs, outputs, 
 Changes stay within Go, documentation, and necessary gate integration; core Rust and C remain unchanged.
 I will run focused Go tests and the declared offline gate, recording concrete results.
 Source audit: existing Rust runtime comparisons cover both precisions; the API inventory omits new modules and README contains stale uncertainty exclusions. Adding source-derived integration checks and fixture-backed measured replay next.
+- 2026-12-23T07:29:52Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: CHANGELOG.md, README.md, cobol/copy/RMCONV-ARGS.cpy, cobol/copy/RMCONV-CALLS.cpy, cobol/src/float_args.c, cobol/tests/functions.cob, cobol/tests/replay-values.cob, cobol/tests/run.sh, cobol/tests/uncertainty.cob, docs/bindings-coverage.mjs, docs/cobol.md, docs/excel.md.
