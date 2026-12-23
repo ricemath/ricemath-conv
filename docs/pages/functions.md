@@ -26,11 +26,11 @@ It smooths them, finds patterns in them, and undoes blurring.
 
 **Main topics**
 
-- [Convolution](https://en.wikipedia.org/wiki/Convolution) mixes each value with its neighbours using chosen weights.
-- [Cross-correlation](https://en.wikipedia.org/wiki/Cross-correlation) scores how well a pattern matches at each shift.
-- [Deconvolution](https://en.wikipedia.org/wiki/Deconvolution) estimates the record before a known blur.
-- The [fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) makes long filters quicker.
-- [Regularization](https://en.wikipedia.org/wiki/Regularization_(mathematics)) keeps an undone blur from magnifying noise.
+- [<abbr title="Convolution combines nearby samples using a moving list of weights.">Convolution</abbr>](https://en.wikipedia.org/wiki/Convolution) mixes each value with its neighbours using chosen weights.
+- [<abbr title="Correlation measures how well a pattern matches a signal at each shift.">Cross-correlation</abbr>](https://en.wikipedia.org/wiki/Cross-correlation) scores how well a pattern matches at each shift.
+- [<abbr title="Deconvolution estimates a signal before a known filter changed it.">Deconvolution</abbr>](https://en.wikipedia.org/wiki/Deconvolution) estimates the record before a known blur.
+- The [<abbr title="A fast Fourier transform separates a signal into frequency parts.">fast Fourier transform</abbr>](https://en.wikipedia.org/wiki/Fast_Fourier_transform) makes long filters quicker.
+- [<abbr title="Regularization limits the effect of noise when a filter is undone.">Regularization</abbr>](https://en.wikipedia.org/wiki/Regularization_(mathematics)) keeps an undone blur from magnifying <abbr title="Noise is an unwanted change in a measurement.">noise</abbr>.
 
 **A short example**
 
@@ -55,19 +55,19 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - **[Noise](https://en.wikipedia.org/wiki/Noise_(signal_processing))** is an unwanted change in a measurement.
 - A **[circular](https://en.wikipedia.org/wiki/Circular_convolution)** signal repeats, so its end joins its start.
 - A **[buffer](https://en.wikipedia.org/wiki/Data_buffer)** is space that your program supplies to hold values.
-- **Scratch** is a buffer used for temporary work; its final values have no specified meaning.
-- **History** is a buffer that holds earlier input samples for the next call.
-- A **block** is a group of samples processed in one step.
+- **<abbr title="Scratch is a buffer used for temporary work.">Scratch</abbr>** is a buffer used for temporary work; its final values have no specified meaning.
+- **<abbr title="History holds earlier input samples for the next call.">History</abbr>** is a buffer that holds earlier input samples for the next call.
+- A **<abbr title="A block is a group of samples processed in one step.">block</abbr>** is a group of samples processed in one step.
 - A **[complex number](https://en.wikipedia.org/wiki/Complex_number)** has a real part and an <abbr title="An imaginary part is the coefficient of the square root of minus one.">imaginary part</abbr>.
 - A **[conjugate](https://en.wikipedia.org/wiki/Complex_conjugate)** changes the sign of a complex number's imaginary part.
 - A **[magnitude](https://en.wikipedia.org/wiki/Magnitude_(mathematics))** is a number's distance from zero.
 - A **[real number](https://en.wikipedia.org/wiki/Real_number)** has no imaginary part.
 - A **[floating-point number](https://en.wikipedia.org/wiki/Floating-point_arithmetic)** stores an approximate real value with limited precision.
 - **[NaN](https://en.wikipedia.org/wiki/NaN)** means that a floating-point value is not a number.
-- A **finite** value is neither NaN nor positive or negative infinity.
-- An **[FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform)**, or fast Fourier transform, separates a signal into frequency parts.
+- A **<abbr title="A finite value is neither NaN nor positive or negative infinity.">finite</abbr>** value is neither NaN nor positive or negative infinity.
+- An **[FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform)**, or fast Fourier transform, separates a signal into <abbr title="Frequency says how often a change repeats.">frequency</abbr> parts.
 - **[Frequency](https://en.wikipedia.org/wiki/Frequency)** says how often a change repeats.
-- A **frequency bin** is one position in the transform's list of frequency parts.
+- A **<abbr title="A frequency bin is one position in the list of frequency parts.">frequency bin</abbr>** is one position in the transform's list of frequency parts.
 - **[Overlap-add](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method)** filters blocks with an FFT and adds their shared output parts.
 - **[Overlap-save](https://en.wikipedia.org/wiki/Overlap%E2%80%93save_method)** filters blocks with an FFT and discards their repeated output parts.
 - A **[FIR](https://en.wikipedia.org/wiki/Finite_impulse_response)**, or finite impulse response filter, uses a fixed, finite list of weights.
@@ -79,15 +79,15 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - **[GCV](https://en.wikipedia.org/wiki/Cross-validation_(statistics))**, or generalized cross-validation, gives a score to compare smoothing settings.
 - **[Richardson-Lucy](https://en.wikipedia.org/wiki/Richardson%E2%80%93Lucy_deconvolution)** recovery repeatedly corrects a nonnegative signal estimate.
 - A **[row-major](https://en.wikipedia.org/wiki/Row-_and_column-major_order)** grid stores each row's samples together, in row order.
-- An **axis** selects rows or columns of a grid.
+- An **<abbr title="An axis selects rows or columns of a grid.">axis</abbr>** selects rows or columns of a grid.
 - A **[trait](https://en.wikipedia.org/wiki/Trait_(computer_programming))** is a Rust set of operations that a type must provide.
-- A **sealed trait** permits only the implementations supplied by this library.
+- A **<abbr title="A sealed trait permits only the implementations supplied by this library.">sealed trait</abbr>** permits only the implementations supplied by this library.
 - A **[power of two](https://en.wikipedia.org/wiki/Power_of_two)** is a whole number made by starting at 1 and repeatedly doubling it.
 - A **[rotation factor](https://en.wikipedia.org/wiki/Twiddle_factor)** is a complex weight used within a transform.
 - A **[residual](https://en.wikipedia.org/wiki/Errors_and_residuals)** is the part left after an estimate is removed.
 - A **[gain](https://en.wikipedia.org/wiki/Gain_(electronics))** is a factor that changes a sample's size.
 - **[Overflow](https://en.wikipedia.org/wiki/Integer_overflow)** occurs when a result is too large for its number type.
-- `usize` is Rust's unsigned integer type for buffer lengths.
+- <abbr title="usize is Rust's unsigned integer type for buffer lengths.">`usize`</abbr> is Rust's unsigned integer type for buffer lengths.
 
 ## How the parts fit together
 
