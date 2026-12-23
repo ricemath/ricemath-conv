@@ -57,7 +57,9 @@ is
       R : RT.Complex_Array (0 .. Len (V) / 2 - 1);
    begin
       for I in R'Range loop
-         R (I) := (Re => Real (V.Element (2 * I + 1)), Im => Real (V.Element (2 * I + 2)));
+         R (I) :=
+           (Re => Real (V.Element (2 * I + 1)),
+            Im => Real (V.Element (2 * I + 2)));
       end loop;
       return R;
    end Cplx;
@@ -82,7 +84,7 @@ is
    end Flat;
 
    Rows_Seen : Natural := 0;
-   First_Bad : String (Failed'Range) := (others => ' ');
+   First_Bad : String (Failed'Range) := [others => ' '];
    Bad       : Boolean := False;
 
    procedure Fail (Id : String) is
@@ -170,10 +172,10 @@ is
          declare
             X : constant RT.Complex_Array := Cplx (Xv);
             K : constant RT.Complex_Array := Cplx (Kv);
-            O : RT.Complex_Array (0 .. Out_Len - 1) := (others => RT.Zero);
+            O : RT.Complex_Array (0 .. Out_Len - 1) := [others => RT.Zero];
             S : RT.Complex_Array
                   (0 .. Scratch_Len (X'Length, K'Length) - 1) :=
-              (others => RT.Zero);
+              [others => RT.Zero];
          begin
             if Fn = "convolve" then
                D.Convolve (X, K, M, O, Res);
@@ -194,10 +196,10 @@ is
          declare
             X : constant RT.Real_Array := Reals (Xv);
             K : constant RT.Real_Array := Reals (Kv);
-            O : RT.Real_Array (0 .. Out_Len - 1) := (others => 0.0);
+            O : RT.Real_Array (0 .. Out_Len - 1) := [others => 0.0];
             S : RT.Complex_Array
                   (0 .. Scratch_Len (X'Length, K'Length) - 1) :=
-              (others => RT.Zero);
+              [others => RT.Zero];
          begin
             if Fn = "convolve" then
                D.Convolve (X, K, M, O, Res);
@@ -241,7 +243,7 @@ is
 
    R : constant Fixture.Read_Result := Fixture.Read_File (Path);
 begin
-   Failed := (others => ' ');
+   Failed := [others => ' '];
    if not R.Ok then
       Count := 0;
       Ada.Strings.Fixed.Move ("fixture does not read", Failed);

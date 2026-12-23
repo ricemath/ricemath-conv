@@ -4,9 +4,10 @@ package body Ricemath_Conv.Circular is
    use RT;
 
    function Fail (Name, Reason : String) return Size_Result
-   is (Ok => False, Failure => Invalid (Name, Reason));
 
-   Too_Short : constant String := "the slice is too short (see the length helper)";
+   is (Ok => False, Failure => Invalid (Name, Reason));
+   Too_Short : constant String :=
+     "the slice is too short (see the length helper)";
 
    --  The checks of the 1-d functions, in the Rust order.
    function Check (Nx, Nk, Nout : Size) return Size_Result is
