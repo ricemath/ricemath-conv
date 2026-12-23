@@ -125,6 +125,33 @@ An error has these fields: `status` (the code of the C call), `kind`, `kind_name
 that failed), `reason`, `position` (the position of the argument, or `None`), and `expected`, `found`,
 `index`, `expected_value`, `found_value` (each `None` when the C library did not set it).
 
+Additional exports (the [transform reference](pages/python.md) gives inputs, units and results):
+
+| Name | Result |
+| --- | --- |
+| `u_work_len`, `u_work_len_f32` | Workspace or output length |
+| `output_len_3d`, `output_len_3d_f32` | Workspace or output length |
+| `u3_work_len`, `u3_work_len_f32` | Workspace or output length |
+| `convolve_3d`, `convolve_3d_f32` | Count written; caller-owned values and uncertainty buffers |
+| `circular_convolve_3d`, `circular_convolve_3d_f32` | Count written; caller-owned values and uncertainty buffers |
+| `tikhonov_lcurve`, `tikhonov_lcurve_f32` | Selected strength; writes samples and optional uncertainties |
+| `convolve_u`, `convolve_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `correlate_u`, `correlate_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `fftconvolve_u`, `fftconvolve_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `fftcorrelate_u`, `fftcorrelate_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `oaconvolve_u`, `oaconvolve_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `oacorrelate_u`, `oacorrelate_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `circular_convolve_u`, `circular_convolve_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `circular_correlate_u`, `circular_correlate_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `convolve_3d_u`, `convolve_3d_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `wiener_deconvolve_u`, `wiener_deconvolve_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `wiener_deconvolve_nsr_u`, `wiener_deconvolve_nsr_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `tikhonov_lcurve_u`, `tikhonov_lcurve_u_f32` | Selected strength; writes samples and optional uncertainties |
+| `exact_scratch_len` | Workspace or output length |
+| `convolve_exact` | Exact integer list |
+| `ComplexUncertainty` | Component uncertainties and covariance |
+| `tikhonov_gcv_u`, `tikhonov_gcv_u_f32` | Score and score uncertainty |
+
 ## Threads
 
 The C library has no state. Each call makes its own `detail` struct, and ctypes releases the
