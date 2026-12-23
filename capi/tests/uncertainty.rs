@@ -41,11 +41,10 @@ fn convolution_uncertainty_preserves_bits_and_direct_variance() {
     for t in 0..4 {
         assert_eq!(value[t].to_bits(), expected[t].to_bits());
         let mut variance = 0.0;
-        for j in 0..2 {
+        for (j, kj) in k.iter().enumerate() {
             if t >= j && t - j < 3 {
                 let i = t - j;
-                variance +=
-                    (sx[i] * k[j]).powi(2) + (x[i] * sk[0]).powi(2) + (sx[i] * sk[0]).powi(2);
+                variance += (sx[i] * kj).powi(2) + (x[i] * sk[0]).powi(2) + (sx[i] * sk[0]).powi(2);
             }
         }
         assert!((std[t] * std[t] - variance).abs() < 1e-14);
