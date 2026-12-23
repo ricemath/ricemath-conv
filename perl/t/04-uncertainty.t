@@ -77,6 +77,8 @@ sub check_fixture_replay {
     subtest
         'Given repository fixtures, when zero-uncertainty calls replay them, then value bits agree'
         => sub {
+        plan( skip_all => 'repository fixtures required' )
+            if !-f "$RealBin/../../tests/fixtures/values.tsv";
         open my $fh, '<', "$RealBin/../../tests/fixtures/values.tsv";
         my @lines = <$fh>;
         close $fh;
