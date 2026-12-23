@@ -3,3 +3,4 @@ Check the existing implementation and reproduce the reported refurb failure.
 Keep changes within the Python, documentation and tool paths; preserve the core and C API.
 Run focused binding checks and the offline project gate, recording concrete results.
 The gate is running; refurb reproduced three style findings in existing importer tests. Transform adapters exist but their acceptance regression file is missing; add bounded executable checks.
+- 2026-12-23T07:37:00Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/pages/python.md, docs/python.md, docs/worker-notes/demand-fc819ad8303f4cf0a4fafc2354a2d827.md, python/README.md, python/examples/complex_uncertainty.py, python/pyo3/tests/manifest.rs, python/pyo3/tests/test_pyo3_errors.py, python/pyo3/tests/test_pyo3_parity.py, python/pyrmathconv/__init__.py, python/pyrmathconv/__init__.pyi, python/pyrmathconv/_functions.py, python/pyrmathconv/_native.py.
