@@ -14,11 +14,14 @@ fn scalar_sum<S: Sample>(x: &[S], k: &[S], t: usize, correlation: bool) -> S {
     let xs = x.get(t - jhi..=t - jlo).unwrap_or(&[]);
     if correlation {
         let ks = k.get(nk - 1 - jhi..=nk - 1 - jlo).unwrap_or(&[]);
-        ks.iter().rev().zip(xs.iter().rev())
+        ks.iter()
+            .rev()
+            .zip(xs.iter().rev())
             .fold(S::ZERO, |acc, (a, b)| acc + a.conj() * *b)
     } else {
         let ks = k.get(jlo..=jhi).unwrap_or(&[]);
-        ks.iter().zip(xs.iter().rev())
+        ks.iter()
+            .zip(xs.iter().rev())
             .fold(S::ZERO, |acc, (a, b)| acc + *a * *b)
     }
 }
@@ -29,7 +32,11 @@ fn scalar<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S], correlation: b
         Mode::Same => (k.len() - 1) / 2,
         Mode::Valid => k.len() - 1,
     };
-    for (i, o) in out.iter_mut().take(output_len(x.len(), k.len(), mode).unwrap()).enumerate() {
+    for (i, o) in out
+        .iter_mut()
+        .take(output_len(x.len(), k.len(), mode).unwrap())
+        .enumerate()
+    {
         *o = scalar_sum(x, k, start + i, correlation);
     }
 }
@@ -41,7 +48,8 @@ fn check<S: Sample>(x: &[S], k: &[S], equal: impl Fn(S::Real, S::Real) -> bool) 
         }
         for correlation in [false, true] {
             let n = output_len(x.len(), k.len(), mode).unwrap();
-            let mut old = vec![S::from_complex(Complex::new(S::Real::from_f64(-7.0), S::Real::ZERO)); n + 3];
+            let mut old =
+                vec![S::from_complex(Complex::new(S::Real::from_f64(-7.0), S::Real::ZERO)); n + 3];
             let mut new = old.clone();
             scalar(x, k, mode, &mut old, correlation);
             let run = if correlation { correlate } else { convolve };
@@ -60,16 +68,35 @@ macro_rules! bit_cases {
     ($name:ident, $t:ty) => {
         #[test]
         fn $name() {
-            let values: [$t; 12] = [0.0, -0.0, 0.1, -0.3, 1.25, <$t>::MIN_POSITIVE,
-                <$t>::from_bits(1), -<$t>::from_bits(1), <$t>::INFINITY,
-                <$t>::NEG_INFINITY, <$t>::NAN, -<$t>::NAN];
+            let values: [$t; 12] = [
+                0.0,
+                -0.0,
+                0.1,
+                -0.3,
+                1.25,
+                <$t>::MIN_POSITIVE,
+                <$t>::from_bits(1),
+                -<$t>::from_bits(1),
+                <$t>::INFINITY,
+                <$t>::NEG_INFINITY,
+                <$t>::NAN,
+                -<$t>::NAN,
+            ];
             for nx in [1, 15, 16, 17, 31, 32, 33, 65, 97] {
                 for nk in [1, 2, 15, 16, 17, 32, 64, 99] {
                     let x: Vec<$t> = (0..nx).map(|i| values[i % 8]).collect();
                     let k: Vec<$t> = (0..nk).map(|i| values[(i + 3) % 8]).collect();
                     check(&x, &k, |a: $t, b| a.to_bits() == b.to_bits());
-                    let cx: Vec<_> = x.iter().enumerate().map(|(i, &v)| Complex::new(v, values[(i + 2) % 8])).collect();
-                    let ck: Vec<_> = k.iter().enumerate().map(|(i, &v)| Complex::new(v, values[(i + 5) % 8])).collect();
+                    let cx: Vec<_> = x
+                        .iter()
+                        .enumerate()
+                        .map(|(i, &v)| Complex::new(v, values[(i + 2) % 8]))
+                        .collect();
+                    let ck: Vec<_> = k
+                        .iter()
+                        .enumerate()
+                        .map(|(i, &v)| Complex::new(v, values[(i + 5) % 8]))
+                        .collect();
                     check(&cx, &ck, |a: $t, b| a.to_bits() == b.to_bits());
                 }
             }
@@ -91,11 +118,15 @@ bit_cases!(scalar_bits_f32, f32);
 bit_cases!(scalar_bits_f64, f64);
 
 fn measure(mut run: impl FnMut()) -> Duration {
-    for _ in 0..5 { run(); }
+    for _ in 0..5 {
+        run();
+    }
     let mut times = Vec::new();
     for _ in 0..9 {
         let start = Instant::now();
-        for _ in 0..32 { run(); }
+        for _ in 0..32 {
+            run();
+        }
         times.push(start.elapsed() / 32);
     }
     times.sort_unstable();
@@ -105,21 +136,37 @@ fn measure(mut run: impl FnMut()) -> Duration {
 #[test]
 #[ignore = "timing check: run explicitly in release mode on an idle CPU"]
 fn benchmark_10000_by_64() {
-    let x: Vec<f64> = (0..10_000).map(|i| f64::from(i % 97) / 97.0 - 0.5).collect();
+    let x: Vec<f64> = (0..10_000)
+        .map(|i| f64::from(i % 97) / 97.0 - 0.5)
+        .collect();
     let k: Vec<f64> = (0..64).map(|i| f64::from(i % 13) / 13.0 - 0.5).collect();
     let mut out = vec![0.0; x.len() + k.len() - 1];
     for correlation in [false, true] {
         let before = measure(|| {
-            scalar(black_box(&x), black_box(&k), Mode::Full, black_box(&mut out), correlation);
+            scalar(
+                black_box(&x),
+                black_box(&k),
+                Mode::Full,
+                black_box(&mut out),
+                correlation,
+            );
             black_box(&out);
         });
         let run = if correlation { correlate } else { convolve };
         let after = measure(|| {
-            run(black_box(&x), black_box(&k), Mode::Full, black_box(&mut out)).unwrap();
+            run(
+                black_box(&x),
+                black_box(&k),
+                Mode::Full,
+                black_box(&mut out),
+            )
+            .unwrap();
             black_box(&out);
         });
         let ratio = before.as_secs_f64() / after.as_secs_f64();
-        println!("correlation={correlation}: scalar={before:?}, blocked={after:?}, speedup={ratio:.3}");
+        println!(
+            "correlation={correlation}: scalar={before:?}, blocked={after:?}, speedup={ratio:.3}"
+        );
         assert!(ratio >= 3.0, "speedup {ratio:.3} is below 3");
     }
 }
