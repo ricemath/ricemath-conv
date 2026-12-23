@@ -262,7 +262,7 @@ for suffix, code, eps, tiny in (('', 'd', 2**-52, sys.float_info.min), ('_f32', 
             args['mode'] = {'full':0, 'same':1, 'valid':2}[mode]
         if fn == 'wiener_deconvolve': args['snr'] = float(param)
         if fn.startswith(('fft','oa')) or fn == 'wiener_deconvolve':
-            args['scratch'] = array.array(code,[0.]) * (8 * (len(vector(x))+len(vector(k))+1))
+            args['scratch'] = array.array(code,[0.]) * (16 * (len(vector(x))+len(vector(k))+1))
         try: n = getattr(rc,fn+suffix)(**args)
         except ValueError as e:
             assert error != '-' and error.split(':')[-1] == e.name, (fn,case,error,str(e))
@@ -349,7 +349,8 @@ assert abs(statistics.stdev(samples)/uncertainty-1)<.08
 // Given the public user page, when its example executes, then it documents and prints uncertainty.
 #[test]
 fn python_documented_api() -> Outcome {
-    python_check(r#"
+    python_check(
+        r#"
 from pathlib import Path
 from pyrmathconv._transforms import LINEAR, NONLINEAR
 page = Path('docs/pages/python.md').read_text()
@@ -358,5 +359,6 @@ for name in (*LINEAR,*NONLINEAR,'convolve_exact','circular_convolve_3d','convolv
 assert 'Independent sample errors' in page
 assert 'first-derivative propagation for nonlinear functions' in page
 exec(page.split('```python\n')[1].split('```')[0])
-"#)
+"#,
+    )
 }

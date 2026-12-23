@@ -157,6 +157,12 @@ def _make(
         c_args: list[object] = []
         for kind, param in zip(kinds, c_params, strict=True):
             value = bound.arguments[param]
+            if param in {"std_dev", "std_dev_k"}:
+                from pyrmathconv._transforms import _sd
+
+                signal = bound.arguments.get("x", bound.arguments.get("y"))
+                count = len(bound.arguments["k"] if param == "std_dev_k" else signal)
+                value = _sd(value, count, param, single)
             if param == "shape" and kind == "u" and len(value) != 2:  # type: ignore[arg-type]
                 msg = "shape must contain exactly two dimensions"
                 raise ValueError(msg)
