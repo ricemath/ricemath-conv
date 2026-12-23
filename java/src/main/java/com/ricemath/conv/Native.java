@@ -37,15 +37,17 @@ final class Native {
             try { return SymbolLookup.libraryLookup(Path.of(candidate), Arena.global()); }
             catch (IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
         }
-        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
-        os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
-        String arch = System.getProperty("os.arch");
-        String resource = "/native/" + os + "-" + arch + "/" + file;
+        String platform = platform();
+        String resource = "/native/" + platform + "/" + file;
         try (InputStream input = Native.class.getResourceAsStream(resource)) {
             if (input != null) {
-                Path copy = Files.createTempFile("ricemath-conv-", "-" + file);
-                copy.toFile().deleteOnExit();
-                Files.copy(input, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                Path folder = Files.createTempDirectory("ricemath-conv-");
+                Path copy = folder.resolve(file);
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    try { Files.deleteIfExists(copy); Files.deleteIfExists(folder); }
+                    catch (IOException ignored) { /* best effort at exit */ }
+                }));
+                Files.copy(input, copy);
                 return SymbolLookup.libraryLookup(copy, Arena.global());
             }
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
@@ -53,11 +55,21 @@ final class Native {
             try { return SymbolLookup.libraryLookup(Path.of(dir, file), Arena.global()); }
             catch (IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
         }
-        UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + file
+        UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + file + " for platform " + platform
             + "; set -Dricemath.conv.lib=/absolute/path/" + file
             + " or RICEMATH_CONV_LIB (jar resource " + resource + ")");
         failures.forEach(error::addSuppressed);
         throw error;
+    }
+
+    /** Returns the jar folder name {@code <os>-<arch>} of this process. */
+    static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
+        String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        if (arch.equals("amd64") || arch.equals("x86_64")) arch = "x86_64";
+        else if (arch.equals("arm64") || arch.equals("aarch64")) arch = "aarch64";
+        return os + "-" + arch;
     }
 
     private static MemoryLayout layout(char c) {

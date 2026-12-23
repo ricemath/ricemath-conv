@@ -9,25 +9,37 @@ No JNI or third-party Java package is needed. Use a 64-bit Java runtime and a ma
 
 ## Install
 
-Get the [Java sources](https://github.com/ricemath/ricemath-conv/tree/main/java)
-and the native `ricemath_conv_capi` library for your operating system.
-To build both from a checkout, run:
+The jar on Maven Central holds the native library for each platform. Add one dependency:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-conv</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+```groovy
+implementation 'com.ricemath:ricemath-conv:0.1.2'
+```
+
+Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`, `macos-x86_64`,
+`macos-aarch64`, `windows-x86_64`. Run Java with `--enable-native-access=ALL-UNNAMED`.
+
+The loader tries the system property `ricemath.conv.lib` first, then `RICEMATH_CONV_LIB`, then the
+jar resource for the platform (it is copied to a private temporary folder, loaded, and removed when
+the process ends), then directories on `java.library.path`. If no file loads, the error names the
+platform and the property `ricemath.conv.lib`.
+
+To build the jar for this platform from a checkout:
 
 ```sh
 cargo build --release -p ricemath-conv-capi
-mkdir -p target/java/classes
+mkdir -p target/java/classes target/java/jar/native/linux-x86_64
+cp target/release/libricemath_conv_capi.so target/java/jar/native/linux-x86_64/
 javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/conv/*.java
-jar --create --file target/java/ricemath-conv.jar -C target/java/classes .
+jar --create --file target/java/ricemath-conv.jar -C target/java/classes . -C target/java/jar .
 ```
-
-Add this jar to your class path. Set `ricemath.conv.lib` to the absolute native file path.
-On Linux the file is `libricemath_conv_capi.so`, on macOS it is
-`libricemath_conv_capi.dylib`, and on Windows it is `ricemath_conv_capi.dll`.
-The loader tries the system property first, then `RICEMATH_CONV_LIB`, then a jar resource
-`/native/<os>-<arch>/<file>`, then directories on `java.library.path`.
-The resource OS names are `linux`, `macos`, and `windows`; the architecture is Java's `os.arch` value.
-A jar made with the commands above requires a separate native library.
-If no file loads, the error names the property and expected file name.
 
 ## Example
 

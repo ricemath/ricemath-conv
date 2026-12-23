@@ -26,7 +26,7 @@ public final class LoaderTest {
         }
         String text = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         if ((process.exitValue() == 0) != success || (success && !text.contains("loader probe passed"))
-            || (!success && (!text.contains("ricemath.conv.lib") || !text.contains(System.mapLibraryName("ricemath_conv_capi")))))
+            || (!success && (!text.contains("ricemath.conv.lib") || !text.contains("platform " + Native.platform()) || !text.contains(System.mapLibraryName("ricemath_conv_capi")))))
             throw new AssertionError(command + "\n" + text);
     }
     /** Runs subprocess checks.
@@ -53,13 +53,20 @@ public final class LoaderTest {
                 output.putNextEntry(new JarEntry(Path.of(classes).relativize(file).toString().replace('\\', '/')));
                 Files.copy(file, output); output.closeEntry();
             }
-            String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
-            os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
-            output.putNextEntry(new JarEntry("native/" + os + "-" + System.getProperty("os.arch")
+            output.putNextEntry(new JarEntry("native/" + Native.platform()
                 + "/" + System.mapLibraryName("ricemath_conv_capi")));
             Files.copy(Path.of(library), output); output.closeEntry();
         }
         run(jar.toString(), null, null, "", true);
+        Path bare = Path.of("target/java/bare-test.jar");
+        try (JarOutputStream output = new JarOutputStream(Files.newOutputStream(bare));
+             var paths = Files.walk(Path.of(classes))) {
+            for (Path file : paths.filter(Files::isRegularFile).toList()) {
+                output.putNextEntry(new JarEntry(Path.of(classes).relativize(file).toString().replace('\\', '/')));
+                Files.copy(file, output); output.closeEntry();
+            }
+        }
+        run(bare.toString(), null, null, "", false);
         System.out.println("Java loader property, environment, jar, system path and failure checks passed");
     }
 }
