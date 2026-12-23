@@ -391,6 +391,8 @@ Adds independent sample uncertainties to `CircularConvolve3d`, preserving its va
 
 ### `ConvolveU`
 
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
 Uncertainty assumes independent sample errors and independent signal and kernel errors.
 `StdDevs.StdDev` and `StdDevs.StdDevK` each contain one scalar standard deviation
 or a per-sample list of the matching length, in the corresponding sample units.
@@ -437,6 +439,8 @@ value=6.0 uncertainty=1.5
 
 ### `CorrelateU`
 
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
 **Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen.
 
 **Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
@@ -444,6 +448,8 @@ value=6.0 uncertainty=1.5
 **Result:** Returns the written count or an error. Writes the same value bits as `Correlate` and the standard uncertainty of each output, including both measured inputs.
 
 ### `FftconvolveU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen. Complex scratch uses FftScratchLen.
 
@@ -453,6 +459,8 @@ value=6.0 uncertainty=1.5
 
 ### `FftcorrelateU`
 
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
 **Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen. Complex scratch uses FftScratchLen.
 
 **Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
@@ -460,6 +468,8 @@ value=6.0 uncertainty=1.5
 **Result:** Returns the written count or an error. Writes the same value bits as `Fftcorrelate` and the standard uncertainty of each output, including both measured inputs.
 
 ### `OaconvolveU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen. Complex scratch uses OaScratchLen.
 
@@ -469,6 +479,8 @@ value=6.0 uncertainty=1.5
 
 ### `OacorrelateU`
 
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
 **Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. Mode selects full, same or valid output; size buffers with OutputLen and real work with UWorkLen. Complex scratch uses OaScratchLen.
 
 **Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
@@ -476,6 +488,8 @@ value=6.0 uncertainty=1.5
 **Result:** Returns the written count or an error. Writes the same value bits as `Oacorrelate` and the standard uncertainty of each output, including both measured inputs.
 
 ### `CircularConvolveU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. k is no longer than x; each output needs len(x) slots; work uses UWorkLen(nx,nk,ModeSame).
 
@@ -485,6 +499,8 @@ value=6.0 uncertainty=1.5
 
 ### `CircularCorrelateU`
 
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
 **Inputs:** Nonempty real x and k, StdDevs with scalar or per-sample errors, and out and outStd buffers. k is no longer than x; each output needs len(x) slots; work uses UWorkLen(nx,nk,ModeSame).
 
 **Units:** x and StdDev in U; k and StdDevK in V; outputs in U·V.
@@ -493,6 +509,8 @@ value=6.0 uncertainty=1.5
 
 ### `ExactScratchLen`
 
+**In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
+
 **Inputs:** Positive signal and kernel lengths nx and nk, supported up to a transform length of 2²³.
 
 **Units:** Counts uint64 words, not bytes.
@@ -500,6 +518,8 @@ value=6.0 uncertainty=1.5
 **Result:** Returns zero for a shorter input of at most 32 taps, otherwise the required workspace, or an input/overflow error.
 
 ### `ConvolveExact`
+
+**In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
 
 **Inputs:** Nonempty int64 x and k, len(x)+len(k)-1 Int128 output slots, and ExactScratchLen uint64 scratch words.
 
@@ -514,6 +534,18 @@ value=6.0 uncertainty=1.5
 **Units:** Components and amplitude in U, variances and covariance in U²; phase and phase uncertainty in radians.
 
 **Result:** Returns amplitude, phase, amplitude standard uncertainty, phase standard uncertainty and a flag. At zero amplitude, invalid covariance, nonfinite input or amplitude no larger than its uncertainty, the flag is true and both uncertainties are NaN. Amplitude and atan2 phase are still returned.
+
+### `overlap_save`
+
+**In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
+Go calls this function `ComputeOverlapSave`; its inputs, units, result and executable example are in that section.
+
+### `direct_fir`
+
+**In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
+
+Go calls this function `ComputeDirectFir`; its inputs, units, result and executable example are in that section.
 
 ### `Convolve`
 
