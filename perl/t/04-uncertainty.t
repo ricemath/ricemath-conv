@@ -74,42 +74,42 @@ subtest 'Given signed integer samples, when exact convolution runs, then both ou
     };
 
 sub check_fixture_replay {
-subtest
-    'Given repository fixtures, when zero-uncertainty calls replay them, then value bits agree' =>
-    sub {
-    open my $fh, '<', "$RealBin/../../tests/fixtures/values.tsv";
-    my @lines = <$fh>;
-    close $fh;
-    my $checks    = 0;
-    my %supported = map { $_ => 1 }
-        qw(convolve correlate fftconvolve fftcorrelate oaconvolve oacorrelate circular_convolve circular_correlate);
-    for my $line (@lines) {
-        next if $line =~ /\A[#]/x;
-        chomp $line;
-        my ( $fn, undef, $kind, $mode, undef, $xs, $ks, $nout, $error ) = split /\t/x, $line;
-        next if $kind ne 'r' || $error ne q{-} || $nout > 128;
-        next if !$supported{$fn};
-        my @x = split /,/x, $xs;
-        my @k = split /,/x, $ks;
-        next if grep { !/\A[-+0-9.eE]+\z/x || abs($_) > 1e100 } ( @x, @k );
-        my @out   = (0) x $nout;
-        my @sc    = (0) x 4096;
-        my %modes = ( full => 0, same => 1, valid => 2 );
-        my @args  = (
-            \@x, \@k, ( $fn =~ /circular/x ? () : ( $modes{$mode} ) ),
-            \@out, ( $fn =~ /\A(?:fft|oa)/x ? ( \@sc ) : () )
-        );
-        my $f = Math::RiceMath::Conv->can($fn);
-        $f->(@args);
-        my $bits   = pack 'd*', @out;
-        my $result = $f->( @args, { std_dev => 0 } );
-        is pack( 'd*', @out ), $bits,           "$fn fixture bits";
-        is $result->{std_dev}, [ (0) x $nout ], "$fn fixture zero uncertainty";
-        $checks++;
-    }
-    ok $checks > 100, 'many repository fixtures replayed';
-    };
-return;
+    subtest
+        'Given repository fixtures, when zero-uncertainty calls replay them, then value bits agree'
+        => sub {
+        open my $fh, '<', "$RealBin/../../tests/fixtures/values.tsv";
+        my @lines = <$fh>;
+        close $fh;
+        my $checks    = 0;
+        my %supported = map { $_ => 1 }
+            qw(convolve correlate fftconvolve fftcorrelate oaconvolve oacorrelate circular_convolve circular_correlate);
+        for my $line (@lines) {
+            next if $line =~ /\A[#]/x;
+            chomp $line;
+            my ( $fn, undef, $kind, $mode, undef, $xs, $ks, $nout, $error ) = split /\t/x, $line;
+            next if $kind ne 'r' || $error ne q{-} || $nout > 128;
+            next if !$supported{$fn};
+            my @x = split /,/x, $xs;
+            my @k = split /,/x, $ks;
+            next if grep { !/\A[-+0-9.eE]+\z/x || abs($_) > 1e100 } ( @x, @k );
+            my @out   = (0) x $nout;
+            my @sc    = (0) x 4096;
+            my %modes = ( full => 0, same => 1, valid => 2 );
+            my @args  = (
+                \@x, \@k, ( $fn =~ /circular/x ? () : ( $modes{$mode} ) ),
+                \@out, ( $fn =~ /\A(?:fft|oa)/x ? ( \@sc ) : () )
+            );
+            my $f = Math::RiceMath::Conv->can($fn);
+            $f->(@args);
+            my $bits   = pack 'd*', @out;
+            my $result = $f->( @args, { std_dev => 0 } );
+            is pack( 'd*', @out ), $bits,           "$fn fixture bits";
+            is $result->{std_dev}, [ (0) x $nout ], "$fn fixture zero uncertainty";
+            $checks++;
+        }
+        ok $checks > 100, 'many repository fixtures replayed';
+        };
+    return;
 }
 check_fixture_replay();
 subtest 'Given inverse data, when uncertainty variants run, then value bits agree' => sub {
@@ -143,7 +143,7 @@ subtest 'Given inverse data, when uncertainty variants run, then value bits agre
             is pack( $fmt, @out ), pack( $fmt, @values ), "$name$suffix value bits";
             is pack( $fmt, $name eq 'tikhonov_gcv' ? $result->{value} : $result->{result} ),
                 pack( $fmt, $plain ), 'scalar bits';
-            my $error = dies { $f->(@args, {std_dev => [-1]}) };
+            my $error = dies { $f->( @args, { std_dev => [-1] } ) };
             is $error->field, 'std_dev', 'inverse uncertainty error field';
             my @errors
                 = ref( $result->{std_dev} ) ? @{ $result->{std_dev} } : ( $result->{std_dev} );
