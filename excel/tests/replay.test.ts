@@ -58,6 +58,7 @@ await test("every f64 fixture result replays through its custom function with eq
     assert.ok(name && caseName && packed && result && status);
     const at = `${name}:${caseName}`;
     assert.ok(known.has(at), `unknown fixture: ${at}`);
+    if (pending.has(name)) continue;
     const member = members.find((m) => m[2] === name);
     const fn = bindings[name];
     if (!member || typeof fn !== "function") {
@@ -83,6 +84,29 @@ await test("every f64 fixture result replays through its custom function with eq
   }
   console.log(`Excel replay: ${String(replayed)} f64 lines; ${String(unbound)} unbound lines`);
   console.log(`Excel replay: ${String(excluded)} native successes exceed u32 sizes`);
-  for (const name of module.functionNames) assert.ok(seen.has(name), `no replay: ${name}`);
+  for (const name of module.functionNames.filter((n) => !pending.has(n))) {
+    assert.ok(seen.has(name), `no replay: ${name}`);
+  }
   assert.equal(unbound, 0);
+});
+await test("PENDING_EXCEL names are exact, are JavaScript members and have no Excel function yet", () => {
+  assert.equal(new Set(PENDING_EXCEL).size, PENDING_EXCEL.length, "no duplicate names");
+  const names: readonly string[] = module.functionNames;
+  const keys = Object.keys(module.f64);
+  for (const name of PENDING_EXCEL) {
+    assert.match(name, /^[A-Za-z0-9_]+$/, `exact name, no pattern: ${name}`);
+    assert.ok(keys.includes(name) || names.includes(name), `not a JavaScript member: ${name}`);
+    const row = members.find((m) => m[1] === name || m[2] === name);
+    assert.equal(
+      row === undefined ? undefined : typeof bindings[String(row[2])],
+      undefined,
+      `Excel function exists: ${name}`,
+    );
+    assert.equal(bindings[name], undefined, `Excel function exists: ${name}`);
+    assert.equal(
+      docs.includes(`@customfunction ${name.toUpperCase()}\n`),
+      false,
+      `Excel function exists: ${name}`,
+    );
+  }
 });
