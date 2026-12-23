@@ -115,8 +115,8 @@ func TestUncertaintyCorrelateAndCircular(t *testing.T) {
 }
 
 func TestInvalidStdDevNamed(t *testing.T) {
-	x := realsOf(4, func(i int) float64 { return 1 })
-	k := realsOf(2, func(i int) float64 { return 1 })
+	x := realsOf(4, func(_ int) float64 { return 1 })
+	k := realsOf(2, func(_ int) float64 { return 1 })
 	ok := realsOf(1, func(int) float64 { return 0.1 })
 	bad := [][]Real[float64]{
 		realsOf(1, func(int) float64 { return -1 }),

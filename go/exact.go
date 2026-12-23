@@ -120,7 +120,7 @@ func ConvolveExact(x, k []int64, out []Int128, scratch []uint64) (uint, error) {
 	}
 	nx, nk := len(x), len(k)
 	acc, p := new(big.Int), new(big.Int)
-	for t := range int(nout) {
+	for t := range out[:nout] {
 		acc.SetInt64(0)
 		for j := max(0, t-(nx-1)); j <= min(t, nk-1); j++ {
 			p.Mul(big.NewInt(k[j]), big.NewInt(x[t-j]))

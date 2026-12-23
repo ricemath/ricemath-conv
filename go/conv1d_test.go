@@ -103,35 +103,7 @@ func checkMeasuredForms[T Float](t *testing.T) {
 				if got, err := f.plain(x, k, m, plain, scratch); err != nil || got != n {
 					t.Fatal(got, err)
 				}
-				for _, scalar := range []bool{false, true} {
-					for _, fixedKernel := range []bool{false, true} {
-						sd := StdDevs[T]{StdDev: make([]Real[T], len(x)), StdDevK: make([]Real[T], len(k))}
-						for i := range sd.StdDev {
-							sd.StdDev[i].Value = T(float64(i%3+1) / 16)
-						}
-						for i := range sd.StdDevK {
-							if !fixedKernel {
-								sd.StdDevK[i].Value = T(float64(i%2+1) / 32)
-							}
-						}
-						if scalar {
-							sd.StdDev = sd.StdDev[:1]
-							sd.StdDevK = sd.StdDevK[:1]
-						}
-						if got, err := f.measured(x, k, sd, m, out, std, work, scratch); err != nil || got != n {
-							t.Fatal(got, err)
-						}
-						want := varianceDefinition(f, x, k, sd, m)
-						for i := range int(n) {
-							if math.Float64bits(float64(out[i].Value)) != math.Float64bits(float64(plain[i].Value)) {
-								t.Fatalf("value bits %d", i)
-							}
-							if d := math.Abs(float64(std[i].Value) - math.Sqrt(want[i])); d > 2e-5*(1+math.Sqrt(want[i])) {
-								t.Fatalf("uncertainty %d: %g", i, d)
-							}
-						}
-					}
-				}
+				checkMeasuredValues(t, f, m, x, k, plain, out, std, work, scratch)
 				zero := StdDevs[T]{StdDev: []Real[T]{{}}, StdDevK: []Real[T]{{}}}
 				if _, err := f.measured(x, k, zero, m, out, std, work, scratch); err != nil {
 					t.Fatal(err)
@@ -144,22 +116,7 @@ func checkMeasuredForms[T Float](t *testing.T) {
 				if out[n].Value != 99 || std[n].Value != 99 {
 					t.Fatal("output tail overwritten")
 				}
-				for _, bad := range [][]Real[T]{nil, make([]Real[T], 2), {{Value: -1}}, {{Value: T(math.NaN())}}, {{Value: T(math.Inf(1))}}, {{Value: T(math.Inf(-1))}}} {
-					for _, kernel := range []bool{false, true} {
-						sd := zero
-						name := "std_dev"
-						if kernel {
-							sd.StdDevK = bad
-							name = "std_dev_k"
-						} else {
-							sd.StdDev = bad
-						}
-						_, err := f.measured(x, k, sd, m, out, std, work, scratch)
-						if uErrName(t, err) != name {
-							t.Fatal(name, err)
-						}
-					}
-				}
+				checkMeasuredErrors(t, f, m, x, k, out, std, work, scratch)
 				for _, tc := range []struct {
 					name    string
 					o, u, w []Real[T]
@@ -173,6 +130,61 @@ func checkMeasuredForms[T Float](t *testing.T) {
 					}
 				}
 			})
+		}
+	}
+}
+
+func checkMeasuredValues[T Float](t *testing.T, f measured1D[T], m Mode, x, k, plain, out, std, work []Real[T], scratch []Complex[T]) {
+	t.Helper()
+	n := uint(len(plain) - 1)
+	for _, scalar := range []bool{false, true} {
+		for _, fixedKernel := range []bool{false, true} {
+			sd := StdDevs[T]{StdDev: make([]Real[T], len(x)), StdDevK: make([]Real[T], len(k))}
+			for i := range sd.StdDev {
+				sd.StdDev[i].Value = T(float64(i%3+1) / 16)
+			}
+			for i := range sd.StdDevK {
+				if !fixedKernel {
+					sd.StdDevK[i].Value = T(float64(i%2+1) / 32)
+				}
+			}
+			if scalar {
+				sd.StdDev = sd.StdDev[:1]
+				sd.StdDevK = sd.StdDevK[:1]
+			}
+			if got, err := f.measured(x, k, sd, m, out, std, work, scratch); err != nil || got != n {
+				t.Fatal(got, err)
+			}
+			want := varianceDefinition(f, x, k, sd, m)
+			for i := range int(n) {
+				if math.Float64bits(float64(out[i].Value)) != math.Float64bits(float64(plain[i].Value)) {
+					t.Fatalf("value bits %d", i)
+				}
+				if d := math.Abs(float64(std[i].Value) - math.Sqrt(want[i])); d > 2e-5*(1+math.Sqrt(want[i])) {
+					t.Fatalf("uncertainty %d: %g", i, d)
+				}
+			}
+		}
+	}
+}
+
+func checkMeasuredErrors[T Float](t *testing.T, f measured1D[T], m Mode, x, k, out, std, work []Real[T], scratch []Complex[T]) {
+	t.Helper()
+	zero := StdDevs[T]{StdDev: []Real[T]{{}}, StdDevK: []Real[T]{{}}}
+	for _, bad := range [][]Real[T]{nil, make([]Real[T], 2), {{Value: -1}}, {{Value: T(math.NaN())}}, {{Value: T(math.Inf(1))}}, {{Value: T(math.Inf(-1))}}} {
+		for _, kernel := range []bool{false, true} {
+			sd := zero
+			name := "std_dev"
+			if kernel {
+				sd.StdDevK = bad
+				name = "std_dev_k"
+			} else {
+				sd.StdDev = bad
+			}
+			_, err := f.measured(x, k, sd, m, out, std, work, scratch)
+			if uErrName(t, err) != name {
+				t.Fatal(name, err)
+			}
 		}
 	}
 }
