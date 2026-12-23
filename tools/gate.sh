@@ -624,4 +624,10 @@ RICEMATH_CONV_LIBS="\"$PWD/target/release/libricemath_conv_capi.a\"" \
 R_LIBS="$PWD/target/r/lib" RICEMATH_CONV_FIXTURES="$PWD/tests/fixtures" \
   Rscript -e 'library(testthat); library(ricemathconv); test_dir("r/tests/testthat", package = "ricemathconv", load_package = "installed", stop_on_failure = TRUE)'
 
+step "Perl, R, Fortran and COBOL: complete header coverage"
+node --test docs/bindings-coverage.mjs
+step "Fortran and COBOL: executable C ABI checks"
+bash fortran/run_tests.sh
+bash cobol/tests/run.sh
+
 printf '\nGATE GREEN\n'

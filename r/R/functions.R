@@ -1,31 +1,43 @@
 # The public functions. Each one calls the C library; single = TRUE calls the
 # 32-bit (f32) function of the same name.
 
-conv_convolve <- function(x, k, mode = "full", single = FALSE) {
+conv_convolve <- function(x, k, mode = "full", single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("convolve", single, x, k, mode_code(mode), std_dev, std_dev_k))
   run(0L, single, x, k, mode_code(mode))
 }
 
-conv_correlate <- function(x, k, mode = "full", single = FALSE) {
+conv_correlate <- function(x, k, mode = "full", single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("correlate", single, x, k, mode_code(mode), std_dev, std_dev_k))
   run(1L, single, x, k, mode_code(mode))
 }
 
-conv_circular_convolve <- function(x, k, single = FALSE) run(2L, single, x, k)
+conv_circular_convolve <- function(x, k, single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("circular_convolve", single, x, k, 0, std_dev, std_dev_k))
+  run(2L, single, x, k)
+}
 
-conv_circular_correlate <- function(x, k, single = FALSE) run(3L, single, x, k)
+conv_circular_correlate <- function(x, k, single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("circular_correlate", single, x, k, 0, std_dev, std_dev_k))
+  run(3L, single, x, k)
+}
 
-conv_fftconvolve <- function(x, k, mode = "full", single = FALSE) {
+conv_fftconvolve <- function(x, k, mode = "full", single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("fftconvolve", single, x, k, mode_code(mode), std_dev, std_dev_k))
   run(4L, single, x, k, mode_code(mode))
 }
 
-conv_fftcorrelate <- function(x, k, mode = "full", single = FALSE) {
+conv_fftcorrelate <- function(x, k, mode = "full", single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("fftcorrelate", single, x, k, mode_code(mode), std_dev, std_dev_k))
   run(5L, single, x, k, mode_code(mode))
 }
 
-conv_oaconvolve <- function(x, k, mode = "full", single = FALSE) {
+conv_oaconvolve <- function(x, k, mode = "full", single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("oaconvolve", single, x, k, mode_code(mode), std_dev, std_dev_k))
   run(6L, single, x, k, mode_code(mode))
 }
 
-conv_oacorrelate <- function(x, k, mode = "full", single = FALSE) {
+conv_oacorrelate <- function(x, k, mode = "full", single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("oacorrelate", single, x, k, mode_code(mode), std_dev, std_dev_k))
   run(7L, single, x, k, mode_code(mode))
 }
 
@@ -67,15 +79,18 @@ conv_overlap_save <- function(x, k, block, single = FALSE) {
 
 conv_direct_fir <- function(x, k, single = FALSE) run(17L, single, x, k)
 
-conv_wiener_deconvolve <- function(y, k, snr, single = FALSE) {
+conv_wiener_deconvolve <- function(y, k, snr, single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("wiener_deconvolve", single, y, k, 0, std_dev, std_dev_k, snr = snr))
   run(18L, single, y, k, number(snr, "snr"))
 }
 
-conv_wiener_deconvolve_nsr <- function(y, k, nsr, single = FALSE) {
+conv_wiener_deconvolve_nsr <- function(y, k, nsr, single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("wiener_deconvolve_nsr", single, y, k, 0, std_dev, std_dev_k, nsr = nsr))
   run(19L, single, y, k, aux = samples(nsr, "nsr"))
 }
 
-conv_tikhonov_gcv <- function(y, k, lambda, single = FALSE) {
+conv_tikhonov_gcv <- function(y, k, lambda, single = FALSE, std_dev = NULL, std_dev_k = 0) {
+  if (!is.null(std_dev)) return(uncertain("tikhonov_gcv", single, y, k, 0, std_dev, std_dev_k, lambda = lambda))
   run(20L, single, y, k, number(lambda, "lambda"))
 }
 
