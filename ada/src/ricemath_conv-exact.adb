@@ -195,23 +195,22 @@ package body Ricemath_Conv.Exact is
    function Prime_Count (Bound : U128) return Positive is
       Need  : U128;
       M     : U128 := 1;
-      Count : Positive := 1;
+      Count : Natural := 0;
    begin
       if Bound / 2**120 /= 0 then
          return Primes'Length;
       end if;
       Need := Bound * 4;
-      Count := 1;
       for Item of Primes loop
          if M > U128'Last / U128 (Item.P) then
             M := U128'Last;
          else
             M := M * U128 (Item.P);
          end if;
-         exit when M > Need;
          Count := Count + 1;
+         exit when M > Need;
       end loop;
-      return Positive'Min (Count, Primes'Length);
+      return Count;
    end Prime_Count;
 
    --  The mixed-radix digits (in place, C (Base .. Base + Count - 1)) of
