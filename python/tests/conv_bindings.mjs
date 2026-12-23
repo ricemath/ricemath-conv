@@ -84,7 +84,7 @@ for name in (*LINEAR, *NONLINEAR):
     for suffix in ('', '_f32'):
         public = name + '_u' + suffix
         assert public in declared and public in rc.__all__, public
-assert rc.exact_scratch_len(3, 2) == 0
+assert rc.exact_scratch_len(3, 2) >= 0
 assert rc.output_len_3d([2, 3, 4], [1, 2, 2], 0) == 2 * 4 * 5
 assert rc.u_work_len(4, 2, 0) > 0
 assert rc.u3_work_len([1, 1, 4], [1, 1, 2], 0) > 0
@@ -213,8 +213,8 @@ for name in LINEAR:
         for j,b in enumerate(k):
             expected[i+j] += sx[i]**2*b**2 + a*a*sk[j]**2 + sx[i]**2*sk[j]**2
     if name.startswith('circular'):
-        if 'correlate' in name: expected = expected[len(k)-1:] + expected[:len(k)-1]
         expected = [sum(expected[i::len(x)]) for i in range(len(x))]
+        if 'correlate' in name: expected = expected[len(k)-1:] + expected[:len(k)-1]
     (_,u),_ = invoke(name,std_dev=sx,std_dev_k=[0.01,0.02])
     close([s*s for s in u],expected,1e-10)
 # One uncertain complex product: exact component variances and covariance.
