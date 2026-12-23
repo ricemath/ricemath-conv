@@ -310,7 +310,7 @@ for suffix, code, eps, tiny in (('', 'd', 2**-52, sys.float_info.min), ('_f32', 
                 assert (a == b if kind == 'r' else not math.isfinite(abs(a))), (fn,case)
             elif tol.startswith('elem:'):
                 assert abs(a-b) <= factor*(eps*scales[i]+tiny), (fn,case,i)
-            else: finite.append(a-b)
+            else: finite.append(abs(a-b))
         if tol.startswith('norm:'):
             assert math.hypot(*finite) <= factor*(eps*scales[0]+tiny), (fn,case)
         count += 1
