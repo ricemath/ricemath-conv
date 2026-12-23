@@ -628,4 +628,4 @@ step "Fortran and COBOL: executable C ABI checks"
 bash fortran/run_tests.sh
 bash cobol/tests/run.sh
 
-printf '\nGATE GREEN\n' 
+printf '\nGATE GREEN\n'

@@ -2740,6 +2740,14 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 
 - **Method:** The score is not linear: it uses the first derivative, so the number is approximate.
 
+### Additional native bindings
+
+The [Fortran binding](docs/fortran.md) and [COBOL binding](docs/cobol.md)
+cover the complete C header, including exact integer, volume and uncertainty
+operations. [Perl](docs/perl.md) and [R](r/README.md) accept optional sample
+standard uncertainties and return their propagated output uncertainties.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
@@ -2840,10 +2848,3 @@ Ask a question or report a problem on [the issues page](https://github.com/ricem
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-### Additional native bindings
-
-The [Fortran binding](docs/fortran.md) and [COBOL binding](docs/cobol.md)
-cover the complete C header, including exact integer, volume and uncertainty
-operations. [Perl](docs/perl.md) and [R](r/README.md) accept optional sample
-standard uncertainties and return their propagated output uncertainties.
