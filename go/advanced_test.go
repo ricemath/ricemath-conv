@@ -21,7 +21,7 @@ func advancedData[T Float]() (y, k []Real[T]) {
 	for i := range x {
 		x[i] = T(0.5 * math.Sin(0.2*float64(i)))
 		if i >= 20 && i < 30 {
-			x[i] += 1
+			x[i]++
 		}
 	}
 	y = make([]Real[T], 64)
@@ -65,6 +65,8 @@ func advancedForms[T Float]() []advancedForm[T] {
 }
 
 // Given scalar/per-sample uncertainties, preserve ordinary bits, match column variance and reject bad inputs.
+//
+//nolint:gocyclo // Table-driven coverage includes scalar, per-sample, zero, invalid and short-buffer cases.
 func checkAdvanced[T Float](t *testing.T) {
 	t.Helper()
 	y, k := advancedData[T]()
@@ -172,6 +174,7 @@ func TestAdvancedGcvMonteCarlo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	//nolint:gosec // Fixed-seed pseudorandom draws make the statistical test reproducible.
 	rng := rand.New(rand.NewPCG(123, 456))
 	perturbed := make([]Real[float64], 64)
 	var sum, sum2 float64

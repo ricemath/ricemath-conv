@@ -28,6 +28,8 @@ func TestAdvancedWorkspaceBoundaries(t *testing.T) {
 }
 
 // Given row-major arrays, scatter all pairs independently and compare each mode and circular output.
+//
+//nolint:gocyclo // One table covers all modes, both boundaries, and both uncertainty inputs.
 func checkVolume[T Float](t *testing.T) {
 	t.Helper()
 	s, ks := [3]uint{2, 3, 4}, [3]uint{2, 2, 3}
@@ -84,11 +86,12 @@ func checkVolume[T Float](t *testing.T) {
 						p := [3]uint{ix/(s[1]*s[2]) + jx/(ks[1]*ks[2]), ix/s[2]%s[1] + jx/ks[2]%ks[1], ix%s[2] + jx%ks[2]}
 						good := true
 						for axis := range 3 {
-							if circ {
+							switch {
+							case circ:
 								p[axis] %= s[axis]
-							} else if p[axis] < start[axis] || p[axis]-start[axis] >= o[axis] {
+							case p[axis] < start[axis] || p[axis]-start[axis] >= o[axis]:
 								good = false
-							} else {
+							default:
 								p[axis] -= start[axis]
 							}
 						}
