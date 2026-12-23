@@ -4,3 +4,4 @@ Run focused binding and importer checks, then the declared offline project gate.
 Replaced opaque binding annotations with callable and container types; first focused Rust-hosted binding run is compiling. Next verify typing and all seven existing criteria checks.
 All ten Rust-hosted Python manifest checks passed in 0.72 seconds. Added an executable complex uncertainty example so the public amplitude/phase API has a visible caller for static analysis; full gate is running.
 The gate passed Rust and no_std checks, then staticcheck failed because its default cache is read-only. Re-running with XDG_CACHE_HOME under the writable checkout; no source or gate settings changed.
+Restored the original std_dev conversion/error behavior using a typed iterable cast. Ruff, Pyright, Refurb and targeted Vulture checks pass; second full gate is using a writable cache.
