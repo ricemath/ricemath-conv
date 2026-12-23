@@ -22,6 +22,14 @@ internal static class NativeLoader
         return OperatingSystem.IsMacOS() ? "libricemath_conv_capi.dylib" : "libricemath_conv_capi.so";
     }
 
+    /// <summary>The portable runtime identifier of the package folders, for example linux-x64.</summary>
+    internal static string PortableRuntimeId()
+    {
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+        return os + "-" + arch;
+    }
+
     internal static void Install()
     {
         lock (Gate)
@@ -56,7 +64,7 @@ internal static class NativeLoader
                 $"Cannot load the file named by the environment variable {Variable} ({path}); the expected file name is {file}.");
         }
 
-        string rid = RuntimeInformation.RuntimeIdentifier;
+        string rid = PortableRuntimeId();
         foreach (string root in new[] { AppContext.BaseDirectory, Path.GetDirectoryName(assembly.Location) ?? string.Empty })
         {
             string candidate = Path.Combine(root, "runtimes", rid, "native", file);
