@@ -151,6 +151,22 @@ func ok[T any](v T, err error) T {
 
 ## Functions
 
+`Convolve3d` and `CircularConvolve3d` filter row-major volumes with `[3]uint`
+shapes, last axis fastest. `OutputLen3d` applies the mode on each axis.
+`Convolve3dU` and `CircularConvolve3dU` also return uncertainties for independent
+signal and kernel errors. Use `U3WorkLen` for linear workspace; circular workspace
+uses `ModeSame`. `UWorkLen` sizes the one-dimensional uncertainty workspace.
+
+`WienerDeconvolveU` and `WienerDeconvolveNsrU` propagate observation uncertainty
+with fixed kernel and regularization. `TikhonovGcvU` returns the score and a
+first-derivative standard uncertainty; this local approximation omits higher-order
+noise effects. `TikhonovLcurve` chooses the strength at the L-curve corner.
+`TikhonovLcurveU` preserves its values and treats the chosen strength as fixed:
+it excludes changes of the selected corner with the observations. These recovery
+uncertainty functions need `2*len(y)` real work samples and `WienerScratchLen`
+complex samples. Standard deviations may be scalar or per sample, finite and
+nonnegative. Invalid uncertainty errors name `std_dev` or `std_dev_k`.
+
 All lengths count samples. A scratch length counts complex elements, not bytes. Let `U` be the unit of the signal and `V` the unit of the kernel. A convolution or correlation result has the unit `U·V`. The library does not multiply by the time between samples. Extra output elements after the returned count keep their values.
 
 | Function | What it does |
@@ -205,9 +221,101 @@ All lengths count samples. A scratch length counts complex elements, not bytes. 
 | [`Sample.Modulus`](#samplemodulus) | Tells you the size of a sample of either kind. |
 | [`Sample.IsFinite`](#sampleisfinite) | Checks all parts of a sample for finite values. |
 
-Not in this language: Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, overlap_save, direct_fir, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
+Not in this language: Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, overlap_save, direct_fir, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u
 
 Go names the functions `overlap_save` and `direct_fir` as `ComputeOverlapSave` and `ComputeDirectFir`. Their sections are below.
+
+### `CircularConvolve3d`
+
+**In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
+
+**Call:** `CircularConvolve3d[T Float, S Sample[T, S]](x []S, shape [3]uint, k []S, kShape [3]uint, out []S) (uint, error)`
+
+See [volume.go](volume.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `Convolve3d`
+
+**In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
+
+**Call:** `Convolve3d[T Float, S Sample[T, S]](x []S, shape [3]uint, k []S, kShape [3]uint, mode Mode, out []S) (uint, error)`
+
+See [volume.go](volume.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `Convolve3dU`
+
+**In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
+
+**Call:** `Convolve3dU[T Float](x []Real[T], shape [3]uint, k []Real[T], kShape [3]uint, sd StdDevs[T], mode Mode, out, outStd, work []Real[T]) (uint, error)`
+
+See [volume.go](volume.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `OutputLen3d`
+
+**In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
+
+**Call:** `OutputLen3d(shape, kShape [3]uint, mode Mode) (uint, error)`
+
+See [volume.go](volume.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `U3WorkLen`
+
+**In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
+
+**Call:** `U3WorkLen(shape, kShape [3]uint, mode Mode) (uint, error)`
+
+See [volume.go](volume.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `UWorkLen`
+
+**In plain words:** Gives the size of the work space that the `_u` functions need.
+
+**Call:** `UWorkLen(nx, nk uint, mode Mode) (uint, error)`
+
+See [uncertainty.go](uncertainty.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `WienerDeconvolveU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `WienerDeconvolveU[T Float](y, k []Real[T], snr T, stdDev, out, outStd, work []Real[T], scratch []Complex[T]) (uint, error)`
+
+See [advanced_u.go](advanced_u.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `WienerDeconvolveNsrU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `WienerDeconvolveNsrU[T Float](y, k []Real[T], nsr []T, stdDev, out, outStd, work []Real[T], scratch []Complex[T]) (uint, error)`
+
+See [advanced_u.go](advanced_u.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `TikhonovGcvU`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `TikhonovGcvU[T Float](y, k []Real[T], lambda T, stdDev, work []Real[T], scratch []Complex[T]) (score, std T, err error)`
+
+See [advanced_u.go](advanced_u.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `TikhonovLcurve`
+
+**In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
+
+**Call:** `TikhonovLcurve[T Float, S Sample[T, S]](y, k []S, out []S, scratch []Complex[T]) (T, error)`
+
+See [lcurve.go](lcurve.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `TikhonovLcurveU`
+
+**In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
+
+**Call:** `TikhonovLcurveU[T Float](y, k, stdDev, out, outStd, work []Real[T], scratch []Complex[T]) (T, error)`
+
+See [lcurve.go](lcurve.go) for input limits, units, workspace requirements, and ordered errors.
+
+### `CircularConvolve3dU`
+
+Adds independent sample uncertainties to `CircularConvolve3d`, preserving its value bits. Inputs and errors follow `Convolve3dU`; workspace uses `U3WorkLen(shape, kShape, ModeSame)`.
 
 ### `Convolve`
 
@@ -2086,7 +2194,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 The licence is MIT OR Apache-2.0, at your option. The texts are in [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 
-Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
+Not in this language: convolve_exact, exact_scratch_len
 
 Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
