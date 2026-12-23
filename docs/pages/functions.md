@@ -11,7 +11,7 @@ It smooths them, finds patterns in them, and undoes blurring.
 
 - Smooth a <abbr title="Noise is an unwanted change in a measurement.">noisy</abbr> record with [`convolve`](#convolve).
 - Find where a known pattern best matches a record with [`correlate`](#correlate).
-- <abbr title="A filter changes a signal with a chosen set of weights.">Filter</abbr> a long record faster with [`fftconvolve`](#fftconvolve) or [`oaconvolve`](#oaconvolve).
+- <abbr title="A filter changes a signal with a chosen set of weights.">Filter</abbr> a long record with [`fftconvolve`](#fftconvolve) or [`oaconvolve`](#oaconvolve).
 - Let the library pick a method with [`choose_method`](#choose_method).
 - Filter live input piece by piece with [`OverlapSave::new`](#overlapsavenew).
 - Sharpen a blurred record with [`wiener_deconvolve`](#wiener_deconvolve).
@@ -29,7 +29,7 @@ It smooths them, finds patterns in them, and undoes blurring.
 - [<abbr title="Convolution combines nearby samples using a moving list of weights.">Convolution</abbr>](https://en.wikipedia.org/wiki/Convolution) mixes each value with its neighbours using chosen weights.
 - [<abbr title="Correlation measures how well a pattern matches a signal at each shift.">Cross-correlation</abbr>](https://en.wikipedia.org/wiki/Cross-correlation) scores how well a pattern matches at each shift.
 - [<abbr title="Deconvolution estimates a signal before a known filter changed it.">Deconvolution</abbr>](https://en.wikipedia.org/wiki/Deconvolution) estimates the record before a known blur.
-- The [<abbr title="A fast Fourier transform separates a signal into frequency parts.">fast Fourier transform</abbr>](https://en.wikipedia.org/wiki/Fast_Fourier_transform) makes long filters quicker.
+- The [<abbr title="A fast Fourier transform separates a signal into frequency parts.">fast Fourier transform</abbr>](https://en.wikipedia.org/wiki/Fast_Fourier_transform) can reduce the work for long filters. Compare timings for your signal and kernel sizes.
 - [<abbr title="Regularization limits the effect of noise when a filter is undone.">Regularization</abbr>](https://en.wikipedia.org/wiki/Regularization_(mathematics)) keeps an undone blur from magnifying <abbr title="Noise is an unwanted change in a measurement.">noise</abbr>.
 
 **A short example**
@@ -129,7 +129,7 @@ So `convolve` with <abbr title="Mode::Full keeps every output position, includin
 - **Space helpers** tell you how much to reserve: `output_len`, `fft_len`, `fft_scratch_len`, `oa_block_len` and the other `*_scratch_len` functions. Call them first.
 - **Method choice** compares costs: `method_cost` feeds `choose_method`. `convolve_auto` and `correlate_auto` make that choice for you.
 - **Filter and match** functions take a signal, a kernel and a `Mode`, and write into your output buffer. The usual order is: size the output, optionally choose a method, then call the filter.
-- **Alternatives** compute the same mathematical operation with different rounding: `convolve`, `fftconvolve` and `oaconvolve` all convolve. Use `convolve` for short inputs and `oaconvolve` for a short kernel on a long signal. Correlation has the matching alternatives `correlate`, `fftcorrelate` and `oacorrelate`.
+- **Alternatives** compute the same mathematical operation with different rounding: `convolve`, `fftconvolve` and `oaconvolve` all convolve. Compare `convolve` with `oaconvolve` for a short kernel on a long signal. The faster method depends on both lengths and the sample type. Correlation has the matching alternatives `correlate`, `fftcorrelate` and `oacorrelate`.
 - **Repeating signals and grids** use the `circular_*` functions.
 - **Batches and axes** run one filter over many signals or over one axis of a grid.
 - **Buffers** carry results between calls: the length helpers give element counts for output and scratch buffers. A filter writes samples into its output buffer. Those samples can become the signal input of another filter.
@@ -152,7 +152,7 @@ A convolution or correlation output has unit `U·V`.
 The library does not multiply by the time or distance between samples.
 For recovery functions, use a kernel with no unit and observations in unit `U`.
 Lengths count elements, not bytes.
-A scratch length counts complex elements unless the function says otherwise.
+A scratch length counts complex elements unless the function says otherwise. Direct `convolve` and `correlate` need no caller scratch and allocate no memory. They keep 16 sample accumulators for groups where the whole kernel fits. The FFT and automatic methods still need the scratch length returned by their helpers.
 Flags and selection values have no unit.
 
 `Mode::Full` keeps all `nx + nk - 1` outputs.
@@ -190,7 +190,7 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`.
 
-**Method:** It sums weighted input samples in increasing kernel order.
+**Method:** It sums weighted input samples in increasing kernel order. It computes groups of 16 results together where the whole kernel fits, with the same rounding order for each result. Non-finite inputs use scalar sums to preserve NaN bits. See [direct filtering timings](../benchmarks.md).
 
 ### correlate
 
@@ -211,7 +211,7 @@ Overlap-save and the FFT recovery functions do not check sample values for finit
 
 **It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`.
 
-**Method:** It uses direct sums with the reversed conjugate kernel.
+**Method:** It uses direct sums with the reversed conjugate kernel. It computes groups of 16 results together where the whole kernel fits. Each result keeps its term order. Non-finite inputs use scalar sums to preserve NaN bits.
 
 ### fftconvolve
 
