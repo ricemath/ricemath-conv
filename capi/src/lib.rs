@@ -466,6 +466,20 @@ unsafe { put(score_std, u); }
 Ok(())
 });
 
+fn shape3(values: &[usize]) -> [usize; 3] {
+    match values {
+        [a, b, c] => [*a, *b, *c],
+        _ => [0, 0, 0],
+    }
+}
+export!("Core `u_work_len`; real workspace count.", rm_conv_u_work_len, rm_conv_u_work_len_f32, (nx: usize, nk: usize, mode: mode, out: out), params, out, ricemath_conv::uncertainty::u_work_len, (nx, nk, self::mode(mode, params)?));
+export!("Core `output_len_3d`; each shape points to three size_t dimensions.", rm_conv_output_len_3d, rm_conv_output_len_3d_f32, (shape: lens, k_shape: lens, mode: mode, out: out), params, out, ricemath_conv::volume::output_len_3d, (shape3(read!(shape, THREE)), shape3(read!(k_shape, THREE)), self::mode(mode, params)?));
+export!("Core `u3_work_len`; each shape points to three size_t dimensions.", rm_conv_u3_work_len, rm_conv_u3_work_len_f32, (shape: lens, k_shape: lens, mode: mode, out: out), params, out, ricemath_conv::volume::u3_work_len, (shape3(read!(shape, THREE)), shape3(read!(k_shape, THREE)), self::mode(mode, params)?));
+export!("Core `circular_convolve_3d`; row-major samples, three dimensions per shape.", rm_conv_circular_convolve_3d, rm_conv_circular_convolve_3d_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::circular_convolve_3d, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), write!(out, nout)));
+export!("Core `convolve_3d`; row-major samples, three dimensions per shape.", rm_conv_convolve_3d, rm_conv_convolve_3d_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, mode: mode, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::convolve_3d, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), self::mode(mode, params)?, write!(out, nout)));
+export!("Core `convolve_3d_u`; independent standard uncertainties in sample units.", rm_conv_convolve_3d_u, rm_conv_convolve_3d_u_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, mode: mode, out_std: output, nout_std: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::convolve_3d_u, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), ricemath_conv::uncertainty::StdDevs { std_dev: read!(std_dev, nstd_dev), std_dev_k: read!(std_dev_k, nstd_dev_k) }, self::mode(mode, params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork)));
+const THREE: usize = 3;
+
 #[cfg(test)]
 mod tests {
     use super::*;
