@@ -1,0 +1,4 @@
+Continue the retained JavaScript binding implementation and resolve the reported documentation/gate failures.
+Read repository rules and provenance before reviewing permitted source files.
+Keep MATLAB unchanged; verify the already merged baseline addresses the mechanical findings.
+Run focused JavaScript and Excel importer checks, then the offline project gate.
