@@ -66,7 +66,10 @@ def test_every_function_has_an_example() -> None:
         section = text.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0]
         for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
             assert f"**{label}:**" in section, (name, label)
-        assert f"`{name}_f32`" in section, name
+        if name in {"exact_scratch_len", "convolve_exact"}:
+            assert "integer-only" in section, name
+        else:
+            assert f"`{name}_f32`" in section, name
 
 
 def test_readme_sections_in_order() -> None:
