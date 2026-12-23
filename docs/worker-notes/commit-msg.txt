@@ -1,0 +1,3 @@
+Excel: PENDING_EXCEL list for JavaScript members without an Excel function
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
