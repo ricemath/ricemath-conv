@@ -28,8 +28,6 @@ func TestAdvancedWorkspaceBoundaries(t *testing.T) {
 }
 
 // Given row-major arrays, scatter all pairs independently and compare each mode and circular output.
-//
-//nolint:gocyclo // One table covers all modes, both boundaries, and both uncertainty inputs.
 func checkVolume[T Float](t *testing.T) {
 	t.Helper()
 	s, ks := [3]uint{2, 3, 4}, [3]uint{2, 2, 3}
@@ -79,31 +77,7 @@ func checkVolume[T Float](t *testing.T) {
 				if got, err := run(sd); err != nil || got != n {
 					t.Fatal(got, err)
 				}
-				want, v := make([]float64, n), make([]float64, n)
-				for i, a := range x {
-					for j, b := range k {
-						ix, jx := uint(i), uint(j)
-						p := [3]uint{ix/(s[1]*s[2]) + jx/(ks[1]*ks[2]), ix/s[2]%s[1] + jx/ks[2]%ks[1], ix%s[2] + jx%ks[2]}
-						good := true
-						for axis := range 3 {
-							switch {
-							case circ:
-								p[axis] %= s[axis]
-							case p[axis] < start[axis] || p[axis]-start[axis] >= o[axis]:
-								good = false
-							default:
-								p[axis] -= start[axis]
-							}
-						}
-						if !good {
-							continue
-						}
-						at := (p[0]*o[1]+p[1])*o[2] + p[2]
-						av, bv, sx, sk := float64(a.Value), float64(b.Value), float64(sdAt(sd.StdDev, i)), float64(sdAt(sd.StdDevK, j))
-						want[at] += av * bv
-						v[at] += sx*sx*bv*bv + av*av*sk*sk + sx*sx*sk*sk
-					}
-				}
+				want, v := scatterVolume(x, k, s, ks, start, o, sd, circ, n)
 				for i := range int(n) {
 					if math.Float64bits(float64(out[i].Value)) != math.Float64bits(float64(plain[i].Value)) {
 						t.Fatal("value bits", i)
@@ -126,22 +100,56 @@ func checkVolume[T Float](t *testing.T) {
 			if out[n].Value != 99 || std[n].Value != 99 {
 				t.Fatal("tail")
 			}
-			for _, bad := range [][]Real[T]{nil, make([]Real[T], 2), {{Value: -1}}, {{Value: T(math.NaN())}}, {{Value: T(math.Inf(1))}}} {
-				for _, kernel := range []bool{false, true} {
-					sd, name := zero, "std_dev"
-					if kernel {
-						sd.StdDevK, name = bad, "std_dev_k"
-					} else {
-						sd.StdDev = bad
-					}
-					_, err := run(sd)
-					if uErrName(t, err) != name {
-						t.Fatal(err)
-					}
-				}
-			}
+			checkVolumeUncertaintyErrors(t, run, zero)
 		}
 	}
 }
 func TestAdvancedVolumeFloat64(t *testing.T) { checkVolume[float64](t) }
 func TestAdvancedVolumeFloat32(t *testing.T) { checkVolume[float32](t) }
+
+func scatterVolume[T Float](x, k []Real[T], s, ks, start, o [3]uint, sd StdDevs[T], circ bool, n uint) ([]float64, []float64) {
+	want, v := make([]float64, n), make([]float64, n)
+	for i, a := range x {
+		for j, b := range k {
+			ix, jx := uint(i), uint(j)
+			p := [3]uint{ix/(s[1]*s[2]) + jx/(ks[1]*ks[2]), ix/s[2]%s[1] + jx/ks[2]%ks[1], ix%s[2] + jx%ks[2]}
+			good := true
+			for axis := range 3 {
+				switch {
+				case circ:
+					p[axis] %= s[axis]
+				case p[axis] < start[axis] || p[axis]-start[axis] >= o[axis]:
+					good = false
+				default:
+					p[axis] -= start[axis]
+				}
+			}
+			if !good {
+				continue
+			}
+			at := (p[0]*o[1]+p[1])*o[2] + p[2]
+			av, bv, sx, sk := float64(a.Value), float64(b.Value), float64(sdAt(sd.StdDev, i)), float64(sdAt(sd.StdDevK, j))
+			want[at] += av * bv
+			v[at] += sx*sx*bv*bv + av*av*sk*sk + sx*sx*sk*sk
+		}
+	}
+	return want, v
+}
+
+func checkVolumeUncertaintyErrors[T Float](t *testing.T, run func(StdDevs[T]) (uint, error), zero StdDevs[T]) {
+	t.Helper()
+	for _, bad := range [][]Real[T]{nil, make([]Real[T], 2), {{Value: -1}}, {{Value: T(math.NaN())}}, {{Value: T(math.Inf(1))}}} {
+		for _, kernel := range []bool{false, true} {
+			sd, name := zero, "std_dev"
+			if kernel {
+				sd.StdDevK, name = bad, "std_dev_k"
+			} else {
+				sd.StdDev = bad
+			}
+			_, err := run(sd)
+			if uErrName(t, err) != name {
+				t.Fatal(err)
+			}
+		}
+	}
+}

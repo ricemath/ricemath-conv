@@ -48,8 +48,10 @@ macro_rules! run {
 }
 macro_rules! advanced {
  ($t:ty,$kind:literal) => {{
- let y:Vec<$t>=(0..64).map(|i| (i%7) as $t-2.25).collect();
- let k:Vec<$t>=(0..5).map(|i| 1.0/(i+1) as $t).collect();
+ let mut k:Vec<$t>=(0..5).map(|i| {let d=i as f64-2.0;(-d*d/2.0).exp() as $t}).collect();
+ let sum:f64=k.iter().map(|v| *v as f64).sum();for v in &mut k{*v/=sum as $t;}
+ let x:Vec<$t>=(0..64).map(|i| {let mut v=(0.5*(0.2*i as f64).sin()) as $t;if i>=20 && i<30{v+=1.0;}v}).collect();
+ let y:Vec<$t>=(0..64).map(|i| {let mut v=0.0;for j in 0..5{v+=k[j]*x[(i+64-j)%64];}v+(0.02*(2.9*(i*i) as f64).sin()) as $t}).collect();
  let sd:Vec<$t>=(0..64).map(|i| (i%4+1) as $t/1000.0).collect();
  let nsr:Vec<$t>=(0..64).map(|i| 0.03+(i%3) as $t/100.0).collect();
  let mut o=vec![0.0;64];let mut u=vec![0.0;64];let mut w=vec![0.0;128];

@@ -2,17 +2,33 @@ package conv
 
 import (
 	"math"
-	"math/rand/v2"
 	"testing"
 )
 
 func advancedData[T Float]() (y, k []Real[T]) {
-	y, k = make([]Real[T], 64), make([]Real[T], 5)
-	for i := range y {
-		y[i].Value = T(i%7) - 2.25
+	k = make([]Real[T], 5)
+	total := 0.0
+	for i := range k {
+		d := float64(i) - 2
+		k[i].Value = T(math.Exp(-d * d / 2))
+		total += float64(k[i].Value)
 	}
 	for i := range k {
-		k[i].Value = T(1) / T(i+1)
+		k[i].Value /= T(total)
+	}
+	x := make([]T, 64)
+	for i := range x {
+		x[i] = T(0.5 * math.Sin(0.2*float64(i)))
+		if i >= 20 && i < 30 {
+			x[i]++
+		}
+	}
+	y = make([]Real[T], 64)
+	for i := range y {
+		for j, v := range k {
+			y[i].Value += T(v.Value * x[(i+64-j)%64])
+		}
+		y[i].Value += T(0.02 * math.Sin(2.9*float64(i*i)))
 	}
 	return
 }
@@ -48,8 +64,6 @@ func advancedForms[T Float]() []advancedForm[T] {
 }
 
 // Given scalar/per-sample uncertainties, preserve ordinary bits, match column variance and reject bad inputs.
-//
-//nolint:gocyclo // Table-driven coverage includes scalar, per-sample, zero, invalid and short-buffer cases.
 func checkAdvanced[T Float](t *testing.T) {
 	t.Helper()
 	y, k := advancedData[T]()
@@ -71,31 +85,7 @@ func checkAdvanced[T Float](t *testing.T) {
 				if err != nil || p != q {
 					t.Fatal(q, p, err)
 				}
-				v := make([]float64, 64)
-				for j := range 64 {
-					e, col := make([]Real[T], 64), make([]Real[T], 64)
-					e[j].Value = 1
-					if f.name == "lcurve" {
-						_, err = WienerDeconvolve(e, k, T(1)/p, col, scratch)
-					} else {
-						_, err = f.plain(e, k, col, scratch)
-					}
-					if err != nil {
-						t.Fatal(err)
-					}
-					for i, c := range col {
-						d := float64(c.Value) * float64(sdAt(sd, j))
-						v[i] += d * d
-					}
-				}
-				for i := range 64 {
-					if math.Float64bits(float64(out[i].Value)) != math.Float64bits(float64(plain[i].Value)) {
-						t.Fatal("bits", i)
-					}
-					if math.Abs(float64(std[i].Value)-math.Sqrt(v[i])) > 3e-7 {
-						t.Fatal("variance", i, std[i], v[i])
-					}
-				}
+				checkAdvancedColumns(t, f, y, k, sd, plain, out, std, p, scratch)
 			}
 			_, err := f.measured(y, k, []Real[T]{{}}, out, std, work, scratch)
 			if err != nil {
@@ -157,14 +147,13 @@ func TestAdvancedGcvMonteCarlo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	//nolint:gosec // Fixed-seed pseudorandom draws make the statistical test reproducible.
-	rng := rand.New(rand.NewPCG(123, 456))
+	rng := uint64(1234567)
 	perturbed := make([]Real[float64], 64)
 	var sum, sum2 float64
 	const draws = 6000
 	for range draws {
 		for i, v := range y {
-			perturbed[i].Value = v.Value + 0.0001*rng.NormFloat64()
+			perturbed[i].Value = v.Value + 0.0001*normalDraw(&rng)
 		}
 		d := must(TikhonovGcv(perturbed, k, 0.1, sc)) - g
 		sum += d
@@ -186,4 +175,43 @@ func TestAdvancedGcvMonteCarlo(t *testing.T) {
 	if math.Abs(want/(u*u)-1) > 1e-7 {
 		t.Fatal(want, u*u)
 	}
+}
+
+func checkAdvancedColumns[T Float](t *testing.T, f advancedForm[T], y, k, sd, plain, out, std []Real[T], p T, scratch []Complex[T]) {
+	t.Helper()
+	var err error
+	v := make([]float64, 64)
+	for j := range 64 {
+		e, col := make([]Real[T], 64), make([]Real[T], 64)
+		e[j].Value = 1
+		if f.name == "lcurve" {
+			_, err = WienerDeconvolve(e, k, T(1)/p, col, scratch)
+		} else {
+			_, err = f.plain(e, k, col, scratch)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, c := range col {
+			d := float64(c.Value) * float64(sdAt(sd, j))
+			v[i] += d * d
+		}
+	}
+	for i := range 64 {
+		if math.Float64bits(float64(out[i].Value)) != math.Float64bits(float64(plain[i].Value)) {
+			t.Fatal("bits", i)
+		}
+		if math.Abs(float64(std[i].Value)-math.Sqrt(v[i])) > 3e-7 {
+			t.Fatal("variance", i, std[i], v[i])
+		}
+	}
+}
+
+// A fixed-seed LCG and Box-Muller transform supply reproducible test noise.
+func normalDraw(state *uint64) float64 {
+	uniform := func() float64 {
+		*state = *state*6364136223846793005 + 1
+		return (float64(*state>>12) + 0.5) / 4503599627370496
+	}
+	return math.Sqrt(-2*math.Log(uniform())) * math.Cos(2*math.Pi*uniform())
 }
