@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from pyrmathconv import _native
 from pyrmathconv._errors import check
+from pyrmathconv._transforms import _sd
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -158,8 +159,6 @@ def _make(
         for kind, param in zip(kinds, c_params, strict=True):
             value = bound.arguments[param]
             if param in {"std_dev", "std_dev_k"}:
-                from pyrmathconv._transforms import _sd
-
                 signal = bound.arguments.get("x", bound.arguments.get("y"))
                 count = len(bound.arguments["k"] if param == "std_dev_k" else signal)
                 value = _sd(value, count, param, single)
