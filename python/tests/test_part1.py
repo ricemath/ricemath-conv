@@ -156,8 +156,7 @@ def test_version_is_the_crate_version() -> None:
 
 def test_missing_library_fails_the_import(tmp_path: Path) -> None:
     """A missing RICEMATH_CONV_LIB file makes the import fail with LibraryNotFoundError."""
-    env = {
-        **os.environ,
+    env = os.environ | {
         "RICEMATH_CONV_LIB": str(tmp_path / "none.so"),
         "PYTHONPATH": "python",
     }

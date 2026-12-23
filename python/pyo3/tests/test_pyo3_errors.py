@@ -72,7 +72,7 @@ def test_status_maps_to_the_same_exception_class(pyo3: ModuleType, status: int) 
     """Each status, an unknown one included, raises the class the ctypes layer raises."""
     ours, theirs = pyo3_error(pyo3, status), ctypes_error(status)
     assert type(ours).__name__ == type(theirs).__name__
-    for field in ["status", "kind", "kind_name", "position", *_errors.SET_BITS]:
+    for field in ("status", "kind", "kind_name", "position", *_errors.SET_BITS):
         assert getattr(ours, field) == getattr(theirs, field), field
     for base in (ValueError, ArithmeticError, RuntimeError):
         assert isinstance(ours, base) == isinstance(theirs, base)
