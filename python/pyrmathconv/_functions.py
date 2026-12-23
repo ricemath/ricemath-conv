@@ -50,6 +50,28 @@ FUNCTIONS: dict[str, tuple[str, ...]] = {
     "richardson_lucy": ("y", "k", "iterations", "out", "scratch"),
 }
 
+FUNCTIONS.update({
+    "u_work_len": ("nx", "nk", "mode"),
+    "output_len_3d": ("shape", "k_shape", "mode"),
+    "u3_work_len": ("shape", "k_shape", "mode"),
+    "convolve_3d": ("x", "shape", "k", "k_shape", "mode", "out"),
+    "circular_convolve_3d": ("x", "shape", "k", "k_shape", "out"),
+    "tikhonov_lcurve": ("y", "k", "out", "scratch"),
+})
+for _base in ("convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve",
+              "oacorrelate", "circular_convolve", "circular_correlate", "convolve_3d"):
+    _params = list(FUNCTIONS[_base])
+    _at = _params.index("mode") if "mode" in _params else _params.index("out")
+    _params[_at:_at] = ["std_dev", "std_dev_k"]
+    _at = _params.index("out")
+    _params[_at:_at] = ["out_std", "work"]
+    FUNCTIONS[_base + "_u"] = tuple(_params)
+for _base in ("wiener_deconvolve", "wiener_deconvolve_nsr", "tikhonov_lcurve"):
+    _params = list(FUNCTIONS[_base])
+    _at = _params.index("out")
+    _params[_at:_at] = ["std_dev", "out_std", "work"]
+    FUNCTIONS[_base + "_u"] = tuple(_params)
+
 
 class Mode(enum.IntEnum):
     """Output mode."""
@@ -78,8 +100,8 @@ class Complex:
 def _argument(kind: str, value: object, *, single: bool, keep: list[object]) -> list[object]:
     """Return the C arguments of one Python argument; `keep` holds the arrays alive."""
     sample, cplx = _native.sample_types(single=single)
-    if kind in "vu":
-        item = ctypes.c_size_t if kind == "u" else sample
+    if kind in "vus":
+        item = ctypes.c_size_t if kind in "us" else sample
         arr = (item * len(value))(*value)  # type: ignore[arg-type,misc]
     elif kind in "bc":
         item = sample if kind == "b" else cplx
@@ -92,6 +114,10 @@ def _argument(kind: str, value: object, *, single: bool, keep: list[object]) -> 
     else:
         return [ctypes.c_int32(int(value))]  # type: ignore[call-overload]
     keep.append(arr)
+    if kind == "s":
+        if len(arr) != 3:
+            raise ValueError("shape must contain exactly three dimensions")
+        return [arr]
     return [arr, len(arr)]
 
 
