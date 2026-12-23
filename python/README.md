@@ -77,7 +77,7 @@ must be 0, 1 or 2
 
 ## Functions
 
-Every function has a `_f32` form for `float32` buffers. This is the index of the functions:
+Floating-point functions have a `_f32` form for `float32` buffers. Exact integer functions have one form. This is the index of the functions:
 
 - Filter and match a signal: [`convolve`](#convolve), [`correlate`](#correlate), [`fftconvolve`](#fftconvolve), [`fftcorrelate`](#fftcorrelate), [`oaconvolve`](#oaconvolve), [`oacorrelate`](#oacorrelate), [`convolve_auto`](#convolve_auto), [`correlate_auto`](#correlate_auto)
 - Filter repeating signals and grids: [`circular_convolve`](#circular_convolve), [`circular_correlate`](#circular_correlate), [`circular_convolve_2d`](#circular_convolve_2d), [`circular_correlate_2d`](#circular_correlate_2d)
@@ -1526,7 +1526,768 @@ Output:
 - `Complex`: a complex sample with the fields `re` (real part) and `im` (imaginary part).
 - `__version__`: the version text of the compiled library.
 
-Not in this language: `OverlapSave::new`, `OverlapSave::process`, `OverlapSave::flush`, `DirectFir::new`, `DirectFir::process`, `DirectFir::flush`, `Complex::new`, `Complex::conj`, `Complex::scale`, `Complex::norm_sqr`, `Complex::abs`, `Complex::is_finite`, `Float::from_f64`, `Float::to_f64`, `Float::abs`, `Float::sqrt`, `Float::hypot`, `Float::is_finite`, `Sample::conj`, `Sample::to_complex`, `Sample::from_complex`, `Sample::scale`, `Sample::modulus`, `Sample::is_finite`, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
+Not in this language: `OverlapSave::new`, `OverlapSave::process`, `OverlapSave::flush`, `DirectFir::new`, `DirectFir::process`, `DirectFir::flush`, `Complex::new`, `Complex::conj`, `Complex::scale`, `Complex::norm_sqr`, `Complex::abs`, `Complex::is_finite`, `Float::from_f64`, `Float::to_f64`, `Float::abs`, `Float::sqrt`, `Float::hypot`, `Float::is_finite`, `Sample::conj`, `Sample::to_complex`, `Sample::from_complex`, `Sample::scale`, `Sample::modulus`, `Sample::is_finite`
+
+### `u_work_len`
+
+**In plain words:** Gives the size of the work space that the `_u` functions need.
+
+**Call:** `u_work_len(nx, nk, mode)`
+
+`u_work_len_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** An element count (unitless).
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.u_work_len(len(x), len(k), rc.Mode.FULL)
+print(result)
+```
+
+Output:
+
+```text
+17
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `output_len_3d`
+
+**In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
+
+**Call:** `output_len_3d(shape, k_shape, mode)`
+
+`output_len_3d_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** An element count (unitless).
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.output_len_3d((1, 1, 4), (1, 1, 2), rc.Mode.FULL)
+print(result)
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `u3_work_len`
+
+**In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
+
+**Call:** `u3_work_len(shape, k_shape, mode)`
+
+`u3_work_len_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** An element count (unitless).
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.u3_work_len((1, 1, 4), (1, 1, 2), rc.Mode.FULL)
+print(result)
+```
+
+Output:
+
+```text
+17
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `circular_convolve_3d`
+
+**In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
+
+**Call:** `circular_convolve_3d(x, shape, k, k_shape, out)`
+
+`circular_convolve_3d_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.circular_convolve_3d(x, (1, 1, 4), k, (1, 1, 2), out)
+print(result)
+```
+
+Output:
+
+```text
+4
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `convolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `convolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, out)`
+
+`convolve_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.convolve_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out)
+print(result)
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `correlate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `correlate_u(x, k, std_dev, std_dev_k, mode, out_std, work, out)`
+
+`correlate_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.correlate_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out)
+print(result)
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `fftconvolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `fftconvolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
+
+`fftconvolve_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.fftconvolve_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out, scratch)
+print(result)
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `fftcorrelate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `fftcorrelate_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
+
+`fftcorrelate_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.fftcorrelate_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out, scratch)
+print(result)
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `oaconvolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `oaconvolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
+
+`oaconvolve_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.oaconvolve_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out, scratch)
+print(result)
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `oacorrelate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `oacorrelate_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
+
+`oacorrelate_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.oacorrelate_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out, scratch)
+print(result)
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `circular_convolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `circular_convolve_u(x, k, std_dev, std_dev_k, out_std, work, out)`
+
+`circular_convolve_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.circular_convolve_u(x, k, 0.1, 0.2, std_out, work, out)
+print(result)
+```
+
+Output:
+
+```text
+4
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `circular_correlate_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `circular_correlate_u(x, k, std_dev, std_dev_k, out_std, work, out)`
+
+`circular_correlate_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.circular_correlate_u(x, k, 0.1, 0.2, std_out, work, out)
+print(result)
+```
+
+Output:
+
+```text
+4
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `convolve_3d_u`
+
+**In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
+
+**Call:** `convolve_3d_u(x, shape, k, k_shape, std_dev, std_dev_k, mode, out_std, work, out)`
+
+`convolve_3d_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.convolve_3d_u(x, (1, 1, 4), k, (1, 1, 2), 0.1, 0.2, rc.Mode.FULL, std_out, work, out)
+print(result)
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `wiener_deconvolve_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `wiener_deconvolve_u(y, k, snr, std_dev, out_std, work, out, scratch)`
+
+`wiener_deconvolve_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.wiener_deconvolve_u(x, k, 10., 0.1, std_out, work, out, scratch)
+print(result)
+```
+
+Output:
+
+```text
+4
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `wiener_deconvolve_nsr_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `wiener_deconvolve_nsr_u(y, k, nsr, std_dev, out_std, work, out, scratch)`
+
+`wiener_deconvolve_nsr_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.wiener_deconvolve_nsr_u(x, k, [0.1] * len(x), 0.1, std_out, work, out, scratch)
+print(result)
+```
+
+Output:
+
+```text
+4
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `tikhonov_lcurve_u`
+
+**In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
+
+**Call:** `tikhonov_lcurve_u(y, k, std_dev, out_std, work, out, scratch)`
+
+`tikhonov_lcurve_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** Selected strength in squared kernel units; writes recovered measurements.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.tikhonov_lcurve_u(x, k, 0.1, std_out, work, out, scratch)
+print(result > 0)
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `exact_scratch_len`
+
+**In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
+
+**Call:** `exact_scratch_len(nx: 'object', nk: 'object') -> 'object'`
+
+This integer-only function has no float32 form.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** An element count (unitless).
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+import pyrmathconv as rc
+print(rc.exact_scratch_len(4, 2) > 0)
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `convolve_exact`
+
+**In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
+
+**Call:** `convolve_exact(x: 'object', k: 'object') -> 'object'`
+
+This integer-only function has no float32 form.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** A Python integer list in product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+import pyrmathconv as rc
+print(rc.convolve_exact([1, 2], [3]))
+```
+
+Output:
+
+```text
+[3, 6]
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `tikhonov_gcv_u`
+
+**In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
+
+**Call:** `tikhonov_gcv_u(*args: 'object', _single: 'object' = False, **kwargs: 'object') -> 'object'`
+
+`tikhonov_gcv_u_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The score and its standard uncertainty in squared measurement units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+score, sd = rc.tikhonov_gcv_u(x, k, .1, .1, work, scratch)
+print(score > 0, sd >= 0)
+```
+
+Output:
+
+```text
+True True
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `convolve_3d`
+
+**In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
+
+**Call:** `convolve_3d(x, shape, k, k_shape, mode, out, *, std_dev=None, std_dev_k=None)`
+
+`convolve_3d_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** The count written; output and standard uncertainty have product units.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.convolve_3d(x, (1, 1, 4), k, (1, 1, 2), rc.Mode.FULL, out)
+print(result)
+```
+
+Output:
+
+```text
+5
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
+
+### `tikhonov_lcurve`
+
+**In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
+
+**Call:** `tikhonov_lcurve(y, k, out, scratch, *, std_dev=None, std_dev_k=None)`
+
+`tikhonov_lcurve_f32` uses the same arguments with float32 buffers.
+
+**Inputs:** Signal and kernel samples, modes, shapes and caller buffers follow the [transform reference](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/python.md). Standard uncertainties are finite, nonnegative scalars or sequences in sample units.
+
+**Result:** Selected strength in squared kernel units; writes recovered measurements.
+
+**Errors:** Invalid sizes, shapes or uncertainties raise a named input error; overflowing lengths have no value.
+
+**Example:**
+
+```python
+from array import array
+import pyrmathconv as rc
+
+x, k = [1., 2., 3., 1.], [1., .25]
+out = array('d', [0.]) * 8
+std_out = array('d', [0.]) * 8
+work = array('d', [0.]) * 128
+scratch = array('d', [0.]) * 128
+result = rc.tikhonov_lcurve(x, k, out, scratch)
+print(result > 0)
+```
+
+Output:
+
+```text
+True
+```
+
+**Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ## Errors
 
@@ -1596,7 +2357,7 @@ The package gives the results of the Rust core. It does not change them. The
 The largest error is 4.05 units. One unit is the machine epsilon (the smallest relative step
 of the number type) times the size of the values. This is a count of units, not a percentage.
 
-Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
+
 
 Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 

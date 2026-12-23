@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from pyrmathconv import _native
 from pyrmathconv._errors import check
+from pyrmathconv._transforms import _sd
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -50,6 +51,39 @@ FUNCTIONS: dict[str, tuple[str, ...]] = {
     "richardson_lucy": ("y", "k", "iterations", "out", "scratch"),
 }
 
+FUNCTIONS.update(
+    {
+        "u_work_len": ("nx", "nk", "mode"),
+        "output_len_3d": ("shape", "k_shape", "mode"),
+        "u3_work_len": ("shape", "k_shape", "mode"),
+        "convolve_3d": ("x", "shape", "k", "k_shape", "mode", "out"),
+        "circular_convolve_3d": ("x", "shape", "k", "k_shape", "out"),
+        "tikhonov_lcurve": ("y", "k", "out", "scratch"),
+    }
+)
+for _base in (
+    "convolve",
+    "correlate",
+    "fftconvolve",
+    "fftcorrelate",
+    "oaconvolve",
+    "oacorrelate",
+    "circular_convolve",
+    "circular_correlate",
+    "convolve_3d",
+):
+    _params = list(FUNCTIONS[_base])
+    _at = _params.index("mode") if "mode" in _params else _params.index("out")
+    _params[_at:_at] = ["std_dev", "std_dev_k"]
+    _at = _params.index("out")
+    _params[_at:_at] = ["out_std", "work"]
+    FUNCTIONS[_base + "_u"] = tuple(_params)
+for _base in ("wiener_deconvolve", "wiener_deconvolve_nsr", "tikhonov_lcurve"):
+    _params = list(FUNCTIONS[_base])
+    _at = _params.index("out")
+    _params[_at:_at] = ["std_dev", "out_std", "work"]
+    FUNCTIONS[_base + "_u"] = tuple(_params)
+
 
 class Mode(enum.IntEnum):
     """Output mode."""
@@ -75,11 +109,13 @@ class Complex:
     im: float
 
 
-def _argument(kind: str, value: object, *, single: bool, keep: list[object]) -> list[object]:
+def _argument(
+    kind: str, value: object, *, single: bool, keep: list[object]
+) -> list[object]:
     """Return the C arguments of one Python argument; `keep` holds the arrays alive."""
     sample, cplx = _native.sample_types(single=single)
-    if kind in "vu":
-        item = ctypes.c_size_t if kind == "u" else sample
+    if kind in "vus":
+        item = ctypes.c_size_t if kind in "us" else sample
         arr = (item * len(value))(*value)  # type: ignore[arg-type,misc]
     elif kind in "bc":
         item = sample if kind == "b" else cplx
@@ -92,10 +128,17 @@ def _argument(kind: str, value: object, *, single: bool, keep: list[object]) -> 
     else:
         return [ctypes.c_int32(int(value))]  # type: ignore[call-overload]
     keep.append(arr)
+    if kind == "s":
+        if len(arr) != 3:
+            msg = "shape must contain exactly three dimensions"
+            raise ValueError(msg)
+        return [arr]
     return [arr, len(arr)]
 
 
-def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., int | float]:
+def _make(
+    name: str, params: tuple[str, ...], *, single: bool
+) -> Callable[..., int | float]:
     """Make one public function over `rm_conv_<name>` (with `_f32` when `single`)."""
     public = name + ("_f32" if single else "")
     c_name = f"rm_conv_{name}" + ("_f32" if single else "")
@@ -115,7 +158,11 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
         c_args: list[object] = []
         for kind, param in zip(kinds, c_params, strict=True):
             value = bound.arguments[param]
-            if param == "shape" and len(value) != 2:  # type: ignore[arg-type]
+            if param in {"std_dev", "std_dev_k"}:
+                signal = bound.arguments["x" if "x" in bound.arguments else "y"]
+                count = len(bound.arguments["k"] if param == "std_dev_k" else signal)
+                value = _sd(value, count, param, single=single)
+            if param == "shape" and kind == "u" and len(value) != 2:  # type: ignore[arg-type]
                 msg = "shape must contain exactly two dimensions"
                 raise ValueError(msg)
             converted = _argument(kind, value, single=single, keep=keep)
@@ -125,7 +172,7 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
         result = result_type[_native.PROTOTYPES[name][-1]]()
         c_args += [ctypes.byref(result), ctypes.byref(detail)]
         function = getattr(_native.load(), c_name)
-        if "shape" in params:
+        if "shape" in params and "s" not in kinds:
             # The C shape pointer always has two entries and has no length argument.
             types = _native.argtypes(_native.PROTOTYPES[name], single=single)
             del types[3]
@@ -137,7 +184,9 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
     )
     call.__name__ = public
-    call.__doc__ = f"Call `{c_name}`; return its scalar result. Use lambda_ for Rust lambda."
+    call.__doc__ = (
+        f"Call `{c_name}`; return its scalar result. Use lambda_ for Rust lambda."
+    )
     call.__signature__ = signature  # type: ignore[attr-defined]
     return call
 

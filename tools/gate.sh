@@ -433,8 +433,12 @@ mkdir -p target/wheel-run
   unset RICEMATH_CONV_LIB PYTHONPATH
   "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmathconv._native as n, sys; p = str(n.library_path()); print(p); sys.exit(0 if "wheel-venv" in p and "_lib" in p else 1)'
   "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmathconv, sys; m = pyrmathconv._native_pyo3; print(m.__file__); sys.exit(0 if "wheel-venv" in m.__file__ and pyrmathconv.convolve is m.convolve else 1)'
-  RICEMATH_CONV_RESULTS="$OLDPWD/target/perl/fixture_results.tsv" RICEMATH_CONV_WHEEL="$WHEEL" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+  RICEMATH_CONV_RESULTS="$OLDPWD/target/perl/fixture_results.tsv" RICEMATH_CONV_WHEEL="$WHEEL" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests"
 )
+
+step "Python: transform header coverage, fixture replay and uncertainty references"
+node --test python/tests/conv_bindings.mjs
+RICEMATH_PYTHON="$PWD/target/wheel-venv/bin/python" node --test python/tests/conv_bindings.mjs
 
 step "Python: pyo3 module pyrmathconv._native_pyo3 (build, lint, tests)"
 PYO3_CARGO=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3)
@@ -442,7 +446,7 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy "${PYO3_CARGO[@]}" --release --all-targets -- -D warnings
 cargo build "${PYO3_CARGO[@]}" --release
 cargo test "${PYO3_CARGO[@]}" --release --test manifest
-ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/test_pyo3_errors.py python/pyo3/tests/test_pyo3_parity.py python/pyrmathconv/__init__.py python/tests/test_replay.py python/tests/test_pyo3_wheel.py
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/test_pyo3_errors.py python/pyo3/tests/test_pyo3_parity.py python/pyrmathconv/__init__.py python/pyrmathconv/_functions.py python/pyrmathconv/_native.py python/pyrmathconv/_transforms.py python/tests/test_part1.py python/tests/test_part2.py python/tests/test_readme.py python/tests/test_replay.py python/tests/test_pyo3_wheel.py
 # The installed wheel of the wheel step holds the pyo3 module; these tests run against it.
 (
   cd target/wheel-run

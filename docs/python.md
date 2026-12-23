@@ -24,7 +24,7 @@ Build from source (Rust and maturin are necessary):
 The wheel is built with maturin (`python/pyproject.toml`: bindings `pyo3`, module name
 `pyrmathconv._native_pyo3`). It is an abi3 wheel (tag `cp311-abi3`): one wheel per platform serves
 CPython 3.11 and later. The wheel uses the compiled module `pyrmathconv._native_pyo3`: after
-`import pyrmathconv`, every public function and every error class comes from that module. The wheel also
+`import pyrmathconv`, legacy calls use that module. Transform adapters add uncertainty options over the C ABI. The wheel also
 holds the ctypes layer (`pyrmathconv/_native.py`, `pyrmathconv/_functions.py`) with the C library in
 `pyrmathconv/_lib/`, and the stubs `__init__.pyi` and `_native_pyo3.pyi`. Without the compiled module (a
 source checkout on `PYTHONPATH`), `import pyrmathconv` uses the ctypes layer, with the same names,
@@ -62,6 +62,9 @@ Python names follow the C names without the prefix `rm_conv_`.
    If the library is not found, the import fails with `LibraryNotFoundError`.
 
 ## API
+
+See [Python transforms and uncertainty](pages/python.md) for exact and 3-D convolution, optional
+standard uncertainties, complex covariance, allocation helpers and an executable example.
 
 Each public function has a `_f32` form for `float` buffers. Input samples are sequences of numbers.
 Output and scratch buffers are writable buffers of the same sample type (`array.array("d")` for f64,
@@ -121,6 +124,33 @@ Other public names:
 An error has these fields: `status` (the code of the C call), `kind`, `kind_name`, `name` (the field
 that failed), `reason`, `position` (the position of the argument, or `None`), and `expected`, `found`,
 `index`, `expected_value`, `found_value` (each `None` when the C library did not set it).
+
+Additional exports (the [transform reference](pages/python.md) gives inputs, units and results):
+
+| Name | Result |
+| --- | --- |
+| `u_work_len`, `u_work_len_f32` | Workspace or output length |
+| `output_len_3d`, `output_len_3d_f32` | Workspace or output length |
+| `u3_work_len`, `u3_work_len_f32` | Workspace or output length |
+| `convolve_3d`, `convolve_3d_f32` | Count written; caller-owned values and uncertainty buffers |
+| `circular_convolve_3d`, `circular_convolve_3d_f32` | Count written; caller-owned values and uncertainty buffers |
+| `tikhonov_lcurve`, `tikhonov_lcurve_f32` | Selected strength; writes samples and optional uncertainties |
+| `convolve_u`, `convolve_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `correlate_u`, `correlate_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `fftconvolve_u`, `fftconvolve_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `fftcorrelate_u`, `fftcorrelate_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `oaconvolve_u`, `oaconvolve_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `oacorrelate_u`, `oacorrelate_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `circular_convolve_u`, `circular_convolve_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `circular_correlate_u`, `circular_correlate_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `convolve_3d_u`, `convolve_3d_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `wiener_deconvolve_u`, `wiener_deconvolve_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `wiener_deconvolve_nsr_u`, `wiener_deconvolve_nsr_u_f32` | Count written; caller-owned values and uncertainty buffers |
+| `tikhonov_lcurve_u`, `tikhonov_lcurve_u_f32` | Selected strength; writes samples and optional uncertainties |
+| `exact_scratch_len` | Workspace or output length |
+| `convolve_exact` | Exact integer list |
+| `ComplexUncertainty` | Component uncertainties and covariance |
+| `tikhonov_gcv_u`, `tikhonov_gcv_u_f32` | Score and score uncertainty |
 
 ## Threads
 

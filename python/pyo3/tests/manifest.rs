@@ -137,3 +137,304 @@ fn no_unsafe_and_no_numpy() -> Outcome {
     }
     Ok(())
 }
+
+fn python_check(source: &str) -> Outcome {
+    let started = std::time::Instant::now();
+    let output = Command::new("python3")
+        .arg("-c")
+        .arg(source)
+        .env("PYTHONPATH", root().join("python"))
+        .current_dir(root())
+        .output()?;
+    assert!(
+        started.elapsed().as_secs() < 60,
+        "Python check exceeded one minute"
+    );
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let wheel_python = root().join("target/wheel-venv/bin/python");
+    if wheel_python.is_file() {
+        let wheel = Command::new(wheel_python)
+            .arg("-I")
+            .arg("-c")
+            .arg(source)
+            .current_dir(root())
+            .output()?;
+        assert!(
+            wheel.status.success(),
+            "{}",
+            String::from_utf8_lossy(&wheel.stderr)
+        );
+    }
+    Ok(())
+}
+
+// Given the authoritative header, when exports are checked, then none is silently omitted.
+#[test]
+fn python_header_coverage() -> Outcome {
+    python_check(
+        r"
+import re
+from pathlib import Path
+import pyrmathconv as rc
+from pyrmathconv import _native
+names = set(re.findall(r'\brm_conv_(\w+)\(', Path('capi/include/ricemath_conv.h').read_text()))
+internal = {name.removeprefix('rm_conv_') for name in _native.FIXED}
+assert internal == {'error_kind','error_kind_name','version'}
+assert names <= set(rc.__all__) | internal, names - set(rc.__all__) - internal
+assert _native.load().rm_conv_error_kind(0) == 0
+assert _native.load().rm_conv_error_kind_name(0)
+assert _native.load().rm_conv_version()
+for name in ('exact_scratch_len', 'output_len_3d', 'u_work_len', 'u3_work_len'):
+    assert callable(getattr(rc, name))
+assert rc.exact_scratch_len(2, 2) > 0
+assert rc.output_len_3d((1, 2, 2), (1, 1, 1), 0) == 4
+assert rc.u3_work_len((1, 2, 2), (1, 1, 1), 0) > 0
+assert rc.u_work_len(2, 2, 0) > 0
+",
+    )
+}
+
+// Given independent errors, when all uncertainty adapters run, then value bits and zeros agree.
+#[test]
+fn python_uncertainty_parity() -> Outcome {
+    python_check(
+        r"
+import array
+import pyrmathconv as rc
+from pyrmathconv._transforms import LINEAR, NONLINEAR
+for suffix, code in (('', 'd'), ('_f32', 'f')):
+    for name in (*LINEAR, *NONLINEAR):
+        fn = getattr(rc, name + suffix)
+        x, k = [1., 2., 3., 1.], [1., .25]
+        args = dict(k=k)
+        args['y' if name in NONLINEAR else 'x'] = x
+        if name in LINEAR and not name.startswith('circular'):
+            args['mode'] = 0
+        if name == 'convolve_3d':
+            args.update(shape=[1,1,4], k_shape=[1,1,2])
+        if name == 'wiener_deconvolve': args['snr'] = 10.
+        if name == 'wiener_deconvolve_nsr': args['nsr'] = [.1] * len(args['y'])
+        if name == 'tikhonov_gcv': args['lambda_'] = .1
+        if name.startswith(('fft', 'oa')) or name in NONLINEAR:
+            args['scratch'] = array.array(code, [0.]) * 64
+        if name != 'tikhonov_gcv':
+            n = 5 if name in LINEAR and not name.startswith('circular') else 4
+            args['out'] = array.array(code, [0.]) * n
+        result = fn(**args)
+        bits = args['out'].tobytes() if 'out' in args else array.array(code,[result]).tobytes()
+        measured, sd = fn(**args, std_dev=.01)
+        assert array.array(code,[result]).tobytes() == array.array(code,[measured]).tobytes(), name
+        assert bits == (args['out'].tobytes() if 'out' in args else array.array(code,[measured]).tobytes()), name
+        assert all(v >= 0 for v in (sd if isinstance(sd,list) else [sd]))
+        _, zero = fn(**args, std_dev=0.)
+        assert all(v == 0 for v in (zero if isinstance(zero,list) else [zero])), name
+        fn(**args, std_dev=[.01] * len(x))
+",
+    )
+}
+
+// Given malformed uncertainties, when called, then errors name std_dev before output writes.
+#[test]
+fn python_invalid_uncertainty() -> Outcome {
+    python_check(
+        r"
+import array
+import pyrmathconv as rc
+from pyrmathconv._transforms import LINEAR, NONLINEAR
+for name in (*LINEAR, *NONLINEAR):
+    args = dict(k=[1.])
+    args['y' if name in NONLINEAR else 'x'] = [1.,2.]
+    if name in LINEAR and not name.startswith('circular'): args['mode'] = 0
+    if name == 'convolve_3d': args.update(shape=[1,1,2], k_shape=[1,1,1])
+    if name == 'wiener_deconvolve': args['snr'] = 10.
+    if name == 'wiener_deconvolve_nsr': args['nsr'] = [.1] * len(args['y'])
+    if name == 'tikhonov_gcv': args['lambda_'] = .1
+    if name.startswith(('fft','oa')) or name in NONLINEAR: args['scratch'] = array.array('d',[0.])*32
+    if name != 'tikhonov_gcv': args['out'] = array.array('d',[99.])*2
+    for bad in (-1., float('nan'), float('inf'), [], [1.,2.,3.]):
+        try: getattr(rc,name)(**args, std_dev=bad)
+        except ValueError as e: assert 'std_dev' in str(e), (name,e)
+        else: raise AssertionError(name)
+",
+    )
+}
+
+// Given generated Rust fixtures, when Python replays both precisions, then bounds and errors agree.
+#[test]
+fn python_fixture_parity() -> Outcome {
+    python_check(
+        r"
+import array, math, sys
+from pathlib import Path
+import pyrmathconv as rc
+from pyrmathconv._transforms import LINEAR
+for suffix, code, eps, tiny in (('', 'd', 2**-52, sys.float_info.min), ('_f32', 'f', 2**-23, 2**-126)):
+    path = 'tests/fixtures/values' + suffix + '.tsv'
+    count = 0
+    def vector(v): return [] if v == 'empty' else [float(a) for a in v.split(',')]
+    for line in Path(path).read_text().splitlines():
+        if line.startswith('#') or not line: continue
+        fn, case, kind, mode, param, x, k, out, error, expected, tol, scale, xr = line.split('\t')
+        if fn not in (*LINEAR, 'wiener_deconvolve'): continue
+        if kind == 'c' and fn not in LINEAR: continue
+        def samples(v):
+            flat = vector(v)
+            return flat if kind == 'r' else [complex(*flat[i:i+2]) for i in range(0,len(flat),2)]
+        args = dict(k=samples(k), out=array.array(code,[0.])*(int(out)*(2 if kind == 'c' else 1)))
+        args['y' if fn == 'wiener_deconvolve' else 'x'] = samples(x)
+        if fn in LINEAR and not fn.startswith('circular'):
+            args['mode'] = {'full':0, 'same':1, 'valid':2}[mode]
+        if fn == 'wiener_deconvolve': args['snr'] = float(param)
+        if fn.startswith(('fft','oa')) or fn == 'wiener_deconvolve':
+            args['scratch'] = array.array(code,[0.]) * (16 * (len(vector(x))+len(vector(k))+1))
+        try: n = getattr(rc,fn+suffix)(**args)
+        except ValueError as e:
+            assert error != '-' and error.split(':')[-1] == e.name, (fn,case,error,str(e))
+            count += 1
+            continue
+        assert error == '-', (fn,case,error)
+        want = samples(expected)
+        assert n == len(want), (fn,case,n,len(want))
+        scales = vector(scale)
+        factor = float(tol.split(':')[1])
+        finite = []
+        actual = (list(args['out']) if kind == 'r' else
+                  [complex(*args['out'][i:i+2]) for i in range(0,2*n,2)])
+        for i, (a,b) in enumerate(zip(actual,want)):
+            if math.isnan(abs(b)): assert math.isnan(abs(a)), (fn,case)
+            elif math.isinf(abs(b)):
+                assert (a == b if kind == 'r' else not math.isfinite(abs(a))), (fn,case)
+            elif tol.startswith('elem:'):
+                assert abs(a-b) <= factor*(eps*scales[i]+tiny), (fn,case,i)
+            else: finite.append(abs(a-b))
+        if tol.startswith('norm:'):
+            assert math.hypot(*finite) <= factor*(eps*scales[0]+tiny), (fn,case)
+        count += 1
+    assert count > 100, count
+assert rc.convolve_exact([2**60,-1], [3,2]) == [3*2**60,2**61-3,-2]
+for shape in ((1,1,2),(1,2,1),(2,1,1)):
+    out = array.array('d',[0.])*2
+    assert rc.convolve_3d([1.,2.],shape,[3.],(1,1,1),0,out) == 2
+    assert list(out) == [3.,6.]
+    assert rc.circular_convolve_3d([1.,2.],shape,[3.],(1,1,1),out) == 2
+",
+    )
+}
+
+// Given exact linear and seeded nonlinear references, when propagated, then covariance agrees.
+#[test]
+fn python_propagation_references() -> Outcome {
+    python_check(
+        r"
+import array, math, random, statistics
+import pyrmathconv as rc
+out = array.array('d',[0.])*3
+_, sd = rc.convolve([2.,3.],[4.,5.],0,out,std_dev=[.1,.2],std_dev_k=[.3,.4])
+expected = [0.,0.,0.]
+for i,x in enumerate([2.,3.]):
+    for j,k in enumerate([4.,5.]):
+        sx,sk = [.1,.2][i],[.3,.4][j]
+        expected[i+j] += (sx*k)**2+(x*sk)**2+(sx*sk)**2
+assert all(abs(a*a-b)<1e-14 for a,b in zip(sd,expected))
+for name in ('convolve','correlate','fftconvolve','fftcorrelate','oaconvolve','oacorrelate','circular_convolve','circular_correlate','convolve_3d'):
+    args = dict(x=[2+3j], k=[4+5j], out=array.array('d',[0.,0.]))
+    if not name.startswith('circular'): args['mode']=0
+    if name.startswith(('fft','oa')): args['scratch']=array.array('d',[0.])*16
+    if name == 'convolve_3d': args.update(shape=[1,1,1], k_shape=[1,1,1])
+    fn = getattr(rc,name)
+    fn(**args)
+    bits = args['out'].tobytes()
+    _, u = fn(**args,std_dev={'real':.1,'imag':.2},std_dev_k={'real':.3,'imag':.4})
+    assert bits == args['out'].tobytes()
+    sign = -1 if 'correlate' in name else 1
+    z = (2+3j)*(4+sign*5j)
+    assert abs(complex(*args['out'])-z)<1e-12
+    vr = .01*(16+.09)+.04*(25+.16)+4*.09+9*.16
+    vi = .01*(25+.16)+.04*(16+.09)+4*.16+9*.09
+    cov = sign*(.01-.04)*4*5+2*3*(.09-.16)
+    assert abs(u.real[0]**2-vr)<1e-12
+    assert abs(u.imag[0]**2-vi)<1e-12
+    assert abs(u.covariance[0]-cov)<1e-12
+    a,p = u.amplitude_phase([z])
+    assert a[0]>0 and p[0]>0
+    try: u.amplitude_phase([0j])
+    except ValueError: pass
+    else: raise AssertionError('zero phase must be rejected')
+    _, zero = fn(**args,std_dev=0)
+    assert zero.real == zero.imag == zero.covariance == [0.]
+    for invalid in ({'real': -1., 'imag': 0.}, {'real': [1.,2.], 'imag': 0.},
+                    {'real': 0., 'imag': float('nan')}, {'real': 0.}):
+        try: fn(**args, std_dev=invalid)
+        except ValueError as e: assert 'std_dev' in str(e)
+        else: raise AssertionError('complex std_dev accepted')
+    single_args = dict(args, out=array.array('f',[0.,0.]))
+    if 'scratch' in args: single_args['scratch'] = array.array('f',[0.])*16
+    fn32 = getattr(rc,name+'_f32')
+    fn32(**single_args)
+    bits32 = single_args['out'].tobytes()
+    _, u32 = fn32(**single_args,std_dev={'real':.1,'imag':.2},
+                 std_dev_k={'real':.3,'imag':.4})
+    assert bits32 == single_args['out'].tobytes()
+    assert abs(u32.real[0]**2-vr)<1e-6
+    assert abs(u32.imag[0]**2-vi)<1e-6
+    assert abs(u32.covariance[0]-cov)<1e-6
+# GCV is quadratic: compare its first-derivative uncertainty with small Gaussian perturbations.
+rng = random.Random(90210)
+y, k = [1.,2.,3.,1.], [1.,.25]
+scratch = array.array('d',[0.])*64
+score, uncertainty = rc.tikhonov_gcv(y,k,.1,scratch,std_dev=1e-4)
+samples = [rc.tikhonov_gcv([v+rng.gauss(0,1e-4) for v in y],k,.1,scratch) for _ in range(1500)]
+assert abs(statistics.stdev(samples)/uncertainty-1)<.08
+",
+    )
+}
+
+// Given the public user page, when its example executes, then it documents and prints uncertainty.
+#[test]
+fn python_documented_api() -> Outcome {
+    python_check(
+        r"
+from pathlib import Path
+from pyrmathconv._transforms import LINEAR, NONLINEAR
+page = Path('docs/pages/python.md').read_text()
+for name in (*LINEAR,*NONLINEAR,'convolve_exact','circular_convolve_3d','convolve_3d_u'):
+    assert '`'+name+'`' in page, name
+assert 'Independent sample errors' in page
+assert 'first-derivative propagation for nonlinear functions' in page
+exec(page.split('```python\n')[1].split('```')[0])
+import runpy
+runpy.run_path('python/examples/complex_uncertainty.py')
+",
+    )
+}
+
+// Given concurrent importers, when optional uncertainty calls run, then results stay isolated.
+#[test]
+fn python_completion_guardrails() -> Outcome {
+    python_check(
+        r"
+import array, importlib
+from concurrent.futures import ThreadPoolExecutor
+import pyrmathconv as rc
+for name in ('_native','_errors','_functions','_transforms'):
+    importlib.import_module('pyrmathconv.'+name)
+def run(i):
+    out = array.array('d',[0.])*3
+    n, sd = rc.convolve([float(i),2.],[3.,4.],0,out,std_dev=.1,std_dev_k=.2)
+    return n, out.tobytes(), sd
+try:
+    rc.convolve_3d([1.],(1,1,1),[2.],(1,1,1),0,array.array('d'),std_dev=.1)
+except rc.ConvError as error:
+    assert error.name == 'out'
+else:
+    raise AssertionError('public ConvError hierarchy was not used')
+expected = [run(i) for i in range(24)]
+with ThreadPoolExecutor(max_workers=4) as pool:
+    assert list(pool.map(run, range(24))) == expected
+",
+    )
+}

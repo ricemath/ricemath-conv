@@ -39,7 +39,9 @@ if _native_pyo3 is None:
     globals().update(PUBLIC)
 else:
     # The same names from the pyo3 module, with its exception classes, which it raises.
-    globals().update({name: getattr(_native_pyo3, name) for name in PUBLIC})
+    globals().update(
+        {name: getattr(_native_pyo3, name, fn) for name, fn in PUBLIC.items()}
+    )
     for _name in (
         "ConvError",
         "InvalidInputError",
@@ -49,10 +51,24 @@ else:
         "UnknownConvError",
     ):
         globals()[_name] = getattr(_native_pyo3, _name)
+from pyrmathconv._transforms import install as _install
+from pyrmathconv._transforms import translate as _translate
+
+_extended = {name: globals()[name] for name in PUBLIC}
+_install(_extended, PUBLIC)
+if _native_pyo3 is not None:
+    _extended = {
+        name: fn if isinstance(fn, type) else _translate(fn, _native_pyo3)
+        for name, fn in _extended.items()
+    }
+globals().update(_extended)
+if _native_pyo3 is not None:
+    for _name, _function in _extended.items():
+        setattr(_native_pyo3, _name, _function)
 __version__ = (_native.load().rm_conv_version() or b"").decode()
 # The functions are bound at run time; __init__.pyi declares them and the literal __all__.
 globals()["__all__"] = [
-    *PUBLIC,
+    *_extended,
     "Complex",
     "ConvError",
     "InvalidInputError",
