@@ -359,51 +359,62 @@ test('Given a cargo that exits 1, when the package step runs, then it fails', ()
 
 function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
-  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
-  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
-  assert.equal(workflow.match(/secrets\./g)?.length, 1);
+  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n {2}workflow_dispatch:\n\npermissions:\n {2}contents: read\n/m);
+  assert.doesNotMatch(workflow, /pull_request|schedule|branches/);
+  assert.doesNotMatch(workflow, /secrets\./);
   const split = workflow.indexOf('\n  publish-crate:\n');
   const start = workflow.indexOf('\n  check:\n');
   assert.ok(start > 0 && split > start, 'jobs check and publish-crate must exist');
   const check = workflow.slice(start, split);
   const publish = workflow.slice(split);
+  assert.doesNotMatch(check, /tools\/gate\.sh|gate-setup|gate-prerequisites/);
+  assert.match(check, /cargo test --workspace --locked --release/);
+  assert.match(check, /cargo package --locked/);
   assert.match(publish, /^ {4}needs: check$/m);
+  assert.match(publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read$/m);
-  assert.match(publish, /^ {8}id: exists$/m);
-  assert.match(publish, /curl -sf https:\/\/index\.crates\.io\/ri\/ce\/ricemath-conv/);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
-  assert.match(check, /nice -n 10 tools\/gate\.sh/);
-  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(check, /cargo publish --dry-run --locked/);
-  const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
-  for (const line of ci.split('\n').filter((item) => /uses:|with:|node-version|go-version|cache:/.test(item))) {
-    assert.ok(check.includes(line), line);
-  }
+  assert.match(publish, /^ {6}id-token: write$/m);
+  assert.match(publish, /^ {6}contents: read$/m);
+  assert.match(publish, /curl -sf "https:\/\/index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}"/);
+  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
+  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
   for (const line of workflow.split('\n').filter((item) => /uses:/.test(item))) {
-    assert.match(line, /@[0-9a-f]{40} # v\d/, line);
+    assert.match(line, /@[0-9a-f]{40}/, line);
   }
-  assert.ok(workflow.startsWith('# Publishes to crates.io when a v* tag is pushed. The workflow publishes nothing for a version\n'
-    + '# that is already on crates.io. It uses the CARGO_REGISTRY_TOKEN secret of the ricemath organization.\n'));
+  assert.ok(workflow.startsWith('# Publishes to crates.io when a v* tag is pushed. It uses trusted publishing: the job gets a\n'
+    + '# short-lived token from crates.io through OpenID Connect, so no stored token is needed.\n'));
 }
 
-test('Given the release workflow, when checked, then only a v tag triggers it and only the publish step has the organisation secret', () => {
+test('Given the release workflow, when checked, then only a v tag triggers it and it uses trusted publishing without a secret', () => {
   checkReleaseWorkflow(readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'));
 });
 
-test('Given a token at job level or in a second step, when the release workflow is checked, then it fails', () => {
+test('Given a stored token at job level or in a step, when the release workflow is checked, then it fails', () => {
   const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
   checkReleaseWorkflow(workflow);
-  const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
-  const withoutToken = workflow.replace(tokenEnv, '');
-  const jobLevel = withoutToken.replace('    environment: crates-io\n',
+  const jobLevel = workflow.replace('    environment: crates-io\n',
     '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
-  const secondStep = withoutToken + '      - run: cargo --version\n' + tokenEnv;
+  const secondStep = workflow + '      - run: cargo --version\n        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
   for (const misplaced of [jobLevel, secondStep]) {
-    assert.equal(misplaced.match(/secrets\./g)?.length, 1);
+    assert.notEqual(misplaced, workflow);
     assert.throws(() => checkReleaseWorkflow(misplaced), { code: 'ERR_ASSERTION' });
   }
+});
+
+test('Given id-token write moved to the check job, when the release workflow is checked, then it fails', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  const moved = workflow
+    .replace('    permissions:\n      contents: read\n      id-token: write\n', '    permissions:\n      contents: read\n')
+    .replace('    runs-on: ubuntu-24.04\n    steps:\n', '    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n    steps:\n');
+  assert.notEqual(moved, workflow);
+  assert.throws(() => checkReleaseWorkflow(moved), { code: 'ERR_ASSERTION' });
+});
+
+test('Given the crates-io environment removed, when the release workflow is checked, then it fails', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  const noEnvironment = workflow.replace('    environment: crates-io\n', '');
+  assert.notEqual(noEnvironment, workflow);
+  assert.throws(() => checkReleaseWorkflow(noEnvironment), { code: 'ERR_ASSERTION' });
 });
 
 test('Given CI, when read, then push and pull requests run setup, tests and the gate with pinned actions', () => {
