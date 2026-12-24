@@ -1,4 +1,6 @@
 with Ada.Long_Float_Text_IO;
+with Ada.Strings;
+with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Conv;
 with Ricemath_Conv.Direct_Sums;
@@ -34,7 +36,9 @@ begin
          Output : RT.Real_Array (0 .. Natural (Size.Value) - 1) :=
            [others => 0.0];
       begin
-         Ada.Text_IO.Put_Line ("samples=" & Size.Value'Image);
+         Ada.Text_IO.Put_Line
+           ("samples="
+            & Ada.Strings.Fixed.Trim (Size.Value'Image, Ada.Strings.Left));
          Sums.Convolve (Signal, Kernel, Full, Output, Result);
          Show ("convolve", Output);
          Sums.Correlate (Signal, Kernel, Full, Output, Result);
