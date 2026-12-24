@@ -46,6 +46,9 @@ PENDING_PORTS = [
     "gaussian_filter_1d_u", "gaussian_filter_2d", "gaussian_filter_3d",
     "baseline_two_ranges", "baseline_polynomial", "baseline_asls_work_len", "baseline_asls",
     "baseline_blank", "baseline_blank_u",
+    "find_peaks_work_len", "find_peaks", "peak_area", "peak_area_baseline", "peak_area_u",
+    "peak_area_baseline_u", "peak_resolution", "peak_resolution_u", "noise_std", "peak_snr",
+    "peak_snr_u",
 ]
 
 
