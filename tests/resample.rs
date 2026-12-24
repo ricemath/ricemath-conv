@@ -1,10 +1,14 @@
-//! Resampling: reference values from tools/oracle/gen_resample.py, errors, round trips, a sine in
+//! Resampling: reference values from `tools/oracle/gen_resample.py`, errors, round trips, a sine in
 //! the interior and uncertainties. Each test follows a Given / When / Then comment.
-use ricemath_conv::Error;
 use ricemath_conv::resample::{
     kaiser_filter_len, kaiser_lowpass, resample_fourier, resample_fourier_u, resample_poly,
     resample_poly_kaiser, resample_poly_len, resample_poly_u, upfirdn, upfirdn_len, upfirdn_u,
 };
+use ricemath_conv::{Error, Float};
+
+fn idx(i: usize) -> f64 {
+    f64::from(u32::try_from(i).unwrap())
+}
 
 fn list(text: &str) -> Vec<f64> {
     if text == "-" {
@@ -43,13 +47,15 @@ fn upfirdn_equals_the_long_way() {
         assert_eq!(out, e, "{}", c[1]);
         assert_eq!(upfirdn_len(x.len(), h.len(), up, down), Ok(e.len()));
         let (x32, h32): (Vec<f32>, Vec<f32>) = (
-            x.iter().map(|v| *v as f32).collect(),
-            h.iter().map(|v| *v as f32).collect(),
+            x.iter().map(|v| f32::from_f64(*v)).collect(),
+            h.iter().map(|v| f32::from_f64(*v)).collect(),
         );
         let mut o32 = vec![0.0_f32; e.len()];
         upfirdn(&x32, &h32, up, down, &mut o32).unwrap();
         assert!(
-            o32.iter().zip(&e).all(|(a, b)| f64::from(*a) == *b),
+            o32.iter()
+                .zip(&e)
+                .all(|(a, b)| f64::from(*a).to_bits() == b.to_bits()),
             "{}",
             c[1]
         );
@@ -97,7 +103,7 @@ fn fourier_matches_mpmath() {
 fn fourier_round_trip_keeps_the_nyquist_term() {
     for n in [6_usize, 7, 8, 9] {
         let x: Vec<f64> = (0..n)
-            .map(|i| if i % 2 == 0 { 1.0 } else { -1.0 } * (1.0 + i as f64 / 8.0))
+            .map(|i| if i % 2 == 0 { 1.0 } else { -1.0 } * (1.0 + idx(i) / 8.0))
             .collect();
         for m in [n + 1, n + 3, 2 * n, 3 * n + 1] {
             let mut up = vec![0.0; m];
@@ -126,13 +132,15 @@ fn fourier_round_trip_keeps_the_nyquist_term() {
 fn sine_keeps_amplitude_and_phase_inside() {
     let (up, down, half, beta) = (3_usize, 2_usize, 10_usize, 8.0_f64);
     let w = 2.0 * core::f64::consts::PI * 0.05;
-    let x: Vec<f64> = (0..200).map(|i| libm::sin(w * i as f64 + 0.3)).collect();
+    let x: Vec<f64> = (0..200)
+        .map(|i| libm::sin(w * f64::from(i) + 0.3))
+        .collect();
     let mut out = vec![0.0; resample_poly_len(200, up, down).unwrap()];
     let mut filter = vec![0.0; kaiser_filter_len(up, down, half).unwrap()];
     resample_poly_kaiser(&x, up, down, half, beta, &mut out, &mut filter).unwrap();
     let edge = (half * 3).div_ceil(down) + 1; // ceil(D / down) output samples
     for (n, v) in out.iter().enumerate().take(out.len() - edge).skip(edge) {
-        let t = n as f64 * down as f64 / up as f64;
+        let t = idx(n) * idx(down) / idx(up);
         assert!((v - libm::sin(w * t + 0.3)).abs() < 1e-3, "n={n}");
     }
     assert!(out[0].abs() < 1.0); // sample 0 is at time 0 (no shift): inside the sine's range

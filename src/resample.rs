@@ -67,7 +67,7 @@
 //! crate. Sums run in a fixed order.
 
 use crate::error::{Error, at_least, invalid, not_empty, too_large};
-use crate::float::Float;
+use crate::float::{Float, index_f64};
 
 const BETA_MAX: f64 = 100.0;
 
@@ -103,6 +103,10 @@ const fn reduce(up: usize, down: usize) -> (usize, usize) {
 /// Returns `ceil(((nx - 1) up + nh) / down)`. Errors: `nx` or `nh` zero, `up` or `down` zero
 /// (`InvalidInput`), a length that does not fit in `usize` (`NoValue`).
 ///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
+///
 /// ```
 /// use ricemath_conv::resample::upfirdn_len;
 /// assert_eq!(upfirdn_len(4, 3, 2, 3), Ok(3));
@@ -126,13 +130,23 @@ fn taps(t: usize, up: usize, nh: usize, nx: usize) -> (usize, usize) {
     (lo, hi)
 }
 
-fn upfirdn_core<T: Float>(x: &[T], h: &[T], up: usize, down: usize, delay: usize, out: &mut [T]) {
-    for (n, o) in out.iter_mut().enumerate() {
+fn upfirdn_core<T: Float>(
+    x: &[T],
+    h: &[T],
+    up: usize,
+    down: usize,
+    delay: usize,
+    out: &mut [T],
+    n_out: usize,
+) {
+    for (n, o) in out.iter_mut().take(n_out).enumerate() {
         let t = n * down + delay;
         let (lo, hi) = taps(t, up, h.len(), x.len());
         let mut acc = T::ZERO;
-        for i in lo..hi {
-            acc = acc + x[i] * h[t - i * up];
+        for (i, v) in x.iter().enumerate().take(hi).skip(lo) {
+            if let Some(c) = h.get(t - i * up) {
+                acc = acc + *v * *c;
+            }
         }
         *o = acc;
     }
@@ -149,6 +163,10 @@ fn upfirdn_core<T: Float>(x: &[T], h: &[T], up: usize, down: usize, delay: usize
 /// least 1, `out` at least `upfirdn_len(..)` long. Returns the length. The result is the full
 /// convolution of the zero-stuffed `x` with `h`, sampled at `0, down, 2 down, ...`; no delay is
 /// removed. Errors name the argument: `x`, `h`, `up`, `down`, `out`.
+///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
 ///
 /// ```
 /// use ricemath_conv::resample::upfirdn;
@@ -169,12 +187,13 @@ pub fn upfirdn<T: Float>(
 ) -> Result<usize, Error> {
     let n = upfirdn_len(x.len(), h.len(), up, down)?;
     at_least("out", out.len(), n)?;
-    upfirdn_core(x, h, up, down, 0, &mut out[..n]);
+    upfirdn_core(x, h, up, down, 0, out, n);
     Ok(n)
 }
 
 fn std_at<T: Float>(s: &[T], i: usize) -> T {
-    if s.len() == 1 { s[0] } else { s[i] }
+    let v = if s.len() == 1 { s.first() } else { s.get(i) };
+    v.copied().unwrap_or(T::ZERO)
 }
 
 fn check_std<T: Float>(std_dev: &[T], nx: usize) -> Result<(), Error> {
@@ -195,13 +214,14 @@ fn upfirdn_var<T: Float>(
     delay: usize,
     std_dev: &[T],
     out_std: &mut [T],
+    n_out: usize,
 ) {
-    for (n, o) in out_std.iter_mut().enumerate() {
+    for (n, o) in out_std.iter_mut().take(n_out).enumerate() {
         let t = n * down + delay;
         let (lo, hi) = taps(t, up, h.len(), x.len());
         let mut acc = T::ZERO;
         for i in lo..hi {
-            let c = h[t - i * up] * std_at(std_dev, i);
+            let c = h.get(t - i * up).copied().unwrap_or(T::ZERO) * std_at(std_dev, i);
             acc = acc + c * c;
         }
         *o = acc.sqrt();
@@ -218,6 +238,10 @@ fn upfirdn_var<T: Float>(
 /// `std_dev` (unit of `x`) has length 1 or `x.len()`, finite and not negative; independent
 /// errors; `h` has no uncertainty. `out_std[n] = sqrt(sum (h[n down - i up] s_i)^2)`, exact for a
 /// linear map. Errors as [`upfirdn`] plus `std_dev` and `out_std` (length at least the result).
+///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
 ///
 /// ```
 /// use ricemath_conv::resample::upfirdn_u;
@@ -238,8 +262,8 @@ pub fn upfirdn_u<T: Float>(
     check_std(std_dev, x.len())?;
     at_least("out", out.len(), n)?;
     at_least("out_std", out_std.len(), n)?;
-    upfirdn_core(x, h, up, down, 0, &mut out[..n]);
-    upfirdn_var(x, h, up, down, 0, std_dev, &mut out_std[..n]);
+    upfirdn_core(x, h, up, down, 0, out, n);
+    upfirdn_var(x, h, up, down, 0, std_dev, out_std, n);
     Ok(n)
 }
 
@@ -251,6 +275,10 @@ pub fn upfirdn_u<T: Float>(
 ///
 /// Returns `ceil(nx up / down)`. Errors: `nx`, `up` or `down` zero (`InvalidInput`), overflow
 /// (`NoValue`).
+///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
 ///
 /// ```
 /// use ricemath_conv::resample::resample_poly_len;
@@ -269,6 +297,10 @@ pub fn resample_poly_len(nx: usize, up: usize, down: usize) -> Result<usize, Err
 /// [window functions](https://en.wikipedia.org/wiki/Window_function) on English Wikipedia.
 ///
 /// Errors: `up`, `down` or `half_width` zero (`InvalidInput`), overflow (`NoValue`).
+///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
 ///
 /// ```
 /// use ricemath_conv::resample::kaiser_filter_len;
@@ -314,6 +346,10 @@ fn bessel_i0(v: f64) -> f64 {
 /// symmetric, has its centre at `D = (L - 1) / 2` and the pass-band gain `up` (reduced). Errors
 /// name `up`, `down`, `half_width`, `beta` or `h`.
 ///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
+///
 /// ```
 /// use ricemath_conv::resample::kaiser_lowpass;
 /// let mut h = [0.0_f64; 5];
@@ -338,18 +374,24 @@ pub fn kaiser_lowpass<T: Float>(
     let m = u.max(d);
     let centre = half_width * m;
     let norm = bessel_i0(b);
-    let gain = u as f64 / m as f64;
+    let gain = index_f64(u) / index_f64(m);
+    let (mf, cf) = (index_f64(m), index_f64(centre));
     for (j, o) in h.iter_mut().take(len).enumerate() {
-        let off = j as f64 - centre as f64;
-        let sinc = if j == centre {
+        let dist = j.abs_diff(centre);
+        let off = if j < centre {
+            -index_f64(dist)
+        } else {
+            index_f64(dist)
+        };
+        let sinc = if dist == 0 {
             1.0
-        } else if j.abs_diff(centre) % m == 0 {
+        } else if dist % m == 0 {
             0.0
         } else {
-            let a = core::f64::consts::PI * off / m as f64;
+            let a = core::f64::consts::PI * off / mf;
             libm::sin(a) / a
         };
-        let r = off / centre as f64;
+        let r = off / cf;
         let w = bessel_i0(b * libm::sqrt((1.0 - r * r).max(0.0))) / norm;
         *o = T::from_f64(gain * sinc * w);
     }
@@ -365,7 +407,7 @@ fn poly_check<T: Float>(
 ) -> Result<(usize, usize, usize, usize), Error> {
     let n = resample_poly_len(x.len(), up, down)?;
     not_empty("h", h.len())?;
-    if h.len().is_multiple_of(2) {
+    if h.len() % 2 == 0 {
         return Err(invalid(
             "h",
             "must have an odd length (a whole-sample delay)",
@@ -390,6 +432,10 @@ fn poly_check<T: Float>(
 /// where the zero padding of `x` shows. Errors name `x`, `up`, `down`, `h` (empty or even length)
 /// or `out`.
 ///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
+///
 /// ```
 /// use ricemath_conv::resample::resample_poly;
 /// // Test numbers: ratio 2/2 reduces to 1/1; the one-tap filter [1] copies the signal.
@@ -405,7 +451,7 @@ pub fn resample_poly<T: Float>(
     out: &mut [T],
 ) -> Result<usize, Error> {
     let (n, u, d, delay) = poly_check(x, h, up, down, out.len())?;
-    upfirdn_core(x, h, u, d, delay, &mut out[..n]);
+    upfirdn_core(x, h, u, d, delay, out, n);
     Ok(n)
 }
 
@@ -418,6 +464,10 @@ pub fn resample_poly<T: Float>(
 /// `std_dev` as for [`upfirdn_u`]; `out_std` at least the result length. Exact first-order
 /// variance of a linear map; `h` has no uncertainty. Errors as [`resample_poly`] plus `std_dev`
 /// and `out_std`.
+///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
 ///
 /// ```
 /// use ricemath_conv::resample::resample_poly_u;
@@ -437,8 +487,8 @@ pub fn resample_poly_u<T: Float>(
     let (n, u, d, delay) = poly_check(x, h, up, down, out.len())?;
     check_std(std_dev, x.len())?;
     at_least("out_std", out_std.len(), n)?;
-    upfirdn_core(x, h, u, d, delay, &mut out[..n]);
-    upfirdn_var(x, h, u, d, delay, std_dev, &mut out_std[..n]);
+    upfirdn_core(x, h, u, d, delay, out, n);
+    upfirdn_var(x, h, u, d, delay, std_dev, out_std, n);
     Ok(n)
 }
 
@@ -455,6 +505,10 @@ pub fn resample_poly_u<T: Float>(
 /// [`kaiser_lowpass`]. A sine well below both Nyquist limits keeps its amplitude and phase
 /// outside the edge region of `ceil(half_width m / down)` output samples at each end. Errors name
 /// the argument as in [`kaiser_lowpass`] and [`resample_poly`].
+///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
 ///
 /// ```
 /// use ricemath_conv::resample::resample_poly_kaiser;
@@ -474,27 +528,32 @@ pub fn resample_poly_kaiser<T: Float>(
 ) -> Result<usize, Error> {
     resample_poly_len(x.len(), up, down)?;
     let len = kaiser_lowpass(up, down, half_width, beta, filter)?;
-    resample_poly(x, up, down, &filter[..len], out)
+    resample_poly(x, up, down, filter.get(..len).unwrap_or(&[]), out)
 }
 
 /// The weight `K(r)` of input sample `j` for output `t`, with `r = t n - j m` (an integer).
-/// The output is `(1 / n) sum_j x[j] K(r)`.
-fn fourier_weight(n: usize, m: usize, r: i128) -> f64 {
+/// The output is `(1 / n) sum_j x[j] K(r)`. `n m` fits in `usize` (checked by the caller).
+fn fourier_weight(n: usize, m: usize, t: usize, j: usize) -> f64 {
     let nm = n.min(m);
     let h = (nm - 1) / 2;
-    let period = (n as i128) * (m as i128);
-    let q = r.rem_euclid(period);
-    let mut k = if q == 0 {
-        (2 * h + 1) as f64
+    let period = n * m;
+    let (a, b) = (t * n, j * m);
+    // r mod (n m), without a negative number.
+    let q = if a >= b {
+        (a - b) % period
     } else {
-        let a = core::f64::consts::PI * q as f64 / period as f64;
-        libm::sin((2 * h + 1) as f64 * a) / libm::sin(a)
+        (period - (b - a) % period) % period
     };
-    if nm.is_multiple_of(2) {
-        // cos(pi nm r / (n m)) = cos(pi r / other), reduced exactly modulo 2 other.
-        let other = n.max(m) as i128;
-        let q2 = r.rem_euclid(2 * other);
-        let c = libm::cos(core::f64::consts::PI * q2 as f64 / other as f64);
+    let mut k = if q == 0 {
+        index_f64(2 * h + 1)
+    } else {
+        let w = core::f64::consts::PI * index_f64(q) / index_f64(period);
+        libm::sin(index_f64(2 * h + 1) * w) / libm::sin(w)
+    };
+    if nm % 2 == 0 {
+        // cos(pi nm r / (n m)) = cos(pi r / other); 2 other divides n m because nm is even.
+        let other = n.max(m);
+        let c = libm::cos(core::f64::consts::PI * index_f64(q % (2 * other)) / index_f64(other));
         k += if m < n { 2.0 * c } else { c };
     }
     k
@@ -521,6 +580,10 @@ fn fourier_check<T: Float>(x: &[T], out_len: usize) -> Result<(), Error> {
 /// added. Up and back to `n` returns `x` to rounding error (about `n m` epsilon). The sums run in
 /// `f64` and are rounded once. Errors name `x` or `out` (empty), or `NoValue` for overflow.
 ///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
+///
 /// ```
 /// use ricemath_conv::resample::resample_fourier;
 /// // Test numbers: a constant stays constant.
@@ -534,10 +597,9 @@ pub fn resample_fourier<T: Float>(x: &[T], out: &mut [T]) -> Result<usize, Error
     for (t, o) in out.iter_mut().enumerate() {
         let mut acc = 0.0_f64;
         for (j, v) in x.iter().enumerate() {
-            let r = (t as i128) * (n as i128) - (j as i128) * (m as i128);
-            acc += v.to_f64() * fourier_weight(n, m, r);
+            acc += v.to_f64() * fourier_weight(n, m, t, j);
         }
-        *o = T::from_f64(acc / n as f64);
+        *o = T::from_f64(acc / index_f64(n));
     }
     Ok(m)
 }
@@ -551,6 +613,10 @@ pub fn resample_fourier<T: Float>(x: &[T], out: &mut [T]) -> Result<usize, Error
 /// `std_dev` as for [`upfirdn_u`]; `out_std` has the length of `out`. Exact first-order variance
 /// of the linear map `sum (K s_j / n)^2`. Errors as [`resample_fourier`] plus `std_dev` and
 /// `out_std`.
+///
+/// # Errors
+///
+/// An argument is not valid (the error names it), or a length does not fit in `usize`.
 ///
 /// ```
 /// use ricemath_conv::resample::resample_fourier_u;
@@ -572,8 +638,7 @@ pub fn resample_fourier_u<T: Float>(
     for (t, o) in out_std.iter_mut().take(m).enumerate() {
         let mut acc = 0.0_f64;
         for j in 0..n {
-            let r = (t as i128) * (n as i128) - (j as i128) * (m as i128);
-            let c = fourier_weight(n, m, r) * std_at(std_dev, j).to_f64() / n as f64;
+            let c = fourier_weight(n, m, t, j) * std_at(std_dev, j).to_f64() / index_f64(n);
             acc += c * c;
         }
         *o = T::from_f64(libm::sqrt(acc));
