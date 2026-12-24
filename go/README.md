@@ -2325,6 +2325,759 @@ true
 
 ---
 
+### `UpfirdnLen`
+
+- **In plain words:** Tells you how many samples `upfirdn` writes.
+
+- **Call:** `conv.UpfirdnLen(nx, nh, up, down uint) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx, nh` | `uint` | samples | lengths of the signal and the filter | at least 1 |
+| `up, down` | `uint` | none | integer factors | at least 1 |
+
+- **Result:** Returns the number of output samples, `ceil(((nx-1)*up+nh)/down)`.
+
+- **Errors:** The function returns an `error`: An argument is not valid (the error names it), or a length does not fit in `uint` (`ErrNoValue`). It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+fmt.Println(ok(conv.UpfirdnLen(4, 3, 2, 3)))
+```
+
+Printed result:
+
+```text
+3
+```
+
+### `Upfirdn`
+
+- **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
+- **Call:** `conv.Upfirdn[T Float](x, h []T, up, down uint, out []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, h` | `[]T` | signal unit | signal and filter | not empty |
+| `up, down` | `uint` | none | integer factors | at least 1 |
+| `out` | `[]T` | signal unit | output | at least `UpfirdnLen` values |
+
+- **Result:** Writes and returns the number of output samples.
+
+- **Errors:** The function returns an `error`: An argument is not valid or `out` is too short; the error names the argument. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+out := make([]float64, 6)
+n := ok(conv.Upfirdn([]float64{1, 2, 3}, []float64{1, 1}, 2, 1, out))
+fmt.Printf("%d %.4f\n", n, out)
+```
+
+Printed result:
+
+```text
+6 [1.0000 1.0000 2.0000 2.0000 3.0000 3.0000]
+```
+
+### `UpfirdnU`
+
+- **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
+- **Call:** `conv.UpfirdnU[T Float](x, h []T, up, down uint, stdDev, out, outStd []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, h` | `[]T` | signal unit | signal and filter | not empty |
+| `up, down` | `uint` | none | integer factors | at least 1 |
+| `stdDev` | `[]T` | signal unit | standard deviation of each sample of `x` | length 1 or `len(x)`, finite, not negative |
+| `out, outStd` | `[]T` | signal unit | values and their standard deviations | at least `UpfirdnLen` values each |
+
+- **Result:** Writes the values and their standard deviations; returns the number of output samples.
+
+- **Errors:** The function returns an `error`: An argument of `Upfirdn` is not valid, or `stdDev` is negative, not finite or of the wrong length. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+out, std := make([]float64, 6), make([]float64, 6)
+n := ok(conv.UpfirdnU([]float64{1, 2, 3}, []float64{1, 1}, 2, 1, []float64{0.5}, out, std))
+fmt.Printf("%d %.4f\n", n, std)
+```
+
+Printed result:
+
+```text
+6 [0.5000 0.5000 0.5000 0.5000 0.5000 0.5000]
+```
+
+### `ResamplePolyLen`
+
+- **In plain words:** Tells you how many samples the polyphase resampler writes.
+
+- **Call:** `conv.ResamplePolyLen(nx, up, down uint) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | `uint` | samples | signal length | at least 1 |
+| `up, down` | `uint` | none | integer factors | at least 1 |
+
+- **Result:** Returns `ceil(nx*up/down)`.
+
+- **Errors:** The function returns an `error`: An argument is not valid or the product does not fit in `uint`. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+fmt.Println(ok(conv.ResamplePolyLen(20, 2, 1)))
+```
+
+Printed result:
+
+```text
+40
+```
+
+### `KaiserFilterLen`
+
+- **In plain words:** Tells you how many taps the designed low-pass filter has.
+
+- **Call:** `conv.KaiserFilterLen(up, down, halfWidth uint) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `up, down` | `uint` | none | integer factors | at least 1 |
+| `halfWidth` | `uint` | periods of the cut-off | half width of the filter | at least 1 |
+
+- **Result:** Returns `2*halfWidth*max(up,down)+1` for the reduced ratio.
+
+- **Errors:** The function returns an `error`: An argument is not valid or the length does not fit in `uint`. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+fmt.Println(ok(conv.KaiserFilterLen(2, 1, 4)))
+```
+
+Printed result:
+
+```text
+17
+```
+
+### `KaiserLowpass`
+
+- **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
+- **Call:** `conv.KaiserLowpass[T Float](up, down, halfWidth uint, beta T, h []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `up, down` | `uint` | none | integer factors | at least 1 |
+| `halfWidth` | `uint` | periods | half width | at least 1 |
+| `beta` | `T` | none | window shape | finite, 0 to 100 |
+| `h` | `[]T` | none | filter | at least `KaiserFilterLen` values |
+
+- **Result:** Writes the filter and returns its length; its gain is `up`.
+
+- **Errors:** The function returns an `error`: An argument is not valid (`beta` outside 0 to 100, for example) or `h` is too short. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+h := make([]float64, 9)
+n := ok(conv.KaiserLowpass(2, 1, 2, 6.0, h))
+fmt.Printf("%d %.4f\n", n, h)
+```
+
+Printed result:
+
+```text
+9 [0.0000 -0.0347 0.0000 0.5352 1.0000 0.5352 0.0000 -0.0347 0.0000]
+```
+
+### `ResamplePoly`
+
+- **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
+- **Call:** `conv.ResamplePoly[T Float](x []T, up, down uint, h, out []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | signal unit | signal | not empty |
+| `up, down` | `uint` | none | integer factors | at least 1 |
+| `h` | `[]T` | none | filter | odd length |
+| `out` | `[]T` | signal unit | output | at least `ResamplePolyLen` values |
+
+- **Result:** Writes and returns `ceil(len(x)*up/down)` samples; the delay of `h` is removed.
+
+- **Errors:** The function returns an `error`: An argument is not valid, `h` has an even length, or `out` is too short. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+out := make([]float64, 6)
+n := ok(conv.ResamplePoly([]float64{1, 2, 3}, 2, 1, []float64{0.5, 1, 0.5}, out))
+fmt.Printf("%d %.4f\n", n, out)
+```
+
+Printed result:
+
+```text
+6 [1.0000 1.5000 2.0000 2.5000 3.0000 1.5000]
+```
+
+### `ResamplePolyU`
+
+- **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
+- **Call:** `conv.ResamplePolyU[T Float](x []T, up, down uint, h, stdDev, out, outStd []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, h` | `[]T` | signal unit | signal and odd-length filter | not empty |
+| `up, down` | `uint` | none | integer factors | at least 1 |
+| `stdDev` | `[]T` | signal unit | standard deviation of each sample | length 1 or `len(x)` |
+| `out, outStd` | `[]T` | signal unit | values and standard deviations | at least `ResamplePolyLen` each |
+
+- **Result:** Writes values and standard deviations; returns the sample count.
+
+- **Errors:** The function returns an `error`: An argument of `ResamplePoly` is not valid, or `stdDev` is not valid. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+out, std := make([]float64, 6), make([]float64, 6)
+n := ok(conv.ResamplePolyU([]float64{1, 2, 3}, 2, 1, []float64{0.5, 1, 0.5}, []float64{0.1}, out, std))
+fmt.Printf("%d %.4f\n", n, std)
+```
+
+Printed result:
+
+```text
+6 [0.1000 0.0707 0.1000 0.0707 0.1000 0.0500]
+```
+
+### `ResamplePolyKaiser`
+
+- **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
+- **Call:** `conv.ResamplePolyKaiser[T Float](x []T, up, down, halfWidth uint, beta T, out, filter []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | signal unit | signal | not empty |
+| `up, down, halfWidth, beta` | `uint, T` | none | ratio and filter design | as `KaiserLowpass` |
+| `out` | `[]T` | signal unit | output | at least `ResamplePolyLen` values |
+| `filter` | `[]T` | none | space for the designed filter | at least `KaiserFilterLen` values |
+
+- **Result:** Writes and returns the resampled samples; the designed filter stays in `filter`.
+
+- **Errors:** The function returns an `error`: An argument is not valid; the error names it. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+out, filter := make([]float64, 4), make([]float64, 9)
+n := ok(conv.ResamplePolyKaiser([]float64{1, 1, 1, 1}, 1, 1, 4, 6.0, out, filter))
+fmt.Printf("%d %.4f\n", n, out)
+```
+
+Printed result:
+
+```text
+4 [1.0000 1.0000 1.0000 1.0000]
+```
+
+### `ResampleFourier`
+
+- **In plain words:** Resamples a periodic signal to a new length.
+
+- **Call:** `conv.ResampleFourier[T Float](x, out []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | signal unit | periodic signal | not empty |
+| `out` | `[]T` | signal unit | output; its length is the new length | not empty |
+
+- **Result:** Writes `len(out)` samples and returns that number.
+
+- **Errors:** The function returns an `error`: `x` or `out` is empty. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+out := make([]float64, 8)
+n := ok(conv.ResampleFourier([]float64{1, 0, -1, 0}, out))
+fmt.Printf("%d %.4f\n", n, out)
+```
+
+Printed result:
+
+```text
+8 [1.0000 0.7071 0.0000 -0.7071 -1.0000 -0.7071 -0.0000 0.7071]
+```
+
+### `ResampleFourierU`
+
+- **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
+- **Call:** `conv.ResampleFourierU[T Float](x, stdDev, out, outStd []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | signal unit | periodic signal | not empty |
+| `stdDev` | `[]T` | signal unit | standard deviation of each sample | length 1 or `len(x)` |
+| `out, outStd` | `[]T` | signal unit | values and standard deviations | same length, not empty |
+
+- **Result:** Writes values and standard deviations; returns `len(out)`.
+
+- **Errors:** The function returns an `error`: An argument is not valid; the error names it. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+out, std := make([]float64, 8), make([]float64, 8)
+n := ok(conv.ResampleFourierU([]float64{1, 0, -1, 0}, []float64{0.1}, out, std))
+fmt.Printf("%d %.4f\n", n, std)
+```
+
+Printed result:
+
+```text
+8 [0.1000 0.0866 0.1000 0.0866 0.1000 0.0866 0.1000 0.0866]
+```
+
+### `SavgolCoeffsWorkLen`
+
+- **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
+
+- **Call:** `conv.SavgolCoeffsWorkLen(window, degree uint) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window` | `uint` | samples | filter window | odd, at least 1 |
+| `degree` | `uint` | none | polynomial degree | less than `window` |
+
+- **Result:** Returns `window + 6*(degree+1)` work values.
+
+- **Errors:** The function returns an `error`: `window` or `degree` is not valid. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+fmt.Println(ok(conv.SavgolCoeffsWorkLen(5, 2)))
+```
+
+Printed result:
+
+```text
+23
+```
+
+### `SavgolFilterWorkLen`
+
+- **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
+
+- **Call:** `conv.SavgolFilterWorkLen(window, degree uint) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window` | `uint` | samples | filter window | odd, at least 1 |
+| `degree` | `uint` | none | polynomial degree | less than `window` |
+
+- **Result:** Returns `2*window + 6*(degree+1)` work values.
+
+- **Errors:** The function returns an `error`: `window` or `degree` is not valid. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+fmt.Println(ok(conv.SavgolFilterWorkLen(5, 2)))
+```
+
+Printed result:
+
+```text
+28
+```
+
+### `SavgolCoeffs`
+
+- **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
+- **Call:** `conv.SavgolCoeffs[T Float](window, degree, deriv uint, delta T, coeffs []T, work []float64) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window, degree, deriv` | `uint` | none | window, polynomial degree, derivative order | odd window; degree < window; deriv <= degree |
+| `delta` | `T` | sample spacing | spacing of the samples | finite, positive |
+| `coeffs` | `[]T` | none | weights; `coeffs[t]` is for offset `t-window/2` | at least `window` values |
+| `work` | `[]float64` | none | work space | at least `SavgolCoeffsWorkLen` values |
+
+- **Result:** Writes the weights and returns `window`.
+
+- **Errors:** The function returns an `error`: An argument is not valid; the error names it. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+c := make([]float64, 5)
+n := ok(conv.SavgolCoeffs(5, 2, 0, 1.0, c, make([]float64, 23)))
+fmt.Printf("%d %.4f\n", n, c)
+```
+
+Printed result:
+
+```text
+5 [-0.0857 0.3429 0.4857 0.3429 -0.0857]
+```
+
+### `SavgolFilter`
+
+- **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
+- **Call:** `conv.SavgolFilter[T Float](x []T, spec SavgolSpec[T], edge Edge, cval T, out []T, work []float64) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | signal unit | signal | not empty |
+| `spec` | `SavgolSpec[T]` | mixed | fields `Window`, `Degree`, `Deriv`, `Delta` | as `SavgolCoeffs` |
+| `edge, cval` | `Edge, T` | signal unit | edge mode and constant | `EdgePolynomial` needs `len(x) >= Window` |
+| `out` | `[]T` | signal unit | output | at least `len(x)` values |
+| `work` | `[]float64` | none | work space | at least `SavgolFilterWorkLen` values |
+
+- **Result:** Writes and returns `len(x)` samples.
+
+- **Errors:** The function returns an `error`: An argument is not valid; the error names it. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+x := []float64{1, 4, 9, 16, 25, 36}
+out := make([]float64, 6)
+spec := conv.SavgolSpec[float64]{Window: 5, Degree: 2, Deriv: 0, Delta: 1}
+n := ok(conv.SavgolFilter(x, spec, conv.EdgePolynomial, 0, out, make([]float64, 28)))
+fmt.Printf("%d %.4f\n", n, out)
+```
+
+Printed result:
+
+```text
+6 [1.0000 4.0000 9.0000 16.0000 25.0000 36.0000]
+```
+
+### `SavgolFilterU`
+
+- **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
+- **Call:** `conv.SavgolFilterU[T Float](x []T, spec SavgolSpec[T], edge Edge, cval T, stdDev, out, outStd []T, work []float64) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, spec, edge, cval` |  |  | as `SavgolFilter` |  |
+| `stdDev` | `[]T` | signal unit | standard deviation of each sample | length 1 or `len(x)` |
+| `out, outStd` | `[]T` | signal unit | values and standard deviations | at least `len(x)` each |
+
+- **Result:** Writes values and standard deviations; returns `len(x)`.
+
+- **Errors:** The function returns an `error`: An argument of `SavgolFilter` is not valid, or `stdDev` is not valid. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+x := []float64{1, 4, 9, 16, 25, 36}
+out, std := make([]float64, 6), make([]float64, 6)
+spec := conv.SavgolSpec[float64]{Window: 5, Degree: 2, Deriv: 0, Delta: 1}
+n := ok(conv.SavgolFilterU(x, spec, conv.EdgePolynomial, 0, []float64{0.1}, out, std, make([]float64, 28)))
+fmt.Printf("%d %.4f\n", n, std)
+```
+
+Printed result:
+
+```text
+6 [0.0941 0.0609 0.0697 0.0697 0.0609 0.0941]
+```
+
+### `GaussianKernelLen`
+
+- **In plain words:** Tells you how many taps a Gaussian kernel has.
+
+- **Call:** `conv.GaussianKernelLen[T Float](sigma, truncate T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma` | `T` | samples | width of the Gaussian | finite, positive |
+| `truncate` | `T` | sigma | cut-off in widths | finite, positive |
+
+- **Result:** Returns `2*ceil(truncate*sigma)+1`.
+
+- **Errors:** The function returns an `error`: `sigma` or `truncate` is not valid. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+fmt.Println(ok(conv.GaussianKernelLen(1.0, 4.0)))
+```
+
+Printed result:
+
+```text
+9
+```
+
+### `GaussianKernel`
+
+- **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
+- **Call:** `conv.GaussianKernel[T Float](sigma T, order uint, truncate T, kernel []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma, truncate` | `T` | samples, sigma | width and cut-off | finite, positive |
+| `order` | `uint` | none | 0 for the Gaussian, 1 or 2 for its derivatives | 0, 1 or 2 |
+| `kernel` | `[]T` | none | taps | at least `GaussianKernelLen` values |
+
+- **Result:** Writes the taps and returns their number.
+
+- **Errors:** The function returns an `error`: An argument is not valid; the error names it. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+k := make([]float64, 5)
+n := ok(conv.GaussianKernel(1.0, 0, 2.0, k))
+fmt.Printf("%d %.4f\n", n, k)
+```
+
+Printed result:
+
+```text
+5 [0.0545 0.2442 0.4026 0.2442 0.0545]
+```
+
+### `GaussianFilter1d`
+
+- **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
+- **Call:** `conv.GaussianFilter1d[T Float](x []T, sigma T, order uint, truncate T, edge Edge, cval T, kernel, out []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | signal unit | signal | not empty |
+| `sigma, order, truncate` | `T, uint, T` | as `GaussianKernel` | kernel design |  |
+| `edge, cval` | `Edge, T` | signal unit | edge mode and constant | `EdgePolynomial` is not allowed |
+| `kernel, out` | `[]T` |  | taps and output | `GaussianKernelLen` and `len(x)` values |
+
+- **Result:** Writes and returns `len(x)` samples.
+
+- **Errors:** The function returns an `error`: An argument is not valid; the error names it. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+x := []float64{0, 0, 4, 0, 0}
+out := make([]float64, 5)
+n := ok(conv.GaussianFilter1d(x, 1.0, 0, 2.0, conv.EdgeReflect, 0, make([]float64, 5), out))
+fmt.Printf("%d %.4f\n", n, out)
+```
+
+Printed result:
+
+```text
+5 [0.2180 0.9768 1.6105 0.9768 0.2180]
+```
+
+### `GaussianFilter1dU`
+
+- **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
+- **Call:** `conv.GaussianFilter1dU[T Float](x []T, spec GaussianSpec[T], edge Edge, cval T, stdDev, kernel, out, outStd []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, edge, cval` |  |  | as `GaussianFilter1d` |  |
+| `spec` | `GaussianSpec[T]` |  | one `Sigma`, one `Order` and `Truncate` |  |
+| `stdDev` | `[]T` | signal unit | standard deviation of each sample | length 1 or `len(x)` |
+| `kernel, out, outStd` | `[]T` |  | taps, values, standard deviations |  |
+
+- **Result:** Writes values and standard deviations; returns `len(x)`.
+
+- **Errors:** The function returns an `error`: An argument of `GaussianFilter1d` is not valid, or `stdDev` is not valid. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+x := []float64{0, 0, 4, 0, 0}
+out, std := make([]float64, 5), make([]float64, 5)
+spec := conv.GaussianSpec[float64]{Sigma: []float64{1}, Order: []uint{0}, Truncate: 2}
+n := ok(conv.GaussianFilter1dU(x, spec, conv.EdgeReflect, 0, []float64{0.1}, make([]float64, 5), out, std))
+fmt.Printf("%d %.4f\n", n, std)
+```
+
+Printed result:
+
+```text
+5 [0.0715 0.0560 0.0536 0.0560 0.0715]
+```
+
+### `GaussianFilter2d`
+
+- **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
+- **Call:** `conv.GaussianFilter2d[T Float](x []T, shape [2]int, spec GaussianSpec[T], edge Edge, cval T, kernel, work, out []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | signal unit | row-major image | at least `shape[0]*shape[1]` values |
+| `shape` | `[2]int` | samples | rows and columns | each at least 1 |
+| `spec` | `GaussianSpec[T]` |  | two `Sigma`, two `Order` and `Truncate` |  |
+| `kernel, work, out` | `[]T` |  | taps and work and output | `work` and `out` hold `shape[0]*shape[1]` values |
+
+- **Result:** Writes the image and returns its sample count.
+
+- **Errors:** The function returns an `error`: An argument is not valid; the error names it. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+x := []float64{0, 0, 0, 0, 9, 0, 0, 0, 0}
+out := make([]float64, 9)
+spec := conv.GaussianSpec[float64]{Sigma: []float64{1, 1}, Order: []uint{0, 0}, Truncate: 1}
+n := ok(conv.GaussianFilter2d(x, [2]int{3, 3}, spec, conv.EdgeConstant, 0, make([]float64, 3), make([]float64, 9), out))
+fmt.Printf("%d %.3f\n", n, out)
+```
+
+Printed result:
+
+```text
+9 [0.676 1.115 0.676 1.115 1.838 1.115 0.676 1.115 0.676]
+```
+
+### `GaussianFilter3d`
+
+- **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
+- **Call:** `conv.GaussianFilter3d[T Float](x []T, shape [3]int, spec GaussianSpec[T], edge Edge, cval T, kernel, work, out []T) (uint, error)`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | signal unit | row-major volume | at least `shape[0]*shape[1]*shape[2]` values |
+| `shape` | `[3]int` | samples | size on each axis | each at least 1 |
+| `spec` | `GaussianSpec[T]` |  | three `Sigma`, three `Order` and `Truncate` |  |
+| `kernel, work, out` | `[]T` |  | taps and work and output | `work` and `out` hold the whole volume |
+
+- **Result:** Writes the volume and returns its sample count.
+
+- **Errors:** The function returns an `error`: An argument is not valid; the error names it. It is `*InvalidInputError` for a bad argument (fields `Name` and `Reason`; `errors.Is(err, conv.ErrInvalidInput)`).
+
+- **Single precision:** Use `[]float32` samples; the call is the same.
+
+- **Example:**
+
+```go
+x := make([]float64, 8)
+x[0] = 8
+out := make([]float64, 8)
+spec := conv.GaussianSpec[float64]{Sigma: []float64{1, 1, 1}, Order: []uint{0, 0, 0}, Truncate: 1}
+n := ok(conv.GaussianFilter3d(x, [3]int{2, 2, 2}, spec, conv.EdgeReflect, 0, make([]float64, 3), make([]float64, 8), out))
+fmt.Printf("%d %.3f\n", n, out)
+```
+
+Printed result:
+
+```text
+8 [3.060 1.155 1.155 0.436 1.155 0.436 0.436 0.165]
+```
+
 ## Errors
 
 Every function that can fail returns an `error` as its last result. The error is one of two types:

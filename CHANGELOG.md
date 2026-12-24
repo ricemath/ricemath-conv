@@ -11,6 +11,8 @@ Go is not released: `go get` does not work yet.
 
 ## Unreleased
 
+- Go: added resampling (`Upfirdn`, `ResamplePoly`, `ResamplePolyKaiser`, `ResampleFourier` and their helpers), Savitzky-Golay smoothing and Gaussian filters.
+- Ada: added the generic packages `Ricemath_Conv.Resample` and `Ricemath_Conv.Smoothing` with the same functions.
 - New `peaks` module (Rust only): `find_peaks` (position, height, prominence, bases, width), trapezoid areas with and without a local baseline, resolution, noise and signal-to-noise ratio, and `_u` forms; no change to present results.
 
 - New `baseline` module (Rust only): baseline by two ranges, clipped polynomial, penalized least squares with asymmetric weights, and blank subtraction with a `_u` form; no change to present functions.
