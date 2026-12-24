@@ -1,2 +1,3 @@
 - start: inspect state of baseline work (src/, tests, docs) after merge; finish missing pieces, run gate.
 - added functions.md section, expansion note, PLAN, CHANGELOG; running gate
+- added baseline names to PENDING_PORTS in tools/check_pages.py (as smoothing did); rerun gate
