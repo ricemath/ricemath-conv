@@ -15,6 +15,8 @@ copy "RMCONV-DETAIL.cpy".
 01 written usage binary-double unsigned.
 01 shown pic -9.9.
 01 i pic 9.
+01 field-text pic x(32).
+01 reason-text pic x(128).
 procedure division.
 main.
     move 1 to sv(1) kv(1) kv(2)
@@ -41,6 +43,8 @@ main.
     move 0 to RM-nk
     perform rm-conv-convolve
     display "status=" RM-STATUS
-    display trim(RM-DETAIL-FIELD) ": " trim(RM-DETAIL-REASON)
+    unstring RM-DETAIL-FIELD delimited by x"00" into field-text
+    unstring RM-DETAIL-REASON delimited by x"00" into reason-text
+    display trim(field-text) ": " trim(reason-text)
     stop run returning 0.
 copy "RMCONV-CALLS.cpy".
