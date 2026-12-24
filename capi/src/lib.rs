@@ -191,6 +191,7 @@ macro_rules! abi {
     ($kind:ident, $real:ty) => { abi!($kind) };
     (integers) => { *const i64 };
     (words) => { *mut u64 };
+    (work64) => { *mut f64 };
     (signed_words) => { *mut i64 };
     (lens) => { *const usize };
     (method) => { i32 };
@@ -205,6 +206,9 @@ macro_rules! null {
         $value.is_null()
     };
     ($value:ident, words) => {
+        $value.is_null()
+    };
+    ($value:ident, work64) => {
         $value.is_null()
     };
     ($value:ident, signed_words) => {
@@ -514,6 +518,49 @@ export!("Core `circular_convolve_3d`; row-major samples, three dimensions per sh
 export!("Core `convolve_3d`; row-major samples, three dimensions per shape.", rm_conv_convolve_3d, rm_conv_convolve_3d_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, mode: mode, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::convolve_3d, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), self::mode(mode, params)?, write!(out, nout)));
 export!("Core `convolve_3d_u`; independent standard uncertainties in sample units.", rm_conv_convolve_3d_u, rm_conv_convolve_3d_u_f32, (x: input, nx: usize, shape: lens, k: input, nk: usize, k_shape: lens, std_dev: input, nstd_dev: usize, std_dev_k: input, nstd_dev_k: usize, mode: mode, out_std: output, nout_std: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::volume::convolve_3d_u, (read!(x, nx), shape3(read!(shape, THREE)), read!(k, nk), shape3(read!(k_shape, THREE)), ricemath_conv::uncertainty::StdDevs { std_dev: checked_sd(read!(std_dev, nstd_dev), nx, "std_dev", params)?, std_dev_k: checked_sd(read!(std_dev_k, nstd_dev_k), nk, "std_dev_k", params)? }, self::mode(mode, params)?, write!(out, nout), write!(out_std, nout_std), write!(work, nwork)));
 const THREE: usize = 3;
+
+fn edge_of(value: i32, params: &[&[&str]]) -> Result<ricemath_conv::smoothing::Edge, Fault> {
+    use ricemath_conv::smoothing::Edge;
+    match value {
+        0 => Ok(Edge::Reflect),
+        1 => Ok(Edge::Nearest),
+        2 => Ok(Edge::Constant),
+        3 => Ok(Edge::Periodic),
+        4 => Ok(Edge::Polynomial),
+        _ => Err(invalid("edge", "must be 0, 1, 2, 3 or 4", params)),
+    }
+}
+fn axes<T: Copy, const N: usize>(values: &[T], params: &[&[&str]]) -> Result<[T; N], Fault> {
+    <[T; N]>::try_from(values).map_err(|_| invalid("shape", "wrong number of axes", params))
+}
+fn savgol<T: ricemath_conv::Float>(window: usize, degree: usize, deriv: usize, delta: T) -> ricemath_conv::smoothing::SavgolSpec<T> {
+    ricemath_conv::smoothing::SavgolSpec { window, degree, deriv, delta }
+}
+fn gauss<T: ricemath_conv::Float, const N: usize>(sigma: [T; N], order: [usize; N], truncate: T) -> ricemath_conv::smoothing::GaussianSpec<T, N> {
+    ricemath_conv::smoothing::GaussianSpec { sigma, order, truncate }
+}
+export!("Core `upfirdn_len` length helper.", rm_conv_upfirdn_len, rm_conv_upfirdn_len_f32, (nx: usize, nh: usize, up: usize, down: usize, out: out), params, out, ricemath_conv::resample::upfirdn_len, (nx, nh, up, down));
+export!("Core `resample_poly_len` length helper.", rm_conv_resample_poly_len, rm_conv_resample_poly_len_f32, (nx: usize, up: usize, down: usize, out: out), params, out, ricemath_conv::resample::resample_poly_len, (nx, up, down));
+export!("Core `kaiser_filter_len` length helper.", rm_conv_kaiser_filter_len, rm_conv_kaiser_filter_len_f32, (up: usize, down: usize, half_width: usize, out: out), params, out, ricemath_conv::resample::kaiser_filter_len, (up, down, half_width));
+export!("Core `upfirdn`; returns the written sample count.", rm_conv_upfirdn, rm_conv_upfirdn_f32, (x: input, nx: usize, h: input, nh: usize, up: usize, down: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::resample::upfirdn, (read!(x, nx), read!(h, nh), up, down, write!(out, nout)));
+export!("Core `upfirdn_u`; independent standard uncertainties in sample units.", rm_conv_upfirdn_u, rm_conv_upfirdn_u_f32, (x: input, nx: usize, h: input, nh: usize, up: usize, down: usize, std_dev: input, nstd_dev: usize, out: output, nout: usize, out_std: output, nout_std: usize, written: out), params, written, ricemath_conv::resample::upfirdn_u, (read!(x, nx), read!(h, nh), up, down, read!(std_dev, nstd_dev), write!(out, nout), write!(out_std, nout_std)));
+export!("Core `kaiser_lowpass`; returns the written filter length.", rm_conv_kaiser_lowpass, rm_conv_kaiser_lowpass_f32, (up: usize, down: usize, half_width: usize, beta: real, h: output, nh: usize, written: out), params, written, ricemath_conv::resample::kaiser_lowpass, (up, down, half_width, beta, write!(h, nh)));
+export!("Core `resample_poly`; returns the written sample count.", rm_conv_resample_poly, rm_conv_resample_poly_f32, (x: input, nx: usize, up: usize, down: usize, h: input, nh: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::resample::resample_poly, (read!(x, nx), up, down, read!(h, nh), write!(out, nout)));
+export!("Core `resample_poly_u`; independent standard uncertainties in sample units.", rm_conv_resample_poly_u, rm_conv_resample_poly_u_f32, (x: input, nx: usize, up: usize, down: usize, h: input, nh: usize, std_dev: input, nstd_dev: usize, out: output, nout: usize, out_std: output, nout_std: usize, written: out), params, written, ricemath_conv::resample::resample_poly_u, (read!(x, nx), up, down, read!(h, nh), read!(std_dev, nstd_dev), write!(out, nout), write!(out_std, nout_std)));
+export!("Core `resample_poly_kaiser`; the filter buffer receives the designed filter.", rm_conv_resample_poly_kaiser, rm_conv_resample_poly_kaiser_f32, (x: input, nx: usize, up: usize, down: usize, half_width: usize, beta: real, out: output, nout: usize, filter: output, nfilter: usize, written: out), params, written, ricemath_conv::resample::resample_poly_kaiser, (read!(x, nx), up, down, half_width, beta, write!(out, nout), write!(filter, nfilter)));
+export!("Core `resample_fourier`; returns the written sample count.", rm_conv_resample_fourier, rm_conv_resample_fourier_f32, (x: input, nx: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::resample::resample_fourier, (read!(x, nx), write!(out, nout)));
+export!("Core `resample_fourier_u`; independent standard uncertainties in sample units.", rm_conv_resample_fourier_u, rm_conv_resample_fourier_u_f32, (x: input, nx: usize, std_dev: input, nstd_dev: usize, out: output, nout: usize, out_std: output, nout_std: usize, written: out), params, written, ricemath_conv::resample::resample_fourier_u, (read!(x, nx), read!(std_dev, nstd_dev), write!(out, nout), write!(out_std, nout_std)));
+export!("Core `savgol_coeffs_work_len` length helper, in `double` words.", rm_conv_savgol_coeffs_work_len, rm_conv_savgol_coeffs_work_len_f32, (window: usize, degree: usize, out: out), params, out, ricemath_conv::smoothing::savgol_coeffs_work_len, (window, degree));
+export!("Core `savgol_filter_work_len` length helper, in `double` words.", rm_conv_savgol_filter_work_len, rm_conv_savgol_filter_work_len_f32, (window: usize, degree: usize, out: out), params, out, ricemath_conv::smoothing::savgol_filter_work_len, (window, degree));
+export!("Core `gaussian_kernel_len` length helper.", rm_conv_gaussian_kernel_len, rm_conv_gaussian_kernel_len_f32, (sigma: real, truncate: real, out: out), params, out, ricemath_conv::smoothing::gaussian_kernel_len, (sigma, truncate));
+export!("Core `savgol_coeffs`; the work buffer holds `double` values; returns the written count.", rm_conv_savgol_coeffs, rm_conv_savgol_coeffs_f32, (window: usize, degree: usize, deriv: usize, delta: real, coeffs: output, ncoeffs: usize, work: work64, nwork: usize, written: out), params, written, ricemath_conv::smoothing::savgol_coeffs, (window, degree, deriv, delta, write!(coeffs, ncoeffs), write!(work, nwork)));
+export!("Core `savgol_filter`; edge 0..4 is reflect, nearest, constant, periodic, polynomial; the work buffer holds `double` values.", rm_conv_savgol_filter, rm_conv_savgol_filter_f32, (x: input, nx: usize, window: usize, degree: usize, deriv: usize, delta: real, edge: mode, cval: real, out: output, nout: usize, work: work64, nwork: usize, written: out), params, written, ricemath_conv::smoothing::savgol_filter, (read!(x, nx), &savgol(window, degree, deriv, delta), edge_of(edge, params)?, cval, write!(out, nout), write!(work, nwork)));
+export!("Core `savgol_filter_u`; independent standard uncertainties in sample units.", rm_conv_savgol_filter_u, rm_conv_savgol_filter_u_f32, (x: input, nx: usize, window: usize, degree: usize, deriv: usize, delta: real, edge: mode, cval: real, std_dev: input, nstd_dev: usize, out: output, nout: usize, out_std: output, nout_std: usize, work: work64, nwork: usize, written: out), params, written, ricemath_conv::smoothing::savgol_filter_u, (read!(x, nx), &savgol(window, degree, deriv, delta), edge_of(edge, params)?, cval, read!(std_dev, nstd_dev), write!(out, nout), write!(out_std, nout_std), write!(work, nwork)));
+export!("Core `gaussian_kernel`; returns the written kernel length.", rm_conv_gaussian_kernel, rm_conv_gaussian_kernel_f32, (sigma: real, order: usize, truncate: real, kernel: output, nkernel: usize, written: out), params, written, ricemath_conv::smoothing::gaussian_kernel, (sigma, order, truncate, write!(kernel, nkernel)));
+export!("Core `gaussian_filter_1d`; edge 0..3 is reflect, nearest, constant, periodic.", rm_conv_gaussian_filter_1d, rm_conv_gaussian_filter_1d_f32, (x: input, nx: usize, sigma: real, order: usize, truncate: real, edge: mode, cval: real, kernel: output, nkernel: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::smoothing::gaussian_filter_1d, (read!(x, nx), sigma, order, truncate, edge_of(edge, params)?, cval, write!(kernel, nkernel), write!(out, nout)));
+export!("Core `gaussian_filter_1d_u`; independent standard uncertainties in sample units.", rm_conv_gaussian_filter_1d_u, rm_conv_gaussian_filter_1d_u_f32, (x: input, nx: usize, sigma: real, order: usize, truncate: real, edge: mode, cval: real, std_dev: input, nstd_dev: usize, kernel: output, nkernel: usize, out: output, nout: usize, out_std: output, nout_std: usize, written: out), params, written, ricemath_conv::smoothing::gaussian_filter_1d_u, (read!(x, nx), &gauss([sigma], [order], truncate), edge_of(edge, params)?, cval, read!(std_dev, nstd_dev), write!(kernel, nkernel), write!(out, nout), write!(out_std, nout_std)));
+export!("Core `gaussian_filter_2d`; `shape` has two `size_t` values; `sigma` two reals; `order` two `size_t` values.", rm_conv_gaussian_filter_2d, rm_conv_gaussian_filter_2d_f32, (x: input, nx: usize, shape: lens, sigma: input, order: lens, truncate: real, edge: mode, cval: real, kernel: output, nkernel: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::smoothing::gaussian_filter_2d, (read!(x, nx), axes::<usize, 2>(read!(shape, TWO), params)?, &gauss(axes::<_, 2>(read!(sigma, TWO), params)?, axes::<usize, 2>(read!(order, TWO), params)?, truncate), edge_of(edge, params)?, cval, write!(kernel, nkernel), write!(work, nwork), write!(out, nout)));
+export!("Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values.", rm_conv_gaussian_filter_3d, rm_conv_gaussian_filter_3d_f32, (x: input, nx: usize, shape: lens, sigma: input, order: lens, truncate: real, edge: mode, cval: real, kernel: output, nkernel: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::smoothing::gaussian_filter_3d, (read!(x, nx), axes::<usize, 3>(read!(shape, THREE), params)?, &gauss(axes::<_, 3>(read!(sigma, THREE), params)?, axes::<usize, 3>(read!(order, THREE), params)?, truncate), edge_of(edge, params)?, cval, write!(kernel, nkernel), write!(work, nwork), write!(out, nout)));
 
 fn integer_workspace(nx: usize, nk: usize) -> Result<usize, Error> {
     let work = ricemath_conv::exact::exact_scratch_len(nx, nk)?;
