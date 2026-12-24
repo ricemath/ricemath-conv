@@ -126,14 +126,7 @@ fn taps(t: usize, up: usize, nh: usize, nx: usize) -> (usize, usize) {
     (lo, hi)
 }
 
-fn upfirdn_core<T: Float>(
-    x: &[T],
-    h: &[T],
-    up: usize,
-    down: usize,
-    delay: usize,
-    out: &mut [T],
-) {
+fn upfirdn_core<T: Float>(x: &[T], h: &[T], up: usize, down: usize, delay: usize, out: &mut [T]) {
     for (n, o) in out.iter_mut().enumerate() {
         let t = n * down + delay;
         let (lo, hi) = taps(t, up, h.len(), x.len());
@@ -373,7 +366,10 @@ fn poly_check<T: Float>(
     let n = resample_poly_len(x.len(), up, down)?;
     not_empty("h", h.len())?;
     if h.len().is_multiple_of(2) {
-        return Err(invalid("h", "must have an odd length (a whole-sample delay)"));
+        return Err(invalid(
+            "h",
+            "must have an odd length (a whole-sample delay)",
+        ));
     }
     at_least("out", out_len, n)?;
     let (u, d) = reduce(up, down);
