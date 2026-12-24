@@ -2678,6 +2678,424 @@ int32_t rm_conv_tikhonov_lcurve_u(const double *y, size_t ny, const double *k, s
 ```
 
 
+### `upfirdn_len`
+
+- **In plain words:** Tells you how many samples `upfirdn` writes.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_upfirdn_len(size_t nx, size_t nh, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_upfirdn_len_f32(size_t nx, size_t nh, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `nx`, `nh`: lengths of the signal and of the filter, at least 1. - `up`, `down`: integer factors, at least 1.
+
+- **Result:** Returns the number of output samples.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+- **Method:** Integer arithmetic with overflow checks.
+
+### `upfirdn`
+
+- **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_upfirdn(const double *x, size_t nx, const double *h, size_t nh, size_t up, size_t down, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_upfirdn_f32(const float *x, size_t nx, const float *h, size_t nh, size_t up, size_t down, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`: signal, not empty (any unit). - `h`: filter taps, not empty. - `up`, `down`: integers, at least 1. - `out`: at least `upfirdn_len(..)` elements.
+
+- **Result:** Writes `y[n] = sum_i x[i] h[n down - i up]` and returns the length. Valid for `f32` and `f64`; no allocation.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+- **Method:** Each output is one ordered sum over the taps that overlap a sample of `x`, so zeros are never multiplied. Tests equal the zeros, full convolution and selection of exact arithmetic bit for bit.
+
+### `upfirdn_u`
+
+- **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_upfirdn_u(const double *x, size_t nx, const double *h, size_t nh, size_t up, size_t down, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_upfirdn_u_f32(const float *x, size_t nx, const float *h, size_t nh, size_t up, size_t down, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`, `h`, `up`, `down`, `out`: as for the function without `_u`. - `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative. - `out_std`: output slice, at least the result length.
+
+- **Result:** Returns the output length; `out_std[n]` is the standard uncertainty of `out[n]`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `std_dev` has a wrong length or a value that is negative or not finite (`std_dev`); `out_std` is too short.
+
+- **Method:** Exact first-order rule for a linear map; zero `std_dev` gives zero.
+
+### `resample_poly_len`
+
+- **In plain words:** Tells you how many samples the polyphase resampler writes.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_resample_poly_len(size_t nx, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_poly_len_f32(size_t nx, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `nx`: signal length, at least 1. - `up`, `down`: integers, at least 1.
+
+- **Result:** Returns the number of output samples.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+- **Method:** Integer arithmetic with overflow checks.
+
+### `kaiser_filter_len`
+
+- **In plain words:** Tells you how many taps the designed low-pass filter has.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_kaiser_filter_len(size_t up, size_t down, size_t half_width, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_kaiser_filter_len_f32(size_t up, size_t down, size_t half_width, size_t *out, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `up`, `down`: integers, at least 1. - `half_width`: filter half width in samples of the slower rate, at least 1.
+
+- **Result:** Returns `2 half_width m + 1`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `half_width` is 0.
+
+- **Method:** Integer arithmetic with overflow checks.
+
+### `kaiser_lowpass`
+
+- **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_kaiser_lowpass(size_t up, size_t down, size_t half_width, double beta, double *h, size_t nh, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_kaiser_lowpass_f32(size_t up, size_t down, size_t half_width, float beta, float *h, size_t nh, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `up`, `down`, `half_width`: as for `kaiser_filter_len`. - `beta`: window shape, finite, `0` to `100` (no unit). - `h`: at least `kaiser_filter_len(..)` elements.
+
+- **Result:** Writes the taps and returns the length. The centre tap is at `(L - 1) / 2`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `beta` is NaN, negative or above 100 (`beta`); `h` is too short.
+
+- **Method:** `h[j] = (up / m) sinc((j - D) / m) I0(beta sqrt(1 - ((j - D) / D)^2)) / I0(beta)`. Taps at nonzero multiples of `m` from the centre are exactly 0. Tests compare with mpmath within 1e-14. A filter design has no `_u` form.
+
+### `resample_poly`
+
+- **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_resample_poly(const double *x, size_t nx, size_t up, size_t down, const double *h, size_t nh, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_poly_f32(const float *x, size_t nx, size_t up, size_t down, const float *h, size_t nh, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`: signal, not empty. - `up`, `down`: integers, at least 1. - `h`: odd number of taps, pass-band gain `up`, for the reduced ratio. - `out`: at least `resample_poly_len(..)` elements.
+
+- **Result:** Writes `y[n] = sum_i x[i] h[n down + D - i up]` and returns `ceil(nx up / down)`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `h` is empty or has an even length.
+
+- **Method:** One ordered sum per output over the taps that overlap `x`. A sine well below both Nyquist limits keeps amplitude and phase inside the edge region (tested within 1e-3 with `beta = 8`, `half_width = 10`).
+
+### `resample_poly_u`
+
+- **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_resample_poly_u(const double *x, size_t nx, size_t up, size_t down, const double *h, size_t nh, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_poly_u_f32(const float *x, size_t nx, size_t up, size_t down, const float *h, size_t nh, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`, `up`, `down`, `h`, `out`: as for the function without `_u`. - `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative. - `out_std`: output slice, at least the result length.
+
+- **Result:** Returns the output length with `out_std`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `std_dev` is not valid (`std_dev`); `out_std` is too short.
+
+- **Method:** Exact first-order rule for a linear map.
+
+### `resample_poly_kaiser`
+
+- **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_resample_poly_kaiser(const double *x, size_t nx, size_t up, size_t down, size_t half_width, double beta, double *out, size_t nout, double *filter, size_t nfilter, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_poly_kaiser_f32(const float *x, size_t nx, size_t up, size_t down, size_t half_width, float beta, float *out, size_t nout, float *filter, size_t nfilter, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`, `up`, `down`, `out`: as for `resample_poly`. - `half_width`, `beta`: filter design. - `filter`: work memory, at least `kaiser_filter_len(..)` elements.
+
+- **Result:** Returns `ceil(nx up / down)`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `half_width` is 0 or `beta` is outside `0..=100`.
+
+- **Method:** Design, then polyphase filtering; tests agree with mpmath within 1e-13 of `sum |x| sum |h|`.
+
+### `resample_fourier`
+
+- **In plain words:** Resamples a periodic signal to a new length.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_resample_fourier(const double *x, size_t nx, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_fourier_f32(const float *x, size_t nx, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`: one period, not empty. - `out`: the new period, not empty; its length is the new length.
+
+- **Result:** Returns `out.len()`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+- **Method:** Sums in `f64` with an exact integer reduction of the angles; cost `n m` operations, any length, no work memory. For an even `n` and `m > n` the Nyquist bin is split in two; for an even `m < n` the bins at `m / 2` are added, so up and back gives the input.
+
+### `resample_fourier_u`
+
+- **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_resample_fourier_u(const double *x, size_t nx, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_fourier_u_f32(const float *x, size_t nx, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`, `out`: as for the function without `_u`. - `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative. - `out_std`: output slice, at least the result length.
+
+- **Result:** Returns `out.len()` with `out_std`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `std_dev` is not valid (`std_dev`); `out_std` is too short.
+
+- **Method:** Exact first-order rule for a linear map.
+
+### `savgol_coeffs_work_len`
+
+- **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_savgol_coeffs_work_len(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_savgol_coeffs_work_len_f32(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `window`: odd, at least 1. - `degree`: less than `window`.
+
+- **Result:** Returns the number of `f64` values.
+
+- **Errors:** `window` is even or 0, or `degree` is not less than `window` (the error names it). A length that does not fit in `usize` gives `NoValue`.
+
+- **Method:** Integer arithmetic with overflow checks.
+
+### `savgol_filter_work_len`
+
+- **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_savgol_filter_work_len(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_savgol_filter_work_len_f32(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `window`: odd, at least 1. - `degree`: less than `window`.
+
+- **Result:** Returns the number of `f64` values.
+
+- **Errors:** `window` is even or 0, or `degree` is not less than `window` (the error names it). A length that does not fit in `usize` gives `NoValue`.
+
+- **Method:** Integer arithmetic with overflow checks.
+
+### `savgol_coeffs`
+
+- **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_savgol_coeffs(size_t window, size_t degree, size_t deriv, double delta, double *coeffs, size_t ncoeffs, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_savgol_coeffs_f32(size_t window, size_t degree, size_t deriv, float delta, float *coeffs, size_t ncoeffs, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `window`: odd, at least 1 (samples). - `degree`: polynomial degree, less than `window`. - `deriv`: derivative order, at most `degree`. - `delta`: distance between samples, finite and positive; the weights then give the derivative per unit. - `coeffs`: output, at least `window` long. - `work`: at least `savgol_coeffs_work_len(window, degree)` values.
+
+- **Result:** Returns `window`.
+
+- **Errors:** An argument is not valid: the error names it (`window`, `degree`, `deriv`, `delta`, `coeffs`, `work`).
+
+- **Method:** Orthogonal polynomials by a three-term recurrence; no matrix is solved.
+
+### `savgol_filter`
+
+- **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_savgol_filter(const double *x, size_t nx, size_t window, size_t degree, size_t deriv, double delta, int32_t edge, double cval, double *out, size_t nout, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_savgol_filter_f32(const float *x, size_t nx, size_t window, size_t degree, size_t deriv, float delta, int32_t edge, float cval, float *out, size_t nout, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`: samples, not empty. - `spec`: `SavgolSpec { window, degree, deriv, delta }` (see `savgol_coeffs`). - `edge`: `Reflect`, `Nearest`, `Constant`, `Periodic` or `Polynomial` (needs `x.len() >= window`). - `cval`: the value for `Constant`. - `out`: at least `x.len()` long. - `work`: at least `savgol_filter_work_len(window, degree)` `f64` values.
+
+- **Result:** Returns `x.len()`. The unit is the unit of `x` per unit of the axis to the power `deriv`.
+
+- **Errors:** An argument is not valid: the error names it (`window`, `degree`, `deriv`, `delta`, `x`, `out`, `work`).
+
+- **Method:** Weights as in `savgol_coeffs`, summed in `f64`; the ends with `Polynomial` use weights for the offset of each end sample.
+
+### `savgol_filter_u`
+
+- **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_savgol_filter_u(const double *x, size_t nx, size_t window, size_t degree, size_t deriv, double delta, int32_t edge, double cval, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_savgol_filter_u_f32(const float *x, size_t nx, size_t window, size_t degree, size_t deriv, float delta, int32_t edge, float cval, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`, `spec`, `edge`, `cval`, `out`, `work`: as for the function without `_u`. - `std_dev`: standard uncertainty of each sample, in the unit of `x`: one value or one for each sample, finite and not negative. - `out_std`: output, at least `x.len()` long.
+
+- **Result:** Returns `x.len()` with `out_std`.
+
+- **Errors:** An input of the plain function is not valid, or `std_dev` or `out_std` is not valid (the error names it).
+
+- **Method:** Exact first-order rule for a linear map; `cval` has no error.
+
+### `gaussian_kernel_len`
+
+- **In plain words:** Tells you how many taps a Gaussian kernel has.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_gaussian_kernel_len(double sigma, double truncate, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_kernel_len_f32(float sigma, float truncate, size_t *out, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `sigma`: standard deviation in samples, finite and positive. - `truncate`: radius in standard deviations, finite and positive.
+
+- **Result:** Returns the number of taps.
+
+- **Errors:** `sigma` or `truncate` is not valid (the error names it). A length above 10 million gives `NoValue`.
+
+- **Method:** One rounding up and integer arithmetic.
+
+### `gaussian_kernel`
+
+- **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_gaussian_kernel(double sigma, size_t order, double truncate, double *kernel, size_t nkernel, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_kernel_f32(float sigma, size_t order, float truncate, float *kernel, size_t nkernel, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `sigma`: standard deviation in samples; `truncate`: radius in standard deviations. - `order`: 0, 1 or 2. - `kernel`: at least `gaussian_kernel_len(sigma, truncate)` long.
+
+- **Result:** Returns the number of taps.
+
+- **Errors:** An argument is not valid: the error names it (`sigma`, `truncate`, `order`, `kernel`).
+
+- **Method:** `exp` through `libm`, sums in `f64`; tests agree with mpmath within 1e-14.
+
+### `gaussian_filter_1d`
+
+- **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_gaussian_filter_1d(const double *x, size_t nx, double sigma, size_t order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_filter_1d_f32(const float *x, size_t nx, float sigma, size_t order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`: samples, not empty. - `sigma`, `order`, `truncate`: as for `gaussian_kernel`. - `edge`, `cval`: `Reflect`, `Nearest`, `Constant` (with `cval`) or `Periodic`; `Polynomial` is not allowed. - `kernel`: work memory, at least `gaussian_kernel_len(sigma, truncate)` long. - `out`: at least `x.len()` long.
+
+- **Result:** Returns `x.len()`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `out`).
+
+- **Method:** Direct sum in the type of the samples; tests agree with mpmath within 1e-13.
+
+### `gaussian_filter_1d_u`
+
+- **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_gaussian_filter_1d_u(const double *x, size_t nx, double sigma, size_t order, double truncate, int32_t edge, double cval, const double *std_dev, size_t nstd_dev, double *kernel, size_t nkernel, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_filter_1d_u_f32(const float *x, size_t nx, float sigma, size_t order, float truncate, int32_t edge, float cval, const float *std_dev, size_t nstd_dev, float *kernel, size_t nkernel, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`, `edge`, `cval`, `kernel`, `out`: as for the function without `_u`. - `spec`: `GaussianSpec { sigma: [s], order: [o], truncate }`. - `std_dev`: standard uncertainty of each sample, in the unit of `x`: one value or one for each sample, finite and not negative. - `out_std`: output, at least `x.len()` long.
+
+- **Result:** Returns `x.len()` with `out_std`.
+
+- **Errors:** An input of the plain function is not valid, or `std_dev` or `out_std` is not valid (the error names it).
+
+- **Method:** Exact first-order rule for a linear map; `cval` has no error.
+
+### `gaussian_filter_2d`
+
+- **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_gaussian_filter_2d(const double *x, size_t nx, const size_t *shape, const double *sigma, const size_t *order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_filter_2d_f32(const float *x, size_t nx, const size_t *shape, const float *sigma, const size_t *order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`: row-major image, at least `rows cols` samples; `shape`: `[rows, cols]`, each at least 1. - `spec`: `GaussianSpec { sigma: [s0, s1], order: [o0, o1], truncate }`. - `edge`, `cval`: as for `gaussian_filter_1d`; with `Constant` use `cval = 0` when the result must equal the direct 2-D sum. - `kernel`: at least the larger `gaussian_kernel_len` of the axes. - `work`, `out`: at least `rows cols` long.
+
+- **Result:** Returns `rows cols`.
+
+- **Errors:** An argument is not valid: the error names it (`shape`, `x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `work`, `out`).
+
+- **Method:** One pass along each axis; tests agree with the direct 2-D sum and with mpmath.
+
+### `gaussian_filter_3d`
+
+- **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
+- **Call:**
+
+  ```c
+  int32_t rm_conv_gaussian_filter_3d(const double *x, size_t nx, const size_t *shape, const double *sigma, const size_t *order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_filter_3d_f32(const float *x, size_t nx, const size_t *shape, const float *sigma, const size_t *order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+
+- **Inputs:** - `x`: row-major volume, element `(p, r, c)` at `(p rows + r) cols + c`; `shape`: `[planes, rows, cols]`, each at least 1. - `spec`: `GaussianSpec { sigma: [s0, s1, s2], order: [o0, o1, o2], truncate }`. - `edge`, `cval`, `kernel`: as for `gaussian_filter_2d`. - `work`, `out`: at least `planes rows cols` long.
+
+- **Result:** Returns `planes rows cols`.
+
+- **Errors:** An argument is not valid: the error names it (`shape`, `x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `work`, `out`).
+
+- **Method:** One pass along each axis; tests agree with the direct 3-D sum and with mpmath.
+
 ### Measured-sample example
 
 ```c
