@@ -91,9 +91,8 @@ fn doc_section_missing_fails() {
 
 /// Returns the matrix text of the job `build`.
 fn matrix(text: &str) -> &str {
-    let from = text.find("        include:\n").expect("matrix");
-    let to = text.find("    runs-on:").expect("runs-on");
-    &text[from..to]
+    let after = text.split("        include:\n").nth(1).unwrap_or("");
+    after.split("    runs-on:").next().unwrap_or("")
 }
 
 #[test]
@@ -115,7 +114,8 @@ fn matrix_has_ten_entries() {
     let windows_arm = entries
         .iter()
         .find(|e| e.starts_with("aarch64-pc-windows-msvc"))
-        .expect("windows arm entry");
+        .copied()
+        .unwrap_or("");
     for want in [
         "os: windows-11-arm",
         "shared: dll",
@@ -151,13 +151,13 @@ fn level_builds_have_flags_replay_and_count() {
 
 #[test]
 fn doc_table_lists_normal_archive_first() {
-    let from = DOC.find("## Prebuilt archives").expect("section");
-    let table: Vec<&str> = DOC[from..]
+    let section = DOC.split("## Prebuilt archives").nth(1).unwrap_or("");
+    let table: Vec<&str> = section
         .lines()
         .filter(|l| l.starts_with("| `ricemath-conv-capi-"))
         .collect();
     assert_eq!(table.len(), 10);
     assert!(table[0].contains("baseline") && table[0].contains("recommended"));
-    assert!(table.iter().filter(|l| l.contains("baseline")).count() == 6);
+    assert_eq!(table.iter().filter(|l| l.contains("baseline")).count(), 6);
     assert!(DOC.contains("/lib64/ld-linux-x86-64.so.2 --help"));
 }
