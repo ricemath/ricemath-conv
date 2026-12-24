@@ -3,7 +3,8 @@
 Module `ricemath_conv::smoothing` (`src/smoothing.rs`, spec `spec/smoothing.yaml`, tests
 `tests/smoothing.rs`, reference values `tests/data/smoothing.tsv` from
 `tools/oracle/gen_smoothing.py`). Real samples only (`f32`, `f64`), no allocation, errors as
-`Error::InvalidInput { name, .. }` or `Error::NoValue`. Not in `capi/` or any other language yet.
+`Error::InvalidInput { name, .. }` or `Error::NoValue`. Now in `capi/` (`rm_conv_*`, `double` and
+`float`), C# and Java. Not yet in the other languages.
 
 ```text
 pub enum Edge { Reflect, Nearest, Constant, Periodic, Polynomial }   // Polynomial: Savitzky-Golay only
