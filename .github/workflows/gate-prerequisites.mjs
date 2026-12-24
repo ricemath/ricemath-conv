@@ -401,6 +401,22 @@ test('Given a stored token at job level or in a step, when the release workflow 
   }
 });
 
+test('Given id-token write moved to the check job, when the release workflow is checked, then it fails', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  const moved = workflow
+    .replace('    permissions:\n      contents: read\n      id-token: write\n', '    permissions:\n      contents: read\n')
+    .replace('    runs-on: ubuntu-24.04\n    steps:\n', '    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n    steps:\n');
+  assert.notEqual(moved, workflow);
+  assert.throws(() => checkReleaseWorkflow(moved), { code: 'ERR_ASSERTION' });
+});
+
+test('Given the crates-io environment removed, when the release workflow is checked, then it fails', () => {
+  const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  const noEnvironment = workflow.replace('    environment: crates-io\n', '');
+  assert.notEqual(noEnvironment, workflow);
+  assert.throws(() => checkReleaseWorkflow(noEnvironment), { code: 'ERR_ASSERTION' });
+});
+
 test('Given CI, when read, then push and pull requests run setup, tests and the gate with pinned actions', () => {
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /^name: gate$/m);
