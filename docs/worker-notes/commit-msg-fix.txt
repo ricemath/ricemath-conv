@@ -1,0 +1,6 @@
+CONV-SMOOTHING-FILTERS-RS: fix lint and duplicate findings in gen_smoothing.py
+
+Reuse signal from gen_resample, tighten types, apply refurb fixes, rename rows.
+Reference data regenerates byte-identical.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
