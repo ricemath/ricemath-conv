@@ -22,8 +22,6 @@ import mpmath
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from mpmath.ctx_mp_python import mpf
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COLUMNS = "function\tcase\tup\tdown\tparam\tx\th\texpected\tscale"
 
@@ -105,7 +103,7 @@ def sds(nx: int, seed: int) -> list[Fraction]:
     return [abs(v) / 4 for v in signal(seed, nx)]
 
 
-def root(terms: list) -> mpf:
+def root(terms: list) -> Any:
     """Return the root of the sum of squares."""
     return mpmath.sqrt(sum(t * t for t in terms))
 
