@@ -84,6 +84,7 @@ Floating-point functions have a `_f32` form for `float32` buffers. Exact integer
 - Process several signals or one grid axis: [`convolve_batch`](#convolve_batch), [`correlate_batch`](#correlate_batch), [`convolve_axis`](#convolve_axis), [`correlate_axis`](#correlate_axis)
 - Filter a stream: [`overlap_save`](#overlap_save), [`direct_fir`](#direct_fir)
 - Estimate a signal before filtering: [`wiener_deconvolve`](#wiener_deconvolve), [`wiener_deconvolve_nsr`](#wiener_deconvolve_nsr), [`tikhonov_gcv`](#tikhonov_gcv), [`richardson_lucy`](#richardson_lucy)
+- Resample and smooth: [`upfirdn_len`](#upfirdn_len), [`upfirdn`](#upfirdn), [`upfirdn_u`](#upfirdn_u), [`resample_poly_len`](#resample_poly_len), [`kaiser_filter_len`](#kaiser_filter_len), [`kaiser_lowpass`](#kaiser_lowpass), [`resample_poly`](#resample_poly), [`resample_poly_u`](#resample_poly_u), [`resample_poly_kaiser`](#resample_poly_kaiser), [`resample_fourier`](#resample_fourier), [`resample_fourier_u`](#resample_fourier_u), [`savgol_coeffs_work_len`](#savgol_coeffs_work_len), [`savgol_filter_work_len`](#savgol_filter_work_len), [`savgol_coeffs`](#savgol_coeffs), [`savgol_filter`](#savgol_filter), [`savgol_filter_u`](#savgol_filter_u), [`gaussian_kernel_len`](#gaussian_kernel_len), [`gaussian_kernel`](#gaussian_kernel), [`gaussian_filter_1d`](#gaussian_filter_1d), [`gaussian_filter_1d_u`](#gaussian_filter_1d_u), [`gaussian_filter_2d`](#gaussian_filter_2d), [`gaussian_filter_3d`](#gaussian_filter_3d)
 - Choose a method and reserve space: [`method_cost`](#method_cost), [`choose_method`](#choose_method), [`output_len`](#output_len), [`fft_len`](#fft_len), [`fft_scratch_len`](#fft_scratch_len), [`oa_block_len`](#oa_block_len), [`oa_scratch_len`](#oa_scratch_len), [`stream_scratch_len`](#stream_scratch_len), [`wiener_scratch_len`](#wiener_scratch_len)
 
 Words to know: a *signal* is your list of measurements. A *kernel* is the list of weights.
@@ -1153,6 +1154,899 @@ Output:
 ```
 
 - **Method:** It starts with the observations and repeats direct circular filtering with corrections made by multiplication.
+
+### `upfirdn_len`
+
+- **In plain words:** Gives the number of samples that `upfirdn` writes. Use it to check a length before a call.
+
+- **Call:** `upfirdn_len(nx: "int", nh: "int", up: "int", down: "int") -> "int"`
+
+- **Float32 form:** `upfirdn_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `nx` | `int` | none | nx | valid for the call; see Errors |
+| `nh` | `int` | none | nh | valid for the call; see Errors |
+| `up` | `int` | none | up | valid for the call; see Errors |
+| `down` | `int` | none | down | valid for the call; see Errors |
+
+- **Result:** `int`. The output length, `ceil(((nx - 1) * up + nh) / down)` samples.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print(rc.upfirdn_len(3, 2, 2, 1))
+```
+
+Output:
+
+```text
+6
+```
+
+- **Method:** It counts the zero-stuffed convolution and keeps every `down`-th sample.
+
+### `upfirdn`
+
+- **In plain words:** Raises the sample rate by `up`, filters with `h`, then lowers it by `down`. The filter delay stays in the result.
+
+- **Call:** `upfirdn(x: "Sequence[float]", h: "Sequence[float]", up: "int", down: "int") -> "list[float]"`
+
+- **Float32 form:** `upfirdn_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `h` | `Sequence[float]` | none | h | valid for the call; see Errors |
+| `up` | `int` | none | up | valid for the call; see Errors |
+| `down` | `int` | none | down | valid for the call; see Errors |
+
+- **Result:** `list[float]`. The output samples in `U`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print(rc.upfirdn([1.0, 2.0, 3.0], [1.0, 1.0], 2, 1))
+```
+
+Output:
+
+```text
+[1.0, 1.0, 2.0, 2.0, 3.0, 3.0]
+```
+
+- **Method:** It inserts `up - 1` zeros between samples, convolves with `h` and keeps every `down`-th value.
+
+### `upfirdn_u`
+
+- **In plain words:** Does the same as `upfirdn` and also gives the standard uncertainty of each output.
+
+- **Call:** `upfirdn_u(x: "Sequence[float]", h: "Sequence[float]", up: "int", down: "int", std_dev: "float | Sequence[float]") -> "tuple[list[float], list[float]]"`
+
+- **Float32 form:** `upfirdn_u_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `h` | `Sequence[float]` | none | h | valid for the call; see Errors |
+| `up` | `int` | none | up | valid for the call; see Errors |
+| `down` | `int` | none | down | valid for the call; see Errors |
+| `std_dev` | `float | Sequence[float]` | `U` | std dev | valid for the call; see Errors |
+
+- **Result:** `tuple[list[float], list[float]]`. The output and its standard uncertainty, both in `U`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print(rc.upfirdn_u([1.0, 2.0], [1.0, 1.0], 1, 1, 0.5))
+```
+
+Output:
+
+```text
+([1.0, 3.0, 2.0], [0.5, 0.7071067811865476, 0.5])
+```
+
+- **Method:** It adds the squared weights of the filter to the independent variances of the samples.
+
+### `resample_poly_len`
+
+- **In plain words:** Gives the number of samples that `resample_poly` writes.
+
+- **Call:** `resample_poly_len(nx: "int", up: "int", down: "int") -> "int"`
+
+- **Float32 form:** `resample_poly_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `nx` | `int` | none | nx | valid for the call; see Errors |
+| `up` | `int` | none | up | valid for the call; see Errors |
+| `down` | `int` | none | down | valid for the call; see Errors |
+
+- **Result:** `int`. `ceil(nx * up / down)` samples.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print(rc.resample_poly_len(3, 2, 3))
+```
+
+Output:
+
+```text
+2
+```
+
+- **Method:** It reduces `up / down` by the gcd and rounds up.
+
+### `kaiser_filter_len`
+
+- **In plain words:** Gives the number of taps of the Kaiser filter for a rate ratio.
+
+- **Call:** `kaiser_filter_len(up: "int", down: "int", half_width: "int") -> "int"`
+
+- **Float32 form:** `kaiser_filter_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `up` | `int` | none | up | valid for the call; see Errors |
+| `down` | `int` | none | down | valid for the call; see Errors |
+| `half_width` | `int` | none | half width | valid for the call; see Errors |
+
+- **Result:** `int`. `2 * half_width * max(up, down) + 1` taps after the ratio is reduced.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print(rc.kaiser_filter_len(3, 4, 3))
+```
+
+Output:
+
+```text
+25
+```
+
+- **Method:** It reduces the ratio and applies the length rule.
+
+### `kaiser_lowpass`
+
+- **In plain words:** Designs a low-pass filter with a Kaiser window for resampling by `up / down`.
+
+- **Call:** `kaiser_lowpass(up: "int", down: "int", half_width: "int", beta: "float") -> "list[float]"`
+
+- **Float32 form:** `kaiser_lowpass_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `up` | `int` | none | up | valid for the call; see Errors |
+| `down` | `int` | none | down | valid for the call; see Errors |
+| `half_width` | `int` | none | half width | valid for the call; see Errors |
+| `beta` | `int` | none | beta | valid for the call; see Errors |
+
+- **Result:** `list[float]`. The filter taps, with gain `up`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print([round(v, 4) for v in rc.kaiser_lowpass(1, 2, 1, 5.0)])
+```
+
+Output:
+
+```text
+[0.0, 0.176, 0.5, 0.176, 0.0]
+```
+
+- **Method:** It multiplies a sinc by a Kaiser window of shape `beta`.
+
+### `resample_poly`
+
+- **In plain words:** Changes the sample rate by `up / down` with a filter you give. Sample 0 stays at time 0.
+
+- **Call:** `resample_poly(x: "Sequence[float]", up: "int", down: "int", h: "Sequence[float]") -> "list[float]"`
+
+- **Float32 form:** `resample_poly_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `up` | `int` | none | up | valid for the call; see Errors |
+| `down` | `int` | none | down | valid for the call; see Errors |
+| `h` | `Sequence[float]` | none | h | valid for the call; see Errors |
+
+- **Result:** `list[float]`. The resampled samples in `U`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print(rc.resample_poly([1.0, 2.0, 3.0], 1, 1, [1.0]))
+```
+
+Output:
+
+```text
+[1.0, 2.0, 3.0]
+```
+
+- **Method:** It runs `upfirdn` and removes the filter delay `(len(h) - 1) / 2`.
+
+### `resample_poly_u`
+
+- **In plain words:** Does the same as `resample_poly` and also gives the standard uncertainty of each output.
+
+- **Call:** `resample_poly_u(x: "Sequence[float]", up: "int", down: "int", h: "Sequence[float]", std_dev: "float | Sequence[float]") -> "tuple[list[float], list[float]]"`
+
+- **Float32 form:** `resample_poly_u_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `up` | `int` | none | up | valid for the call; see Errors |
+| `down` | `int` | none | down | valid for the call; see Errors |
+| `h` | `Sequence[float]` | none | h | valid for the call; see Errors |
+| `std_dev` | `float | Sequence[float]` | `U` | std dev | valid for the call; see Errors |
+
+- **Result:** `tuple[list[float], list[float]]`. The samples and their standard uncertainty, both in `U`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print(rc.resample_poly_u([1.0, 2.0], 1, 1, [1.0], 0.5))
+```
+
+Output:
+
+```text
+([1.0, 2.0], [0.5, 0.5])
+```
+
+- **Method:** It adds the squared filter weights to the independent variances.
+
+### `resample_poly_kaiser`
+
+- **In plain words:** Changes the sample rate by `up / down` with a Kaiser filter that it designs for you.
+
+- **Call:** `resample_poly_kaiser(x: "Sequence[float]", up: "int", down: "int", half_width: "int", beta: "float") -> "tuple[list[float], list[float]]"`
+
+- **Float32 form:** `resample_poly_kaiser_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `up` | `int` | none | up | valid for the call; see Errors |
+| `down` | `int` | none | down | valid for the call; see Errors |
+| `half_width` | `int` | none | half width | valid for the call; see Errors |
+| `beta` | `int` | none | beta | valid for the call; see Errors |
+
+- **Result:** `tuple[list[float], list[float]]`. The samples in `U` and the filter that was used.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+out, h = rc.resample_poly_kaiser([1.0, 2.0, 3.0, 4.0], 1, 1, 1, 5.0)
+print([round(v, 4) for v in out], len(h))
+```
+
+Output:
+
+```text
+[1.0, 2.0, 3.0, 4.0] 3
+```
+
+- **Method:** It designs the filter as `kaiser_lowpass` does and then calls `resample_poly`.
+
+### `resample_fourier`
+
+- **In plain words:** Changes a periodic signal to `nout` samples by cutting or padding its spectrum.
+
+- **Call:** `resample_fourier(x: "Sequence[float]", nout: "int") -> "list[float]"`
+
+- **Float32 form:** `resample_fourier_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `nout` | `int` | samples | nout | valid for the call; see Errors |
+
+- **Result:** `list[float]`. `nout` samples in `U`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print([round(v, 4) for v in rc.resample_fourier([1.0, 2.0, 3.0, 4.0], 4)])
+```
+
+Output:
+
+```text
+[1.0, 2.0, 3.0, 4.0]
+```
+
+- **Method:** It sums the Fourier terms of the signal at the new sample times.
+
+### `resample_fourier_u`
+
+- **In plain words:** Does the same as `resample_fourier` and also gives the standard uncertainty of each output.
+
+- **Call:** `resample_fourier_u(x: "Sequence[float]", std_dev: "float | Sequence[float]", nout: "int") -> "tuple[list[float], list[float]]"`
+
+- **Float32 form:** `resample_fourier_u_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `std_dev` | `float | Sequence[float]` | `U` | std dev | valid for the call; see Errors |
+| `nout` | `int` | samples | nout | valid for the call; see Errors |
+
+- **Result:** `tuple[list[float], list[float]]`. The samples and their standard uncertainty, both in `U`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+out, sd = rc.resample_fourier_u([1.0, 2.0, 3.0, 4.0], 0.5, 4)
+print(len(out), len(sd))
+```
+
+Output:
+
+```text
+4 4
+```
+
+- **Method:** It adds the squared Fourier weights to the independent variances.
+
+### `savgol_coeffs_work_len`
+
+- **In plain words:** Gives the work size, in doubles, that `savgol_coeffs` needs.
+
+- **Call:** `savgol_coeffs_work_len(window: "int", degree: "int") -> "int"`
+
+- **Float32 form:** `savgol_coeffs_work_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `window` | `int` | samples | window | valid for the call; see Errors |
+| `degree` | `int` | none | degree | valid for the call; see Errors |
+
+- **Result:** `int`. `window + 6 * (degree + 1) - 1` doubles.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print(rc.savgol_coeffs_work_len(5, 2))
+```
+
+Output:
+
+```text
+23
+```
+
+- **Method:** It counts the normal-equation work space.
+
+### `savgol_filter_work_len`
+
+- **In plain words:** Gives the work size, in doubles, that `savgol_filter` needs.
+
+- **Call:** `savgol_filter_work_len(window: "int", degree: "int") -> "int"`
+
+- **Float32 form:** `savgol_filter_work_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `window` | `int` | samples | window | valid for the call; see Errors |
+| `degree` | `int` | none | degree | valid for the call; see Errors |
+
+- **Result:** `int`. `2 * window + 6 * (degree + 1)` doubles.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print(rc.savgol_filter_work_len(5, 2))
+```
+
+Output:
+
+```text
+28
+```
+
+- **Method:** It adds the window space to the coefficient work space.
+
+### `savgol_coeffs`
+
+- **In plain words:** Gives the weights of a Savitzky-Golay filter: a polynomial fitted to each window.
+
+- **Call:** `savgol_coeffs(window: "int", degree: "int", deriv: "int" = 0, delta: "float" = 1.0) -> "list[float]"`
+
+- **Float32 form:** `savgol_coeffs_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `window` | `int` | samples | window | valid for the call; see Errors |
+| `degree` | `int` | none | degree | valid for the call; see Errors |
+| `deriv` | `int` | none | deriv (optional, default 0) | valid for the call; see Errors |
+| `delta` | `float` | `U` step | delta (optional, default 1.0) | valid for the call; see Errors |
+
+- **Result:** `list[float]`. `window` weights.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print([round(v, 4) for v in rc.savgol_coeffs(5, 2)])
+```
+
+Output:
+
+```text
+[-0.0857, 0.3429, 0.4857, 0.3429, -0.0857]
+```
+
+- **Method:** It solves the least-squares fit of a polynomial of `degree` and reads the `deriv`-th derivative at the window centre.
+
+### `savgol_filter`
+
+- **In plain words:** Smooths a signal, or gives its derivative, with a Savitzky-Golay filter.
+
+- **Call:** `savgol_filter(x: "Sequence[float]", window: "int", degree: "int", deriv: "int" = 0, delta: "float" = 1.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
+
+- **Float32 form:** `savgol_filter_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `window` | `int` | samples | window | valid for the call; see Errors |
+| `degree` | `int` | none | degree | valid for the call; see Errors |
+| `deriv` | `int` | none | deriv (optional, default 0) | valid for the call; see Errors |
+| `delta` | `float` | `U` step | delta (optional, default 1.0) | valid for the call; see Errors |
+| `edge` | `str | int` | none | edge (optional, default 'reflect') | valid for the call; see Errors |
+| `cval` | `float` | `U` | cval (optional, default 0.0) | valid for the call; see Errors |
+
+- **Result:** `list[float]`. `len(x)` samples in `U` (or `U` per `delta` to the power `deriv`).
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print([round(v, 4) for v in rc.savgol_filter([1.0, 2.0, 4.0, 3.0, 5.0], 5, 2)])
+```
+
+Output:
+
+```text
+[1.0, 2.3429, 3.1429, 3.9429, 4.5714]
+```
+
+- **Method:** It applies the weights of `savgol_coeffs`, with `edge` rules at the ends.
+
+### `savgol_filter_u`
+
+- **In plain words:** Does the same as `savgol_filter` and also gives the standard uncertainty of each output.
+
+- **Call:** `savgol_filter_u(x: "Sequence[float]", window: "int", degree: "int", std_dev: "float | Sequence[float]", deriv: "int" = 0, delta: "float" = 1.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "tuple[list[float], list[float]]"`
+
+- **Float32 form:** `savgol_filter_u_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `window` | `int` | samples | window | valid for the call; see Errors |
+| `degree` | `int` | none | degree | valid for the call; see Errors |
+| `std_dev` | `float | Sequence[float]` | `U` | std dev | valid for the call; see Errors |
+| `deriv` | `int` | none | deriv (optional, default 0) | valid for the call; see Errors |
+| `delta` | `float` | `U` step | delta (optional, default 1.0) | valid for the call; see Errors |
+| `edge` | `str | int` | none | edge (optional, default 'reflect') | valid for the call; see Errors |
+| `cval` | `float` | `U` | cval (optional, default 0.0) | valid for the call; see Errors |
+
+- **Result:** `tuple[list[float], list[float]]`. The samples and their standard uncertainty.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+out, sd = rc.savgol_filter_u([1.0, 2.0, 4.0, 3.0, 5.0], 5, 2, 0.1)
+print(all(0 < v < 0.1 for v in sd))
+```
+
+Output:
+
+```text
+True
+```
+
+- **Method:** It adds the squared weights to the independent variances.
+
+### `gaussian_kernel_len`
+
+- **In plain words:** Gives the number of taps of a Gaussian kernel.
+
+- **Call:** `gaussian_kernel_len(sigma: "float", truncate: "float" = 4.0) -> "int"`
+
+- **Float32 form:** `gaussian_kernel_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sigma` | `int` | samples | sigma | valid for the call; see Errors |
+| `truncate` | `float` | none | truncate (optional, default 4.0) | valid for the call; see Errors |
+
+- **Result:** `int`. `2 * floor(truncate * sigma + 0.5) + 1` taps.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print(rc.gaussian_kernel_len(1.0, 2.0))
+```
+
+Output:
+
+```text
+5
+```
+
+- **Method:** It rounds the half width `truncate * sigma`.
+
+### `gaussian_kernel`
+
+- **In plain words:** Gives a sampled Gaussian kernel, or a derivative of it when `order` is above 0.
+
+- **Call:** `gaussian_kernel(sigma: "float", order: "int" = 0, truncate: "float" = 4.0) -> "list[float]"`
+
+- **Float32 form:** `gaussian_kernel_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sigma` | `int` | samples | sigma | valid for the call; see Errors |
+| `order` | `int` | none | order (optional, default 0) | valid for the call; see Errors |
+| `truncate` | `float` | none | truncate (optional, default 4.0) | valid for the call; see Errors |
+
+- **Result:** `list[float]`. The kernel taps; for order 0 they sum to 1.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print([round(v, 4) for v in rc.gaussian_kernel(1.0, 0, 2.0)])
+```
+
+Output:
+
+```text
+[0.0545, 0.2442, 0.4026, 0.2442, 0.0545]
+```
+
+- **Method:** It samples the Gaussian and scales the taps.
+
+### `gaussian_filter_1d`
+
+- **In plain words:** Smooths a signal with a Gaussian of width `sigma` (in samples).
+
+- **Call:** `gaussian_filter_1d(x: "Sequence[float]", sigma: "float", order: "int" = 0, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
+
+- **Float32 form:** `gaussian_filter_1d_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `sigma` | `int` | samples | sigma | valid for the call; see Errors |
+| `order` | `int` | none | order (optional, default 0) | valid for the call; see Errors |
+| `truncate` | `float` | none | truncate (optional, default 4.0) | valid for the call; see Errors |
+| `edge` | `str | int` | none | edge (optional, default 'reflect') | valid for the call; see Errors |
+| `cval` | `float` | `U` | cval (optional, default 0.0) | valid for the call; see Errors |
+
+- **Result:** `list[float]`. `len(x)` samples in `U`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print([round(v, 4) for v in rc.gaussian_filter_1d([1.0, 2.0, 3.0, 2.0, 1.0], 1.0, 0, 2.0)])
+```
+
+Output:
+
+```text
+[1.4077, 1.9455, 2.2936, 1.9455, 1.4077]
+```
+
+- **Method:** It builds the kernel and convolves it with the signal using `edge` rules.
+
+### `gaussian_filter_1d_u`
+
+- **In plain words:** Does the same as `gaussian_filter_1d` and also gives the standard uncertainty of each output.
+
+- **Call:** `gaussian_filter_1d_u(x: "Sequence[float]", sigma: "float", std_dev: "float | Sequence[float]", order: "int" = 0, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "tuple[list[float], list[float]]"`
+
+- **Float32 form:** `gaussian_filter_1d_u_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `sigma` | `int` | samples | sigma | valid for the call; see Errors |
+| `std_dev` | `float | Sequence[float]` | `U` | std dev | valid for the call; see Errors |
+| `order` | `int` | none | order (optional, default 0) | valid for the call; see Errors |
+| `truncate` | `float` | none | truncate (optional, default 4.0) | valid for the call; see Errors |
+| `edge` | `str | int` | none | edge (optional, default 'reflect') | valid for the call; see Errors |
+| `cval` | `float` | `U` | cval (optional, default 0.0) | valid for the call; see Errors |
+
+- **Result:** `tuple[list[float], list[float]]`. The samples and their standard uncertainty.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+out, sd = rc.gaussian_filter_1d_u([1.0, 2.0, 3.0, 2.0, 1.0], 1.0, 0.1, 0, 2.0)
+print(all(0 < v < 0.1 for v in sd))
+```
+
+Output:
+
+```text
+True
+```
+
+- **Method:** It adds the squared kernel weights to the independent variances.
+
+### `gaussian_filter_2d`
+
+- **In plain words:** Smooths a row-major 2-D array with a Gaussian along each axis.
+
+- **Call:** `gaussian_filter_2d(x: "Sequence[float]", shape: "Sequence[int]", sigma: "Sequence[float]", order: "Sequence[int] | None" = None, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
+
+- **Float32 form:** `gaussian_filter_2d_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `shape` | `Sequence[int]` | none | shape | valid for the call; see Errors |
+| `sigma` | `int` | samples | sigma | valid for the call; see Errors |
+| `order` | `float` | none | order (optional, default None) | valid for the call; see Errors |
+| `truncate` | `float` | none | truncate (optional, default 4.0) | valid for the call; see Errors |
+| `edge` | `str | int` | none | edge (optional, default 'reflect') | valid for the call; see Errors |
+| `cval` | `float` | `U` | cval (optional, default 0.0) | valid for the call; see Errors |
+
+- **Result:** `list[float]`. The smoothed array, row-major.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print([round(v, 4) for v in rc.gaussian_filter_2d([1.0] * 12, [3, 4], [1.0, 1.0], None, 2.0)])
+```
+
+Output:
+
+```text
+[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+```
+
+- **Method:** It filters each axis in turn with a 1-D Gaussian.
+
+### `gaussian_filter_3d`
+
+- **In plain words:** Smooths a row-major 3-D array with a Gaussian along each axis.
+
+- **Call:** `gaussian_filter_3d(x: "Sequence[float]", shape: "Sequence[int]", sigma: "Sequence[float]", order: "Sequence[int] | None" = None, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
+
+- **Float32 form:** `gaussian_filter_3d_f32` takes the same arguments. Use `array.array("f")` buffers.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `x` | `Sequence[float]` | `U` | x | valid for the call; see Errors |
+| `shape` | `Sequence[int]` | none | shape | valid for the call; see Errors |
+| `sigma` | `int` | samples | sigma | valid for the call; see Errors |
+| `order` | `float` | none | order (optional, default None) | valid for the call; see Errors |
+| `truncate` | `float` | none | truncate (optional, default 4.0) | valid for the call; see Errors |
+| `edge` | `str | int` | none | edge (optional, default 'reflect') | valid for the call; see Errors |
+| `cval` | `float` | `U` | cval (optional, default 0.0) | valid for the call; see Errors |
+
+- **Result:** `list[float]`. The smoothed array, row-major.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`). Cause: an argument is out of range, a signal is empty or a standard uncertainty is negative. Correct the argument that `error.name` names.
+  - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
+
+- **Example:**
+
+```python
+import pyrmathconv as rc
+
+print([round(v, 4) for v in rc.gaussian_filter_3d([1.0] * 12, [2, 3, 2], [1.0] * 3, None, 2.0)])
+```
+
+Output:
+
+```text
+[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+```
+
+- **Method:** It filters each axis in turn with a 1-D Gaussian.
 
 ### `method_cost`
 
