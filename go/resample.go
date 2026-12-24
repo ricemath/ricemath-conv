@@ -83,7 +83,7 @@ func upfirdnCore[T Float](x, h []T, up, down, delay int, out []T, nOut int) {
 		var acc T
 		for i := lo; i < hi; i++ {
 			if j := t - i*up; j >= 0 && j < len(h) {
-				acc += T(x[i]*h[j])
+				acc += T(x[i] * h[j])
 			}
 		}
 		out[n] = acc
@@ -136,7 +136,7 @@ func upfirdnVar[T Float](h []T, nx, up, down, delay int, stdDev []T, outStd []T,
 			if j := t - i*up; j >= 0 && j < len(h) {
 				c = T(h[j] * stdAtOf(stdDev, i))
 			}
-			acc += T(c*c)
+			acc += T(c * c)
 		}
 		outStd[n] = sqrt(acc)
 	}

@@ -401,7 +401,7 @@ func gaussRunAxis[T Float](src, dst []T, shape [3]int, dim int, sigma T, order u
 			if s := edgeSource(coord+r-t, nAx, edge); s >= 0 {
 				v = src[base+s*stride]
 			}
-			acc += T(kv*v)
+			acc += T(kv * v)
 		}
 		dst[o] = acc
 	}
