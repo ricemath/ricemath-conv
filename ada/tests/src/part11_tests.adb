@@ -70,8 +70,8 @@ package body Part11_Tests is
       return Result;
    end Rows;
 
-   function Cell (Row : Fixture.String_Vectors.Vector; I : Natural)
-      return String
+   function Cell
+     (Row : Fixture.String_Vectors.Vector; I : Natural) return String
    is (Row.Element (I + 1));
 
    procedure Close (A, B : RT.Real_Array; Tol : Long_Float; Name : String) is
@@ -107,12 +107,16 @@ package body Part11_Tests is
    begin
       for C of Rows (Resample_File, "upfirdn") loop
          declare
-            E   : constant RT.Real_Array := List (Cell (C, 7));
+            E     : constant RT.Real_Array := List (Cell (C, 7));
             Out_A : RT.Real_Array := Zeros (E'Length);
          begin
             R.Upfirdn
-              (List (Cell (C, 5)), List (Cell (C, 6)), Whole (Cell (C, 2)),
-               Whole (Cell (C, 3)), Out_A, Res);
+              (List (Cell (C, 5)),
+               List (Cell (C, 6)),
+               Whole (Cell (C, 2)),
+               Whole (Cell (C, 3)),
+               Out_A,
+               Res);
             Good (Res, "upfirdn");
             Close (Out_A, E, 0.0, "upfirdn");
          end;
@@ -124,8 +128,10 @@ package body Part11_Tests is
          begin
             Res :=
               R.Upfirdn_Len
-                (Whole (P (P'First .. K - 1)), Whole (P (K + 1 .. P'Last)),
-                 Whole (Cell (C, 2)), Whole (Cell (C, 3)));
+                (Whole (P (P'First .. K - 1)),
+                 Whole (P (K + 1 .. P'Last)),
+                 Whole (Cell (C, 2)),
+                 Whole (Cell (C, 3)));
             Assert (Res.Ok and then Res.Value = Whole (Cell (C, 7)), "len");
          end;
       end loop;
@@ -144,25 +150,31 @@ package body Part11_Tests is
       end loop;
       for C of Rows (Resample_File, "resample_poly") loop
          declare
-            E   : constant RT.Real_Array := List (Cell (C, 7));
+            E     : constant RT.Real_Array := List (Cell (C, 7));
             Out_A : RT.Real_Array := Zeros (E'Length);
          begin
             R.Resample_Poly
-              (List (Cell (C, 5)), Whole (Cell (C, 2)), Whole (Cell (C, 3)),
-               List (Cell (C, 6)), Out_A, Res);
+              (List (Cell (C, 5)),
+               Whole (Cell (C, 2)),
+               Whole (Cell (C, 3)),
+               List (Cell (C, 6)),
+               Out_A,
+               Res);
             Good (Res, "resample_poly");
             Close (Out_A, E, 1.0e-13 * Num (Cell (C, 8)), "resample_poly");
          end;
       end loop;
       for C of Rows (Resample_File, "resample_fourier") loop
          declare
-            E   : constant RT.Real_Array := List (Cell (C, 7));
+            E     : constant RT.Real_Array := List (Cell (C, 7));
             Out_A : RT.Real_Array := Zeros (E'Length);
          begin
             R.Resample_Fourier (List (Cell (C, 5)), Out_A, Res);
             Good (Res, "resample_fourier");
             Close
-              (Out_A, E, 1.0e-13 * Long_Float'Max (Num (Cell (C, 8)), 1.0),
+              (Out_A,
+               E,
+               1.0e-13 * Long_Float'Max (Num (Cell (C, 8)), 1.0),
                "resample_fourier");
          end;
       end loop;
@@ -176,14 +188,17 @@ package body Part11_Tests is
    begin
       for C of Rows (Resample_File, "kaiser_lowpass") loop
          declare
-            P   : constant String := Cell (C, 4);
-            K   : constant Natural := Ada.Strings.Fixed.Index (P, ",");
-            E   : constant RT.Real_Array := List (Cell (C, 7));
-            H   : RT.Real_Array := Zeros (E'Length);
+            P : constant String := Cell (C, 4);
+            K : constant Natural := Ada.Strings.Fixed.Index (P, ",");
+            E : constant RT.Real_Array := List (Cell (C, 7));
+            H : RT.Real_Array := Zeros (E'Length);
          begin
             R.Kaiser_Lowpass
-              (Whole (Cell (C, 2)), Whole (Cell (C, 3)),
-               Whole (P (P'First .. K - 1)), Num (P (K + 1 .. P'Last)), H,
+              (Whole (Cell (C, 2)),
+               Whole (Cell (C, 3)),
+               Whole (P (P'First .. K - 1)),
+               Num (P (K + 1 .. P'Last)),
+               H,
                Res);
             Good (Res, "kaiser_lowpass");
             Close (H, E, 1.0e-14, "kaiser_lowpass");
@@ -191,16 +206,21 @@ package body Part11_Tests is
       end loop;
       for C of Rows (Resample_File, "resample_poly_kaiser") loop
          declare
-            P   : constant String := Cell (C, 4);
-            K   : constant Natural := Ada.Strings.Fixed.Index (P, ",");
-            E   : constant RT.Real_Array := List (Cell (C, 7));
+            P     : constant String := Cell (C, 4);
+            K     : constant Natural := Ada.Strings.Fixed.Index (P, ",");
+            E     : constant RT.Real_Array := List (Cell (C, 7));
             Out_A : RT.Real_Array := Zeros (E'Length);
-            F   : RT.Real_Array := Zeros (400);
+            F     : RT.Real_Array := Zeros (400);
          begin
             R.Resample_Poly_Kaiser
-              (List (Cell (C, 5)), Whole (Cell (C, 2)), Whole (Cell (C, 3)),
-               Whole (P (P'First .. K - 1)), Num (P (K + 1 .. P'Last)), Out_A,
-               F, Res);
+              (List (Cell (C, 5)),
+               Whole (Cell (C, 2)),
+               Whole (Cell (C, 3)),
+               Whole (P (P'First .. K - 1)),
+               Num (P (K + 1 .. P'Last)),
+               Out_A,
+               F,
+               Res);
             Good (Res, "resample_poly_kaiser");
             Close
               (Out_A, E, 1.0e-13 * Num (Cell (C, 8)), "resample_poly_kaiser");
@@ -208,35 +228,47 @@ package body Part11_Tests is
       end loop;
       for C of Rows (Resample_File, "upfirdn_u") loop
          declare
-            E   : constant RT.Real_Array := List (Cell (C, 7));
+            E     : constant RT.Real_Array := List (Cell (C, 7));
             Out_A : RT.Real_Array := Zeros (E'Length);
-            Std : RT.Real_Array := Zeros (E'Length);
+            Std   : RT.Real_Array := Zeros (E'Length);
          begin
             R.Upfirdn_U
-              (List (Cell (C, 5)), List (Cell (C, 6)), List (Cell (C, 4)),
-               Whole (Cell (C, 2)), Whole (Cell (C, 3)), Out_A, Std, Res);
+              (List (Cell (C, 5)),
+               List (Cell (C, 6)),
+               List (Cell (C, 4)),
+               Whole (Cell (C, 2)),
+               Whole (Cell (C, 3)),
+               Out_A,
+               Std,
+               Res);
             Good (Res, "upfirdn_u");
             Close (Std, E, 1.0e-13, "upfirdn_u");
          end;
       end loop;
       for C of Rows (Resample_File, "resample_poly_u") loop
          declare
-            E   : constant RT.Real_Array := List (Cell (C, 7));
+            E     : constant RT.Real_Array := List (Cell (C, 7));
             Out_A : RT.Real_Array := Zeros (E'Length);
-            Std : RT.Real_Array := Zeros (E'Length);
+            Std   : RT.Real_Array := Zeros (E'Length);
          begin
             R.Resample_Poly_U
-              (List (Cell (C, 5)), Whole (Cell (C, 2)), Whole (Cell (C, 3)),
-               List (Cell (C, 6)), List (Cell (C, 4)), Out_A, Std, Res);
+              (List (Cell (C, 5)),
+               Whole (Cell (C, 2)),
+               Whole (Cell (C, 3)),
+               List (Cell (C, 6)),
+               List (Cell (C, 4)),
+               Out_A,
+               Std,
+               Res);
             Good (Res, "resample_poly_u");
             Close (Std, E, 1.0e-14, "resample_poly_u");
          end;
       end loop;
       for C of Rows (Resample_File, "resample_fourier_u") loop
          declare
-            E   : constant RT.Real_Array := List (Cell (C, 7));
+            E     : constant RT.Real_Array := List (Cell (C, 7));
             Out_A : RT.Real_Array := Zeros (E'Length);
-            Std : RT.Real_Array := Zeros (E'Length);
+            Std   : RT.Real_Array := Zeros (E'Length);
          begin
             R.Resample_Fourier_U
               (List (Cell (C, 5)), List (Cell (C, 4)), Out_A, Std, Res);
@@ -247,9 +279,12 @@ package body Part11_Tests is
    end Test_Resample_Kaiser_U;
 
    function Edge_Of (Name : String) return S.Edge
-   is (if Name = "reflect" then S.Reflect
-       elsif Name = "nearest" then S.Nearest
-       elsif Name = "constant" then S.Constant_Edge
+   is (if Name = "reflect"
+       then S.Reflect
+       elsif Name = "nearest"
+       then S.Nearest
+       elsif Name = "constant"
+       then S.Constant_Edge
        else S.Periodic);
 
    function Spec_Of (C : Fixture.String_Vectors.Vector) return S.Savgol_Spec
@@ -269,22 +304,25 @@ package body Part11_Tests is
             K : RT.Real_Array := Zeros (E'Length);
          begin
             S.Savgol_Coeffs
-              (Whole (Cell (C, 2)), Whole (Cell (C, 3)), Whole (Cell (C, 4)),
-               Num (Cell (C, 5)), K, Work, Res);
+              (Whole (Cell (C, 2)),
+               Whole (Cell (C, 3)),
+               Whole (Cell (C, 4)),
+               Num (Cell (C, 5)),
+               K,
+               Work,
+               Res);
             Good (Res, "savgol_coeffs");
             Close (K, E, 1.0e-13, "savgol_coeffs");
          end;
       end loop;
       for C of Rows (Smoothing_File, "savgol_coeffs_work_len") loop
          Res :=
-           S.Savgol_Coeffs_Work_Len
-             (Whole (Cell (C, 2)), Whole (Cell (C, 3)));
+           S.Savgol_Coeffs_Work_Len (Whole (Cell (C, 2)), Whole (Cell (C, 3)));
          Assert (Res.Ok and then Res.Value = Whole (Cell (C, 9)), "work len");
       end loop;
       for C of Rows (Smoothing_File, "savgol_filter_work_len") loop
          Res :=
-           S.Savgol_Filter_Work_Len
-             (Whole (Cell (C, 2)), Whole (Cell (C, 3)));
+           S.Savgol_Filter_Work_Len (Whole (Cell (C, 2)), Whole (Cell (C, 3)));
          Assert (Res.Ok and then Res.Value = Whole (Cell (C, 9)), "work len");
       end loop;
       for C of Rows (Smoothing_File, "savgol_filter") loop
@@ -293,8 +331,13 @@ package body Part11_Tests is
             O : RT.Real_Array := Zeros (E'Length);
          begin
             S.Savgol_Filter
-              (List (Cell (C, 7)), Spec_Of (C), Edge_Of (Cell (C, 6)), 0.0, O,
-               Work, Res);
+              (List (Cell (C, 7)),
+               Spec_Of (C),
+               Edge_Of (Cell (C, 6)),
+               0.0,
+               O,
+               Work,
+               Res);
             Good (Res, "savgol_filter");
             Close (O, E, 1.0e-12, "savgol_filter");
          end;
@@ -306,8 +349,15 @@ package body Part11_Tests is
             Std : RT.Real_Array := Zeros (E'Length);
          begin
             S.Savgol_Filter_U
-              (List (Cell (C, 7)), Spec_Of (C), Edge_Of (Cell (C, 6)), 0.0,
-               List (Cell (C, 8)), O, Std, Work, Res);
+              (List (Cell (C, 7)),
+               Spec_Of (C),
+               Edge_Of (Cell (C, 6)),
+               0.0,
+               List (Cell (C, 8)),
+               O,
+               Std,
+               Work,
+               Res);
             Good (Res, "savgol_filter_u");
             Close (Std, E, 1.0e-13, "savgol_filter_u");
          end;
@@ -324,7 +374,10 @@ package body Part11_Tests is
             K : RT.Real_Array := Zeros (E'Length);
          begin
             S.Gaussian_Kernel
-              (Num (Cell (C, 2)), Whole (Cell (C, 3)), Num (Cell (C, 4)), K,
+              (Num (Cell (C, 2)),
+               Whole (Cell (C, 3)),
+               Num (Cell (C, 4)),
+               K,
                Res);
             Good (Res, "gaussian_kernel");
             Close (K, E, 1.0e-14, "gaussian_kernel");
@@ -342,8 +395,15 @@ package body Part11_Tests is
             K : RT.Real_Array := Zeros (64);
          begin
             S.Gaussian_Filter_1d
-              (List (Cell (C, 7)), Num (Cell (C, 2)), Whole (Cell (C, 3)),
-               Num (Cell (C, 4)), Edge_Of (Cell (C, 6)), 0.0, K, O, Res);
+              (List (Cell (C, 7)),
+               Num (Cell (C, 2)),
+               Whole (Cell (C, 3)),
+               Num (Cell (C, 4)),
+               Edge_Of (Cell (C, 6)),
+               0.0,
+               K,
+               O,
+               Res);
             Good (Res, "gaussian_filter_1d");
             Close (O, E, 1.0e-13, "gaussian_filter_1d");
          end;
@@ -355,12 +415,21 @@ package body Part11_Tests is
             Std : RT.Real_Array := Zeros (E'Length);
             K   : RT.Real_Array := Zeros (64);
             Sp  : constant S.Gaussian_Spec :=
-              (Dims => 1, Sigma => [Num (Cell (C, 2))],
-               Order => [Whole (Cell (C, 3))], Truncate => Num (Cell (C, 4)));
+              (Dims     => 1,
+               Sigma    => [Num (Cell (C, 2))],
+               Order    => [Whole (Cell (C, 3))],
+               Truncate => Num (Cell (C, 4)));
          begin
             S.Gaussian_Filter_1d_U
-              (List (Cell (C, 7)), Sp, Edge_Of (Cell (C, 6)), 0.0,
-               List (Cell (C, 8)), K, O, Std, Res);
+              (List (Cell (C, 7)),
+               Sp,
+               Edge_Of (Cell (C, 6)),
+               0.0,
+               List (Cell (C, 8)),
+               K,
+               O,
+               Std,
+               Res);
             Good (Res, "gaussian_filter_1d_u");
             Close (Std, E, 1.0e-13, "gaussian_filter_1d_u");
          end;
@@ -389,9 +458,10 @@ package body Part11_Tests is
       end Part;
    begin
       for Fn in 2 .. 3 loop
-         for C of Rows (Smoothing_File,
-                        (if Fn = 2 then "gaussian_filter_2d"
-                         else "gaussian_filter_3d"))
+         for C of
+           Rows
+             (Smoothing_File,
+              (if Fn = 2 then "gaussian_filter_2d" else "gaussian_filter_3d"))
          loop
             declare
                Aux   : constant String := Cell (C, 8);
@@ -412,12 +482,29 @@ package body Part11_Tests is
                Sp.Truncate := Num (Part (Aux, 4));
                if Fn = 2 then
                   S.Gaussian_Filter_2d
-                    (X, Size (Shape (0)), Size (Shape (1)), Sp,
-                     Edge_Of (Cell (C, 6)), 0.0, K, W, O, Res);
+                    (X,
+                     Size (Shape (0)),
+                     Size (Shape (1)),
+                     Sp,
+                     Edge_Of (Cell (C, 6)),
+                     0.0,
+                     K,
+                     W,
+                     O,
+                     Res);
                else
                   S.Gaussian_Filter_3d
-                    (X, Size (Shape (0)), Size (Shape (1)), Size (Shape (2)),
-                     Sp, Edge_Of (Cell (C, 6)), 0.0, K, W, O, Res);
+                    (X,
+                     Size (Shape (0)),
+                     Size (Shape (1)),
+                     Size (Shape (2)),
+                     Sp,
+                     Edge_Of (Cell (C, 6)),
+                     0.0,
+                     K,
+                     W,
+                     O,
+                     Res);
                end if;
                Good (Res, "gaussian nd");
                Close (O, E, 1.0e-13, "gaussian nd");
@@ -446,12 +533,22 @@ package body Part11_Tests is
       R.Upfirdn_U (Two, One, [1.0, 1.0, 1.0], 1, 1, O, K, Res);
       Is_Invalid (Res, "std_dev");
       S.Savgol_Filter
-        (Two, (Window => 6, Degree => 3, Deriv => 0, Spacing => 1.0),
-         S.Reflect, 0.0, O, Work, Res);
+        (Two,
+         (Window => 6, Degree => 3, Deriv => 0, Spacing => 1.0),
+         S.Reflect,
+         0.0,
+         O,
+         Work,
+         Res);
       Is_Invalid (Res, "window");
       S.Savgol_Filter
-        (Two, (Window => 5, Degree => 2, Deriv => 0, Spacing => 1.0),
-         S.Polynomial, 0.0, O, Work, Res);
+        (Two,
+         (Window => 5, Degree => 2, Deriv => 0, Spacing => 1.0),
+         S.Polynomial,
+         0.0,
+         O,
+         Work,
+         Res);
       Is_Invalid (Res, "x");
       S.Gaussian_Kernel (0.0, 0, 3.0, K, Res);
       Is_Invalid (Res, "sigma");
