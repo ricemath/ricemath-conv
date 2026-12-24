@@ -325,7 +325,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         if name.endswith("_f32") or name == "error_kind":
             continue
         if name in PENDING:
-            skipped.append(name)
             continue
         params = signature.split(", ")
         if len(re.findall(r"\*", signature)) != 2 or "const " in signature:
