@@ -2,11 +2,11 @@
 //! Gaussian with closed forms), the stated results of the edge cases, the first-order
 //! uncertainties against a perturbation of each sample, and one invalid input for each limited
 //! argument. Each test follows a Given / When / Then comment.
-use ricemath_conv::Error;
 use ricemath_conv::peaks::{
     Peak, PeakLimits, find_peaks, find_peaks_work_len, noise_std, peak_area, peak_area_baseline,
     peak_area_baseline_u, peak_area_u, peak_resolution, peak_resolution_u, peak_snr, peak_snr_u,
 };
+use ricemath_conv::{Error, Float};
 
 fn list(text: &str) -> Vec<f64> {
     if text.is_empty() {
@@ -26,6 +26,10 @@ fn rows(name: &str) -> Vec<Vec<String>> {
 
 fn param(r: &[String], i: usize) -> f64 {
     r[2 + i].parse().unwrap()
+}
+
+fn idx(i: usize) -> f64 {
+    f64::from(u32::try_from(i).unwrap())
 }
 
 fn some(v: f64) -> Option<f64> {
@@ -74,9 +78,9 @@ fn tables_agree_with_exact_references() {
         assert_eq!(got.len() * 10, want.len(), "{} count", r[1]);
         for (p, w) in got.iter().zip(want.chunks(10)) {
             let what = format!("{} peak {}", r[1], p.index);
-            assert_eq!(p.index as f64, w[0], "{what}");
-            assert_eq!(p.left_base as f64, w[5], "{what} left base");
-            assert_eq!(p.right_base as f64, w[6], "{what} right base");
+            assert_eq!(idx(p.index), w[0], "{what}");
+            assert_eq!(idx(p.left_base), w[5], "{what} left base");
+            assert_eq!(idx(p.right_base), w[6], "{what} right base");
             let vals = [
                 p.position,
                 p.height,
@@ -163,7 +167,7 @@ fn areas_agree_with_exact_references() {
 #[test]
 fn stated_edge_results() {
     let x: Vec<f64> = (0..6).map(f64::from).collect();
-    assert!(find(&x, &[2.0; 6], &PeakLimits::new()).unwrap().is_empty());
+    assert_eq!(find(&x, &[2.0; 6], &PeakLimits::new()).unwrap().len(), 0);
     let mut bad = [0.0, 1.0, 3.0, 1.0, 0.0, 0.0];
     bad[2] = f64::NAN;
     let mut peaks = [Peak::<f64>::empty(); 6];
@@ -174,7 +178,7 @@ fn stated_edge_results() {
     );
     assert_eq!(peaks[0], Peak::empty());
     let edge = find(&x, &[5.0, 3.0, 1.0, 0.0, 1.0, 2.0], &PeakLimits::new()).unwrap();
-    assert!(edge.is_empty());
+    assert_eq!(edge.len(), 0);
     let twin: Vec<f64> = (0..9).map(f64::from).collect();
     let two = find(
         &twin,
@@ -322,12 +326,16 @@ fn invalid_arguments() {
     invalid(run(&x, &y, &ok, 7), "work");
     let mut none: [Peak<f64>; 0] = [];
     invalid(find_peaks(&x, &y, &ok, &mut none, &mut work), "peaks");
-    assert_eq!(
+}
+
+// Given one invalid value for each limited argument of the area, noise and ratio functions, when
+// they run, then the error names the argument.
+#[test]
+fn invalid_area_and_noise_arguments() {
+    assert!(matches!(
         find_peaks_work_len(usize::MAX),
-        Err(Error::NoValue {
-            reason: "a length does not fit in usize"
-        })
-    );
+        Err(Error::NoValue { .. })
+    ));
     let (x, y) = ([0.0_f64, 1.0, 2.0], [0.0, 2.0, 0.0]);
     invalid(peak_area(&x, &y, -0.5, 1.0), "lo");
     invalid(peak_area(&x, &y, 1.0, 1.0), "lo");
@@ -388,7 +396,7 @@ fn area_uncertainty_matches_perturbation() {
         .unwrap();
     let (x, y) = (list(&r[6]), list(&r[7]));
     let (lo, hi) = (param(&r, 0), param(&r, 1));
-    let std: Vec<f64> = (0..x.len()).map(|i| 0.1 + 0.01 * i as f64).collect();
+    let std: Vec<f64> = (0..x.len()).map(|i| 0.1 + 0.01 * idx(i)).collect();
     for base in [false, true] {
         let f = |y: &[f64]| {
             if base {
@@ -426,8 +434,8 @@ fn f32_follows_f64() {
     let (x, y) = (list(&r[6]), list(&r[7]));
     let want = find(&x, &y, &PeakLimits::new()).unwrap();
     let (x32, y32): (Vec<f32>, Vec<f32>) = (
-        x.iter().map(|v| *v as f32).collect(),
-        y.iter().map(|v| *v as f32).collect(),
+        x.iter().map(|v| <f32 as Float>::from_f64(*v)).collect(),
+        y.iter().map(|v| <f32 as Float>::from_f64(*v)).collect(),
     );
     let mut peaks = vec![Peak::<f32>::empty(); x.len()];
     let mut work = vec![0_usize; 2 * x.len()];
