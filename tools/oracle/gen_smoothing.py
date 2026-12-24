@@ -159,14 +159,14 @@ def gauss_rows() -> list[Row]:
              (Fraction(5, 2), 2, Fraction(4)), (Fraction(1, 4), 0, Fraction(4))]
     for c, (sig, order, trunc) in enumerate(cases):
         par = (float(sig), order, float(trunc), 0)
-        out.append(Row("gaussian_kernel", f"k{c}", par, "-", None, "-",
-                       gauss_kernel(sig, order, trunc)))
-        out.append(Row("gaussian_kernel_len", f"n{c}", par, "-", None, "-",
-                       [2 * math.ceil(trunc * sig) + 1]))
+        out.extend((
+            Row("gaussian_kernel", f"k{c}", par, "-", None, "-", gauss_kernel(sig, order, trunc)),
+            Row("gaussian_kernel_len", f"n{c}", par, "-", None, "-",
+                [2 * math.ceil(trunc * sig) + 1])))
     mi = 0
     for mode in MODES:
-        for sig, order, trunc in [(Fraction(1), 0, Fraction(3)), (Fraction(3, 2), 1, Fraction(3)),
-                                  (Fraction(1), 2, Fraction(4))]:
+        for sig, order, trunc in ((Fraction(1), 0, Fraction(3)), (Fraction(3, 2), 1, Fraction(3)),
+                                  (Fraction(1), 2, Fraction(4))):
             n = 9 + mi
             x = signal(90 + mi, n)
             ker = gauss_kernel(sig, order, trunc)
@@ -219,10 +219,11 @@ def nd_rows() -> list[Row]:
     return out
 
 
-def rows() -> list[str]:
-    """Build every line."""
+def all_lines() -> list[str]:
+    """Text of every reference row, built at 60 digits."""
     with mpmath.workdps(60):
-        return [r.line() for r in sg_rows() + gauss_rows() + nd_rows()]
+        found = (*sg_rows(), *gauss_rows(), *nd_rows())
+        return [r.line() for r in found]
 
 
 if __name__ == "__main__":
@@ -234,4 +235,4 @@ if __name__ == "__main__":
             "# O: exact Fraction Savitzky-Golay weights; mpmath 60-digit Gaussian kernels.\n"
             f"# {COLUMNS}\n")
     path = ROOT / "tests" / "data" / "smoothing.tsv"
-    path.write_text(head + "\n".join(rows()) + "\n", encoding="utf-8")
+    path.write_text(head + "\n".join(all_lines()) + "\n", encoding="utf-8")
