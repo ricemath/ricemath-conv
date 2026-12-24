@@ -1771,6 +1771,7 @@ code 0, taps 9
 ### `upfirdn`
 
 - **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
 - **Call:**
 
   ```c
@@ -1803,6 +1804,7 @@ code 0, 4 values: 1 1 2 2
 ### `upfirdn_u`
 
 - **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
 - **Call:**
 
   ```c
@@ -1833,6 +1835,7 @@ code 0, 4 values, first std 0.5
 ### `kaiser_lowpass`
 
 - **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
 - **Call:**
 
   ```c
@@ -1860,6 +1863,7 @@ code 0, taps 17, centre 1
 ### `resample_poly`
 
 - **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
 - **Call:**
 
   ```c
@@ -1892,6 +1896,7 @@ code 0, 6 values: 1 0 2 0 3 0
 ### `resample_poly_u`
 
 - **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
 - **Call:**
 
   ```c
@@ -1922,6 +1927,7 @@ code 0, 6 values, first std 0.25
 ### `resample_poly_kaiser`
 
 - **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
 - **Call:**
 
   ```c
@@ -1950,6 +1956,7 @@ code 0, 3 values, 3 filter taps
 ### `resample_fourier`
 
 - **In plain words:** Resamples a periodic signal to a new length.
+
 - **Call:**
 
   ```c
@@ -1981,6 +1988,7 @@ code 0, 4 values: 1 1 1 1
 ### `resample_fourier_u`
 
 - **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
 - **Call:**
 
   ```c
@@ -2010,6 +2018,7 @@ code 0, 4 values, first std 0
 ### `savgol_coeffs`
 
 - **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
 - **Call:**
 
   ```c
@@ -2040,6 +2049,7 @@ code 0, 5 weights: -0.0857143 0.342857 0.485714 0.342857 -0.0857143
 ### `savgol_filter`
 
 - **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
 - **Call:**
 
   ```c
@@ -2068,6 +2078,7 @@ code 0, 5 values, first 2
 ### `savgol_filter_u`
 
 - **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
 - **Call:**
 
   ```c
@@ -2097,6 +2108,7 @@ code 0, 5 values, first std 0
 ### `gaussian_kernel`
 
 - **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
 - **Call:**
 
   ```c
@@ -2124,6 +2136,7 @@ code 0, 9 taps, centre 0.3989
 ### `gaussian_filter_1d`
 
 - **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
 - **Call:**
 
   ```c
@@ -2152,6 +2165,7 @@ code 0, 5 values, first 3.0000
 ### `gaussian_filter_1d_u`
 
 - **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
 - **Call:**
 
   ```c
