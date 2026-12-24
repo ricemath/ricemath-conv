@@ -15,15 +15,7 @@ public static unsafe partial class Conv
         return checked((long)count);
     }
 
-    private static void NeedAxes(ReadOnlySpan<double> sigma, int axes)
-    {
-        if (sigma.Length != axes)
-        {
-            throw new ArgumentException($"The sigma needs {axes} values.", nameof(sigma));
-        }
-    }
-
-    private static void NeedAxes(ReadOnlySpan<float> sigma, int axes)
+    private static void NeedAxes<T>(ReadOnlySpan<T> sigma, int axes)
     {
         if (sigma.Length != axes)
         {

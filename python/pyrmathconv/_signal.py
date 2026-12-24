@@ -51,10 +51,6 @@ def _call(base: str, *, single: bool, args: list[Any]) -> int:
     return written.value
 
 
-def _len(base: str, *, single: bool, args: list[Any]) -> int:
-    return _call(base, single=single, args=args)
-
-
 def _num(value: float, single: bool) -> Any:
     return _sample(single=single)(value)
 
@@ -88,7 +84,7 @@ def _work(count: int) -> Any:
 
 def upfirdn_len_impl(single: bool, nx: int, nh: int, up: int, down: int) -> int:
     """Length of the upfirdn output."""
-    return _len("upfirdn_len", single=single, args=[*_z(nx, nh, up, down)])
+    return _call("upfirdn_len", single=single, args=[*_z(nx, nh, up, down)])
 
 
 def upfirdn_impl(
@@ -135,12 +131,12 @@ def upfirdn_u_impl(
 
 def resample_poly_len_impl(single: bool, nx: int, up: int, down: int) -> int:
     """Length of the resampled signal."""
-    return _len("resample_poly_len", single=single, args=[*_z(nx, up, down)])
+    return _call("resample_poly_len", single=single, args=[*_z(nx, up, down)])
 
 
 def kaiser_filter_len_impl(single: bool, up: int, down: int, half_width: int) -> int:
     """Length of the Kaiser filter."""
-    return _len("kaiser_filter_len", single=single, args=[*_z(up, down, half_width)])
+    return _call("kaiser_filter_len", single=single, args=[*_z(up, down, half_width)])
 
 
 def kaiser_lowpass_impl(
@@ -244,12 +240,12 @@ def resample_fourier_u_impl(
 
 def savgol_coeffs_work_len_impl(single: bool, window: int, degree: int) -> int:
     """Work size, in doubles, for `savgol_coeffs`."""
-    return _len("savgol_coeffs_work_len", single=single, args=[*_z(window, degree)])
+    return _call("savgol_coeffs_work_len", single=single, args=[*_z(window, degree)])
 
 
 def savgol_filter_work_len_impl(single: bool, window: int, degree: int) -> int:
     """Work size, in doubles, for `savgol_filter`."""
-    return _len("savgol_filter_work_len", single=single, args=[*_z(window, degree)])
+    return _call("savgol_filter_work_len", single=single, args=[*_z(window, degree)])
 
 
 def savgol_coeffs_impl(
@@ -335,7 +331,7 @@ def savgol_filter_u_impl(
 
 def gaussian_kernel_len_impl(single: bool, sigma: float, truncate: float = 4.0) -> int:
     """Length of the Gaussian kernel."""
-    return _len(
+    return _call(
         "gaussian_kernel_len",
         single=single,
         args=[_num(sigma, single), _num(truncate, single)],
