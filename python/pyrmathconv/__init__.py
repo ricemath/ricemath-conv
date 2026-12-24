@@ -29,6 +29,7 @@ from pyrmathconv._functions import Complex as Complex
 from pyrmathconv._functions import Method as Method
 from pyrmathconv._functions import Mode as Mode
 from pyrmathconv._native import LibraryNotFoundError as LibraryNotFoundError
+from pyrmathconv._signal import SIGNAL
 
 try:
     # Imported by name at run time: the compiled module has no source for static checkers.
@@ -65,10 +66,13 @@ globals().update(_extended)
 if _native_pyo3 is not None:
     for _name, _function in _extended.items():
         setattr(_native_pyo3, _name, _function)
+# Resampling and smoothing use the C library through ctypes in both builds.
+globals().update(SIGNAL)
 __version__ = (_native.load().rm_conv_version() or b"").decode()
 # The functions are bound at run time; __init__.pyi declares them and the literal __all__.
 globals()["__all__"] = [
     *_extended,
+    *SIGNAL,
     "Complex",
     "ConvError",
     "InvalidInputError",
