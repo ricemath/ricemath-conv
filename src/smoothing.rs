@@ -190,7 +190,15 @@ fn derivs(beta: &[f64], d: usize, q: f64, dk: &mut [f64], rows: &mut [f64]) {
 
 /// Writes the `w` weights `c_j` (`j = -m ..= m`, `coef[t]` is offset `t - m`) for the derivative
 /// of order `d` at the offset `q`. `work` holds `6 (p + 1)` values.
-fn sg_weights(w: usize, p: usize, d: usize, delta: f64, q: f64, coef: &mut [f64], work: &mut [f64]) {
+fn sg_weights(
+    w: usize,
+    p: usize,
+    d: usize,
+    delta: f64,
+    q: f64,
+    coef: &mut [f64],
+    work: &mut [f64],
+) {
     let (beta, rest) = work.split_at_mut(p + 1);
     let (nrm, rest) = rest.split_at_mut(p + 1);
     let (dk, rows) = rest.split_at_mut(p + 1);
@@ -359,14 +367,22 @@ fn sg_core<T: Float>(
     out_std: &mut [T],
     work: &mut [f64],
 ) -> Result<usize, Error> {
-    let SavgolSpec { window: w, degree: p, deriv: d, delta } = *spec;
+    let SavgolSpec {
+        window: w,
+        degree: p,
+        deriv: d,
+        delta,
+    } = *spec;
     check_sg(w, p, d)?;
     check_delta(delta)?;
     let n = x.len();
     not_empty("x", n)?;
     let nn = to_isize(n)?;
     if edge == Edge::Polynomial && n < w {
-        return Err(invalid("x", "must have at least window samples for the polynomial edge"));
+        return Err(invalid(
+            "x",
+            "must have at least window samples for the polynomial edge",
+        ));
     }
     at_least("out", out.len(), n)?;
     at_least("work", work.len(), savgol_filter_work_len(w, p)?)?;
@@ -379,7 +395,15 @@ fn sg_core<T: Float>(
     for (i, o) in out.iter_mut().enumerate().take(n) {
         let (taps, first): (&[f64], isize) = if edge == Edge::Polynomial && (i < m || i + m >= n) {
             let s0 = if i < m { 0 } else { n - w };
-            sg_weights(w, p, d, dl, index_f64(i) - index_f64(s0 + m), end_w, scratch);
+            sg_weights(
+                w,
+                p,
+                d,
+                dl,
+                index_f64(i) - index_f64(s0 + m),
+                end_w,
+                scratch,
+            );
             (&*end_w, signed(s0, 0))
         } else {
             (&*central, signed(i, m))
@@ -387,7 +411,9 @@ fn sg_core<T: Float>(
         let src = |t: usize| source(first + signed(t, 0), nn, edge);
         let mut acc = 0.0;
         for (t, c) in taps.iter().enumerate() {
-            let v = src(t).and_then(|s| x.get(s)).map_or(cval.to_f64(), |v| v.to_f64());
+            let v = src(t)
+                .and_then(|s| x.get(s))
+                .map_or(cval.to_f64(), |v| v.to_f64());
             acc += *c * v;
         }
         *o = T::from_f64(acc);
@@ -600,7 +626,7 @@ pub fn gaussian_kernel<T: Float>(
 /// One pass of the kernel along one axis of a 3-index array.
 struct Axis<T> {
     shape: [usize; 3],
-    axis: usize,
+    dim: usize,
     sigma: T,
     order: usize,
     truncate: T,
@@ -608,14 +634,19 @@ struct Axis<T> {
     cval: T,
 }
 
-fn run_axis<T: Float>(src: &[T], dst: &mut [T], ax: &Axis<T>, kernel: &mut [T]) -> Result<(), Error> {
+fn run_axis<T: Float>(
+    src: &[T],
+    dst: &mut [T],
+    ax: &Axis<T>,
+    kernel: &mut [T],
+) -> Result<(), Error> {
     let len = gaussian_kernel_len(ax.sigma, ax.truncate)?;
     let (kernel, _) = kernel
         .split_at_mut_checked(len)
         .ok_or_else(|| invalid("kernel", "the slice is too short (see the length helper)"))?;
     gaussian_kernel(ax.sigma, ax.order, ax.truncate, kernel)?;
-    let n_ax = ax.shape.get(ax.axis).copied().unwrap_or(1);
-    let stride: usize = ax.shape.iter().skip(ax.axis + 1).product();
+    let n_ax = ax.shape.get(ax.dim).copied().unwrap_or(1);
+    let stride: usize = ax.shape.iter().skip(ax.dim + 1).product();
     let nn = to_isize(n_ax)?;
     let r = len / 2;
     for (o, d) in dst.iter_mut().enumerate() {
@@ -680,7 +711,15 @@ pub fn gaussian_filter_1d<T: Float>(
     not_empty("x", n)?;
     check_gauss_edge(edge)?;
     at_least("out", out.len(), n)?;
-    let ax = Axis { shape: [1, 1, n], axis: 2, sigma, order, truncate, edge, cval };
+    let ax = Axis {
+        shape: [1, 1, n],
+        dim: 2,
+        sigma,
+        order,
+        truncate,
+        edge,
+        cval,
+    };
     let (dst, _) = out.split_at_mut(n);
     run_axis(x, dst, &ax, kernel)?;
     Ok(n)
@@ -703,18 +742,16 @@ pub fn gaussian_filter_1d<T: Float>(
 /// An argument is not valid (the error names it), or a length is too large.
 ///
 /// ```
-/// use ricemath_conv::smoothing::{Edge, gaussian_filter_1d_u};
+/// use ricemath_conv::smoothing::{Edge, GaussianSpec, gaussian_filter_1d_u};
 /// let x = [1.0_f64, 2.0, 3.0, 2.0, 1.0];
+/// let spec = GaussianSpec { sigma: [1.0], order: [0], truncate: 2.0 };
 /// let (mut k, mut out, mut sd) = ([0.0_f64; 5], [0.0_f64; 5], [0.0_f64; 5]);
-/// gaussian_filter_1d_u(&x, 1.0, 0, 2.0, Edge::Reflect, 0.0, &[0.1], &mut k, &mut out, &mut sd)
-///     .unwrap();
+/// gaussian_filter_1d_u(&x, &spec, Edge::Reflect, 0.0, &[0.1], &mut k, &mut out, &mut sd).unwrap();
 /// assert!(sd.iter().all(|s| *s > 0.0 && *s < 0.1));
 /// ```
 pub fn gaussian_filter_1d_u<T: Float>(
     x: &[T],
-    sigma: T,
-    order: usize,
-    truncate: T,
+    spec: &GaussianSpec<T, 1>,
     edge: Edge,
     cval: T,
     std_dev: &[T],
@@ -722,6 +759,9 @@ pub fn gaussian_filter_1d_u<T: Float>(
     out: &mut [T],
     out_std: &mut [T],
 ) -> Result<usize, Error> {
+    let [sigma] = spec.sigma;
+    let [order] = spec.order;
+    let truncate = spec.truncate;
     check_std(std_dev, x.len())?;
     at_least("out_std", out_std.len(), x.len())?;
     let n = gaussian_filter_1d(x, sigma, order, truncate, edge, cval, kernel, out)?;
@@ -749,7 +789,15 @@ pub struct GaussianSpec<T, const N: usize> {
 
 /// The pass of one axis for the 2-D and 3-D filters.
 fn axis_of<T: Float>(shape: [usize; 3], axis: usize, spec: (T, usize, T), e: (Edge, T)) -> Axis<T> {
-    Axis { shape, axis, sigma: spec.0, order: spec.1, truncate: spec.2, edge: e.0, cval: e.1 }
+    Axis {
+        shape,
+        dim: axis,
+        sigma: spec.0,
+        order: spec.1,
+        truncate: spec.2,
+        edge: e.0,
+        cval: e.1,
+    }
 }
 
 fn check_shape(name: &'static str, shape: &[usize], x: usize) -> Result<usize, Error> {
@@ -863,4 +911,3 @@ pub fn gaussian_filter_3d<T: Float>(
     run_axis(w, o, &axis_of(shape, 0, (s0, o0, spec.truncate), e), kernel)?;
     Ok(total)
 }
-
