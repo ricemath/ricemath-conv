@@ -1966,6 +1966,261 @@ These functions use real samples (`f32`, `f64`) and allocate nothing. Use `resam
 
 **Example:** With `std_dev = [0.0]` every `out_std` is `0.0` (doc example).
 
+## Smooth a signal
+
+These functions are in `ricemath_conv::smoothing`, use real samples (`f32`, `f64`) and allocate nothing. Start with the plain call, `savgol_filter` to keep peaks or `gaussian_filter_1d` for a plain blur, and add options after it: the edge mode `Edge` (`Reflect`, `Nearest`, `Constant` with `cval`, `Periodic`, and for Savitzky-Golay also `Polynomial`), the derivative order, and the `_u` forms. The work memory comes from the caller; each length helper gives its size.
+
+### savgol_coeffs_work_len
+
+**In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
+
+**More detail:** The count is `window + 6 (degree + 1)`. It holds the weights and the tables of the orthogonal polynomials of the [Savitzky-Golay filter](https://en.wikipedia.org/wiki/Savitzky%E2%80%93Golay_filter).
+
+**How it fits:** Call it before [savgol_coeffs](#savgol_coeffs). [savgol_filter_work_len](#savgol_filter_work_len) gives the size for the filter.
+
+**Inputs:**
+
+- `window`: odd, at least 1.
+- `degree`: less than `window`.
+
+**Result:** Returns the number of `f64` values.
+
+**It fails when:** `window` is even or 0, or `degree` is not less than `window` (the error names it). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:** `savgol_coeffs_work_len(5, 2)` is `23`. The doc example checks it.
+
+### savgol_filter_work_len
+
+**In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
+
+**More detail:** The count is `2 window + 6 (degree + 1)`: the centre weights, the weights of an end sample and the tables. See the [Savitzky-Golay filter](https://en.wikipedia.org/wiki/Savitzky%E2%80%93Golay_filter).
+
+**How it fits:** Call it before [savgol_filter](#savgol_filter) or [savgol_filter_u](#savgol_filter_u).
+
+**Inputs:**
+
+- `window`: odd, at least 1.
+- `degree`: less than `window`.
+
+**Result:** Returns the number of `f64` values.
+
+**It fails when:** `window` is even or 0, or `degree` is not less than `window` (the error names it). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:** `savgol_filter_work_len(5, 2)` is `28`. The doc example checks it.
+
+### savgol_coeffs
+
+**In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
+**More detail:** The weights come from the least-squares polynomial through the window, written with discrete orthogonal polynomials; see the [Savitzky-Golay filter](https://en.wikipedia.org/wiki/Savitzky%E2%80%93Golay_filter). Exact rational weights agree within 1e-13. Output `n` is `sum_t coeffs[t] x[n + t - window / 2]`.
+
+**How it fits:** [savgol_filter](#savgol_filter) applies the weights with edge handling. [savgol_coeffs_work_len](#savgol_coeffs_work_len) sizes `work`.
+
+**Inputs:**
+
+- `window`: odd, at least 1 (samples).
+- `degree`: polynomial degree, less than `window`.
+- `deriv`: derivative order, at most `degree`.
+- `delta`: distance between samples, finite and positive; the weights then give the derivative per unit.
+- `coeffs`: output, at least `window` long.
+- `work`: at least `savgol_coeffs_work_len(window, degree)` values.
+
+**Result:** Returns `window`.
+
+**It fails when:** An argument is not valid: the error names it (`window`, `degree`, `deriv`, `delta`, `coeffs`, `work`).
+
+**Method:** Orthogonal polynomials by a three-term recurrence; no matrix is solved.
+
+**Example:** Window 5, degree 2, `deriv` 0 gives a centre weight of `17/35` (doc example).
+
+### savgol_filter
+
+**In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
+**More detail:** Each output is the value (or derivative) of the least-squares polynomial through the window; see the [Savitzky-Golay filter](https://en.wikipedia.org/wiki/Savitzky%E2%80%93Golay_filter). A polynomial of the fit degree comes back unchanged, and its derivative is exact up to rounding. With `Edge::Polynomial` the ends use the polynomial fitted to the first or last window.
+
+**How it fits:** [gaussian_filter_1d](#gaussian_filter_1d) smooths without a peak model. [savgol_filter_u](#savgol_filter_u) adds the uncertainty. [savgol_filter_work_len](#savgol_filter_work_len) sizes `work`.
+
+**Inputs:**
+
+- `x`: samples, not empty.
+- `spec`: `SavgolSpec { window, degree, deriv, delta }` (see `savgol_coeffs`).
+- `edge`: `Reflect`, `Nearest`, `Constant`, `Periodic` or `Polynomial` (needs `x.len() >= window`).
+- `cval`: the value for `Constant`.
+- `out`: at least `x.len()` long.
+- `work`: at least `savgol_filter_work_len(window, degree)` `f64` values.
+
+**Result:** Returns `x.len()`. The unit is the unit of `x` per unit of the axis to the power `deriv`.
+
+**It fails when:** An argument is not valid: the error names it (`window`, `degree`, `deriv`, `delta`, `x`, `out`, `work`).
+
+**Method:** Weights as in `savgol_coeffs`, summed in `f64`; the ends with `Polynomial` use weights for the offset of each end sample.
+
+**Example:** A straight line `1, 2, ..., 7` with `deriv` 1 gives `1.0` everywhere (doc example).
+
+### savgol_filter_u
+
+**In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
+**More detail:** The filter is linear, so the variance is exact for independent errors; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A sample that an edge mode uses twice counts with the sum of its weights.
+
+**How it fits:** The values are those of [savgol_filter](#savgol_filter).
+
+**Inputs:**
+
+- `x`, `spec`, `edge`, `cval`, `out`, `work`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `x.len()` long.
+
+**Result:** Returns `x.len()` with `out_std`.
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `out_std` is not valid (the error names it).
+
+**Method:** Exact first-order rule for a linear map; `cval` has no error.
+
+**Example:** For `std_dev = [0.1]` every `out_std` is below `0.1` with a degree 2 smoothing window (doc example).
+
+### gaussian_kernel_len
+
+**In plain words:** Tells you how many taps a Gaussian kernel has.
+
+**More detail:** The radius is `ceil(truncate sigma)` samples and the length is `2 radius + 1`. See the [Gaussian filter](https://en.wikipedia.org/wiki/Gaussian_filter).
+
+**How it fits:** Call it before [gaussian_kernel](#gaussian_kernel) or [gaussian_filter_1d](#gaussian_filter_1d). For 2-D and 3-D use the largest value of the axes.
+
+**Inputs:**
+
+- `sigma`: standard deviation in samples, finite and positive.
+- `truncate`: radius in standard deviations, finite and positive.
+
+**Result:** Returns the number of taps.
+
+**It fails when:** `sigma` or `truncate` is not valid (the error names it). A length above 10 million gives `NoValue`.
+
+**Method:** One rounding up and integer arithmetic.
+
+**Example:** `gaussian_kernel_len(2.0, 4.0)` is `17`. The doc example checks it.
+
+### gaussian_kernel
+
+**In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
+**More detail:** The taps are the [Gaussian function](https://en.wikipedia.org/wiki/Gaussian_function) or its derivative at the whole offsets, divided by the sum of the plain Gaussian. The order 0 taps add up to 1; the sums of orders 1 and 2 are near 0 and not corrected. The output is `y[n] = sum_t kernel[t] x[n - i]` with `i = t - radius`.
+
+**How it fits:** [gaussian_filter_1d](#gaussian_filter_1d) applies the kernel with edge handling.
+
+**Inputs:**
+
+- `sigma`: standard deviation in samples; `truncate`: radius in standard deviations.
+- `order`: 0, 1 or 2.
+- `kernel`: at least `gaussian_kernel_len(sigma, truncate)` long.
+
+**Result:** Returns the number of taps.
+
+**It fails when:** An argument is not valid: the error names it (`sigma`, `truncate`, `order`, `kernel`).
+
+**Method:** `exp` through `libm`, sums in `f64`; tests agree with mpmath within 1e-14.
+
+**Example:** `gaussian_kernel(1.0, 0, 1.5, &mut k)` fills 5 taps that add up to 1 (doc example).
+
+### gaussian_filter_1d
+
+**In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
+**More detail:** The output is the sum of the kernel taps times the signal, with the signal extended by the edge mode; see the [Gaussian filter](https://en.wikipedia.org/wiki/Gaussian_filter). It does not ring and does not move peaks. A ramp inside the signal gives a slope near 1 for order 1 (the error is the truncation of the kernel).
+
+**How it fits:** [savgol_filter](#savgol_filter) keeps peak height better. [gaussian_filter_2d](#gaussian_filter_2d) and [gaussian_filter_3d](#gaussian_filter_3d) do images and volumes. [gaussian_filter_1d_u](#gaussian_filter_1d_u) adds uncertainty.
+
+**Inputs:**
+
+- `x`: samples, not empty.
+- `sigma`, `order`, `truncate`: as for `gaussian_kernel`.
+- `edge`, `cval`: `Reflect`, `Nearest`, `Constant` (with `cval`) or `Periodic`; `Polynomial` is not allowed.
+- `kernel`: work memory, at least `gaussian_kernel_len(sigma, truncate)` long.
+- `out`: at least `x.len()` long.
+
+**Result:** Returns `x.len()`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `out`).
+
+**Method:** Direct sum in the type of the samples; tests agree with mpmath within 1e-13.
+
+**Example:** A single peak of area 4 keeps an area near 4 after blurring (doc example).
+
+### gaussian_filter_1d_u
+
+**In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
+**More detail:** The filter is linear, so the variance is exact for independent errors; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A sample that an edge mode uses twice counts with the sum of its weights.
+
+**How it fits:** The values are those of [gaussian_filter_1d](#gaussian_filter_1d). The 2-D and 3-D filters have no `_u` form: see `docs/expansion/smoothing-filters-rs.md`.
+
+**Inputs:**
+
+- `x`, `edge`, `cval`, `kernel`, `out`: as for the function without `_u`.
+- `spec`: `GaussianSpec { sigma: [s], order: [o], truncate }`.
+- `std_dev`: standard uncertainty of each sample, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `x.len()` long.
+
+**Result:** Returns `x.len()` with `out_std`.
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `out_std` is not valid (the error names it).
+
+**Method:** Exact first-order rule for a linear map; `cval` has no error.
+
+**Example:** For `std_dev = [0.1]` every `out_std` is below `0.1` (doc example).
+
+### gaussian_filter_2d
+
+**In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
+**More detail:** The filter runs along the columns and then along the rows. This equals the direct sum with the product of the two kernels; see [Gaussian blur](https://en.wikipedia.org/wiki/Gaussian_blur). Each axis has its own `sigma` and `order`.
+
+**How it fits:** [gaussian_filter_1d](#gaussian_filter_1d) does one axis; [gaussian_filter_3d](#gaussian_filter_3d) does a volume.
+
+**Inputs:**
+
+- `x`: row-major image, at least `rows cols` samples; `shape`: `[rows, cols]`, each at least 1.
+- `spec`: `GaussianSpec { sigma: [s0, s1], order: [o0, o1], truncate }`.
+- `edge`, `cval`: as for `gaussian_filter_1d`; with `Constant` use `cval = 0` when the result must equal the direct 2-D sum.
+- `kernel`: at least the larger `gaussian_kernel_len` of the axes.
+- `work`, `out`: at least `rows cols` long.
+
+**Result:** Returns `rows cols`.
+
+**It fails when:** An argument is not valid: the error names it (`shape`, `x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `work`, `out`).
+
+**Method:** One pass along each axis; tests agree with the direct 2-D sum and with mpmath.
+
+**Example:** An image of ones stays ones with `Edge::Nearest` (doc example).
+
+### gaussian_filter_3d
+
+**In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
+**More detail:** The filter runs along the last axis, then the middle one, then the first. This equals the direct sum with the product of the three kernels; see [Gaussian blur](https://en.wikipedia.org/wiki/Gaussian_blur). Each axis has its own `sigma` and `order`.
+
+**How it fits:** [gaussian_filter_2d](#gaussian_filter_2d) does an image.
+
+**Inputs:**
+
+- `x`: row-major volume, element `(p, r, c)` at `(p rows + r) cols + c`; `shape`: `[planes, rows, cols]`, each at least 1.
+- `spec`: `GaussianSpec { sigma: [s0, s1, s2], order: [o0, o1, o2], truncate }`.
+- `edge`, `cval`, `kernel`: as for `gaussian_filter_2d`.
+- `work`, `out`: at least `planes rows cols` long.
+
+**Result:** Returns `planes rows cols`.
+
+**It fails when:** An argument is not valid: the error names it (`shape`, `x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `work`, `out`).
+
+**Method:** One pass along each axis; tests agree with the direct 3-D sum and with mpmath.
+
+**Example:** A volume of twos stays twos with `Edge::Reflect` (doc example).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

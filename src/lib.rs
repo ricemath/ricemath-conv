@@ -65,6 +65,7 @@ pub mod lcurve;
 pub mod method;
 pub mod overlap_add;
 pub mod resample;
+pub mod smoothing;
 pub mod stream;
 pub mod uncertainty;
 pub mod volume;
