@@ -609,3 +609,219 @@ export const u_work_len = (nx: number, nk: number, mode: number): number =>
  * @returns Scratch length in values. */
 export const exact_scratch_len = (nx: number, nk: number): number =>
   call(() => f64().exactScratchLen(idx(nx, "nx"), idx(nk, "nk")));
+/** Tells you how many samples `upfirdn` gives.
+ * @customfunction UPFIRDN_LEN
+ * @param nx Signal length; at least 1.
+ * @param nh Filter length; at least 1.
+ * @param up Up-sampling factor; whole number, at least 1.
+ * @param down Down-sampling factor; whole number, at least 1.
+ * @returns One number. */
+export const upfirdn_len = (nx: number, nh: number, up: number, down: number): number =>
+  call(() => f64().upfirdnLen(idx(nx, "nx"), idx(nh, "nh"), idx(up, "up"), idx(down, "down")));
+/** Up-samples, filters and down-samples a signal in one pass.
+ * @customfunction UPFIRDN
+ * @param x Signal samples; at least one sample.
+ * @param h Filter taps; odd length for the resampling filters; at least one tap.
+ * @param up Up-sampling factor; whole number, at least 1.
+ * @param down Down-sampling factor; whole number, at least 1.
+ * @returns Column of samples. */
+export const upfirdn = (x: Range, h: Range, up: number, down: number): Range =>
+  samples(() => f64().upfirdn(x.flat(), h.flat(), idx(up, "up"), idx(down, "down")));
+/** Does `upfirdn` and also gives the uncertainty of each output.
+ * @customfunction UPFIRDN_U
+ * @param x Signal samples; at least one sample.
+ * @param h Filter taps; odd length for the resampling filters; at least one tap.
+ * @param std_dev Standard uncertainty of each sample; same length as `x`; finite, not negative.
+ * @param up Up-sampling factor; whole number, at least 1.
+ * @param down Down-sampling factor; whole number, at least 1.
+ * @returns Two columns: value, standard uncertainty. */
+export const upfirdn_u = (x: Range, h: Range, std_dev: Range, up: number, down: number): Range =>
+  call(() => pairs(f64().upfirdnU(x.flat(), h.flat(), sdArg(std_dev), idx(up, "up"), idx(down, "down"))));
+/** Tells you how many samples `resamplePoly` gives.
+ * @customfunction RESAMPLE_POLY_LEN
+ * @param nx Signal length; at least 1.
+ * @param up Up-sampling factor; whole number, at least 1.
+ * @param down Down-sampling factor; whole number, at least 1.
+ * @returns One number. */
+export const resample_poly_len = (nx: number, up: number, down: number): number =>
+  call(() => f64().resamplePolyLen(idx(nx, "nx"), idx(up, "up"), idx(down, "down")));
+/** Tells you how many taps `kaiserLowpass` gives.
+ * @customfunction KAISER_FILTER_LEN
+ * @param up Up-sampling factor; whole number, at least 1.
+ * @param down Down-sampling factor; whole number, at least 1.
+ * @param halfWidth Half width of the filter, in input samples at the lower rate; whole number, at least 1.
+ * @returns One number. */
+export const kaiser_filter_len = (up: number, down: number, halfWidth: number): number =>
+  call(() => f64().kaiserFilterLen(idx(up, "up"), idx(down, "down"), idx(halfWidth, "halfWidth")));
+/** Designs a low-pass filter with a Kaiser window for resampling.
+ * @customfunction KAISER_LOWPASS
+ * @param up Up-sampling factor; whole number, at least 1.
+ * @param down Down-sampling factor; whole number, at least 1.
+ * @param halfWidth Half width of the filter; whole number, at least 1.
+ * @param beta Window shape; 0 to 100.
+ * @returns Column of samples. */
+export const kaiser_lowpass = (up: number, down: number, halfWidth: number, beta: number): Range =>
+  samples(() => f64().kaiserLowpass(idx(up, "up"), idx(down, "down"), idx(halfWidth, "halfWidth"), beta));
+/** Changes the sample rate by the ratio `up / down` with your filter.
+ * @customfunction RESAMPLE_POLY
+ * @param x Signal samples; at least one sample.
+ * @param h Filter taps; odd length for the resampling filters; at least one tap.
+ * @param up Up-sampling factor; whole number, at least 1.
+ * @param down Down-sampling factor; whole number, at least 1.
+ * @returns Column of samples. */
+export const resample_poly = (x: Range, h: Range, up: number, down: number): Range =>
+  samples(() => f64().resamplePoly(x.flat(), h.flat(), idx(up, "up"), idx(down, "down")));
+/** Does `resamplePoly` and also gives the uncertainty of each output.
+ * @customfunction RESAMPLE_POLY_U
+ * @param x Signal samples; at least one sample.
+ * @param h Filter taps; odd length for the resampling filters; at least one tap.
+ * @param std_dev Standard uncertainty of each sample; same length as `x`; finite, not negative.
+ * @param up Up-sampling factor; whole number, at least 1.
+ * @param down Down-sampling factor; whole number, at least 1.
+ * @returns Two columns: value, standard uncertainty. */
+export const resample_poly_u = (x: Range, h: Range, std_dev: Range, up: number, down: number): Range =>
+  call(() => pairs(f64().resamplePolyU(x.flat(), h.flat(), sdArg(std_dev), idx(up, "up"), idx(down, "down"))));
+/** Changes the sample rate by `up / down` with a Kaiser filter that it designs.
+ * @customfunction RESAMPLE_POLY_KAISER
+ * @param x Signal samples; at least one sample.
+ * @param up Up-sampling factor; whole number, at least 1.
+ * @param down Down-sampling factor; whole number, at least 1.
+ * @param halfWidth Half width of the filter; whole number, at least 1.
+ * @param beta Window shape; 0 to 100.
+ * @returns Column of samples. */
+export const resample_poly_kaiser = (x: Range, up: number, down: number, halfWidth: number, beta: number): Range =>
+  samples(() => f64().resamplePolyKaiser(x.flat(), idx(up, "up"), idx(down, "down"), idx(halfWidth, "halfWidth"), beta));
+/** Changes a signal to `m` samples by cutting or padding its spectrum.
+ * @customfunction RESAMPLE_FOURIER
+ * @param x Signal samples; at least one sample.
+ * @param m Output length; at least 1.
+ * @returns Column of samples. */
+export const resample_fourier = (x: Range, m: number): Range =>
+  samples(() => f64().resampleFourier(x.flat(), idx(m, "m")));
+/** Does `resampleFourier` and also gives the uncertainty of each output.
+ * @customfunction RESAMPLE_FOURIER_U
+ * @param x Signal samples; at least one sample.
+ * @param std_dev Standard uncertainty of each sample; same length as `x`; finite, not negative.
+ * @param m Output length; at least 1.
+ * @returns Two columns: value, standard uncertainty. */
+export const resample_fourier_u = (x: Range, std_dev: Range, m: number): Range =>
+  call(() => pairs(f64().resampleFourierU(x.flat(), sdArg(std_dev), idx(m, "m"))));
+/** Tells you the work length for `savgolCoeffs`.
+ * @customfunction SAVGOL_COEFFS_WORK_LEN
+ * @param window Window length; odd, at least 1.
+ * @param degree Polynomial degree; less than `window`.
+ * @returns One number. */
+export const savgol_coeffs_work_len = (window: number, degree: number): number =>
+  call(() => f64().savgolCoeffsWorkLen(idx(window, "window"), idx(degree, "degree", 0)));
+/** Tells you the work length for `savgolFilter`.
+ * @customfunction SAVGOL_FILTER_WORK_LEN
+ * @param window Window length; odd, at least 1.
+ * @param degree Polynomial degree; less than `window`.
+ * @returns One number. */
+export const savgol_filter_work_len = (window: number, degree: number): number =>
+  call(() => f64().savgolFilterWorkLen(idx(window, "window"), idx(degree, "degree", 0)));
+/** Gives the Savitzky-Golay weights for smoothing or for a derivative.
+ * @customfunction SAVGOL_COEFFS
+ * @param window Window length; odd, at least 1.
+ * @param degree Polynomial degree; less than `window`.
+ * @param deriv Derivative order; at most `degree`.
+ * @param delta Spacing of the samples; finite, above 0.
+ * @returns Column of samples. */
+export const savgol_coeffs = (window: number, degree: number, deriv: number, delta: number): Range =>
+  samples(() => f64().savgolCoeffs(idx(window, "window"), idx(degree, "degree", 0), idx(deriv, "deriv", 0), delta));
+/** Smooths a signal, or takes its derivative, with a Savitzky-Golay filter.
+ * @customfunction SAVGOL_FILTER
+ * @param x Signal samples; at least one sample.
+ * @param window Window length; odd, at least 1.
+ * @param degree Polynomial degree; less than `window`.
+ * @param deriv Derivative order; at most `degree`.
+ * @param delta Spacing of the samples; finite, above 0.
+ * @param edge How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).
+ * @param cval Value read past the ends when `edge` is `2`; finite.
+ * @returns Column of samples. */
+export const savgol_filter = (x: Range, window: number, degree: number, deriv: number, delta: number, edge: number, cval: number): Range =>
+  samples(() => f64().savgolFilter(x.flat(), idx(window, "window"), idx(degree, "degree", 0), idx(deriv, "deriv", 0), delta, idx(edge, "edge", 0), cval));
+/** Does `savgolFilter` and also gives the uncertainty of each output.
+ * @customfunction SAVGOL_FILTER_U
+ * @param x Signal samples; at least one sample.
+ * @param std_dev Standard uncertainty of each sample; same length as `x`; finite, not negative.
+ * @param window Window length; odd, at least 1.
+ * @param degree Polynomial degree; less than `window`.
+ * @param deriv Derivative order; at most `degree`.
+ * @param delta Spacing of the samples; finite, above 0.
+ * @param edge How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).
+ * @param cval Value read past the ends when `edge` is `2`; finite.
+ * @returns Two columns: value, standard uncertainty. */
+export const savgol_filter_u = (x: Range, std_dev: Range, window: number, degree: number, deriv: number, delta: number, edge: number, cval: number): Range =>
+  call(() => pairs(f64().savgolFilterU(x.flat(), sdArg(std_dev), idx(window, "window"), idx(degree, "degree", 0), idx(deriv, "deriv", 0), delta, idx(edge, "edge", 0), cval)));
+/** Tells you how many taps `gaussianKernel` gives.
+ * @customfunction GAUSSIAN_KERNEL_LEN
+ * @param sigma Standard deviation of the Gaussian; finite, above 0.
+ * @param truncate Cut-off in standard deviations; finite, above 0.
+ * @returns One number. */
+export const gaussian_kernel_len = (sigma: number, truncate: number): number =>
+  call(() => f64().gaussianKernelLen(sigma, truncate));
+/** Gives the weights of a Gaussian filter or of its first or second derivative.
+ * @customfunction GAUSSIAN_KERNEL
+ * @param sigma Standard deviation of the Gaussian; finite, above 0.
+ * @param order Derivative order; `0`, `1` or `2`.
+ * @param truncate Cut-off in standard deviations; finite, above 0.
+ * @returns Column of samples. */
+export const gaussian_kernel = (sigma: number, order: number, truncate: number): Range =>
+  samples(() => f64().gaussianKernel(sigma, idx(order, "order", 0), truncate));
+/** Smooths a signal with a Gaussian filter.
+ * @customfunction GAUSSIAN_FILTER_1D
+ * @param x Signal samples; at least one sample.
+ * @param sigma Standard deviation of the Gaussian; finite, above 0.
+ * @param order Derivative order; `0`, `1` or `2`.
+ * @param truncate Cut-off in standard deviations; finite, above 0.
+ * @param edge How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).
+ * @param cval Value read past the ends when `edge` is `2`; finite.
+ * @returns Column of samples. */
+export const gaussian_filter_1d = (x: Range, sigma: number, order: number, truncate: number, edge: number, cval: number): Range =>
+  samples(() => f64().gaussianFilter1d(x.flat(), sigma, idx(order, "order", 0), truncate, idx(edge, "edge", 0), cval));
+/** Does `gaussianFilter1d` and also gives the uncertainty of each output.
+ * @customfunction GAUSSIAN_FILTER_1D_U
+ * @param x Signal samples; at least one sample.
+ * @param std_dev Standard uncertainty of each sample; same length as `x`; finite, not negative.
+ * @param sigma Standard deviation of the Gaussian; finite, above 0.
+ * @param order Derivative order; `0`, `1` or `2`.
+ * @param truncate Cut-off in standard deviations; finite, above 0.
+ * @param edge How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).
+ * @param cval Value read past the ends when `edge` is `2`; finite.
+ * @returns Two columns: value, standard uncertainty. */
+export const gaussian_filter_1d_u = (x: Range, std_dev: Range, sigma: number, order: number, truncate: number, edge: number, cval: number): Range =>
+  call(() => pairs(f64().gaussianFilter1dU(x.flat(), sdArg(std_dev), sigma, idx(order, "order", 0), truncate, idx(edge, "edge", 0), cval)));
+/** Smooths a grid with a Gaussian filter along each axis.
+ * @customfunction GAUSSIAN_FILTER_2D
+ * @param x Grid values, row by row; `rows * cols` values.
+ * @param rows Number of rows; at least 1.
+ * @param cols Number of columns; at least 1.
+ * @param sigma0 Sigma along rows; finite, above 0.
+ * @param sigma1 Sigma along columns; finite, above 0.
+ * @param order0 Derivative order along rows; `0`, `1` or `2`.
+ * @param order1 Derivative order along columns; `0`, `1` or `2`.
+ * @param truncate Cut-off in standard deviations; finite, above 0.
+ * @param edge How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).
+ * @param cval Value read past the ends when `edge` is `2`; finite.
+ * @returns Column of samples. */
+export const gaussian_filter_2d = (x: Range, rows: number, cols: number, sigma0: number, sigma1: number, order0: number, order1: number, truncate: number, edge: number, cval: number): Range =>
+  samples(() => f64().gaussianFilter2d(x.flat(), idx(rows, "rows"), idx(cols, "cols"), sigma0, sigma1, idx(order0, "order0", 0), idx(order1, "order1", 0), truncate, idx(edge, "edge", 0), cval));
+/** Smooths a block with a Gaussian filter along each axis.
+ * @customfunction GAUSSIAN_FILTER_3D
+ * @param x Block values, last axis fastest; `d0 * d1 * d2` values.
+ * @param d0 Size of the first axis; at least 1.
+ * @param d1 Size of the second axis; at least 1.
+ * @param d2 Size of the third axis; at least 1.
+ * @param sigma0 Sigma along axis 0; finite, above 0.
+ * @param sigma1 Sigma along axis 1; finite, above 0.
+ * @param sigma2 Sigma along axis 2; finite, above 0.
+ * @param order0 Derivative order, axis 0; `0`, `1` or `2`.
+ * @param order1 Derivative order, axis 1; `0`, `1` or `2`.
+ * @param order2 Derivative order, axis 2; `0`, `1` or `2`.
+ * @param truncate Cut-off in standard deviations; finite, above 0.
+ * @param edge How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).
+ * @param cval Value read past the ends when `edge` is `2`; finite.
+ * @returns Column of samples. */
+export const gaussian_filter_3d = (x: Range, d0: number, d1: number, d2: number, sigma0: number, sigma1: number, sigma2: number, order0: number, order1: number, order2: number, truncate: number, edge: number, cval: number): Range =>
+  samples(() => f64().gaussianFilter3d(x.flat(), idx(d0, "d0"), idx(d1, "d1"), idx(d2, "d2"), sigma0, sigma1, sigma2, idx(order0, "order0", 0), idx(order1, "order1", 0), idx(order2, "order2", 0), truncate, idx(edge, "edge", 0), cval));
