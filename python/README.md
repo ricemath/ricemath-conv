@@ -1157,8 +1157,7 @@ Output:
 
 ### `upfirdn_len`
 - **In plain words:** Tells you how many samples `upfirdn` writes.
-- **Call:** `upfirdn_len(nx: "int", nh: "int", up: "int", down: "int") -> "int"`
-- **Float32 form:** `upfirdn_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `upfirdn_len(nx: "int", nh: "int", up: "int", down: "int") -> "int"` `float32` form: `upfirdn_len_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `nx` (int): nx; `nh` (int): nh; `up` (int): up; `down` (int): down
 - **Result:** `int`. The output length, `ceil(((nx - 1) * up + nh) / down)` samples.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1177,8 +1176,7 @@ Output:
 
 ### `upfirdn`
 - **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
-- **Call:** `upfirdn(x: "Sequence[float]", h: "Sequence[float]", up: "int", down: "int") -> "list[float]"`
-- **Float32 form:** `upfirdn_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `upfirdn(x: "Sequence[float]", h: "Sequence[float]", up: "int", down: "int") -> "list[float]"` `float32` form: `upfirdn_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `h` (Sequence[float]): h; `up` (int): up; `down` (int): down
 - **Result:** `list[float]`. The output samples in `U`.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1197,8 +1195,7 @@ Output:
 
 ### `upfirdn_u`
 - **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
-- **Call:** `upfirdn_u(x: "Sequence[float]", h: "Sequence[float]", up: "int", down: "int", std_dev: "float | Sequence[float]") -> "tuple[list[float], list[float]]"`
-- **Float32 form:** `upfirdn_u_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `upfirdn_u(x: "Sequence[float]", h: "Sequence[float]", up: "int", down: "int", std_dev: "float | Sequence[float]") -> "tuple[list[float], list[float]]"` `float32` form: `upfirdn_u_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `h` (Sequence[float]): h; `up` (int): up; `down` (int): down; `std_dev` (float, Sequence[float]`): `U`; std dev
 - **Result:** `tuple[list[float], list[float]]`. The output and its standard uncertainty, both in `U`.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1217,8 +1214,7 @@ Output:
 
 ### `resample_poly_len`
 - **In plain words:** Tells you how many samples the polyphase resampler writes.
-- **Call:** `resample_poly_len(nx: "int", up: "int", down: "int") -> "int"`
-- **Float32 form:** `resample_poly_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `resample_poly_len(nx: "int", up: "int", down: "int") -> "int"` `float32` form: `resample_poly_len_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `nx` (int): nx; `up` (int): up; `down` (int): down
 - **Result:** `int`. `ceil(nx * up / down)` samples.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1237,8 +1233,7 @@ Output:
 
 ### `kaiser_filter_len`
 - **In plain words:** Tells you how many taps the designed low-pass filter has.
-- **Call:** `kaiser_filter_len(up: "int", down: "int", half_width: "int") -> "int"`
-- **Float32 form:** `kaiser_filter_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `kaiser_filter_len(up: "int", down: "int", half_width: "int") -> "int"` `float32` form: `kaiser_filter_len_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `up` (int): up; `down` (int): down; `half_width` (int): half width
 - **Result:** `int`. `2 * half_width * max(up, down) + 1` taps after the ratio is reduced.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1257,8 +1252,7 @@ Output:
 
 ### `kaiser_lowpass`
 - **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
-- **Call:** `kaiser_lowpass(up: "int", down: "int", half_width: "int", beta: "float") -> "list[float]"`
-- **Float32 form:** `kaiser_lowpass_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `kaiser_lowpass(up: "int", down: "int", half_width: "int", beta: "float") -> "list[float]"` `float32` form: `kaiser_lowpass_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `up` (int): up; `down` (int): down; `half_width` (int): half width; `beta` (int): beta
 - **Result:** `list[float]`. The filter taps, with gain `up`.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1277,8 +1271,7 @@ Output:
 
 ### `resample_poly`
 - **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
-- **Call:** `resample_poly(x: "Sequence[float]", up: "int", down: "int", h: "Sequence[float]") -> "list[float]"`
-- **Float32 form:** `resample_poly_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `resample_poly(x: "Sequence[float]", up: "int", down: "int", h: "Sequence[float]") -> "list[float]"` `float32` form: `resample_poly_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `up` (int): up; `down` (int): down; `h` (Sequence[float]): h
 - **Result:** `list[float]`. The resampled samples in `U`.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1297,8 +1290,7 @@ Output:
 
 ### `resample_poly_u`
 - **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
-- **Call:** `resample_poly_u(x: "Sequence[float]", up: "int", down: "int", h: "Sequence[float]", std_dev: "float | Sequence[float]") -> "tuple[list[float], list[float]]"`
-- **Float32 form:** `resample_poly_u_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `resample_poly_u(x: "Sequence[float]", up: "int", down: "int", h: "Sequence[float]", std_dev: "float | Sequence[float]") -> "tuple[list[float], list[float]]"` `float32` form: `resample_poly_u_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `up` (int): up; `down` (int): down; `h` (Sequence[float]): h; `std_dev` (float, Sequence[float]`): `U`; std dev
 - **Result:** `tuple[list[float], list[float]]`. The samples and their standard uncertainty, both in `U`.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1317,8 +1309,7 @@ Output:
 
 ### `resample_poly_kaiser`
 - **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
-- **Call:** `resample_poly_kaiser(x: "Sequence[float]", up: "int", down: "int", half_width: "int", beta: "float") -> "tuple[list[float], list[float]]"`
-- **Float32 form:** `resample_poly_kaiser_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `resample_poly_kaiser(x: "Sequence[float]", up: "int", down: "int", half_width: "int", beta: "float") -> "tuple[list[float], list[float]]"` `float32` form: `resample_poly_kaiser_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `up` (int): up; `down` (int): down; `half_width` (int): half width; `beta` (int): beta
 - **Result:** `tuple[list[float], list[float]]`. The samples in `U` and the filter that was used.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1338,8 +1329,7 @@ Output:
 
 ### `resample_fourier`
 - **In plain words:** Resamples a periodic signal to a new length.
-- **Call:** `resample_fourier(x: "Sequence[float]", nout: "int") -> "list[float]"`
-- **Float32 form:** `resample_fourier_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `resample_fourier(x: "Sequence[float]", nout: "int") -> "list[float]"` `float32` form: `resample_fourier_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `nout` (int, samples): nout
 - **Result:** `list[float]`. `nout` samples in `U`.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1358,8 +1348,7 @@ Output:
 
 ### `resample_fourier_u`
 - **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
-- **Call:** `resample_fourier_u(x: "Sequence[float]", std_dev: "float | Sequence[float]", nout: "int") -> "tuple[list[float], list[float]]"`
-- **Float32 form:** `resample_fourier_u_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `resample_fourier_u(x: "Sequence[float]", std_dev: "float | Sequence[float]", nout: "int") -> "tuple[list[float], list[float]]"` `float32` form: `resample_fourier_u_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `std_dev` (float, Sequence[float]`): `U`; std dev; `nout` (int, samples): nout
 - **Result:** `tuple[list[float], list[float]]`. The samples and their standard uncertainty, both in `U`.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1379,8 +1368,7 @@ Output:
 
 ### `savgol_coeffs_work_len`
 - **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
-- **Call:** `savgol_coeffs_work_len(window: "int", degree: "int") -> "int"`
-- **Float32 form:** `savgol_coeffs_work_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `savgol_coeffs_work_len(window: "int", degree: "int") -> "int"` `float32` form: `savgol_coeffs_work_len_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `window` (int, samples): window; `degree` (int): degree
 - **Result:** `int`. `window + 6 * (degree + 1) - 1` doubles.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1399,8 +1387,7 @@ Output:
 
 ### `savgol_filter_work_len`
 - **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
-- **Call:** `savgol_filter_work_len(window: "int", degree: "int") -> "int"`
-- **Float32 form:** `savgol_filter_work_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `savgol_filter_work_len(window: "int", degree: "int") -> "int"` `float32` form: `savgol_filter_work_len_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `window` (int, samples): window; `degree` (int): degree
 - **Result:** `int`. `2 * window + 6 * (degree + 1)` doubles.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1419,8 +1406,7 @@ Output:
 
 ### `savgol_coeffs`
 - **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
-- **Call:** `savgol_coeffs(window: "int", degree: "int", deriv: "int" = 0, delta: "float" = 1.0) -> "list[float]"`
-- **Float32 form:** `savgol_coeffs_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `savgol_coeffs(window: "int", degree: "int", deriv: "int" = 0, delta: "float" = 1.0) -> "list[float]"` `float32` form: `savgol_coeffs_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `window` (int, samples): window; `degree` (int): degree; `deriv` (int): deriv (optional, default 0); `delta` (float, `U` step): delta (optional, default 1.0)
 - **Result:** `list[float]`. `window` weights.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1439,8 +1425,7 @@ Output:
 
 ### `savgol_filter`
 - **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
-- **Call:** `savgol_filter(x: "Sequence[float]", window: "int", degree: "int", deriv: "int" = 0, delta: "float" = 1.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
-- **Float32 form:** `savgol_filter_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `savgol_filter(x: "Sequence[float]", window: "int", degree: "int", deriv: "int" = 0, delta: "float" = 1.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"` `float32` form: `savgol_filter_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `window` (int, samples): window; `degree` (int): degree; `deriv` (int): deriv (optional, default 0); `delta` (float, `U` step): delta (optional, default 1.0); `edge` (str, int`): none; edge (optional, default 'reflect'); `cval` (float, `U`): cval (optional, default 0.0)
 - **Result:** `list[float]`. `len(x)` samples in `U` (or `U` per `delta` to the power `deriv`).
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1459,8 +1444,7 @@ Output:
 
 ### `savgol_filter_u`
 - **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
-- **Call:** `savgol_filter_u(x: "Sequence[float]", window: "int", degree: "int", std_dev: "float | Sequence[float]", deriv: "int" = 0, delta: "float" = 1.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "tuple[list[float], list[float]]"`
-- **Float32 form:** `savgol_filter_u_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `savgol_filter_u(x: "Sequence[float]", window: "int", degree: "int", std_dev: "float | Sequence[float]", deriv: "int" = 0, delta: "float" = 1.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "tuple[list[float], list[float]]"` `float32` form: `savgol_filter_u_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `window` (int, samples): window; `degree` (int): degree; `std_dev` (float, Sequence[float]`): `U`; std dev; `deriv` (int): deriv (optional, default 0); `delta` (float, `U` step): delta (optional, default 1.0); `edge` (str, int`): none; edge (optional, default 'reflect'); `cval` (float, `U`): cval (optional, default 0.0)
 - **Result:** `tuple[list[float], list[float]]`. The samples and their standard uncertainty.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1480,8 +1464,7 @@ True
 
 ### `gaussian_kernel_len`
 - **In plain words:** Tells you how many taps a Gaussian kernel has.
-- **Call:** `gaussian_kernel_len(sigma: "float", truncate: "float" = 4.0) -> "int"`
-- **Float32 form:** `gaussian_kernel_len_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `gaussian_kernel_len(sigma: "float", truncate: "float" = 4.0) -> "int"` `float32` form: `gaussian_kernel_len_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `sigma` (int, samples): sigma; `truncate` (float): truncate (optional, default 4.0)
 - **Result:** `int`. `2 * floor(truncate * sigma + 0.5) + 1` taps.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1500,8 +1483,7 @@ Output:
 
 ### `gaussian_kernel`
 - **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
-- **Call:** `gaussian_kernel(sigma: "float", order: "int" = 0, truncate: "float" = 4.0) -> "list[float]"`
-- **Float32 form:** `gaussian_kernel_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `gaussian_kernel(sigma: "float", order: "int" = 0, truncate: "float" = 4.0) -> "list[float]"` `float32` form: `gaussian_kernel_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `sigma` (int, samples): sigma; `order` (int): order (optional, default 0); `truncate` (float): truncate (optional, default 4.0)
 - **Result:** `list[float]`. The kernel taps; for order 0 they sum to 1.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1520,8 +1502,7 @@ Output:
 
 ### `gaussian_filter_1d`
 - **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
-- **Call:** `gaussian_filter_1d(x: "Sequence[float]", sigma: "float", order: "int" = 0, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
-- **Float32 form:** `gaussian_filter_1d_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `gaussian_filter_1d(x: "Sequence[float]", sigma: "float", order: "int" = 0, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"` `float32` form: `gaussian_filter_1d_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `sigma` (int, samples): sigma; `order` (int): order (optional, default 0); `truncate` (float): truncate (optional, default 4.0); `edge` (str, int`): none; edge (optional, default 'reflect'); `cval` (float, `U`): cval (optional, default 0.0)
 - **Result:** `list[float]`. `len(x)` samples in `U`.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1540,8 +1521,7 @@ Output:
 
 ### `gaussian_filter_1d_u`
 - **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
-- **Call:** `gaussian_filter_1d_u(x: "Sequence[float]", sigma: "float", std_dev: "float | Sequence[float]", order: "int" = 0, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "tuple[list[float], list[float]]"`
-- **Float32 form:** `gaussian_filter_1d_u_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `gaussian_filter_1d_u(x: "Sequence[float]", sigma: "float", std_dev: "float | Sequence[float]", order: "int" = 0, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "tuple[list[float], list[float]]"` `float32` form: `gaussian_filter_1d_u_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `sigma` (int, samples): sigma; `std_dev` (float, Sequence[float]`): `U`; std dev; `order` (int): order (optional, default 0); `truncate` (float): truncate (optional, default 4.0); `edge` (str, int`): none; edge (optional, default 'reflect'); `cval` (float, `U`): cval (optional, default 0.0)
 - **Result:** `tuple[list[float], list[float]]`. The samples and their standard uncertainty.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1561,8 +1541,7 @@ True
 
 ### `gaussian_filter_2d`
 - **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
-- **Call:** `gaussian_filter_2d(x: "Sequence[float]", shape: "Sequence[int]", sigma: "Sequence[float]", order: "Sequence[int] | None" = None, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
-- **Float32 form:** `gaussian_filter_2d_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `gaussian_filter_2d(x: "Sequence[float]", shape: "Sequence[int]", sigma: "Sequence[float]", order: "Sequence[int] | None" = None, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"` `float32` form: `gaussian_filter_2d_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `shape` (Sequence[int]): shape; `sigma` (int, samples): sigma; `order` (float): order (optional, default None); `truncate` (float): truncate (optional, default 4.0); `edge` (str, int`): none; edge (optional, default 'reflect'); `cval` (float, `U`): cval (optional, default 0.0)
 - **Result:** `list[float]`. The smoothed array, row-major.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
@@ -1581,8 +1560,7 @@ Output:
 
 ### `gaussian_filter_3d`
 - **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
-- **Call:** `gaussian_filter_3d(x: "Sequence[float]", shape: "Sequence[int]", sigma: "Sequence[float]", order: "Sequence[int] | None" = None, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
-- **Float32 form:** `gaussian_filter_3d_f32` takes the same arguments. Use `array.array("f")` buffers.
+- **Call:** `gaussian_filter_3d(x: "Sequence[float]", shape: "Sequence[int]", sigma: "Sequence[float]", order: "Sequence[int] | None" = None, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"` `float32` form: `gaussian_filter_3d_f32` (same arguments, `array.array(\"f\")` buffers).
 - **Inputs:** `x` (Sequence[float], `U`): x; `shape` (Sequence[int]): shape; `sigma` (int, samples): sigma; `order` (float): order (optional, default None); `truncate` (float): truncate (optional, default 4.0); `edge` (str, int`): none; edge (optional, default 'reflect'); `cval` (float, `U`): cval (optional, default 0.0)
 - **Result:** `list[float]`. The smoothed array, row-major.
 - **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range, a signal is empty or an uncertainty is negative; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): a length is too large; use shorter inputs.
