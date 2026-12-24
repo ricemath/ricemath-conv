@@ -1,0 +1,7 @@
+CONV-SMOOTHING-FILTERS-RS: Savitzky-Golay and Gaussian filters (Rust), gate green
+
+New module src/smoothing.rs with 11 functions, spec, tests, oracle generator
+tools/oracle/gen_smoothing.py, docs page section, expansion note, PLAN and CHANGELOG.
+Go integration test lists the new names as pending parity (same pattern as resample).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
