@@ -38,13 +38,14 @@ func edgeSource(i, n int, edge Edge) int {
 		return min(max(i, 0), n-1)
 	case EdgePeriodic:
 		return modEuclid(i, n)
-	default:
+	case EdgeReflect:
 		r := modEuclid(i, 2*n)
 		if r >= n {
 			return 2*n - 1 - r
 		}
 		return r
 	}
+	return -1
 }
 
 func checkSg(window, degree, deriv uint) error {
@@ -231,31 +232,35 @@ func varTaps[T Float](taps int, weight func(int) float64, src func(int) int, std
 	return variance
 }
 
-func sgCore[T Float](x []T, spec SavgolSpec[T], edge Edge, cval T, stdDev, out, outStd []T, work []float64) (uint, error) {
+func sgCheckAll[T Float](n int, spec SavgolSpec[T], edge Edge, outLen, workLen int) error {
 	if err := checkSg(spec.Window, spec.Degree, spec.Deriv); err != nil {
-		return 0, err
+		return err
 	}
 	if err := checkDelta(spec.Delta); err != nil {
-		return 0, err
+		return err
 	}
-	n := len(x)
 	if err := notEmpty("x", n); err != nil {
-		return 0, err
+		return err
 	}
-	w, p, d := int(spec.Window), int(spec.Degree), int(spec.Deriv)
-	if edge == EdgePolynomial && n < w {
-		return 0, invalid("x", "must have at least window samples for the polynomial edge")
+	if edge == EdgePolynomial && n < int(spec.Window) {
+		return invalid("x", "must have at least window samples for the polynomial edge")
 	}
-	if err := atLeast("out", len(out), n); err != nil {
-		return 0, err
+	if err := atLeast("out", outLen, n); err != nil {
+		return err
 	}
 	need, err := SavgolFilterWorkLen(spec.Window, spec.Degree)
 	if err != nil {
+		return err
+	}
+	return atLeast("work", workLen, int(need))
+}
+
+func sgCore[T Float](x []T, spec SavgolSpec[T], edge Edge, cval T, stdDev, out, outStd []T, work []float64) (uint, error) {
+	n := len(x)
+	if err := sgCheckAll(n, spec, edge, len(out), len(work)); err != nil {
 		return 0, err
 	}
-	if err := atLeast("work", len(work), int(need)); err != nil {
-		return 0, err
-	}
+	w, p, d := int(spec.Window), int(spec.Degree), int(spec.Deriv)
 	central, endW, scratch := work[:w], work[w:2*w], work[2*w:]
 	dl := float64(spec.Delta)
 	sgWeights(w, p, d, dl, 0.0, central, scratch)
