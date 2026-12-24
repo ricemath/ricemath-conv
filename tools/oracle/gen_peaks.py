@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import itertools
 import math
 import operator
@@ -89,11 +90,12 @@ def table(x: list[Fraction], y: list[Fraction], lim: tuple) -> list:
     rows = [r for r in found if (math.isnan(minprom) or r[4] >= minprom)
             and (math.isnan(minh) or r[2] >= minh)]
     if not math.isnan(mindist):
-        kept: list = []
-        for r in sorted(rows, key=lambda q: (-q[2], q[0])):
-            if all(abs(x[r[0]] - x[k[0]]) >= mindist for k in kept):
-                kept.append(r)
-        rows = sorted(kept, key=operator.itemgetter(0))
+        def keep(kept: list, r: list) -> list:
+            far = all(abs(x[r[0]] - x[k[0]]) >= mindist for k in kept)
+            return [*kept, r] if far else kept
+
+        rows = sorted(functools.reduce(keep, sorted(rows, key=lambda q: (-q[2], q[0])), []),
+                      key=operator.itemgetter(0))
     return list(itertools.chain.from_iterable(rows))
 
 
