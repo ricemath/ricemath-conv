@@ -506,7 +506,7 @@ def _pair(impl: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
     sig = inspect.signature(impl)
     new_sig = sig.replace(parameters=list(sig.parameters.values())[1:])
     call.__dict__["__signature__"] = new_sig
-    call.__name__ = call.__qualname__ = name
+    call.__name__ = name
     call.__doc__ = impl.__doc__
     return call
 
