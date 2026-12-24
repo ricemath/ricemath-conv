@@ -259,7 +259,7 @@ package body Ricemath_Conv.Smoothing is
       elsif Mode = Polynomial and then Size (N) < Spec.Window then
          Result :=
            Bad
-             ("x", "must have at least window samples for the polynomial edge");
+             ("x", "must have at least window samples (polynomial edge)");
          return;
       elsif Output'Length < N then
          Result := Bad ("out", Too_Short);
