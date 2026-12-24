@@ -117,7 +117,6 @@ def rows() -> list[str]:
             sum(abs(a) for a in x) * sum(abs(b) for b in h))
         add("upfirdn_len", f"l{c}", up, down, f"{nx},{nh}", None, None, [n], 1)
         sd = sds(nx, 400 + c)
-        stuffed = [[0] * nx for _ in range(n)]
         e2 = []
         for t in range(n):
             e2.append(root([h[t * down - i * up] * sd[i] for i in range(nx)

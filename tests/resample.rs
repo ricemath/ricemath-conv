@@ -10,6 +10,10 @@ fn idx(i: usize) -> f64 {
     f64::from(u32::try_from(i).unwrap())
 }
 
+fn whole(text: &str) -> usize {
+    text.trim_end_matches(".0").parse().unwrap()
+}
+
 fn list(text: &str) -> Vec<f64> {
     if text == "-" {
         Vec::new()
@@ -241,4 +245,74 @@ fn uncertainties_are_the_exact_first_order_sums() {
     resample_fourier_u(&x[..4], &[0.5], &mut fu, &mut fs).unwrap();
     assert_eq!(f, fu);
     assert!(fs.iter().all(|v| *v > 0.0 && *v < 1.0));
+}
+
+fn close(a: &[f64], e: &[f64], tol: f64, what: &str) {
+    assert_eq!(a.len(), e.len(), "{what}");
+    for (x, y) in a.iter().zip(e) {
+        assert!((x - y).abs() <= tol, "{what}: {x} {y}");
+    }
+}
+
+// Given the length, filter, custom-filter and uncertainty rows, when each function runs, then it agrees with the oracle.
+#[test]
+fn helper_and_uncertainty_rows_match_the_oracle() {
+    let get = |c: &[String], i: usize| c[i].parse::<usize>().unwrap();
+    for c in rows("upfirdn_len") {
+        let (nx, nh) = c[4].split_once(',').unwrap();
+        let (nx, nh) = (nx.parse().unwrap(), nh.parse().unwrap());
+        assert_eq!(
+            upfirdn_len(nx, nh, get(&c, 2), get(&c, 3)),
+            Ok(whole(&c[7]))
+        );
+    }
+    for c in rows("resample_poly_len") {
+        let r = resample_poly_len(get(&c, 4), get(&c, 2), get(&c, 3));
+        assert_eq!(r, Ok(whole(&c[7])));
+    }
+    for c in rows("kaiser_filter_len") {
+        let r = kaiser_filter_len(get(&c, 2), get(&c, 3), get(&c, 4));
+        assert_eq!(r, Ok(whole(&c[7])));
+    }
+    for c in rows("kaiser_lowpass") {
+        let (half, beta) = c[4].split_once(',').unwrap();
+        let e = list(&c[7]);
+        let mut h = vec![0.0; e.len()];
+        let (up, down) = (get(&c, 2), get(&c, 3));
+        assert_eq!(
+            kaiser_lowpass(
+                up,
+                down,
+                half.parse().unwrap(),
+                beta.parse().unwrap(),
+                &mut h
+            ),
+            Ok(e.len())
+        );
+        close(&h, &e, 1e-14, &c[1]);
+    }
+    for c in rows("resample_poly") {
+        let (x, h, e) = (list(&c[5]), list(&c[6]), list(&c[7]));
+        let mut out = vec![0.0; e.len()];
+        resample_poly(&x, get(&c, 2), get(&c, 3), &h, &mut out).unwrap();
+        close(&out, &e, 1e-13 * c[8].parse::<f64>().unwrap(), &c[1]);
+    }
+    for c in rows("resample_poly_u") {
+        let (x, h, e, sd) = (list(&c[5]), list(&c[6]), list(&c[7]), list(&c[4]));
+        let (mut out, mut s) = (vec![0.0; e.len()], vec![0.0; e.len()]);
+        resample_poly_u(&x, get(&c, 2), get(&c, 3), &h, &sd, &mut out, &mut s).unwrap();
+        close(&s, &e, 1e-13, &c[1]);
+    }
+    for c in rows("upfirdn_u") {
+        let (x, h, e, sd) = (list(&c[5]), list(&c[6]), list(&c[7]), list(&c[4]));
+        let (mut out, mut s) = (vec![0.0; e.len()], vec![0.0; e.len()]);
+        upfirdn_u(&x, &h, get(&c, 2), get(&c, 3), &sd, &mut out, &mut s).unwrap();
+        close(&s, &e, 1e-14, &c[1]);
+    }
+    for c in rows("resample_fourier_u") {
+        let (x, e, sd) = (list(&c[5]), list(&c[7]), list(&c[4]));
+        let (mut out, mut s) = (vec![0.0; e.len()], vec![0.0; e.len()]);
+        resample_fourier_u(&x, &sd, &mut out, &mut s).unwrap();
+        close(&s, &e, 1e-13, &c[1]);
+    }
 }

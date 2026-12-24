@@ -1,0 +1,33 @@
+name: resample
+module: resample
+status: implemented
+row: CONV-RESAMPLING-RS
+functions: [upfirdn_len, upfirdn, upfirdn_u, resample_poly_len, kaiser_filter_len, kaiser_lowpass, resample_poly, resample_poly_u, resample_poly_kaiser, resample_fourier, resample_fourier_u]
+signatures: |
+  pub fn upfirdn_len(nx: usize, nh: usize, up: usize, down: usize) -> Result<usize, Error>
+  pub fn upfirdn<T: Float>(x: &[T], h: &[T], up: usize, down: usize, out: &mut [T]) -> Result<usize, Error>
+  pub fn upfirdn_u<T: Float>(x: &[T], h: &[T], up: usize, down: usize, std_dev: &[T], out: &mut [T], out_std: &mut [T]) -> Result<usize, Error>
+  pub fn resample_poly_len(nx: usize, up: usize, down: usize) -> Result<usize, Error>
+  pub fn kaiser_filter_len(up: usize, down: usize, half_width: usize) -> Result<usize, Error>
+  pub fn kaiser_lowpass<T: Float>(up: usize, down: usize, half_width: usize, beta: T, h: &mut [T]) -> Result<usize, Error>
+  pub fn resample_poly<T: Float>(x: &[T], up: usize, down: usize, h: &[T], out: &mut [T]) -> Result<usize, Error>
+  pub fn resample_poly_u<T: Float>(x: &[T], up: usize, down: usize, h: &[T], std_dev: &[T], out: &mut [T], out_std: &mut [T]) -> Result<usize, Error>
+  pub fn resample_poly_kaiser<T: Float>(x: &[T], up: usize, down: usize, half_width: usize, beta: T, out: &mut [T], filter: &mut [T]) -> Result<usize, Error>
+  pub fn resample_fourier<T: Float>(x: &[T], out: &mut [T]) -> Result<usize, Error>
+  pub fn resample_fourier_u<T: Float>(x: &[T], std_dev: &[T], out: &mut [T], out_std: &mut [T]) -> Result<usize, Error>
+summary: "upfirdn, polyphase resampling with a Kaiser low-pass filter and Fourier resampling of a periodic signal, real samples"
+fixture: ../data/resample.tsv upfirdn
+formula: "upfirdn: y[n] = sum_i x[i] h[n down - i up], length ceil(((nx-1) up + nh)/down). Polyphase: ratio divided by its gcd, y[n] = sum_i x[i] h[n down + D - i up], D = (nh-1)/2, length ceil(nx up/down). Kaiser design: h[j] = (up/m) sinc((j-D)/m) I0(beta sqrt(1-((j-D)/D)^2))/I0(beta), m = max(up, down). Fourier: bins |k| < min(n, m)/2 kept, Nyquist bin of an even shorter length split (up) or added (down), value at t n/m."
+range_note: "x, h, nx, nh not empty; up, down, half_width at least 1; h of odd length for the polyphase functions; beta finite in 0..=100; std_dev length 1 or nx, finite, not negative; out, out_std and filter slices at least the stated length. Overflow of a length gives NoValue."
+citations:
+  - source: "Polyphase resampling, upfirdn, Kaiser window and Fourier (trigonometric) interpolation, derived from the definitions; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "upfirdn: exact Fraction arithmetic (zeros, full convolution, selection), dyadic inputs, bit-equal. Kaiser design, polyphase and Fourier resampling: mpmath at 60 digits; tolerance 1e-13 times sum |x| sum |h| (polyphase), 1e-13 sum |x| (Fourier), 1e-14 (filter). _u forms: exact variance sums in mpmath. One invalid input for each limited argument."
+    test: tests/resample.rs
+  - route: P
+    what: "Up and back round trip with the Nyquist term of an even length, a sine inside the edge region keeps amplitude and phase, the filter is symmetric with centre gain up/m, ratio reduced by the gcd, _u values equal the plain function by bits."
+    test: tests/resample.rs
+types: [f32, f64]
