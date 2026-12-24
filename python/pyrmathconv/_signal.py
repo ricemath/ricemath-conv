@@ -139,11 +139,8 @@ def kaiser_lowpass_impl(
     """Design the Kaiser low-pass filter."""
     count = kaiser_filter_len_impl(single, up, down, half_width)
     h = _buf(count, single)
-    written = _call(
-        "kaiser_lowpass",
-        single=single,
-        args=[*_z(up, down, half_width), _num(beta, single), *_o(h, count)],
-    )
+    args = [*_z(up, down, half_width), _num(beta, single), *_o(h, count)]
+    written = _call("kaiser_lowpass", single=single, args=args)
     return list(h)[:written]
 
 
@@ -153,11 +150,8 @@ def resample_poly_impl(
     """Resample by up / down with a filter you give."""
     count = resample_poly_len_impl(single, len(x), up, down)
     out = _buf(count, single)
-    written = _call(
-        "resample_poly",
-        single=single,
-        args=[*_v(x, single), *_z(up, down), *_v(h, single), *_o(out, count)],
-    )
+    args = [*_v(x, single), *_z(up, down), *_v(h, single), *_o(out, count)]
+    written = _call("resample_poly", single=single, args=args)
     return list(out)[:written]
 
 
@@ -222,10 +216,9 @@ def resample_fourier_u_impl(
 ) -> tuple[list[float], list[float]]:
     """As `resample_fourier`, with the standard uncertainty of each output."""
     out, out_std = _buf(nout, single), _buf(nout, single)
+    args = [*_v(x, single), *_v(_std(std_dev), single), *_o(out, nout)]
     written = _call(
-        "resample_fourier_u",
-        single=single,
-        args=[*_v(x, single), *_v(_std(std_dev), single), *_o(out, nout), *_o(out_std, nout)],
+        "resample_fourier_u", single=single, args=[*args, *_o(out_std, nout)]
     )
     return list(out)[:written], list(out_std)[:written]
 
@@ -323,11 +316,8 @@ def savgol_filter_u_impl(
 
 def gaussian_kernel_len_impl(single: bool, sigma: float, truncate: float = 4.0) -> int:
     """Length of the Gaussian kernel."""
-    return _call(
-        "gaussian_kernel_len",
-        single=single,
-        args=[_num(sigma, single), _num(truncate, single)],
-    )
+    args = [_num(sigma, single), _num(truncate, single)]
+    return _call("gaussian_kernel_len", single=single, args=args)
 
 
 def gaussian_kernel_impl(
