@@ -38,7 +38,7 @@ fn edge(name: &str) -> Edge {
     }
 }
 
-fn invalid<T: std::fmt::Debug>(r: Result<T, Error>, arg: &str) {
+fn invalid<T: core::fmt::Debug>(r: Result<T, Error>, arg: &str) {
     match r {
         Err(Error::InvalidInput { name, .. }) => assert_eq!(name, arg),
         other => panic!("expected InvalidInput {arg}, got {other:?}"),
@@ -90,7 +90,7 @@ fn savgol_coefficients_equal_exact_least_squares() {
         );
         close(&got, &e, 1e-13, &c[1]);
         let mut g32 = vec![0.0_f32; w];
-        savgol_coeffs(w, p, d, delta as f32, &mut g32, &mut work).unwrap();
+        savgol_coeffs(w, p, d, f32::from_f64(delta), &mut g32, &mut work).unwrap();
         let g32: Vec<f64> = g32.iter().map(|v| f64::from(*v)).collect();
         close(&g32, &e, 1e-5, &c[1]);
     }
@@ -130,7 +130,7 @@ fn savgol_filter_equals_the_explicit_sum_in_each_edge_mode() {
             window: spec.window,
             degree: spec.degree,
             deriv: spec.deriv,
-            delta: spec.delta as f32,
+            delta: f32::from_f64(spec.delta),
         };
         let mut work = vec![0.0; 64];
         savgol_filter(&x32, &s32, edge(&c[6]), 0.0, &mut o32, &mut work).unwrap();
@@ -139,20 +139,23 @@ fn savgol_filter_equals_the_explicit_sum_in_each_edge_mode() {
     }
 }
 
+fn f(s: f64) -> f64 {
+    0.5 + 2.0 * s - 1.5 * s * s + 0.25 * s * s * s
+}
+
+fn df(s: f64) -> f64 {
+    2.0 - 3.0 * s + 0.75 * s * s
+}
+
+fn ddf(s: f64) -> f64 {
+    -3.0 + 1.5 * s
+}
+
 // Given a polynomial of the fit degree, when the filter runs, then value and derivative are exact.
 #[test]
 fn savgol_returns_a_polynomial_and_its_derivative() {
     let delta = 0.25;
     let t = |i: usize| delta * f64::from(u32::try_from(i).unwrap());
-    fn f(s: f64) -> f64 {
-        0.5 + 2.0 * s - 1.5 * s * s + 0.25 * s * s * s
-    }
-    fn df(s: f64) -> f64 {
-        2.0 - 3.0 * s + 0.75 * s * s
-    }
-    fn ddf(s: f64) -> f64 {
-        -3.0 + 1.5 * s
-    }
     let x: Vec<f64> = (0..20).map(|i| f(t(i))).collect();
     let table: [fn(f64) -> f64; 3] = [f, df, ddf];
     for (d, g) in table.into_iter().enumerate() {
@@ -708,6 +711,14 @@ fn gaussian_errors_name_the_argument() {
         gaussian_kernel_len(1.0e9, 100.0),
         Err(Error::NoValue { .. })
     ));
+}
+
+// Given one invalid value for each limited argument of the 2-D, 3-D and `_u` filters, when called,
+// then the error names it.
+#[test]
+fn gaussian_nd_and_u_errors_name_the_argument() {
+    let x = [1.0_f64; 12];
+    let (mut k, mut out, mut work) = ([0.0; 9], [0.0; 12], [0.0; 12]);
     let spec = spec2([1.0, 1.0], [0, 0]);
     invalid(
         gaussian_filter_2d(
@@ -831,7 +842,7 @@ fn gaussian_errors_name_the_argument() {
 fn gaussian_f32_follows_f64() {
     let x: Vec<f64> = (0..16).map(|i| f64::from(i * 7 % 5)).collect();
     let want = gauss_run(&x, 1.5, 0, 3.0, Edge::Reflect);
-    let x32: Vec<f32> = x.iter().map(|v| *v as f32).collect();
+    let x32: Vec<f32> = x.iter().map(|v| f32::from_f64(*v)).collect();
     let (mut k, mut out) = (vec![0.0_f32; 11], vec![0.0_f32; 16]);
     gaussian_filter_1d(&x32, 1.5_f32, 0, 3.0, Edge::Reflect, 0.0, &mut k, &mut out).unwrap();
     let got: Vec<f64> = out.iter().map(|v| f64::from(*v)).collect();
