@@ -1665,17 +1665,29 @@ The length and cost functions give exact whole numbers. The numbers are test res
 ## Prebuilt archives
 
 Prebuilt archives are on the release page: `https://github.com/ricemath/ricemath-conv/releases`.
-A release has one archive for each target.
-The name is `ricemath-conv-capi-<version>-<target>.tar.gz`.
-On Windows the name ends in `.zip`.
+Use the normal archive unless you know your processor level. It runs on every processor of its target.
+On Windows the name ends in `.zip`; on other systems it ends in `.tar.gz`.
 
-The supported targets are:
+| Archive name | Target | Processor level | Use |
+| --- | --- | --- | --- |
+| `ricemath-conv-capi-<version>-x86_64-unknown-linux-gnu` | Linux, x86-64 | baseline | Normal, recommended |
+| `ricemath-conv-capi-<version>-aarch64-unknown-linux-gnu` | Linux, ARM64 | baseline | Normal, recommended |
+| `ricemath-conv-capi-<version>-x86_64-apple-darwin` | macOS, Intel | baseline | Normal, recommended |
+| `ricemath-conv-capi-<version>-aarch64-apple-darwin` | macOS, Apple silicon | baseline | Normal, recommended |
+| `ricemath-conv-capi-<version>-x86_64-pc-windows-msvc` | Windows, x86-64 | baseline | Normal, recommended |
+| `ricemath-conv-capi-<version>-aarch64-pc-windows-msvc` | Windows, ARM64 | baseline | Normal, recommended |
+| `ricemath-conv-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | Linux, x86-64 | x86-64-v3 | Only for a processor with this level |
+| `ricemath-conv-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | Linux, x86-64 | x86-64-v4 | Only for a processor with this level |
+| `ricemath-conv-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | Windows, x86-64 | x86-64-v3 | Only for a processor with this level |
+| `ricemath-conv-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | Windows, x86-64 | x86-64-v4 | Only for a processor with this level |
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+The level builds use `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
+The results are equal to those of the normal archive. The release checks this with the fixture replay.
+If the build machine has no x86-64-v4 processor, the archive is built and not run. The release text then has a line `<target> <level>: built and not run`.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end of the output marks each level as `(supported, searched)`.
+A program stops on a processor below the level of its archive. When you are not sure, use the normal archive.
 
 Each archive holds `include/ricemath_conv.h`, the shared and static libraries in `lib/`, and the licence files.
 
