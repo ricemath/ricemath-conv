@@ -12,6 +12,7 @@ with Part6_Tests;
 with Part7_Tests;
 with Part8_Tests;
 with Part9_Tests;
+with Part10_Tests;
 with GNAT.OS_Lib;
 
 procedure Run_Tests is
@@ -21,25 +22,27 @@ procedure Run_Tests is
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
-      Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+      Result  : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
-      Item   : constant AUnit.Test_Cases.Test_Case_Access :=
+      Item    : constant AUnit.Test_Cases.Test_Case_Access :=
         new Conv_Tests.Test_Case;
-      Part_2 : constant AUnit.Test_Cases.Test_Case_Access :=
+      Part_2  : constant AUnit.Test_Cases.Test_Case_Access :=
         new Fixture_Tests.Test_Case;
-      Part_3 : constant AUnit.Test_Cases.Test_Case_Access :=
+      Part_3  : constant AUnit.Test_Cases.Test_Case_Access :=
         new Mode_Tests.Test_Case;
-      Part_5 : constant AUnit.Test_Cases.Test_Case_Access :=
+      Part_5  : constant AUnit.Test_Cases.Test_Case_Access :=
         new Part5_Tests.Test_Case;
-      Part_6 : constant AUnit.Test_Cases.Test_Case_Access :=
+      Part_6  : constant AUnit.Test_Cases.Test_Case_Access :=
         new Part6_Tests.Test_Case;
-      Part_7 : constant AUnit.Test_Cases.Test_Case_Access :=
+      Part_7  : constant AUnit.Test_Cases.Test_Case_Access :=
         new Part7_Tests.Test_Case;
-      Part_8 : constant AUnit.Test_Cases.Test_Case_Access :=
+      Part_8  : constant AUnit.Test_Cases.Test_Case_Access :=
         new Part8_Tests.Test_Case;
-      Part_9 : constant AUnit.Test_Cases.Test_Case_Access :=
+      Part_9  : constant AUnit.Test_Cases.Test_Case_Access :=
         new Part9_Tests.Test_Case;
-      Part_4 : constant AUnit.Test_Cases.Test_Case_Access :=
+      Part_10 : constant AUnit.Test_Cases.Test_Case_Access :=
+        new Part10_Tests.Test_Case;
+      Part_4  : constant AUnit.Test_Cases.Test_Case_Access :=
         new Part4_Tests.Test_Case;
    begin
       Result.Add_Test (Item);
@@ -51,6 +54,7 @@ procedure Run_Tests is
       Result.Add_Test (Part_7);
       Result.Add_Test (Part_8);
       Result.Add_Test (Part_9);
+      Result.Add_Test (Part_10);
       return Result;
    end Suite;
 
