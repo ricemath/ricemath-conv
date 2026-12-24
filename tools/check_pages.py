@@ -37,10 +37,11 @@ LABELS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 # Rust-only for now (row CONV-RESAMPLING-RS): the language rows that follow add each function to
 # their pages and remove its name from this list.
-PENDING_PORTS = (
-    "upfirdn_len upfirdn upfirdn_u resample_poly_len kaiser_filter_len kaiser_lowpass "
-    "resample_poly resample_poly_u resample_poly_kaiser resample_fourier resample_fourier_u"
-).split()
+PENDING_PORTS = [
+    "upfirdn_len", "upfirdn", "upfirdn_u", "resample_poly_len", "kaiser_filter_len",
+    "kaiser_lowpass", "resample_poly", "resample_poly_u", "resample_poly_kaiser",
+    "resample_fourier", "resample_fourier_u",
+]
 
 
 def public_names(root: Path) -> set[str]:
