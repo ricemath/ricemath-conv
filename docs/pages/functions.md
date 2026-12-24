@@ -2513,7 +2513,7 @@ These functions are in `ricemath_conv::peaks`, use real samples (`f32`, `f64`) a
 
 **In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
 
-**More detail:** For independent errors, `R = 2 d / W` with `d` the distance and `W` the sum of the widths: each position changes `R` by `2 / W`, each width by `R / W`.
+**More detail:** For independent errors, `R = 2 d / W` with `d` the distance and `W` the sum of the widths. Each position changes `R` by `2 / W`, each width by `R / W`; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** The value is that of [peak_resolution](#peak_resolution).
 
@@ -2554,7 +2554,7 @@ These functions are in `ricemath_conv::peaks`, use real samples (`f32`, `f64`) a
 
 **In plain words:** Gives the signal-to-noise ratio of a peak.
 
-**More detail:** `S/N = prominence / noise`, without unit.
+**More detail:** `S/N = prominence / noise`, without unit. The noise is the standard deviation of a stretch with no peak; see [signal-to-noise ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio).
 
 **How it fits:** Take the peak from [find_peaks](#find_peaks) and the noise from [noise_std](#noise_std). [peak_snr_u](#peak_snr_u) adds the uncertainty.
 
@@ -2575,7 +2575,7 @@ These functions are in `ricemath_conv::peaks`, use real samples (`f32`, `f64`) a
 
 **In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
 
-**More detail:** For independent errors, `std^2 = (std_p / noise)^2 + (S/N std_n / noise)^2`.
+**More detail:** For independent errors, `std^2 = (std_p / noise)^2 + (S/N std_n / noise)^2`. The map is a quotient, so the rule is first order; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** The value is that of [peak_snr](#peak_snr).
 
