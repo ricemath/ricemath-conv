@@ -68,12 +68,7 @@ fn all_finite_in<T: Float>(v: &[T], name: &'static str) -> Result<(), Error> {
 }
 
 /// Checks `x`, `y` and the two outputs; returns `n`.
-fn check_xy<T: Float>(
-    x: &[T],
-    y: &[T],
-    baseline: &[T],
-    corrected: &[T],
-) -> Result<usize, Error> {
+fn check_xy<T: Float>(x: &[T], y: &[T], baseline: &[T], corrected: &[T]) -> Result<usize, Error> {
     not_empty("x", x.len())?;
     if y.len() != x.len() {
         return Err(invalid("y", "must have the length of x"));
@@ -414,7 +409,8 @@ pub fn baseline_asls<T: Float>(
                 m1[i] = (m1[i] - m2[i] * d2 * prev) / d1;
             }
             let (l1, l2) = (m1[i], m2[i]);
-            dg[i] -= l1 * l1 * if i >= 1 { d1 } else { 0.0 } + l2 * l2 * if i >= 2 { d2 } else { 0.0 };
+            dg[i] -=
+                l1 * l1 * if i >= 1 { d1 } else { 0.0 } + l2 * l2 * if i >= 2 { d2 } else { 0.0 };
             if dg[i] <= 0.0 || !dg[i].is_finite() {
                 return Err(Error::NoValue {
                     reason: "the penalized system is not positive definite in f64",
