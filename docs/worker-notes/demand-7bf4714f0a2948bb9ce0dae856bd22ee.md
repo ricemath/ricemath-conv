@@ -1,0 +1,1 @@
+- start: inspect state of baseline work (src/, tests, docs) after merge; finish missing pieces, run gate.
