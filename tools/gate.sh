@@ -58,6 +58,10 @@ for workflow in .github/workflows/*.yml; do
 done
 shopt -u nullglob
 
+step "workflow files are valid YAML with a jobs mapping (PyYAML check)"
+python3 -I tools/check_workflow_yaml.py --self-test
+python3 -I tools/check_workflow_yaml.py .github/workflows
+
 step "npm workflow: publish only on tag npm-v*, a manual run is a dry run (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml

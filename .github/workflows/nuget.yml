@@ -153,11 +153,11 @@ jobs:
       - name: Do nothing when this version is already on NuGet
         run: |
           code=$(python3 -c "import urllib.request,urllib.error
-u='https://api.nuget.org/v3-flatcontainer/ricemath.conv/$VERSION/ricemath.conv.nuspec'
-try:
-    print(urllib.request.urlopen(u).status)
-except urllib.error.HTTPError as e:
-    print(e.code)")
+          u='https://api.nuget.org/v3-flatcontainer/ricemath.conv/$VERSION/ricemath.conv.nuspec'
+          try:
+              print(urllib.request.urlopen(u).status)
+          except urllib.error.HTTPError as e:
+              print(e.code)")
           if [ "$code" = 200 ]; then
             echo "Version $VERSION is already on NuGet; nothing to do."
             echo "SKIP=1" >> "$GITHUB_ENV"
