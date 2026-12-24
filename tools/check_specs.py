@@ -23,6 +23,7 @@ MODULES = [
     "method",
     "wiener",
     "resample",
+    "smoothing",
     "auto",
 ]
 KEYS = [

@@ -41,6 +41,9 @@ PENDING_PORTS = [
     "upfirdn_len", "upfirdn", "upfirdn_u", "resample_poly_len", "kaiser_filter_len",
     "kaiser_lowpass", "resample_poly", "resample_poly_u", "resample_poly_kaiser",
     "resample_fourier", "resample_fourier_u",
+    "savgol_coeffs_work_len", "savgol_filter_work_len", "savgol_coeffs", "savgol_filter",
+    "savgol_filter_u", "gaussian_kernel_len", "gaussian_kernel", "gaussian_filter_1d",
+    "gaussian_filter_1d_u", "gaussian_filter_2d", "gaussian_filter_3d",
 ]
 
 
