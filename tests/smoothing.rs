@@ -325,14 +325,148 @@ fn gauss_run(x: &[f64], sigma: f64, order: usize, truncate: f64, e: Edge) -> Vec
 // Given mpmath filters in each edge mode, when gaussian_filter_1d runs, then it agrees within 1e-13.
 #[test]
 fn gaussian_filter_1d_equals_mpmath() {
-    let cases = rows("gauss_filter");
+    let cases = rows("gaussian_filter_1d");
     assert_eq!(cases.len(), 12);
     for c in cases {
         let (sigma, order, truncate): (f64, usize, f64) =
             (c[2].parse().unwrap(), whole(&c[3]), c[4].parse().unwrap());
         let out = gauss_run(&list(&c[7]), sigma, order, truncate, edge(&c[6]));
-        close(&out, &list(&c[8]), 1e-13, &c[1]);
+        close(&out, &list(&c[9]), 1e-13, &c[1]);
     }
+}
+
+// Given exact length formulas, when the length helpers run, then they return the same numbers.
+#[test]
+fn length_helpers_equal_the_reference() {
+    for c in rows("savgol_coeffs_work_len") {
+        let got = savgol_coeffs_work_len(whole(&c[2]), whole(&c[3])).unwrap();
+        assert_eq!(
+            f64::from(u32::try_from(got).unwrap()),
+            list(&c[9])[0],
+            "{}",
+            c[1]
+        );
+    }
+    for c in rows("savgol_filter_work_len") {
+        let got = savgol_filter_work_len(whole(&c[2]), whole(&c[3])).unwrap();
+        assert_eq!(
+            f64::from(u32::try_from(got).unwrap()),
+            list(&c[9])[0],
+            "{}",
+            c[1]
+        );
+    }
+    let cases = rows("gaussian_kernel_len");
+    assert!(cases.len() >= 6);
+    for c in cases {
+        let got = gaussian_kernel_len(c[2].parse::<f64>().unwrap(), c[4].parse().unwrap()).unwrap();
+        assert_eq!(
+            f64::from(u32::try_from(got).unwrap()),
+            list(&c[9])[0],
+            "{}",
+            c[1]
+        );
+    }
+}
+
+// Given exact effective-weight variances, when the _u filters run, then they agree within 1e-13.
+#[test]
+fn uncertainty_filters_equal_the_reference() {
+    let cases = rows("savgol_filter_u");
+    assert_eq!(cases.len(), 12);
+    for c in cases {
+        let spec = sg(
+            whole(&c[2]),
+            whole(&c[3]),
+            whole(&c[4]),
+            c[5].parse().unwrap(),
+        );
+        let (x, sd) = (list(&c[7]), list(&c[8]));
+        let (mut out, mut s, mut work) = (vec![0.0; x.len()], vec![0.0; x.len()], vec![0.0; 64]);
+        savgol_filter_u(
+            &x,
+            &spec,
+            edge(&c[6]),
+            0.0,
+            &sd,
+            &mut out,
+            &mut s,
+            &mut work,
+        )
+        .unwrap();
+        close(&s, &list(&c[9]), 1e-13, &c[1]);
+    }
+    let cases = rows("gaussian_filter_1d_u");
+    assert_eq!(cases.len(), 12);
+    for c in cases {
+        let (sigma, order, truncate): (f64, usize, f64) =
+            (c[2].parse().unwrap(), whole(&c[3]), c[4].parse().unwrap());
+        let spec = GaussianSpec {
+            sigma: [sigma],
+            order: [order],
+            truncate,
+        };
+        let (x, sd) = (list(&c[7]), list(&c[8]));
+        let (mut k, mut out, mut s) = (vec![0.0; 21], vec![0.0; x.len()], vec![0.0; x.len()]);
+        gaussian_filter_1d_u(&x, &spec, edge(&c[6]), 0.0, &sd, &mut k, &mut out, &mut s).unwrap();
+        close(&s, &list(&c[9]), 1e-13, &c[1]);
+        assert_eq!(
+            out,
+            gauss_run(&x, sigma, order, truncate, edge(&c[6])),
+            "{}",
+            c[1]
+        );
+    }
+}
+
+// Given mpmath direct sums with the product kernel, when the 2-D and 3-D filters run, then they agree.
+#[test]
+fn nd_filters_equal_the_direct_sum_reference() {
+    let mut seen = 0;
+    for c in rows("gaussian_filter_2d")
+        .into_iter()
+        .chain(rows("gaussian_filter_3d"))
+    {
+        let parts: Vec<&str> = c[8].split('|').collect();
+        let shape: Vec<usize> = parts[0].split(',').map(whole).collect();
+        let (sigma, order) = (
+            list(parts[1]),
+            parts[2].split(',').map(whole).collect::<Vec<_>>(),
+        );
+        let truncate: f64 = parts[3].parse().unwrap();
+        let x = list(&c[7]);
+        let (mut k, mut work, mut out) = (vec![0.0; 32], vec![0.0; x.len()], vec![0.0; x.len()]);
+        if shape.len() == 2 {
+            let spec = GaussianSpec {
+                sigma: [sigma[0], sigma[1]],
+                order: [order[0], order[1]],
+                truncate,
+            };
+            gaussian_filter_2d(
+                &x,
+                [shape[0], shape[1]],
+                &spec,
+                edge(&c[6]),
+                0.0,
+                &mut k,
+                &mut work,
+                &mut out,
+            )
+            .unwrap();
+        } else {
+            let spec = GaussianSpec {
+                sigma: [sigma[0], sigma[1], sigma[2]],
+                order: [order[0], order[1], order[2]],
+                truncate,
+            };
+            let sh = [shape[0], shape[1], shape[2]];
+            gaussian_filter_3d(&x, sh, &spec, edge(&c[6]), 0.0, &mut k, &mut work, &mut out)
+                .unwrap();
+        }
+        close(&out, &list(&c[9]), 1e-13, &c[1]);
+        seen += 1;
+    }
+    assert_eq!(seen, 6);
 }
 
 // Given a ramp inside the signal, when the first derivative filter runs, then the slope is near 1;
