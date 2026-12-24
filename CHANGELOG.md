@@ -1,5 +1,6 @@
 # Release notes
 
+- Added user pages for Fortran and COBOL (`fortran/README.md`, `cobol/README.md`) with examples and function lists.
 - Added complete C header bindings for Perl, R, Fortran and COBOL, optional
   standard uncertainties in Perl and R, native coverage and uncertainty tests.
 
