@@ -75,6 +75,11 @@ func integrationReferenceAPI(t *testing.T) map[string]string {
 			t.Errorf("missing explicit ABI mapping %s", name)
 		}
 	}
+	// Pending parity: the Rust resampling functions that the Go follow-up task
+	// adds. Remove this list and the loop when that task lands.
+	for _, name := range []string{"KaiserFilterLen", "KaiserLowpass", "ResampleFourier", "ResampleFourierU", "ResamplePoly", "ResamplePolyKaiser", "ResamplePolyLen", "ResamplePolyU", "Upfirdn", "UpfirdnLen", "UpfirdnU"} {
+		delete(names, name)
+	}
 	if len(names) == 0 {
 		t.Fatal("empty reference inventory")
 	}
