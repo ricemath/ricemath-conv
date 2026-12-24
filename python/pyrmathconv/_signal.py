@@ -470,30 +470,7 @@ def gaussian_filter_3d_impl(
     )
 
 
-_IMPLS = (
-    upfirdn_impl,
-    upfirdn_u_impl,
-    resample_poly_len_impl,
-    kaiser_filter_len_impl,
-    kaiser_lowpass_impl,
-    resample_poly_impl,
-    resample_poly_u_impl,
-    resample_poly_kaiser_impl,
-    resample_fourier_impl,
-    resample_fourier_u_impl,
-    savgol_coeffs_work_len_impl,
-    savgol_filter_work_len_impl,
-    savgol_coeffs_impl,
-    savgol_filter_impl,
-    savgol_filter_u_impl,
-    gaussian_kernel_len_impl,
-    gaussian_kernel_impl,
-    gaussian_filter_1d_impl,
-    gaussian_filter_1d_u_impl,
-    gaussian_filter_2d_impl,
-    gaussian_filter_3d_impl,
-    upfirdn_len_impl,
-)
+_IMPLS = tuple(f for n, f in sorted(globals().items()) if n.endswith("_impl"))
 
 
 def _pair(impl: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
