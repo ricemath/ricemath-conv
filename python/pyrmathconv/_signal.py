@@ -21,7 +21,6 @@ def _sample(*, single: bool) -> Any:
 
 
 def _array(values: Sequence[float], single: bool) -> Any:
-    """Copy a sequence into a C array of the sample type."""
     return (_sample(single=single) * len(values))(*values)
 
 
@@ -43,7 +42,6 @@ def _std(values: float | Sequence[float]) -> list[float]:
 
 
 def _call(base: str, *, single: bool, args: list[Any]) -> int:
-    """Call `rm_conv_<base>` with the arguments and the written count and detail last."""
     function = getattr(_native.load(), f"rm_conv_{base}" + ("_f32" if single else ""))
     written = ctypes.c_size_t()
     detail = _native.Detail()
@@ -56,30 +54,31 @@ def _num(value: float, single: bool) -> Any:
 
 
 def _v(values: Sequence[float], single: bool) -> list[Any]:
-    """The pair of arguments for an input signal: the array and its length."""
     return [_array(values, single), ctypes.c_size_t(len(values))]
 
 
 def _o(buf: Any, count: int) -> list[Any]:
-    """The pair of arguments for an output buffer: the buffer and its length."""
     return [buf, ctypes.c_size_t(count)]
 
 
 def _z(*values: int) -> list[Any]:
-    """The size arguments, one C size each."""
     return [ctypes.c_size_t(value) for value in values]
-
-
-_n = ctypes.c_size_t
 
 
 def _buf(count: int, single: bool) -> Any:
     return (_sample(single=single) * count)()
 
 
-def upfirdn_len_impl(single: bool, nx: int, nh: int, up: int, down: int) -> int:
-    """Length of the upfirdn output."""
-    return _call("upfirdn_len", single=single, args=[*_z(nx, nh, up, down)])
+def _sizer(base: str) -> Callable[..., int]:
+    """A function that gives a length from the size arguments."""
+    return lambda single, *sizes: _call(base, single=single, args=_z(*sizes))
+
+
+upfirdn_len_impl = _sizer("upfirdn_len")
+resample_poly_len_impl = _sizer("resample_poly_len")
+kaiser_filter_len_impl = _sizer("kaiser_filter_len")
+savgol_coeffs_work_len_impl = _sizer("savgol_coeffs_work_len")
+savgol_filter_work_len_impl = _sizer("savgol_filter_work_len")
 
 
 def upfirdn_impl(
@@ -92,7 +91,7 @@ def upfirdn_impl(
     written = _call(
         "upfirdn",
         single=single,
-        args=[xs, _n(len(x)), hs, _n(len(h)), *_z(up, down), *_o(out, count)],
+        args=[xs, *_z(len(x)), hs, *_z(len(h), up, down), *_o(out, count)],
     )
     return list(out)[:written]
 
@@ -121,16 +120,6 @@ def upfirdn_u_impl(
         ],
     )
     return list(out)[:written], list(out_std)[:written]
-
-
-def resample_poly_len_impl(single: bool, nx: int, up: int, down: int) -> int:
-    """Length of the resampled signal."""
-    return _call("resample_poly_len", single=single, args=[*_z(nx, up, down)])
-
-
-def kaiser_filter_len_impl(single: bool, up: int, down: int, half_width: int) -> int:
-    """Length of the Kaiser filter."""
-    return _call("kaiser_filter_len", single=single, args=[*_z(up, down, half_width)])
 
 
 def kaiser_lowpass_impl(
@@ -221,16 +210,6 @@ def resample_fourier_u_impl(
         "resample_fourier_u", single=single, args=[*args, *_o(out_std, nout)]
     )
     return list(out)[:written], list(out_std)[:written]
-
-
-def savgol_coeffs_work_len_impl(single: bool, window: int, degree: int) -> int:
-    """Work size, in doubles, for `savgol_coeffs`."""
-    return _call("savgol_coeffs_work_len", single=single, args=[*_z(window, degree)])
-
-
-def savgol_filter_work_len_impl(single: bool, window: int, degree: int) -> int:
-    """Work size, in doubles, for `savgol_filter`."""
-    return _call("savgol_filter_work_len", single=single, args=[*_z(window, degree)])
 
 
 def savgol_coeffs_impl(
@@ -331,7 +310,7 @@ def gaussian_kernel_impl(
         single=single,
         args=[
             _num(sigma, single),
-            _n(order),
+            *_z(order),
             _num(truncate, single),
             *_o(kernel, count),
         ],
@@ -357,7 +336,7 @@ def gaussian_filter_1d_impl(
         args=[
             *_v(x, single),
             _num(sigma, single),
-            _n(order),
+            *_z(order),
             _num(truncate, single),
             ctypes.c_int32(_edge(edge)),
             _num(cval, single),
@@ -388,7 +367,7 @@ def gaussian_filter_1d_u_impl(
         args=[
             *_v(x, single),
             _num(sigma, single),
-            _n(order),
+            *_z(order),
             _num(truncate, single),
             ctypes.c_int32(_edge(edge)),
             _num(cval, single),
