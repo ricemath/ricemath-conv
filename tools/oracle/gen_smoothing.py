@@ -96,7 +96,7 @@ class Row:
     def line(self) -> str:
         """Tab separated text of the row."""
         def txt(v: float) -> str:
-            return repr(float(v))
+            return f"{float(v)!r}"
         cols = [self.function, self.case, *(str(p) for p in self.params), self.mode,
                 ",".join(txt(v) for v in self.x) if self.x else "-", self.aux,
                 ",".join(txt(v) for v in self.expected)]
