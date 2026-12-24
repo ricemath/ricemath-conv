@@ -14,6 +14,7 @@ package body Part10_Tests is
 
    use AUnit.Assertions;
    use Ada.Strings.Unbounded;
+   use type Ada.Containers.Count_Type;
 
    package Line_Vectors is new
      Ada.Containers.Vectors (Natural, Unbounded_String);
@@ -175,16 +176,16 @@ package body Part10_Tests is
        To_Unbounded_String ("U_Work_Len"),
        To_Unbounded_String ("Wiener_Deconvolve_U"),
        To_Unbounded_String ("Wiener_Deconvolve_Nsr_U"),
-       To_Unbounded_String ("Tikhonov_Gcv_U"));
+       To_Unbounded_String ("Tikhonov_Gcv_U")]);
 
    function Labels return Name_List
-   is (To_Unbounded_String ("**In plain words:**"),
+   is ([To_Unbounded_String ("**In plain words:**"),
        To_Unbounded_String ("**Call:**"),
        To_Unbounded_String ("**Inputs:**"),
        To_Unbounded_String ("**Result:**"),
        To_Unbounded_String ("**Errors:**"),
        To_Unbounded_String ("**Example:**"),
-       To_Unbounded_String ("**Method:**"));
+       To_Unbounded_String ("**Method:**")]);
 
    --  The text of the section of one function, up to the next heading.
    function Section (Doc : Lines; Name : String) return Unbounded_String is
