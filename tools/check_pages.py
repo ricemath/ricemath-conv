@@ -35,6 +35,15 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 LABELS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
+# Rust-only for now (row CONV-RESAMPLING-RS): the language rows that follow add each function to
+# their pages and remove its name from this list.
+PENDING_PORTS = [
+    "upfirdn_len", "upfirdn", "upfirdn_u", "resample_poly_len", "kaiser_filter_len",
+    "kaiser_lowpass", "resample_poly", "resample_poly_u", "resample_poly_kaiser",
+    "resample_fourier", "resample_fourier_u",
+]
+
+
 def public_names(root: Path) -> set[str]:
     """Read declarations, including methods of public types and sealed traits."""
     names = set()
@@ -108,7 +117,10 @@ def check_functions(text: str, canonical: dict[str, list[tuple[str, str]]]) -> l
         if name
     }
     actual = sections(text)
+    pending = {normalize(name) for name in PENDING_PORTS}
     for name, entries in canonical.items():
+        if name in pending and name not in actual:
+            continue
         prefix = "new" + name if name + "new" not in canonical else name
         aliases = (name, prefix, "new" + name[:-3] if name.endswith("new") else name)
         matches = [entry for alias in set(aliases) for entry in actual.get(alias, [])]

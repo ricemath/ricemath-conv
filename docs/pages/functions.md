@@ -1722,6 +1722,250 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 
 **Method:** The score is not linear: it uses the first derivative, so the number is approximate.
 
+## Change the sampling rate
+
+These functions use real samples (`f32`, `f64`) and allocate nothing. Use `resample_poly_kaiser` for a long signal and a ratio of two integers, `upfirdn` when you have your own filter and want the full result, and `resample_fourier` for a periodic signal. The edge region of the polyphase functions is `ceil(D / down)` samples at each end, `D` being the filter delay.
+
+### upfirdn_len
+
+**In plain words:** Tells you how many samples `upfirdn` writes.
+
+**More detail:** The count is `ceil(((nx - 1) up + nh) / down)`. It is the length of the full convolution of the zero-stuffed signal, kept one in `down`. See [upsampling](https://en.wikipedia.org/wiki/Upsampling) for the idea.
+
+**How it fits:** Call it before [upfirdn](#upfirdn). [resample_poly_len](#resample_poly_len) gives the length when the filter delay is removed.
+
+**Inputs:**
+
+- `nx`, `nh`: lengths of the signal and of the filter, at least 1.
+- `up`, `down`: integer factors, at least 1.
+
+**Result:** Returns the number of output samples.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:** `upfirdn_len(4, 3, 2, 3)` is `3`. The `upfirdn_equals_the_long_way` test checks lengths against the generator.
+
+### upfirdn
+
+**In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
+**More detail:** The result is the full convolution of the zero-stuffed signal with the filter, taken at positions `0, down, 2 down, ...`. The filter delay stays in the output. It is the plain form of [sample-rate conversion](https://en.wikipedia.org/wiki/Sample-rate_conversion). Use it when you need the transient too; use `resample_poly` when sample 0 must stay at time 0.
+
+**How it fits:** Size `out` with [upfirdn_len](#upfirdn_len). [resample_poly](#resample_poly) removes the delay.
+
+**Inputs:**
+
+- `x`: signal, not empty (any unit).
+- `h`: filter taps, not empty.
+- `up`, `down`: integers, at least 1.
+- `out`: at least `upfirdn_len(..)` elements.
+
+**Result:** Writes `y[n] = sum_i x[i] h[n down - i up]` and returns the length. Valid for `f32` and `f64`; no allocation.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Each output is one ordered sum over the taps that overlap a sample of `x`, so zeros are never multiplied. Tests equal the zeros, full convolution and selection of exact arithmetic bit for bit.
+
+**Example:** `upfirdn(&[1.0, 2.0], &[1.0, 1.0], 2, 1, &mut out)` writes `[1, 1, 2, 2]`. The `upfirdn` doc example checks it.
+
+### upfirdn_u
+
+**In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
+**More detail:** The map is linear, so for independent errors the variance of an output is the exact sum `sum (h s_i)^2`. See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). The filter has no uncertainty. Zero `std_dev` gives zero.
+
+**How it fits:** The values are those of [upfirdn](#upfirdn). [resample_poly_u](#resample_poly_u) is the polyphase form.
+
+**Inputs:**
+
+- `x`, `h`, `up`, `down`, `out`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output slice, at least the result length.
+
+**Result:** Returns the output length; `out_std[n]` is the standard uncertainty of `out[n]`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `std_dev` has a wrong length or a value that is negative or not finite (`std_dev`); `out_std` is too short.
+
+**Method:** Exact first-order rule for a linear map; zero `std_dev` gives zero.
+
+**Example:** `upfirdn_u(&[1.0, 2.0], &[1.0, 1.0], 2, 1, &[0.5], ..)` gives `0.5` for every output.
+
+### resample_poly_len
+
+**In plain words:** Tells you how many samples the polyphase resampler writes.
+
+**More detail:** The count is `ceil(nx up / down)`. It does not depend on the filter. See [sample-rate conversion](https://en.wikipedia.org/wiki/Sample-rate_conversion).
+
+**How it fits:** Call it before [resample_poly](#resample_poly) or [resample_poly_kaiser](#resample_poly_kaiser). [upfirdn_len](#upfirdn_len) is the length with the delay kept.
+
+**Inputs:**
+
+- `nx`: signal length, at least 1.
+- `up`, `down`: integers, at least 1.
+
+**Result:** Returns the number of output samples.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:** `resample_poly_len(10, 3, 2)` is `15`. The doc example checks it.
+
+### kaiser_filter_len
+
+**In plain words:** Tells you how many taps the designed low-pass filter has.
+
+**More detail:** The ratio is first divided by its greatest common divisor, `m` is the larger of the two, and the length is `2 half_width m + 1`. The odd length gives a whole-sample delay. See the [Kaiser window](https://en.wikipedia.org/wiki/Kaiser_window).
+
+**How it fits:** Call it before [kaiser_lowpass](#kaiser_lowpass) or [resample_poly_kaiser](#resample_poly_kaiser).
+
+**Inputs:**
+
+- `up`, `down`: integers, at least 1.
+- `half_width`: filter half width in samples of the slower rate, at least 1.
+
+**Result:** Returns `2 half_width m + 1`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `half_width` is 0.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:** `kaiser_filter_len(4, 6, 5)` is `31`. The doc example checks it.
+
+### kaiser_lowpass
+
+**In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
+**More detail:** It is a windowed sinc with cut-off `1 / (2 m)` of the up-sampled rate and a [Kaiser window](https://en.wikipedia.org/wiki/Kaiser_window) of shape `beta`; the Bessel function is summed from its power series, so no fitted constant is used. A larger `beta` gives more stop-band attenuation and a wider transition. The filter is symmetric and has the pass-band gain `up`.
+
+**How it fits:** Size `h` with [kaiser_filter_len](#kaiser_filter_len). [resample_poly](#resample_poly) takes the result.
+
+**Inputs:**
+
+- `up`, `down`, `half_width`: as for `kaiser_filter_len`.
+- `beta`: window shape, finite, `0` to `100` (no unit).
+- `h`: at least `kaiser_filter_len(..)` elements.
+
+**Result:** Writes the taps and returns the length. The centre tap is at `(L - 1) / 2`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `beta` is NaN, negative or above 100 (`beta`); `h` is too short.
+
+**Method:** `h[j] = (up / m) sinc((j - D) / m) I0(beta sqrt(1 - ((j - D) / D)^2)) / I0(beta)`. Taps at nonzero multiples of `m` from the centre are exactly 0. Tests compare with mpmath within 1e-14. A filter design has no `_u` form.
+
+**Example:** `kaiser_lowpass(1, 1, 2, 5.0, &mut h)` writes a unit impulse `[0, 0, 1, 0, 0]`.
+
+### resample_poly
+
+**In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
+**More detail:** The ratio is divided by its greatest common divisor, the signal is zero-stuffed, filtered, and the filter delay `(nh - 1) / 2` is removed. The ends see the zero padding: the first and last `ceil(D / down)` samples are the edge region. Use it for a long signal that does not repeat; see [sample-rate conversion](https://en.wikipedia.org/wiki/Sample-rate_conversion).
+
+**How it fits:** [resample_poly_kaiser](#resample_poly_kaiser) designs the filter for you. [upfirdn](#upfirdn) keeps the delay.
+
+**Inputs:**
+
+- `x`: signal, not empty.
+- `up`, `down`: integers, at least 1.
+- `h`: odd number of taps, pass-band gain `up`, for the reduced ratio.
+- `out`: at least `resample_poly_len(..)` elements.
+
+**Result:** Writes `y[n] = sum_i x[i] h[n down + D - i up]` and returns `ceil(nx up / down)`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `h` is empty or has an even length.
+
+**Method:** One ordered sum per output over the taps that overlap `x`. A sine well below both Nyquist limits keeps amplitude and phase inside the edge region (tested within 1e-3 with `beta = 8`, `half_width = 10`).
+
+**Example:** `resample_poly(&[1.0, 2.0, 3.0], 2, 2, &[1.0], &mut out)` copies the signal. The doc example checks it.
+
+### resample_poly_u
+
+**In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
+**More detail:** The map is linear, so the variance is the exact sum of squares, as in [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). The filter has no uncertainty.
+
+**How it fits:** The values are those of [resample_poly](#resample_poly). [resample_fourier_u](#resample_fourier_u) is the Fourier form.
+
+**Inputs:**
+
+- `x`, `up`, `down`, `h`, `out`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output slice, at least the result length.
+
+**Result:** Returns the output length with `out_std`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `std_dev` is not valid (`std_dev`); `out_std` is too short.
+
+**Method:** Exact first-order rule for a linear map.
+
+**Example:** `resample_poly_u(&[1.0, 2.0, 3.0], 1, 1, &[1.0], &[0.25], ..)` gives `0.25` for every output.
+
+### resample_poly_kaiser
+
+**In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
+**More detail:** It designs the filter with [kaiser_lowpass](#kaiser_lowpass) in the caller's work slice and then resamples. Choose `half_width` for the sharpness of the transition and `beta` for the stop-band attenuation. See [sample-rate conversion](https://en.wikipedia.org/wiki/Sample-rate_conversion).
+
+**How it fits:** [resample_poly](#resample_poly) takes a filter you give. [resample_fourier](#resample_fourier) suits periodic signals.
+
+**Inputs:**
+
+- `x`, `up`, `down`, `out`: as for `resample_poly`.
+- `half_width`, `beta`: filter design.
+- `filter`: work memory, at least `kaiser_filter_len(..)` elements.
+
+**Result:** Returns `ceil(nx up / down)`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `half_width` is 0 or `beta` is outside `0..=100`.
+
+**Method:** Design, then polyphase filtering; tests agree with mpmath within 1e-13 of `sum |x| sum |h|`.
+
+**Example:** A signal of zeros gives zeros; see the doc example of `resample_poly_kaiser`.
+
+### resample_fourier
+
+**In plain words:** Resamples a periodic signal to a new length.
+
+**More detail:** The bins of the [Fourier series](https://en.wikipedia.org/wiki/Fourier_series) below the Nyquist limit of the shorter length are kept, and the trigonometric polynomial is evaluated at `t n / m`. Amplitudes are kept and sample 0 does not move. Use it when the signal repeats; a jump at the ends rings everywhere.
+
+**How it fits:** [resample_poly_kaiser](#resample_poly_kaiser) suits signals that do not repeat. [resample_fourier_u](#resample_fourier_u) adds uncertainties.
+
+**Inputs:**
+
+- `x`: one period, not empty.
+- `out`: the new period, not empty; its length is the new length.
+
+**Result:** Returns `out.len()`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Sums in `f64` with an exact integer reduction of the angles; cost `n m` operations, any length, no work memory. For an even `n` and `m > n` the Nyquist bin is split in two; for an even `m < n` the bins at `m / 2` are added, so up and back gives the input.
+
+**Example:** `resample_fourier(&[2.0, 2.0, 2.0], &mut out)` with a 5-element `out` gives `2.0` everywhere (to 1e-14).
+
+### resample_fourier_u
+
+**In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
+**More detail:** The map is linear, so the variance is the exact sum `sum (K s_j / n)^2`; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). The errors of two samples are independent.
+
+**How it fits:** The values are those of [resample_fourier](#resample_fourier).
+
+**Inputs:**
+
+- `x`, `out`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output slice, at least the result length.
+
+**Result:** Returns `out.len()` with `out_std`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `std_dev` is not valid (`std_dev`); `out_std` is too short.
+
+**Method:** Exact first-order rule for a linear map.
+
+**Example:** With `std_dev = [0.0]` every `out_std` is `0.0` (doc example).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
