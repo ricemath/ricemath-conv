@@ -17,21 +17,14 @@ import pathlib
 import platform
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import Any
 
 import mpmath
+from gen_resample import signal
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COLUMNS = "function\tcase\ta\tb\tc\td\tmode\tx\taux\texpected"
 MODES = ("reflect", "nearest", "constant", "periodic")
-
-
-def signal(seed: int, n: int) -> list[Fraction]:
-    """Dyadic test numbers k/16 from a fixed linear congruential sequence."""
-    out, s = [], seed
-    for _ in range(n):
-        s = (s * 1103515245 + 12345) % 2**31
-        out.append(Fraction((s >> 8) % 65 - 32, 16))
-    return out
 
 
 def solve(a: list[list[Fraction]], b: list[Fraction]) -> list[Fraction]:
@@ -53,7 +46,7 @@ def sg_weights(window: int, degree: int, deriv: int, delta: Fraction) -> list[Fr
     """Give the weights c_j, j = -m..m, of the least-squares fit (row `deriv`, times d!/delta^d)."""
     half = window // 2
     js = range(-half, half + 1)
-    gram = [[sum(Fraction(j) ** (k + ell) for j in js) for ell in range(degree + 1)]
+    gram = [[sum((Fraction(j) ** (k + ell) for j in js), Fraction(0)) for ell in range(degree + 1)]
             for k in range(degree + 1)]
     unit = [Fraction(int(k == deriv)) for k in range(degree + 1)]
     u = solve(gram, unit)  # row `deriv` of the inverse (the Gram matrix is symmetric)
@@ -73,13 +66,13 @@ def src_index(i: int, n: int, mode: str) -> int | None:
     return j if j < n else 2 * n - 1 - j
 
 
-def at(x: list, i: int, mode: str) -> object:
+def at(x: list[Fraction], i: int, mode: str) -> Fraction:
     """Value of the signal at index i for the edge mode (constant value 0)."""
     s = src_index(i, len(x), mode)
     return Fraction(0) if s is None else x[s]
 
 
-def std_of(weights: list, pos: list[int | None], sds: list) -> object:
+def std_of(weights: list, pos: list[int | None], sds: list) -> Any:
     """sqrt(sum_s (W_s sd_s)^2); `pos` is the source index of each weight."""
     total: dict[int, object] = {}
     for w, s in zip(weights, pos, strict=True):
@@ -103,7 +96,7 @@ class Row:
 
     def line(self) -> str:
         """Tab separated text of the row."""
-        def txt(v: object) -> str:
+        def txt(v: Any) -> str:
             return repr(float(v))
         cols = [self.function, self.case, *(str(p) for p in self.params), self.mode,
                 ",".join(txt(v) for v in self.x) if self.x else "-", self.aux,
@@ -118,14 +111,15 @@ def sg_rows() -> list[Row]:
              (7, 2, 2, 4), (3, 1, 0, 1), (1, 0, 0, 1), (13, 5, 3, 1), (9, 3, 1, 1)]
     for c, (w, p, d, delta) in enumerate(cases):
         wts = sg_weights(w, p, d, Fraction(delta))
-        out.append(Row("savgol_coeffs", f"c{c}", (w, p, d, delta), "-", None, "-", wts))
-        out.append(Row("savgol_coeffs_work_len", f"a{c}", (w, p, 0, 0), "-", None, "-",
-                       [w + 6 * (p + 1)]))
-        out.append(Row("savgol_filter_work_len", f"b{c}", (w, p, 0, 0), "-", None, "-",
-                       [2 * w + 6 * (p + 1)]))
+        out.extend((
+            Row("savgol_coeffs", f"c{c}", (w, p, d, delta), "-", None, "-", wts),
+            Row("savgol_coeffs_work_len", f"a{c}", (w, p, 0, 0), "-", None, "-",
+                [w + 6 * (p + 1)]),
+            Row("savgol_filter_work_len", f"b{c}", (w, p, 0, 0), "-", None, "-",
+                [2 * w + 6 * (p + 1)])))
     mi = 0
     for mode in MODES:
-        for w, p, d, delta in [(5, 2, 0, 1), (7, 3, 1, 2), (5, 2, 2, 1)]:
+        for w, p, d, delta in ((5, 2, 0, 1), (7, 3, 1, 2), (5, 2, 2, 1)):
             n = 12 + mi
             x = signal(40 + mi, n)
             wts = sg_weights(w, p, d, Fraction(delta))
@@ -152,7 +146,7 @@ def gauss_kernel(sigma: Fraction, order: int, truncate: Fraction) -> list:
     return [poly(i) * v / total for i, v in zip(range(-r, r + 1), g, strict=True)]
 
 
-def num(v: Fraction) -> mpmath.mpf:
+def num(v: Fraction) -> Any:
     """Convert a Fraction to an mpmath number."""
     return mpmath.mpf(v.numerator) / v.denominator
 
