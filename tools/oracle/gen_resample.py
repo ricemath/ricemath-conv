@@ -103,7 +103,7 @@ def sds(nx: int, seed: int) -> list[Fraction]:
     return [abs(v) / 4 for v in signal(seed, nx)]
 
 
-def root(terms: list) -> Any:
+def root(terms: list) -> mpmath.mpf:
     """Return the root of the sum of squares."""
     return mpmath.sqrt(sum(t * t for t in terms))
 
