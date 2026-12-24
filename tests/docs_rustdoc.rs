@@ -64,7 +64,7 @@ fn public_functions_explain_use_and_link_related_calls() {
             docs.clear();
         }
     }
-    assert_eq!(count, 87, "update coverage when the public API changes");
+    assert_eq!(count, 98,"update coverage when the public API changes");
 }
 
 // Given the reading links, when HTTPS is available, then every destination is an English article.
