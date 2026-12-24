@@ -107,9 +107,18 @@ def upfirdn_u_impl(
         "upfirdn_u",
         single=single,
         args=[
-            _array(x, single=single), _n(len(x)), _array(h, single=single), _n(len(h)),
-            _n(up), _n(down), _array(sd, single=single), _n(len(sd)),
-            out, _n(count), out_std, _n(count),
+            _array(x, single=single),
+            _n(len(x)),
+            _array(h, single=single),
+            _n(len(h)),
+            _n(up),
+            _n(down),
+            _array(sd, single=single),
+            _n(len(sd)),
+            out,
+            _n(count),
+            out_std,
+            _n(count),
         ],
     )
     return list(out)[:written], list(out_std)[:written]
@@ -136,7 +145,14 @@ def kaiser_lowpass_impl(
     written = _call(
         "kaiser_lowpass",
         single=single,
-        args=[_n(up), _n(down), _n(half_width), _num(beta, single=single), h, _n(count)],
+        args=[
+            _n(up),
+            _n(down),
+            _n(half_width),
+            _num(beta, single=single),
+            h,
+            _n(count),
+        ],
     )
     return list(h)[:written]
 
@@ -151,8 +167,14 @@ def resample_poly_impl(
         "resample_poly",
         single=single,
         args=[
-            _array(x, single=single), _n(len(x)), _n(up), _n(down),
-            _array(h, single=single), _n(len(h)), out, _n(count),
+            _array(x, single=single),
+            _n(len(x)),
+            _n(up),
+            _n(down),
+            _array(h, single=single),
+            _n(len(h)),
+            out,
+            _n(count),
         ],
     )
     return list(out)[:written]
@@ -174,9 +196,18 @@ def resample_poly_u_impl(
         "resample_poly_u",
         single=single,
         args=[
-            _array(x, single=single), _n(len(x)), _n(up), _n(down),
-            _array(h, single=single), _n(len(h)), _array(sd, single=single), _n(len(sd)),
-            out, _n(count), out_std, _n(count),
+            _array(x, single=single),
+            _n(len(x)),
+            _n(up),
+            _n(down),
+            _array(h, single=single),
+            _n(len(h)),
+            _array(sd, single=single),
+            _n(len(sd)),
+            out,
+            _n(count),
+            out_std,
+            _n(count),
         ],
     )
     return list(out)[:written], list(out_std)[:written]
@@ -193,8 +224,16 @@ def resample_poly_kaiser_impl(
         "resample_poly_kaiser",
         single=single,
         args=[
-            _array(x, single=single), _n(len(x)), _n(up), _n(down), _n(half_width),
-            _num(beta, single=single), out, _n(count), filt, _n(flen),
+            _array(x, single=single),
+            _n(len(x)),
+            _n(up),
+            _n(down),
+            _n(half_width),
+            _num(beta, single=single),
+            out,
+            _n(count),
+            filt,
+            _n(flen),
         ],
     )
     return list(out)[:written], list(filt)
@@ -221,8 +260,14 @@ def resample_fourier_u_impl(
         "resample_fourier_u",
         single=single,
         args=[
-            _array(x, single=single), _n(len(x)), _array(sd, single=single), _n(len(sd)),
-            out, _n(nout), out_std, _n(nout),
+            _array(x, single=single),
+            _n(len(x)),
+            _array(sd, single=single),
+            _n(len(sd)),
+            out,
+            _n(nout),
+            out_std,
+            _n(nout),
         ],
     )
     return list(out)[:written], list(out_std)[:written]
@@ -248,8 +293,14 @@ def savgol_coeffs_impl(
         "savgol_coeffs",
         single=single,
         args=[
-            _n(window), _n(degree), _n(deriv), _num(delta, single=single),
-            coeffs, _n(window), work, _n(nwork),
+            _n(window),
+            _n(degree),
+            _n(deriv),
+            _num(delta, single=single),
+            coeffs,
+            _n(window),
+            work,
+            _n(nwork),
         ],
     )
     return list(coeffs)[:written]
@@ -272,9 +323,18 @@ def savgol_filter_impl(
         "savgol_filter",
         single=single,
         args=[
-            _array(x, single=single), _n(len(x)), _n(window), _n(degree), _n(deriv),
-            _num(delta, single=single), ctypes.c_int32(_edge(edge)),
-            _num(cval, single=single), out, _n(len(x)), work, _n(nwork),
+            _array(x, single=single),
+            _n(len(x)),
+            _n(window),
+            _n(degree),
+            _n(deriv),
+            _num(delta, single=single),
+            ctypes.c_int32(_edge(edge)),
+            _num(cval, single=single),
+            out,
+            _n(len(x)),
+            work,
+            _n(nwork),
         ],
     )
     return list(out)[:written]
@@ -299,10 +359,22 @@ def savgol_filter_u_impl(
         "savgol_filter_u",
         single=single,
         args=[
-            _array(x, single=single), _n(len(x)), _n(window), _n(degree), _n(deriv),
-            _num(delta, single=single), ctypes.c_int32(_edge(edge)),
-            _num(cval, single=single), _array(sd, single=single), _n(len(sd)),
-            out, _n(len(x)), out_std, _n(len(x)), work, _n(nwork),
+            _array(x, single=single),
+            _n(len(x)),
+            _n(window),
+            _n(degree),
+            _n(deriv),
+            _num(delta, single=single),
+            ctypes.c_int32(_edge(edge)),
+            _num(cval, single=single),
+            _array(sd, single=single),
+            _n(len(sd)),
+            out,
+            _n(len(x)),
+            out_std,
+            _n(len(x)),
+            work,
+            _n(nwork),
         ],
     )
     return list(out)[:written], list(out_std)[:written]
@@ -327,8 +399,11 @@ def gaussian_kernel_impl(
         "gaussian_kernel",
         single=single,
         args=[
-            _num(sigma, single=single), _n(order), _num(truncate, single=single),
-            kernel, _n(count),
+            _num(sigma, single=single),
+            _n(order),
+            _num(truncate, single=single),
+            kernel,
+            _n(count),
         ],
     )
     return list(kernel)[:written]
@@ -350,9 +425,17 @@ def gaussian_filter_1d_impl(
         "gaussian_filter_1d",
         single=single,
         args=[
-            _array(x, single=single), _n(len(x)), _num(sigma, single=single), _n(order),
-            _num(truncate, single=single), ctypes.c_int32(_edge(edge)),
-            _num(cval, single=single), kernel, _n(klen), out, _n(len(x)),
+            _array(x, single=single),
+            _n(len(x)),
+            _num(sigma, single=single),
+            _n(order),
+            _num(truncate, single=single),
+            ctypes.c_int32(_edge(edge)),
+            _num(cval, single=single),
+            kernel,
+            _n(klen),
+            out,
+            _n(len(x)),
         ],
     )
     return list(out)[:written]
@@ -377,10 +460,21 @@ def gaussian_filter_1d_u_impl(
         "gaussian_filter_1d_u",
         single=single,
         args=[
-            _array(x, single=single), _n(len(x)), _num(sigma, single=single), _n(order),
-            _num(truncate, single=single), ctypes.c_int32(_edge(edge)),
-            _num(cval, single=single), _array(sd, single=single), _n(len(sd)),
-            kernel, _n(klen), out, _n(len(x)), out_std, _n(len(x)),
+            _array(x, single=single),
+            _n(len(x)),
+            _num(sigma, single=single),
+            _n(order),
+            _num(truncate, single=single),
+            ctypes.c_int32(_edge(edge)),
+            _num(cval, single=single),
+            _array(sd, single=single),
+            _n(len(sd)),
+            kernel,
+            _n(klen),
+            out,
+            _n(len(x)),
+            out_std,
+            _n(len(x)),
         ],
     )
     return list(out)[:written], list(out_std)[:written]
@@ -408,10 +502,20 @@ def _gaussian_nd(
         base,
         single=single,
         args=[
-            _array(x, single=single), _n(len(x)), _sizes(shape),
-            _array(sigma, single=single), _sizes(order), _num(truncate, single=single),
-            ctypes.c_int32(_edge(edge)), _num(cval, single=single),
-            kernel, _n(klen), work, _n(len(x)), out, _n(len(x)),
+            _array(x, single=single),
+            _n(len(x)),
+            _sizes(shape),
+            _array(sigma, single=single),
+            _sizes(order),
+            _num(truncate, single=single),
+            ctypes.c_int32(_edge(edge)),
+            _num(cval, single=single),
+            kernel,
+            _n(klen),
+            work,
+            _n(len(x)),
+            out,
+            _n(len(x)),
         ],
     )
     return list(out)[:written]

@@ -1157,7 +1157,7 @@ Output:
 
 ### `upfirdn_len`
 
-- **In plain words:** Gives the number of samples that `upfirdn` writes. Use it to check a length before a call.
+- **In plain words:** Tells you how many samples `upfirdn` writes.
 
 - **Call:** `upfirdn_len(nx: "int", nh: "int", up: "int", down: "int") -> "int"`
 
@@ -1197,7 +1197,7 @@ Output:
 
 ### `upfirdn`
 
-- **In plain words:** Raises the sample rate by `up`, filters with `h`, then lowers it by `down`. The filter delay stays in the result.
+- **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
 
 - **Call:** `upfirdn(x: "Sequence[float]", h: "Sequence[float]", up: "int", down: "int") -> "list[float]"`
 
@@ -1237,7 +1237,7 @@ Output:
 
 ### `upfirdn_u`
 
-- **In plain words:** Does the same as `upfirdn` and also gives the standard uncertainty of each output.
+- **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
 
 - **Call:** `upfirdn_u(x: "Sequence[float]", h: "Sequence[float]", up: "int", down: "int", std_dev: "float | Sequence[float]") -> "tuple[list[float], list[float]]"`
 
@@ -1278,7 +1278,7 @@ Output:
 
 ### `resample_poly_len`
 
-- **In plain words:** Gives the number of samples that `resample_poly` writes.
+- **In plain words:** Tells you how many samples the polyphase resampler writes.
 
 - **Call:** `resample_poly_len(nx: "int", up: "int", down: "int") -> "int"`
 
@@ -1317,7 +1317,7 @@ Output:
 
 ### `kaiser_filter_len`
 
-- **In plain words:** Gives the number of taps of the Kaiser filter for a rate ratio.
+- **In plain words:** Tells you how many taps the designed low-pass filter has.
 
 - **Call:** `kaiser_filter_len(up: "int", down: "int", half_width: "int") -> "int"`
 
@@ -1356,7 +1356,7 @@ Output:
 
 ### `kaiser_lowpass`
 
-- **In plain words:** Designs a low-pass filter with a Kaiser window for resampling by `up / down`.
+- **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
 
 - **Call:** `kaiser_lowpass(up: "int", down: "int", half_width: "int", beta: "float") -> "list[float]"`
 
@@ -1396,7 +1396,7 @@ Output:
 
 ### `resample_poly`
 
-- **In plain words:** Changes the sample rate by `up / down` with a filter you give. Sample 0 stays at time 0.
+- **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
 
 - **Call:** `resample_poly(x: "Sequence[float]", up: "int", down: "int", h: "Sequence[float]") -> "list[float]"`
 
@@ -1436,7 +1436,7 @@ Output:
 
 ### `resample_poly_u`
 
-- **In plain words:** Does the same as `resample_poly` and also gives the standard uncertainty of each output.
+- **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
 
 - **Call:** `resample_poly_u(x: "Sequence[float]", up: "int", down: "int", h: "Sequence[float]", std_dev: "float | Sequence[float]") -> "tuple[list[float], list[float]]"`
 
@@ -1477,7 +1477,7 @@ Output:
 
 ### `resample_poly_kaiser`
 
-- **In plain words:** Changes the sample rate by `up / down` with a Kaiser filter that it designs for you.
+- **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
 
 - **Call:** `resample_poly_kaiser(x: "Sequence[float]", up: "int", down: "int", half_width: "int", beta: "float") -> "tuple[list[float], list[float]]"`
 
@@ -1519,7 +1519,7 @@ Output:
 
 ### `resample_fourier`
 
-- **In plain words:** Changes a periodic signal to `nout` samples by cutting or padding its spectrum.
+- **In plain words:** Resamples a periodic signal to a new length.
 
 - **Call:** `resample_fourier(x: "Sequence[float]", nout: "int") -> "list[float]"`
 
@@ -1557,7 +1557,7 @@ Output:
 
 ### `resample_fourier_u`
 
-- **In plain words:** Does the same as `resample_fourier` and also gives the standard uncertainty of each output.
+- **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
 
 - **Call:** `resample_fourier_u(x: "Sequence[float]", std_dev: "float | Sequence[float]", nout: "int") -> "tuple[list[float], list[float]]"`
 
@@ -1597,7 +1597,7 @@ Output:
 
 ### `savgol_coeffs_work_len`
 
-- **In plain words:** Gives the work size, in doubles, that `savgol_coeffs` needs.
+- **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
 
 - **Call:** `savgol_coeffs_work_len(window: "int", degree: "int") -> "int"`
 
@@ -1635,7 +1635,7 @@ Output:
 
 ### `savgol_filter_work_len`
 
-- **In plain words:** Gives the work size, in doubles, that `savgol_filter` needs.
+- **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
 
 - **Call:** `savgol_filter_work_len(window: "int", degree: "int") -> "int"`
 
@@ -1673,7 +1673,7 @@ Output:
 
 ### `savgol_coeffs`
 
-- **In plain words:** Gives the weights of a Savitzky-Golay filter: a polynomial fitted to each window.
+- **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
 
 - **Call:** `savgol_coeffs(window: "int", degree: "int", deriv: "int" = 0, delta: "float" = 1.0) -> "list[float]"`
 
@@ -1713,7 +1713,7 @@ Output:
 
 ### `savgol_filter`
 
-- **In plain words:** Smooths a signal, or gives its derivative, with a Savitzky-Golay filter.
+- **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
 
 - **Call:** `savgol_filter(x: "Sequence[float]", window: "int", degree: "int", deriv: "int" = 0, delta: "float" = 1.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
 
@@ -1756,7 +1756,7 @@ Output:
 
 ### `savgol_filter_u`
 
-- **In plain words:** Does the same as `savgol_filter` and also gives the standard uncertainty of each output.
+- **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
 
 - **Call:** `savgol_filter_u(x: "Sequence[float]", window: "int", degree: "int", std_dev: "float | Sequence[float]", deriv: "int" = 0, delta: "float" = 1.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "tuple[list[float], list[float]]"`
 
@@ -1801,7 +1801,7 @@ True
 
 ### `gaussian_kernel_len`
 
-- **In plain words:** Gives the number of taps of a Gaussian kernel.
+- **In plain words:** Tells you how many taps a Gaussian kernel has.
 
 - **Call:** `gaussian_kernel_len(sigma: "float", truncate: "float" = 4.0) -> "int"`
 
@@ -1839,7 +1839,7 @@ Output:
 
 ### `gaussian_kernel`
 
-- **In plain words:** Gives a sampled Gaussian kernel, or a derivative of it when `order` is above 0.
+- **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
 
 - **Call:** `gaussian_kernel(sigma: "float", order: "int" = 0, truncate: "float" = 4.0) -> "list[float]"`
 
@@ -1878,7 +1878,7 @@ Output:
 
 ### `gaussian_filter_1d`
 
-- **In plain words:** Smooths a signal with a Gaussian of width `sigma` (in samples).
+- **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
 
 - **Call:** `gaussian_filter_1d(x: "Sequence[float]", sigma: "float", order: "int" = 0, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
 
@@ -1920,7 +1920,7 @@ Output:
 
 ### `gaussian_filter_1d_u`
 
-- **In plain words:** Does the same as `gaussian_filter_1d` and also gives the standard uncertainty of each output.
+- **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
 
 - **Call:** `gaussian_filter_1d_u(x: "Sequence[float]", sigma: "float", std_dev: "float | Sequence[float]", order: "int" = 0, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "tuple[list[float], list[float]]"`
 
@@ -1964,7 +1964,7 @@ True
 
 ### `gaussian_filter_2d`
 
-- **In plain words:** Smooths a row-major 2-D array with a Gaussian along each axis.
+- **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
 
 - **Call:** `gaussian_filter_2d(x: "Sequence[float]", shape: "Sequence[int]", sigma: "Sequence[float]", order: "Sequence[int] | None" = None, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
 
@@ -2007,7 +2007,7 @@ Output:
 
 ### `gaussian_filter_3d`
 
-- **In plain words:** Smooths a row-major 3-D array with a Gaussian along each axis.
+- **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
 
 - **Call:** `gaussian_filter_3d(x: "Sequence[float]", shape: "Sequence[int]", sigma: "Sequence[float]", order: "Sequence[int] | None" = None, truncate: "float" = 4.0, edge: "str | int" = "reflect", cval: "float" = 0.0) -> "list[float]"`
 

@@ -4,7 +4,7 @@ Module `ricemath_conv::resample` (`src/resample.rs`, spec `spec/resample.yaml`, 
 `tests/resample.rs`, reference values `tests/data/resample.tsv` from
 `tools/oracle/gen_resample.py`). Real samples only (`f32`, `f64`), no allocation, errors as
 `Error::InvalidInput { name, .. }` or `Error::NoValue`. Now in `capi/` (`rm_conv_*`, `double` and
-`float`), C# and Java. Not yet in the other languages.
+`float`), C#, Java and Python (ctypes). Not yet in the other languages.
 
 ```text
 pub fn upfirdn_len(nx: usize, nh: usize, up: usize, down: usize) -> Result<usize, Error>
