@@ -572,7 +572,8 @@ fn area_std<T: Float>(x: &[T], std_y: &[T], lo: T, hi: T, baseline: bool) -> T {
 /// use ricemath_conv::peaks::peak_area_u;
 /// let (x, y) = ([0.0_f64, 1.0, 2.0], [0.0, 2.0, 0.0]);
 /// let (a, s) = peak_area_u(&x, &y, &[1.0], 0.0, 2.0).unwrap();
-/// assert_eq!((a, s), (2.0, 1.0));
+/// assert_eq!(a, 2.0);
+/// assert!((s - 1.5_f64.sqrt()).abs() < 1e-12);
 /// ```
 pub fn peak_area_u<T: Float>(x: &[T], y: &[T], std_y: &[T], lo: T, hi: T) -> Result<(T, T), Error> {
     let n = check_area(x, y, lo, hi)?;
@@ -594,7 +595,7 @@ pub fn peak_area_u<T: Float>(x: &[T], y: &[T], std_y: &[T], lo: T, hi: T) -> Res
 /// let (x, y) = ([0.0_f64, 1.0, 2.0], [1.0, 3.0, 1.0]);
 /// let (a, s) = peak_area_baseline_u(&x, &y, &[1.0], 0.0, 2.0).unwrap();
 /// assert_eq!(a, 2.0);
-/// assert!((s - 1.0).abs() < 1e-12);
+/// assert!((s - 1.5_f64.sqrt()).abs() < 1e-12);
 /// ```
 pub fn peak_area_baseline_u<T: Float>(
     x: &[T],
