@@ -455,7 +455,8 @@ pub fn resample_poly<T: Float>(
     Ok(n)
 }
 
-/// Gives [`resample_poly`] with the uncertainty of each output.
+/// Gives [`resample_poly`] with the uncertainty of each output. Use it when each sample of `x`
+/// has a standard uncertainty.
 ///
 /// **How it fits:** The values are the bits of [`resample_poly`]; [`upfirdn_u`] keeps the delay.
 /// Read about [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty)
@@ -604,7 +605,8 @@ pub fn resample_fourier<T: Float>(x: &[T], out: &mut [T]) -> Result<usize, Error
     Ok(m)
 }
 
-/// Gives [`resample_fourier`] with the uncertainty of each output.
+/// Gives [`resample_fourier`] with the uncertainty of each output. Use it when each sample of `x`
+/// has a standard uncertainty.
 ///
 /// **How it fits:** The values are the bits of [`resample_fourier`]. [`resample_poly_u`] is the
 /// polyphase form. Read about [propagation of
