@@ -86,7 +86,11 @@ fn finish<T: Float>(y: &[T], baseline: &mut [T], corrected: &mut [T]) {
     }
 }
 
-/// Subtracts the straight line through two ranges that hold no peak.
+/// Subtracts the straight line through two ranges that hold no peak. Use it when you know two
+/// stretches of the curve with only background.
+///
+/// **How it fits:** [`baseline_polynomial`] bends the baseline, and [`baseline_blank`] uses a measured
+/// curve. Read about [Linear least squares](https://en.wikipedia.org/wiki/Linear_least_squares).
 ///
 /// The line is the least-squares line through the points whose `x` lies in `left` or in `right`
 /// (each range is `[low, high]`, ends included). The curve `y` and the axis `x` have the same
@@ -261,7 +265,11 @@ fn solve_normal(g: &mut [f64], m: usize, n_points: usize) -> Result<[f64; M], Er
     Ok(coef)
 }
 
-/// Subtracts a low-degree polynomial fitted to the points that are not in a peak.
+/// Subtracts a low-degree polynomial fitted to the points that are not in a peak. Use it when the
+/// background is smooth and no clean range is known.
+///
+/// **How it fits:** [`baseline_two_ranges`] is the degree 1 case with chosen ranges, and
+/// [`baseline_asls`] bends more. Read about [Polynomial regression](https://en.wikipedia.org/wiki/Polynomial_regression).
 ///
 /// The first fit uses all points; each of the `clips` further fits uses `min(y, baseline)` of
 /// the previous fit, so points above the fit lose their pull. `degree` is 0 to
@@ -322,7 +330,10 @@ pub fn baseline_polynomial<T: Float>(
     Ok(n)
 }
 
-/// The `f64` work length of [`baseline_asls`] for `n` points (`6 n`).
+/// The `f64` work length of [`baseline_asls`] for `n` points (`6 n`). Use it to size `work`.
+///
+/// **How it fits:** [`baseline_asls`] takes the slice that this gives. Read about
+/// [Band matrix](https://en.wikipedia.org/wiki/Band_matrix).
 ///
 /// # Errors
 ///
@@ -405,7 +416,11 @@ fn asls_solve(n: usize, b: &mut Bands<'_>) -> Result<(), Error> {
     Ok(())
 }
 
-/// Penalized least-squares baseline with asymmetric weights.
+/// Penalized least-squares baseline with asymmetric weights. Use it for a curved background under
+/// many peaks.
+///
+/// **How it fits:** [`baseline_polynomial`] is the fixed-shape choice, and
+/// [`baseline_asls_work_len`] sizes `work`. Read about [Whittaker smoother](https://en.wikipedia.org/wiki/Whittaker%E2%80%93Henderson_smoothing).
 ///
 /// Solves `(W + lambda D^T D) z = W y` (see the module doc) with `w = p` above the baseline and
 /// `1 - p` elsewhere, until the largest change of `z` is at most `tol * max|y|` or `max_iter`
@@ -520,7 +535,11 @@ fn check_blank<T: Float>(
     Ok(y.len())
 }
 
-/// Subtracts a measured blank curve times a scale factor: `baseline = scale * blank`.
+/// Subtracts a measured blank curve times a scale factor: `baseline = scale * blank`. Use it when
+/// a run without the sample is available.
+///
+/// **How it fits:** [`baseline_blank_u`] adds the uncertainty. Read about
+/// [Background subtraction](https://en.wikipedia.org/wiki/Background_subtraction).
 ///
 /// `y` and `blank` are on the same axis and in the same unit; `scale` has no unit (it is the
 /// ratio of the sample amount to the blank amount, for example of the measuring times). The
@@ -555,7 +574,11 @@ pub fn baseline_blank<T: Float>(
     Ok(n)
 }
 
-/// [`baseline_blank`] with the standard uncertainty of the corrected curve.
+/// [`baseline_blank`] with the standard uncertainty of the corrected curve. Use it when the errors
+/// of both curves are known.
+///
+/// **How it fits:** The values are those of [`baseline_blank`]. Read about
+/// [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// For independent errors `out_std[i] = sqrt(std_y[i]^2 + scale^2 std_blank[i]^2)` (first order,
 /// exact for a linear map); `scale` has no error. `std_y` and `std_blank` each hold one value

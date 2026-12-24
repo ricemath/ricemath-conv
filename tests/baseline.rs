@@ -24,6 +24,15 @@ fn param(r: &[String], i: usize) -> f64 {
     r[2 + i].parse().unwrap()
 }
 
+fn count(r: &[String], i: usize) -> usize {
+    r[2 + i]
+        .parse::<f64>()
+        .unwrap()
+        .to_string()
+        .parse()
+        .unwrap()
+}
+
 fn invalid<T: core::fmt::Debug>(r: Result<T, Error>, arg: &str) {
     match r {
         Err(Error::InvalidInput { name, .. }) => assert_eq!(name, arg),
@@ -42,7 +51,7 @@ fn close(a: &[f64], b: &[f64], tol: f64, what: &str) {
 #[test]
 fn two_ranges_match_reference() {
     let found = rows("baseline_two_ranges");
-    assert!(!found.is_empty());
+    assert_ne!(found.len(), 0);
     for r in found {
         let (x, y, want) = (list(&r[6]), list(&r[7]), list(&r[8]));
         let (mut b, mut c) = (vec![0.0; x.len()], vec![0.0; x.len()]);
@@ -76,10 +85,10 @@ fn line_is_removed_exactly() {
 #[test]
 fn polynomial_matches_reference() {
     let found = rows("baseline_polynomial");
-    assert!(!found.is_empty());
+    assert_ne!(found.len(), 0);
     for r in found {
         let (x, y, want) = (list(&r[6]), list(&r[7]), list(&r[8]));
-        let (degree, clips) = (param(&r, 0) as usize, param(&r, 1) as usize);
+        let (degree, clips) = (count(&r, 0), count(&r, 1));
         let (mut b, mut c) = (vec![0.0; x.len()], vec![0.0; x.len()]);
         baseline_polynomial(&x, &y, degree, clips, &mut b, &mut c).unwrap();
         close(&b, &want, 1e-8, &r[1]);
@@ -127,7 +136,7 @@ fn clipping_reduces_peak_pull() {
 #[test]
 fn asls_matches_dense_solve() {
     let found = rows("baseline_asls");
-    assert!(!found.is_empty());
+    assert_ne!(found.len(), 0);
     for r in found {
         let (y, want) = (list(&r[7]), list(&r[8]));
         let n = y.len();
@@ -137,7 +146,7 @@ fn asls_matches_dense_solve() {
             &y,
             param(&r, 0),
             param(&r, 1),
-            param(&r, 2) as usize,
+            count(&r, 2),
             param(&r, 3),
             &mut b,
             &mut c,
