@@ -151,7 +151,7 @@ def exact_rows() -> list[Row]:
 
 def gauss_rows() -> list[Row]:
     """A sampled Gaussian: closed forms of position, height, width at half height, area."""
-    sigma, mu, amp = mpmath.mpf(1), mpmath.mpf("0.3"), mpmath.mpf(2)
+    sigma, mu, amp = mpmath.mpf(1), mpmath.mpf("0.33"), mpmath.mpf(2)
     step = mpmath.mpf(1) / 10
     x = [-6 + step * i for i in range(121)]
     y = [amp * mpmath.exp(-((v - mu) ** 2) / (2 * sigma**2)) for v in x]
