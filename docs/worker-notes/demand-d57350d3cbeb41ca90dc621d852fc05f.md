@@ -30,3 +30,4 @@ Python translate fix done (python tests pass). Now gate fails at tools/matlab/ge
 - 2026-12-24T17:49:02Z launcher: no commit for 60 s; 1964 s elapsed. Files changed so far: docs/worker-notes/demand-d57350d3cbeb41ca90dc621d852fc05f.md, excel-xll/tests/harness.c, python/pyrmathconv/__init__.py, tools/matlab/gen_mex.py, wasm/tests/extended.mjs.
 - 2026-12-24T17:50:03Z launcher: no commit for 60 s; 2025 s elapsed. Files changed so far: docs/worker-notes/demand-d57350d3cbeb41ca90dc621d852fc05f.md, excel-xll/tests/harness.c, python/pyrmathconv/__init__.py, tools/matlab/gen_mex.py, wasm/tests/extended.mjs.
 - 2026-12-24T17:51:03Z launcher: no commit for 60 s; 2085 s elapsed. Files changed so far: docs/worker-notes/demand-d57350d3cbeb41ca90dc621d852fc05f.md, excel-xll/tests/harness.c, python/pyrmathconv/__init__.py, tools/matlab/gen_mex.py, wasm/tests/extended.mjs.
+Added pending filters in gen_mex.py, excel harness.c, docs/bindings-coverage.mjs; rerunning gate.
