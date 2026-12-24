@@ -406,7 +406,8 @@ export async function load(source) {
         for (const slice of slices) for (let i = 0; i < slice.length; i++) args.push(slice[i]);
         const result = call(name, args);
         if (name.endsWith("_u") && name !== "tikhonov_gcv_u") return halves(result);
-        return slices.length === 0 || name === "tikhonov_gcv" ? result[0] : result;
+        const designs = ["kaiser_lowpass", "savgol_coeffs", "gaussian_kernel"];
+        return (slices.length === 0 && !designs.includes(name)) || name === "tikhonov_gcv" ? result[0] : result;
       };
     }
     extend(functions, call);
