@@ -163,7 +163,7 @@ def exact_rows() -> list[Row]:
 
 
 def area_std(x: list[Fraction], y: list[Fraction], span: tuple[Fraction, Fraction],
-             sd: Fraction, *, base: bool) -> mpmath.mpf:
+             sd: Fraction, *, base: bool) -> Fraction | float:
     """Return the standard deviation of an area.
 
     The area is linear, so the change of the area for a unit change of one sample is its exact
