@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import itertools
+import math
 import platform
 from fractions import Fraction
 
@@ -54,8 +56,10 @@ def cross(x: list[Fraction], y: list[Fraction], start: int, level: Fraction, ste
 
 
 def measure(x: list[Fraction], y: list[Fraction], span: tuple[int, int], frac: Fraction) -> list:
-    """The ten values of one peak: index, position, height, fit height, prominence, bases,
-    width, left x, right x.
+    """Measure one peak.
+
+    The ten values are index, position, height, fit height, prominence, bases, width,
+    left x and right x.
     """
     first, last = span
     m = (first + last) // 2
@@ -80,9 +84,9 @@ def table(x: list[Fraction], y: list[Fraction], lim: tuple) -> list:
     """Peaks that pass the limits (fraction, min prominence, min distance, min height)."""
     frac, minprom, mindist, minh = lim
     rows = [measure(x, y, s, frac) for s in plateaus(y)]
-    rows = [r for r in rows if (minprom != minprom or r[4] >= minprom)
-            and (minh != minh or r[2] >= minh)]
-    if mindist == mindist:
+    rows = [r for r in rows if (math.isnan(minprom) or r[4] >= minprom)
+            and (math.isnan(minh) or r[2] >= minh)]
+    if not math.isnan(mindist):
         kept: list = []
         for r in sorted(rows, key=lambda r: (-r[2], r[0])):
             if all(abs(x[r[0]] - x[k[0]]) >= mindist for k in kept):
@@ -97,17 +101,18 @@ def at(x: list[Fraction], y: list[Fraction], p: Fraction) -> Fraction:
     return y[j] + (y[j + 1] - y[j]) * (p - x[j]) / (x[j + 1] - x[j])
 
 
-def area(x: list[Fraction], y: list[Fraction], lo: Fraction, hi: Fraction, base: bool) -> Fraction:
-    """Exact trapezoid area between lo and hi, optionally above the chord."""
+def area(x: list[Fraction], y: list[Fraction], lo: Fraction, hi: Fraction,
+         *, base: bool) -> Fraction:
+    """Return the exact trapezoid area between lo and hi, optionally above the chord."""
     pts = sorted({lo, hi, *(v for v in x if lo < v < hi)})
-    total = sum((b - a) * (at(x, y, a) + at(x, y, b)) / 2 for a, b in zip(pts, pts[1:], strict=False))
+    total = sum((b - a) * (at(x, y, a) + at(x, y, b)) / 2 for a, b in itertools.pairwise(pts))
     if base:
         total -= (hi - lo) * (at(x, y, lo) + at(x, y, hi)) / 2
     return total
 
 
 def multi_curve() -> tuple[list[Fraction], list[Fraction]]:
-    """An uneven axis and a curve with several peaks, a flat top and an edge rise."""
+    """Return an uneven axis and a curve with several peaks, a flat top and an edge rise."""
     ys = [0, 1, 3, 1, 2, 2, 2, 1, 0, 4, 9, 5, 1, 1, 6, 2, 3, 3, 0, 1, 5]
     x = [Fraction(i) + Fraction((i * 5) % 3, 8) for i in range(len(ys))]
     return x, [Fraction(v, 2) for v in ys]
@@ -145,23 +150,25 @@ def exact_rows() -> list[Row]:
                                   (x[0], x[-1]), (Fraction(29, 4), Fraction(30, 4)))):
         for base in (False, True):
             name = "peak_area_baseline" if base else "peak_area"
-            out.append(Row(name, f"a{c}", (lo, hi, 0, 0), x, y, [area(x, y, lo, hi, base)]))
+            out.append(Row(name, f"a{c}", (lo, hi, 0, 0), x, y, [area(x, y, lo, hi, base=base)]))
             sd = Fraction(1, 10)
             out.append(Row(name + "_u", f"u{c}", (lo, hi, sd, 0), x, y,
-                           [area(x, y, lo, hi, base), area_std(x, y, lo, hi, base, sd)]))
+                           [area(x, y, lo, hi, base=base), area_std(x, y, lo, hi, sd, base=base)]))
     return out
 
 
-def area_std(x: list[Fraction], y: list[Fraction], lo: Fraction, hi: Fraction, base: bool,
-             sd: Fraction) -> mpmath.mpf:
-    """Standard deviation of an area: the area is linear, so the change of the area for a unit
-    change of one sample is its exact weight; the variance is the sum of (weight * sd)^2.
+def area_std(x: list[Fraction], y: list[Fraction], lo: Fraction, hi: Fraction,
+             sd: Fraction, *, base: bool) -> mpmath.mpf:
+    """Return the standard deviation of an area.
+
+    The area is linear, so the change of the area for a unit change of one sample is its exact
+    weight; the variance is the sum of (weight * sd)^2.
     """
-    whole = area(x, y, lo, hi, base)
+    whole = area(x, y, lo, hi, base=base)
     var = Fraction(0)
     for k in range(len(y)):
         bumped = [v + (1 if i == k else 0) for i, v in enumerate(y)]
-        var += ((area(x, bumped, lo, hi, base) - whole) * sd) ** 2
+        var += ((area(x, bumped, lo, hi, base=base) - whole) * sd) ** 2
     return mpmath.sqrt(mpmath.mpf(var.numerator) / var.denominator)
 
 
@@ -179,9 +186,11 @@ def formula_rows() -> list[Row]:
     y = [Fraction(v, 4) for v in (3, 9, 4, 1, 7, 2, 5)]
     mean = sum(y) / len(y)
     ssq = sum((v - mean) ** 2 for v in y) / (len(y) - 1)
-    out.append(Row("noise_std", "n0", (0, 0, 0, 0), [], y, [mpmath.sqrt(mpmath.mpf(ssq.numerator) / ssq.denominator)]))
-    for c, (prom, noise, sp, sn) in enumerate(((9, 3, Fraction(3, 5), Fraction(3, 10)),
-                                               (Fraction(7, 2), Fraction(1, 4), Fraction(1, 10), Fraction(1, 50)))):
+    root = mpmath.sqrt(mpmath.mpf(ssq.numerator) / ssq.denominator)
+    out.append(Row("noise_std", "n0", (0, 0, 0, 0), [], y, [root]))
+    cases = ((9, 3, Fraction(3, 5), Fraction(3, 10)),
+             (Fraction(7, 2), Fraction(1, 4), Fraction(1, 10), Fraction(1, 50)))
+    for c, (prom, noise, sp, sn) in enumerate(cases):
         r = Fraction(prom) / noise
         out.append(Row("peak_snr", f"s{c}", (prom, noise, 0, 0), [], [], [r]))
         var = (sp / noise) ** 2 + (r * sn / noise) ** 2
@@ -191,7 +200,7 @@ def formula_rows() -> list[Row]:
 
 
 def gauss_rows() -> list[Row]:
-    """A sampled Gaussian: closed forms of position, height, width at half height, area."""
+    """Return a sampled Gaussian row: closed forms of position, height, width at half height, area."""
     sigma, mu, amp = mpmath.mpf(1), mpmath.mpf("0.33"), mpmath.mpf(2)
     step = mpmath.mpf(1) / 10
     x = [-6 + step * i for i in range(121)]
