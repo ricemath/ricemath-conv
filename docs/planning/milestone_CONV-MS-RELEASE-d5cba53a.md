@@ -1,0 +1,23 @@
+# Milestone CONV-MS-RELEASE-d5cba53a: Release: the next version
+
+- CONV-CSHARP-1-BINDING-TESTS-AND-PAGE | conv: C# binding in csharp/ over the C library, with replay tests and the user page | 207fbcdec1bb828a7210da451c2998f48c1c531e
+  - CONV-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | conv: Java jar with the C library for each platform, and the Maven Central workflow | 0bc807c4edfaef7b21280b08df26c117fb9f14ac
+    - CONV-JAVA-1-BINDING-TESTS-AND-PAGE | conv: Java binding in java/ over the C library, with replay tests and the user page | 06c5efcb33ef11d83b0c74f0efcc9d9102347b86
+    - CONV-PLATFORM-TEMPLATE | ricemath-conv: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | ad321582d0bfa7d0d8a242d43177ddde2fda84c2
+- CONV-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | conv: NuGet package with the C library for each platform, and its publish workflow | 1c8a26e55655665672ac03747f5c9920e6bff26b
+- CONV-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES | ricemath-conv: approachable docs page: bullet overview, Wikipedia links, hover definitions, drawings, and More detail and How it fits for every function | none (closed without a recorded merge)
+  - CONV-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES-1 | ricemath-conv: Rewrite the library overview and glossary and draw the function map | 1c503203f9164ed9488eee7180c75b7e1dfc8dbb
+  - CONV-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES-2 | ricemath-conv: Explain every function and link related calls in the library guide | de1c863c83d722f95dfb08fc4433b0f51bf7bd23
+  - CONV-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES-3 | ricemath-conv: Complete public function rustdoc and verify the combined documentation | 31ce749723fbcf85ee952d1c56d4075fc83919c1
+- CONV-FFT-BINDINGS-C-WASM-PYTHON-GO | conv: the new transforms and the uncertainty parameters in C, JavaScript, Python and Go | 9005376317d60628d8c507d21cd8b0fc02fcf151
+  - CONV-FFT-EXACT-INTEGER-3D-AND-L-CURVE | conv: exact integer convolution, three-dimensional convolution and the L-curve choice for Tikhonov | 8e60de90ac4901319a31b1568b748a659daa4848
+    - CONV-FFT-UNCERTAINTY-IN-CONVOLUTION | conv: convolution, correlation and deconvolution take sample uncertainties and return output uncertainties | 2bb37517459ae148f317bad165854dd34cc3df9f
+- CONV-FFT-BINDINGS-GO | conv: the new transforms and the uncertainty parameters in Go | none (closed without a recorded merge)
+  - CONV-FFT-BINDINGS-GO-1 | Add Go one-dimensional convolution functions and uncertainty | c8338f3750720c2237de6b94afb9f646c7f3bc98
+  - CONV-FFT-BINDINGS-GO-2 | Add Go three-dimensional convolution and regularized deconvolution | 8b98c967f71593c86d18ca866c636fb7ed0aa222
+  - CONV-FFT-BINDINGS-GO-3 | Verify complete Go API coverage and document uncertainty | 33a8df31eac5970d5d9e865b0460e8a179ae5a32
+- CONV-FFT-BINDINGS-JAVASCRIPT-PYTHON-AND-EXCEL | conv: the new transforms and the uncertainty parameters in JavaScript, Python and the Excel LAMBDA package | none (closed without a recorded merge)
+  - CONV-FFT-BINDINGS-JAVASCRIPT-PYTHON-AND-EXCEL-1 | Add JavaScript transform bindings, uncertainty support and coverage | 0425f923c4eb017c0ba62a7c7fb3598390cd57d6
+  - CONV-FFT-BINDINGS-JAVASCRIPT-PYTHON-AND-EXCEL-2 | Add Python transform bindings, uncertainty support and coverage | 17f9a71379b8c4906e3e068540ad6aec5e4d962b
+  - CONV-FFT-BINDINGS-JAVASCRIPT-PYTHON-AND-EXCEL-3 | Complete Excel LAMBDA transform coverage and verify all three packages | 974fbfebd7fbcce4632eeea29c4330f7649292df
+- CONV-FFT-BINDINGS-PERL-MATLAB-EXCEL-R-FORTRAN-COBOL | conv: the new transforms and the uncertainty parameters in Perl, MATLAB, Excel, R, Fortran and COBOL | 14ce21b4a96cecae1249ee623acfcbdb865a857d
