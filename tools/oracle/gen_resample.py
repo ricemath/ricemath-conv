@@ -18,10 +18,11 @@ from fractions import Fraction
 from typing import TYPE_CHECKING, Any
 
 import mpmath
-from mpmath.ctx_mp_python import mpf
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from mpmath.ctx_mp_python import mpf
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COLUMNS = "function\tcase\tup\tdown\tparam\tx\th\texpected\tscale"
