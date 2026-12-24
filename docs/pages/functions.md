@@ -2125,7 +2125,7 @@ These functions are in `ricemath_conv::smoothing`, use real samples (`f32`, `f64
 
 **Method:** `exp` through `libm`, sums in `f64`; tests agree with mpmath within 1e-14.
 
-**Example:** `gaussian_kernel(1.0, 0, 1.5, &mut k)` fills 7 taps that add up to 1 (doc example).
+**Example:** `gaussian_kernel(1.0, 0, 1.5, &mut k)` fills 5 taps that add up to 1 (doc example).
 
 ### gaussian_filter_1d
 

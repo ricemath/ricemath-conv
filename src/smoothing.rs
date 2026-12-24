@@ -590,8 +590,8 @@ pub fn gaussian_kernel_len<T: Float>(sigma: T, truncate: T) -> Result<usize, Err
 ///
 /// ```
 /// use ricemath_conv::smoothing::gaussian_kernel;
-/// let mut k = [0.0_f64; 7];
-/// assert_eq!(gaussian_kernel(1.0, 0, 1.5, &mut k), Ok(7));
+/// let mut k = [0.0_f64; 5];
+/// assert_eq!(gaussian_kernel(1.0, 0, 1.5, &mut k), Ok(5));
 /// assert!((k.iter().sum::<f64>() - 1.0).abs() < 1e-15);
 /// ```
 pub fn gaussian_kernel<T: Float>(
