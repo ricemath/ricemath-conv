@@ -162,7 +162,11 @@ fn check_limit<T: Float>(
     }
 }
 
-/// The length of the `work` slice of [`find_peaks`] for a curve of `n` samples: `2 * n`.
+/// The length of the `work` slice of [`find_peaks`] for a curve of `n` samples: `2 * n`. Use it to
+/// size `work`.
+///
+/// **How it fits:** [`find_peaks`] takes the slice that this gives. Read about
+/// [Sorting algorithm](https://en.wikipedia.org/wiki/Sorting_algorithm).
 ///
 /// # Errors
 ///
@@ -584,6 +588,9 @@ pub fn peak_area_u<T: Float>(x: &[T], y: &[T], std_y: &[T], lo: T, hi: T) -> Res
 /// As [`peak_area_baseline`], with the standard deviation of the area (see [`peak_area_u`]);
 /// the errors of the two baseline end values are included. Returns `(area, std)`.
 ///
+/// **How it fits:** [`peak_area_u`] does the same without a baseline. Read about
+/// [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
 /// # Errors
 ///
 /// As [`peak_area_u`].
@@ -625,6 +632,9 @@ fn check_pair<T: Float>(a: &Peak<T>, b: &Peak<T>) -> Result<(), Error> {
 /// The resolution of two neighbour peaks, `R = |x_b - x_a| / ((w_a + w_b) / 2)`, without unit.
 /// `R = 1` means the positions are one mean width apart.
 ///
+/// **How it fits:** [`find_peaks`] gives the positions and the widths. Read about
+/// [Resolution](https://en.wikipedia.org/wiki/Resolution_(chromatography)).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] naming `a` or `b` (width not above 0, or not finite).
@@ -647,6 +657,9 @@ pub fn peak_resolution<T: Float>(a: &Peak<T>, b: &Peak<T>) -> Result<T, Error> {
 /// As [`peak_resolution`], with the standard deviation of `R` from the standard uncertainties of
 /// the two positions and of the two widths (all independent, first-order rule). Returns
 /// `(R, std)`.
+///
+/// **How it fits:** [`peak_resolution`] gives the value without the deviation. Read about
+/// [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 ///
@@ -688,6 +701,9 @@ pub fn peak_resolution_u<T: Float>(
 /// divisor `n - 1` (unit of `y`). Remove a sloping background first
 /// (see [`crate::baseline`]); a drift inflates the value.
 ///
+/// **How it fits:** [`peak_snr`] takes this value as `noise`. Read about
+/// [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] naming `y` (fewer than 2 samples, or not finite).
@@ -722,6 +738,9 @@ fn check_noise<T: Float>(noise: T) -> Result<(), Error> {
 /// The signal-to-noise ratio of a peak, `prominence / noise`, without unit. `noise` is the
 /// standard deviation of a peak-free stretch, for example from [`noise_std`].
 ///
+/// **How it fits:** [`peak_snr_u`] adds the deviation. Read about
+/// [Signal-to-noise ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] naming `noise` (not finite or not above 0).
@@ -741,6 +760,9 @@ pub fn peak_snr<T: Float>(peak: &Peak<T>, noise: T) -> Result<T, Error> {
 
 /// As [`peak_snr`], with the standard deviation of the ratio from the standard uncertainties of
 /// the prominence and of the noise value (independent, first-order rule). Returns `(S/N, std)`.
+///
+/// **How it fits:** [`peak_snr`] gives the value without the deviation. Read about
+/// [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 ///
