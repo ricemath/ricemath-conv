@@ -1,0 +1,36 @@
+name: peaks
+module: peaks
+status: implemented
+row: CONV-PEAK-FINDING-AND-AREAS-RS
+functions: [find_peaks_work_len, find_peaks, peak_area, peak_area_baseline, peak_area_u, peak_area_baseline_u, peak_resolution, peak_resolution_u, noise_std, peak_snr, peak_snr_u]
+signatures: |
+  pub fn find_peaks_work_len(n: usize) -> Result<usize, Error>
+  pub fn find_peaks<T: Float>(x: &[T], y: &[T], limits: &PeakLimits<T>, peaks: &mut [Peak<T>], work: &mut [usize]) -> Result<usize, Error>
+  pub fn peak_area<T: Float>(x: &[T], y: &[T], lo: T, hi: T) -> Result<T, Error>
+  pub fn peak_area_baseline<T: Float>(x: &[T], y: &[T], lo: T, hi: T) -> Result<T, Error>
+  pub fn peak_area_u<T: Float>(x: &[T], y: &[T], std_y: &[T], lo: T, hi: T) -> Result<(T, T), Error>
+  pub fn peak_area_baseline_u<T: Float>(x: &[T], y: &[T], std_y: &[T], lo: T, hi: T) -> Result<(T, T), Error>
+  pub fn peak_resolution<T: Float>(a: &Peak<T>, b: &Peak<T>) -> Result<T, Error>
+  pub fn peak_resolution_u<T: Float>(a: &Peak<T>, b: &Peak<T>, std_position: [T; 2], std_width: [T; 2]) -> Result<(T, T), Error>
+  pub fn noise_std<T: Float>(y: &[T]) -> Result<T, Error>
+  pub fn peak_snr<T: Float>(peak: &Peak<T>, noise: T) -> Result<T, Error>
+  pub fn peak_snr_u<T: Float>(peak: &Peak<T>, noise: T, std_prominence: T, std_noise: T) -> Result<(T, T), Error>
+summary: "Find the peaks of a sampled curve and measure position, height, prominence, bases, width and trapezoid area, with resolution and signal-to-noise ratio"
+fixture: ../data/peaks.tsv find_peaks
+formula: "Peak: a sample or flat top with a lower sample on each side. Position: vertex of the parabola through three samples. Prominence: height minus the higher of the two lowest values reached before a higher sample. Width: distance between the two linear-interpolation crossings of the level height - f * prominence. Area: trapezoid rule on the piecewise-linear curve between lo and hi, minus the chord for the local baseline. Resolution: |xb - xa| / mean width. S/N: prominence / noise standard deviation."
+range_note: "x finite and strictly increasing, y finite and of the length of x; min_height finite; min_prominence, min_distance, min_width finite and not negative; width_fraction in (0, 1]; work at least 2 n; peaks at least the number found; lo >= x[0], hi <= last x, lo < hi; std slices of length 1 or n, finite, not negative; widths above 0; noise finite and above 0."
+citations:
+  - source: "Peak detection by local maxima, prominence, width at a fraction of the prominence, parabolic vertex, trapezoid area, resolution and signal-to-noise ratio, derived from the definitions; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Triangle, parabola, multi-peak curve on an uneven axis, flat top, two equal peaks, peak at the edge, flat curve: exact Fraction tables with prominence found by a direct search over all samples, tolerance 1e-12; Gaussian: mpmath closed forms within the sampling error (position 1e-4, height 1e-5, width 3e-3, area 1e-8)."
+    test: tests/peaks.rs
+  - route: X
+    what: "The uncertainty of each area equals the root of the sum of squares of the change of the area for a unit change of each sample times its standard deviation; resolution, noise and signal-to-noise values equal the definitions written in the test."
+    test: tests/peaks.rs
+  - route: P
+    what: "A flat curve has no peak, a curve with NaN gives an error and writes nothing, the edge sample is no peak, limits drop peaks, one invalid input for each limited argument gives an error, f32 follows f64 within 1e-4."
+    test: tests/peaks.rs
+types: [f32, f64]

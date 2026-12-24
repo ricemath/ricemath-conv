@@ -25,6 +25,7 @@ MODULES = [
     "resample",
     "smoothing",
     "baseline",
+    "peaks",
     "auto",
 ]
 KEYS = [
