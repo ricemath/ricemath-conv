@@ -91,7 +91,7 @@ func TikhonovLcurve[T Float, S Sample[T, S]](y, k, out []S, scratch []Complex[T]
 	if err != nil {
 		return 0, err
 	}
-	if err := atLeast("out", len(out), len(y)); err != nil {
+	if err = atLeast("out", len(out), len(y)); err != nil {
 		return 0, err
 	}
 	_, err = WienerDeconvolve(y, k, T(1)/lambda, out, scratch)
