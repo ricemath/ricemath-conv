@@ -2360,6 +2360,238 @@ These functions are in `ricemath_conv::baseline`, use real samples (`f32`, `f64`
 
 **Example:** `std_y = 0`, `std_blank = 1`, `scale = 3` gives `out_std = 3` everywhere (doc example).
 
+## Find peaks and measure them
+
+These functions are in `ricemath_conv::peaks`, use real samples (`f32`, `f64`) and allocate nothing. The curve `y` is given at the strictly increasing axis `x` (even or uneven steps); between samples it is the straight line through the neighbours. A peak is a sample (or a flat top, taken as one peak) with a lower sample on each side; the first and the last sample are never peaks. `find_peaks` writes `Peak` values: `index`, `position` (parabola through three samples), `height`, `fit_height`, `prominence`, `left_base`, `right_base`, `width` at the chosen fraction of the prominence, `left_x` and `right_x`. `PeakLimits` holds the smallest height, prominence, width and distance; `PeakLimits::default()` sets no limit and the half height. Start with `find_peaks` and `peak_area`, and add options after them. Remove the background first with the functions of the baseline section: the baseline you choose changes the area.
+
+### find_peaks_work_len
+
+**In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+**More detail:** The count is `2 n`: one place for each candidate and one for its state. A curve of `n` samples has at most `n / 2` peaks, so the space is enough; see [peak detection](https://en.wikipedia.org/wiki/Peak_detection).
+
+**How it fits:** Call it before [find_peaks](#find_peaks).
+
+**Inputs:**
+
+- `n`: number of samples.
+
+**Result:** Returns `2 n`.
+
+**It fails when:** `2 n` does not fit in `usize` (`NoValue`).
+
+**Method:** Integer arithmetic with an overflow check.
+
+**Example:** `find_peaks_work_len(10)` is `20` (doc example).
+
+### find_peaks
+
+**In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+**More detail:** The prominence is the height above the higher of the two lowest values reached before a higher sample; see [topographic prominence](https://en.wikipedia.org/wiki/Topographic_prominence). The width is measured at the level `height - fraction * prominence`, found by linear interpolation; the fraction `0.5` gives the full width at half height of a peak on a flat baseline. The position is the vertex of the parabola through three samples. A peak that is below a limit is dropped; of two peaks nearer than the smallest distance the lower is dropped.
+
+**How it fits:** [peak_area](#peak_area) measures the area between `left_x` and `right_x` or between the bases. [peak_resolution](#peak_resolution) and [peak_snr](#peak_snr) take the found peaks.
+
+**Inputs:**
+
+- `x`, `y`: axis (strictly increasing) and curve, same length, not empty, finite. A curve with NaN is an error.
+- `limits`: smallest height (any finite value), smallest prominence, distance and width (finite, not negative), and the width fraction in `(0, 1]`.
+- `peaks`: output, at least as long as the number of peaks found.
+- `work`: at least `find_peaks_work_len(x.len())` values.
+
+**Result:** Returns the number of peaks, written in the order of the index. A flat curve gives 0. The `x` unit is the unit of the axis and the `y` unit the unit of the curve.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `y`, `min_height`, `min_prominence`, `min_distance`, `min_width`, `width_fraction`, `work`, `peaks`). Nothing is written then.
+
+**Method:** Local maxima, then the prominence search on each side (time `O(n m)` for `m` peaks), then the filters.
+
+**Example:** The curve `0, 1, 3, 1, 0` on `x = 0..4` gives one peak at index 2 with height 3, prominence 3 and width 1.5 (doc example).
+
+### peak_area
+
+**In plain words:** Gives the area under the curve between two axis values.
+
+**More detail:** The trapezoid rule on the straight-line curve between samples; the curve is cut at `lo` and `hi` by interpolation, so they need not be samples. The unit is the unit of `y` times the unit of `x`; see [trapezoidal rule](https://en.wikipedia.org/wiki/Trapezoidal_rule).
+
+**How it fits:** [peak_area_baseline](#peak_area_baseline) removes a straight baseline under the peak. [peak_area_u](#peak_area_u) adds the uncertainty.
+
+**Inputs:**
+
+- `x`, `y`: axis and curve as for `find_peaks`.
+- `lo`, `hi`: limits, finite, `x[0] <= lo < hi <= last x`.
+
+**Result:** Returns the area.
+
+**It fails when:** An argument is not valid (`x`, `y`, `lo`, `hi`).
+
+**Method:** Sum over the segments of `(t - s) (y(s) + y(t)) / 2`.
+
+**Example:** The curve `0, 2, 0` on `x = 0, 1, 2` has the area 2 (doc example).
+
+### peak_area_baseline
+
+**In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+**More detail:** The line goes through the curve values at `lo` and `hi`; its area `(hi - lo) (y(lo) + y(hi)) / 2` is subtracted. Without this line a sloping background adds to the area. See [numerical integration](https://en.wikipedia.org/wiki/Numerical_integration).
+
+**How it fits:** The same as [peak_area](#peak_area) with a local baseline. For a curved background use the baseline section first.
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`: as for `peak_area`.
+
+**Result:** Returns the area above the line.
+
+**It fails when:** As for `peak_area`.
+
+**Method:** The area of `peak_area` minus the area of the line.
+
+**Example:** The curve `1, 3, 1` on `x = 0, 1, 2` has the area 2 above the line (doc example).
+
+### peak_area_u
+
+**In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+**More detail:** The area is linear in `y`, so for independent errors the first-order rule is exact: `std = sqrt(sum (w_k std_k)^2)` with the weights `w_k` of the samples; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). The axis has no error.
+
+**How it fits:** The area is that of [peak_area](#peak_area).
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`: as for `peak_area`.
+- `std_y`: standard uncertainties in the unit of `y`: one value or one for each sample, finite and not negative.
+
+**Result:** Returns `(area, std)`.
+
+**It fails when:** An input of `peak_area` is not valid, or `std_y` is (the error names it).
+
+**Method:** Weights of the trapezoid rule, including the cut at the limits.
+
+**Example:** `std_y = 1` for `0, 2, 0` gives a standard deviation of `sqrt(1.5)` (doc example).
+
+### peak_area_baseline_u
+
+**In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+**More detail:** As for `peak_area_u`. The two curve values that set the line are included in the rule. See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** The area is that of [peak_area_baseline](#peak_area_baseline).
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`, `std_y`: as for `peak_area_u`.
+
+**Result:** Returns `(area, std)`.
+
+**It fails when:** As for `peak_area_u`.
+
+**Method:** Weights of the trapezoid rule minus the weights of the line.
+
+**Example:** `std_y = 1` for `1, 3, 1` gives a standard deviation of `sqrt(1.5)` (doc example).
+
+### peak_resolution
+
+**In plain words:** Tells how well two neighbour peaks are separated.
+
+**More detail:** `R = |x_b - x_a| / ((w_a + w_b) / 2)`: the distance of the positions in units of the mean width. Measure both widths at the same fraction. `R = 1` means one mean width apart; see [resolution in chromatography](https://en.wikipedia.org/wiki/Resolution_(chromatography)).
+
+**How it fits:** Take `a` and `b` from [find_peaks](#find_peaks). [peak_resolution_u](#peak_resolution_u) adds the uncertainty.
+
+**Inputs:**
+
+- `a`, `b`: peaks with a finite position and a width above 0.
+
+**Result:** Returns `R`, without unit.
+
+**It fails when:** `a` or `b` has no valid width or position.
+
+**Method:** One division.
+
+**Example:** Positions 0 and 4 with widths 2 and 2 give `R = 2` (doc example).
+
+### peak_resolution_u
+
+**In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+**More detail:** For independent errors, `R = 2 d / W` with `d` the distance and `W` the sum of the widths. Each position changes `R` by `2 / W`, each width by `R / W`; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** The value is that of [peak_resolution](#peak_resolution).
+
+**Inputs:**
+
+- `a`, `b`: as for `peak_resolution`.
+- `std_position`, `std_width`: standard uncertainties of the two positions and of the two widths, finite and not negative.
+
+**Result:** Returns `(R, std)`.
+
+**It fails when:** An input of `peak_resolution` is not valid, or `std_position` or `std_width` is.
+
+**Method:** First-order rule.
+
+**Example:** All uncertainties 0 give `std = 0` (doc example).
+
+### noise_std
+
+**In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+**More detail:** The standard deviation with the divisor `n - 1`, in the unit of `y`; see [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation). A drift in the stretch makes the value too large, so correct the baseline first.
+
+**How it fits:** Use the result as `noise` in [peak_snr](#peak_snr).
+
+**Inputs:**
+
+- `y`: at least 2 finite samples.
+
+**Result:** Returns the standard deviation.
+
+**It fails when:** `y` has fewer than 2 samples or is not finite.
+
+**Method:** Two passes: the mean, then the sum of squares.
+
+**Example:** `noise_std(&[1, 3])` is the square root of 2 (doc example).
+
+### peak_snr
+
+**In plain words:** Gives the signal-to-noise ratio of a peak.
+
+**More detail:** `S/N = prominence / noise`, without unit. The noise is the standard deviation of a stretch with no peak; see [signal-to-noise ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio).
+
+**How it fits:** Take the peak from [find_peaks](#find_peaks) and the noise from [noise_std](#noise_std). [peak_snr_u](#peak_snr_u) adds the uncertainty.
+
+**Inputs:**
+
+- `peak`: a found peak.
+- `noise`: standard deviation in the unit of `y`, finite and above 0.
+
+**Result:** Returns the ratio.
+
+**It fails when:** `noise` is not valid.
+
+**Method:** One division.
+
+**Example:** Prominence 10 and noise 2 give 5 (doc example).
+
+### peak_snr_u
+
+**In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+**More detail:** For independent errors, `std^2 = (std_p / noise)^2 + (S/N std_n / noise)^2`. The map is a quotient, so the rule is first order; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** The value is that of [peak_snr](#peak_snr).
+
+**Inputs:**
+
+- `peak`, `noise`: as for `peak_snr`.
+- `std_prominence`, `std_noise`: standard uncertainties, finite and not negative.
+
+**Result:** Returns `(S/N, std)`.
+
+**It fails when:** An input of `peak_snr` is not valid, or `std_prominence` or `std_noise` is.
+
+**Method:** First-order rule.
+
+**Example:** Prominence 10, noise 2, `std_prominence = 1`, `std_noise = 0` give `(5, 0.5)` (doc example).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
