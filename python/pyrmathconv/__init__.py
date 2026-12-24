@@ -67,7 +67,11 @@ if _native_pyo3 is not None:
     for _name, _function in _extended.items():
         setattr(_native_pyo3, _name, _function)
 # Resampling and smoothing use the C library through ctypes in both builds.
-globals().update(SIGNAL)
+globals().update(
+    SIGNAL
+    if _native_pyo3 is None
+    else {name: _translate(fn, _native_pyo3) for name, fn in SIGNAL.items()}
+)
 __version__ = (_native.load().rm_conv_version() or b"").decode()
 # The functions are bound at run time; __init__.pyi declares them and the literal __all__.
 globals()["__all__"] = [
