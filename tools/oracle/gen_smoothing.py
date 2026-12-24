@@ -18,7 +18,6 @@ import platform
 from dataclasses import dataclass
 from fractions import Fraction
 
-
 import mpmath
 from gen_resample import signal
 
