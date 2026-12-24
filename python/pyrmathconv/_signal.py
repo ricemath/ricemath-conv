@@ -283,7 +283,7 @@ def savgol_filter_impl(
 ) -> list[float]:
     """Smooth, or differentiate, a signal."""
     nwork = savgol_filter_work_len_impl(single, window, degree)
-    out, work = _buf(len(x), single=single), _work(nwork)
+    out, work = _buf(len(x), single), _work(nwork)
     written = _call(
         "savgol_filter",
         single=single,
@@ -293,8 +293,7 @@ def savgol_filter_impl(
             _num(delta, single),
             ctypes.c_int32(_edge(edge)),
             _num(cval, single),
-            out,
-            _n(len(x)),
+            *_o(out, len(x)),
             *_o(work, nwork),
         ],
     )
@@ -314,7 +313,7 @@ def savgol_filter_u_impl(
 ) -> tuple[list[float], list[float]]:
     """As `savgol_filter`, with the standard uncertainty of each output."""
     nwork = savgol_filter_work_len_impl(single, window, degree)
-    out, out_std = _buf(len(x), single=single), _buf(len(x), single=single)
+    out, out_std = _buf(len(x), single), _buf(len(x), single)
     work, sd = _work(nwork), _std(std_dev)
     written = _call(
         "savgol_filter_u",
@@ -326,10 +325,8 @@ def savgol_filter_u_impl(
             ctypes.c_int32(_edge(edge)),
             _num(cval, single),
             *_v(sd, single),
-            out,
-            _n(len(x)),
-            out_std,
-            _n(len(x)),
+            *_o(out, len(x)),
+            *_o(out_std, len(x)),
             *_o(work, nwork),
         ],
     )
@@ -375,7 +372,7 @@ def gaussian_filter_1d_impl(
 ) -> list[float]:
     """Smooth a signal with a Gaussian."""
     klen = gaussian_kernel_len_impl(single, sigma, truncate)
-    kernel, out = _buf(klen, single), _buf(len(x), single=single)
+    kernel, out = _buf(klen, single), _buf(len(x), single)
     written = _call(
         "gaussian_filter_1d",
         single=single,
@@ -387,8 +384,7 @@ def gaussian_filter_1d_impl(
             ctypes.c_int32(_edge(edge)),
             _num(cval, single),
             *_o(kernel, klen),
-            out,
-            _n(len(x)),
+            *_o(out, len(x)),
         ],
     )
     return list(out)[:written]
@@ -407,7 +403,7 @@ def gaussian_filter_1d_u_impl(
     """As `gaussian_filter_1d`, with the standard uncertainty of each output."""
     klen = gaussian_kernel_len_impl(single, sigma, truncate)
     kernel = _buf(klen, single)
-    out, out_std = _buf(len(x), single=single), _buf(len(x), single=single)
+    out, out_std = _buf(len(x), single), _buf(len(x), single)
     sd = _std(std_dev)
     written = _call(
         "gaussian_filter_1d_u",
@@ -421,10 +417,8 @@ def gaussian_filter_1d_u_impl(
             _num(cval, single),
             *_v(sd, single),
             *_o(kernel, klen),
-            out,
-            _n(len(x)),
-            out_std,
-            _n(len(x)),
+            *_o(out, len(x)),
+            *_o(out_std, len(x)),
         ],
     )
     return list(out)[:written], list(out_std)[:written]
@@ -446,8 +440,8 @@ def _gaussian_nd(
     klen = max(
         (gaussian_kernel_len_impl(single, s, truncate) for s in sigma), default=1
     )
-    kernel, work = _buf(klen, single), _buf(len(x), single=single)
-    out = _buf(len(x), single=single)
+    kernel, work = _buf(klen, single), _buf(len(x), single)
+    out = _buf(len(x), single)
     written = _call(
         base,
         single=single,
@@ -460,10 +454,8 @@ def _gaussian_nd(
             ctypes.c_int32(_edge(edge)),
             _num(cval, single),
             *_o(kernel, klen),
-            work,
-            _n(len(x)),
-            out,
-            _n(len(x)),
+            *_o(work, len(x)),
+            *_o(out, len(x)),
         ],
     )
     return list(out)[:written]
