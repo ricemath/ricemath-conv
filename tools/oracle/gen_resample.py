@@ -18,6 +18,7 @@ from fractions import Fraction
 from typing import TYPE_CHECKING, Any
 
 import mpmath
+from mpmath.ctx_mp_python import mpf
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -103,7 +104,7 @@ def sds(nx: int, seed: int) -> list[Fraction]:
     return [abs(v) / 4 for v in signal(seed, nx)]
 
 
-def root(terms: list) -> Any:
+def root(terms: list) -> mpf:
     """Return the root of the sum of squares."""
     return mpmath.sqrt(sum(t * t for t in terms))
 
