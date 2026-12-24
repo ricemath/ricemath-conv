@@ -51,3 +51,5 @@ pub fn resample_fourier_u<T: Float>(x: &[T], std_dev: &[T], out: &mut [T], out_s
 - `PLAN.md`: the "Later" list names no resampling item, so nothing was removed there.
 - Language pages: `tools/check_pages.py` lists the new names in `PENDING_PORTS`; each language row
   removes its names from that list when it adds the function to its page.
+
+- Languages with these functions now: Go (`go/resample.go`), Ada (`ada/src/ricemath_conv-resample.ads`). WebAssembly and Excel: not yet.

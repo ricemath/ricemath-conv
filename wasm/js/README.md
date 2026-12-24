@@ -112,6 +112,28 @@ const m = await load(bytes);
 | [`u3WorkLen`](#u3worklen) | Tells you the work length of the three-dimensional uncertainty filter. |
 | [`exactScratchLen`](#exactscratchlen) | Tells you the work space of the exact integer convolution. |
 | [`convolveExact`](#convolveexact) | Convolves whole numbers with no rounding. |
+| [`upfirdnLen`](#upfirdnlen) | Tells you how many samples `upfirdn` gives. |
+| [`upfirdn`](#upfirdn) | Up-samples, filters and down-samples a signal in one pass. |
+| [`upfirdnU`](#upfirdnu) | Does `upfirdn` and also gives the uncertainty of each output. |
+| [`resamplePolyLen`](#resamplepolylen) | Tells you how many samples `resamplePoly` gives. |
+| [`kaiserFilterLen`](#kaiserfilterlen) | Tells you how many taps `kaiserLowpass` gives. |
+| [`kaiserLowpass`](#kaiserlowpass) | Designs a low-pass filter with a Kaiser window for resampling. |
+| [`resamplePoly`](#resamplepoly) | Changes the sample rate by the ratio `up / down` with your filter. |
+| [`resamplePolyU`](#resamplepolyu) | Does `resamplePoly` and also gives the uncertainty of each output. |
+| [`resamplePolyKaiser`](#resamplepolykaiser) | Changes the sample rate by `up / down` with a Kaiser filter that it designs. |
+| [`resampleFourier`](#resamplefourier) | Changes a signal to `m` samples by cutting or padding its spectrum. |
+| [`resampleFourierU`](#resamplefourieru) | Does `resampleFourier` and also gives the uncertainty of each output. |
+| [`savgolCoeffsWorkLen`](#savgolcoeffsworklen) | Tells you the work length for `savgolCoeffs`. |
+| [`savgolFilterWorkLen`](#savgolfilterworklen) | Tells you the work length for `savgolFilter`. |
+| [`savgolCoeffs`](#savgolcoeffs) | Gives the Savitzky-Golay weights for smoothing or for a derivative. |
+| [`savgolFilter`](#savgolfilter) | Smooths a signal, or takes its derivative, with a Savitzky-Golay filter. |
+| [`savgolFilterU`](#savgolfilteru) | Does `savgolFilter` and also gives the uncertainty of each output. |
+| [`gaussianKernelLen`](#gaussiankernellen) | Tells you how many taps `gaussianKernel` gives. |
+| [`gaussianKernel`](#gaussiankernel) | Gives the weights of a Gaussian filter or of its first or second derivative. |
+| [`gaussianFilter1d`](#gaussianfilter1d) | Smooths a signal with a Gaussian filter. |
+| [`gaussianFilter1dU`](#gaussianfilter1du) | Does `gaussianFilter1d` and also gives the uncertainty of each output. |
+| [`gaussianFilter2d`](#gaussianfilter2d) | Smooths a grid with a Gaussian filter along each axis. |
+| [`gaussianFilter3d`](#gaussianfilter3d) | Smooths a block with a Gaussian filter along each axis. |
 
 Uncertainty: read [Uncertainty](#uncertainty) below the function sections for `stdDev`, independence and propagation.
 
@@ -1328,6 +1350,722 @@ console.log(m.f64.convolveExact([1, 2, 3], [4, -5]).join(","));
 
 - **Method:** It computes in whole numbers modulo `2^128`, with a size check first.
 - **Single precision:** `m.f32.convolveExact` gives the same values.
+
+### `upfirdnLen`
+
+- **In plain words:** Tells you how many samples `upfirdn` writes.
+
+- **Call:** `m.f64.upfirdnLen(nx, nh, up, down)`. TypeScript: `upfirdnLen(nx: number, nh: number, up: number, down: number): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nx` | `number` | samples | signal length | at least 1 |
+  | `nh` | `number` | samples | filter length | at least 1 |
+  | `up` | `number` | none | up-sampling factor | whole number, at least 1 |
+  | `down` | `number` | none | down-sampling factor | whole number, at least 1 |
+- **Result:** `number`. The number of output samples.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.upfirdnLen(3, 3, 2, 3));
+```
+
+```text
+3
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.upfirdnLen` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `upfirdn`
+
+- **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
+- **Call:** `m.f64.upfirdn(x, h, up, down)`. TypeScript: `upfirdn(x: Samples, h: Samples, up: number, down: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `h` | `ArrayLike<number>` | weight unit | filter taps; odd length for the resampling filters | at least one tap |
+  | `up` | `number` | none | up-sampling factor | whole number, at least 1 |
+  | `down` | `number` | none | down-sampling factor | whole number, at least 1 |
+- **Result:** `number[]`. The filtered, resampled samples.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.upfirdn([1,2,3], [1,1], 2, 1);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[1,1,2,2,3,3]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.upfirdn` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `upfirdnU`
+
+- **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
+- **Call:** `m.f64.upfirdnU(x, h, sd, up, down)`. TypeScript: `upfirdnU(x: Samples, h: Samples, sd: Samples, up: number, down: number): WithStdDev`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `h` | `ArrayLike<number>` | weight unit | filter taps; odd length for the resampling filters | at least one tap |
+  | `sd` | `ArrayLike<number>` | signal unit | standard uncertainty of each sample | same length as `x`; finite, not negative |
+  | `up` | `number` | none | up-sampling factor | whole number, at least 1 |
+  | `down` | `number` | none | down-sampling factor | whole number, at least 1 |
+- **Result:** `WithStdDev`. `{ value, stdDev }`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.upfirdnU([1,2,3], [1,1], [0.1,0.1,0.1], 2, 1);
+console.log(JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[0.1,0.1,0.1,0.1,0.1,0.1]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.upfirdnU` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `resamplePolyLen`
+
+- **In plain words:** Tells you how many samples the polyphase resampler writes.
+
+- **Call:** `m.f64.resamplePolyLen(nx, up, down)`. TypeScript: `resamplePolyLen(nx: number, up: number, down: number): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `nx` | `number` | samples | signal length | at least 1 |
+  | `up` | `number` | none | up-sampling factor | whole number, at least 1 |
+  | `down` | `number` | none | down-sampling factor | whole number, at least 1 |
+- **Result:** `number`. The number of output samples.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.resamplePolyLen(10, 3, 2));
+```
+
+```text
+15
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.resamplePolyLen` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `kaiserFilterLen`
+
+- **In plain words:** Tells you how many taps the designed low-pass filter has.
+
+- **Call:** `m.f64.kaiserFilterLen(up, down, halfWidth)`. TypeScript: `kaiserFilterLen(up: number, down: number, halfWidth: number): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `up` | `number` | none | up-sampling factor | whole number, at least 1 |
+  | `down` | `number` | none | down-sampling factor | whole number, at least 1 |
+  | `halfWidth` | `number` | none | half width of the filter, in input samples at the lower rate | whole number, at least 1 |
+- **Result:** `number`. The number of taps.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.kaiserFilterLen(3, 2, 10));
+```
+
+```text
+61
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.kaiserFilterLen` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `kaiserLowpass`
+
+- **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
+- **Call:** `m.f64.kaiserLowpass(up, down, halfWidth, beta)`. TypeScript: `kaiserLowpass(up: number, down: number, halfWidth: number, beta: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `up` | `number` | none | up-sampling factor | whole number, at least 1 |
+  | `down` | `number` | none | down-sampling factor | whole number, at least 1 |
+  | `halfWidth` | `number` | none | half width of the filter | whole number, at least 1 |
+  | `beta` | `number` | none | window shape | 0 to 100 |
+- **Result:** `number[]`. The filter taps.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.kaiserLowpass(3, 2, 2, 8);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[0,-0.006315,-0.031428,0,0.269798,0.744865,1,0.744865,0.269798,0,-0.031428,-0.006315,0]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.kaiserLowpass` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `resamplePoly`
+
+- **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
+- **Call:** `m.f64.resamplePoly(x, h, up, down)`. TypeScript: `resamplePoly(x: Samples, h: Samples, up: number, down: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `h` | `ArrayLike<number>` | weight unit | filter taps; odd length for the resampling filters | at least one tap |
+  | `up` | `number` | none | up-sampling factor | whole number, at least 1 |
+  | `down` | `number` | none | down-sampling factor | whole number, at least 1 |
+- **Result:** `number[]`. The resampled signal.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.resamplePoly([1,2,3,4,5,6], [1], 2, 1);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[1,0,2,0,3,0,4,0,5,0,6,0]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.resamplePoly` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `resamplePolyU`
+
+- **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
+- **Call:** `m.f64.resamplePolyU(x, h, sd, up, down)`. TypeScript: `resamplePolyU(x: Samples, h: Samples, sd: Samples, up: number, down: number): WithStdDev`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `h` | `ArrayLike<number>` | weight unit | filter taps; odd length for the resampling filters | at least one tap |
+  | `sd` | `ArrayLike<number>` | signal unit | standard uncertainty of each sample | same length as `x`; finite, not negative |
+  | `up` | `number` | none | up-sampling factor | whole number, at least 1 |
+  | `down` | `number` | none | down-sampling factor | whole number, at least 1 |
+- **Result:** `WithStdDev`. `{ value, stdDev }`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.resamplePolyU([1,2,3,4], [1], [0.1,0.1,0.1,0.1], 2, 1);
+console.log(JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[0.1,0,0.1,0,0.1,0,0.1,0]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.resamplePolyU` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `resamplePolyKaiser`
+
+- **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
+- **Call:** `m.f64.resamplePolyKaiser(x, up, down, halfWidth, beta)`. TypeScript: `resamplePolyKaiser(x: Samples, up: number, down: number, halfWidth: number, beta: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `up` | `number` | none | up-sampling factor | whole number, at least 1 |
+  | `down` | `number` | none | down-sampling factor | whole number, at least 1 |
+  | `halfWidth` | `number` | none | half width of the filter | whole number, at least 1 |
+  | `beta` | `number` | none | window shape | 0 to 100 |
+- **Result:** `number[]`. The resampled signal.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.resamplePolyKaiser([1,2,3,4,5,6,7,8], 3, 2, 4, 8);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[1,1.680702,2.330585,3,3.667378,4.334116,5,5.696169,6.203146,7,8.623823,5.661811]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.resamplePolyKaiser` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `resampleFourier`
+
+- **In plain words:** Resamples a periodic signal to a new length.
+
+- **Call:** `m.f64.resampleFourier(x, m)`. TypeScript: `resampleFourier(x: Samples, m: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `m` | `number` | samples | output length | at least 1 |
+- **Result:** `number[]`. `m` samples.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.resampleFourier([1,0,-1,0], 8);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[1,0.707107,0,-0.707107,-1,-0.707107,0,0.707107]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.resampleFourier` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `resampleFourierU`
+
+- **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
+- **Call:** `m.f64.resampleFourierU(x, sd, m)`. TypeScript: `resampleFourierU(x: Samples, sd: Samples, m: number): WithStdDev`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `sd` | `ArrayLike<number>` | signal unit | standard uncertainty of each sample | same length as `x`; finite, not negative |
+  | `m` | `number` | samples | output length | at least 1 |
+- **Result:** `WithStdDev`. `{ value, stdDev }`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.resampleFourierU([1,0,-1,0], [0.1,0.1,0.1,0.1], 8);
+console.log(JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[0.1,0.086603,0.1,0.086603,0.1,0.086603,0.1,0.086603]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.resampleFourierU` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `savgolCoeffsWorkLen`
+
+- **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
+
+- **Call:** `m.f64.savgolCoeffsWorkLen(window, degree)`. TypeScript: `savgolCoeffsWorkLen(window: number, degree: number): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `window` | `number` | samples | window length | odd, at least 1 |
+  | `degree` | `number` | none | polynomial degree | less than `window` |
+- **Result:** `number`. The work length.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.savgolCoeffsWorkLen(5, 2));
+```
+
+```text
+23
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.savgolCoeffsWorkLen` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `savgolFilterWorkLen`
+
+- **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
+
+- **Call:** `m.f64.savgolFilterWorkLen(window, degree)`. TypeScript: `savgolFilterWorkLen(window: number, degree: number): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `window` | `number` | samples | window length | odd, at least 1 |
+  | `degree` | `number` | none | polynomial degree | less than `window` |
+- **Result:** `number`. The work length.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.savgolFilterWorkLen(5, 2));
+```
+
+```text
+28
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.savgolFilterWorkLen` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `savgolCoeffs`
+
+- **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
+- **Call:** `m.f64.savgolCoeffs(window, degree, deriv, delta)`. TypeScript: `savgolCoeffs(window: number, degree: number, deriv: number, delta: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `window` | `number` | samples | window length | odd, at least 1 |
+  | `degree` | `number` | none | polynomial degree | less than `window` |
+  | `deriv` | `number` | none | derivative order | at most `degree` |
+  | `delta` | `number` | sample spacing | spacing of the samples | finite, above 0 |
+- **Result:** `number[]`. `window` weights; the weight at index `t` is for offset `t - floor(window / 2)`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.savgolCoeffs(5, 2, 0, 1);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[-0.085714,0.342857,0.485714,0.342857,-0.085714]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.savgolCoeffs` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `savgolFilter`
+
+- **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
+- **Call:** `m.f64.savgolFilter(x, window, degree, deriv, delta, edge, cval)`. TypeScript: `savgolFilter(x: Samples, window: number, degree: number, deriv: number, delta: number, edge: number, cval: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `window` | `number` | samples | window length | odd, at least 1 |
+  | `degree` | `number` | none | polynomial degree | less than `window` |
+  | `deriv` | `number` | none | derivative order | at most `degree` |
+  | `delta` | `number` | sample spacing | spacing of the samples | finite, above 0 |
+  | `edge` | `number` | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+  | `cval` | `number` | signal unit | value read past the ends when `edge` is `2` | finite |
+- **Result:** `number[]`. Samples of the same length as `x`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.savgolFilter([1,2,4,8,16,32,64], 5, 2, 0, 1, 0, 0);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[1,1.914286,3.914286,7.828571,15.657143,36.8,59.885714]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.savgolFilter` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `savgolFilterU`
+
+- **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
+- **Call:** `m.f64.savgolFilterU(x, sd, window, degree, deriv, delta, edge, cval)`. TypeScript: `savgolFilterU(x: Samples, sd: Samples, window: number, degree: number, deriv: number, delta: number, edge: number, cval: number): WithStdDev`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `sd` | `ArrayLike<number>` | signal unit | standard uncertainty of each sample | same length as `x`; finite, not negative |
+  | `window` | `number` | samples | window length | odd, at least 1 |
+  | `degree` | `number` | none | polynomial degree | less than `window` |
+  | `deriv` | `number` | none | derivative order | at most `degree` |
+  | `delta` | `number` | sample spacing | spacing of the samples | finite, above 0 |
+  | `edge` | `number` | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+  | `cval` | `number` | signal unit | value read past the ends when `edge` is `2` | finite |
+- **Result:** `WithStdDev`. `{ value, stdDev }`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.savgolFilterU([1,2,4,8,16,32,64], [0.1,0.1,0.1,0.1,0.1,0.1,0.1], 5, 2, 0, 1, 0, 0);
+console.log(JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[0.087178,0.065341,0.069693,0.069693,0.069693,0.065341,0.087178]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.savgolFilterU` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `gaussianKernelLen`
+
+- **In plain words:** Tells you how many taps a Gaussian kernel has.
+
+- **Call:** `m.f64.gaussianKernelLen(sigma, truncate)`. TypeScript: `gaussianKernelLen(sigma: number, truncate: number): number`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `sigma` | `number` | samples | standard deviation of the Gaussian | finite, above 0 |
+  | `truncate` | `number` | none | cut-off in standard deviations | finite, above 0 |
+- **Result:** `number`. The number of taps.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+console.log(m.f64.gaussianKernelLen(1, 4));
+```
+
+```text
+9
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.gaussianKernelLen` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `gaussianKernel`
+
+- **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
+- **Call:** `m.f64.gaussianKernel(sigma, order, truncate)`. TypeScript: `gaussianKernel(sigma: number, order: number, truncate: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `sigma` | `number` | samples | standard deviation of the Gaussian | finite, above 0 |
+  | `order` | `number` | none | derivative order | `0`, `1` or `2` |
+  | `truncate` | `number` | none | cut-off in standard deviations | finite, above 0 |
+- **Result:** `number[]`. The weights; they sum to 1 for order 0.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.gaussianKernel(1, 0, 2);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[0.054489,0.244201,0.40262,0.244201,0.054489]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.gaussianKernel` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `gaussianFilter1d`
+
+- **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
+- **Call:** `m.f64.gaussianFilter1d(x, sigma, order, truncate, edge, cval)`. TypeScript: `gaussianFilter1d(x: Samples, sigma: number, order: number, truncate: number, edge: number, cval: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `sigma` | `number` | samples | standard deviation of the Gaussian | finite, above 0 |
+  | `order` | `number` | none | derivative order | `0`, `1` or `2` |
+  | `truncate` | `number` | none | cut-off in standard deviations | finite, above 0 |
+  | `edge` | `number` | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+  | `cval` | `number` | signal unit | value read past the ends when `edge` is `2` | finite |
+- **Result:** `number[]`. Samples of the same length as `x`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.gaussianFilter1d([0,0,1,0,0], 1, 0, 2, 0, 0);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[0.054489,0.244201,0.40262,0.244201,0.054489]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.gaussianFilter1d` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `gaussianFilter1dU`
+
+- **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
+- **Call:** `m.f64.gaussianFilter1dU(x, sd, sigma, order, truncate, edge, cval)`. TypeScript: `gaussianFilter1dU(x: Samples, sd: Samples, sigma: number, order: number, truncate: number, edge: number, cval: number): WithStdDev`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | signal samples | at least one sample |
+  | `sd` | `ArrayLike<number>` | signal unit | standard uncertainty of each sample | same length as `x`; finite, not negative |
+  | `sigma` | `number` | samples | standard deviation of the Gaussian | finite, above 0 |
+  | `order` | `number` | none | derivative order | `0`, `1` or `2` |
+  | `truncate` | `number` | none | cut-off in standard deviations | finite, above 0 |
+  | `edge` | `number` | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+  | `cval` | `number` | signal unit | value read past the ends when `edge` is `2` | finite |
+- **Result:** `WithStdDev`. `{ value, stdDev }`.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.gaussianFilter1dU([0,0,1,0,0], [0.1,0.1,0.1,0.1,0.1], 1, 0, 2, 0, 0);
+console.log(JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[0.071454,0.056029,0.053601,0.056029,0.071454]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.gaussianFilter1dU` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `gaussianFilter2d`
+
+- **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
+- **Call:** `m.f64.gaussianFilter2d(x, rows, cols, sigma0, sigma1, order0, order1, truncate, edge, cval)`. TypeScript: `gaussianFilter2d(x: Samples, rows: number, cols: number, sigma0: number, sigma1: number, order0: number, order1: number, truncate: number, edge: number, cval: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | grid values, row by row | `rows * cols` values |
+  | `rows` | `number` | none | number of rows | at least 1 |
+  | `cols` | `number` | none | number of columns | at least 1 |
+  | `sigma0` | `number` | samples | sigma along rows | finite, above 0 |
+  | `sigma1` | `number` | samples | sigma along columns | finite, above 0 |
+  | `order0` | `number` | none | derivative order along rows | `0`, `1` or `2` |
+  | `order1` | `number` | none | derivative order along columns | `0`, `1` or `2` |
+  | `truncate` | `number` | none | cut-off in standard deviations | finite, above 0 |
+  | `edge` | `number` | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+  | `cval` | `number` | signal unit | value read past the ends when `edge` is `2` | finite |
+- **Result:** `number[]`. `rows * cols` values, row by row.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.gaussianFilter2d([0,0,0,0,1,0,0,0,0], 3, 3, 1, 1, 0, 0, 2, 0, 0);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[0.089216,0.120259,0.089216,0.120259,0.162103,0.120259,0.089216,0.120259,0.089216]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.gaussianFilter2d` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
+
+### `gaussianFilter3d`
+
+- **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
+- **Call:** `m.f64.gaussianFilter3d(x, d0, d1, d2, sigma0, sigma1, sigma2, order0, order1, order2, truncate, edge, cval)`. TypeScript: `gaussianFilter3d(x: Samples, d0: number, d1: number, d2: number, sigma0: number, sigma1: number, sigma2: number, order0: number, order1: number, order2: number, truncate: number, edge: number, cval: number): SampleResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `ArrayLike<number>` | signal unit | block values, last axis fastest | `d0 * d1 * d2` values |
+  | `d0` | `number` | none | size of the first axis | at least 1 |
+  | `d1` | `number` | none | size of the second axis | at least 1 |
+  | `d2` | `number` | none | size of the third axis | at least 1 |
+  | `sigma0` | `number` | samples | sigma along axis 0 | finite, above 0 |
+  | `sigma1` | `number` | samples | sigma along axis 1 | finite, above 0 |
+  | `sigma2` | `number` | samples | sigma along axis 2 | finite, above 0 |
+  | `order0` | `number` | none | derivative order, axis 0 | `0`, `1` or `2` |
+  | `order1` | `number` | none | derivative order, axis 1 | `0`, `1` or `2` |
+  | `order2` | `number` | none | derivative order, axis 2 | `0`, `1` or `2` |
+  | `truncate` | `number` | none | cut-off in standard deviations | finite, above 0 |
+  | `edge` | `number` | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+  | `cval` | `number` | signal unit | value read past the ends when `edge` is `2` | finite |
+- **Result:** `number[]`. `d0 * d1 * d2` values.
+- **Errors:** A `ConvError` is thrown.
+  - `invalid_input` (status 1) when an input is outside its limits. Read `error.input` for the name of the argument.
+  - `no_value` (status 2) when a length is too large to calculate. Use shorter lists.
+  - `bad_call` (status 100) when the argument count is wrong. Fix the call.
+- **Example:**
+
+```js
+const r = m.f64.gaussianFilter3d([0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], 3, 3, 3, 1, 1, 1, 0, 0, 0, 2, 0, 0);
+console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[0.00192,0.010527,0.022797,0.010527,0.057707,0.124965,0.022797,0.124965,0.270616,0.000887,0.004861,0.010527,0.004861,0.026648,0.057707,0.010527,0.057707,0.124965,0.000162,0.000887,0.00192,0.000887,0.004861,0.010527,0.00192,0.010527,0.022797]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on resampling and smoothing in the technical notes.
+- **Single precision:** `m.f32.gaussianFilter3d` takes the same arguments. It rounds each input to `f32` and gives `f64` values that hold `f32` numbers.
 
 ### `convolve_u`
 

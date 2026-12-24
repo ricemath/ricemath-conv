@@ -2303,6 +2303,649 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+### Upfirdn_Len
+
+**In plain words:** Tells you how many samples `upfirdn` writes.
+
+**Call:**
+
+```ada
+function Upfirdn_Len
+  (Nx, Nh, Up, Down : Modes.Size) return Modes.Size_Result;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx, nh` | see Meaning | samples | lengths of the signal and the filter | at least 1 |
+| `up, down` | see Meaning | none | integer factors | at least 1 |
+
+**Result:** Returns the number of output samples, `ceil(((nx-1)*up+nh)/down)`. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid (the error names it), or a length does not fit in `uint` (`ErrNoValue`).
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `3`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Upfirdn
+
+**In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
+**Call:**
+
+```ada
+procedure Upfirdn
+  (X, H        : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, h` | see Meaning | signal unit | signal and filter | not empty |
+| `up, down` | see Meaning | none | integer factors | at least 1 |
+| `out` | see Meaning | signal unit | output | at least `UpfirdnLen` values |
+
+**Result:** Writes and returns the number of output samples. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid or `out` is too short; the error names the argument.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `6 [1.0000 1.0000 2.0000 2.0000 3.0000 3.0000]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Upfirdn_U
+
+**In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
+**Call:**
+
+```ada
+procedure Upfirdn_U
+  (X, H, Std_Dev : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, h` | see Meaning | signal unit | signal and filter | not empty |
+| `up, down` | see Meaning | none | integer factors | at least 1 |
+| `Std_Dev` | see Meaning | signal unit | standard deviation of each sample of `x` | length 1 or `len(x)`, finite, not negative |
+| `out, Out_Std` | see Meaning | signal unit | values and their standard deviations | at least `UpfirdnLen` values each |
+
+**Result:** Writes the values and their standard deviations; returns the number of output samples. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument of `Upfirdn` is not valid, or `stdDev` is negative, not finite or of the wrong length.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `6 [0.5000 0.5000 0.5000 0.5000 0.5000 0.5000]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Resample_Poly_Len
+
+**In plain words:** Tells you how many samples the polyphase resampler writes.
+
+**Call:**
+
+```ada
+function Resample_Poly_Len
+  (Nx, Up, Down : Modes.Size) return Modes.Size_Result;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | see Meaning | samples | signal length | at least 1 |
+| `up, down` | see Meaning | none | integer factors | at least 1 |
+
+**Result:** Returns `ceil(nx*up/down)`. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid or the product does not fit in `uint`.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `40`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Kaiser_Filter_Len
+
+**In plain words:** Tells you how many taps the designed low-pass filter has.
+
+**Call:**
+
+```ada
+function Kaiser_Filter_Len
+  (Up, Down, Half_Width : Modes.Size) return Modes.Size_Result;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `up, down` | see Meaning | none | integer factors | at least 1 |
+| `halfWidth` | see Meaning | periods of the cut-off | half width of the filter | at least 1 |
+
+**Result:** Returns `2*halfWidth*max(up,down)+1` for the reduced ratio. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid or the length does not fit in `uint`.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `17`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Kaiser_Lowpass
+
+**In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
+**Call:**
+
+```ada
+procedure Kaiser_Lowpass
+  (Up, Down, Half_Width : Modes.Size;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `up, down` | see Meaning | none | integer factors | at least 1 |
+| `halfWidth` | see Meaning | periods | half width | at least 1 |
+| `beta` | see Meaning | none | window shape | finite, 0 to 100 |
+| `h` | see Meaning | none | filter | at least `KaiserFilterLen` values |
+
+**Result:** Writes the filter and returns its length; its gain is `up`. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid (`beta` outside 0 to 100, for example) or `h` is too short.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `9 [0.0000 -0.0347 0.0000 0.5352 1.0000 0.5352 0.0000 -0.0347 0.0000]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Resample_Poly
+
+**In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
+**Call:**
+
+```ada
+procedure Resample_Poly
+  (X           : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see Meaning | signal unit | signal | not empty |
+| `up, down` | see Meaning | none | integer factors | at least 1 |
+| `h` | see Meaning | none | filter | odd length |
+| `out` | see Meaning | signal unit | output | at least `ResamplePolyLen` values |
+
+**Result:** Writes and returns `ceil(len(x)*up/down)` samples; the delay of `h` is removed. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid, `h` has an even length, or `out` is too short.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `6 [1.0000 1.5000 2.0000 2.5000 3.0000 1.5000]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Resample_Poly_U
+
+**In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
+**Call:**
+
+```ada
+procedure Resample_Poly_U
+  (X                : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, h` | see Meaning | signal unit | signal and odd-length filter | not empty |
+| `up, down` | see Meaning | none | integer factors | at least 1 |
+| `Std_Dev` | see Meaning | signal unit | standard deviation of each sample | length 1 or `len(x)` |
+| `out, Out_Std` | see Meaning | signal unit | values and standard deviations | at least `ResamplePolyLen` each |
+
+**Result:** Writes values and standard deviations; returns the sample count. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument of `ResamplePoly` is not valid, or `stdDev` is not valid.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `6 [0.1000 0.0707 0.1000 0.0707 0.1000 0.0500]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Resample_Poly_Kaiser
+
+**In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
+**Call:**
+
+```ada
+procedure Resample_Poly_Kaiser
+  (X                    : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see Meaning | signal unit | signal | not empty |
+| `up, down, halfWidth, beta` | see Meaning | none | ratio and filter design | as `KaiserLowpass` |
+| `out` | see Meaning | signal unit | output | at least `ResamplePolyLen` values |
+| `filter` | see Meaning | none | space for the designed filter | at least `KaiserFilterLen` values |
+
+**Result:** Writes and returns the resampled samples; the designed filter stays in `filter`. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid; the error names it.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `4 [1.0000 1.0000 1.0000 1.0000]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Resample_Fourier
+
+**In plain words:** Resamples a periodic signal to a new length.
+
+**Call:**
+
+```ada
+procedure Resample_Fourier
+  (X       : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see Meaning | signal unit | periodic signal | not empty |
+| `out` | see Meaning | signal unit | output; its length is the new length | not empty |
+
+**Result:** Writes `len(out)` samples and returns that number. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: `x` or `out` is empty.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `8 [1.0000 0.7071 0.0000 -0.7071 -1.0000 -0.7071 -0.0000 0.7071]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Resample_Fourier_U
+
+**In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
+**Call:**
+
+```ada
+procedure Resample_Fourier_U
+  (X, Std_Dev      : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Resample`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see Meaning | signal unit | periodic signal | not empty |
+| `Std_Dev` | see Meaning | signal unit | standard deviation of each sample | length 1 or `len(x)` |
+| `out, Out_Std` | see Meaning | signal unit | values and standard deviations | same length, not empty |
+
+**Result:** Writes values and standard deviations; returns `len(out)`. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid; the error names it.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `8 [0.1000 0.0866 0.1000 0.0866 0.1000 0.0866 0.1000 0.0866]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Savgol_Coeffs_Work_Len
+
+**In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
+
+**Call:**
+
+```ada
+function Savgol_Coeffs_Work_Len
+  (Window, Degree : Modes.Size) return Modes.Size_Result;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window` | see Meaning | samples | filter window | odd, at least 1 |
+| `degree` | see Meaning | none | polynomial degree | less than `window` |
+
+**Result:** Returns `window + 6*(degree+1)` work values. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: `window` or `degree` is not valid.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `23`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Savgol_Filter_Work_Len
+
+**In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
+
+**Call:**
+
+```ada
+function Savgol_Filter_Work_Len
+  (Window, Degree : Modes.Size) return Modes.Size_Result;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window` | see Meaning | samples | filter window | odd, at least 1 |
+| `degree` | see Meaning | none | polynomial degree | less than `window` |
+
+**Result:** Returns `2*window + 6*(degree+1)` work values. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: `window` or `degree` is not valid.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `28`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Savgol_Coeffs
+
+**In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
+**Call:**
+
+```ada
+procedure Savgol_Coeffs
+  (Window, Degree, Deriv : Modes.Size;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window, degree, deriv` | see Meaning | none | window, polynomial degree, derivative order | odd window; degree < window; deriv <= degree |
+| `delta` | see Meaning | sample spacing | spacing of the samples | finite, positive |
+| `coeffs` | see Meaning | none | weights; `coeffs[t]` is for offset `t-window/2` | at least `window` values |
+| `work` | see Meaning | none | work space | at least `SavgolCoeffsWorkLen` values |
+
+**Result:** Writes the weights and returns `window`. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid; the error names it.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `5 [-0.0857 0.3429 0.4857 0.3429 -0.0857]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Savgol_Filter
+
+**In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
+**Call:**
+
+```ada
+procedure Savgol_Filter
+  (X      : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see Meaning | signal unit | signal | not empty |
+| `spec` | see Meaning | mixed | fields `Window`, `Degree`, `Deriv`, `Delta` | as `SavgolCoeffs` |
+| `edge, cval` | see Meaning | signal unit | edge mode and constant | `EdgePolynomial` needs `len(x) >= Window` |
+| `out` | see Meaning | signal unit | output | at least `len(x)` values |
+| `work` | see Meaning | none | work space | at least `SavgolFilterWorkLen` values |
+
+**Result:** Writes and returns `len(x)` samples. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid; the error names it.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `6 [1.0000 4.0000 9.0000 16.0000 25.0000 36.0000]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Savgol_Filter_U
+
+**In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
+**Call:**
+
+```ada
+procedure Savgol_Filter_U
+  (X                : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, spec, edge, cval` | see Meaning | see Meaning | as `SavgolFilter` | see Call |
+| `Std_Dev` | see Meaning | signal unit | standard deviation of each sample | length 1 or `len(x)` |
+| `out, Out_Std` | see Meaning | signal unit | values and standard deviations | at least `len(x)` each |
+
+**Result:** Writes values and standard deviations; returns `len(x)`. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument of `SavgolFilter` is not valid, or `stdDev` is not valid.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `6 [0.0941 0.0609 0.0697 0.0697 0.0609 0.0941]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Gaussian_Kernel_Len
+
+**In plain words:** Tells you how many taps a Gaussian kernel has.
+
+**Call:**
+
+```ada
+function Gaussian_Kernel_Len
+  (Sigma, Truncate : RT.Real) return Modes.Size_Result;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma` | see Meaning | samples | width of the Gaussian | finite, positive |
+| `truncate` | see Meaning | sigma | cut-off in widths | finite, positive |
+
+**Result:** Returns `2*ceil(truncate*sigma)+1`. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: `sigma` or `truncate` is not valid.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `9`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Gaussian_Kernel
+
+**In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
+**Call:**
+
+```ada
+procedure Gaussian_Kernel
+  (Sigma    : RT.Real;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma, truncate` | see Meaning | samples, sigma | width and cut-off | finite, positive |
+| `order` | see Meaning | none | 0 for the Gaussian, 1 or 2 for its derivatives | 0, 1 or 2 |
+| `kernel` | see Meaning | none | taps | at least `GaussianKernelLen` values |
+
+**Result:** Writes the taps and returns their number. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid; the error names it.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `5 [0.0545 0.2442 0.4026 0.2442 0.0545]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Gaussian_Filter_1d
+
+**In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
+**Call:**
+
+```ada
+procedure Gaussian_Filter_1d
+  (X        : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see Meaning | signal unit | signal | not empty |
+| `sigma, order, truncate` | see Meaning | as `GaussianKernel` | kernel design | see Call |
+| `edge, cval` | see Meaning | signal unit | edge mode and constant | `EdgePolynomial` is not allowed |
+| `kernel, out` | see Meaning | see Meaning | taps and output | `GaussianKernelLen` and `len(x)` values |
+
+**Result:** Writes and returns `len(x)` samples. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid; the error names it.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `5 [0.2180 0.9768 1.6105 0.9768 0.2180]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Gaussian_Filter_1d_U
+
+**In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
+**Call:**
+
+```ada
+procedure Gaussian_Filter_1d_U
+  (X                : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x, edge, cval` | see Meaning | see Meaning | as `GaussianFilter1d` | see Call |
+| `spec` | see Meaning | see Meaning | one `Sigma`, one `Order` and `Truncate` | see Call |
+| `Std_Dev` | see Meaning | signal unit | standard deviation of each sample | length 1 or `len(x)` |
+| `kernel, out, Out_Std` | see Meaning | see Meaning | taps, values, standard deviations | see Call |
+
+**Result:** Writes values and standard deviations; returns `len(x)`. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument of `GaussianFilter1d` is not valid, or `stdDev` is not valid.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `5 [0.0715 0.0560 0.0536 0.0560 0.0715]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Gaussian_Filter_2d
+
+**In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
+**Call:**
+
+```ada
+procedure Gaussian_Filter_2d
+  (X          : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see Meaning | signal unit | row-major image | at least `shape[0]*shape[1]` values |
+| `shape` | see Meaning | samples | rows and columns | each at least 1 |
+| `spec` | see Meaning | see Meaning | two `Sigma`, two `Order` and `Truncate` | see Call |
+| `kernel, work, out` | see Meaning | see Meaning | taps and work and output | `work` and `out` hold `shape[0]*shape[1]` values |
+
+**Result:** Writes the image and returns its sample count. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid; the error names it.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `9 [0.676 1.115 0.676 1.115 1.838 1.115 0.676 1.115 0.676]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
+### Gaussian_Filter_3d
+
+**In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
+**Call:**
+
+```ada
+procedure Gaussian_Filter_3d
+  (X          : RT.Real_Array;
+```
+
+The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate it with `Ricemath_Conv.Real_Types`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see Meaning | signal unit | row-major volume | at least `shape[0]*shape[1]*shape[2]` values |
+| `shape` | see Meaning | samples | size on each axis | each at least 1 |
+| `spec` | see Meaning | see Meaning | three `Sigma`, three `Order` and `Truncate` | see Call |
+| `kernel, work, out` | see Meaning | see Meaning | taps and work and output | `work` and `out` hold the whole volume |
+
+**Result:** Writes the volume and returns its sample count. Ada gives the count in `Result.Value`.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: An argument is not valid; the error names it.
+
+**Example:** The test `Part 11` replays this function against the reference rows of `tests/data`; the Go page shows a call with printed result `8 [3.060 1.155 1.155 0.436 1.155 0.436 0.436 0.165]`.
+
+**Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
+
 ## Errors
 
 An error is a value, not an exception.
