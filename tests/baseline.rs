@@ -319,7 +319,7 @@ fn blank_and_work_len_match_reference() {
     for r in rows("baseline_asls_work_len") {
         let want = count(&r, 0) * 6;
         assert_eq!(baseline_asls_work_len(count(&r, 0)), Ok(want));
-        assert_eq!(list(&r[8]), [want as f64].map(|_| list(&r[8])[0]));
+        assert_eq!(list(&r[8])[0], f64::from(u32::try_from(want).unwrap()));
     }
     for r in rows("baseline_blank") {
         let (blank, y, want) = (list(&r[6]), list(&r[7]), list(&r[8]));
