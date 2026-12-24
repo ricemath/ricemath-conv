@@ -78,8 +78,10 @@ func integrationReferenceAPI(t *testing.T) map[string]string {
 	// Pending parity: the Rust resampling functions that the Go follow-up task
 	// adds. Remove this list and the loop when that task lands. The same holds for the
 	// Rust smoothing functions (Savitzky-Golay and Gaussian filters).
-	for _, name := range []string{"KaiserFilterLen", "KaiserLowpass", "ResampleFourier", "ResampleFourierU", "ResamplePoly", "ResamplePolyKaiser", "ResamplePolyLen", "ResamplePolyU", "Upfirdn", "UpfirdnLen", "UpfirdnU",
-		"SavgolCoeffsWorkLen", "SavgolFilterWorkLen", "SavgolCoeffs", "SavgolFilter", "SavgolFilterU", "GaussianKernelLen", "GaussianKernel", "GaussianFilter1d", "GaussianFilter1dU", "GaussianFilter2d", "GaussianFilter3d"} {
+	for _, name := range []string{"KaiserFilterLen", "KaiserLowpass", "ResampleFourier", "ResampleFourierU", "ResamplePoly", "ResamplePolyKaiser", "ResamplePolyLen", "ResamplePolyU", "Upfirdn", "UpfirdnLen", "UpfirdnU"} {
+		delete(names, name)
+	}
+	for _, name := range []string{"SavgolCoeffsWorkLen", "SavgolFilterWorkLen", "SavgolCoeffs", "SavgolFilter", "SavgolFilterU", "GaussianKernelLen", "GaussianKernel", "GaussianFilter1d", "GaussianFilter1dU", "GaussianFilter2d", "GaussianFilter3d"} {
 		delete(names, name)
 	}
 	if len(names) == 0 {
