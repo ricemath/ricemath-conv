@@ -664,7 +664,7 @@ fn gaussian_uncertainty_equals_the_impulse_response_sum() {
 #[test]
 fn gaussian_errors_name_the_argument() {
     let x = [1.0_f64; 12];
-    let (mut k, mut out, mut work) = ([0.0; 9], [0.0; 12], [0.0; 12]);
+    let (mut k, mut out) = ([0.0; 9], [0.0; 12]);
     invalid(
         gaussian_filter_1d(&[], 1.0, 0, 3.0, Edge::Reflect, 0.0, &mut k, &mut out),
         "x",
@@ -772,6 +772,15 @@ fn gaussian_nd_and_u_errors_name_the_argument() {
         ),
         "out",
     );
+}
+
+// Given a kernel that is too short or a negative sigma, when the 2-D or 3-D filter runs, then the
+// error names the argument.
+#[test]
+fn gaussian_kernel_and_sigma_errors_in_2d_and_3d() {
+    let x = [1.0_f64; 12];
+    let (mut k, mut out, mut work) = ([0.0; 9], [0.0; 12], [0.0; 12]);
+    let spec = spec2([1.0, 1.0], [0, 0]);
     invalid(
         gaussian_filter_2d(
             &x,
@@ -803,6 +812,14 @@ fn gaussian_nd_and_u_errors_name_the_argument() {
         ),
         "sigma",
     );
+}
+
+// Given one invalid value for each limited argument of the `_u` filter, when called, then the
+// error names it.
+#[test]
+fn gaussian_u_errors_name_the_argument() {
+    let x = [1.0_f64; 12];
+    let (mut k, mut out) = ([0.0; 9], [0.0; 12]);
     let mut sd = [0.0; 12];
     let spec1 = GaussianSpec {
         sigma: [1.0],
