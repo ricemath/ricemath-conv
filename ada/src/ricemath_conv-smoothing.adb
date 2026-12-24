@@ -239,6 +239,34 @@ package body Ricemath_Conv.Smoothing is
       Result := (Ok => True, Value => Window);
    end Savgol_Coeffs;
 
+   function Check_All
+     (N       : Natural;
+      Spec    : Savgol_Spec;
+      Mode    : Edge;
+      Out_Len : Natural;
+      Wk_Len  : Natural) return Size_Result
+   is
+      R : Size_Result := Check_Sg (Spec.Window, Spec.Degree, Spec.Deriv);
+   begin
+      if not R.Ok then
+         return R;
+      elsif not Delta_Ok (Spec.Spacing) then
+         return Bad ("delta", "must be finite and positive");
+      elsif N = 0 then
+         return Bad ("x", "must not be empty");
+      elsif Mode = Polynomial and then Size (N) < Spec.Window then
+         return
+           Bad ("x", "must have at least window samples (polynomial edge)");
+      elsif Out_Len < N then
+         return Bad ("out", Too_Short);
+      end if;
+      R := Savgol_Filter_Work_Len (Spec.Window, Spec.Degree);
+      if Size (Wk_Len) < R.Value then
+         return Bad ("work", Too_Short);
+      end if;
+      return R;
+   end Check_All;
+
    --  Variance of the sum of weight (t) x (src (t)), a sample used twice
    --  counts with the sum of its weights.
    procedure Sg_Core
@@ -255,26 +283,8 @@ package body Ricemath_Conv.Smoothing is
    is
       N : constant Natural := X'Length;
    begin
-      Result := Check_Sg (Spec.Window, Spec.Degree, Spec.Deriv);
+      Result := Check_All (N, Spec, Mode, Output'Length, Work'Length);
       if not Result.Ok then
-         return;
-      elsif not Delta_Ok (Spec.Spacing) then
-         Result := Bad ("delta", "must be finite and positive");
-         return;
-      elsif N = 0 then
-         Result := Bad ("x", "must not be empty");
-         return;
-      elsif Mode = Polynomial and then Size (N) < Spec.Window then
-         Result :=
-           Bad ("x", "must have at least window samples (polynomial edge)");
-         return;
-      elsif Output'Length < N then
-         Result := Bad ("out", Too_Short);
-         return;
-      end if;
-      Result := Savgol_Filter_Work_Len (Spec.Window, Spec.Degree);
-      if Size (Work'Length) < Result.Value then
-         Result := Bad ("work", Too_Short);
          return;
       end if;
       declare
