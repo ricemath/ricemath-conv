@@ -8,7 +8,7 @@ from pathlib import Path
 import yaml
 
 
-def problem(text):
+def problem(text: str) -> tuple[int, str] | None:
     """Return (line, reason) for the first problem of a workflow text, or None."""
     try:
         doc = yaml.safe_load(text)
@@ -23,10 +23,11 @@ def problem(text):
     return None
 
 
-def self_test():
+def self_test() -> int:
+    """Prove on texts in memory that a column 1 program line is refused."""
     bad = (
-        "jobs:\n  a:\n    steps:\n      - run: |\n          x=$(python3 -c \"import os\n"
-        "u=1\n          print(u)\")\n"
+        'jobs:\n  a:\n    steps:\n      - run: |\n          x=$(python3 -c "import os\n'
+        'u=1\n          print(u)")\n'
     )
     good = bad.replace("\nu=1\n", "\n          u=1\n")
     res = problem(bad)
@@ -46,7 +47,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or check a folder."""
     if argv == ["--self-test"]:
         return self_test()
     if len(argv) != 1:
