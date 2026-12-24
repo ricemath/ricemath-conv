@@ -1846,7 +1846,7 @@ printf("code %d, taps %zu, centre %g\n", code, n, h[8]);
 ```
 
 ```text
-code 0, taps 17, centre 2
+code 0, taps 17, centre 1
 ```
 
 - **Method:** A windowed sinc with a Kaiser window; the caller gives `beta`, so no attenuation formula is used.
