@@ -13,8 +13,10 @@ import argparse
 import datetime as dt
 import itertools
 import math
+import operator
 import platform
 from fractions import Fraction
+from typing import Any
 
 import mpmath
 from gen_baseline import COLUMNS, ROOT, Row, solve
@@ -83,16 +85,16 @@ def measure(x: list[Fraction], y: list[Fraction], span: tuple[int, int], frac: F
 def table(x: list[Fraction], y: list[Fraction], lim: tuple) -> list:
     """Peaks that pass the limits (fraction, min prominence, min distance, min height)."""
     frac, minprom, mindist, minh = lim
-    rows = [measure(x, y, s, frac) for s in plateaus(y)]
-    rows = [r for r in rows if (math.isnan(minprom) or r[4] >= minprom)
+    found = [measure(x, y, s, frac) for s in plateaus(y)]
+    rows = [r for r in found if (math.isnan(minprom) or r[4] >= minprom)
             and (math.isnan(minh) or r[2] >= minh)]
     if not math.isnan(mindist):
         kept: list = []
-        for r in sorted(rows, key=lambda r: (-r[2], r[0])):
+        for r in sorted(rows, key=lambda q: (-q[2], q[0])):
             if all(abs(x[r[0]] - x[k[0]]) >= mindist for k in kept):
                 kept.append(r)
-        rows = sorted(kept, key=lambda r: r[0])
-    return [v for r in rows for v in r]
+        rows = sorted(kept, key=operator.itemgetter(0))
+    return list(itertools.chain.from_iterable(rows))
 
 
 def at(x: list[Fraction], y: list[Fraction], p: Fraction) -> Fraction:
@@ -105,7 +107,8 @@ def area(x: list[Fraction], y: list[Fraction], lo: Fraction, hi: Fraction,
          *, base: bool) -> Fraction:
     """Return the exact trapezoid area between lo and hi, optionally above the chord."""
     pts = sorted({lo, hi, *(v for v in x if lo < v < hi)})
-    total = sum((b - a) * (at(x, y, a) + at(x, y, b)) / 2 for a, b in itertools.pairwise(pts))
+    total = sum(((b - a) * (at(x, y, a) + at(x, y, b)) / 2 for a, b in itertools.pairwise(pts)),
+                Fraction(0))
     if base:
         total -= (hi - lo) * (at(x, y, lo) + at(x, y, hi)) / 2
     return total
@@ -186,8 +189,8 @@ def formula_rows() -> list[Row]:
         out.append(Row("peak_resolution_u", f"r{c}", (xa, wa, xb, wb), sd, [sd[1], sd[0]],
                        [res, mpmath.sqrt(mpmath.mpf(var.numerator) / var.denominator)]))
     y = [Fraction(v, 4) for v in (3, 9, 4, 1, 7, 2, 5)]
-    mean = sum(y) / len(y)
-    ssq = sum((v - mean) ** 2 for v in y) / (len(y) - 1)
+    mean = sum(y, Fraction(0)) / len(y)
+    ssq = sum(((v - mean) ** 2 for v in y), Fraction(0)) / (len(y) - 1)
     root = mpmath.sqrt(mpmath.mpf(ssq.numerator) / ssq.denominator)
     out.append(Row("noise_std", "n0", (0, 0, 0, 0), [], y, [root]))
     cases = ((9, 3, Fraction(3, 5), Fraction(3, 10)),
