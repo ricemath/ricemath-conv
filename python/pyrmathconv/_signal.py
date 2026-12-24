@@ -69,16 +69,9 @@ def _buf(count: int, single: bool) -> Any:
     return (_sample(single=single) * count)()
 
 
-def _sizer(base: str) -> Callable[..., int]:
-    """A function that gives a length from the size arguments."""
-    return lambda single, *sizes: _call(base, single=single, args=_z(*sizes))
-
-
-upfirdn_len_impl = _sizer("upfirdn_len")
-resample_poly_len_impl = _sizer("resample_poly_len")
-kaiser_filter_len_impl = _sizer("kaiser_filter_len")
-savgol_coeffs_work_len_impl = _sizer("savgol_coeffs_work_len")
-savgol_filter_work_len_impl = _sizer("savgol_filter_work_len")
+def upfirdn_len_impl(single: bool, nx: int, nh: int, up: int, down: int) -> int:
+    """Length of the upfirdn output."""
+    return _call("upfirdn_len", single=single, args=[*_z(nx, nh, up, down)])
 
 
 def upfirdn_impl(
@@ -87,11 +80,10 @@ def upfirdn_impl(
     """Upsample, filter and downsample; the filter delay stays."""
     count = upfirdn_len_impl(single, len(x), len(h), up, down)
     out = _buf(count, single)
-    xs, hs = _array(x, single), _array(h, single)
     written = _call(
         "upfirdn",
         single=single,
-        args=[xs, *_z(len(x)), hs, *_z(len(h), up, down), *_o(out, count)],
+        args=[*_v(x, single), *_v(h, single), *_z(up, down), *_o(out, count)],
     )
     return list(out)[:written]
 
@@ -120,6 +112,16 @@ def upfirdn_u_impl(
         ],
     )
     return list(out)[:written], list(out_std)[:written]
+
+
+def resample_poly_len_impl(single: bool, nx: int, up: int, down: int) -> int:
+    """Length of the resampled signal."""
+    return _call("resample_poly_len", single=single, args=[*_z(nx, up, down)])
+
+
+def kaiser_filter_len_impl(single: bool, up: int, down: int, half_width: int) -> int:
+    """Length of the Kaiser filter."""
+    return _call("kaiser_filter_len", single=single, args=[*_z(up, down, half_width)])
 
 
 def kaiser_lowpass_impl(
@@ -210,6 +212,16 @@ def resample_fourier_u_impl(
         "resample_fourier_u", single=single, args=[*args, *_o(out_std, nout)]
     )
     return list(out)[:written], list(out_std)[:written]
+
+
+def savgol_coeffs_work_len_impl(single: bool, window: int, degree: int) -> int:
+    """Work size, in doubles, for `savgol_coeffs`."""
+    return _call("savgol_coeffs_work_len", single=single, args=[*_z(window, degree)])
+
+
+def savgol_filter_work_len_impl(single: bool, window: int, degree: int) -> int:
+    """Work size, in doubles, for `savgol_filter`."""
+    return _call("savgol_filter_work_len", single=single, args=[*_z(window, degree)])
 
 
 def savgol_coeffs_impl(
