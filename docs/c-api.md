@@ -1610,7 +1610,6 @@ The Rust crate has streaming objects, complex number helpers and number helpers.
 
 - **In plain words:** Tells you how many samples `upfirdn` writes.
 - **Call:**
-
   ```c
   int32_t rm_conv_upfirdn_len(size_t nx, size_t nh, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
   int32_t rm_conv_upfirdn_len_f32(size_t nx, size_t nh, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
@@ -1625,7 +1624,6 @@ size_t n = 0;
 int32_t code = rm_conv_upfirdn_len(5, 3, 2, 1, &n, NULL);
 printf("code %d, length %zu\n", code, n);
 ```
-
 ```text
 code 0, length 11
 ```
@@ -1635,7 +1633,6 @@ code 0, length 11
 
 - **In plain words:** Tells you how many samples the polyphase resampler writes.
 - **Call:**
-
   ```c
   int32_t rm_conv_resample_poly_len(size_t nx, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
   int32_t rm_conv_resample_poly_len_f32(size_t nx, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
@@ -1650,7 +1647,6 @@ size_t n = 0;
 int32_t code = rm_conv_resample_poly_len(10, 3, 2, &n, NULL);
 printf("code %d, length %zu\n", code, n);
 ```
-
 ```text
 code 0, length 15
 ```
@@ -1660,7 +1656,6 @@ code 0, length 15
 
 - **In plain words:** Tells you how many taps the designed low-pass filter has.
 - **Call:**
-
   ```c
   int32_t rm_conv_kaiser_filter_len(size_t up, size_t down, size_t half_width, size_t *out, RmConvErrorDetail *detail);
   int32_t rm_conv_kaiser_filter_len_f32(size_t up, size_t down, size_t half_width, size_t *out, RmConvErrorDetail *detail);
@@ -1675,7 +1670,6 @@ size_t n = 0;
 int32_t code = rm_conv_kaiser_filter_len(2, 1, 4, &n, NULL);
 printf("code %d, taps %zu\n", code, n);
 ```
-
 ```text
 code 0, taps 17
 ```
@@ -1685,7 +1679,6 @@ code 0, taps 17
 
 - **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
 - **Call:**
-
   ```c
   int32_t rm_conv_savgol_coeffs_work_len(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
   int32_t rm_conv_savgol_coeffs_work_len_f32(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
@@ -1700,7 +1693,6 @@ size_t n = 0;
 int32_t code = rm_conv_savgol_coeffs_work_len(5, 2, &n, NULL);
 printf("code %d, work %zu\n", code, n);
 ```
-
 ```text
 code 0, work 23
 ```
@@ -1710,7 +1702,6 @@ code 0, work 23
 
 - **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
 - **Call:**
-
   ```c
   int32_t rm_conv_savgol_filter_work_len(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
   int32_t rm_conv_savgol_filter_work_len_f32(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
@@ -1725,7 +1716,6 @@ size_t n = 0;
 int32_t code = rm_conv_savgol_filter_work_len(5, 2, &n, NULL);
 printf("code %d, work %zu\n", code, n);
 ```
-
 ```text
 code 0, work 28
 ```
@@ -1735,7 +1725,6 @@ code 0, work 28
 
 - **In plain words:** Tells you how many taps a Gaussian kernel has.
 - **Call:**
-
   ```c
   int32_t rm_conv_gaussian_kernel_len(double sigma, double truncate, size_t *out, RmConvErrorDetail *detail);
   int32_t rm_conv_gaussian_kernel_len_f32(float sigma, float truncate, size_t *out, RmConvErrorDetail *detail);
@@ -1750,7 +1739,6 @@ size_t n = 0;
 int32_t code = rm_conv_gaussian_kernel_len(1.0, 4.0, &n, NULL);
 printf("code %d, taps %zu\n", code, n);
 ```
-
 ```text
 code 0, taps 9
 ```
@@ -1760,7 +1748,6 @@ code 0, taps 9
 
 - **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
 - **Call:**
-
   ```c
   int32_t rm_conv_upfirdn(const double *x, size_t nx, const double *h, size_t nh, size_t up, size_t down, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_upfirdn_f32(const float *x, size_t nx, const float *h, size_t nh, size_t up, size_t down, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
@@ -1781,7 +1768,6 @@ printf("code %d, %zu values:", code, n);
 for (i = 0; i < n; i++) printf(" %g", out[i]);
 printf("\n");
 ```
-
 ```text
 code 0, 4 values: 1 1 2 2
 ```
@@ -1791,7 +1777,6 @@ code 0, 4 values: 1 1 2 2
 
 - **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
 - **Call:**
-
   ```c
   int32_t rm_conv_upfirdn_u(const double *x, size_t nx, const double *h, size_t nh, size_t up, size_t down, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_upfirdn_u_f32(const float *x, size_t nx, const float *h, size_t nh, size_t up, size_t down, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
@@ -1810,7 +1795,6 @@ size_t n = 0;
 int32_t code = rm_conv_upfirdn_u(x, 2, h, 2, 2, 1, s, 1, out, 4, os, 4, &n, NULL);
 printf("code %d, %zu values, first std %g\n", code, n, os[0]);
 ```
-
 ```text
 code 0, 4 values, first std 0.5
 ```
@@ -1820,7 +1804,6 @@ code 0, 4 values, first std 0.5
 
 - **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
 - **Call:**
-
   ```c
   int32_t rm_conv_kaiser_lowpass(size_t up, size_t down, size_t half_width, double beta, double *h, size_t nh, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_kaiser_lowpass_f32(size_t up, size_t down, size_t half_width, float beta, float *h, size_t nh, size_t *written, RmConvErrorDetail *detail);
@@ -1836,7 +1819,6 @@ size_t n = 0;
 int32_t code = rm_conv_kaiser_lowpass(2, 1, 4, 8.0, h, 17, &n, NULL);
 printf("code %d, taps %zu, centre %g\n", code, n, h[8]);
 ```
-
 ```text
 code 0, taps 17, centre 1
 ```
@@ -1846,7 +1828,6 @@ code 0, taps 17, centre 1
 
 - **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
 - **Call:**
-
   ```c
   int32_t rm_conv_resample_poly(const double *x, size_t nx, size_t up, size_t down, const double *h, size_t nh, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_resample_poly_f32(const float *x, size_t nx, size_t up, size_t down, const float *h, size_t nh, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
@@ -1867,7 +1848,6 @@ printf("code %d, %zu values:", code, n);
 for (i = 0; i < n; i++) printf(" %g", out[i]);
 printf("\n");
 ```
-
 ```text
 code 0, 6 values: 1 0 2 0 3 0
 ```
@@ -1877,7 +1857,6 @@ code 0, 6 values: 1 0 2 0 3 0
 
 - **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
 - **Call:**
-
   ```c
   int32_t rm_conv_resample_poly_u(const double *x, size_t nx, size_t up, size_t down, const double *h, size_t nh, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_resample_poly_u_f32(const float *x, size_t nx, size_t up, size_t down, const float *h, size_t nh, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
@@ -1896,7 +1875,6 @@ size_t n = 0;
 int32_t code = rm_conv_resample_poly_u(x, 3, 2, 1, h, 1, s, 1, out, 6, os, 6, &n, NULL);
 printf("code %d, %zu values, first std %g\n", code, n, os[0]);
 ```
-
 ```text
 code 0, 6 values, first std 0.25
 ```
@@ -1906,7 +1884,6 @@ code 0, 6 values, first std 0.25
 
 - **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
 - **Call:**
-
   ```c
   int32_t rm_conv_resample_poly_kaiser(const double *x, size_t nx, size_t up, size_t down, size_t half_width, double beta, double *out, size_t nout, double *filter, size_t nfilter, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_resample_poly_kaiser_f32(const float *x, size_t nx, size_t up, size_t down, size_t half_width, float beta, float *out, size_t nout, float *filter, size_t nfilter, size_t *written, RmConvErrorDetail *detail);
@@ -1923,7 +1900,6 @@ size_t n = 0;
 int32_t code = rm_conv_resample_poly_kaiser(x, 3, 1, 1, 1, 0.0, out, 3, filter, 3, &n, NULL);
 printf("code %d, %zu values, %zu filter taps\n", code, n, (size_t)3);
 ```
-
 ```text
 code 0, 3 values, 3 filter taps
 ```
@@ -1933,7 +1909,6 @@ code 0, 3 values, 3 filter taps
 
 - **In plain words:** Resamples a periodic signal to a new length.
 - **Call:**
-
   ```c
   int32_t rm_conv_resample_fourier(const double *x, size_t nx, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_resample_fourier_f32(const float *x, size_t nx, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
@@ -1953,7 +1928,6 @@ printf("code %d, %zu values:", code, n);
 for (i = 0; i < n; i++) printf(" %g", out[i]);
 printf("\n");
 ```
-
 ```text
 code 0, 4 values: 1 1 1 1
 ```
@@ -1963,7 +1937,6 @@ code 0, 4 values: 1 1 1 1
 
 - **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
 - **Call:**
-
   ```c
   int32_t rm_conv_resample_fourier_u(const double *x, size_t nx, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_resample_fourier_u_f32(const float *x, size_t nx, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
@@ -1981,7 +1954,6 @@ size_t n = 0;
 int32_t code = rm_conv_resample_fourier_u(x, 2, s, 1, out, 4, os, 4, &n, NULL);
 printf("code %d, %zu values, first std %g\n", code, n, os[0]);
 ```
-
 ```text
 code 0, 4 values, first std 0
 ```
@@ -1991,7 +1963,6 @@ code 0, 4 values, first std 0
 
 - **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
 - **Call:**
-
   ```c
   int32_t rm_conv_savgol_coeffs(size_t window, size_t degree, size_t deriv, double delta, double *coeffs, size_t ncoeffs, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_savgol_coeffs_f32(size_t window, size_t degree, size_t deriv, float delta, float *coeffs, size_t ncoeffs, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
@@ -2010,7 +1981,6 @@ printf("code %d, %zu weights:", code, n);
 for (i = 0; i < n; i++) printf(" %g", c[i]);
 printf("\n");
 ```
-
 ```text
 code 0, 5 weights: -0.0857143 0.342857 0.485714 0.342857 -0.0857143
 ```
@@ -2020,7 +1990,6 @@ code 0, 5 weights: -0.0857143 0.342857 0.485714 0.342857 -0.0857143
 
 - **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
 - **Call:**
-
   ```c
   int32_t rm_conv_savgol_filter(const double *x, size_t nx, size_t window, size_t degree, size_t deriv, double delta, int32_t edge, double cval, double *out, size_t nout, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_savgol_filter_f32(const float *x, size_t nx, size_t window, size_t degree, size_t deriv, float delta, int32_t edge, float cval, float *out, size_t nout, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
@@ -2037,7 +2006,6 @@ size_t n = 0;
 int32_t code = rm_conv_savgol_filter(x, 5, 5, 2, 0, 1.0, 1, 0.0, out, 5, work, 28, &n, NULL);
 printf("code %d, %zu values, first %g\n", code, n, out[0]);
 ```
-
 ```text
 code 0, 5 values, first 2
 ```
@@ -2047,7 +2015,6 @@ code 0, 5 values, first 2
 
 - **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
 - **Call:**
-
   ```c
   int32_t rm_conv_savgol_filter_u(const double *x, size_t nx, size_t window, size_t degree, size_t deriv, double delta, int32_t edge, double cval, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_savgol_filter_u_f32(const float *x, size_t nx, size_t window, size_t degree, size_t deriv, float delta, int32_t edge, float cval, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
@@ -2065,7 +2032,6 @@ size_t n = 0;
 int32_t code = rm_conv_savgol_filter_u(x, 5, 5, 2, 0, 1.0, 1, 0.0, s, 1, out, 5, os, 5, work, 28, &n, NULL);
 printf("code %d, %zu values, first std %g\n", code, n, os[0]);
 ```
-
 ```text
 code 0, 5 values, first std 0
 ```
@@ -2075,7 +2041,6 @@ code 0, 5 values, first std 0
 
 - **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
 - **Call:**
-
   ```c
   int32_t rm_conv_gaussian_kernel(double sigma, size_t order, double truncate, double *kernel, size_t nkernel, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_gaussian_kernel_f32(float sigma, size_t order, float truncate, float *kernel, size_t nkernel, size_t *written, RmConvErrorDetail *detail);
@@ -2091,7 +2056,6 @@ size_t n = 0;
 int32_t code = rm_conv_gaussian_kernel(1.0, 0, 4.0, k, 9, &n, NULL);
 printf("code %d, %zu taps, centre %.4f\n", code, n, k[4]);
 ```
-
 ```text
 code 0, 9 taps, centre 0.3989
 ```
@@ -2101,7 +2065,6 @@ code 0, 9 taps, centre 0.3989
 
 - **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
 - **Call:**
-
   ```c
   int32_t rm_conv_gaussian_filter_1d(const double *x, size_t nx, double sigma, size_t order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_gaussian_filter_1d_f32(const float *x, size_t nx, float sigma, size_t order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
@@ -2118,7 +2081,6 @@ size_t n = 0;
 int32_t code = rm_conv_gaussian_filter_1d(x, 5, 1.0, 0, 4.0, 1, 0.0, k, 9, out, 5, &n, NULL);
 printf("code %d, %zu values, first %.4f\n", code, n, out[0]);
 ```
-
 ```text
 code 0, 5 values, first 3.0000
 ```
@@ -2128,7 +2090,6 @@ code 0, 5 values, first 3.0000
 
 - **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
 - **Call:**
-
   ```c
   int32_t rm_conv_gaussian_filter_1d_u(const double *x, size_t nx, double sigma, size_t order, double truncate, int32_t edge, double cval, const double *std_dev, size_t nstd_dev, double *kernel, size_t nkernel, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_gaussian_filter_1d_u_f32(const float *x, size_t nx, float sigma, size_t order, float truncate, int32_t edge, float cval, const float *std_dev, size_t nstd_dev, float *kernel, size_t nkernel, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
@@ -2146,7 +2107,6 @@ size_t n = 0;
 int32_t code = rm_conv_gaussian_filter_1d_u(x, 5, 1.0, 0, 4.0, 1, 0.0, s, 1, k, 9, out, 5, os, 5, &n, NULL);
 printf("code %d, %zu values, first std %g\n", code, n, os[0]);
 ```
-
 ```text
 code 0, 5 values, first std 0
 ```
@@ -2156,7 +2116,6 @@ code 0, 5 values, first std 0
 
 - **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
 - **Call:**
-
   ```c
   int32_t rm_conv_gaussian_filter_2d(const double *x, size_t nx, const size_t *shape, const double *sigma, const size_t *order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_gaussian_filter_2d_f32(const float *x, size_t nx, const size_t *shape, const float *sigma, const size_t *order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
@@ -2176,7 +2135,6 @@ size_t n = 0;
 int32_t code = rm_conv_gaussian_filter_2d(x, 4, shape, sigma, order, 4.0, 1, 0.0, k, 9, work, 4, out, 4, &n, NULL);
 printf("code %d, %zu values, first %.4f\n", code, n, out[0]);
 ```
-
 ```text
 code 0, 4 values, first 5.0000
 ```
@@ -2186,7 +2144,6 @@ code 0, 4 values, first 5.0000
 
 - **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
 - **Call:**
-
   ```c
   int32_t rm_conv_gaussian_filter_3d(const double *x, size_t nx, const size_t *shape, const double *sigma, const size_t *order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
   int32_t rm_conv_gaussian_filter_3d_f32(const float *x, size_t nx, const size_t *shape, const float *sigma, const size_t *order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
@@ -2206,7 +2163,6 @@ size_t n = 0;
 int32_t code = rm_conv_gaussian_filter_3d(x, 8, shape, sigma, order, 4.0, 1, 0.0, k, 9, work, 8, out, 8, &n, NULL);
 printf("code %d, %zu values, first %.4f\n", code, n, out[0]);
 ```
-
 ```text
 code 0, 8 values, first 1.0000
 ```

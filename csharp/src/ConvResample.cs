@@ -34,85 +34,85 @@ public static unsafe partial class Conv
     /// <summary>Output length of upfirdn in samples.</summary>
     public static long UpfirdnLen(long nx, long nh, long up, long down)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NUpfirdnLen(ToSize(nx), ToSize(nh), ToSize(up), ToSize(down), &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NUpfirdnLen(ToSize(nx), ToSize(nh), ToSize(up), ToSize(down), &o, &detail), in detail, o);
     }
 
     /// <summary>Output length of upfirdn in samples (f32 entry).</summary>
     public static long UpfirdnLenF32(long nx, long nh, long up, long down)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NUpfirdnLenF32(ToSize(nx), ToSize(nh), ToSize(up), ToSize(down), &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NUpfirdnLenF32(ToSize(nx), ToSize(nh), ToSize(up), ToSize(down), &o, &detail), in detail, o);
     }
 
     /// <summary>Output length of resamplePoly in samples.</summary>
     public static long ResamplePolyLen(long nx, long up, long down)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NResamplePolyLen(ToSize(nx), ToSize(up), ToSize(down), &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NResamplePolyLen(ToSize(nx), ToSize(up), ToSize(down), &o, &detail), in detail, o);
     }
 
     /// <summary>Output length of resamplePoly in samples (f32 entry).</summary>
     public static long ResamplePolyLenF32(long nx, long up, long down)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NResamplePolyLenF32(ToSize(nx), ToSize(up), ToSize(down), &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NResamplePolyLenF32(ToSize(nx), ToSize(up), ToSize(down), &o, &detail), in detail, o);
     }
 
     /// <summary>Length of the Kaiser filter in samples.</summary>
     public static long KaiserFilterLen(long up, long down, long halfWidth)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NKaiserFilterLen(ToSize(up), ToSize(down), ToSize(halfWidth), &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NKaiserFilterLen(ToSize(up), ToSize(down), ToSize(halfWidth), &o, &detail), in detail, o);
     }
 
     /// <summary>Length of the Kaiser filter in samples (f32 entry).</summary>
     public static long KaiserFilterLenF32(long up, long down, long halfWidth)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NKaiserFilterLenF32(ToSize(up), ToSize(down), ToSize(halfWidth), &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NKaiserFilterLenF32(ToSize(up), ToSize(down), ToSize(halfWidth), &o, &detail), in detail, o);
     }
 
     /// <summary>Work length of savgolCoeffs in double values.</summary>
     public static long SavgolCoeffsWorkLen(long window, long degree)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NSavgolCoeffsWorkLen(ToSize(window), ToSize(degree), &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NSavgolCoeffsWorkLen(ToSize(window), ToSize(degree), &o, &detail), in detail, o);
     }
 
     /// <summary>Work length of savgolCoeffs in double values (f32 entry).</summary>
     public static long SavgolCoeffsWorkLenF32(long window, long degree)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NSavgolCoeffsWorkLenF32(ToSize(window), ToSize(degree), &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NSavgolCoeffsWorkLenF32(ToSize(window), ToSize(degree), &o, &detail), in detail, o);
     }
 
     /// <summary>Work length of savgolFilter in double values.</summary>
     public static long SavgolFilterWorkLen(long window, long degree)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NSavgolFilterWorkLen(ToSize(window), ToSize(degree), &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NSavgolFilterWorkLen(ToSize(window), ToSize(degree), &o, &detail), in detail, o);
     }
 
     /// <summary>Work length of savgolFilter in double values (f32 entry).</summary>
     public static long SavgolFilterWorkLenF32(long window, long degree)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NSavgolFilterWorkLenF32(ToSize(window), ToSize(degree), &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NSavgolFilterWorkLenF32(ToSize(window), ToSize(degree), &o, &detail), in detail, o);
     }
 
     /// <summary>Length of the Gaussian kernel in samples.</summary>
     public static long GaussianKernelLen(double sigma, double truncate)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NGaussianKernelLen(sigma, truncate, &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NGaussianKernelLen(sigma, truncate, &o, &detail), in detail, o);
     }
 
     /// <summary>Length of the Gaussian kernel in samples (f32).</summary>
     public static long GaussianKernelLen(float sigma, float truncate)
     {
-        nuint o = 0; NativeDetail detail = default; int code = Native.NGaussianKernelLenF32(sigma, truncate, &o, &detail);
-        return Finish(code, in detail, o);
+        nuint o = 0; NativeDetail detail = default;
+        return Finish(Native.NGaussianKernelLenF32(sigma, truncate, &o, &detail), in detail, o);
     }
 
     /// <summary>Upsamples, filters and downsamples; returns the written count.</summary>
