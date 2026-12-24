@@ -30,8 +30,8 @@ fn resample_poly_matches_core_in_both_widths() {
     for (a, b) in got.iter().zip(&want) {
         assert_eq!(a.to_bits(), b.to_bits());
     }
-    let x32: Vec<f32> = x.iter().map(|v| *v as f32).collect();
-    let h32: Vec<f32> = h.iter().map(|v| *v as f32).collect();
+    let x32 = [1.0_f32, -2.0, 3.0, 0.5, 4.0, -1.0];
+    let h32 = [0.25_f32, 0.5, 1.0, 0.5, 0.25];
     let mut want32 = [0.0_f32; 9];
     ricemath_conv::resample::resample_poly(&x32, 3, 2, &h32, &mut want32).unwrap();
     let mut got32 = [0.0_f32; 9];
