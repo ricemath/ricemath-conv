@@ -71,7 +71,7 @@ def at(x: list[Fraction], i: int, mode: str) -> Fraction:
     return Fraction(0) if s is None else x[s]
 
 
-def std_of(weights: list, pos: list[int | None], sds: list) -> mpmath.mpf:
+def std_of(weights: list, pos: list[int | None], sds: list) -> float:
     """sqrt(sum_s (W_s sd_s)^2); `pos` is the source index of each weight."""
     total: dict[int, object] = {}
     for w, s in zip(weights, pos, strict=True):
@@ -95,7 +95,7 @@ class Row:
 
     def line(self) -> str:
         """Tab separated text of the row."""
-        def txt(v: float | mpmath.mpf) -> str:
+        def txt(v: float) -> str:
             return repr(float(v))
         cols = [self.function, self.case, *(str(p) for p in self.params), self.mode,
                 ",".join(txt(v) for v in self.x) if self.x else "-", self.aux,
@@ -145,7 +145,7 @@ def gauss_kernel(sigma: Fraction, order: int, truncate: Fraction) -> list:
     return [poly(i) * v / total for i, v in zip(range(-r, r + 1), g, strict=True)]
 
 
-def num(v: Fraction) -> mpmath.mpf:
+def num(v: Fraction) -> float:
     """Convert a Fraction to an mpmath number."""
     return mpmath.mpf(v.numerator) / v.denominator
 
