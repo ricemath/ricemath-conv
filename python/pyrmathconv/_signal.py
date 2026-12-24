@@ -69,6 +69,11 @@ def _o(buf: Any, count: int) -> list[Any]:
     return [buf, ctypes.c_size_t(count)]
 
 
+def _z(*values: int) -> list[Any]:
+    """The size arguments, one C size each."""
+    return [ctypes.c_size_t(value) for value in values]
+
+
 def _n(value: int) -> Any:
     return ctypes.c_size_t(value)
 
@@ -83,7 +88,7 @@ def _work(count: int) -> Any:
 
 def upfirdn_len_impl(single: bool, nx: int, nh: int, up: int, down: int) -> int:
     """Length of the upfirdn output."""
-    return _len("upfirdn_len", single=single, args=[_n(nx), _n(nh), _n(up), _n(down)])
+    return _len("upfirdn_len", single=single, args=[*_z(nx, nh, up, down)])
 
 
 def upfirdn_impl(
@@ -96,7 +101,7 @@ def upfirdn_impl(
     written = _call(
         "upfirdn",
         single=single,
-        args=[xs, _n(len(x)), hs, _n(len(h)), _n(up), _n(down), *_o(out, count)],
+        args=[xs, _n(len(x)), hs, _n(len(h)), *_z(up, down), *_o(out, count)],
     )
     return list(out)[:written]
 
@@ -119,8 +124,7 @@ def upfirdn_u_impl(
         args=[
             *_v(x, single),
             *_v(h, single),
-            _n(up),
-            _n(down),
+            *_z(up, down),
             *_v(sd, single),
             *_o(out, count),
             *_o(out_std, count),
@@ -131,14 +135,12 @@ def upfirdn_u_impl(
 
 def resample_poly_len_impl(single: bool, nx: int, up: int, down: int) -> int:
     """Length of the resampled signal."""
-    return _len("resample_poly_len", single=single, args=[_n(nx), _n(up), _n(down)])
+    return _len("resample_poly_len", single=single, args=[*_z(nx, up, down)])
 
 
 def kaiser_filter_len_impl(single: bool, up: int, down: int, half_width: int) -> int:
     """Length of the Kaiser filter."""
-    return _len(
-        "kaiser_filter_len", single=single, args=[_n(up), _n(down), _n(half_width)]
-    )
+    return _len("kaiser_filter_len", single=single, args=[*_z(up, down, half_width)])
 
 
 def kaiser_lowpass_impl(
@@ -150,7 +152,7 @@ def kaiser_lowpass_impl(
     written = _call(
         "kaiser_lowpass",
         single=single,
-        args=[_n(up), _n(down), _n(half_width), _num(beta, single), *_o(h, count)],
+        args=[*_z(up, down, half_width), _num(beta, single), *_o(h, count)],
     )
     return list(h)[:written]
 
@@ -164,7 +166,7 @@ def resample_poly_impl(
     written = _call(
         "resample_poly",
         single=single,
-        args=[*_v(x, single), _n(up), _n(down), *_v(h, single), *_o(out, count)],
+        args=[*_v(x, single), *_z(up, down), *_v(h, single), *_o(out, count)],
     )
     return list(out)[:written]
 
@@ -186,8 +188,7 @@ def resample_poly_u_impl(
         single=single,
         args=[
             *_v(x, single),
-            _n(up),
-            _n(down),
+            *_z(up, down),
             *_v(h, single),
             *_v(sd, single),
             *_o(out, count),
@@ -209,9 +210,7 @@ def resample_poly_kaiser_impl(
         single=single,
         args=[
             *_v(x, single),
-            _n(up),
-            _n(down),
-            _n(half_width),
+            *_z(up, down, half_width),
             _num(beta, single),
             *_o(out, count),
             *_o(filt, flen),
@@ -245,12 +244,12 @@ def resample_fourier_u_impl(
 
 def savgol_coeffs_work_len_impl(single: bool, window: int, degree: int) -> int:
     """Work size, in doubles, for `savgol_coeffs`."""
-    return _len("savgol_coeffs_work_len", single=single, args=[_n(window), _n(degree)])
+    return _len("savgol_coeffs_work_len", single=single, args=[*_z(window, degree)])
 
 
 def savgol_filter_work_len_impl(single: bool, window: int, degree: int) -> int:
     """Work size, in doubles, for `savgol_filter`."""
-    return _len("savgol_filter_work_len", single=single, args=[_n(window), _n(degree)])
+    return _len("savgol_filter_work_len", single=single, args=[*_z(window, degree)])
 
 
 def savgol_coeffs_impl(
@@ -263,9 +262,7 @@ def savgol_coeffs_impl(
         "savgol_coeffs",
         single=single,
         args=[
-            _n(window),
-            _n(degree),
-            _n(deriv),
+            *_z(window, degree, deriv),
             _num(delta, single),
             *_o(coeffs, window),
             *_o(work, nwork),
@@ -292,9 +289,7 @@ def savgol_filter_impl(
         single=single,
         args=[
             *_v(x, single),
-            _n(window),
-            _n(degree),
-            _n(deriv),
+            *_z(window, degree, deriv),
             _num(delta, single),
             ctypes.c_int32(_edge(edge)),
             _num(cval, single),
@@ -326,9 +321,7 @@ def savgol_filter_u_impl(
         single=single,
         args=[
             *_v(x, single),
-            _n(window),
-            _n(degree),
-            _n(deriv),
+            *_z(window, degree, deriv),
             _num(delta, single),
             ctypes.c_int32(_edge(edge)),
             _num(cval, single),

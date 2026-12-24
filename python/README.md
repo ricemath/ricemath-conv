@@ -1600,17 +1600,31 @@ Output:
 - **Method:** It filters each axis in turn with a 1-D Gaussian.
 
 ### `method_cost`
+
 - **In plain words:** Estimates how much arithmetic a filter method will need. Use it to compare methods before you reserve work space.
+
 - **Call:** `method_cost(method: int, nx: int, nk: int, complex: bool) -> int`
+
 - **Float32 form:** `method_cost_f32` takes the same arguments. Use `array.array("f")` buffers.
-- **Inputs:** `method` (int): `Direct`, `Fft`, or `OverlapAdd`; none; `nx` (int, samples): signal length in samples; 1 to the largest length of the machine; `nk` (int, samples): kernel length in samples; 1 to the largest length of the machine; `complex` (bool): true for complex samples, false for real samples; none
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `method` | `int` | none | `Direct`, `Fft`, or `OverlapAdd` | none |
+| `nx` | `int` | samples | signal length in samples | 1 to the largest length of the machine |
+| `nk` | `int` | samples | kernel length in samples | 1 to the largest length of the machine |
+| `complex` | `bool` | none | true for complex samples, false for real samples | none |
+
 - **Result:** `int`. Returns an estimated real-operation count, capped at the largest length of the machine; it is not a time in seconds.
+
 - **Errors:**
 
   - `InvalidInputError` (also a `ValueError`). Cause: Direct counts saturate without failure. Correct the argument that `error.name` names.
   - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
 
 - **Example:**
+
 ```python
 from array import array
 
@@ -1619,7 +1633,9 @@ import pyrmathconv as rc
 for method in rc.Method:
     print(method.name, rc.method_cost(method, 1000, 31, False))
 ```
+
 Output:
+
 ```text
 DIRECT 62000
 FFT 350208
@@ -1629,16 +1645,30 @@ OVERLAP_ADD 120320
 - **Method:** It counts operations with a fixed cost model.
 
 ### `choose_method`
+
 - **In plain words:** Suggests a filter method from the record and filter sizes. Use it when you want a repeatable choice without timing runs.
+
 - **Call:** `choose_method(nx: int, nk: int, complex: bool, finite: bool) -> int`
+
 - **Float32 form:** `choose_method_f32` takes the same arguments. Use `array.array("f")` buffers.
-- **Inputs:** `nx` (int, samples): signal length in samples; 1 to the largest length of the machine; `nk` (int, samples): kernel length in samples; 1 to the largest length of the machine; `complex` (bool): true for complex samples, false for real samples; none; `finite` (bool): true only when all input samples are finite; none
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `nx` | `int` | samples | signal length in samples | 1 to the largest length of the machine |
+| `nk` | `int` | samples | kernel length in samples | 1 to the largest length of the machine |
+| `complex` | `bool` | none | true for complex samples, false for real samples | none |
+| `finite` | `bool` | none | true only when all input samples are finite | none |
+
 - **Result:** `int`. Returns `Direct`, `Fft`, or `OverlapAdd`; ties prefer them in that order. A false `finite` selects `Direct`.
+
 - **Errors:**
 
   - `InvalidInputError` (also a `ValueError`). Cause: Either input length is zero; unavailable transform sizes are skipped. Correct the argument that `error.name` names.
 
 - **Example:**
+
 ```python
 from array import array
 
@@ -1647,7 +1677,9 @@ import pyrmathconv as rc
 method = rc.choose_method(1000, 31, False, True)
 print(rc.Method(method).name)
 ```
+
 Output:
+
 ```text
 DIRECT
 ```
@@ -1655,16 +1687,29 @@ DIRECT
 - **Method:** It compares fixed operation estimates and chooses the least cost.
 
 ### `output_len`
+
 - **In plain words:** Tells you how much output space your chosen part of the result needs. Call it before you make the output buffer.
+
 - **Call:** `output_len(nx: int, nk: int, mode: int) -> int`
+
 - **Float32 form:** `output_len_f32` takes the same arguments. Use `array.array("f")` buffers.
-- **Inputs:** `nx` (int, samples): signal length in samples; 1 to the largest length of the machine; `nk` (int, samples): kernel length in samples; 1 to the largest length of the machine; `mode` (int): `Mode.FULL`, `Mode.SAME`, or `Mode.VALID`; `Mode.VALID` requires `nk <= nx`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `nx` | `int` | samples | signal length in samples | 1 to the largest length of the machine |
+| `nk` | `int` | samples | kernel length in samples | 1 to the largest length of the machine |
+| `mode` | `int` | none | `Mode.FULL`, `Mode.SAME`, or `Mode.VALID` | `Mode.VALID` requires `nk <= nx` |
+
 - **Result:** `int`. Returns a sample count: `nx + nk - 1` for `Mode.FULL`, `nx` for `Mode.SAME`, or `nx - nk + 1` for `Mode.VALID`.
+
 - **Errors:**
 
   - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
 
 - **Example:**
+
 ```python
 from array import array
 
@@ -1673,7 +1718,9 @@ import pyrmathconv as rc
 for mode in rc.Mode:
     print(mode.name, rc.output_len(1000, 31, mode))
 ```
+
 Output:
+
 ```text
 FULL 1030
 SAME 1000
@@ -1683,16 +1730,28 @@ VALID 970
 - **Method:** It selects the requested output window with checked integer arithmetic.
 
 ### `fft_len`
+
 - **In plain words:** Tells you how long a transform must be to filter the whole record. Use it to understand the transform size before processing.
+
 - **Call:** `fft_len(nx: int, nk: int) -> int`
+
 - **Float32 form:** `fft_len_f32` takes the same arguments. Use `array.array("f")` buffers.
-- **Inputs:** `nx` (int, samples): signal length in samples; 1 to the largest length of the machine; `nk` (int, samples): kernel length in samples; 1 to the largest length of the machine
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `nx` | `int` | samples | signal length in samples | 1 to the largest length of the machine |
+| `nk` | `int` | samples | kernel length in samples | 1 to the largest length of the machine |
+
 - **Result:** `int`. Returns the smallest power of two at least `nx + nk - 1`, in samples.
+
 - **Errors:**
 
   - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
 
 - **Example:**
+
 ```python
 from array import array
 
@@ -1700,7 +1759,9 @@ import pyrmathconv as rc
 
 print(rc.fft_len(1000, 31))
 ```
+
 Output:
+
 ```text
 2048
 ```
@@ -1708,16 +1769,28 @@ Output:
 - **Method:** It rounds the full output length up to a power of two.
 
 ### `fft_scratch_len`
+
 - **In plain words:** Tells you how much work space a whole-record transform needs. Use it before FFT or automatic filtering.
+
 - **Call:** `fft_scratch_len(nx: int, nk: int) -> int`
+
 - **Float32 form:** `fft_scratch_len_f32` takes the same arguments. Use `array.array("f")` buffers.
-- **Inputs:** `nx` (int, samples): signal length in samples; 1 to the largest length of the machine; `nk` (int, samples): kernel length in samples; 1 to the largest length of the machine
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `nx` | `int` | samples | signal length in samples | 1 to the largest length of the machine |
+| `nk` | `int` | samples | kernel length in samples | 1 to the largest length of the machine |
+
 - **Result:** `int`. Returns `2 * L + L / 2` complex elements, where `L = fft_len(nx, nk)`.
+
 - **Errors:**
 
   - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
 
 - **Example:**
+
 ```python
 from array import array
 
@@ -1725,7 +1798,9 @@ import pyrmathconv as rc
 
 print(rc.fft_scratch_len(1000, 31))
 ```
+
 Output:
+
 ```text
 5120
 ```
@@ -1733,16 +1808,28 @@ Output:
 - **Method:** It counts two transform buffers and their shared rotation factors.
 
 ### `oa_block_len`
+
 - **In plain words:** Tells you the transform size for filtering in smaller pieces. Use it when you need to plan overlap-add work.
+
 - **Call:** `oa_block_len(nx: int, nk: int) -> int`
+
 - **Float32 form:** `oa_block_len_f32` takes the same arguments. Use `array.array("f")` buffers.
-- **Inputs:** `nx` (int, samples): signal length in samples; 1 to the largest length of the machine; `nk` (int, samples): kernel length in samples; 1 to the largest length of the machine
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `nx` | `int` | samples | signal length in samples | 1 to the largest length of the machine |
+| `nk` | `int` | samples | kernel length in samples | 1 to the largest length of the machine |
+
 - **Result:** `int`. Returns an FFT length `N` in samples. It is the smaller of `fft_len(nx, nk)` and the next power of two at least `8 * nk`; if the latter cannot fit, it uses the full FFT length. Each block holds `N - nk + 1` input samples.
+
 - **Errors:**
 
   - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
 
 - **Example:**
+
 ```python
 from array import array
 
@@ -1750,7 +1837,9 @@ import pyrmathconv as rc
 
 print(rc.oa_block_len(1000, 31))
 ```
+
 Output:
+
 ```text
 256
 ```
@@ -1758,16 +1847,28 @@ Output:
 - **Method:** It chooses a power-of-two transform length from the kernel size and full length.
 
 ### `oa_scratch_len`
+
 - **In plain words:** Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add filtering.
+
 - **Call:** `oa_scratch_len(nx: int, nk: int) -> int`
+
 - **Float32 form:** `oa_scratch_len_f32` takes the same arguments. Use `array.array("f")` buffers.
-- **Inputs:** `nx` (int, samples): signal length in samples; 1 to the largest length of the machine; `nk` (int, samples): kernel length in samples; 1 to the largest length of the machine
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `nx` | `int` | samples | signal length in samples | 1 to the largest length of the machine |
+| `nk` | `int` | samples | kernel length in samples | 1 to the largest length of the machine |
+
 - **Result:** `int`. Returns `2 * N + N / 2` complex elements, where `N = oa_block_len(nx, nk)`.
+
 - **Errors:**
 
   - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
 
 - **Example:**
+
 ```python
 from array import array
 
@@ -1775,7 +1876,9 @@ import pyrmathconv as rc
 
 print(rc.oa_scratch_len(1000, 31))
 ```
+
 Output:
+
 ```text
 640
 ```
@@ -1783,16 +1886,28 @@ Output:
 - **Method:** It counts the overlap-add transform buffers and rotation factors.
 
 ### `stream_scratch_len`
+
 - **In plain words:** Tells you how much work space a stream filter needs. Use it when you choose the largest input group you will send.
+
 - **Call:** `stream_scratch_len(nk: int, block: int) -> int`
+
 - **Float32 form:** `stream_scratch_len_f32` takes the same arguments. Use `array.array("f")` buffers.
-- **Inputs:** `nk` (int, samples): kernel length in samples; at least 1; `block` (int, samples): maximum group length in samples; at least 1
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `nk` | `int` | samples | kernel length in samples | at least 1 |
+| `block` | `int` | samples | maximum group length in samples | at least 1 |
+
 - **Result:** `int`. Returns `2 * N + N / 2` complex elements, where `N` is the smallest power of two at least `block + nk - 1`.
+
 - **Errors:**
 
   - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
 
 - **Example:**
+
 ```python
 from array import array
 
@@ -1800,7 +1915,9 @@ import pyrmathconv as rc
 
 print(rc.stream_scratch_len(31, 256))
 ```
+
 Output:
+
 ```text
 1280
 ```
@@ -1808,16 +1925,27 @@ Output:
 - **Method:** It rounds the combined group and history length up and counts transform work space.
 
 ### `wiener_scratch_len`
+
 - **In plain words:** Tells you how much work space transform-based signal recovery needs. Call it before you reserve the recovery buffer.
+
 - **Call:** `wiener_scratch_len(ny: int) -> int`
+
 - **Float32 form:** `wiener_scratch_len_f32` takes the same arguments. Use `array.array("f")` buffers.
-- **Inputs:** `ny` (int, samples): observed signal length in samples; a nonzero power of two
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `ny` | `int` | samples | observed signal length in samples | a nonzero power of two |
+
 - **Result:** `int`. Returns `2 * ny + ny / 2` complex elements.
+
 - **Errors:**
 
   - `NoValueError` (also an `ArithmeticError`). Cause: a required length is too large to count. Use shorter inputs.
 
 - **Example:**
+
 ```python
 from array import array
 
@@ -1825,7 +1953,9 @@ import pyrmathconv as rc
 
 print(rc.wiener_scratch_len(1024))
 ```
+
 Output:
+
 ```text
 2560
 ```
@@ -1844,6 +1974,7 @@ Output:
 Not in this language: `OverlapSave::new`, `OverlapSave::process`, `OverlapSave::flush`, `DirectFir::new`, `DirectFir::process`, `DirectFir::flush`, `Complex::new`, `Complex::conj`, `Complex::scale`, `Complex::norm_sqr`, `Complex::abs`, `Complex::is_finite`, `Float::from_f64`, `Float::to_f64`, `Float::abs`, `Float::sqrt`, `Float::hypot`, `Float::is_finite`, `Sample::conj`, `Sample::to_complex`, `Sample::from_complex`, `Sample::scale`, `Sample::modulus`, `Sample::is_finite`
 
 ### `u_work_len`
+
 **In plain words:** Gives the size of the work space that the `_u` functions need.
 
 **Call:** `u_work_len(nx, nk, mode)`
@@ -1870,7 +2001,9 @@ scratch = array('d', [0.]) * 128
 result = rc.u_work_len(len(x), len(k), rc.Mode.FULL)
 print(result)
 ```
+
 Output:
+
 ```text
 17
 ```
@@ -1878,6 +2011,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `output_len_3d`
+
 **In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
 
 **Call:** `output_len_3d(shape, k_shape, mode)`
@@ -1904,7 +2038,9 @@ scratch = array('d', [0.]) * 128
 result = rc.output_len_3d((1, 1, 4), (1, 1, 2), rc.Mode.FULL)
 print(result)
 ```
+
 Output:
+
 ```text
 5
 ```
@@ -1912,6 +2048,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `u3_work_len`
+
 **In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
 
 **Call:** `u3_work_len(shape, k_shape, mode)`
@@ -1938,7 +2075,9 @@ scratch = array('d', [0.]) * 128
 result = rc.u3_work_len((1, 1, 4), (1, 1, 2), rc.Mode.FULL)
 print(result)
 ```
+
 Output:
+
 ```text
 17
 ```
@@ -1946,6 +2085,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `circular_convolve_3d`
+
 **In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
 
 **Call:** `circular_convolve_3d(x, shape, k, k_shape, out)`
@@ -1972,7 +2112,9 @@ scratch = array('d', [0.]) * 128
 result = rc.circular_convolve_3d(x, (1, 1, 4), k, (1, 1, 2), out)
 print(result)
 ```
+
 Output:
+
 ```text
 4
 ```
@@ -1980,6 +2122,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `convolve_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `convolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, out)`
@@ -2006,7 +2149,9 @@ scratch = array('d', [0.]) * 128
 result = rc.convolve_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out)
 print(result)
 ```
+
 Output:
+
 ```text
 5
 ```
@@ -2014,6 +2159,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `correlate_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `correlate_u(x, k, std_dev, std_dev_k, mode, out_std, work, out)`
@@ -2040,7 +2186,9 @@ scratch = array('d', [0.]) * 128
 result = rc.correlate_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out)
 print(result)
 ```
+
 Output:
+
 ```text
 5
 ```
@@ -2048,6 +2196,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `fftconvolve_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `fftconvolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
@@ -2074,7 +2223,9 @@ scratch = array('d', [0.]) * 128
 result = rc.fftconvolve_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out, scratch)
 print(result)
 ```
+
 Output:
+
 ```text
 5
 ```
@@ -2082,6 +2233,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `fftcorrelate_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `fftcorrelate_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
@@ -2108,7 +2260,9 @@ scratch = array('d', [0.]) * 128
 result = rc.fftcorrelate_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out, scratch)
 print(result)
 ```
+
 Output:
+
 ```text
 5
 ```
@@ -2116,6 +2270,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `oaconvolve_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `oaconvolve_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
@@ -2142,7 +2297,9 @@ scratch = array('d', [0.]) * 128
 result = rc.oaconvolve_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out, scratch)
 print(result)
 ```
+
 Output:
+
 ```text
 5
 ```
@@ -2150,6 +2307,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `oacorrelate_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `oacorrelate_u(x, k, std_dev, std_dev_k, mode, out_std, work, out, scratch)`
@@ -2176,7 +2334,9 @@ scratch = array('d', [0.]) * 128
 result = rc.oacorrelate_u(x, k, 0.1, 0.2, rc.Mode.FULL, std_out, work, out, scratch)
 print(result)
 ```
+
 Output:
+
 ```text
 5
 ```
@@ -2184,6 +2344,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `circular_convolve_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `circular_convolve_u(x, k, std_dev, std_dev_k, out_std, work, out)`
@@ -2210,7 +2371,9 @@ scratch = array('d', [0.]) * 128
 result = rc.circular_convolve_u(x, k, 0.1, 0.2, std_out, work, out)
 print(result)
 ```
+
 Output:
+
 ```text
 4
 ```
@@ -2218,6 +2381,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `circular_correlate_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `circular_correlate_u(x, k, std_dev, std_dev_k, out_std, work, out)`
@@ -2244,7 +2408,9 @@ scratch = array('d', [0.]) * 128
 result = rc.circular_correlate_u(x, k, 0.1, 0.2, std_out, work, out)
 print(result)
 ```
+
 Output:
+
 ```text
 4
 ```
@@ -2252,6 +2418,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `convolve_3d_u`
+
 **In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
 
 **Call:** `convolve_3d_u(x, shape, k, k_shape, std_dev, std_dev_k, mode, out_std, work, out)`
@@ -2278,7 +2445,9 @@ scratch = array('d', [0.]) * 128
 result = rc.convolve_3d_u(x, (1, 1, 4), k, (1, 1, 2), 0.1, 0.2, rc.Mode.FULL, std_out, work, out)
 print(result)
 ```
+
 Output:
+
 ```text
 5
 ```
@@ -2286,6 +2455,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `wiener_deconvolve_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `wiener_deconvolve_u(y, k, snr, std_dev, out_std, work, out, scratch)`
@@ -2312,7 +2482,9 @@ scratch = array('d', [0.]) * 128
 result = rc.wiener_deconvolve_u(x, k, 10., 0.1, std_out, work, out, scratch)
 print(result)
 ```
+
 Output:
+
 ```text
 4
 ```
@@ -2320,6 +2492,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `wiener_deconvolve_nsr_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `wiener_deconvolve_nsr_u(y, k, nsr, std_dev, out_std, work, out, scratch)`
@@ -2346,7 +2519,9 @@ scratch = array('d', [0.]) * 128
 result = rc.wiener_deconvolve_nsr_u(x, k, [0.1] * len(x), 0.1, std_out, work, out, scratch)
 print(result)
 ```
+
 Output:
+
 ```text
 4
 ```
@@ -2354,6 +2529,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `tikhonov_lcurve_u`
+
 **In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
 
 **Call:** `tikhonov_lcurve_u(y, k, std_dev, out_std, work, out, scratch)`
@@ -2380,7 +2556,9 @@ scratch = array('d', [0.]) * 128
 result = rc.tikhonov_lcurve_u(x, k, 0.1, std_out, work, out, scratch)
 print(result > 0)
 ```
+
 Output:
+
 ```text
 True
 ```
@@ -2388,6 +2566,7 @@ True
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `exact_scratch_len`
+
 **In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
 
 **Call:** `exact_scratch_len(nx: 'object', nk: 'object') -> 'object'`
@@ -2406,7 +2585,9 @@ This integer-only function has no float32 form.
 import pyrmathconv as rc
 print(rc.exact_scratch_len(4, 2) > 0)
 ```
+
 Output:
+
 ```text
 True
 ```
@@ -2414,6 +2595,7 @@ True
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `convolve_exact`
+
 **In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
 
 **Call:** `convolve_exact(x: 'object', k: 'object') -> 'object'`
@@ -2432,7 +2614,9 @@ This integer-only function has no float32 form.
 import pyrmathconv as rc
 print(rc.convolve_exact([1, 2], [3]))
 ```
+
 Output:
+
 ```text
 [3, 6]
 ```
@@ -2440,6 +2624,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `tikhonov_gcv_u`
+
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
 **Call:** `tikhonov_gcv_u(*args: 'object', _single: 'object' = False, **kwargs: 'object') -> 'object'`
@@ -2466,7 +2651,9 @@ scratch = array('d', [0.]) * 128
 score, sd = rc.tikhonov_gcv_u(x, k, .1, .1, work, scratch)
 print(score > 0, sd >= 0)
 ```
+
 Output:
+
 ```text
 True True
 ```
@@ -2474,6 +2661,7 @@ True True
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `convolve_3d`
+
 **In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
 
 **Call:** `convolve_3d(x, shape, k, k_shape, mode, out, *, std_dev=None, std_dev_k=None)`
@@ -2500,7 +2688,9 @@ scratch = array('d', [0.]) * 128
 result = rc.convolve_3d(x, (1, 1, 4), k, (1, 1, 2), rc.Mode.FULL, out)
 print(result)
 ```
+
 Output:
+
 ```text
 5
 ```
@@ -2508,6 +2698,7 @@ Output:
 **Method:** Calls the C ABI; the transform reference specifies propagation and independence assumptions.
 
 ### `tikhonov_lcurve`
+
 **In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
 
 **Call:** `tikhonov_lcurve(y, k, out, scratch, *, std_dev=None, std_dev_k=None)`
@@ -2534,7 +2725,9 @@ scratch = array('d', [0.]) * 128
 result = rc.tikhonov_lcurve(x, k, out, scratch)
 print(result > 0)
 ```
+
 Output:
+
 ```text
 True
 ```
