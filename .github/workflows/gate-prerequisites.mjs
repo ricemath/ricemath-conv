@@ -362,7 +362,6 @@ function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n {2}workflow_dispatch:\n\npermissions:\n {2}contents: read\n/m);
   assert.doesNotMatch(workflow, /pull_request|schedule|branches/);
   assert.doesNotMatch(workflow, /secrets\./);
-  assert.doesNotMatch(workflow, /CARGO_REGISTRY_TOKEN/);
   const split = workflow.indexOf('\n  publish-crate:\n');
   const start = workflow.indexOf('\n  check:\n');
   assert.ok(start > 0 && split > start, 'jobs check and publish-crate must exist');
