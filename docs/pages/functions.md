@@ -2251,7 +2251,7 @@ These functions are in `ricemath_conv::baseline`, use real samples (`f32`, `f64`
 
 **In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
 
-**More detail:** The fit uses the Chebyshev basis. After each fit the curve is clipped to the fit, so peaks pull less; the fit and the clip repeat `clips` times. A polynomial background of the same degree with no peak is returned up to rounding.
+**More detail:** The fit uses the Chebyshev basis of a [polynomial](https://en.wikipedia.org/wiki/Chebyshev_polynomials). After each fit the curve is clipped to the fit, so peaks pull less; the fit and the clip repeat `clips` times. A polynomial background of the same degree with no peak is returned up to rounding.
 
 **How it fits:** [baseline_asls](#baseline_asls) suits a curved background of unknown shape.
 
@@ -2274,7 +2274,7 @@ These functions are in `ricemath_conv::baseline`, use real samples (`f32`, `f64`
 
 **In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
 
-**More detail:** The count is `6 n`; it holds the five-diagonal matrix, the weights and the solution; see [band matrix](https://en.wikipedia.org/wiki/Band_matrix).
+**More detail:** The count is `6 n`. It holds the five-diagonal matrix, the weights and the solution; see [band matrix](https://en.wikipedia.org/wiki/Band_matrix).
 
 **How it fits:** Call it before [baseline_asls](#baseline_asls).
 
@@ -2320,7 +2320,7 @@ These functions are in `ricemath_conv::baseline`, use real samples (`f32`, `f64`
 
 **In plain words:** Subtracts a curve measured without the sample, times a scale factor.
 
-**More detail:** `baseline = scale * blank`; see [background subtraction](https://en.wikipedia.org/wiki/Background_subtraction).
+**More detail:** The baseline is `scale * blank`. See [background subtraction](https://en.wikipedia.org/wiki/Background_subtraction).
 
 **How it fits:** [baseline_blank_u](#baseline_blank_u) adds the uncertainty.
 
@@ -2342,7 +2342,7 @@ These functions are in `ricemath_conv::baseline`, use real samples (`f32`, `f64`
 
 **In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
 
-**More detail:** For independent errors `out_std = sqrt(std_y^2 + scale^2 std_blank^2)`; the map is linear, so the first-order rule is exact; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+**More detail:** For independent errors `out_std = sqrt(std_y^2 + scale^2 std_blank^2)`. The map is linear, so the first-order rule is exact; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 
 **How it fits:** The values are those of [baseline_blank](#baseline_blank).
 
