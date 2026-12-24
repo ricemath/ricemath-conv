@@ -27,6 +27,9 @@ validation:
   - route: O
     what: "upfirdn: exact Fraction arithmetic (zeros, full convolution, selection), dyadic inputs, bit-equal. Kaiser design, polyphase and Fourier resampling: mpmath at 60 digits; tolerance 1e-13 times sum |x| sum |h| (polyphase), 1e-13 sum |x| (Fourier), 1e-14 (filter). _u forms: exact variance sums in mpmath. One invalid input for each limited argument."
     test: tests/resample.rs
+  - route: X
+    what: "Polyphase output equals upfirdn of the same filter with the delay (nh-1)/2 trimmed and the ratio reduced; Fourier output equals a dense DFT written in the test (libm sin and cos, bins by the stated rule)."
+    test: tests/resample.rs
   - route: P
     what: "Up and back round trip with the Nyquist term of an even length, a sine inside the edge region keeps amplitude and phase, the filter is symmetric with centre gain up/m, ratio reduced by the gcd, _u values equal the plain function by bits."
     test: tests/resample.rs

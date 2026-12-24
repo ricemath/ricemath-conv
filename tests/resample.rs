@@ -316,3 +316,57 @@ fn helper_and_uncertainty_rows_match_the_oracle() {
         close(&s, &e, 1e-13, &c[1]);
     }
 }
+
+// Given a ratio that is not in lowest terms, when polyphase and upfirdn run, then polyphase equals upfirdn with the delay trimmed.
+#[test]
+fn polyphase_is_upfirdn_with_the_delay_trimmed() {
+    let x: Vec<f64> = (0..17).map(|i| libm::cos(0.7 * idx(i)) + 0.25).collect();
+    let (up, down, half, beta) = (6_usize, 4_usize, 3_usize, 5.0);
+    let mut h = vec![0.0; kaiser_filter_len(up, down, half).unwrap()];
+    kaiser_lowpass(up, down, half, beta, &mut h).unwrap();
+    let delay = (h.len() - 1) / 2;
+    // The ratio 6/4 is reduced to 3/2: the full up-sampled convolution, taken at 2 n + delay.
+    let mut full = vec![0.0; upfirdn_len(x.len(), h.len(), 3, 1).unwrap()];
+    upfirdn(&x, &h, 3, 1, &mut full).unwrap();
+    let mut out = vec![0.0; resample_poly_len(x.len(), up, down).unwrap()];
+    resample_poly(&x, up, down, &h, &mut out).unwrap();
+    for (n, v) in out.iter().enumerate() {
+        let w = full.get(2 * n + delay).copied().unwrap_or(0.0);
+        assert!((v - w).abs() < 1e-14, "n={n}");
+    }
+}
+
+// Given a dense DFT written in the test, when a signal is resampled, then resample_fourier agrees.
+#[test]
+fn fourier_equals_a_dense_dft() {
+    for (n, m) in [(8_usize, 12_usize), (9, 5), (6, 6), (10, 4)] {
+        let x: Vec<f64> = (0..n)
+            .map(|i| libm::sin(1.3 * idx(i)) + 0.1 * idx(i))
+            .collect();
+        let nm = n.min(m);
+        let two_pi = 2.0 * core::f64::consts::PI;
+        let mut out = vec![0.0; m];
+        resample_fourier(&x, &mut out).unwrap();
+        for (t, v) in out.iter().enumerate() {
+            let mut acc = 0.0;
+            // Bins k = -(nm-1)/2 ..= (nm-1)/2 with weight 1, then the Nyquist cosine if nm is even.
+            let half = i64::try_from((nm - 1) / 2).unwrap();
+            for k in -half..=half {
+                for (j, xj) in x.iter().enumerate() {
+                    let ang = two_pi
+                        * f64::from(i32::try_from(k).unwrap())
+                        * (idx(t) / idx(m) - idx(j) / idx(n));
+                    acc += xj * libm::cos(ang);
+                }
+            }
+            if nm % 2 == 0 {
+                let w = if m < n { 2.0 } else { 1.0 };
+                for (j, xj) in x.iter().enumerate() {
+                    let ang = core::f64::consts::PI * idx(nm) * (idx(t) / idx(m) - idx(j) / idx(n));
+                    acc += w * xj * libm::cos(ang);
+                }
+            }
+            assert!((v - acc / idx(n)).abs() < 1e-12, "n={n} m={m} t={t}");
+        }
+    }
+}

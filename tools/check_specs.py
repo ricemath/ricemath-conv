@@ -22,6 +22,7 @@ MODULES = [
     "stream",
     "method",
     "wiener",
+    "resample",
     "auto",
 ]
 KEYS = [
