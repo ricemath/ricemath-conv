@@ -470,7 +470,8 @@ fn baseline_value<T: Float>(x: &[T], y: &[T], lo: T, hi: T) -> T {
 ///
 /// **How it fits:** [`peak_area_baseline`] subtracts a straight local baseline. Choose `lo` and
 /// `hi` from the `left_x` and `right_x` of [`find_peaks`] or from the bases. The area depends on
-/// the baseline you removed: compare only areas made the same way.
+/// the baseline you removed: compare only areas made the same way. Read about the
+/// [Trapezoidal rule](https://en.wikipedia.org/wiki/Trapezoidal_rule).
 ///
 /// # Errors
 ///
@@ -489,8 +490,11 @@ pub fn peak_area<T: Float>(x: &[T], y: &[T], lo: T, hi: T) -> Result<T, Error> {
     Ok(area_value(x, y, lo, hi))
 }
 
-/// As [`peak_area`] with the straight line between the curve values at `lo` and at `hi`
-/// subtracted: the area between the curve and that line.
+/// Gives the area of a peak above the straight line between its two limits. This is
+/// [`peak_area`] with the line between the curve values at `lo` and at `hi` subtracted.
+///
+/// **How it fits:** use [`peak_area`] when the background is already removed. Read about
+/// [Numerical integration](https://en.wikipedia.org/wiki/Numerical_integration).
 ///
 /// # Errors
 ///
@@ -550,9 +554,12 @@ fn area_std<T: Float>(x: &[T], std_y: &[T], lo: T, hi: T, baseline: bool) -> T {
     var.sqrt()
 }
 
-/// As [`peak_area`], with the standard deviation of the area from the standard uncertainties
-/// `std_y` of the samples (independent errors, first-order rule, exact because the area is
-/// linear in `y`). Returns `(area, std)`.
+/// Gives the area of [`peak_area`] and its standard deviation. The deviation comes from the
+/// standard uncertainties `std_y` of the samples (independent errors, first-order rule, exact
+/// because the area is linear in `y`). Returns `(area, std)`.
+///
+/// **How it fits:** [`peak_area_baseline_u`] does the same with a local baseline. Read about
+/// [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
 ///
 /// # Errors
 ///
