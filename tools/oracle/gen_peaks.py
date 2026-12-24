@@ -17,7 +17,6 @@ import math
 import operator
 import platform
 from fractions import Fraction
-from typing import Any
 
 import mpmath
 from gen_baseline import COLUMNS, ROOT, Row, solve
@@ -164,7 +163,7 @@ def exact_rows() -> list[Row]:
 
 
 def area_std(x: list[Fraction], y: list[Fraction], span: tuple[Fraction, Fraction],
-             sd: Fraction, *, base: bool) -> Any:
+             sd: Fraction, *, base: bool) -> mpmath.mpf:
     """Return the standard deviation of an area.
 
     The area is linear, so the change of the area for a unit change of one sample is its exact
