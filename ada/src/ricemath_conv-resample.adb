@@ -72,7 +72,8 @@ package body Ricemath_Conv.Resample is
          Value =>
            Size
              (Div_Ceil
-                ((Long_Long_Integer (Nx) - 1) * Long_Long_Integer (Up)
+                ((Long_Long_Integer (Nx) - 1)
+                 * Long_Long_Integer (Up)
                  + Long_Long_Integer (Nh),
                  Long_Long_Integer (Down))));
    end Upfirdn_Len;
@@ -114,9 +115,12 @@ package body Ricemath_Conv.Resample is
       R :=
         (Ok    => True,
          Value =>
-           Size (Long_Long_Integer (Natural'Max (Natural (Up), Natural (Down))
-                                    / G))
-           * Half_Width * 2 + 1);
+           Size
+             (Long_Long_Integer
+                (Natural'Max (Natural (Up), Natural (Down)) / G))
+           * Half_Width
+           * 2
+           + 1);
       return R;
    end Kaiser_Filter_Len;
 
@@ -200,8 +204,17 @@ package body Ricemath_Conv.Resample is
          Result := Bad ("out", Too_Short);
          return;
       end if;
-      Core (X, H, Natural (Up), Natural (Down), 0, Empty, Output, Dummy,
-            Natural (Result.Value), False);
+      Core
+        (X,
+         H,
+         Natural (Up),
+         Natural (Down),
+         0,
+         Empty,
+         Output,
+         Dummy,
+         Natural (Result.Value),
+         False);
    end Upfirdn;
 
    procedure Upfirdn_U
@@ -224,8 +237,17 @@ package body Ricemath_Conv.Resample is
          Result := Bad ("out_std", Too_Short);
          return;
       end if;
-      Core (X, H, Natural (Up), Natural (Down), 0, Std_Dev, Output, Out_Std,
-            Natural (Result.Value), True);
+      Core
+        (X,
+         H,
+         Natural (Up),
+         Natural (Down),
+         0,
+         Std_Dev,
+         Output,
+         Out_Std,
+         Natural (Result.Value),
+         True);
    end Upfirdn_U;
 
    function Bessel_I0 (V : Long_Float) return Long_Float is
@@ -277,7 +299,8 @@ package body Ricemath_Conv.Resample is
             declare
                Dist : constant Natural := abs (J - Centre);
                Off  : constant Long_Float :=
-                 (if J < Centre then -Long_Float (Dist)
+                 (if J < Centre
+                  then -Long_Float (Dist)
                   else Long_Float (Dist));
                Sinc : Long_Float;
                R    : constant Long_Float := Off / Long_Float (Centre);
@@ -334,8 +357,17 @@ package body Ricemath_Conv.Resample is
          return;
       end if;
       G := Gcd (Natural (Up), Natural (Down));
-      Core (X, H, Natural (Up) / G, Natural (Down) / G, (H'Length - 1) / 2,
-            Empty, Output, Dummy, Natural (Result.Value), False);
+      Core
+        (X,
+         H,
+         Natural (Up) / G,
+         Natural (Down) / G,
+         (H'Length - 1) / 2,
+         Empty,
+         Output,
+         Dummy,
+         Natural (Result.Value),
+         False);
    end Resample_Poly;
 
    procedure Resample_Poly_U
@@ -358,8 +390,17 @@ package body Ricemath_Conv.Resample is
          return;
       end if;
       G := Gcd (Natural (Up), Natural (Down));
-      Core (X, H, Natural (Up) / G, Natural (Down) / G, (H'Length - 1) / 2,
-            Std_Dev, Output, Out_Std, Natural (Result.Value), True);
+      Core
+        (X,
+         H,
+         Natural (Up) / G,
+         Natural (Down) / G,
+         (H'Length - 1) / 2,
+         Std_Dev,
+         Output,
+         Out_Std,
+         Natural (Result.Value),
+         True);
    end Resample_Poly_U;
 
    procedure Resample_Poly_Kaiser
@@ -381,8 +422,12 @@ package body Ricemath_Conv.Resample is
          Len : constant Natural := Natural (Result.Value);
       begin
          Resample_Poly
-           (X, Up, Down, Filter (Filter'First .. Filter'First + Len - 1),
-            Output, Result);
+           (X,
+            Up,
+            Down,
+            Filter (Filter'First .. Filter'First + Len - 1),
+            Output,
+            Result);
       end;
    end Resample_Poly_Kaiser;
 
@@ -396,7 +441,8 @@ package body Ricemath_Conv.Resample is
       B      : constant Long_Long_Integer :=
         Long_Long_Integer (J) * Long_Long_Integer (M);
       Q      : constant Long_Long_Integer :=
-        (if A >= B then (A - B) mod Period
+        (if A >= B
+         then (A - B) mod Period
          else (Period - (B - A) mod Period) mod Period);
       Pi     : constant Long_Float := 3.14159_26535_89793_23846;
       K      : Long_Float;
@@ -435,9 +481,7 @@ package body Ricemath_Conv.Resample is
    end Fourier_Check;
 
    procedure Resample_Fourier
-     (X      : Real_Array;
-      Output : in out Real_Array;
-      Result : out Size_Result)
+     (X : Real_Array; Output : in out Real_Array; Result : out Size_Result)
    is
       N : constant Natural := X'Length;
       M : constant Natural := Output'Length;
@@ -451,8 +495,9 @@ package body Ricemath_Conv.Resample is
             Acc : Long_Float := 0.0;
          begin
             for J in 0 .. N - 1 loop
-               Acc := Acc + Ops.To_F64 (X (X'First + J))
-                 * Fourier_Weight (N, M, T, J);
+               Acc :=
+                 Acc
+                 + Ops.To_F64 (X (X'First + J)) * Fourier_Weight (N, M, T, J);
             end loop;
             Output (Output'First + T) := Ops.From_F64 (Acc / Long_Float (N));
          end;
@@ -486,7 +531,8 @@ package body Ricemath_Conv.Resample is
                declare
                   C : constant Long_Float :=
                     Fourier_Weight (N, M, T, J)
-                    * Ops.To_F64 (Sd_At (Std_Dev, J)) / Long_Float (N);
+                    * Ops.To_F64 (Sd_At (Std_Dev, J))
+                    / Long_Float (N);
                begin
                   Acc := Acc + C * C;
                end;

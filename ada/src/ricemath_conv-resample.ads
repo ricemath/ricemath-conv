@@ -24,10 +24,10 @@ is
    --  Down. Result.Value is the output length. Errors: those of
    --  Upfirdn_Len, then Invalid_Input out when short.
    procedure Upfirdn
-     (X, H        : RT.Real_Array;
-      Up, Down    : Modes.Size;
-      Output      : in out RT.Real_Array;
-      Result      : out Modes.Size_Result);
+     (X, H     : RT.Real_Array;
+      Up, Down : Modes.Size;
+      Output   : in out RT.Real_Array;
+      Result   : out Modes.Size_Result);
 
    --  As Upfirdn, with the standard uncertainty of each output in Out_Std.
    --  Errors: those of Upfirdn_Len, then std_dev, out, out_std.
@@ -58,18 +58,18 @@ is
    --  Formula: Upfirdn with the reduced ratio and the delay (nh - 1) / 2
    --  removed; H has an odd length. Result.Value is ceil (nx up / down).
    procedure Resample_Poly
-     (X           : RT.Real_Array;
-      Up, Down    : Modes.Size;
-      H           : RT.Real_Array;
-      Output      : in out RT.Real_Array;
-      Result      : out Modes.Size_Result);
+     (X        : RT.Real_Array;
+      Up, Down : Modes.Size;
+      H        : RT.Real_Array;
+      Output   : in out RT.Real_Array;
+      Result   : out Modes.Size_Result);
 
    procedure Resample_Poly_U
-     (X                : RT.Real_Array;
-      Up, Down         : Modes.Size;
-      H, Std_Dev       : RT.Real_Array;
-      Output, Out_Std  : in out RT.Real_Array;
-      Result           : out Modes.Size_Result);
+     (X               : RT.Real_Array;
+      Up, Down        : Modes.Size;
+      H, Std_Dev      : RT.Real_Array;
+      Output, Out_Std : in out RT.Real_Array;
+      Result          : out Modes.Size_Result);
 
    --  Kaiser_Lowpass into Filter, then Resample_Poly.
    procedure Resample_Poly_Kaiser
@@ -82,9 +82,9 @@ is
    --  Formula: trigonometric interpolation of the periodic signal to
    --  Output'Length samples. Cost nx m. Errors: Invalid_Input x, out.
    procedure Resample_Fourier
-     (X       : RT.Real_Array;
-      Output  : in out RT.Real_Array;
-      Result  : out Modes.Size_Result);
+     (X      : RT.Real_Array;
+      Output : in out RT.Real_Array;
+      Result : out Modes.Size_Result);
 
    procedure Resample_Fourier_U
      (X, Std_Dev      : RT.Real_Array;

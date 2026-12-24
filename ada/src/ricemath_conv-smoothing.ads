@@ -28,10 +28,10 @@ is
    type Order_Array is array (Positive range <>) of Modes.Size;
 
    type Savgol_Spec is record
-      Window : Modes.Size := 5;
-      Degree : Modes.Size := 2;
-      Deriv  : Modes.Size := 0;
-      Spacing  : RT.Real := 1.0;
+      Window  : Modes.Size := 5;
+      Degree  : Modes.Size := 2;
+      Deriv   : Modes.Size := 0;
+      Spacing : RT.Real := 1.0;
    end record;
 
    --  Dims is 1, 2 or 3: one Sigma and one Order for each axis.
@@ -55,7 +55,7 @@ is
    --  Errors: Invalid_Input window, degree, deriv, delta, coeffs, work.
    procedure Savgol_Coeffs
      (Window, Degree, Deriv : Modes.Size;
-      Spacing                 : RT.Real;
+      Spacing               : RT.Real;
       Coeffs                : in out RT.Real_Array;
       Work                  : in out Work_Array;
       Result                : out Modes.Size_Result);
@@ -72,14 +72,14 @@ is
       Result : out Modes.Size_Result);
 
    procedure Savgol_Filter_U
-     (X                : RT.Real_Array;
-      Spec             : Savgol_Spec;
-      Mode             : Edge;
-      Cval             : RT.Real;
-      Std_Dev          : RT.Real_Array;
-      Output, Out_Std  : in out RT.Real_Array;
-      Work             : in out Work_Array;
-      Result           : out Modes.Size_Result);
+     (X               : RT.Real_Array;
+      Spec            : Savgol_Spec;
+      Mode            : Edge;
+      Cval            : RT.Real;
+      Std_Dev         : RT.Real_Array;
+      Output, Out_Std : in out RT.Real_Array;
+      Work            : in out Work_Array;
+      Result          : out Modes.Size_Result);
 
    --  Formula: 2 ceil (truncate sigma) + 1.
    function Gaussian_Kernel_Len
@@ -109,14 +109,14 @@ is
 
    --  Spec.Dims is 1.
    procedure Gaussian_Filter_1d_U
-     (X                : RT.Real_Array;
-      Spec             : Gaussian_Spec;
-      Mode             : Edge;
-      Cval             : RT.Real;
-      Std_Dev          : RT.Real_Array;
-      Kernel           : in out RT.Real_Array;
-      Output, Out_Std  : in out RT.Real_Array;
-      Result           : out Modes.Size_Result);
+     (X               : RT.Real_Array;
+      Spec            : Gaussian_Spec;
+      Mode            : Edge;
+      Cval            : RT.Real;
+      Std_Dev         : RT.Real_Array;
+      Kernel          : in out RT.Real_Array;
+      Output, Out_Std : in out RT.Real_Array;
+      Result          : out Modes.Size_Result);
 
    --  Row-major data of Rows x Cols values; one 1-D pass for each axis,
    --  last axis first. Spec.Dims is 2. Work and Output hold the data.

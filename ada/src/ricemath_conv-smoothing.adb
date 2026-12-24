@@ -37,13 +37,13 @@ package body Ricemath_Conv.Smoothing is
          when Constant_Edge | Polynomial =>
             return (if I < 0 or else I >= N then -1 else I);
 
-         when Nearest =>
+         when Nearest                    =>
             return Integer'Min (Integer'Max (I, 0), N - 1);
 
-         when Periodic =>
+         when Periodic                   =>
             return Mod_Euclid (I, N);
 
-         when Reflect =>
+         when Reflect                    =>
             R := Mod_Euclid (I, 2 * N);
             return (if R >= N then 2 * N - 1 - R else R);
       end case;
@@ -83,10 +83,10 @@ package body Ricemath_Conv.Smoothing is
    --  Savitzky-Golay weights with the polynomial evaluated at offset Q.
    --  Coef starts at Work (Work'First + C0); scratch at S0.
    procedure Sg_Weights
-     (W, P, D : Natural;
+     (W, P, D    : Natural;
       Spacing, Q : Long_Float;
-      Work     : in out Work_Array;
-      C0, S0   : Natural)
+      Work       : in out Work_Array;
+      C0, S0     : Natural)
    is
       F    : constant Natural := Work'First;
       Beta : constant Natural := F + S0;
@@ -143,7 +143,9 @@ package body Ricemath_Conv.Smoothing is
          begin
             for O in 0 .. D loop
                Work (R2 + O) :=
-                 Q * Work (R1 + O) + Long_Float (O) * Below
+                 Q
+                 * Work (R1 + O)
+                 + Long_Float (O) * Below
                  - Work (Beta + K) * Work (R0 + O);
                Below := Work (R1 + O);
             end loop;
@@ -154,7 +156,7 @@ package body Ricemath_Conv.Smoothing is
          end loop;
       end loop;
       declare
-         Scale : constant Long_Float := 1.0 / (Spacing ** D);
+         Scale : constant Long_Float := 1.0 / (Spacing**D);
       begin
          for T in 0 .. W - 1 loop
             declare
@@ -202,7 +204,7 @@ package body Ricemath_Conv.Smoothing is
 
    procedure Savgol_Coeffs
      (Window, Degree, Deriv : Size;
-      Spacing                 : Real;
+      Spacing               : Real;
       Coeffs                : in out Real_Array;
       Work                  : in out Work_Array;
       Result                : out Size_Result) is
@@ -223,8 +225,14 @@ package body Ricemath_Conv.Smoothing is
          return;
       end if;
       Sg_Weights
-        (Natural (Window), Natural (Degree), Natural (Deriv),
-         Ops.To_F64 (Spacing), 0.0, Work, 0, Natural (Window));
+        (Natural (Window),
+         Natural (Degree),
+         Natural (Deriv),
+         Ops.To_F64 (Spacing),
+         0.0,
+         Work,
+         0,
+         Natural (Window));
       for T in 0 .. Natural (Window) - 1 loop
          Coeffs (Coeffs'First + T) := Ops.From_F64 (Work (Work'First + T));
       end loop;
@@ -258,8 +266,7 @@ package body Ricemath_Conv.Smoothing is
          return;
       elsif Mode = Polynomial and then Size (N) < Spec.Window then
          Result :=
-           Bad
-             ("x", "must have at least window samples (polynomial edge)");
+           Bad ("x", "must have at least window samples (polynomial edge)");
          return;
       elsif Output'Length < N then
          Result := Bad ("out", Too_Short);
@@ -271,13 +278,13 @@ package body Ricemath_Conv.Smoothing is
          return;
       end if;
       declare
-         W   : constant Natural := Natural (Spec.Window);
-         P   : constant Natural := Natural (Spec.Degree);
-         D   : constant Natural := Natural (Spec.Deriv);
-         M   : constant Natural := W / 2;
-         Dl  : constant Long_Float := Ops.To_F64 (Spec.Spacing);
-         Cv  : constant Long_Float := Ops.To_F64 (Cval);
-         S0  : constant Natural := 2 * W;
+         W  : constant Natural := Natural (Spec.Window);
+         P  : constant Natural := Natural (Spec.Degree);
+         D  : constant Natural := Natural (Spec.Deriv);
+         M  : constant Natural := W / 2;
+         Dl : constant Long_Float := Ops.To_F64 (Spec.Spacing);
+         Cv : constant Long_Float := Ops.To_F64 (Cval);
+         S0 : constant Natural := 2 * W;
       begin
          Sg_Weights (W, P, D, Dl, 0.0, Work, 0, S0);
          for I in 0 .. N - 1 loop
@@ -293,8 +300,14 @@ package body Ricemath_Conv.Smoothing is
             begin
                if Poly then
                   Sg_Weights
-                    (W, P, D, Dl,
-                     Long_Float (I) - Long_Float (S_Beg + M), Work, W, S0);
+                    (W,
+                     P,
+                     D,
+                     Dl,
+                     Long_Float (I) - Long_Float (S_Beg + M),
+                     Work,
+                     W,
+                     S0);
                end if;
                for T in 0 .. W - 1 loop
                   declare
@@ -377,8 +390,8 @@ package body Ricemath_Conv.Smoothing is
       end if;
    end Savgol_Filter_U;
 
-   function Radius
-     (Sigma, Truncate : Real; R : out Natural) return Size_Result is
+   function Radius (Sigma, Truncate : Real; R : out Natural) return Size_Result
+   is
       V : Long_Float;
    begin
       R := 0;
@@ -456,17 +469,17 @@ package body Ricemath_Conv.Smoothing is
 
    --  One pass along axis Dim of the shape (S0, S1, S2).
    procedure Run_Axis
-     (Src      : Real_Array;
-      Dst      : in out Real_Array;
+     (Src        : Real_Array;
+      Dst        : in out Real_Array;
       S0, S1, S2 : Natural;
-      Dim      : Natural;
-      Sigma    : Real;
-      Order    : Size;
-      Truncate : Real;
-      Mode     : Edge;
-      Cval     : Real;
-      Kernel   : in out Real_Array;
-      Result   : out Size_Result)
+      Dim        : Natural;
+      Sigma      : Real;
+      Order      : Size;
+      Truncate   : Real;
+      Mode       : Edge;
+      Cval       : Real;
+      Kernel     : in out Real_Array;
+      Result     : out Size_Result)
    is
       Len : Size_Result := Gaussian_Kernel_Len (Sigma, Truncate);
    begin
@@ -478,7 +491,9 @@ package body Ricemath_Conv.Smoothing is
          return;
       end if;
       Gaussian_Kernel
-        (Sigma, Order, Truncate,
+        (Sigma,
+         Order,
+         Truncate,
          Kernel (Kernel'First .. Kernel'First + Natural (Len.Value) - 1),
          Result);
       if not Result.Ok then
@@ -505,7 +520,8 @@ package body Ricemath_Conv.Smoothing is
                      S : constant Integer :=
                        Source (Coord + R - T, N_Ax, Mode);
                      V : constant Real :=
-                       (if S < 0 then Cval
+                       (if S < 0
+                        then Cval
                         else Src (Src'First + Base + S * Stride));
                   begin
                      Acc := Acc + Kernel (Kernel'First + T) * V;
@@ -538,8 +554,19 @@ package body Ricemath_Conv.Smoothing is
          Result := Bad ("out", Too_Short);
       else
          Run_Axis
-           (X, Output, 1, 1, X'Length, 2, Sigma, Order, Truncate, Mode, Cval,
-            Kernel, Result);
+           (X,
+            Output,
+            1,
+            1,
+            X'Length,
+            2,
+            Sigma,
+            Order,
+            Truncate,
+            Mode,
+            Cval,
+            Kernel,
+            Result);
          if Result.Ok then
             Result := (Ok => True, Value => Size (X'Length));
          end if;
@@ -567,8 +594,15 @@ package body Ricemath_Conv.Smoothing is
          return;
       end if;
       Gaussian_Filter_1d
-        (X, Spec.Sigma (1), Spec.Order (1), Spec.Truncate, Mode, Cval, Kernel,
-         Output, Result);
+        (X,
+         Spec.Sigma (1),
+         Spec.Order (1),
+         Spec.Truncate,
+         Mode,
+         Cval,
+         Kernel,
+         Output,
+         Result);
       if not Result.Ok then
          return;
       end if;
@@ -616,11 +650,11 @@ package body Ricemath_Conv.Smoothing is
    end Gaussian_Filter_1d_U;
 
    procedure Check_Nd
-     (Total, Dims : Natural;
-      Spec        : Gaussian_Spec;
-      Mode        : Edge;
+     (Total, Dims     : Natural;
+      Spec            : Gaussian_Spec;
+      Mode            : Edge;
       X, Work, Output : Real_Array;
-      Result      : out Size_Result) is
+      Result          : out Size_Result) is
    begin
       if Total = 0 then
          Result := Bad ("shape", "must not be empty");
@@ -653,7 +687,8 @@ package body Ricemath_Conv.Smoothing is
       if Rows = 0 or else Cols = 0 then
          Result := Bad ("shape", "must not be empty");
          return;
-      elsif Rows > Limit or else Cols > Limit
+      elsif Rows > Limit
+        or else Cols > Limit
         or else Long_Long_Integer (Rows) * Long_Long_Integer (Cols)
                 > Long_Long_Integer (Limit)
       then
@@ -669,16 +704,35 @@ package body Ricemath_Conv.Smoothing is
             return;
          end if;
          Run_Axis
-           (X, Work (Work'First .. Work'First + R * C - 1), 1, R, C, 2,
-            Spec.Sigma (2), Spec.Order (2), Spec.Truncate, Mode, Cval, Kernel,
+           (X,
+            Work (Work'First .. Work'First + R * C - 1),
+            1,
+            R,
+            C,
+            2,
+            Spec.Sigma (2),
+            Spec.Order (2),
+            Spec.Truncate,
+            Mode,
+            Cval,
+            Kernel,
             Result);
          if not Result.Ok then
             return;
          end if;
          Run_Axis
            (Work (Work'First .. Work'First + R * C - 1),
-            Output (Output'First .. Output'First + R * C - 1), 1, R, C, 1,
-            Spec.Sigma (1), Spec.Order (1), Spec.Truncate, Mode, Cval, Kernel,
+            Output (Output'First .. Output'First + R * C - 1),
+            1,
+            R,
+            C,
+            1,
+            Spec.Sigma (1),
+            Spec.Order (1),
+            Spec.Truncate,
+            Mode,
+            Cval,
+            Kernel,
             Result);
          if Result.Ok then
             Result := (Ok => True, Value => Size (R * C));
@@ -700,11 +754,15 @@ package body Ricemath_Conv.Smoothing is
       if D0 = 0 or else D1 = 0 or else D2 = 0 then
          Result := Bad ("shape", "must not be empty");
          return;
-      elsif D0 > Limit or else D1 > Limit or else D2 > Limit
+      elsif D0 > Limit
+        or else D1 > Limit
+        or else D2 > Limit
         or else Long_Long_Integer (D0) * Long_Long_Integer (D1)
                 > Long_Long_Integer (Limit)
-        or else Long_Long_Integer (D0) * Long_Long_Integer (D1)
-                * Long_Long_Integer (D2) > Long_Long_Integer (Limit)
+        or else Long_Long_Integer (D0)
+                * Long_Long_Integer (D1)
+                * Long_Long_Integer (D2)
+                > Long_Long_Integer (Limit)
       then
          Result := Fail (Too_Large);
          return;
@@ -720,24 +778,52 @@ package body Ricemath_Conv.Smoothing is
             return;
          end if;
          Run_Axis
-           (X, Output (Output'First .. Output'First + Total - 1), A, B, C, 2,
-            Spec.Sigma (3), Spec.Order (3), Spec.Truncate, Mode, Cval, Kernel,
+           (X,
+            Output (Output'First .. Output'First + Total - 1),
+            A,
+            B,
+            C,
+            2,
+            Spec.Sigma (3),
+            Spec.Order (3),
+            Spec.Truncate,
+            Mode,
+            Cval,
+            Kernel,
             Result);
          if not Result.Ok then
             return;
          end if;
          Run_Axis
            (Output (Output'First .. Output'First + Total - 1),
-            Work (Work'First .. Work'First + Total - 1), A, B, C, 1,
-            Spec.Sigma (2), Spec.Order (2), Spec.Truncate, Mode, Cval, Kernel,
+            Work (Work'First .. Work'First + Total - 1),
+            A,
+            B,
+            C,
+            1,
+            Spec.Sigma (2),
+            Spec.Order (2),
+            Spec.Truncate,
+            Mode,
+            Cval,
+            Kernel,
             Result);
          if not Result.Ok then
             return;
          end if;
          Run_Axis
            (Work (Work'First .. Work'First + Total - 1),
-            Output (Output'First .. Output'First + Total - 1), A, B, C, 0,
-            Spec.Sigma (1), Spec.Order (1), Spec.Truncate, Mode, Cval, Kernel,
+            Output (Output'First .. Output'First + Total - 1),
+            A,
+            B,
+            C,
+            0,
+            Spec.Sigma (1),
+            Spec.Order (1),
+            Spec.Truncate,
+            Mode,
+            Cval,
+            Kernel,
             Result);
          if Result.Ok then
             Result := (Ok => True, Value => Size (Total));
