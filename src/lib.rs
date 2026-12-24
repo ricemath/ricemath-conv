@@ -57,6 +57,7 @@ pub mod complex;
 pub mod mode;
 
 pub mod auto;
+pub mod baseline;
 pub mod circular;
 pub mod direct;
 pub mod exact;

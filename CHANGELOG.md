@@ -13,6 +13,7 @@ Go is not released: `go get` does not work yet.
 
 - Go: added resampling (`Upfirdn`, `ResamplePoly`, `ResamplePolyKaiser`, `ResampleFourier` and their helpers), Savitzky-Golay smoothing and Gaussian filters.
 - Ada: added the generic packages `Ricemath_Conv.Resample` and `Ricemath_Conv.Smoothing` with the same functions.
+- New `baseline` module (Rust only): baseline by two ranges, clipped polynomial, penalized least squares with asymmetric weights, and blank subtraction with a `_u` form; no change to present functions.
 
 - New `smoothing` module (Rust only): Savitzky-Golay weights and filter (edge modes reflect, nearest, constant, periodic and polynomial fit), Gaussian filters in 1, 2 and 3 dimensions with derivative orders 0 to 2, and `_u` forms for the 1-D filters; no change to present functions.
 
