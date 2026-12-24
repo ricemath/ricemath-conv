@@ -533,11 +533,29 @@ fn edge_of(value: i32, params: &[&[&str]]) -> Result<ricemath_conv::smoothing::E
 fn axes<T: Copy, const N: usize>(values: &[T], params: &[&[&str]]) -> Result<[T; N], Fault> {
     <[T; N]>::try_from(values).map_err(|_| invalid("shape", "wrong number of axes", params))
 }
-fn savgol<T: ricemath_conv::Float>(window: usize, degree: usize, deriv: usize, delta: T) -> ricemath_conv::smoothing::SavgolSpec<T> {
-    ricemath_conv::smoothing::SavgolSpec { window, degree, deriv, delta }
+fn savgol<T: ricemath_conv::Float>(
+    window: usize,
+    degree: usize,
+    deriv: usize,
+    delta: T,
+) -> ricemath_conv::smoothing::SavgolSpec<T> {
+    ricemath_conv::smoothing::SavgolSpec {
+        window,
+        degree,
+        deriv,
+        delta,
+    }
 }
-fn gauss<T: ricemath_conv::Float, const N: usize>(sigma: [T; N], order: [usize; N], truncate: T) -> ricemath_conv::smoothing::GaussianSpec<T, N> {
-    ricemath_conv::smoothing::GaussianSpec { sigma, order, truncate }
+fn gauss<T: ricemath_conv::Float, const N: usize>(
+    sigma: [T; N],
+    order: [usize; N],
+    truncate: T,
+) -> ricemath_conv::smoothing::GaussianSpec<T, N> {
+    ricemath_conv::smoothing::GaussianSpec {
+        sigma,
+        order,
+        truncate,
+    }
 }
 export!("Core `upfirdn_len` length helper.", rm_conv_upfirdn_len, rm_conv_upfirdn_len_f32, (nx: usize, nh: usize, up: usize, down: usize, out: out), params, out, ricemath_conv::resample::upfirdn_len, (nx, nh, up, down));
 export!("Core `resample_poly_len` length helper.", rm_conv_resample_poly_len, rm_conv_resample_poly_len_f32, (nx: usize, up: usize, down: usize, out: out), params, out, ricemath_conv::resample::resample_poly_len, (nx, up, down));
