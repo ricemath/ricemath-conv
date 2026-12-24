@@ -1608,7 +1608,7 @@ The Rust crate has streaming objects, complex number helpers and number helpers.
 
 ### `upfirdn_len`
 
-- **In plain words:** Tells you how many samples `rm_conv_upfirdn` writes. Call it first to size the output buffer.
+- **In plain words:** Tells you how many samples `upfirdn` writes.
 - **Call:**
 
   ```c
@@ -1634,7 +1634,7 @@ code 0, length 11
 
 ### `resample_poly_len`
 
-- **In plain words:** Tells you how many samples `rm_conv_resample_poly` writes for a signal and a ratio.
+- **In plain words:** Tells you how many samples the polyphase resampler writes.
 - **Call:**
 
   ```c
@@ -1660,7 +1660,7 @@ code 0, length 15
 
 ### `kaiser_filter_len`
 
-- **In plain words:** Tells you how many taps `rm_conv_kaiser_lowpass` designs for a ratio and a half width.
+- **In plain words:** Tells you how many taps the designed low-pass filter has.
 - **Call:**
 
   ```c
@@ -1686,7 +1686,7 @@ code 0, taps 17
 
 ### `savgol_coeffs_work_len`
 
-- **In plain words:** Tells you how many `double` values of work memory `rm_conv_savgol_coeffs` needs.
+- **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
 - **Call:**
 
   ```c
@@ -1712,7 +1712,7 @@ code 0, work 23
 
 ### `savgol_filter_work_len`
 
-- **In plain words:** Tells you how many `double` values of work memory `rm_conv_savgol_filter` needs.
+- **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
 - **Call:**
 
   ```c
