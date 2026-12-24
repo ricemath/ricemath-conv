@@ -277,7 +277,8 @@ package body Ricemath_Conv.Resample is
             declare
                Dist : constant Natural := abs (J - Centre);
                Off  : constant Long_Float :=
-                 (if J < Centre then -Long_Float (Dist) else Long_Float (Dist));
+                 (if J < Centre then -Long_Float (Dist)
+                  else Long_Float (Dist));
                Sinc : Long_Float;
                R    : constant Long_Float := Off / Long_Float (Centre);
                A    : constant Long_Float := Pi * Off / Long_Float (M);
@@ -412,7 +413,8 @@ package body Ricemath_Conv.Resample is
             Other : constant Long_Long_Integer :=
               Long_Long_Integer (Natural'Max (N, M));
             C     : constant Long_Float :=
-              LF.Cos (Pi * Long_Float (Q mod (2 * Other)) / Long_Float (Other));
+              LF.Cos
+                (Pi * Long_Float (Q mod (2 * Other)) / Long_Float (Other));
          begin
             K := K + (if M < N then 2.0 * C else C);
          end;
