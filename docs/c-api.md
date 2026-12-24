@@ -1682,7 +1682,7 @@ On Windows the name ends in `.zip`; on other systems it ends in `.tar.gz`.
 | `ricemath-conv-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | Windows, x86-64 | x86-64-v4 | Only for a processor with this level |
 
 The level builds use `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
-The results are equal to those of the normal archive. The release checks this with the fixture replay.
+The results are equal to those of the normal archive. The release checks this: it replays the results of the normal build on the level library.
 If the build machine has no x86-64-v4 processor, the archive is built and not run. The release text then has a line `<target> <level>: built and not run`.
 
 To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`.
