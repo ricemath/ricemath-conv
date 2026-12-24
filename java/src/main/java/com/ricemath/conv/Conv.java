@@ -2673,7 +2673,6 @@ public final class Conv {
      * @param up upsampling factor
      * @param down downsampling factor
      * @return output length in samples
-     * @throws ConvException if the C library rejects an argument
      */
     public static long upfirdnLen(long nx, long nh, long up, long down) {
         return call("rm_conv_upfirdn_len", nx, nh, up, down);
@@ -2685,7 +2684,6 @@ public final class Conv {
      * @param up upsampling factor
      * @param down downsampling factor
      * @return output length in samples
-     * @throws ConvException if the C library rejects an argument
      */
     public static long upfirdnLenF32(long nx, long nh, long up, long down) {
         return call("rm_conv_upfirdn_len_f32", nx, nh, up, down);
@@ -2696,7 +2694,6 @@ public final class Conv {
      * @param up upsampling factor
      * @param down downsampling factor
      * @return output length in samples
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resamplePolyLen(long nx, long up, long down) {
         return call("rm_conv_resample_poly_len", nx, up, down);
@@ -2707,7 +2704,6 @@ public final class Conv {
      * @param up upsampling factor
      * @param down downsampling factor
      * @return output length in samples
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resamplePolyLenF32(long nx, long up, long down) {
         return call("rm_conv_resample_poly_len_f32", nx, up, down);
@@ -2718,7 +2714,6 @@ public final class Conv {
      * @param down downsampling factor
      * @param halfWidth half width of the filter in input samples
      * @return filter length in samples
-     * @throws ConvException if the C library rejects an argument
      */
     public static long kaiserFilterLen(long up, long down, long halfWidth) {
         return call("rm_conv_kaiser_filter_len", up, down, halfWidth);
@@ -2729,7 +2724,6 @@ public final class Conv {
      * @param down downsampling factor
      * @param halfWidth half width of the filter in input samples
      * @return filter length in samples
-     * @throws ConvException if the C library rejects an argument
      */
     public static long kaiserFilterLenF32(long up, long down, long halfWidth) {
         return call("rm_conv_kaiser_filter_len_f32", up, down, halfWidth);
@@ -2739,7 +2733,6 @@ public final class Conv {
      * @param window window length in samples
      * @param degree polynomial degree
      * @return work length in double values
-     * @throws ConvException if the C library rejects an argument
      */
     public static long savgolCoeffsWorkLen(long window, long degree) {
         return call("rm_conv_savgol_coeffs_work_len", window, degree);
@@ -2749,7 +2742,6 @@ public final class Conv {
      * @param window window length in samples
      * @param degree polynomial degree
      * @return work length in double values
-     * @throws ConvException if the C library rejects an argument
      */
     public static long savgolCoeffsWorkLenF32(long window, long degree) {
         return call("rm_conv_savgol_coeffs_work_len_f32", window, degree);
@@ -2759,7 +2751,6 @@ public final class Conv {
      * @param window window length in samples
      * @param degree polynomial degree
      * @return work length in double values
-     * @throws ConvException if the C library rejects an argument
      */
     public static long savgolFilterWorkLen(long window, long degree) {
         return call("rm_conv_savgol_filter_work_len", window, degree);
@@ -2769,7 +2760,6 @@ public final class Conv {
      * @param window window length in samples
      * @param degree polynomial degree
      * @return work length in double values
-     * @throws ConvException if the C library rejects an argument
      */
     public static long savgolFilterWorkLenF32(long window, long degree) {
         return call("rm_conv_savgol_filter_work_len_f32", window, degree);
@@ -2779,7 +2769,6 @@ public final class Conv {
      * @param sigma standard deviation in samples
      * @param truncate kernel radius in standard deviations
      * @return kernel length in samples
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianKernelLen(double sigma, double truncate) {
         return call("rm_conv_gaussian_kernel_len", sigma, truncate);
@@ -2789,7 +2778,6 @@ public final class Conv {
      * @param sigma standard deviation in samples
      * @param truncate kernel radius in standard deviations
      * @return kernel length in samples
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianKernelLen(float sigma, float truncate) {
         return call("rm_conv_gaussian_kernel_len_f32", sigma, truncate);
@@ -2802,7 +2790,6 @@ public final class Conv {
      * @param down downsampling factor
      * @param out caller output buffer
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long upfirdn(double[] x, double[] h, long up, long down, double[] out) {
         return call("rm_conv_upfirdn", x, h, up, down, new Out(out));
@@ -2815,7 +2802,6 @@ public final class Conv {
      * @param down downsampling factor
      * @param out caller output buffer
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long upfirdn(float[] x, float[] h, long up, long down, float[] out) {
         return call("rm_conv_upfirdn_f32", x, h, up, down, new Out(out));
@@ -2830,7 +2816,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param outStd caller buffer for the output standard uncertainties
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long upfirdnU(double[] x, double[] h, long up, long down, double[] stdDev, double[] out, double[] outStd) {
         return call("rm_conv_upfirdn_u", x, h, up, down, stdDev, new Out(out), new Out(outStd));
@@ -2845,7 +2830,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param outStd caller buffer for the output standard uncertainties
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long upfirdnU(float[] x, float[] h, long up, long down, float[] stdDev, float[] out, float[] outStd) {
         return call("rm_conv_upfirdn_u_f32", x, h, up, down, stdDev, new Out(out), new Out(outStd));
@@ -2858,7 +2842,6 @@ public final class Conv {
      * @param beta Kaiser window shape, 0 to 100
      * @param h caller buffer for the filter taps
      * @return written filter length
-     * @throws ConvException if the C library rejects an argument
      */
     public static long kaiserLowpass(long up, long down, long halfWidth, double beta, double[] h) {
         return call("rm_conv_kaiser_lowpass", up, down, halfWidth, beta, new Out(h));
@@ -2871,7 +2854,6 @@ public final class Conv {
      * @param beta Kaiser window shape, 0 to 100
      * @param h caller buffer for the filter taps
      * @return written filter length
-     * @throws ConvException if the C library rejects an argument
      */
     public static long kaiserLowpass(long up, long down, long halfWidth, float beta, float[] h) {
         return call("rm_conv_kaiser_lowpass_f32", up, down, halfWidth, beta, new Out(h));
@@ -2884,7 +2866,6 @@ public final class Conv {
      * @param h filter taps of odd length
      * @param out caller output buffer
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resamplePoly(double[] x, long up, long down, double[] h, double[] out) {
         return call("rm_conv_resample_poly", x, up, down, h, new Out(out));
@@ -2897,7 +2878,6 @@ public final class Conv {
      * @param h filter taps of odd length
      * @param out caller output buffer
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resamplePoly(float[] x, long up, long down, float[] h, float[] out) {
         return call("rm_conv_resample_poly_f32", x, up, down, h, new Out(out));
@@ -2912,7 +2892,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param outStd caller buffer for the output standard uncertainties
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resamplePolyU(double[] x, long up, long down, double[] h, double[] stdDev, double[] out, double[] outStd) {
         return call("rm_conv_resample_poly_u", x, up, down, h, stdDev, new Out(out), new Out(outStd));
@@ -2927,7 +2906,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param outStd caller buffer for the output standard uncertainties
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resamplePolyU(float[] x, long up, long down, float[] h, float[] stdDev, float[] out, float[] outStd) {
         return call("rm_conv_resample_poly_u_f32", x, up, down, h, stdDev, new Out(out), new Out(outStd));
@@ -2942,7 +2920,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param filter caller buffer for the designed filter
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resamplePolyKaiser(double[] x, long up, long down, long halfWidth, double beta, double[] out, double[] filter) {
         return call("rm_conv_resample_poly_kaiser", x, up, down, halfWidth, beta, new Out(out), new Out(filter));
@@ -2957,7 +2934,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param filter caller buffer for the designed filter
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resamplePolyKaiser(float[] x, long up, long down, long halfWidth, float beta, float[] out, float[] filter) {
         return call("rm_conv_resample_poly_kaiser_f32", x, up, down, halfWidth, beta, new Out(out), new Out(filter));
@@ -2967,7 +2943,6 @@ public final class Conv {
      * @param x input samples
      * @param out caller output buffer; its length is the new sample count
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resampleFourier(double[] x, double[] out) {
         return call("rm_conv_resample_fourier", x, new Out(out));
@@ -2977,7 +2952,6 @@ public final class Conv {
      * @param x input samples
      * @param out caller output buffer; its length is the new sample count
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resampleFourier(float[] x, float[] out) {
         return call("rm_conv_resample_fourier_f32", x, new Out(out));
@@ -2989,7 +2963,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param outStd caller buffer for the output standard uncertainties
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resampleFourierU(double[] x, double[] stdDev, double[] out, double[] outStd) {
         return call("rm_conv_resample_fourier_u", x, stdDev, new Out(out), new Out(outStd));
@@ -3001,7 +2974,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param outStd caller buffer for the output standard uncertainties
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long resampleFourierU(float[] x, float[] stdDev, float[] out, float[] outStd) {
         return call("rm_conv_resample_fourier_u_f32", x, stdDev, new Out(out), new Out(outStd));
@@ -3015,7 +2987,6 @@ public final class Conv {
      * @param coeffs caller buffer for the weights
      * @param work double work buffer, see savgolCoeffsWorkLen
      * @return written weight count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long savgolCoeffs(long window, long degree, long deriv, double delta, double[] coeffs, double[] work) {
         return call("rm_conv_savgol_coeffs", window, degree, deriv, delta, new Out(coeffs), new Out(work));
@@ -3029,7 +3000,6 @@ public final class Conv {
      * @param coeffs caller buffer for the weights
      * @param work double work buffer, see savgolCoeffsWorkLen
      * @return written weight count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long savgolCoeffs(long window, long degree, long deriv, float delta, float[] coeffs, double[] work) {
         return call("rm_conv_savgol_coeffs_f32", window, degree, deriv, delta, new Out(coeffs), new Out(work));
@@ -3046,7 +3016,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param work double work buffer, see savgolFilterWorkLen
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long savgolFilter(double[] x, long window, long degree, long deriv, double delta, int edge, double cval, double[] out, double[] work) {
         return call("rm_conv_savgol_filter", x, window, degree, deriv, delta, edge, cval, new Out(out), new Out(work));
@@ -3063,7 +3032,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param work double work buffer, see savgolFilterWorkLen
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long savgolFilter(float[] x, long window, long degree, long deriv, float delta, int edge, float cval, float[] out, double[] work) {
         return call("rm_conv_savgol_filter_f32", x, window, degree, deriv, delta, edge, cval, new Out(out), new Out(work));
@@ -3082,7 +3050,6 @@ public final class Conv {
      * @param outStd caller buffer for the output standard uncertainties
      * @param work double work buffer, see savgolFilterWorkLen
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long savgolFilterU(double[] x, long window, long degree, long deriv, double delta, int edge, double cval, double[] stdDev, double[] out, double[] outStd, double[] work) {
         return call("rm_conv_savgol_filter_u", x, window, degree, deriv, delta, edge, cval, stdDev, new Out(out), new Out(outStd), new Out(work));
@@ -3101,7 +3068,6 @@ public final class Conv {
      * @param outStd caller buffer for the output standard uncertainties
      * @param work double work buffer, see savgolFilterWorkLen
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long savgolFilterU(float[] x, long window, long degree, long deriv, float delta, int edge, float cval, float[] stdDev, float[] out, float[] outStd, double[] work) {
         return call("rm_conv_savgol_filter_u_f32", x, window, degree, deriv, delta, edge, cval, stdDev, new Out(out), new Out(outStd), new Out(work));
@@ -3113,7 +3079,6 @@ public final class Conv {
      * @param truncate kernel radius in standard deviations
      * @param kernel caller buffer for the taps
      * @return written kernel length
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianKernel(double sigma, long order, double truncate, double[] kernel) {
         return call("rm_conv_gaussian_kernel", sigma, order, truncate, new Out(kernel));
@@ -3125,7 +3090,6 @@ public final class Conv {
      * @param truncate kernel radius in standard deviations
      * @param kernel caller buffer for the taps
      * @return written kernel length
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianKernel(float sigma, long order, float truncate, float[] kernel) {
         return call("rm_conv_gaussian_kernel_f32", sigma, order, truncate, new Out(kernel));
@@ -3141,7 +3105,6 @@ public final class Conv {
      * @param kernel caller buffer for the kernel
      * @param out caller output buffer
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianFilter1d(double[] x, double sigma, long order, double truncate, int edge, double cval, double[] kernel, double[] out) {
         return call("rm_conv_gaussian_filter_1d", x, sigma, order, truncate, edge, cval, new Out(kernel), new Out(out));
@@ -3157,7 +3120,6 @@ public final class Conv {
      * @param kernel caller buffer for the kernel
      * @param out caller output buffer
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianFilter1d(float[] x, float sigma, long order, float truncate, int edge, float cval, float[] kernel, float[] out) {
         return call("rm_conv_gaussian_filter_1d_f32", x, sigma, order, truncate, edge, cval, new Out(kernel), new Out(out));
@@ -3175,7 +3137,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param outStd caller buffer for the output standard uncertainties
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianFilter1dU(double[] x, double sigma, long order, double truncate, int edge, double cval, double[] stdDev, double[] kernel, double[] out, double[] outStd) {
         return call("rm_conv_gaussian_filter_1d_u", x, sigma, order, truncate, edge, cval, stdDev, new Out(kernel), new Out(out), new Out(outStd));
@@ -3193,7 +3154,6 @@ public final class Conv {
      * @param out caller output buffer
      * @param outStd caller buffer for the output standard uncertainties
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianFilter1dU(float[] x, float sigma, long order, float truncate, int edge, float cval, float[] stdDev, float[] kernel, float[] out, float[] outStd) {
         return call("rm_conv_gaussian_filter_1d_u_f32", x, sigma, order, truncate, edge, cval, stdDev, new Out(kernel), new Out(out), new Out(outStd));
@@ -3211,7 +3171,6 @@ public final class Conv {
      * @param work caller work buffer of the size of x
      * @param out caller output buffer
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianFilter2d(double[] x, long[] shape, double[] sigma, long[] order, double truncate, int edge, double cval, double[] kernel, double[] work, double[] out) {
         if (shape.length != 2 || sigma.length != 2 || order.length != 2) throw new IllegalArgumentException("shape, sigma and order need two values");
@@ -3230,7 +3189,6 @@ public final class Conv {
      * @param work caller work buffer of the size of x
      * @param out caller output buffer
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianFilter2d(float[] x, long[] shape, float[] sigma, long[] order, float truncate, int edge, float cval, float[] kernel, float[] work, float[] out) {
         if (shape.length != 2 || sigma.length != 2 || order.length != 2) throw new IllegalArgumentException("shape, sigma and order need two values");
@@ -3249,7 +3207,6 @@ public final class Conv {
      * @param work caller work buffer of the size of x
      * @param out caller output buffer
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianFilter3d(double[] x, long[] shape, double[] sigma, long[] order, double truncate, int edge, double cval, double[] kernel, double[] work, double[] out) {
         if (shape.length != 3 || sigma.length != 3 || order.length != 3) throw new IllegalArgumentException("shape, sigma and order need three values");
@@ -3268,7 +3225,6 @@ public final class Conv {
      * @param work caller work buffer of the size of x
      * @param out caller output buffer
      * @return written sample count
-     * @throws ConvException if the C library rejects an argument
      */
     public static long gaussianFilter3d(float[] x, long[] shape, float[] sigma, long[] order, float truncate, int edge, float cval, float[] kernel, float[] work, float[] out) {
         if (shape.length != 3 || sigma.length != 3 || order.length != 3) throw new IllegalArgumentException("shape, sigma and order need three values");
