@@ -2195,6 +2195,7 @@ code 0, 5 values, first std 0
 ### `gaussian_filter_2d`
 
 - **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
 - **Call:**
 
   ```c
@@ -2226,6 +2227,7 @@ code 0, 4 values, first 5.0000
 ### `gaussian_filter_3d`
 
 - **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
 - **Call:**
 
   ```c
