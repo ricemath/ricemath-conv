@@ -48,7 +48,7 @@ fn near(a: f64, b: f64, tol: f64, what: &str) {
 }
 
 fn find(x: &[f64], y: &[f64], lim: &PeakLimits<f64>) -> Result<Vec<Peak<f64>>, Error> {
-    let mut peaks = vec![Peak::empty(); x.len()];
+    let mut peaks = vec![Peak::default(); x.len()];
     let mut work = vec![0_usize; find_peaks_work_len(x.len()).unwrap()];
     let n = find_peaks(x, y, lim, &mut peaks, &mut work)?;
     peaks.truncate(n);
@@ -109,7 +109,7 @@ fn triangle_and_parabola_values() {
         .find(|r| r[1] == "triangle")
         .unwrap();
     let (x, y) = (list(&tri[6]), list(&tri[7]));
-    let p = find(&x, &y, &PeakLimits::new()).unwrap()[0];
+    let p = find(&x, &y, &PeakLimits::default()).unwrap()[0];
     assert_eq!(
         (p.index, p.position, p.height, p.prominence, p.width),
         (4, 4.0, 4.0, 4.0, 4.0)
@@ -120,7 +120,7 @@ fn triangle_and_parabola_values() {
         .into_iter()
         .find(|r| r[1] == "parabola")
         .unwrap();
-    let q = find(&list(&par[6]), &list(&par[7]), &PeakLimits::new()).unwrap()[0];
+    let q = find(&list(&par[6]), &list(&par[7]), &PeakLimits::default()).unwrap()[0];
     near(q.position, 3.0, 1e-14, "parabola position");
     near(q.fit_height, 10.0, 1e-14, "parabola height");
 }
@@ -134,7 +134,7 @@ fn gaussian_agrees_with_closed_forms() {
         .find(|r| r[1] == "gauss")
         .unwrap();
     let (x, y, want) = (list(&r[6]), list(&r[7]), list(&r[8]));
-    let p = find(&x, &y, &PeakLimits::new()).unwrap()[0];
+    let p = find(&x, &y, &PeakLimits::default()).unwrap()[0];
     assert!(
         (p.position - want[0]).abs() < 1e-4,
         "position {}",
@@ -199,7 +199,7 @@ fn formula_rows_agree() {
     let peak = |x: f64, w: f64| Peak {
         position: x,
         width: w,
-        ..Peak::empty()
+        ..Peak::default()
     };
     for r in rows("peak_resolution") {
         let (a, b) = (
@@ -234,7 +234,7 @@ fn formula_rows_agree() {
     for r in rows("peak_snr") {
         let p = Peak {
             prominence: param(&r, 0),
-            ..Peak::empty()
+            ..Peak::default()
         };
         near(
             peak_snr(&p, param(&r, 1)).unwrap(),
@@ -246,7 +246,7 @@ fn formula_rows_agree() {
     for r in rows("peak_snr_u") {
         let p = Peak {
             prominence: param(&r, 0),
-            ..Peak::empty()
+            ..Peak::default()
         };
         let (v, s) = peak_snr_u(&p, param(&r, 1), param(&r, 2), param(&r, 3)).unwrap();
         near(v, list(&r[8])[0], 1e-12, &r[1]);
@@ -259,23 +259,26 @@ fn formula_rows_agree() {
 #[test]
 fn stated_edge_results() {
     let x: Vec<f64> = (0..6).map(f64::from).collect();
-    assert_eq!(find(&x, &[2.0; 6], &PeakLimits::new()).unwrap().len(), 0);
+    assert_eq!(
+        find(&x, &[2.0; 6], &PeakLimits::default()).unwrap().len(),
+        0
+    );
     let mut bad = [0.0, 1.0, 3.0, 1.0, 0.0, 0.0];
     bad[2] = f64::NAN;
-    let mut peaks = [Peak::<f64>::empty(); 6];
+    let mut peaks = [Peak::<f64>::default(); 6];
     let mut work = [0_usize; 12];
     invalid(
-        find_peaks(&x, &bad, &PeakLimits::new(), &mut peaks, &mut work),
+        find_peaks(&x, &bad, &PeakLimits::default(), &mut peaks, &mut work),
         "y",
     );
-    assert_eq!(peaks[0], Peak::empty());
-    let edge = find(&x, &[5.0, 3.0, 1.0, 0.0, 1.0, 2.0], &PeakLimits::new()).unwrap();
+    assert_eq!(peaks[0], Peak::default());
+    let edge = find(&x, &[5.0, 3.0, 1.0, 0.0, 1.0, 2.0], &PeakLimits::default()).unwrap();
     assert_eq!(edge.len(), 0);
     let twin: Vec<f64> = (0..9).map(f64::from).collect();
     let two = find(
         &twin,
         &[0.0, 2.0, 5.0, 2.0, 0.0, 2.0, 5.0, 2.0, 0.0],
-        &PeakLimits::new(),
+        &PeakLimits::default(),
     )
     .unwrap();
     assert_eq!(two.iter().map(|p| p.index).collect::<Vec<_>>(), [2, 6]);
@@ -287,7 +290,7 @@ fn stated_edge_results() {
 fn flat_top_is_one_peak() {
     let x = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0];
     let y = [0.0, 3.0, 3.0, 3.0, 3.0, 0.0];
-    let p = find(&x, &y, &PeakLimits::new()).unwrap();
+    let p = find(&x, &y, &PeakLimits::default()).unwrap();
     assert_eq!(p.len(), 1);
     assert_eq!((p[0].index, p[0].position, p[0].fit_height), (2, 2.5, 3.0));
 }
@@ -299,32 +302,32 @@ fn limits_drop_peaks() {
     let x: Vec<f64> = (0..9).map(f64::from).collect();
     let y = [0.0, 4.0, 0.0, 2.0, 0.0, 5.0, 0.0, 1.0, 0.0];
     let count = |lim: PeakLimits<f64>| find(&x, &y, &lim).unwrap().len();
-    assert_eq!(count(PeakLimits::new()), 4);
+    assert_eq!(count(PeakLimits::default()), 4);
     assert_eq!(
         count(PeakLimits {
             min_height: Some(2.0),
-            ..PeakLimits::new()
+            ..PeakLimits::default()
         }),
         3
     );
     assert_eq!(
         count(PeakLimits {
             min_prominence: Some(4.5),
-            ..PeakLimits::new()
+            ..PeakLimits::default()
         }),
         1
     );
     assert_eq!(
         count(PeakLimits {
             min_width: Some(1.0),
-            ..PeakLimits::new()
+            ..PeakLimits::default()
         }),
         4
     );
     assert_eq!(
         count(PeakLimits {
             min_width: Some(1.5),
-            ..PeakLimits::new()
+            ..PeakLimits::default()
         }),
         0
     );
@@ -333,7 +336,7 @@ fn limits_drop_peaks() {
         &y,
         &PeakLimits {
             min_distance: Some(3.0),
-            ..PeakLimits::new()
+            ..PeakLimits::default()
         },
     )
     .unwrap();
@@ -344,12 +347,12 @@ fn limits_drop_peaks() {
 #[test]
 fn invalid_arguments() {
     let (x, y) = ([0.0_f64, 1.0, 2.0, 3.0], [0.0, 2.0, 0.0, 1.0]);
-    let mut peaks = [Peak::<f64>::empty(); 4];
+    let mut peaks = [Peak::<f64>::default(); 4];
     let mut work = [0_usize; 8];
     let mut run = |x: &[f64], y: &[f64], lim: &PeakLimits<f64>, w: usize| {
         find_peaks(x, y, lim, &mut peaks, &mut work[..w])
     };
-    let ok = PeakLimits::<f64>::new();
+    let ok = PeakLimits::<f64>::default();
     invalid(run(&[], &[], &ok, 8), "x");
     invalid(run(&[0.0, 0.0, 1.0, 2.0], &y, &ok, 8), "x");
     invalid(run(&x, &y[..3], &ok, 8), "y");
@@ -439,8 +442,10 @@ fn invalid_area_and_noise_arguments() {
     invalid(peak_area_baseline_u(&x, &y, &[f64::NAN], 0.0, 2.0), "std_y");
     invalid(noise_std(&[1.0_f64]), "y");
     invalid(noise_std(&[1.0_f64, f64::NAN]), "y");
-    let mut p = Peak::<f64>::empty();
-    p.prominence = 1.0;
+    let p = Peak::<f64> {
+        prominence: 1.0,
+        ..Peak::default()
+    };
     for noise in [0.0, -1.0, f64::NAN] {
         invalid(peak_snr(&p, noise), "noise");
     }
@@ -453,7 +458,7 @@ fn invalid_area_and_noise_arguments() {
 // taken, then they equal the definitions and the uncertainties equal the first-order rule.
 #[test]
 fn resolution_and_snr() {
-    let (mut a, mut b) = (Peak::<f64>::empty(), Peak::<f64>::empty());
+    let (mut a, mut b) = (Peak::<f64>::default(), Peak::<f64>::default());
     (a.position, a.width, b.position, b.width) = (1.0, 2.0, 7.0, 4.0);
     assert_eq!(peak_resolution(&a, &b), Ok(2.0));
     assert_eq!(peak_resolution(&b, &a), Ok(2.0));
@@ -524,14 +529,14 @@ fn f32_follows_f64() {
         .find(|r| r[1] == "all")
         .unwrap();
     let (x, y) = (list(&r[6]), list(&r[7]));
-    let want = find(&x, &y, &PeakLimits::new()).unwrap();
+    let want = find(&x, &y, &PeakLimits::default()).unwrap();
     let (x32, y32): (Vec<f32>, Vec<f32>) = (
         x.iter().map(|v| <f32 as Float>::from_f64(*v)).collect(),
         y.iter().map(|v| <f32 as Float>::from_f64(*v)).collect(),
     );
-    let mut peaks = vec![Peak::<f32>::empty(); x.len()];
+    let mut peaks = vec![Peak::<f32>::default(); x.len()];
     let mut work = vec![0_usize; 2 * x.len()];
-    let n = find_peaks(&x32, &y32, &PeakLimits::new(), &mut peaks, &mut work).unwrap();
+    let n = find_peaks(&x32, &y32, &PeakLimits::default(), &mut peaks, &mut work).unwrap();
     assert_eq!(n, want.len());
     for (p, q) in peaks.iter().zip(&want) {
         assert_eq!(p.index, q.index);

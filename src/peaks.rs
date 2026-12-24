@@ -76,10 +76,10 @@ pub struct Peak<T> {
     pub right_x: T,
 }
 
-impl<T: Float> Peak<T> {
-    /// A peak with all values zero; use it to fill the output slice of [`find_peaks`].
-    #[must_use]
-    pub const fn empty() -> Self {
+/// A peak with all values zero; use `[Peak::default(); n]` to fill the output slice of
+/// [`find_peaks`].
+impl<T: Float> Default for Peak<T> {
+    fn default() -> Self {
         Self {
             index: 0,
             position: T::ZERO,
@@ -110,10 +110,9 @@ pub struct PeakLimits<T> {
     pub width_fraction: T,
 }
 
-impl<T: Float> PeakLimits<T> {
-    /// No limit and the width at half height.
-    #[must_use]
-    pub fn new() -> Self {
+/// No limit and the width at half height.
+impl<T: Float> Default for PeakLimits<T> {
+    fn default() -> Self {
         Self {
             min_height: None,
             min_prominence: None,
@@ -121,12 +120,6 @@ impl<T: Float> PeakLimits<T> {
             min_width: None,
             width_fraction: T::from_f64(0.5),
         }
-    }
-}
-
-impl<T: Float> Default for PeakLimits<T> {
-    fn default() -> Self {
-        Self::new()
     }
 }
 
@@ -343,7 +336,7 @@ fn thin<T: Float>(x: &[T], y: &[T], cand: &[usize], flag: &mut [usize], dist: T)
 }
 
 /// Finds the peaks of a curve and measures them. This is the plain call: pass
-/// `&PeakLimits::new()` for no limit.
+/// `&PeakLimits::default()` for no limit.
 ///
 /// **How it fits:** remove the background first with the functions of [`crate::baseline`];
 /// then measure areas with [`peak_area`]. Read about [Prominence](https://en.wikipedia.org/wiki/Topographic_prominence).
@@ -367,9 +360,9 @@ fn thin<T: Float>(x: &[T], y: &[T], cand: &[usize], flag: &mut [usize], dist: T)
 /// use ricemath_conv::peaks::{Peak, PeakLimits, find_peaks};
 /// let x = [0.0_f64, 1.0, 2.0, 3.0, 4.0];
 /// let y = [0.0, 1.0, 3.0, 1.0, 0.0];
-/// let mut peaks = [Peak::empty(); 4];
+/// let mut peaks = [Peak::default(); 4];
 /// let mut work = [0_usize; 10];
-/// let n = find_peaks(&x, &y, &PeakLimits::new(), &mut peaks, &mut work).unwrap();
+/// let n = find_peaks(&x, &y, &PeakLimits::default(), &mut peaks, &mut work).unwrap();
 /// assert_eq!(n, 1);
 /// assert_eq!((peaks[0].index, peaks[0].height, peaks[0].prominence), (2, 3.0, 3.0));
 /// assert_eq!(peaks[0].width, 1.5);
@@ -633,8 +626,8 @@ fn check_pair<T: Float>(a: &Peak<T>, b: &Peak<T>) -> Result<(), Error> {
 ///
 /// ```
 /// use ricemath_conv::peaks::{Peak, peak_resolution};
-/// let mut a = Peak::<f64>::empty();
-/// let mut b = Peak::<f64>::empty();
+/// let mut a = Peak::<f64>::default();
+/// let mut b = Peak::<f64>::default();
 /// (a.position, a.width, b.position, b.width) = (0.0, 2.0, 4.0, 2.0);
 /// assert_eq!(peak_resolution(&a, &b), Ok(2.0));
 /// ```
@@ -657,8 +650,8 @@ pub fn peak_resolution<T: Float>(a: &Peak<T>, b: &Peak<T>) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_conv::peaks::{Peak, peak_resolution_u};
-/// let mut a = Peak::<f64>::empty();
-/// let mut b = Peak::<f64>::empty();
+/// let mut a = Peak::<f64>::default();
+/// let mut b = Peak::<f64>::default();
 /// (a.position, a.width, b.position, b.width) = (0.0, 2.0, 4.0, 2.0);
 /// let (r, s) = peak_resolution_u(&a, &b, [0.0, 0.0], [0.0, 0.0]).unwrap();
 /// assert_eq!((r, s), (2.0, 0.0));
@@ -730,7 +723,7 @@ fn check_noise<T: Float>(noise: T) -> Result<(), Error> {
 ///
 /// ```
 /// use ricemath_conv::peaks::{Peak, peak_snr};
-/// let mut p = Peak::<f64>::empty();
+/// let mut p = Peak::<f64>::default();
 /// p.prominence = 10.0;
 /// assert_eq!(peak_snr(&p, 2.0), Ok(5.0));
 /// ```
@@ -751,7 +744,7 @@ pub fn peak_snr<T: Float>(peak: &Peak<T>, noise: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_conv::peaks::{Peak, peak_snr_u};
-/// let mut p = Peak::<f64>::empty();
+/// let mut p = Peak::<f64>::default();
 /// p.prominence = 10.0;
 /// assert_eq!(peak_snr_u(&p, 2.0, 1.0, 0.0), Ok((5.0, 0.5)));
 /// ```
