@@ -1609,7 +1609,6 @@ The Rust crate has streaming objects, complex number helpers and number helpers.
 ### `upfirdn_len`
 
 - **In plain words:** Tells you how many samples `upfirdn` writes.
-
 - **Call:**
 
   ```c
@@ -1630,13 +1629,11 @@ printf("code %d, length %zu\n", code, n);
 ```text
 code 0, length 11
 ```
-
 - **Method:** Counts the samples of the upsampled signal, the full filtering and the downsampling.
 
 ### `resample_poly_len`
 
 - **In plain words:** Tells you how many samples the polyphase resampler writes.
-
 - **Call:**
 
   ```c
@@ -1657,13 +1654,11 @@ printf("code %d, length %zu\n", code, n);
 ```text
 code 0, length 15
 ```
-
 - **Method:** The ratio is divided by its greatest common divisor, then the length is rounded up.
 
 ### `kaiser_filter_len`
 
 - **In plain words:** Tells you how many taps the designed low-pass filter has.
-
 - **Call:**
 
   ```c
@@ -1684,13 +1679,11 @@ printf("code %d, taps %zu\n", code, n);
 ```text
 code 0, taps 17
 ```
-
 - **Method:** The filter is odd in length so that it has a centre tap.
 
 ### `savgol_coeffs_work_len`
 
 - **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
-
 - **Call:**
 
   ```c
@@ -1711,13 +1704,11 @@ printf("code %d, work %zu\n", code, n);
 ```text
 code 0, work 23
 ```
-
 - **Method:** The three-term recurrence of discrete orthogonal polynomials keeps the work memory small.
 
 ### `savgol_filter_work_len`
 
 - **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
-
 - **Call:**
 
   ```c
@@ -1738,13 +1729,11 @@ printf("code %d, work %zu\n", code, n);
 ```text
 code 0, work 28
 ```
-
 - **Method:** The work holds the weights and the recurrence terms.
 
 ### `gaussian_kernel_len`
 
 - **In plain words:** Tells you how many taps a Gaussian kernel has.
-
 - **Call:**
 
   ```c
@@ -1765,13 +1754,11 @@ printf("code %d, taps %zu\n", code, n);
 ```text
 code 0, taps 9
 ```
-
 - **Method:** The radius is the cut-off times sigma, rounded up.
 
 ### `upfirdn`
 
 - **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
-
 - **Call:**
 
   ```c
@@ -1798,13 +1785,11 @@ printf("\n");
 ```text
 code 0, 4 values: 1 1 2 2
 ```
-
 - **Method:** Only the filter taps that meet a non-zero sample are summed, so no work is spent on the inserted zeros.
 
 ### `upfirdn_u`
 
 - **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
-
 - **Call:**
 
   ```c
@@ -1829,13 +1814,11 @@ printf("code %d, %zu values, first std %g\n", code, n, os[0]);
 ```text
 code 0, 4 values, first std 0.5
 ```
-
 - **Method:** The variance of each output is the sum of the squared taps times the variance of each sample.
 
 ### `kaiser_lowpass`
 
 - **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
-
 - **Call:**
 
   ```c
@@ -1857,13 +1840,11 @@ printf("code %d, taps %zu, centre %g\n", code, n, h[8]);
 ```text
 code 0, taps 17, centre 1
 ```
-
 - **Method:** A windowed sinc with a Kaiser window; the caller gives `beta`, so no attenuation formula is used.
 
 ### `resample_poly`
 
 - **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
-
 - **Call:**
 
   ```c
@@ -1890,13 +1871,11 @@ printf("\n");
 ```text
 code 0, 6 values: 1 0 2 0 3 0
 ```
-
 - **Method:** Polyphase form: each output sums only the taps that meet a real sample.
 
 ### `resample_poly_u`
 
 - **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
-
 - **Call:**
 
   ```c
@@ -1921,13 +1900,11 @@ printf("code %d, %zu values, first std %g\n", code, n, os[0]);
 ```text
 code 0, 6 values, first std 0.25
 ```
-
 - **Method:** The variance of each output is the sum of the squared taps times the variance of each sample.
 
 ### `resample_poly_kaiser`
 
 - **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
-
 - **Call:**
 
   ```c
@@ -1950,13 +1927,11 @@ printf("code %d, %zu values, %zu filter taps\n", code, n, (size_t)3);
 ```text
 code 0, 3 values, 3 filter taps
 ```
-
 - **Method:** Designs with `rm_conv_kaiser_lowpass`, then runs `rm_conv_resample_poly`.
 
 ### `resample_fourier`
 
 - **In plain words:** Resamples a periodic signal to a new length.
-
 - **Call:**
 
   ```c
@@ -1982,13 +1957,11 @@ printf("\n");
 ```text
 code 0, 4 values: 1 1 1 1
 ```
-
 - **Method:** A direct sum over the kept frequency bins; the cost is `nx * nout`, for any length.
 
 ### `resample_fourier_u`
 
 - **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
-
 - **Call:**
 
   ```c
@@ -2012,13 +1985,11 @@ printf("code %d, %zu values, first std %g\n", code, n, os[0]);
 ```text
 code 0, 4 values, first std 0
 ```
-
 - **Method:** First-order propagation through the same direct sum.
 
 ### `savgol_coeffs`
 
 - **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
-
 - **Call:**
 
   ```c
@@ -2043,13 +2014,11 @@ printf("\n");
 ```text
 code 0, 5 weights: -0.0857143 0.342857 0.485714 0.342857 -0.0857143
 ```
-
 - **Method:** Discrete orthogonal polynomials by a three-term recurrence; no matrix is solved.
 
 ### `savgol_filter`
 
 - **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
-
 - **Call:**
 
   ```c
@@ -2072,13 +2041,11 @@ printf("code %d, %zu values, first %g\n", code, n, out[0]);
 ```text
 code 0, 5 values, first 2
 ```
-
 - **Method:** Each output is the weights times the window; the edge mode supplies the missing samples.
 
 ### `savgol_filter_u`
 
 - **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
-
 - **Call:**
 
   ```c
@@ -2102,13 +2069,11 @@ printf("code %d, %zu values, first std %g\n", code, n, os[0]);
 ```text
 code 0, 5 values, first std 0
 ```
-
 - **Method:** A sample that an edge mode uses twice counts with the sum of its weights.
 
 ### `gaussian_kernel`
 
 - **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
-
 - **Call:**
 
   ```c
@@ -2130,13 +2095,11 @@ printf("code %d, %zu taps, centre %.4f\n", code, n, k[4]);
 ```text
 code 0, 9 taps, centre 0.3989
 ```
-
 - **Method:** Samples the Gaussian and divides by its sum; orders 1 and 2 are sampled, not corrected.
 
 ### `gaussian_filter_1d`
 
 - **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
-
 - **Call:**
 
   ```c
@@ -2159,13 +2122,11 @@ printf("code %d, %zu values, first %.4f\n", code, n, out[0]);
 ```text
 code 0, 5 values, first 3.0000
 ```
-
 - **Method:** The output is the sum of the taps times the samples, with the edge mode supplying the missing ones.
 
 ### `gaussian_filter_1d_u`
 
 - **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
-
 - **Call:**
 
   ```c
@@ -2189,13 +2150,11 @@ printf("code %d, %zu values, first std %g\n", code, n, os[0]);
 ```text
 code 0, 5 values, first std 0
 ```
-
 - **Method:** The variance of each output is the sum of the squared effective weights times the variance of each sample.
 
 ### `gaussian_filter_2d`
 
 - **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
-
 - **Call:**
 
   ```c
@@ -2221,13 +2180,11 @@ printf("code %d, %zu values, first %.4f\n", code, n, out[0]);
 ```text
 code 0, 4 values, first 5.0000
 ```
-
 - **Method:** One 1-D pass along each axis, last axis first.
 
 ### `gaussian_filter_3d`
 
 - **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
-
 - **Call:**
 
   ```c
@@ -2253,7 +2210,6 @@ printf("code %d, %zu values, first %.4f\n", code, n, out[0]);
 ```text
 code 0, 8 values, first 1.0000
 ```
-
 - **Method:** One 1-D pass along each axis, last axis first.
 
 ## Errors
