@@ -189,7 +189,7 @@ fn plateau<T: Float>(y: &[T], m: usize) -> (usize, usize) {
     let h = at(y, m);
     let same = |k: usize| {
         let v = at(y, k);
-        !(v < h) && !(v > h)
+        (v - h).abs() <= T::ZERO
     };
     let mut first = m;
     while first > 0 && same(first - 1) {
@@ -307,9 +307,9 @@ fn candidates<T: Float>(y: &[T], cand: &mut [usize]) -> usize {
 }
 
 fn passes<T: Float>(p: &Peak<T>, lim: &PeakLimits<T>) -> bool {
-    lim.min_height.is_none_or(|v| !(p.height < v))
-        && lim.min_prominence.is_none_or(|v| !(p.prominence < v))
-        && lim.min_width.is_none_or(|v| !(p.width < v))
+    lim.min_height.is_none_or(|v| p.height >= v)
+        && lim.min_prominence.is_none_or(|v| p.prominence >= v)
+        && lim.min_width.is_none_or(|v| p.width >= v)
 }
 
 /// Keeps the highest peaks first and drops the ones nearer than `dist`; flags: 0 open, 1 kept,
@@ -396,7 +396,11 @@ pub fn find_peaks<T: Float>(
     let cand = cand.get(..m).unwrap_or(&[]);
     let flag = flag.get_mut(..m).unwrap_or(&mut []);
     for (c, fl) in cand.iter().zip(flag.iter_mut()) {
-        *fl = if passes(&measure(x, y, *c, f), limits) { 0 } else { 2 };
+        *fl = if passes(&measure(x, y, *c, f), limits) {
+            0
+        } else {
+            2
+        };
     }
     thin(x, y, cand, flag, limits.min_distance.unwrap_or(T::ZERO));
     let count = flag.iter().filter(|v| **v == 1).count();
@@ -442,7 +446,7 @@ fn segment_weights<T: Float>(x: &[T], j: usize, lo: T, hi: T) -> (T, T) {
     }
     let s = if xa > lo { xa } else { lo };
     let t = if xb < hi { xb } else { hi };
-    if !(s < t) {
+    if s >= t {
         return (T::ZERO, T::ZERO);
     }
     let (a, b) = (alpha(xa, xb, s), alpha(xa, xb, t));
@@ -536,12 +540,18 @@ fn area_std<T: Float>(x: &[T], std_y: &[T], lo: T, hi: T, baseline: bool) -> T {
     };
     let mut var = T::ZERO;
     for k in 0..x.len() {
-        let left = k.checked_sub(1).map_or(T::ZERO, |p| segment_weights(x, p, lo, hi).1);
+        let left = k
+            .checked_sub(1)
+            .map_or(T::ZERO, |p| segment_weights(x, p, lo, hi).1);
         let mut w = left + segment_weights(x, k, lo, hi).0;
         if baseline {
             w = w - half * (point(k, jl, al) + point(k, jh, ah));
         }
-        let s = std_y.get(k).or_else(|| std_y.first()).copied().unwrap_or(T::ZERO);
+        let s = std_y
+            .get(k)
+            .or_else(|| std_y.first())
+            .copied()
+            .unwrap_or(T::ZERO);
         var = var + (w * s) * (w * s);
     }
     var.sqrt()
@@ -564,13 +574,7 @@ fn area_std<T: Float>(x: &[T], std_y: &[T], lo: T, hi: T, baseline: bool) -> T {
 /// let (a, s) = peak_area_u(&x, &y, &[1.0], 0.0, 2.0).unwrap();
 /// assert_eq!((a, s), (2.0, 1.0));
 /// ```
-pub fn peak_area_u<T: Float>(
-    x: &[T],
-    y: &[T],
-    std_y: &[T],
-    lo: T,
-    hi: T,
-) -> Result<(T, T), Error> {
+pub fn peak_area_u<T: Float>(x: &[T], y: &[T], std_y: &[T], lo: T, hi: T) -> Result<(T, T), Error> {
     let n = check_area(x, y, lo, hi)?;
     check_std(std_y, n)?;
     Ok((area_value(x, y, lo, hi), area_std(x, std_y, lo, hi, false)))
@@ -607,8 +611,11 @@ pub fn peak_area_baseline_u<T: Float>(
 
 fn check_pair<T: Float>(a: &Peak<T>, b: &Peak<T>) -> Result<(), Error> {
     for (p, name) in [(a, "a"), (b, "b")] {
-        if !(p.width > T::ZERO) || !p.width.is_finite() || !p.position.is_finite() {
-            return Err(invalid(name, "must have a finite position and a width above 0"));
+        if p.width <= T::ZERO || !p.width.is_finite() || !p.position.is_finite() {
+            return Err(invalid(
+                name,
+                "must have a finite position and a width above 0",
+            ));
         }
     }
     Ok(())
