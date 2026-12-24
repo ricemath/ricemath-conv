@@ -71,7 +71,7 @@ def fit(x: list[Fraction], y: list[Fraction], degree: int) -> list[Fraction]:
 
 
 def grid(n: int) -> list[Fraction]:
-    """The axis 0, 1/2, 1, ..."""
+    """Build the axis 0, 1/2, 1, ..."""
     return [Fraction(i, 2) for i in range(n)]
 
 
