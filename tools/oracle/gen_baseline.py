@@ -144,10 +144,26 @@ def asls_rows() -> list[Row]:
     return out
 
 
+def blank_rows() -> list[Row]:
+    """Work lengths, blank subtraction and its uncertainty (x holds the blank curve)."""
+    out = [Row("baseline_asls_work_len", f"w{n}", (n, 0, 0, 0), [], [], [6 * n]) for n in (3, 20)]
+    for c, (n, scale) in enumerate(((6, Fraction(3, 2)), (10, Fraction(1, 4)))):
+        blank = signal(600 + c, n)
+        y = signal(620 + c, n)
+        corrected = [a - scale * b for a, b in zip(y, blank, strict=True)]
+        out.append(Row("baseline_blank", f"b{c}", (scale, 0, 0, 0), blank, y, corrected))
+        sy, sb = Fraction(3, 10), Fraction(1, 5)
+        std = mpmath.sqrt((mpmath.mpf(sy.numerator) / sy.denominator) ** 2
+                          + (mpmath.mpf((scale * sb).numerator)
+                             / (scale * sb).denominator) ** 2)
+        out.append(Row("baseline_blank_u", f"u{c}", (scale, sy, sb, 0), blank, y, [std] * n))
+    return out
+
+
 def all_lines() -> list[str]:
     """Text of every reference row, built at 60 digits."""
     with mpmath.workdps(60):
-        return [r.line() for r in (*range_rows(), *poly_rows(), *asls_rows())]
+        return [r.line() for r in (*range_rows(), *poly_rows(), *asls_rows(), *blank_rows())]
 
 
 if __name__ == "__main__":

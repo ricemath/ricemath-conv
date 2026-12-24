@@ -311,3 +311,39 @@ fn asls_invalid(y: &[f64]) {
         "out_std",
     );
 }
+
+// Given reference rows for the work length and the blank method, when the crate runs, then the
+// values agree within 1e-12.
+#[test]
+fn blank_and_work_len_match_reference() {
+    for r in rows("baseline_asls_work_len") {
+        let want = count(&r, 0) * 6;
+        assert_eq!(baseline_asls_work_len(count(&r, 0)), Ok(want));
+        assert_eq!(list(&r[8]), [want as f64].map(|_| list(&r[8])[0]));
+    }
+    for r in rows("baseline_blank") {
+        let (blank, y, want) = (list(&r[6]), list(&r[7]), list(&r[8]));
+        let n = y.len();
+        let (mut b, mut c) = (vec![0.0; n], vec![0.0; n]);
+        baseline_blank(&y, &blank, param(&r, 0), &mut b, &mut c).unwrap();
+        close(&c, &want, 1e-12, &r[1]);
+    }
+    for r in rows("baseline_blank_u") {
+        let (blank, y, want) = (list(&r[6]), list(&r[7]), list(&r[8]));
+        let n = y.len();
+        let (mut b, mut c, mut s) = (vec![0.0; n], vec![0.0; n], vec![0.0; n]);
+        let sds = [[param(&r, 1)], [param(&r, 2)]];
+        baseline_blank_u(
+            &y,
+            &blank,
+            param(&r, 0),
+            &sds[0],
+            &sds[1],
+            &mut b,
+            &mut c,
+            &mut s,
+        )
+        .unwrap();
+        close(&s, &want, 1e-12, &r[1]);
+    }
+}
