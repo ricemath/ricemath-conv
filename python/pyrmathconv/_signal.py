@@ -29,12 +29,10 @@ def _sizes(values: Sequence[int]) -> Any:
 
 
 def _edge(edge: str | int) -> int:
-    if isinstance(edge, str):
-        if edge not in EDGES:
-            msg = f"edge must be one of {sorted(EDGES)}"
-            raise ValueError(msg)
-        return EDGES[edge]
-    return int(edge)
+    if isinstance(edge, str) and edge not in EDGES:
+        msg = f"edge must be one of {sorted(EDGES)}"
+        raise ValueError(msg)
+    return EDGES[edge] if isinstance(edge, str) else int(edge)
 
 
 def _std(values: float | Sequence[float]) -> list[float]:
@@ -196,9 +194,8 @@ def resample_poly_kaiser_impl(
 def resample_fourier_impl(single: bool, x: Sequence[float], nout: int) -> list[float]:
     """Resample a periodic signal to `nout` samples."""
     out = _buf(nout, single)
-    written = _call(
-        "resample_fourier", single=single, args=[*_v(x, single), *_o(out, nout)]
-    )
+    args = [*_v(x, single), *_o(out, nout)]
+    written = _call("resample_fourier", single=single, args=args)
     return list(out)[:written]
 
 
