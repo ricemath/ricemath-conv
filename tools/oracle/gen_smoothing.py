@@ -37,7 +37,7 @@ def signal(seed: int, n: int) -> list[Fraction]:
 def solve(a: list[list[Fraction]], b: list[Fraction]) -> list[Fraction]:
     """Gauss-Jordan elimination in exact arithmetic."""
     n = len(a)
-    m = [row[:] + [b[i]] for i, row in enumerate(a)]
+    m = [[*row, b[i]] for i, row in enumerate(a)]
     for col in range(n):
         piv = next(r for r in range(col, n) if m[r][col] != 0)
         m[col], m[piv] = m[piv], m[col]
@@ -50,7 +50,7 @@ def solve(a: list[list[Fraction]], b: list[Fraction]) -> list[Fraction]:
 
 
 def sg_weights(window: int, degree: int, deriv: int, delta: Fraction) -> list[Fraction]:
-    """Weights c_j, j = -m..m: row `deriv` of the least-squares solution times deriv!/delta^deriv."""
+    """Give the weights c_j, j = -m..m, of the least-squares fit (row `deriv`, times d!/delta^d)."""
     half = window // 2
     js = range(-half, half + 1)
     gram = [[sum(Fraction(j) ** (k + ell) for j in js) for ell in range(degree + 1)]
@@ -142,18 +142,18 @@ def sg_rows() -> list[Row]:
 
 
 def gauss_kernel(sigma: Fraction, order: int, truncate: Fraction) -> list:
-    """Sampled Gaussian (or derivative) with unit sum of the plain Gaussian."""
+    """Give the sampled Gaussian (or derivative), divided by the sum of the plain Gaussian."""
     s = mpmath.mpf(sigma.numerator) / sigma.denominator
     r = math.ceil(truncate * sigma)
     g = [mpmath.exp(-mpmath.mpf(i) ** 2 / (2 * s**2)) for i in range(-r, r + 1)]
     total = sum(g)
-    poly = {0: lambda i: mpmath.mpf(1), 1: lambda i: -mpmath.mpf(i) / s**2,
-            2: lambda i: mpmath.mpf(i) ** 2 / s**4 - 1 / s**2}[order]
+    poly = [lambda _i: mpmath.mpf(1), lambda i: -mpmath.mpf(i) / s**2,
+            lambda i: mpmath.mpf(i) ** 2 / s**4 - 1 / s**2][order]
     return [poly(i) * v / total for i, v in zip(range(-r, r + 1), g, strict=True)]
 
 
 def num(v: Fraction) -> mpmath.mpf:
-    """A Fraction as an mpmath number."""
+    """Convert a Fraction to an mpmath number."""
     return mpmath.mpf(v.numerator) / v.denominator
 
 
