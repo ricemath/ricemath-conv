@@ -74,12 +74,12 @@ fn sg_run(x: &[f64], spec: &SavgolSpec<f64>, e: Edge) -> Vec<f64> {
 // Given exact rational least-squares weights, when savgol_coeffs runs, then it agrees within 1e-13.
 #[test]
 fn savgol_coefficients_equal_exact_least_squares() {
-    let cases = rows("sg_coeffs");
+    let cases = rows("savgol_coeffs");
     assert!(cases.len() >= 8);
     for c in cases {
         let (w, p, d) = (whole(&c[2]), whole(&c[3]), whole(&c[4]));
         let delta: f64 = c[5].parse().unwrap();
-        let e = list(&c[8]);
+        let e = list(&c[9]);
         let mut got = vec![0.0; w];
         let mut work = vec![0.0; savgol_coeffs_work_len(w, p).unwrap()];
         assert_eq!(
@@ -112,7 +112,7 @@ fn savgol_weights_sum_to_one_or_zero() {
 // Given exact weights and an explicit edge rule, when savgol_filter runs, then it agrees.
 #[test]
 fn savgol_filter_equals_the_explicit_sum_in_each_edge_mode() {
-    let cases = rows("sg_filter");
+    let cases = rows("savgol_filter");
     assert_eq!(cases.len(), 12);
     for c in cases {
         let spec = sg(
@@ -121,7 +121,7 @@ fn savgol_filter_equals_the_explicit_sum_in_each_edge_mode() {
             whole(&c[4]),
             c[5].parse().unwrap(),
         );
-        let (x, e) = (list(&c[7]), list(&c[8]));
+        let (x, e) = (list(&c[7]), list(&c[9]));
         let out = sg_run(&x, &spec, edge(&c[6]));
         close(&out, &e, 1e-12, &c[1]);
         let x32: Vec<f32> = x.iter().map(|v| f32::from_f64(*v)).collect();
@@ -301,11 +301,11 @@ fn kernel_of(sigma: f64, order: usize, truncate: f64) -> Vec<f64> {
 // Given mpmath kernels, when gaussian_kernel runs, then it agrees within 1e-14 and orders 0 sum to 1.
 #[test]
 fn gaussian_kernel_equals_mpmath() {
-    for c in rows("gauss_kernel") {
+    for c in rows("gaussian_kernel") {
         let (sigma, order, truncate): (f64, usize, f64) =
             (c[2].parse().unwrap(), whole(&c[3]), c[4].parse().unwrap());
         let k = kernel_of(sigma, order, truncate);
-        close(&k, &list(&c[8]), 1e-14, &c[1]);
+        close(&k, &list(&c[9]), 1e-14, &c[1]);
         if order == 0 {
             assert!((k.iter().sum::<f64>() - 1.0).abs() < 1e-15, "{}", c[1]);
         }

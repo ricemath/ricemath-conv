@@ -3,13 +3,15 @@
 Shares no code with the crate. Savitzky-Golay weights: the normal equations of the least-squares
 polynomial solved in exact `Fraction` arithmetic; the filter applies them to an explicitly padded
 list of dyadic samples. Gaussian: kernels and filters in mpmath at 60 digits. The edge modes are
-written here as index rules on a plain list.
+written here as index rules on a plain list. Uncertainties: the exact variance of the linear map,
+each source sample counted once with the sum of its weights.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import itertools
 import math
 import pathlib
 import platform
@@ -19,7 +21,8 @@ from fractions import Fraction
 import mpmath
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-COLUMNS = "function\tcase\ta\tb\tc\td\tmode\tx\texpected"
+COLUMNS = "function\tcase\ta\tb\tc\td\tmode\tx\taux\texpected"
+MODES = ("reflect", "nearest", "constant", "periodic")
 
 
 def signal(seed: int, n: int) -> list[Fraction]:
@@ -58,17 +61,32 @@ def sg_weights(window: int, degree: int, deriv: int, delta: Fraction) -> list[Fr
     return [scale * sum(u[k] * Fraction(j) ** k for k in range(degree + 1)) for j in js]
 
 
-def extend(x: list, i: int, mode: str) -> object:
-    """Value of the signal at index i for the edge mode (constant value 0)."""
-    n = len(x)
+def src_index(i: int, n: int, mode: str) -> int | None:
+    """Index of the sample that stands for index i, or None for the constant 0."""
     if mode == "constant":
-        return x[i] if 0 <= i < n else Fraction(0)
+        return i if 0 <= i < n else None
     if mode == "nearest":
-        return x[min(max(i, 0), n - 1)]
+        return min(max(i, 0), n - 1)
     if mode == "periodic":
-        return x[i % n]
+        return i % n
     j = i % (2 * n)  # reflect: d c b a | a b c d | d c b a
-    return x[j] if j < n else x[2 * n - 1 - j]
+    return j if j < n else 2 * n - 1 - j
+
+
+def at(x: list, i: int, mode: str) -> object:
+    """Value of the signal at index i for the edge mode (constant value 0)."""
+    s = src_index(i, len(x), mode)
+    return Fraction(0) if s is None else x[s]
+
+
+def std_of(weights: list, pos: list[int | None], sds: list) -> object:
+    """sqrt(sum_s (W_s sd_s)^2); `pos` is the source index of each weight."""
+    total: dict[int, object] = {}
+    for w, s in zip(weights, pos, strict=True):
+        if s is not None:
+            total[s] = total.get(s, 0) + w
+    return mpmath.sqrt(sum(((num(w) if isinstance(w, Fraction) else w) * num(sds[s])) ** 2
+                           for s, w in total.items()))
 
 
 @dataclass
@@ -80,35 +98,45 @@ class Row:
     params: tuple
     mode: str
     x: list | None
+    aux: str
     expected: list
 
     def line(self) -> str:
         """Tab separated text of the row."""
         def txt(v: object) -> str:
-            return repr(float(v)) if not isinstance(v, str) else v
+            return repr(float(v))
         cols = [self.function, self.case, *(str(p) for p in self.params), self.mode,
-                ",".join(txt(v) for v in self.x) if self.x else "-",
+                ",".join(txt(v) for v in self.x) if self.x else "-", self.aux,
                 ",".join(txt(v) for v in self.expected)]
         return "\t".join(cols)
 
 
 def sg_rows() -> list[Row]:
-    """Savitzky-Golay weights and filters."""
+    """Savitzky-Golay weights, lengths, filters and uncertainties."""
     out: list[Row] = []
     cases = [(5, 2, 0, 1), (5, 2, 1, 1), (7, 3, 2, 1), (9, 4, 0, 1), (11, 2, 1, 2),
              (7, 2, 2, 4), (3, 1, 0, 1), (1, 0, 0, 1), (13, 5, 3, 1), (9, 3, 1, 1)]
     for c, (w, p, d, delta) in enumerate(cases):
         wts = sg_weights(w, p, d, Fraction(delta))
-        out.append(Row("sg_coeffs", f"c{c}", (w, p, d, delta), "-", None, wts))
+        out.append(Row("savgol_coeffs", f"c{c}", (w, p, d, delta), "-", None, "-", wts))
+        out.append(Row("savgol_coeffs_work_len", f"a{c}", (w, p, 0, 0), "-", None, "-",
+                       [w + 6 * (p + 1)]))
+        out.append(Row("savgol_filter_work_len", f"b{c}", (w, p, 0, 0), "-", None, "-",
+                       [2 * w + 6 * (p + 1)]))
     mi = 0
-    for mode in ("reflect", "nearest", "constant", "periodic"):
+    for mode in MODES:
         for w, p, d, delta in [(5, 2, 0, 1), (7, 3, 1, 2), (5, 2, 2, 1)]:
             n = 12 + mi
             x = signal(40 + mi, n)
             wts = sg_weights(w, p, d, Fraction(delta))
             half = w // 2
-            y = [sum(wts[t] * extend(x, i + t - half, mode) for t in range(w)) for i in range(n)]
-            out.append(Row("sg_filter", f"f{mi}", (w, p, d, delta), mode, x, y))
+            y = [sum(wts[t] * at(x, i + t - half, mode) for t in range(w)) for i in range(n)]
+            out.append(Row("savgol_filter", f"f{mi}", (w, p, d, delta), mode, x, "-", y))
+            sds = [Fraction(1 + (k * 3) % 5, 10) for k in range(n)]
+            u = [std_of(wts, [src_index(i + t - half, n, mode) for t in range(w)], sds)
+                 for i in range(n)]
+            aux = ",".join(repr(float(s)) for s in sds)
+            out.append(Row("savgol_filter_u", f"u{mi}", (w, p, d, delta), mode, x, aux, u))
             mi += 1
     return out
 
@@ -124,36 +152,83 @@ def gauss_kernel(sigma: Fraction, order: int, truncate: Fraction) -> list:
     return [poly(i) * v / total for i, v in zip(range(-r, r + 1), g, strict=True)]
 
 
+def num(v: Fraction) -> mpmath.mpf:
+    """A Fraction as an mpmath number."""
+    return mpmath.mpf(v.numerator) / v.denominator
+
+
 def gauss_rows() -> list[Row]:
-    """Gaussian kernels and 1-D filters."""
+    """Gaussian kernels, 1-D filters and their uncertainties."""
     out: list[Row] = []
     cases = [(Fraction(1), 0, Fraction(4)), (Fraction(3, 2), 0, Fraction(3)),
              (Fraction(2), 1, Fraction(4)), (Fraction(1, 2), 2, Fraction(5, 2)),
              (Fraction(5, 2), 2, Fraction(4)), (Fraction(1, 4), 0, Fraction(4))]
     for c, (sig, order, trunc) in enumerate(cases):
-        out.append(Row("gauss_kernel", f"k{c}", (float(sig), order, float(trunc), 0), "-", None,
+        par = (float(sig), order, float(trunc), 0)
+        out.append(Row("gaussian_kernel", f"k{c}", par, "-", None, "-",
                        gauss_kernel(sig, order, trunc)))
+        out.append(Row("gaussian_kernel_len", f"n{c}", par, "-", None, "-",
+                       [2 * math.ceil(trunc * sig) + 1]))
     mi = 0
-    for mode in ("reflect", "nearest", "constant", "periodic"):
+    for mode in MODES:
         for sig, order, trunc in [(Fraction(1), 0, Fraction(3)), (Fraction(3, 2), 1, Fraction(3)),
                                   (Fraction(1), 2, Fraction(4))]:
             n = 9 + mi
             x = signal(90 + mi, n)
             ker = gauss_kernel(sig, order, trunc)
             r = len(ker) // 2
-            y = [sum(ker[t] * mpmath.mpf(extend(x, i + r - t, mode).numerator)
-                     / extend(x, i + r - t, mode).denominator for t in range(len(ker)))
+            par = (float(sig), order, float(trunc), 0)
+            y = [sum(ker[t] * num(at(x, i + r - t, mode)) for t in range(len(ker)))
                  for i in range(n)]
-            out.append(Row("gauss_filter", f"g{mi}", (float(sig), order, float(trunc), 0), mode,
-                           x, y))
+            out.append(Row("gaussian_filter_1d", f"g{mi}", par, mode, x, "-", y))
+            sds = [Fraction(1 + (k * 3) % 5, 10) for k in range(n)]
+            u = [std_of(ker, [src_index(i + r - t, n, mode) for t in range(len(ker))], sds)
+                 for i in range(n)]
+            aux = ",".join(repr(float(s)) for s in sds)
+            out.append(Row("gaussian_filter_1d_u", f"v{mi}", par, mode, x, aux, u))
             mi += 1
+    return out
+
+
+def nd_rows() -> list[Row]:
+    """2-D and 3-D filters as the direct sum with the product kernel (mode in the row)."""
+    out: list[Row] = []
+    specs = [((4, 5), (Fraction(1), Fraction(3, 2)), (0, 1), "reflect"),
+             ((5, 3), (Fraction(1, 2), Fraction(1)), (2, 0), "periodic"),
+             ((3, 4), (Fraction(1), Fraction(1)), (0, 0), "constant"),
+             ((4, 4), (Fraction(3, 4), Fraction(5, 4)), (1, 2), "nearest"),
+             ((2, 3, 4), (Fraction(1), Fraction(1, 2), Fraction(3, 4)), (1, 0, 2), "reflect"),
+             ((3, 2, 3), (Fraction(1, 2), Fraction(1), Fraction(1)), (0, 2, 1), "nearest")]
+    trunc = Fraction(3)
+    for c, (shape, sigmas, orders, mode) in enumerate(specs):
+        x = signal(150 + c, math.prod(shape))
+        kers = [gauss_kernel(s, o, trunc) for s, o in zip(sigmas, orders, strict=True)]
+        y = []
+        for pos in itertools.product(*[range(n) for n in shape]):
+            acc = mpmath.mpf(0)
+            for taps in itertools.product(*[range(len(k)) for k in kers]):
+                wgt, flat, ok = mpmath.mpf(1), 0, True
+                for ax, (p, t) in enumerate(zip(pos, taps, strict=True)):
+                    s = src_index(p + len(kers[ax]) // 2 - t, shape[ax], mode)
+                    if s is None:
+                        ok = False
+                        break
+                    wgt *= kers[ax][t]
+                    flat = flat * shape[ax] + s
+                if ok:
+                    acc += wgt * num(x[flat])
+            y.append(acc)
+        name = "gaussian_filter_2d" if len(shape) == 2 else "gaussian_filter_3d"
+        aux = "|".join([",".join(map(str, shape)), ",".join(repr(float(s)) for s in sigmas),
+                        ",".join(map(str, orders)), repr(float(trunc))])
+        out.append(Row(name, f"d{c}", (0, 0, 0, 0), mode, x, aux, y))
     return out
 
 
 def rows() -> list[str]:
     """Build every line."""
     with mpmath.workdps(60):
-        return [r.line() for r in sg_rows() + gauss_rows()]
+        return [r.line() for r in sg_rows() + gauss_rows() + nd_rows()]
 
 
 if __name__ == "__main__":
