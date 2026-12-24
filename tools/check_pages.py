@@ -13,7 +13,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
-        ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
+        ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
         ("MATLAB and Octave", "docs/matlab.md"),
