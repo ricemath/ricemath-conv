@@ -73,7 +73,7 @@ def at(x: list[Fraction], i: int, mode: str) -> Fraction:
 
 def std_of(weights: list, pos: list[int | None], sds: list) -> float:
     """sqrt(sum_s (W_s sd_s)^2); `pos` is the source index of each weight."""
-    total: dict[int, object] = {}
+    total: dict[int, float] = {}
     for w, s in zip(weights, pos, strict=True):
         if s is not None:
             total[s] = total.get(s, 0) + w
