@@ -88,6 +88,10 @@ func integrationReferenceAPI(t *testing.T) map[string]string {
 	for _, name := range []string{"BaselineTwoRanges", "BaselinePolynomial", "BaselineAslsWorkLen", "BaselineAsls", "BaselineBlank", "BaselineBlankU"} {
 		delete(names, name)
 	}
+	// The same holds for the Rust peak functions.
+	for _, name := range []string{"FindPeaksWorkLen", "FindPeaks", "PeakArea", "PeakAreaBaseline", "PeakAreaU", "PeakAreaBaselineU", "PeakResolution", "PeakResolutionU", "NoiseStd", "PeakSnr", "PeakSnrU"} {
+		delete(names, name)
+	}
 	if len(names) == 0 {
 		t.Fatal("empty reference inventory")
 	}
