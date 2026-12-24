@@ -1,9 +1,0 @@
-- start: inspect state of baseline work (src/, tests, docs) after merge; finish missing pieces, run gate.
-- added functions.md section, expansion note, PLAN, CHANGELOG; running gate
-- added baseline names to PENDING_PORTS in tools/check_pages.py (as smoothing did); rerun gate
-- 2026-12-24T15:08:39Z launcher: no commit for 60 s; 252 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, docs/expansion/baseline-correction-rs.md, docs/pages/functions.md, docs/worker-notes/demand-7bf4714f0a2948bb9ce0dae856bd22ee.md, tools/check_pages.py, tools/oracle/gen_baseline.py.
-- fixed D401 in gen_baseline.py; gate running in background
-- 2026-12-24T15:11:56Z launcher: no commit for 62 s; 448 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, docs/expansion/baseline-correction-rs.md, docs/pages/functions.md, docs/worker-notes/demand-7bf4714f0a2948bb9ce0dae856bd22ee.md, tools/check_pages.py, tools/oracle/gen_baseline.py.
-- 2026-12-24T15:13:04Z launcher: no commit for 64 s; 517 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, docs/expansion/baseline-correction-rs.md, docs/pages/functions.md, docs/worker-notes/demand-7bf4714f0a2948bb9ce0dae856bd22ee.md, tools/check_pages.py, tools/oracle/gen_baseline.py.
-- 2026-12-24T15:14:10Z launcher: no commit for 60 s; 583 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, docs/expansion/baseline-correction-rs.md, docs/pages/functions.md, docs/worker-notes/demand-7bf4714f0a2948bb9ce0dae856bd22ee.md, tools/check_pages.py, tools/oracle/gen_baseline.py.
-- Go integration_test pending list for baseline names; rerun gate
