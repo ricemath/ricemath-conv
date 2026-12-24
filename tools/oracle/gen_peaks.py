@@ -144,8 +144,49 @@ def exact_rows() -> list[Row]:
     for c, (lo, hi) in enumerate(((x[2], x[9]), (Fraction(5, 2), Fraction(37, 3)),
                                   (x[0], x[-1]), (Fraction(29, 4), Fraction(30, 4)))):
         for base in (False, True):
-            out.append(Row("peak_area", f"a{c}{int(base)}", (lo, hi, int(base), 0), x, y,
-                           [area(x, y, lo, hi, base)]))
+            name = "peak_area_baseline" if base else "peak_area"
+            out.append(Row(name, f"a{c}", (lo, hi, 0, 0), x, y, [area(x, y, lo, hi, base)]))
+            sd = Fraction(1, 10)
+            out.append(Row(name + "_u", f"u{c}", (lo, hi, sd, 0), x, y,
+                           [area(x, y, lo, hi, base), area_std(x, y, lo, hi, base, sd)]))
+    return out
+
+
+def area_std(x: list[Fraction], y: list[Fraction], lo: Fraction, hi: Fraction, base: bool,
+             sd: Fraction) -> mpmath.mpf:
+    """Standard deviation of an area: the area is linear, so the change of the area for a unit
+    change of one sample is its exact weight; the variance is the sum of (weight * sd)^2.
+    """
+    whole = area(x, y, lo, hi, base)
+    var = Fraction(0)
+    for k in range(len(y)):
+        bumped = [v + (1 if i == k else 0) for i, v in enumerate(y)]
+        var += ((area(x, bumped, lo, hi, base) - whole) * sd) ** 2
+    return mpmath.sqrt(mpmath.mpf(var.numerator) / var.denominator)
+
+
+def formula_rows() -> list[Row]:
+    """Work length, resolution, noise and signal-to-noise rows from the definitions."""
+    out = [Row("find_peaks_work_len", f"w{n}", (n, 0, 0, 0), [], [], [2 * n]) for n in (1, 9)]
+    sd = [Fraction(1, 10), Fraction(1, 5)]
+    for c, (xa, wa, xb, wb) in enumerate(((1, 2, 7, 4), (Fraction(1, 2), 3, Fraction(13, 2), 1))):
+        res = abs(Fraction(xb) - xa) / ((Fraction(wa) + wb) / 2)
+        out.append(Row("peak_resolution", f"r{c}", (xa, wa, xb, wb), [], [], [res]))
+        w = Fraction(wa) + wb
+        var = (2 / w) ** 2 * (sd[0] ** 2 + sd[1] ** 2) + (res / w) ** 2 * (sd[1] ** 2 + sd[0] ** 2)
+        out.append(Row("peak_resolution_u", f"r{c}", (xa, wa, xb, wb), sd, [sd[1], sd[0]],
+                       [res, mpmath.sqrt(mpmath.mpf(var.numerator) / var.denominator)]))
+    y = [Fraction(v, 4) for v in (3, 9, 4, 1, 7, 2, 5)]
+    mean = sum(y) / len(y)
+    ssq = sum((v - mean) ** 2 for v in y) / (len(y) - 1)
+    out.append(Row("noise_std", "n0", (0, 0, 0, 0), [], y, [mpmath.sqrt(mpmath.mpf(ssq.numerator) / ssq.denominator)]))
+    for c, (prom, noise, sp, sn) in enumerate(((9, 3, Fraction(3, 5), Fraction(3, 10)),
+                                               (Fraction(7, 2), Fraction(1, 4), Fraction(1, 10), Fraction(1, 50)))):
+        r = Fraction(prom) / noise
+        out.append(Row("peak_snr", f"s{c}", (prom, noise, 0, 0), [], [], [r]))
+        var = (sp / noise) ** 2 + (r * sn / noise) ** 2
+        out.append(Row("peak_snr_u", f"s{c}", (prom, noise, sp, sn), [], [],
+                       [r, mpmath.sqrt(mpmath.mpf(var.numerator) / var.denominator)]))
     return out
 
 
@@ -159,13 +200,13 @@ def gauss_rows() -> list[Row]:
     root = sigma * mpmath.sqrt(2)
     full = amp * sigma * mpmath.sqrt(mpmath.pi / 2) * (mpmath.erf((6 - mu) / root)
                                                        - mpmath.erf((-6 - mu) / root))
-    return [Row("gauss", "g0", (0, 0, 0, 0), x, y, [mu, amp, fwhm, full])]
+    return [Row("find_peaks", "gauss", (HALF, NONE, NONE, NONE), x, y, [mu, amp, fwhm, full])]
 
 
 def all_lines() -> list[str]:
     """Text of every reference row."""
     with mpmath.workdps(60):
-        return [r.line() for r in (*exact_rows(), *gauss_rows())]
+        return [r.line() for r in (*exact_rows(), *gauss_rows(), *formula_rows())]
 
 
 if __name__ == "__main__":
