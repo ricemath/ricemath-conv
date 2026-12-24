@@ -13,13 +13,14 @@ import datetime as dt
 import math
 import pathlib
 import platform
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import Any
 
 import mpmath
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-mpmath.mp.dps = 60
 COLUMNS = "function\tcase\tup\tdown\tparam\tx\th\texpected\tscale"
 
 
@@ -64,7 +65,7 @@ def kaiser(up: int, down: int, half: int, beta: float) -> tuple[list, int, int, 
     return h, c, u, d
 
 
-def fourier(x: list[float], m: int) -> list:
+def fourier(x: Sequence[Fraction], m: int) -> list:
     """Sample of the trigonometric interpolant: DFT, rule for the bins of length m, inverse."""
     n = len(x)
     xs = [mpmath.mpf(Fraction(v).numerator) / Fraction(v).denominator for v in x]
@@ -100,7 +101,7 @@ def sds(nx: int, seed: int) -> list[Fraction]:
     return [abs(v) / 4 for v in signal(seed, nx)]
 
 
-def root(terms: list) -> mpmath.mpf:
+def root(terms: list) -> Any:
     """Return the root of the sum of squares."""
     return mpmath.sqrt(sum(t * t for t in terms))
 
@@ -116,7 +117,7 @@ class Row:
     x: list | None
     h: list | None
     e: list
-    scale: object
+    scale: Any
 
     def line(self) -> str:
         """Return the tab-separated line."""
@@ -135,8 +136,9 @@ def upfirdn_rows() -> list[Row]:
         n = -(-((nx - 1) * up + nh) // down)
         rates = (up, down)
         scale = sum(abs(a) for a in x) * sum(abs(b) for b in h)
-        out.append(Row("upfirdn", f"u{c}", rates, "-", x, h, longway(x, h, rates, 0, n), scale))
-        out.append(Row("upfirdn_len", f"l{c}", rates, f"{nx},{nh}", None, None, [n], 1))
+        out.extend((
+            Row("upfirdn", f"u{c}", rates, "-", x, h, longway(x, h, rates, 0, n), scale),
+            Row("upfirdn_len", f"l{c}", rates, f"{nx},{nh}", None, None, [n], 1)))
         sd = sds(nx, 400 + c)
         e2 = [root([h[t * down - i * up] * sd[i] for i in range(nx)
                     if 0 <= t * down - i * up < nh]) for t in range(n)]
@@ -158,11 +160,13 @@ def poly_rows() -> list[Row]:
         sx = sum(abs(a) for a in x)
         param = f"{half},{beta}"
         scale = sx * sum(abs(b) for b in h)
-        out.append(Row("resample_poly_kaiser", f"p{c}", rates, param, x, None,
-                       longway(xm, h, red, delay, n), scale))
-        out.append(Row("kaiser_lowpass", f"k{c}", rates, param, None, None, h, 1))
-        out.append(Row("kaiser_filter_len", f"n{c}", rates, str(half), None, None, [len(h)], 1))
-        out.append(Row("resample_poly_len", f"m{c}", rates, str(nx), None, None, [n], 1))
+        out.extend((
+            Row("resample_poly_kaiser", f"p{c}", rates, param, x, None,
+                longway(xm, h, red, delay, n), scale),
+            Row("kaiser_lowpass", f"k{c}", rates, param, None, None, h, 1)))
+        out.extend((
+            Row("kaiser_filter_len", f"n{c}", rates, str(half), None, None, [len(h)], 1),
+            Row("resample_poly_len", f"m{c}", rates, str(nx), None, None, [n], 1)))
         hf = [mpmath.mpf(float(v)) for v in h]
         scale = sx * sum(abs(b) for b in hf)
         out.append(Row("resample_poly", f"q{c}", rates, "-", x, [float(v) for v in hf],
@@ -192,7 +196,8 @@ def fourier_rows() -> list[Row]:
 
 def rows() -> list[str]:
     """Build every line."""
-    return [r.line() for r in upfirdn_rows() + poly_rows() + fourier_rows()]
+    with mpmath.workdps(60):
+        return [r.line() for r in upfirdn_rows() + poly_rows() + fourier_rows()]
 
 
 if __name__ == "__main__":
