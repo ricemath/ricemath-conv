@@ -1,4 +1,3 @@
-with Ada.Containers;
 with Ada.Strings.Fixed;
 with AUnit.Assertions;
 with Fixture;
@@ -17,7 +16,6 @@ package body Part11_Tests is
    use AUnit.Assertions;
    use Ricemath_Conv;
    use Ricemath_Conv.Modes;
-   use type Ada.Containers.Count_Type;
 
    package RT is new Ricemath_Conv.Real_Types (Long_Float);
    package R is new Ricemath_Conv.Resample (RT);
@@ -141,7 +139,8 @@ package body Part11_Tests is
          Res :=
            R.Kaiser_Filter_Len
              (Whole (Cell (C, 2)), Whole (Cell (C, 3)), Whole (Cell (C, 4)));
-         Assert (Res.Ok and then Res.Value = Whole (Cell (C, 7)), "kaiser len");
+         Assert
+           (Res.Ok and then Res.Value = Whole (Cell (C, 7)), "kaiser len");
       end loop;
       for C of Rows (Resample_File, "resample_poly") loop
          declare
@@ -277,11 +276,15 @@ package body Part11_Tests is
          end;
       end loop;
       for C of Rows (Smoothing_File, "savgol_coeffs_work_len") loop
-         Res := S.Savgol_Coeffs_Work_Len (Whole (Cell (C, 2)), Whole (Cell (C, 3)));
+         Res :=
+           S.Savgol_Coeffs_Work_Len
+             (Whole (Cell (C, 2)), Whole (Cell (C, 3)));
          Assert (Res.Ok and then Res.Value = Whole (Cell (C, 9)), "work len");
       end loop;
       for C of Rows (Smoothing_File, "savgol_filter_work_len") loop
-         Res := S.Savgol_Filter_Work_Len (Whole (Cell (C, 2)), Whole (Cell (C, 3)));
+         Res :=
+           S.Savgol_Filter_Work_Len
+             (Whole (Cell (C, 2)), Whole (Cell (C, 3)));
          Assert (Res.Ok and then Res.Value = Whole (Cell (C, 9)), "work len");
       end loop;
       for C of Rows (Smoothing_File, "savgol_filter") loop
@@ -329,7 +332,8 @@ package body Part11_Tests is
       end loop;
       for C of Rows (Smoothing_File, "gaussian_kernel_len") loop
          Res := S.Gaussian_Kernel_Len (Num (Cell (C, 2)), Num (Cell (C, 4)));
-         Assert (Res.Ok and then Res.Value = Whole (Cell (C, 9)), "kernel len");
+         Assert
+           (Res.Ok and then Res.Value = Whole (Cell (C, 9)), "kernel len");
       end loop;
       for C of Rows (Smoothing_File, "gaussian_filter_1d") loop
          declare
@@ -439,7 +443,7 @@ package body Part11_Tests is
       Is_Invalid (Res, "h");
       R.Kaiser_Lowpass (2, 1, 4, 101.0, K, Res);
       Is_Invalid (Res, "beta");
-      R.Upfirdn_U (Two, One, [1.0, 1.0, 1.0], 1, 1, O, O, Res);
+      R.Upfirdn_U (Two, One, [1.0, 1.0, 1.0], 1, 1, O, K, Res);
       Is_Invalid (Res, "std_dev");
       S.Savgol_Filter
         (Two, (Window => 6, Degree => 3, Deriv => 0, Spacing => 1.0),
