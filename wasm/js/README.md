@@ -1353,7 +1353,7 @@ console.log(m.f64.convolveExact([1, 2, 3], [4, -5]).join(","));
 
 ### `upfirdnLen`
 
-- **In plain words:** Tells you how many samples `upfirdn` gives.
+- **In plain words:** Tells you how many samples `upfirdn` writes.
 
 - **Call:** `m.f64.upfirdnLen(nx, nh, up, down)`. TypeScript: `upfirdnLen(nx: number, nh: number, up: number, down: number): number`
 - **Inputs:**
@@ -1384,7 +1384,7 @@ console.log(m.f64.upfirdnLen(3, 3, 2, 3));
 
 ### `upfirdn`
 
-- **In plain words:** Up-samples, filters and down-samples a signal in one pass.
+- **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
 
 - **Call:** `m.f64.upfirdn(x, h, up, down)`. TypeScript: `upfirdn(x: Samples, h: Samples, up: number, down: number): SampleResult`
 - **Inputs:**
@@ -1416,7 +1416,7 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `upfirdnU`
 
-- **In plain words:** Does `upfirdn` and also gives the uncertainty of each output. The example prints the uncertainties.
+- **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
 
 - **Call:** `m.f64.upfirdnU(x, h, sd, up, down)`. TypeScript: `upfirdnU(x: Samples, h: Samples, sd: Samples, up: number, down: number): WithStdDev`
 - **Inputs:**
@@ -1449,7 +1449,7 @@ console.log(JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6
 
 ### `resamplePolyLen`
 
-- **In plain words:** Tells you how many samples `resamplePoly` gives.
+- **In plain words:** Tells you how many samples the polyphase resampler writes.
 
 - **Call:** `m.f64.resamplePolyLen(nx, up, down)`. TypeScript: `resamplePolyLen(nx: number, up: number, down: number): number`
 - **Inputs:**
@@ -1479,7 +1479,7 @@ console.log(m.f64.resamplePolyLen(10, 3, 2));
 
 ### `kaiserFilterLen`
 
-- **In plain words:** Tells you how many taps `kaiserLowpass` gives.
+- **In plain words:** Tells you how many taps the designed low-pass filter has.
 
 - **Call:** `m.f64.kaiserFilterLen(up, down, halfWidth)`. TypeScript: `kaiserFilterLen(up: number, down: number, halfWidth: number): number`
 - **Inputs:**
@@ -1509,7 +1509,7 @@ console.log(m.f64.kaiserFilterLen(3, 2, 10));
 
 ### `kaiserLowpass`
 
-- **In plain words:** Designs a low-pass filter with a Kaiser window for resampling.
+- **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
 
 - **Call:** `m.f64.kaiserLowpass(up, down, halfWidth, beta)`. TypeScript: `kaiserLowpass(up: number, down: number, halfWidth: number, beta: number): SampleResult`
 - **Inputs:**
@@ -1541,7 +1541,7 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `resamplePoly`
 
-- **In plain words:** Changes the sample rate by the ratio `up / down` with your filter.
+- **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
 
 - **Call:** `m.f64.resamplePoly(x, h, up, down)`. TypeScript: `resamplePoly(x: Samples, h: Samples, up: number, down: number): SampleResult`
 - **Inputs:**
@@ -1573,7 +1573,7 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `resamplePolyU`
 
-- **In plain words:** Does `resamplePoly` and also gives the uncertainty of each output. The example prints the uncertainties.
+- **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
 
 - **Call:** `m.f64.resamplePolyU(x, h, sd, up, down)`. TypeScript: `resamplePolyU(x: Samples, h: Samples, sd: Samples, up: number, down: number): WithStdDev`
 - **Inputs:**
@@ -1606,7 +1606,7 @@ console.log(JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6
 
 ### `resamplePolyKaiser`
 
-- **In plain words:** Changes the sample rate by `up / down` with a Kaiser filter that it designs.
+- **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
 
 - **Call:** `m.f64.resamplePolyKaiser(x, up, down, halfWidth, beta)`. TypeScript: `resamplePolyKaiser(x: Samples, up: number, down: number, halfWidth: number, beta: number): SampleResult`
 - **Inputs:**
@@ -1639,7 +1639,7 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `resampleFourier`
 
-- **In plain words:** Changes a signal to `m` samples by cutting or padding its spectrum.
+- **In plain words:** Resamples a periodic signal to a new length.
 
 - **Call:** `m.f64.resampleFourier(x, m)`. TypeScript: `resampleFourier(x: Samples, m: number): SampleResult`
 - **Inputs:**
@@ -1669,7 +1669,7 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `resampleFourierU`
 
-- **In plain words:** Does `resampleFourier` and also gives the uncertainty of each output. The example prints the uncertainties.
+- **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
 
 - **Call:** `m.f64.resampleFourierU(x, sd, m)`. TypeScript: `resampleFourierU(x: Samples, sd: Samples, m: number): WithStdDev`
 - **Inputs:**
@@ -1700,7 +1700,7 @@ console.log(JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6
 
 ### `savgolCoeffsWorkLen`
 
-- **In plain words:** Tells you the work length for `savgolCoeffs`.
+- **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
 
 - **Call:** `m.f64.savgolCoeffsWorkLen(window, degree)`. TypeScript: `savgolCoeffsWorkLen(window: number, degree: number): number`
 - **Inputs:**
@@ -1729,7 +1729,7 @@ console.log(m.f64.savgolCoeffsWorkLen(5, 2));
 
 ### `savgolFilterWorkLen`
 
-- **In plain words:** Tells you the work length for `savgolFilter`.
+- **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
 
 - **Call:** `m.f64.savgolFilterWorkLen(window, degree)`. TypeScript: `savgolFilterWorkLen(window: number, degree: number): number`
 - **Inputs:**
@@ -1758,7 +1758,7 @@ console.log(m.f64.savgolFilterWorkLen(5, 2));
 
 ### `savgolCoeffs`
 
-- **In plain words:** Gives the Savitzky-Golay weights for smoothing or for a derivative.
+- **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
 
 - **Call:** `m.f64.savgolCoeffs(window, degree, deriv, delta)`. TypeScript: `savgolCoeffs(window: number, degree: number, deriv: number, delta: number): SampleResult`
 - **Inputs:**
@@ -1790,7 +1790,7 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `savgolFilter`
 
-- **In plain words:** Smooths a signal, or takes its derivative, with a Savitzky-Golay filter.
+- **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
 
 - **Call:** `m.f64.savgolFilter(x, window, degree, deriv, delta, edge, cval)`. TypeScript: `savgolFilter(x: Samples, window: number, degree: number, deriv: number, delta: number, edge: number, cval: number): SampleResult`
 - **Inputs:**
@@ -1825,7 +1825,7 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `savgolFilterU`
 
-- **In plain words:** Does `savgolFilter` and also gives the uncertainty of each output. The example prints the uncertainties.
+- **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
 
 - **Call:** `m.f64.savgolFilterU(x, sd, window, degree, deriv, delta, edge, cval)`. TypeScript: `savgolFilterU(x: Samples, sd: Samples, window: number, degree: number, deriv: number, delta: number, edge: number, cval: number): WithStdDev`
 - **Inputs:**
@@ -1861,7 +1861,7 @@ console.log(JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6
 
 ### `gaussianKernelLen`
 
-- **In plain words:** Tells you how many taps `gaussianKernel` gives.
+- **In plain words:** Tells you how many taps a Gaussian kernel has.
 
 - **Call:** `m.f64.gaussianKernelLen(sigma, truncate)`. TypeScript: `gaussianKernelLen(sigma: number, truncate: number): number`
 - **Inputs:**
@@ -1890,7 +1890,7 @@ console.log(m.f64.gaussianKernelLen(1, 4));
 
 ### `gaussianKernel`
 
-- **In plain words:** Gives the weights of a Gaussian filter or of its first or second derivative.
+- **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
 
 - **Call:** `m.f64.gaussianKernel(sigma, order, truncate)`. TypeScript: `gaussianKernel(sigma: number, order: number, truncate: number): SampleResult`
 - **Inputs:**
@@ -1921,7 +1921,7 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `gaussianFilter1d`
 
-- **In plain words:** Smooths a signal with a Gaussian filter.
+- **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
 
 - **Call:** `m.f64.gaussianFilter1d(x, sigma, order, truncate, edge, cval)`. TypeScript: `gaussianFilter1d(x: Samples, sigma: number, order: number, truncate: number, edge: number, cval: number): SampleResult`
 - **Inputs:**
@@ -1955,7 +1955,7 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `gaussianFilter1dU`
 
-- **In plain words:** Does `gaussianFilter1d` and also gives the uncertainty of each output. The example prints the uncertainties.
+- **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
 
 - **Call:** `m.f64.gaussianFilter1dU(x, sd, sigma, order, truncate, edge, cval)`. TypeScript: `gaussianFilter1dU(x: Samples, sd: Samples, sigma: number, order: number, truncate: number, edge: number, cval: number): WithStdDev`
 - **Inputs:**
@@ -1990,7 +1990,7 @@ console.log(JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6
 
 ### `gaussianFilter2d`
 
-- **In plain words:** Smooths a grid with a Gaussian filter along each axis.
+- **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
 
 - **Call:** `m.f64.gaussianFilter2d(x, rows, cols, sigma0, sigma1, order0, order1, truncate, edge, cval)`. TypeScript: `gaussianFilter2d(x: Samples, rows: number, cols: number, sigma0: number, sigma1: number, order0: number, order1: number, truncate: number, edge: number, cval: number): SampleResult`
 - **Inputs:**
@@ -2028,7 +2028,7 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `gaussianFilter3d`
 
-- **In plain words:** Smooths a block with a Gaussian filter along each axis.
+- **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
 
 - **Call:** `m.f64.gaussianFilter3d(x, d0, d1, d2, sigma0, sigma1, sigma2, order0, order1, order2, truncate, edge, cval)`. TypeScript: `gaussianFilter3d(x: Samples, d0: number, d1: number, d2: number, sigma0: number, sigma1: number, sigma2: number, order0: number, order1: number, order2: number, truncate: number, edge: number, cval: number): SampleResult`
 - **Inputs:**

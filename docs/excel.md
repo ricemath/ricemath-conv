@@ -1945,7 +1945,7 @@ Printed:
 
 ### `upfirdn_len`
 
-**In plain words:** Tells you how many samples `upfirdn` gives.
+**In plain words:** Tells you how many samples `upfirdn` writes.
 
 **Call:** `=CONV.UPFIRDN_LEN(nx,nh,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -1978,7 +1978,7 @@ Printed:
 
 ### `upfirdn`
 
-**In plain words:** Up-samples, filters and down-samples a signal in one pass.
+**In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
 
 **Call:** `=CONV.UPFIRDN(x,h,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2011,7 +2011,7 @@ Printed:
 
 ### `upfirdn_u`
 
-**In plain words:** Does `upfirdn` and also gives the uncertainty of each output.
+**In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
 
 **Call:** `=CONV.UPFIRDN_U(x,h,std_dev,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2045,7 +2045,7 @@ Printed:
 
 ### `resample_poly_len`
 
-**In plain words:** Tells you how many samples `resamplePoly` gives.
+**In plain words:** Tells you how many samples the polyphase resampler writes.
 
 **Call:** `=CONV.RESAMPLE_POLY_LEN(nx,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2077,7 +2077,7 @@ Printed:
 
 ### `kaiser_filter_len`
 
-**In plain words:** Tells you how many taps `kaiserLowpass` gives.
+**In plain words:** Tells you how many taps the designed low-pass filter has.
 
 **Call:** `=CONV.KAISER_FILTER_LEN(up,down,halfWidth)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2109,7 +2109,7 @@ Printed:
 
 ### `kaiser_lowpass`
 
-**In plain words:** Designs a low-pass filter with a Kaiser window for resampling.
+**In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
 
 **Call:** `=CONV.KAISER_LOWPASS(up,down,halfWidth,beta)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2142,7 +2142,7 @@ Printed:
 
 ### `resample_poly`
 
-**In plain words:** Changes the sample rate by the ratio `up / down` with your filter.
+**In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
 
 **Call:** `=CONV.RESAMPLE_POLY(x,h,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2175,7 +2175,7 @@ Printed:
 
 ### `resample_poly_u`
 
-**In plain words:** Does `resamplePoly` and also gives the uncertainty of each output.
+**In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
 
 **Call:** `=CONV.RESAMPLE_POLY_U(x,h,std_dev,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2209,7 +2209,7 @@ Printed:
 
 ### `resample_poly_kaiser`
 
-**In plain words:** Changes the sample rate by `up / down` with a Kaiser filter that it designs.
+**In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
 
 **Call:** `=CONV.RESAMPLE_POLY_KAISER(x,up,down,halfWidth,beta)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2243,7 +2243,7 @@ Printed:
 
 ### `resample_fourier`
 
-**In plain words:** Changes a signal to `m` samples by cutting or padding its spectrum.
+**In plain words:** Resamples a periodic signal to a new length.
 
 **Call:** `=CONV.RESAMPLE_FOURIER(x,m)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2274,7 +2274,7 @@ Printed:
 
 ### `resample_fourier_u`
 
-**In plain words:** Does `resampleFourier` and also gives the uncertainty of each output.
+**In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
 
 **Call:** `=CONV.RESAMPLE_FOURIER_U(x,std_dev,m)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2306,7 +2306,7 @@ Printed:
 
 ### `savgol_coeffs_work_len`
 
-**In plain words:** Tells you the work length for `savgolCoeffs`.
+**In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
 
 **Call:** `=CONV.SAVGOL_COEFFS_WORK_LEN(window,degree)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2337,7 +2337,7 @@ Printed:
 
 ### `savgol_filter_work_len`
 
-**In plain words:** Tells you the work length for `savgolFilter`.
+**In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
 
 **Call:** `=CONV.SAVGOL_FILTER_WORK_LEN(window,degree)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2368,7 +2368,7 @@ Printed:
 
 ### `savgol_coeffs`
 
-**In plain words:** Gives the Savitzky-Golay weights for smoothing or for a derivative.
+**In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
 
 **Call:** `=CONV.SAVGOL_COEFFS(window,degree,deriv,delta)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2401,7 +2401,7 @@ Printed:
 
 ### `savgol_filter`
 
-**In plain words:** Smooths a signal, or takes its derivative, with a Savitzky-Golay filter.
+**In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
 
 **Call:** `=CONV.SAVGOL_FILTER(x,window,degree,deriv,delta,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2437,7 +2437,7 @@ Printed:
 
 ### `savgol_filter_u`
 
-**In plain words:** Does `savgolFilter` and also gives the uncertainty of each output.
+**In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
 
 **Call:** `=CONV.SAVGOL_FILTER_U(x,std_dev,window,degree,deriv,delta,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2474,7 +2474,7 @@ Printed:
 
 ### `gaussian_kernel_len`
 
-**In plain words:** Tells you how many taps `gaussianKernel` gives.
+**In plain words:** Tells you how many taps a Gaussian kernel has.
 
 **Call:** `=CONV.GAUSSIAN_KERNEL_LEN(sigma,truncate)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2505,7 +2505,7 @@ Printed:
 
 ### `gaussian_kernel`
 
-**In plain words:** Gives the weights of a Gaussian filter or of its first or second derivative.
+**In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
 
 **Call:** `=CONV.GAUSSIAN_KERNEL(sigma,order,truncate)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2537,7 +2537,7 @@ Printed:
 
 ### `gaussian_filter_1d`
 
-**In plain words:** Smooths a signal with a Gaussian filter.
+**In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
 
 **Call:** `=CONV.GAUSSIAN_FILTER_1D(x,sigma,order,truncate,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2572,7 +2572,7 @@ Printed:
 
 ### `gaussian_filter_1d_u`
 
-**In plain words:** Does `gaussianFilter1d` and also gives the uncertainty of each output.
+**In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
 
 **Call:** `=CONV.GAUSSIAN_FILTER_1D_U(x,std_dev,sigma,order,truncate,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2608,7 +2608,7 @@ Printed:
 
 ### `gaussian_filter_2d`
 
-**In plain words:** Smooths a grid with a Gaussian filter along each axis.
+**In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
 
 **Call:** `=CONV.GAUSSIAN_FILTER_2D(x,rows,cols,sigma0,sigma1,order0,order1,truncate,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
@@ -2647,7 +2647,7 @@ Printed:
 
 ### `gaussian_filter_3d`
 
-**In plain words:** Smooths a block with a Gaussian filter along each axis.
+**In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
 
 **Call:** `=CONV.GAUSSIAN_FILTER_3D(x,d0,d1,d2,sigma0,sigma1,sigma2,order0,order1,order2,truncate,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
 
