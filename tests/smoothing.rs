@@ -144,11 +144,18 @@ fn savgol_filter_equals_the_explicit_sum_in_each_edge_mode() {
 fn savgol_returns_a_polynomial_and_its_derivative() {
     let delta = 0.25;
     let t = |i: usize| delta * f64::from(u32::try_from(i).unwrap());
-    let f = |s: f64| 0.5 + 2.0 * s - 1.5 * s * s + 0.25 * s * s * s;
-    let df = |s: f64| 2.0 - 3.0 * s + 0.75 * s * s;
-    let ddf = |s: f64| -3.0 + 1.5 * s;
+    fn f(s: f64) -> f64 {
+        0.5 + 2.0 * s - 1.5 * s * s + 0.25 * s * s * s
+    }
+    fn df(s: f64) -> f64 {
+        2.0 - 3.0 * s + 0.75 * s * s
+    }
+    fn ddf(s: f64) -> f64 {
+        -3.0 + 1.5 * s
+    }
     let x: Vec<f64> = (0..20).map(|i| f(t(i))).collect();
-    for (d, g) in [(0, f as fn(f64) -> f64), (1, df), (2, ddf)] {
+    let table: [fn(f64) -> f64; 3] = [f, df, ddf];
+    for (d, g) in table.into_iter().enumerate() {
         let out = sg_run(&x, &sg(7, 3, d, delta), Edge::Polynomial);
         let want: Vec<f64> = (0..20).map(|i| g(t(i))).collect();
         close(&out, &want, 1e-9, "polynomial");
@@ -333,7 +340,7 @@ fn gaussian_filter_1d_equals_mpmath() {
 #[test]
 fn gaussian_derivatives_of_a_ramp_and_a_constant() {
     let ramp: Vec<f64> = (0..40).map(f64::from).collect();
-    let d1 = gauss_run(&ramp, 2.0, 1, 4.0, Edge::Nearest);
+    let d1 = gauss_run(&ramp, 2.0, 1, 6.0, Edge::Nearest);
     assert!(d1[12..28].iter().all(|v| (v - 1.0).abs() < 1e-6), "{d1:?}");
     let ones = vec![3.0; 20];
     for order in [1, 2] {

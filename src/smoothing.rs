@@ -173,7 +173,8 @@ fn next_row(cur: &[f64], prev: &[f64], b: f64, q: f64, out: &mut [f64]) {
 /// Fills `dk[k] = P_k^(d)(q)` for every `k`. `rows` holds three rows of `d + 1` values.
 fn derivs(beta: &[f64], d: usize, q: f64, dk: &mut [f64], rows: &mut [f64]) {
     let (r0, rest) = rows.split_at_mut(d + 1);
-    let (r1, r2) = rest.split_at_mut(d + 1);
+    let (r1, rest) = rest.split_at_mut(d + 1);
+    let (r2, _) = rest.split_at_mut(d + 1);
     r0.fill(0.0);
     r1.fill(0.0);
     if let Some(v) = r1.first_mut() {
