@@ -84,6 +84,10 @@ func integrationReferenceAPI(t *testing.T) map[string]string {
 	for _, name := range []string{"SavgolCoeffsWorkLen", "SavgolFilterWorkLen", "SavgolCoeffs", "SavgolFilter", "SavgolFilterU", "GaussianKernelLen", "GaussianKernel", "GaussianFilter1d", "GaussianFilter1dU", "GaussianFilter2d", "GaussianFilter3d"} {
 		delete(names, name)
 	}
+	// The same holds for the Rust baseline functions.
+	for _, name := range []string{"BaselineTwoRanges", "BaselinePolynomial", "BaselineAslsWorkLen", "BaselineAsls", "BaselineBlank", "BaselineBlankU"} {
+		delete(names, name)
+	}
 	if len(names) == 0 {
 		t.Fatal("empty reference inventory")
 	}

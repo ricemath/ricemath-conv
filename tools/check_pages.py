@@ -44,6 +44,8 @@ PENDING_PORTS = [
     "savgol_coeffs_work_len", "savgol_filter_work_len", "savgol_coeffs", "savgol_filter",
     "savgol_filter_u", "gaussian_kernel_len", "gaussian_kernel", "gaussian_filter_1d",
     "gaussian_filter_1d_u", "gaussian_filter_2d", "gaussian_filter_3d",
+    "baseline_two_ranges", "baseline_polynomial", "baseline_asls_work_len", "baseline_asls",
+    "baseline_blank", "baseline_blank_u",
 ]
 
 

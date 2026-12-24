@@ -12,6 +12,7 @@ Go is not released: `go get` does not work yet.
 ## Unreleased
 
 - Resampling and smoothing functions (`upfirdn`, `resample_poly`, `resample_fourier`, `savgol_filter`, `gaussian_filter_1d`, 2d and 3d, with their `_u` forms and length helpers) are now in the C library, C#, Java and Python (ctypes), for `double` and `float`.
+- New `baseline` module (Rust only): baseline by two ranges, clipped polynomial, penalized least squares with asymmetric weights, and blank subtraction with a `_u` form; no change to present functions.
 
 - New `smoothing` module (Rust only): Savitzky-Golay weights and filter (edge modes reflect, nearest, constant, periodic and polynomial fit), Gaussian filters in 1, 2 and 3 dimensions with derivative orders 0 to 2, and `_u` forms for the 1-D filters; no change to present functions.
 
