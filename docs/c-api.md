@@ -1738,7 +1738,7 @@ code 0, work 28
 
 ### `gaussian_kernel_len`
 
-- **In plain words:** Tells you how many taps `rm_conv_gaussian_kernel` writes for a width and a cut-off.
+- **In plain words:** Tells you how many taps a Gaussian kernel has.
 - **Call:**
 
   ```c
@@ -1764,7 +1764,7 @@ code 0, taps 9
 
 ### `upfirdn`
 
-- **In plain words:** Raises the sample rate by `up`, filters, then lowers it by `down`. Use it when you already have the filter.
+- **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
 - **Call:**
 
   ```c
@@ -1796,7 +1796,7 @@ code 0, 4 values: 1 1 2 2
 
 ### `upfirdn_u`
 
-- **In plain words:** Does what `rm_conv_upfirdn` does and also gives the standard uncertainty of each output.
+- **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
 - **Call:**
 
   ```c
@@ -1826,7 +1826,7 @@ code 0, 4 values, first std 0.5
 
 ### `kaiser_lowpass`
 
-- **In plain words:** Designs a low-pass filter for resampling by `up/down`. Pass the result to `rm_conv_resample_poly`.
+- **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
 - **Call:**
 
   ```c
@@ -1853,7 +1853,7 @@ code 0, taps 17, centre 1
 
 ### `resample_poly`
 
-- **In plain words:** Changes the sample rate by the ratio `up/down` with a filter that you give.
+- **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
 - **Call:**
 
   ```c
@@ -1885,7 +1885,7 @@ code 0, 6 values: 1 0 2 0 3 0
 
 ### `resample_poly_u`
 
-- **In plain words:** Does what `rm_conv_resample_poly` does and also gives the standard uncertainty of each output.
+- **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
 - **Call:**
 
   ```c
@@ -1915,7 +1915,7 @@ code 0, 6 values, first std 0.25
 
 ### `resample_poly_kaiser`
 
-- **In plain words:** Changes the sample rate by `up/down` and designs the filter for you. Start here when you have no filter.
+- **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
 - **Call:**
 
   ```c
@@ -1943,7 +1943,7 @@ code 0, 3 values, 3 filter taps
 
 ### `resample_fourier`
 
-- **In plain words:** Changes a signal to the number of samples that `out` holds, by cutting or padding its spectrum.
+- **In plain words:** Resamples a periodic signal to a new length.
 - **Call:**
 
   ```c
@@ -1974,7 +1974,7 @@ code 0, 4 values: 1 1 1 1
 
 ### `resample_fourier_u`
 
-- **In plain words:** Does what `rm_conv_resample_fourier` does and also gives the standard uncertainty of each output.
+- **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
 - **Call:**
 
   ```c
@@ -2003,7 +2003,7 @@ code 0, 4 values, first std 0
 
 ### `savgol_coeffs`
 
-- **In plain words:** Gives the Savitzky-Golay weights for smoothing or for a derivative. Use them with `rm_conv_convolve` or look at them.
+- **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
 - **Call:**
 
   ```c
@@ -2033,7 +2033,7 @@ code 0, 5 weights: -0.0857143 0.342857 0.485714 0.342857 -0.0857143
 
 ### `savgol_filter`
 
-- **In plain words:** Smooths a signal, or takes its derivative, by fitting a polynomial in a sliding window.
+- **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
 - **Call:**
 
   ```c
@@ -2061,7 +2061,7 @@ code 0, 5 values, first 2
 
 ### `savgol_filter_u`
 
-- **In plain words:** Does what `rm_conv_savgol_filter` does and also gives the standard uncertainty of each output.
+- **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
 - **Call:**
 
   ```c
@@ -2090,7 +2090,7 @@ code 0, 5 values, first std 0
 
 ### `gaussian_kernel`
 
-- **In plain words:** Gives the taps of a Gaussian filter, or of its first or second derivative.
+- **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
 - **Call:**
 
   ```c
