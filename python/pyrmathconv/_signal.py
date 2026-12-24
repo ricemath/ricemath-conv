@@ -70,16 +70,11 @@ def _z(*values: int) -> list[Any]:
     return [ctypes.c_size_t(value) for value in values]
 
 
-def _n(value: int) -> Any:
-    return ctypes.c_size_t(value)
+_n = ctypes.c_size_t
 
 
 def _buf(count: int, single: bool) -> Any:
     return (_sample(single=single) * count)()
-
-
-def _work(count: int) -> Any:
-    return (ctypes.c_double * count)()
 
 
 def upfirdn_len_impl(single: bool, nx: int, nh: int, up: int, down: int) -> int:
@@ -113,7 +108,6 @@ def upfirdn_u_impl(
     """As `upfirdn`, with the standard uncertainty of each output."""
     count = upfirdn_len_impl(single, len(x), len(h), up, down)
     out, out_std = _buf(count, single), _buf(count, single)
-    sd = _std(std_dev)
     written = _call(
         "upfirdn_u",
         single=single,
@@ -121,7 +115,7 @@ def upfirdn_u_impl(
             *_v(x, single),
             *_v(h, single),
             *_z(up, down),
-            *_v(sd, single),
+            *_v(_std(std_dev), single),
             *_o(out, count),
             *_o(out_std, count),
         ],
@@ -178,7 +172,6 @@ def resample_poly_u_impl(
     """As `resample_poly`, with the standard uncertainty of each output."""
     count = resample_poly_len_impl(single, len(x), up, down)
     out, out_std = _buf(count, single), _buf(count, single)
-    sd = _std(std_dev)
     written = _call(
         "resample_poly_u",
         single=single,
@@ -186,7 +179,7 @@ def resample_poly_u_impl(
             *_v(x, single),
             *_z(up, down),
             *_v(h, single),
-            *_v(sd, single),
+            *_v(_std(std_dev), single),
             *_o(out, count),
             *_o(out_std, count),
         ],
@@ -229,11 +222,10 @@ def resample_fourier_u_impl(
 ) -> tuple[list[float], list[float]]:
     """As `resample_fourier`, with the standard uncertainty of each output."""
     out, out_std = _buf(nout, single), _buf(nout, single)
-    sd = _std(std_dev)
     written = _call(
         "resample_fourier_u",
         single=single,
-        args=[*_v(x, single), *_v(sd, single), *_o(out, nout), *_o(out_std, nout)],
+        args=[*_v(x, single), *_v(_std(std_dev), single), *_o(out, nout), *_o(out_std, nout)],
     )
     return list(out)[:written], list(out_std)[:written]
 
@@ -253,7 +245,7 @@ def savgol_coeffs_impl(
 ) -> list[float]:
     """The Savitzky-Golay weights."""
     nwork = savgol_coeffs_work_len_impl(single, window, degree)
-    coeffs, work = _buf(window, single), _work(nwork)
+    coeffs, work = _buf(window, single), (ctypes.c_double * nwork)()
     written = _call(
         "savgol_coeffs",
         single=single,
@@ -279,7 +271,7 @@ def savgol_filter_impl(
 ) -> list[float]:
     """Smooth, or differentiate, a signal."""
     nwork = savgol_filter_work_len_impl(single, window, degree)
-    out, work = _buf(len(x), single), _work(nwork)
+    out, work = _buf(len(x), single), (ctypes.c_double * nwork)()
     written = _call(
         "savgol_filter",
         single=single,
@@ -310,7 +302,7 @@ def savgol_filter_u_impl(
     """As `savgol_filter`, with the standard uncertainty of each output."""
     nwork = savgol_filter_work_len_impl(single, window, degree)
     out, out_std = _buf(len(x), single), _buf(len(x), single)
-    work, sd = _work(nwork), _std(std_dev)
+    work = (ctypes.c_double * nwork)()
     written = _call(
         "savgol_filter_u",
         single=single,
@@ -320,7 +312,7 @@ def savgol_filter_u_impl(
             _num(delta, single),
             ctypes.c_int32(_edge(edge)),
             _num(cval, single),
-            *_v(sd, single),
+            *_v(_std(std_dev), single),
             *_o(out, len(x)),
             *_o(out_std, len(x)),
             *_o(work, nwork),
@@ -400,7 +392,6 @@ def gaussian_filter_1d_u_impl(
     klen = gaussian_kernel_len_impl(single, sigma, truncate)
     kernel = _buf(klen, single)
     out, out_std = _buf(len(x), single), _buf(len(x), single)
-    sd = _std(std_dev)
     written = _call(
         "gaussian_filter_1d_u",
         single=single,
@@ -411,7 +402,7 @@ def gaussian_filter_1d_u_impl(
             _num(truncate, single),
             ctypes.c_int32(_edge(edge)),
             _num(cval, single),
-            *_v(sd, single),
+            *_v(_std(std_dev), single),
             *_o(kernel, klen),
             *_o(out, len(x)),
             *_o(out_std, len(x)),
@@ -524,12 +515,8 @@ def _pair(impl: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
 
     sig = inspect.signature(impl)
     new_sig = sig.replace(parameters=list(sig.parameters.values())[1:])
-    for key, value in (
-        ("__signature__", new_sig),
-        ("__name__", name),
-        ("__qualname__", name),
-    ):
-        setattr(call, key, value)
+    call.__dict__["__signature__"] = new_sig
+    call.__name__ = call.__qualname__ = name
     call.__doc__ = impl.__doc__
     return call
 
