@@ -24,6 +24,7 @@ MODULES = [
     "wiener",
     "resample",
     "smoothing",
+    "baseline",
     "auto",
 ]
 KEYS = [

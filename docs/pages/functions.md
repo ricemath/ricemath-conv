@@ -2221,6 +2221,145 @@ These functions are in `ricemath_conv::smoothing`, use real samples (`f32`, `f64
 
 **Example:** A volume of twos stays twos with `Edge::Reflect` (doc example).
 
+## Remove a baseline
+
+These functions are in `ricemath_conv::baseline`, use real samples (`f32`, `f64`) and allocate nothing. Each gives the baseline and the corrected curve (`corrected = y - baseline`). You give every tuning value. **A baseline choice changes the peak area:** report the method and its values with the area, and compare areas only when the baseline was the same. Start with the plain call, `baseline_two_ranges` or `baseline_blank`, and add options after it.
+
+### baseline_two_ranges
+
+**In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+**More detail:** The line is the least-squares line through the points of both ranges; see [linear least squares](https://en.wikipedia.org/wiki/Linear_least_squares). A curve that is a straight line is corrected to zero, up to rounding.
+
+**How it fits:** [baseline_polynomial](#baseline_polynomial) bends the baseline. [baseline_blank](#baseline_blank) uses a measured curve.
+
+**Inputs:**
+
+- `x`, `y`: axis and curve, same length, not empty, finite.
+- `left`, `right`: `[low, high]` ranges of `x`, ends included, `low <= high`. Together they need at least 2 points with two different `x`.
+- `baseline`, `corrected`: outputs, at least `x.len()` long.
+
+**Result:** Returns `x.len()`. The unit of both outputs is the unit of `y`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `y`, `left`, `right`, `baseline`, `corrected`).
+
+**Method:** Normal equations of a line, `s = Sxy / Sxx`.
+
+**Example:** `y = 1 + x` with a peak at `x = 2` and ranges `[0, 1]` and `[3, 5]` gives `corrected[2] = 6` (doc example).
+
+### baseline_polynomial
+
+**In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+**More detail:** The fit uses the Chebyshev basis of a [polynomial](https://en.wikipedia.org/wiki/Chebyshev_polynomials). After each fit the curve is clipped to the fit, so peaks pull less; the fit and the clip repeat `clips` times. A polynomial background of the same degree with no peak is returned up to rounding.
+
+**How it fits:** [baseline_asls](#baseline_asls) suits a curved background of unknown shape.
+
+**Inputs:**
+
+- `x`, `y`: axis and curve, same length, not empty, finite.
+- `degree`: 0 to 8 and less than `x.len()`.
+- `clips`: number of clip rounds, 0 for a plain fit.
+- `baseline`, `corrected`: outputs, at least `x.len()` long.
+
+**Result:** Returns `x.len()`. The unit of both outputs is the unit of `y`.
+
+**It fails when:** An argument is not valid (`x`, `y`, `degree`, `baseline`, `corrected`), or the fit has no value (`NoValue`).
+
+**Method:** Normal equations in `f64`, solved in place.
+
+**Example:** `y = 1 + 2 x + 0.5 x^2` with `degree = 2` and `clips = 3` gives a corrected curve of zero (tested).
+
+### baseline_asls_work_len
+
+**In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+**More detail:** The count is `6 n`. It holds the five-diagonal matrix, the weights and the solution; see [band matrix](https://en.wikipedia.org/wiki/Band_matrix).
+
+**How it fits:** Call it before [baseline_asls](#baseline_asls).
+
+**Inputs:**
+
+- `n`: number of points.
+
+**Result:** Returns the number of `f64` values.
+
+**It fails when:** `6 n` does not fit in `usize` (`NoValue`).
+
+**Method:** Integer arithmetic with an overflow check.
+
+**Example:** `baseline_asls_work_len(10)` is `60` (doc example).
+
+### baseline_asls
+
+**In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+**More detail:** Minimizes the weighted squared distance to the curve plus `lambda` times the squared second differences of the baseline. Points above the baseline get the weight `p`, the others `1 - p`; the solve repeats until the baseline stops changing. See [Whittaker smoother](https://en.wikipedia.org/wiki/Whittaker%E2%80%93Henderson_smoothing).
+
+**How it fits:** [baseline_polynomial](#baseline_polynomial) has a fixed shape. [baseline_asls_work_len](#baseline_asls_work_len) sizes `work`.
+
+**Inputs:**
+
+- `y`: curve, at least 3 points, finite.
+- `lambda`: smoothness, positive; larger gives a straighter baseline.
+- `p`: asymmetry, between 0 and 1 (not included); small values let peaks pull the baseline less.
+- `max_iter`: most solves, at least 1.
+- `tol`: stop when the largest change of the baseline is at most `tol` times the largest `|y|`; not negative.
+- `baseline`, `corrected`: outputs, at least `y.len()` long.
+- `work`: at least `baseline_asls_work_len(y.len())` `f64` values.
+
+**Result:** Returns the number of solves done. The unit of both outputs is the unit of `y`.
+
+**It fails when:** An argument is not valid (`y`, `lambda`, `p`, `max_iter`, `tol`, `baseline`, `corrected`, `work`). If the loop does not converge in `max_iter` solves, or the matrix is not positive definite, the call gives `NoValue`; after a missing convergence the last iterate is still in the outputs.
+
+**Method:** `L D L^T` factorization of the symmetric five-diagonal matrix in `work`; tests agree with a dense mpmath solve.
+
+**Example:** A straight line `2 + 0.1 i` with `lambda = 1e3` and `p = 0.01` gives a corrected curve of zero (doc example).
+
+### baseline_blank
+
+**In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+**More detail:** The baseline is `scale * blank`. See [background subtraction](https://en.wikipedia.org/wiki/Background_subtraction).
+
+**How it fits:** [baseline_blank_u](#baseline_blank_u) adds the uncertainty.
+
+**Inputs:**
+
+- `y`, `blank`: curves of the same length, not empty, finite, same unit.
+- `scale`: finite, no unit (for example the ratio of the measuring times).
+- `baseline`, `corrected`: outputs, at least `y.len()` long.
+
+**Result:** Returns `y.len()`.
+
+**It fails when:** An argument is not valid (`y`, `blank`, `scale`, `baseline`, `corrected`).
+
+**Method:** One multiplication and one subtraction for each point.
+
+**Example:** `y = [5, 7, 6]`, `blank = [1, 2, 1]`, `scale = 2` gives `[3, 3, 4]` (doc example).
+
+### baseline_blank_u
+
+**In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+**More detail:** For independent errors `out_std = sqrt(std_y^2 + scale^2 std_blank^2)`. The map is linear, so the first-order rule is exact; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** The values are those of [baseline_blank](#baseline_blank).
+
+**Inputs:**
+
+- `y`, `blank`, `scale`, `baseline`, `corrected`: as for the function without `_u`.
+- `std_y`, `std_blank`: standard uncertainties in the unit of `y`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `y.len()` long.
+
+**Result:** Returns `y.len()` with `out_std`.
+
+**It fails when:** An input of the plain function is not valid, or `std_y`, `std_blank` or `out_std` is not valid (the error names it).
+
+**Method:** Exact first-order rule; `scale` has no error.
+
+**Example:** `std_y = 0`, `std_blank = 1`, `scale = 3` gives `out_std = 3` everywhere (doc example).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

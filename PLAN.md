@@ -200,7 +200,8 @@ audio example (M5); C ABI, WASM, other languages; the platform matrix.
 
 Done since the seed (Rust only, no longer later work): resampling (`resample`, row
 CONV-RESAMPLING-RS) and smoothing filters (`smoothing`, row CONV-SMOOTHING-FILTERS-RS: Savitzky-Golay
-and Gaussian filters in 1, 2 and 3 dimensions).
+and Gaussian filters in 1, 2 and 3 dimensions) and baseline correction (`baseline`, row
+CONV-BASELINE-CORRECTION-RS: two ranges, polynomial with clipping, penalized least squares, blank).
 
 ## Not measured or not done in the seed
 

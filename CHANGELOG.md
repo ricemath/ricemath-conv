@@ -11,6 +11,8 @@ Go is not released: `go get` does not work yet.
 
 ## Unreleased
 
+- New `baseline` module (Rust only): baseline by two ranges, clipped polynomial, penalized least squares with asymmetric weights, and blank subtraction with a `_u` form; no change to present functions.
+
 - New `smoothing` module (Rust only): Savitzky-Golay weights and filter (edge modes reflect, nearest, constant, periodic and polynomial fit), Gaussian filters in 1, 2 and 3 dimensions with derivative orders 0 to 2, and `_u` forms for the 1-D filters; no change to present functions.
 
 - New `resample` module (Rust only): `upfirdn`, polyphase `resample_poly` with a Kaiser low-pass filter, `resample_fourier`, and `_u` forms; no change to present functions.
