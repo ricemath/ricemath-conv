@@ -1429,7 +1429,7 @@ The Perl module calls the C library, so every result has the same bits as the Ru
 
 ## Release notes
 
-The Perl module (version 0.1.2) is in this repository and in no package registry. Build from a checkout as the Install section shows.
+The Perl module (version 0.1.2) is on CPAN. Install it with `cpanm Math::RiceMath::Conv`. To build it from a checkout instead, follow the Install section.
 
 The Perl module has these features of the library, as first released in the Rust crate 0.1.0 (2026-12-07):
 
