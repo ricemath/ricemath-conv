@@ -2117,7 +2117,7 @@ code 0, 9 taps, centre 0.3989
 
 ### `gaussian_filter_1d`
 
-- **In plain words:** Blurs a signal with a Gaussian, or finds its slope or curvature.
+- **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
 - **Call:**
 
   ```c
@@ -2145,7 +2145,7 @@ code 0, 5 values, first 3.0000
 
 ### `gaussian_filter_1d_u`
 
-- **In plain words:** Does what `rm_conv_gaussian_filter_1d` does and also gives the standard uncertainty of each output.
+- **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
 - **Call:**
 
   ```c
@@ -2174,7 +2174,7 @@ code 0, 5 values, first std 0
 
 ### `gaussian_filter_2d`
 
-- **In plain words:** Blurs a table of values (an image) with a Gaussian along each axis.
+- **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
 - **Call:**
 
   ```c
@@ -2205,7 +2205,7 @@ code 0, 4 values, first 5.0000
 
 ### `gaussian_filter_3d`
 
-- **In plain words:** Blurs a block of values (a volume) with a Gaussian along each axis.
+- **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
 - **Call:**
 
   ```c
