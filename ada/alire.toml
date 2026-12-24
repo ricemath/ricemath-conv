@@ -1,7 +1,17 @@
 name = "ricemath_conv"
 version = "0.1.2"
-description = "Linear convolution, correlation and FFT methods (Ada port of the ricemath-conv crate)"
+description = "Convolution, correlation, FFT and Wiener deconvolution"
+long-description = """
+ricemath_conv works on lists of numbers, such as a day of temperature readings. It smooths a noisy record, finds where a known pattern matches, and sharpens a blurred record. It is a native Ada 2022 port of the Rust crate ricemath-conv.
+
+The main functions are Convolve, Correlate, Fftconvolve, Oaconvolve, Convolve_Auto, Wiener_Deconvolve, Tikhonov_Gcv and Richardson_Lucy. Errors are values, not exceptions, and the package needs no heap.
+
+Guide and function pages: https://ricemath.com/conv
+"""
+website = "https://ricemath.com/conv"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
 licenses = "MIT OR Apache-2.0"
+tags = ["convolution", "fft", "dsp", "signal", "filter", "deconvolution"]
 project-files = ["ricemath_conv.gpr"]
-maintainers = ["Kevin J. Rice <kevin@justanyone.com>"]
-maintainers-logins = []
