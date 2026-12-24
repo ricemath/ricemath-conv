@@ -13,12 +13,14 @@ import datetime as dt
 import math
 import pathlib
 import platform
-from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any
+from typing import TYPE_CHECKING
 
 import mpmath
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COLUMNS = "function\tcase\tup\tdown\tparam\tx\th\texpected\tscale"
@@ -101,7 +103,7 @@ def sds(nx: int, seed: int) -> list[Fraction]:
     return [abs(v) / 4 for v in signal(seed, nx)]
 
 
-def root(terms: list) -> Any:
+def root(terms: list) -> mpmath.mpf:
     """Return the root of the sum of squares."""
     return mpmath.sqrt(sum(t * t for t in terms))
 
@@ -117,7 +119,7 @@ class Row:
     x: list | None
     h: list | None
     e: list
-    scale: Any
+    scale: object
 
     def line(self) -> str:
         """Return the tab-separated line."""
