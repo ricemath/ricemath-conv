@@ -153,17 +153,19 @@ def exact_rows() -> list[Row]:
             out.append(Row(name, f"a{c}", (lo, hi, 0, 0), x, y, [area(x, y, lo, hi, base=base)]))
             sd = Fraction(1, 10)
             out.append(Row(name + "_u", f"u{c}", (lo, hi, sd, 0), x, y,
-                           [area(x, y, lo, hi, base=base), area_std(x, y, lo, hi, sd, base=base)]))
+                           [area(x, y, lo, hi, base=base),
+                            area_std(x, y, (lo, hi), sd, base=base)]))
     return out
 
 
-def area_std(x: list[Fraction], y: list[Fraction], lo: Fraction, hi: Fraction,
+def area_std(x: list[Fraction], y: list[Fraction], span: tuple[Fraction, Fraction],
              sd: Fraction, *, base: bool) -> mpmath.mpf:
     """Return the standard deviation of an area.
 
     The area is linear, so the change of the area for a unit change of one sample is its exact
     weight; the variance is the sum of (weight * sd)^2.
     """
+    lo, hi = span
     whole = area(x, y, lo, hi, base=base)
     var = Fraction(0)
     for k in range(len(y)):
@@ -200,7 +202,7 @@ def formula_rows() -> list[Row]:
 
 
 def gauss_rows() -> list[Row]:
-    """Return a sampled Gaussian row: closed forms of position, height, width at half height, area."""
+    """Return a sampled Gaussian row with closed forms of position, height, width and area."""
     sigma, mu, amp = mpmath.mpf(1), mpmath.mpf("0.33"), mpmath.mpf(2)
     step = mpmath.mpf(1) / 10
     x = [-6 + step * i for i in range(121)]
