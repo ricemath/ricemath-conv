@@ -1,11 +1,11 @@
 //! Baseline correction: reference values from `tools/oracle/gen_baseline.py`, exact removal of a
 //! line and of a polynomial, the penalized solve against a dense solve, non-convergence and
 //! errors. Each test follows a Given / When / Then comment.
-use ricemath_conv::Error;
 use ricemath_conv::baseline::{
     baseline_asls, baseline_asls_work_len, baseline_blank, baseline_blank_u, baseline_polynomial,
     baseline_two_ranges,
 };
+use ricemath_conv::{Error, Float};
 
 fn list(text: &str) -> Vec<f64> {
     text.split(',').map(|v| v.parse().unwrap()).collect()
@@ -104,9 +104,12 @@ fn polynomial_background_is_returned() {
         let y: Vec<f64> = x
             .iter()
             .map(|v| {
-                (0..=degree)
-                    .map(|k| (k as f64 + 1.0) * v.powi(k as i32))
-                    .sum()
+                let (mut p, mut s) = (1.0, 0.0);
+                for k in 0..=degree {
+                    s += f64::from(u32::try_from(k).unwrap() + 1) * p;
+                    p *= v;
+                }
+                s
             })
             .collect();
         let (mut b, mut c) = (vec![0.0; 30], vec![0.0; 30]);
@@ -122,8 +125,8 @@ fn polynomial_background_is_returned() {
 fn clipping_reduces_peak_pull() {
     let x: Vec<f64> = (0..40).map(f64::from).collect();
     let mut y: Vec<f64> = x.iter().map(|v| 1.0 + 0.1 * v).collect();
-    for i in 18..22 {
-        y[i] += 10.0;
+    for v in y.iter_mut().skip(18).take(4) {
+        *v += 10.0;
     }
     let (mut b0, mut b1, mut c) = (vec![0.0; 40], vec![0.0; 40], vec![0.0; 40]);
     baseline_polynomial(&x, &y, 1, 0, &mut b0, &mut c).unwrap();
@@ -178,7 +181,7 @@ fn asls_f32_follows_f64() {
     let y64: Vec<f64> = (0..30)
         .map(|i| 1.0 + 0.05 * f64::from(i) + if i == 15 { 8.0 } else { 0.0 })
         .collect();
-    let y32: Vec<f32> = y64.iter().map(|v| *v as f32).collect();
+    let y32: Vec<f32> = y64.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
     let (mut b64, mut c64, mut w) = (vec![0.0; 30], vec![0.0; 30], vec![0.0; 180]);
     baseline_asls(&y64, 100.0, 0.01, 100, 1e-9, &mut b64, &mut c64, &mut w).unwrap();
     let (mut b32, mut c32) = (vec![0.0_f32; 30], vec![0.0_f32; 30]);
@@ -256,6 +259,12 @@ fn invalid_inputs() {
         baseline_polynomial(&x, &y, 1, 0, &mut bs, &mut c),
         "baseline",
     );
+    asls_invalid(&y);
+}
+
+fn asls_invalid(y: &[f64]) {
+    let (mut b, mut c) = ([0.0; 5], [0.0; 5]);
+    let (mut bs, mut cs) = ([0.0; 4], [0.0; 4]);
     let mut w = [0.0_f64; 30];
     let ok = |lam: f64, p: f64, it: usize, tol: f64| (lam, p, it, tol);
     for (args, name) in [
@@ -266,7 +275,7 @@ fn invalid_inputs() {
         (ok(1.0, 0.1, 0, 1e-6), "max_iter"),
         (ok(1.0, 0.1, 5, -1.0), "tol"),
     ] {
-        let got = baseline_asls(&y, args.0, args.1, args.2, args.3, &mut b, &mut c, &mut w);
+        let got = baseline_asls(y, args.0, args.1, args.2, args.3, &mut b, &mut c, &mut w);
         invalid(got, name);
     }
     invalid(
@@ -274,31 +283,31 @@ fn invalid_inputs() {
         "y",
     );
     invalid(
-        baseline_asls(&y, 1.0, 0.1, 5, 1e-6, &mut bs, &mut c, &mut w),
+        baseline_asls(y, 1.0, 0.1, 5, 1e-6, &mut bs, &mut c, &mut w),
         "baseline",
     );
     invalid(
-        baseline_asls(&y, 1.0, 0.1, 5, 1e-6, &mut b, &mut cs, &mut w),
+        baseline_asls(y, 1.0, 0.1, 5, 1e-6, &mut b, &mut cs, &mut w),
         "corrected",
     );
     invalid(
-        baseline_asls(&y, 1.0, 0.1, 5, 1e-6, &mut b, &mut c, &mut w[..29]),
+        baseline_asls(y, 1.0, 0.1, 5, 1e-6, &mut b, &mut c, &mut w[..29]),
         "work",
     );
-    invalid(baseline_blank(&y, &y[..4], 1.0, &mut b, &mut c), "blank");
-    invalid(baseline_blank(&y, &y, f64::NAN, &mut b, &mut c), "scale");
+    invalid(baseline_blank(y, &y[..4], 1.0, &mut b, &mut c), "blank");
+    invalid(baseline_blank(y, y, f64::NAN, &mut b, &mut c), "scale");
     invalid(baseline_blank(&[], &[], 1.0, &mut b, &mut c), "y");
     let mut s = [0.0; 5];
     invalid(
-        baseline_blank_u(&y, &y, 1.0, &[0.0; 2], &[0.0], &mut b, &mut c, &mut s),
+        baseline_blank_u(y, y, 1.0, &[0.0; 2], &[0.0], &mut b, &mut c, &mut s),
         "std_y",
     );
     invalid(
-        baseline_blank_u(&y, &y, 1.0, &[0.0], &[-1.0], &mut b, &mut c, &mut s),
+        baseline_blank_u(y, y, 1.0, &[0.0], &[-1.0], &mut b, &mut c, &mut s),
         "std_blank",
     );
     invalid(
-        baseline_blank_u(&y, &y, 1.0, &[0.0], &[0.0], &mut b, &mut c, &mut s[..4]),
+        baseline_blank_u(y, y, 1.0, &[0.0], &[0.0], &mut b, &mut c, &mut s[..4]),
         "out_std",
     );
 }
