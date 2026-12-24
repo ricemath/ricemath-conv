@@ -70,7 +70,10 @@ fn limits(r: &[String]) -> PeakLimits<f64> {
 // count are exact and position, heights, prominence, width within 1e-12.
 #[test]
 fn tables_agree_with_exact_references() {
-    let all = rows("find_peaks");
+    let all: Vec<_> = rows("find_peaks")
+        .into_iter()
+        .filter(|r| r[1] != "gauss")
+        .collect();
     assert_eq!(all.len(), 11);
     for r in &all {
         let (x, y, want) = (list(&r[6]), list(&r[7]), list(&r[8]));
@@ -126,7 +129,10 @@ fn triangle_and_parabola_values() {
 // height, width at half height and area agree with the closed forms within the stated sampling error.
 #[test]
 fn gaussian_agrees_with_closed_forms() {
-    let r = &rows("gauss")[0];
+    let r = &rows("find_peaks")
+        .into_iter()
+        .find(|r| r[1] == "gauss")
+        .unwrap();
     let (x, y, want) = (list(&r[6]), list(&r[7]), list(&r[8]));
     let p = find(&x, &y, &PeakLimits::new()).unwrap()[0];
     assert!(
@@ -148,17 +154,103 @@ fn gaussian_agrees_with_closed_forms() {
 // taken with and without the local baseline, then it agrees within 1e-12.
 #[test]
 fn areas_agree_with_exact_references() {
-    let all = rows("peak_area");
-    assert_eq!(all.len(), 8);
-    for r in &all {
-        let (x, y, want) = (list(&r[6]), list(&r[7]), list(&r[8])[0]);
-        let (lo, hi) = (param(r, 0), param(r, 1));
-        let got = if param(r, 2) > 0.5 {
-            peak_area_baseline(&x, &y, lo, hi).unwrap()
-        } else {
-            peak_area(&x, &y, lo, hi).unwrap()
+    for name in ["peak_area", "peak_area_baseline"] {
+        let all = rows(name);
+        assert_eq!(all.len(), 4);
+        for r in &all {
+            let (x, y, want) = (list(&r[6]), list(&r[7]), list(&r[8])[0]);
+            let (lo, hi) = (param(r, 0), param(r, 1));
+            let got = if name == "peak_area" {
+                peak_area(&x, &y, lo, hi)
+            } else {
+                peak_area_baseline(&x, &y, lo, hi)
+            };
+            near(got.unwrap(), want, 1e-12, &r[1]);
+        }
+    }
+    for name in ["peak_area_u", "peak_area_baseline_u"] {
+        let all = rows(name);
+        assert_eq!(all.len(), 4);
+        for r in &all {
+            let (x, y, want) = (list(&r[6]), list(&r[7]), list(&r[8]));
+            let (lo, hi, sd) = (param(r, 0), param(r, 1), [param(r, 2)]);
+            let (a, s) = if name == "peak_area_u" {
+                peak_area_u(&x, &y, &sd, lo, hi)
+            } else {
+                peak_area_baseline_u(&x, &y, &sd, lo, hi)
+            }
+            .unwrap();
+            near(a, want[0], 1e-12, &r[1]);
+            near(s, want[1], 1e-12, &r[1]);
+        }
+    }
+}
+
+// Given the reference rows of the work length, resolution, noise and ratio, when the functions run,
+// then they agree with the exact values within 1e-12.
+#[test]
+fn formula_rows_agree() {
+    for r in rows("find_peaks_work_len") {
+        assert_eq!(
+            idx(find_peaks_work_len(r[2].split('.').next().unwrap().parse().unwrap()).unwrap()),
+            list(&r[8])[0]
+        );
+    }
+    let peak = |x: f64, w: f64| Peak {
+        position: x,
+        width: w,
+        ..Peak::empty()
+    };
+    for r in rows("peak_resolution") {
+        let (a, b) = (
+            peak(param(&r, 0), param(&r, 1)),
+            peak(param(&r, 2), param(&r, 3)),
+        );
+        near(
+            peak_resolution(&a, &b).unwrap(),
+            list(&r[8])[0],
+            1e-12,
+            &r[1],
+        );
+    }
+    for r in rows("peak_resolution_u") {
+        let (a, b) = (
+            peak(param(&r, 0), param(&r, 1)),
+            peak(param(&r, 2), param(&r, 3)),
+        );
+        let (sp, sw) = (list(&r[6]), list(&r[7]));
+        let (v, s) = peak_resolution_u(&a, &b, [sp[0], sp[1]], [sw[0], sw[1]]).unwrap();
+        near(v, list(&r[8])[0], 1e-12, &r[1]);
+        near(s, list(&r[8])[1], 1e-12, &r[1]);
+    }
+    for r in rows("noise_std") {
+        near(
+            noise_std(&list(&r[7])).unwrap(),
+            list(&r[8])[0],
+            1e-12,
+            &r[1],
+        );
+    }
+    for r in rows("peak_snr") {
+        let p = Peak {
+            prominence: param(&r, 0),
+            ..Peak::empty()
         };
-        near(got, want, 1e-12, &r[1]);
+        near(
+            peak_snr(&p, param(&r, 1)).unwrap(),
+            list(&r[8])[0],
+            1e-12,
+            &r[1],
+        );
+    }
+    for r in rows("peak_snr_u") {
+        let p = Peak {
+            prominence: param(&r, 0),
+            ..Peak::empty()
+        };
+        let (v, s) = peak_snr_u(&p, param(&r, 1), param(&r, 2), param(&r, 3)).unwrap();
+        near(v, list(&r[8])[0], 1e-12, &r[1]);
+        near(s, list(&r[8])[1], 1e-12, &r[1]);
     }
 }
 
@@ -392,7 +484,7 @@ fn resolution_and_snr() {
 fn area_uncertainty_matches_perturbation() {
     let r = rows("peak_area")
         .into_iter()
-        .find(|r| r[1] == "a11")
+        .find(|r| r[1] == "a1")
         .unwrap();
     let (x, y) = (list(&r[6]), list(&r[7]));
     let (lo, hi) = (param(&r, 0), param(&r, 1));
