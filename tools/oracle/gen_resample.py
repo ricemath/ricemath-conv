@@ -15,7 +15,7 @@ import pathlib
 import platform
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import mpmath
 
@@ -103,7 +103,7 @@ def sds(nx: int, seed: int) -> list[Fraction]:
     return [abs(v) / 4 for v in signal(seed, nx)]
 
 
-def root(terms: list) -> mpmath.mpf:
+def root(terms: list) -> Any:
     """Return the root of the sum of squares."""
     return mpmath.sqrt(sum(t * t for t in terms))
 
@@ -119,7 +119,7 @@ class Row:
     x: list | None
     h: list | None
     e: list
-    scale: object
+    scale: Any
 
     def line(self) -> str:
         """Return the tab-separated line."""
