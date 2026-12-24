@@ -104,6 +104,28 @@ function returns the length. Failed calls raise an error class.
 | `wiener_deconvolve_nsr`, `wiener_deconvolve_nsr_f32` | `rm_conv_wiener_deconvolve_nsr`, `rm_conv_wiener_deconvolve_nsr_f32` | count written |
 | `tikhonov_gcv`, `tikhonov_gcv_f32` | `rm_conv_tikhonov_gcv`, `rm_conv_tikhonov_gcv_f32` | count written |
 | `richardson_lucy`, `richardson_lucy_f32` | `rm_conv_richardson_lucy`, `rm_conv_richardson_lucy_f32` | count written |
+| `upfirdn_len`, `upfirdn_len_f32` | `rm_conv_upfirdn_len`, `rm_conv_upfirdn_len_f32` | count |
+| `upfirdn`, `upfirdn_f32` | `rm_conv_upfirdn`, `rm_conv_upfirdn_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `upfirdn_u`, `upfirdn_u_f32` | `rm_conv_upfirdn_u`, `rm_conv_upfirdn_u_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `resample_poly_len`, `resample_poly_len_f32` | `rm_conv_resample_poly_len`, `rm_conv_resample_poly_len_f32` | count |
+| `kaiser_filter_len`, `kaiser_filter_len_f32` | `rm_conv_kaiser_filter_len`, `rm_conv_kaiser_filter_len_f32` | count |
+| `kaiser_lowpass`, `kaiser_lowpass_f32` | `rm_conv_kaiser_lowpass`, `rm_conv_kaiser_lowpass_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `resample_poly`, `resample_poly_f32` | `rm_conv_resample_poly`, `rm_conv_resample_poly_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `resample_poly_u`, `resample_poly_u_f32` | `rm_conv_resample_poly_u`, `rm_conv_resample_poly_u_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `resample_poly_kaiser`, `resample_poly_kaiser_f32` | `rm_conv_resample_poly_kaiser`, `rm_conv_resample_poly_kaiser_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `resample_fourier`, `resample_fourier_f32` | `rm_conv_resample_fourier`, `rm_conv_resample_fourier_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `resample_fourier_u`, `resample_fourier_u_f32` | `rm_conv_resample_fourier_u`, `rm_conv_resample_fourier_u_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `savgol_coeffs_work_len`, `savgol_coeffs_work_len_f32` | `rm_conv_savgol_coeffs_work_len`, `rm_conv_savgol_coeffs_work_len_f32` | count |
+| `savgol_filter_work_len`, `savgol_filter_work_len_f32` | `rm_conv_savgol_filter_work_len`, `rm_conv_savgol_filter_work_len_f32` | count |
+| `savgol_coeffs`, `savgol_coeffs_f32` | `rm_conv_savgol_coeffs`, `rm_conv_savgol_coeffs_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `savgol_filter`, `savgol_filter_f32` | `rm_conv_savgol_filter`, `rm_conv_savgol_filter_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `savgol_filter_u`, `savgol_filter_u_f32` | `rm_conv_savgol_filter_u`, `rm_conv_savgol_filter_u_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `gaussian_kernel_len`, `gaussian_kernel_len_f32` | `rm_conv_gaussian_kernel_len`, `rm_conv_gaussian_kernel_len_f32` | count |
+| `gaussian_kernel`, `gaussian_kernel_f32` | `rm_conv_gaussian_kernel`, `rm_conv_gaussian_kernel_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `gaussian_filter_1d`, `gaussian_filter_1d_f32` | `rm_conv_gaussian_filter_1d`, `rm_conv_gaussian_filter_1d_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `gaussian_filter_1d_u`, `gaussian_filter_1d_u_f32` | `rm_conv_gaussian_filter_1d_u`, `rm_conv_gaussian_filter_1d_u_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `gaussian_filter_2d`, `gaussian_filter_2d_f32` | `rm_conv_gaussian_filter_2d`, `rm_conv_gaussian_filter_2d_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `gaussian_filter_3d`, `gaussian_filter_3d_f32` | `rm_conv_gaussian_filter_3d`, `rm_conv_gaussian_filter_3d_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
 
 Other public names:
 
@@ -184,4 +206,15 @@ convolve_f32 code 0: 0.75 1.4375 2.0625 0.4375
 output_len code 769
 kind 1 (invalid_input), position 2
 field 'mode', reason 'must be 0, 1 or 2'
+```
+
+## Resampling and smoothing
+
+These functions take plain Python sequences, make their own buffers and return lists. A name ending in `_u` also takes `std_dev` (one value or one per sample) and returns the output and its standard uncertainty. `edge` is `"reflect"`, `"nearest"`, `"constant"`, `"periodic"` or `"polynomial"`. Savitzky-Golay and Gaussian smoothing share these rules. An invalid input raises `InvalidInputError`.
+
+```python
+import pyrmathconv as rc
+
+print(rc.upfirdn([1.0, 2.0, 3.0], [1.0, 1.0], 2, 1))  # [1.0, 1.0, 2.0, 2.0, 3.0, 3.0]
+print(rc.savgol_coeffs(5, 2))  # five smoothing weights
 ```
