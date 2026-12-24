@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 EDGES = {"reflect": 0, "nearest": 1, "constant": 2, "periodic": 3, "polynomial": 4}
 
 
-def _sample(*, single: bool) -> type:
+def _sample(*, single: bool) -> Any:
     return ctypes.c_float if single else ctypes.c_double
 
 
@@ -553,6 +553,32 @@ def gaussian_filter_3d_impl(
     )
 
 
+_IMPLS = (
+    upfirdn_impl,
+    upfirdn_u_impl,
+    resample_poly_len_impl,
+    kaiser_filter_len_impl,
+    kaiser_lowpass_impl,
+    resample_poly_impl,
+    resample_poly_u_impl,
+    resample_poly_kaiser_impl,
+    resample_fourier_impl,
+    resample_fourier_u_impl,
+    savgol_coeffs_work_len_impl,
+    savgol_filter_work_len_impl,
+    savgol_coeffs_impl,
+    savgol_filter_impl,
+    savgol_filter_u_impl,
+    gaussian_kernel_len_impl,
+    gaussian_kernel_impl,
+    gaussian_filter_1d_impl,
+    gaussian_filter_1d_u_impl,
+    gaussian_filter_2d_impl,
+    gaussian_filter_3d_impl,
+    upfirdn_len_impl,
+)
+
+
 def _pair(impl: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
     """Drop the `single` argument of an implementation and fix it."""
     name = impl.__name__.removesuffix("_impl") + ("_f32" if single else "")
@@ -561,17 +587,19 @@ def _pair(impl: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
         return impl(single, *args, **named)
 
     sig = inspect.signature(impl)
-    call.__signature__ = sig.replace(  # type: ignore[attr-defined]
-        parameters=list(sig.parameters.values())[1:]
-    )
-    call.__name__ = name
-    call.__qualname__ = name
+    new_sig = sig.replace(parameters=list(sig.parameters.values())[1:])
+    for key, value in (
+        ("__signature__", new_sig),
+        ("__name__", name),
+        ("__qualname__", name),
+    ):
+        setattr(call, key, value)
     call.__doc__ = impl.__doc__
     return call
 
 
 SIGNAL: dict[str, Callable[..., Any]] = {}
-for _impl in [v for k, v in dict(globals()).items() if k.endswith("_impl")]:
+for _impl in _IMPLS:
     for _single in (False, True):
         _made = _pair(_impl, single=_single)
         SIGNAL[_made.__name__] = _made
