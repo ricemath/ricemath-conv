@@ -14,6 +14,7 @@ The pure Go port covers every public Rust function in this checkout.
 | 6 | Overlap-add, overlap-save and direct FIR | done |
 | 7 | Wiener, noise spectra, Tikhonov GCV and Richardson–Lucy | done |
 | 8 | This document, checked examples and README link | done |
+| 9 | Resampling, Savitzky-Golay smoothing and Gaussian filters | done |
 
 ## Use
 
@@ -70,11 +71,36 @@ Real samples use `conv.Real[float64]{Value: 1}` (or `float32`); complex samples 
 | `wiener_deconvolve_nsr` | `WienerDeconvolveNsr` | Observed signal / kernel |
 | `tikhonov_gcv` | `TikhonovGcv` | Squared observed-signal units |
 | `richardson_lucy` | `RichardsonLucy` | Observed-signal units for normalized dimensionless kernel |
+| `upfirdn_len` | `UpfirdnLen` | Samples |
+| `upfirdn` | `Upfirdn` | Signal units |
+| `upfirdn_u` | `UpfirdnU` | Signal units, with standard deviations |
+| `resample_poly_len` | `ResamplePolyLen` | Samples |
+| `kaiser_filter_len` | `KaiserFilterLen` | Filter taps |
+| `kaiser_lowpass` | `KaiserLowpass` | Filter taps, gain `up` |
+| `resample_poly` | `ResamplePoly` | Signal units |
+| `resample_poly_u` | `ResamplePolyU` | Signal units, with standard deviations |
+| `resample_poly_kaiser` | `ResamplePolyKaiser` | Signal units |
+| `resample_fourier` | `ResampleFourier` | Signal units |
+| `resample_fourier_u` | `ResampleFourierU` | Signal units, with standard deviations |
+| `savgol_coeffs_work_len` | `SavgolCoeffsWorkLen` | `float64` work values |
+| `savgol_filter_work_len` | `SavgolFilterWorkLen` | `float64` work values |
+| `savgol_coeffs` | `SavgolCoeffs` | Weights |
+| `savgol_filter` | `SavgolFilter` | Signal units |
+| `savgol_filter_u` | `SavgolFilterU` | Signal units, with standard deviations |
+| `gaussian_kernel_len` | `GaussianKernelLen` | Taps |
+| `gaussian_kernel` | `GaussianKernel` | Taps |
+| `gaussian_filter_1d` | `GaussianFilter1d` | Signal units |
+| `gaussian_filter_1d_u` | `GaussianFilter1dU` | Signal units, with standard deviations |
+| `gaussian_filter_2d` | `GaussianFilter2d` | Image units |
+| `gaussian_filter_3d` | `GaussianFilter3d` | Volume units |
 
 Convolution and correlation do not multiply by sample spacing. Multiply by that spacing yourself when approximating a continuous integral. All lengths and block sizes count samples; scratch lengths count elements, not bytes. SNR and NSR are dimensionless; Tikhonov's `lambda` has squared kernel units. Richardson–Lucy uses real, finite, nonnegative samples and a positive-sum kernel; its scratch holds `2*len(y)` real samples. FFT scratch holds `Complex[T]` values.
 
 | Rust type, variant or constant | Go name | Meaning |
 |---|---|---|
+| `Edge` | `Edge`, `EdgeReflect`, `EdgeNearest`, `EdgeConstant`, `EdgePeriodic`, `EdgePolynomial` | How a smoothing filter reads outside the signal |
+| `SavgolSpec<T>` | `SavgolSpec[T]` | Fields `Window`, `Degree`, `Deriv`, `Delta` |
+| `GaussianSpec<T, N>` | `GaussianSpec[T]` | Slices `Sigma` and `Order` with one value for each axis, and `Truncate` |
 | `Float` | `Float` | Floating-point components |
 | Real `Sample` implementations | `Real[T]` | Real sample wrapper with field `Value` |
 | `Complex<T>` | `Complex[T]`, `NewComplex` | Fields `Re`, `Im` |

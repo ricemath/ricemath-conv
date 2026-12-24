@@ -71,3 +71,5 @@ pub fn gaussian_filter_3d<T: Float>(x: &[T], shape: [usize; 3], spec: &GaussianS
   removes its names from that list when it adds the function to its page.
 - `PLAN.md`: the "Later" list has no item named smoothing, so no item was removed; a line was added
   to the done list instead.
+
+- Languages with these functions now: Go (`go/smoothing.go`; `GaussianSpec` holds slices, one value for each axis). Ada, WebAssembly and Excel: not yet.
