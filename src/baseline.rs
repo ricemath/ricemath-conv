@@ -54,7 +54,7 @@
 //! penalized method needs `f64` work memory of [`baseline_asls_work_len`] values.
 
 use crate::error::{Error, at_least, invalid, not_empty, too_large};
-use crate::float::Float;
+use crate::float::{Float, index_f64};
 
 /// The largest polynomial degree of [`baseline_polynomial`].
 pub const MAX_DEGREE: usize = 8;
@@ -154,73 +154,109 @@ pub fn baseline_two_ranges<T: Float>(
     Ok(n)
 }
 
-/// The Chebyshev values `T_0 ..= T_degree` at `t`.
-fn cheb(t: f64, degree: usize, out: &mut [f64; MAX_DEGREE + 1]) {
-    out[0] = 1.0;
-    if degree >= 1 {
-        out[1] = t;
-    }
-    for k in 2..=degree {
-        out[k] = 2.0 * t * out[k - 1] - out[k - 2];
+/// The value at `i`, or 0 beyond the end (no panic).
+fn rd(a: &[f64], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(0.0)
+}
+
+fn wr(a: &mut [f64], i: usize, v: f64) {
+    if let Some(s) = a.get_mut(i) {
+        *s = v;
     }
 }
 
-/// One least-squares fit of the polynomial to `(x, yw)` where `yw[i] = min(y[i], clip[i])` when
-/// `clip` is given. Returns the coefficients.
-fn poly_fit<T: Float>(
+fn add(a: &mut [f64], i: usize, v: f64) {
+    if let Some(s) = a.get_mut(i) {
+        *s += v;
+    }
+}
+
+fn fabs(v: f64) -> f64 {
+    if v < 0.0 { -v } else { v }
+}
+
+const M: usize = MAX_DEGREE + 1;
+/// Row length of the augmented normal-equation matrix.
+const STRIDE: usize = M + 1;
+
+/// The Chebyshev values `T_0 ..= T_degree` at `t`.
+fn cheb(t: f64, degree: usize, out: &mut [f64; M]) {
+    let (mut p0, mut p1) = (1.0, t);
+    for (k, slot) in out.iter_mut().enumerate().take(degree + 1) {
+        *slot = match k {
+            0 => 1.0,
+            1 => t,
+            _ => {
+                let next = 2.0 * t * p1 - p0;
+                p0 = p1;
+                p1 = next;
+                next
+            }
+        };
+    }
+}
+
+/// The augmented normal equations of the fit to `(x, yw)`, `yw[i] = min(y[i], clip[i])` when
+/// `clip` is given.
+fn normal_equations<T: Float>(
     x: &[T],
     y: &[T],
     clip: Option<&[T]>,
     degree: usize,
-    lo: f64,
-    hi: f64,
-) -> Result<[f64; MAX_DEGREE + 1], Error> {
+    span: (f64, f64),
+) -> [f64; M * STRIDE] {
     let m = degree + 1;
-    let mut g = [[0.0_f64; MAX_DEGREE + 2]; MAX_DEGREE + 1];
-    let mut tk = [0.0_f64; MAX_DEGREE + 1];
+    let mut g = [0.0_f64; M * STRIDE];
+    let mut tk = [0.0_f64; M];
     for (i, (xv, yv)) in x.iter().zip(y).enumerate() {
-        let t = (2.0 * xv.to_f64() - lo - hi) / (hi - lo);
+        let t = (2.0 * xv.to_f64() - span.0 - span.1) / (span.1 - span.0);
         let mut v = yv.to_f64();
-        if let Some(c) = clip {
-            let cv = c[i].to_f64();
-            if cv < v {
-                v = cv;
-            }
+        if let Some(c) = clip.and_then(|c| c.get(i)) {
+            v = v.min(c.to_f64());
         }
         cheb(t, degree, &mut tk);
         for k in 0..m {
             for l in 0..m {
-                g[k][l] += tk[k] * tk[l];
+                add(&mut g, k * STRIDE + l, rd(&tk, k) * rd(&tk, l));
             }
-            g[k][m] += tk[k] * v;
+            add(&mut g, k * STRIDE + m, rd(&tk, k) * v);
         }
     }
-    let scale = x.len() as f64;
+    g
+}
+
+/// Solves the augmented `m x m` system in `g` (Gauss with partial pivoting).
+fn solve_normal(g: &mut [f64], m: usize, n_points: usize) -> Result<[f64; M], Error> {
+    let floor = 1e-12 * index_f64(n_points);
     for col in 0..m {
         let mut piv = col;
         for r in col + 1..m {
-            if g[r][col].abs() > g[piv][col].abs() {
+            if fabs(rd(g, r * STRIDE + col)) > fabs(rd(g, piv * STRIDE + col)) {
                 piv = r;
             }
         }
-        if g[piv][col].abs() <= 1e-12 * scale {
+        if fabs(rd(g, piv * STRIDE + col)) <= floor {
             return Err(invalid("x", "too few different x values for the degree"));
         }
-        g.swap(col, piv);
+        for c in 0..=m {
+            let (a, b) = (rd(g, col * STRIDE + c), rd(g, piv * STRIDE + c));
+            wr(g, col * STRIDE + c, b);
+            wr(g, piv * STRIDE + c, a);
+        }
         for r in col + 1..m {
-            let f = g[r][col] / g[col][col];
+            let f = rd(g, r * STRIDE + col) / rd(g, col * STRIDE + col);
             for c in col..=m {
-                g[r][c] -= f * g[col][c];
+                add(g, r * STRIDE + c, -f * rd(g, col * STRIDE + c));
             }
         }
     }
-    let mut coef = [0.0_f64; MAX_DEGREE + 1];
+    let mut coef = [0.0_f64; M];
     for k in (0..m).rev() {
-        let mut s = g[k][m];
+        let mut s = rd(g, k * STRIDE + m);
         for l in k + 1..m {
-            s -= g[k][l] * coef[l];
+            s -= rd(g, k * STRIDE + l) * rd(&coef, l);
         }
-        coef[k] = s / g[k][k];
+        wr(&mut coef, k, s / rd(g, k * STRIDE + k));
     }
     Ok(coef)
 }
@@ -260,32 +296,25 @@ pub fn baseline_polynomial<T: Float>(
     if degree > MAX_DEGREE || degree >= n {
         return Err(invalid("degree", "must be at most 8 and less than x.len()"));
     }
-    let (mut lo, mut hi) = (x[0].to_f64(), x[0].to_f64());
-    for v in x {
-        let f = v.to_f64();
-        if f < lo {
-            lo = f;
-        }
-        if f > hi {
-            hi = f;
-        }
-    }
+    let first = x.first().map_or(0.0, |v| v.to_f64());
+    let (lo, hi) = x.iter().fold((first, first), |(a, b), v| {
+        (a.min(v.to_f64()), b.max(v.to_f64()))
+    });
     if hi <= lo {
         return Err(invalid("x", "needs at least two different values"));
     }
     for round in 0..=clips {
-        let coef = if round == 0 {
-            poly_fit(x, y, None, degree, lo, hi)?
-        } else {
-            poly_fit(x, y, Some(&*baseline), degree, lo, hi)?
-        };
-        let mut tk = [0.0_f64; MAX_DEGREE + 1];
+        let clip = if round == 0 { None } else { Some(&*baseline) };
+        let mut g = normal_equations(x, y, clip, degree, (lo, hi));
+        let coef = solve_normal(&mut g, degree + 1, n)?;
+        let mut tk = [0.0_f64; M];
         for (b, xv) in baseline.iter_mut().zip(x) {
             cheb((2.0 * xv.to_f64() - lo - hi) / (hi - lo), degree, &mut tk);
-            let mut s = 0.0;
-            for k in 0..=degree {
-                s += coef[k] * tk[k];
-            }
+            let s = coef
+                .iter()
+                .zip(tk.iter())
+                .take(degree + 1)
+                .fold(0.0, |acc, (c, t)| acc + c * t);
             *b = T::from_f64(s);
         }
     }
@@ -308,6 +337,74 @@ pub fn baseline_asls_work_len(n: usize) -> Result<usize, Error> {
     n.checked_mul(6).ok_or_else(too_large)
 }
 
+/// The five-diagonal system `W + lambda D^T D` (lower part: `dg`, `m1`, `m2`) and the right side
+/// `W y` in `z`.
+fn asls_system<T: Float>(lam: f64, w: &[f64], y: &[T], bands: &mut Bands<'_>) {
+    bands.dg.fill(0.0);
+    bands.m1.fill(0.0);
+    bands.m2.fill(0.0);
+    for r in 0..y.len().saturating_sub(2) {
+        add(bands.dg, r, 1.0);
+        add(bands.dg, r + 1, 4.0);
+        add(bands.dg, r + 2, 1.0);
+        add(bands.m1, r + 1, -2.0);
+        add(bands.m1, r + 2, -2.0);
+        add(bands.m2, r + 2, 1.0);
+    }
+    for (i, (wi, yi)) in w.iter().zip(y).enumerate() {
+        wr(bands.dg, i, rd(bands.dg, i) * lam + wi);
+        wr(bands.m1, i, rd(bands.m1, i) * lam);
+        wr(bands.m2, i, rd(bands.m2, i) * lam);
+        wr(bands.z, i, wi * yi.to_f64());
+    }
+}
+
+/// The three work slices of the banded `L D L^T` solve and the right side / solution `z`.
+struct Bands<'a> {
+    dg: &'a mut [f64],
+    m1: &'a mut [f64],
+    m2: &'a mut [f64],
+    z: &'a mut [f64],
+}
+
+/// `L D L^T` factorization (rows in order) and the solve; `z` holds the solution.
+fn asls_solve(n: usize, b: &mut Bands<'_>) -> Result<(), Error> {
+    for i in 0..n {
+        let d1 = i.checked_sub(1).map_or(0.0, |j| rd(b.dg, j));
+        let d2 = i.checked_sub(2).map_or(0.0, |j| rd(b.dg, j));
+        let l2 = if i >= 2 { rd(b.m2, i) / d2 } else { 0.0 };
+        let prev = i.checked_sub(1).map_or(0.0, |j| rd(b.m1, j));
+        let l1 = if i >= 1 {
+            (rd(b.m1, i) - l2 * d2 * prev) / d1
+        } else {
+            0.0
+        };
+        let d = rd(b.dg, i) - l1 * l1 * d1 - l2 * l2 * d2;
+        if d <= 0.0 || !d.is_finite() {
+            return Err(Error::NoValue {
+                reason: "the penalized system is not positive definite in f64",
+            });
+        }
+        wr(b.m1, i, l1);
+        wr(b.m2, i, l2);
+        wr(b.dg, i, d);
+    }
+    for i in 0..n {
+        let a = i.checked_sub(1).map_or(0.0, |j| rd(b.m1, i) * rd(b.z, j));
+        let c = i.checked_sub(2).map_or(0.0, |j| rd(b.m2, i) * rd(b.z, j));
+        add(b.z, i, -(a + c));
+    }
+    for (zi, d) in b.z.iter_mut().zip(b.dg.iter()) {
+        *zi /= d;
+    }
+    for i in (0..n).rev() {
+        let a = rd(b.m1, i + 1) * rd(b.z, i + 1);
+        let c = rd(b.m2, i + 2) * rd(b.z, i + 2);
+        add(b.z, i, -(a + c));
+    }
+    Ok(())
+}
+
 /// Penalized least-squares baseline with asymmetric weights.
 ///
 /// Solves `(W + lambda D^T D) z = W y` (see the module doc) with `w = p` above the baseline and
@@ -328,15 +425,11 @@ pub fn baseline_asls_work_len(n: usize) -> Result<usize, Error> {
 ///
 /// ```
 /// use ricemath_conv::baseline::baseline_asls;
-/// let y: Vec<f64> = (0..20).map(|i| 2.0 + 0.1 * i as f64).collect(); // a line, no peak
+/// let y: Vec<f64> = (0..20).map(|i| 2.0 + 0.1 * f64::from(i)).collect(); // a line, no peak
 /// let (mut b, mut c, mut w) = ([0.0; 20], [0.0; 20], [0.0; 120]);
 /// let it = baseline_asls(&y, 1e3, 0.01, 50, 1e-9, &mut b, &mut c, &mut w).unwrap();
 /// assert!(it >= 1 && c.iter().all(|v| v.abs() < 1e-6));
 /// ```
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the caller gives every tuning value and the memory"
-)]
 pub fn baseline_asls<T: Float>(
     y: &[T],
     lambda: T,
@@ -367,89 +460,30 @@ pub fn baseline_asls<T: Float>(
     at_least("baseline", baseline.len(), n)?;
     at_least("corrected", corrected.len(), n)?;
     at_least("work", work.len(), baseline_asls_work_len(n)?)?;
-    let (lam, pw) = (lambda.to_f64(), p.to_f64());
-    let ymax = y.iter().fold(0.0_f64, |m, v| m.max(v.to_f64().abs()));
+    let pw = p.to_f64();
+    let limit = tol.to_f64() * y.iter().fold(0.0_f64, |m, v| m.max(fabs(v.to_f64())));
     let (w, rest) = work.split_at_mut(n);
     let (dg, rest) = rest.split_at_mut(n);
     let (m1, rest) = rest.split_at_mut(n);
     let (m2, rest) = rest.split_at_mut(n);
     let (z, zp) = rest.split_at_mut(n);
+    let mut bands = Bands { dg, m1, m2, z };
     w.fill(1.0);
     let mut done = 0;
     let mut converged = false;
-    while done < max_iter {
-        dg.fill(0.0);
-        m1.fill(0.0);
-        m2.fill(0.0);
-        for r in 0..n - 2 {
-            dg[r] += 1.0;
-            dg[r + 1] += 4.0;
-            dg[r + 2] += 1.0;
-            m1[r + 1] -= 2.0;
-            m1[r + 2] -= 2.0;
-            m2[r + 2] += 1.0;
-        }
-        for i in 0..n {
-            dg[i] = dg[i] * lam + w[i];
-            m1[i] *= lam;
-            m2[i] *= lam;
-            z[i] = w[i] * y[i].to_f64();
-        }
-        // L D L^T factorization, rows in order; m1/m2 become the factor entries.
-        for i in 0..n {
-            let (d1, d2) = (
-                if i >= 1 { dg[i - 1] } else { 1.0 },
-                if i >= 2 { dg[i - 2] } else { 1.0 },
-            );
-            if i >= 2 {
-                m2[i] /= d2;
-            }
-            if i >= 1 {
-                let prev = if i >= 2 { m1[i - 1] } else { 0.0 };
-                m1[i] = (m1[i] - m2[i] * d2 * prev) / d1;
-            }
-            let (l1, l2) = (m1[i], m2[i]);
-            dg[i] -=
-                l1 * l1 * if i >= 1 { d1 } else { 0.0 } + l2 * l2 * if i >= 2 { d2 } else { 0.0 };
-            if dg[i] <= 0.0 || !dg[i].is_finite() {
-                return Err(Error::NoValue {
-                    reason: "the penalized system is not positive definite in f64",
-                });
-            }
-        }
-        for i in 0..n {
-            if i >= 1 {
-                z[i] -= m1[i] * z[i - 1];
-            }
-            if i >= 2 {
-                z[i] -= m2[i] * z[i - 2];
-            }
-        }
-        for i in 0..n {
-            z[i] /= dg[i];
-        }
-        for i in (0..n).rev() {
-            if i + 1 < n {
-                z[i] -= m1[i + 1] * z[i + 1];
-            }
-            if i + 2 < n {
-                z[i] -= m2[i + 2] * z[i + 2];
-            }
-        }
+    while done < max_iter && !converged {
+        asls_system(lambda.to_f64(), w, y, &mut bands);
+        asls_solve(n, &mut bands)?;
         done += 1;
-        let mut change = 0.0_f64;
-        if done > 1 {
-            for (a, b) in z.iter().zip(zp.iter()) {
-                change = change.max((a - b).abs());
-            }
-        }
-        zp.copy_from_slice(z);
-        for i in 0..n {
-            w[i] = if y[i].to_f64() > z[i] { pw } else { 1.0 - pw };
-        }
-        if done > 1 && change <= tol.to_f64() * ymax {
-            converged = true;
-            break;
+        let change = bands
+            .z
+            .iter()
+            .zip(zp.iter())
+            .fold(0.0_f64, |m, (a, b)| m.max(fabs(a - b)));
+        converged = done > 1 && change <= limit;
+        zp.copy_from_slice(bands.z);
+        for (wi, (yi, zi)) in w.iter_mut().zip(y.iter().zip(zp.iter())) {
+            *wi = if yi.to_f64() > *zi { pw } else { 1.0 - pw };
         }
     }
     for (b, v) in baseline.iter_mut().zip(zp.iter()) {
@@ -541,10 +575,6 @@ pub fn baseline_blank<T: Float>(
 /// baseline_blank_u(&y, &blank, 3.0, &[0.0], &[1.0], &mut b, &mut c, &mut s).unwrap();
 /// assert_eq!(s, [3.0, 3.0]);
 /// ```
-#[expect(
-    clippy::too_many_arguments,
-    reason = "values, errors and outputs are separate slices"
-)]
 pub fn baseline_blank_u<T: Float>(
     y: &[T],
     blank: &[T],
@@ -566,10 +596,9 @@ pub fn baseline_blank_u<T: Float>(
     }
     at_least("out_std", out_std.len(), n)?;
     baseline_blank(y, blank, scale, baseline, corrected)?;
+    let pick = |s: &[T], i: usize| s.get(i).or_else(|| s.first()).copied().unwrap_or(T::ZERO);
     for (i, o) in out_std.iter_mut().take(n).enumerate() {
-        let a = std_y[if std_y.len() == 1 { 0 } else { i }];
-        let b = scale * std_blank[if std_blank.len() == 1 { 0 } else { i }];
-        *o = a.hypot(b);
+        *o = pick(std_y, i).hypot(scale * pick(std_blank, i));
     }
     Ok(n)
 }
