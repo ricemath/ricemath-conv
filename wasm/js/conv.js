@@ -50,6 +50,28 @@ const MEMBERS = [
   ["wienerDeconvolveNsr", "wiener_deconvolve_nsr", "y k nsr"],
   ["tikhonovGcv", "tikhonov_gcv", "y k lambda"],
   ["richardsonLucy", "richardson_lucy", "y k iterations"],
+  ["upfirdnLen", "upfirdn_len", "nx nh up down"],
+  ["upfirdn", "upfirdn", "x h up down"],
+  ["upfirdnU", "upfirdn_u", "x h sd up down"],
+  ["resamplePolyLen", "resample_poly_len", "nx up down"],
+  ["kaiserFilterLen", "kaiser_filter_len", "up down halfWidth"],
+  ["kaiserLowpass", "kaiser_lowpass", "up down halfWidth beta"],
+  ["resamplePoly", "resample_poly", "x h up down"],
+  ["resamplePolyU", "resample_poly_u", "x h sd up down"],
+  ["resamplePolyKaiser", "resample_poly_kaiser", "x up down halfWidth beta"],
+  ["resampleFourier", "resample_fourier", "x m"],
+  ["resampleFourierU", "resample_fourier_u", "x sd m"],
+  ["savgolCoeffsWorkLen", "savgol_coeffs_work_len", "window degree"],
+  ["savgolFilterWorkLen", "savgol_filter_work_len", "window degree"],
+  ["savgolCoeffs", "savgol_coeffs", "window degree deriv delta"],
+  ["savgolFilter", "savgol_filter", "x window degree deriv delta edge cval"],
+  ["savgolFilterU", "savgol_filter_u", "x sd window degree deriv delta edge cval"],
+  ["gaussianKernelLen", "gaussian_kernel_len", "sigma truncate"],
+  ["gaussianKernel", "gaussian_kernel", "sigma order truncate"],
+  ["gaussianFilter1d", "gaussian_filter_1d", "x sigma order truncate edge cval"],
+  ["gaussianFilter1dU", "gaussian_filter_1d_u", "x sd sigma order truncate edge cval"],
+  ["gaussianFilter2d", "gaussian_filter_2d", "x rows cols sigma0 sigma1 order0 order1 truncate edge cval"],
+  ["gaussianFilter3d", "gaussian_filter_3d", "x d0 d1 d2 sigma0 sigma1 sigma2 order0 order1 order2 truncate edge cval"],
 ];
 
 /** @param {string} reason @returns {never} */
@@ -370,7 +392,7 @@ export async function load(source) {
         const slices = [];
         for (const [i, key] of keys.entries()) {
           const value = values[i];
-          if (["x", "y", "k", "lens", "nsr"].includes(key)) {
+          if (["x", "y", "k", "lens", "nsr", "h", "sd"].includes(key)) {
             if (typeof value !== "object" || value === null || !("length" in value)) bad(`expected array: ${key}`);
             if (!Number.isInteger(value.length) || value.length < 0 || value.length > 16777216) bad(`bad array length: ${key}`);
             slices.push(value);
@@ -383,6 +405,7 @@ export async function load(source) {
         if (args.length + slices.reduce((n, s) => n + s.length, 0) > 16777216) bad("bad argument count");
         for (const slice of slices) for (let i = 0; i < slice.length; i++) args.push(slice[i]);
         const result = call(name, args);
+        if (name.endsWith("_u") && name !== "tikhonov_gcv_u") return halves(result);
         return slices.length === 0 || name === "tikhonov_gcv" ? result[0] : result;
       };
     }

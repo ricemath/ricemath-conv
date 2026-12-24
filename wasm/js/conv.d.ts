@@ -86,6 +86,29 @@ export interface Functions {
   exactScratchLen(nx: number, nk: number): number;
   /** Integers up to 2^53 in magnitude; the results are exact 128-bit bigint values. */
   convolveExact(x: ArrayLike<number | bigint>, k: ArrayLike<number | bigint>): bigint[];
+  /** Resampling and smoothing (calls 52 to 73). Arrays are signals, filters or standard uncertainties; `edge` is 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial (Savitzky-Golay only). */
+  upfirdnLen(nx: number, nh: number, up: number, down: number): number;
+  upfirdn(x: Samples, h: Samples, up: number, down: number): SampleResult;
+  upfirdnU(x: Samples, h: Samples, sd: Samples, up: number, down: number): WithStdDev;
+  resamplePolyLen(nx: number, up: number, down: number): number;
+  kaiserFilterLen(up: number, down: number, halfWidth: number): number;
+  kaiserLowpass(up: number, down: number, halfWidth: number, beta: number): SampleResult;
+  resamplePoly(x: Samples, h: Samples, up: number, down: number): SampleResult;
+  resamplePolyU(x: Samples, h: Samples, sd: Samples, up: number, down: number): WithStdDev;
+  resamplePolyKaiser(x: Samples, up: number, down: number, halfWidth: number, beta: number): SampleResult;
+  resampleFourier(x: Samples, m: number): SampleResult;
+  resampleFourierU(x: Samples, sd: Samples, m: number): WithStdDev;
+  savgolCoeffsWorkLen(window: number, degree: number): number;
+  savgolFilterWorkLen(window: number, degree: number): number;
+  savgolCoeffs(window: number, degree: number, deriv: number, delta: number): SampleResult;
+  savgolFilter(x: Samples, window: number, degree: number, deriv: number, delta: number, edge: number, cval: number): SampleResult;
+  savgolFilterU(x: Samples, sd: Samples, window: number, degree: number, deriv: number, delta: number, edge: number, cval: number): WithStdDev;
+  gaussianKernelLen(sigma: number, truncate: number): number;
+  gaussianKernel(sigma: number, order: number, truncate: number): SampleResult;
+  gaussianFilter1d(x: Samples, sigma: number, order: number, truncate: number, edge: number, cval: number): SampleResult;
+  gaussianFilter1dU(x: Samples, sd: Samples, sigma: number, order: number, truncate: number, edge: number, cval: number): WithStdDev;
+  gaussianFilter2d(x: Samples, rows: number, cols: number, sigma0: number, sigma1: number, order0: number, order1: number, truncate: number, edge: number, cval: number): SampleResult;
+  gaussianFilter3d(x: Samples, d0: number, d1: number, d2: number, sigma0: number, sigma1: number, sigma2: number, order0: number, order1: number, order2: number, truncate: number, edge: number, cval: number): SampleResult;
 }
 export interface ConvModule {
   version: string;
