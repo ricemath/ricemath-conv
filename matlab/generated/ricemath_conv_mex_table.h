@@ -4579,8 +4579,8 @@ static mxArray *vector_find_peaks(const mxArray **a, RmConvErrorDetail *failure)
         mxFree(x);
         mxFree(y);
         mxFree(limits);
-        return mxCreateDoubleMatrix(0, 0, mxREAL);
         mxFree(peaks);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 10, mxDOUBLE_CLASS, mxREAL);
     double *out = mxGetData(result);
@@ -4630,8 +4630,8 @@ static mxArray *vector_find_peaks_f32(const mxArray **a, RmConvErrorDetail *fail
         mxFree(x);
         mxFree(y);
         mxFree(limits);
-        return mxCreateDoubleMatrix(0, 0, mxREAL);
         mxFree(peaks);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
     }
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 10, mxSINGLE_CLASS, mxREAL);
     float *out = mxGetData(result);
