@@ -4,9 +4,9 @@ import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const header = readFileSync('capi/include/ricemath_conv.h', 'utf8');
-// Resampling and smoothing: Perl, R, Fortran and COBOL get these in their own later rows.
+// Resampling and smoothing: only Perl and R wait for their own row (CONV-RESAMPLING-AND-SMOOTHING-PERL-AND-R).
 const later = /^rm_conv_(upfirdn|resample_|kaiser_|savgol_|gaussian_)/;
-const names = [...header.matchAll(/\b(rm_conv_\w+)\(/g)].map(m => m[1]).filter(n => !later.test(n));
+const allNames = [...header.matchAll(/\b(rm_conv_\w+)\(/g)].map(m => m[1]);
 for (const [language, path, pattern] of [
   ['Perl', 'perl/lib/Math/RiceMath/Conv.pm', /'([a-z][a-z0-9_]*)'/g],
   ['R', 'r/src/new_bindings.h', /\b(rm_conv_\w+)\(/g],
@@ -14,6 +14,7 @@ for (const [language, path, pattern] of [
   ['COBOL', 'cobol/copy/RMCONV-CALLS.cpy', /"(rm_conv_\w+)"/g],
 ]) {
   test(`Given the C header, when ${language} coverage runs, then every function has a binding`, () => {
+    const names = language === 'Perl' || language === 'R' ? allNames.filter(n => !later.test(n)) : allNames;
     const source = readFileSync(path, 'utf8').replace(/_f32_cob/g, '_f32');
     const found = language === 'Perl'
       ? new Set(execFileSync('perl', ['-Iperl/lib', '-MMath::RiceMath::Conv', '-e', 'print join "\\n", @Math::RiceMath::Conv::EXPORT_OK'], { encoding: 'utf8' }).trim().split('\n'))
