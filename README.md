@@ -17,7 +17,7 @@ A deterministic cost model can choose the method for you.
 - `no_std`: set `default-features = false` to use it without the standard library.
 - No allocation: you supply the output, scratch and history buffers.
 - No unsafe code (`#![forbid(unsafe_code)]`) unless you turn on the optional feature `simd`.
-- `simd` is optional and gives the same digits: AVX2 (x86-64) and NEON (ARM64) kernels make `convolve` and `correlate` faster for `f64` and `f32`. Other functions and complex samples are not changed.
+- `simd` is optional and gives the same digits: AVX2 (x86-64) and NEON (ARM64) kernels make `convolve` and `correlate` faster for `f64` and `f32`, and the FFT stages of the FFT methods too (1.4 to 1.6 times as fast on AVX2). Other functions and complex samples are not changed.
 - Samples are `f32`, `f64`, `Complex<f32>` or `Complex<f64>`.
 - Same bits on every platform: all floating-point math beyond plain arithmetic uses `libm`.
 - Linear modes `full`, `same` and `valid`, and circular convolution and correlation.

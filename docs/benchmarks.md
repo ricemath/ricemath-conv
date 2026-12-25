@@ -88,3 +88,35 @@ below 1.25× in this single run; timings vary with load. Method:
 cargo test --offline --locked --release --test direct_blocked benchmark_simd_sizes -- --ignored --nocapture
 cargo test --offline --locked --release --features simd --test direct_blocked benchmark_simd_sizes -- --ignored --nocapture
 ```
+
+# FFT stages with the feature `simd`
+
+With the feature `simd`, each FFT stage whose block is long enough (4 values or more for `f64`,
+8 or more for `f32`) runs 2 complex `f64` butterflies (4 complex `f32`) at a time with AVX2
+(x86-64, found at run time) or NEON (ARM64). The twiddle layout is the one of the section above.
+The complex product keeps `re = a*c - b*d`, `im = a*d + b*c` with one product and one sum per
+term, no fused multiply-add and the same order of sums, so every finite result has the same bits.
+`src/fft.rs` tests this for n = 2 to 4096, both directions, `f64` and `f32`, with pseudo-random
+input, input with zeros of both signs and input of large size (`simd_f64_bits_equal_the_scalar_code`,
+`simd_f32_bits_equal_the_scalar_code`); the gate runs them as ARM64 code under the emulator.
+
+Measured on 2026-12-25, Intel Xeon CPU at 2.80 GHz (x86-64 Linux, AVX2), Rust 1.100.0, release
+profile, default target features, `f64`. "Before" is the build without `simd`, "after" the build
+with `--features simd`. Times are the best round of several runs (each of the other runs was
+slower; the machine is shared). Input samples are `(i % 97) / 97 - 0.5` (real part) and
+`(i % 13) / 13 - 0.5` (imaginary part).
+
+| Case | Before | After | Speedup |
+|---|---:|---:|---:|
+| FFT, 1,024 points | 31.09 µs | 19.11 µs | 1.63× |
+| FFT, 65,536 points | 3720.3 µs | 2325.1 µs | 1.60× |
+| `fftconvolve`, 100,000 × 256, `Full` | 31402.5 µs | 22477.3 µs | 1.40× |
+
+The decision rule asks for at least 1.25× on the stated input: it is met in all three cases, so the
+kernel is in the code. Method:
+
+```sh
+cargo test --offline --locked --release --lib benchmark_fft_sizes -- --ignored --nocapture
+cargo test --offline --locked --release --test simd_fft -- --ignored --nocapture
+```
+Run both commands again with `--features simd` for the "after" column.

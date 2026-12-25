@@ -1,5 +1,6 @@
 # Release notes
 
+- The feature `simd` also has AVX2 and NEON butterflies in the private FFT (used by `fftconvolve`, overlap-add and the stream object), with the same result bits; 1.4 to 1.6 times as fast on AVX2.
 - Added the optional feature `simd`: AVX2 and NEON kernels for direct `convolve` and `correlate` of real `f64` and `f32` samples, with the same result bits. It is off by default; without it the crate still forbids unsafe code.
 - Added a Python source package that needs no built C library, and wheels for free-threaded Python 3.14t (`wheels.yml` jobs `sdist` and `freethreaded`, artifacts `extra-*`).
 - Added baseline correction and peak finding to the C library (`rm_conv_baseline_*`, `rm_conv_find_peaks`, `rm_conv_peak_*`, `rm_conv_noise_std`, in `double` and `float`) and to C# (`Conv.BaselineTwoRanges`, `Conv.FindPeaks`, `Conv.PeakArea` and the others), Java (`Conv.baselineTwoRanges`, `Conv.findPeaks`, `Conv.peakArea` and the others) and Python (`baseline_two_ranges`, `find_peaks`, `peak_area` and the others); no change to present results.
