@@ -52,7 +52,10 @@ impl Tally {
         if track {
             self.seen(err, unit, limit, at);
         } else {
-            assert!(err <= limit * unit, "{at}: route X error {err:e} is outside the bound");
+            assert!(
+                err <= limit * unit,
+                "{at}: route X error {err:e} is outside the bound"
+            );
         }
     }
 
@@ -128,10 +131,7 @@ pub(crate) fn samples<S: Sample>(s: &str, complex: bool) -> Vec<S> {
             } else {
                 0.0
             };
-            S::from_complex(Complex::new(
-                S::Real::from_f64(re),
-                S::Real::from_f64(im),
-            ))
+            S::from_complex(Complex::new(S::Real::from_f64(re), S::Real::from_f64(im)))
         })
         .collect()
 }

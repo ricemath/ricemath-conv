@@ -7,9 +7,7 @@ use ricemath_conv::stream::{DirectFir, direct_fir};
 use ricemath_conv::wiener::{richardson_lucy, tikhonov_gcv, wiener_deconvolve_nsr};
 use ricemath_conv::{Complex, Error, Float, Mode, Sample};
 
-use super::{
-    Entry, Tally, both, by_type, col, list, num, ok, samples, unit, whole, wide,
-};
+use super::{Entry, Tally, both, by_type, col, list, num, ok, samples, unit, whole, wide};
 
 const AXIS: [&str; 2] = [
     include_str!("../../tests/data/axis.tsv"),
@@ -51,7 +49,10 @@ fn lanes<S: Copy>(x: &[S], dims: [usize; 2], axis: usize) -> Vec<Vec<S>> {
     (0..across)
         .map(|j| {
             (0..along)
-                .filter_map(|i| x.get(if axis == 0 { i * c + j } else { j * c + i }).copied())
+                .filter_map(|i| {
+                    x.get(if axis == 0 { i * c + j } else { j * c + i })
+                        .copied()
+                })
                 .collect()
         })
         .collect()
@@ -87,7 +88,10 @@ fn lane_check<S: Sample>(t: &mut Tally, y: &[S], o: &[Complex<f64>], b: (&str, &
 
 fn axis_row<S: Sample>(f: &[&str], t: &mut Tally) {
     let at = format!("axis.tsv {}({})", col(f, 0), col(f, 1));
-    let (x, k) = (samples::<S>(col(f, 5), S::IS_COMPLEX), samples::<S>(col(f, 6), S::IS_COMPLEX));
+    let (x, k) = (
+        samples::<S>(col(f, 5), S::IS_COMPLEX),
+        samples::<S>(col(f, 6), S::IS_COMPLEX),
+    );
     let d = [whole(col(f, 13)), whole(col(f, 14))];
     let a = whole(col(f, 15));
     let mode = match col(f, 3) {
@@ -99,10 +103,21 @@ fn axis_row<S: Sample>(f: &[&str], t: &mut Tally) {
     let mut out = vec![one::<S>(); len + 1];
     let n_scan = d.get(a.min(1)).copied().unwrap_or(1).clamp(1, 40);
     let need = ok(fft_scratch_len(n_scan, k.len().max(1)), &at);
-    let mut s = vec![Complex::ZERO; if col(f, 4) == "scratch" { need.saturating_sub(1) } else { need }];
+    let mut s = vec![
+        Complex::ZERO;
+        if col(f, 4) == "scratch" {
+            need.saturating_sub(1)
+        } else {
+            need
+        }
+    ];
     let mut lane = vec![one::<S>(); if col(f, 4) == "lane" { 1 } else { 128 }];
     let (head, _) = out.split_at_mut(len);
-    let call = if col(f, 0) == "correlate_axis" { correlate_axis::<S> } else { convolve_axis::<S> };
+    let call = if col(f, 0) == "correlate_axis" {
+        correlate_axis::<S>
+    } else {
+        convolve_axis::<S>
+    };
     let result = call(&x, d, a, &k, mode, head, &mut s, &mut lane);
     if let Some(arg) = expected_error(col(f, 8)) {
         t.error_row();
@@ -110,15 +125,25 @@ fn axis_row<S: Sample>(f: &[&str], t: &mut Tally) {
         return;
     }
     assert_eq!(result, Ok(len), "{at}");
-    let (n, other) = (d.get(a).copied().unwrap_or(0), d.get(1 - a).copied().unwrap_or(0));
+    let (n, other) = (
+        d.get(a).copied().unwrap_or(0),
+        d.get(1 - a).copied().unwrap_or(0),
+    );
     let m = ok(output_len(n, k.len(), mode), &at);
     let od = if a == 0 { [m, other] } else { [other, m] };
     let oracle = samples::<Complex<f64>>(col(f, 9), S::IS_COMPLEX);
     let xr = samples::<S>(col(f, 12), S::IS_COMPLEX);
     let (outs, want, ext) = (lanes(head, od, a), lanes(&oracle, od, a), lanes(&xr, od, a));
-    let (tols, scales): (Vec<_>, Vec<_>) = (col(f, 10).split(';').collect(), col(f, 11).split(';').collect());
+    let (tols, scales): (Vec<_>, Vec<_>) = (
+        col(f, 10).split(';').collect(),
+        col(f, 11).split(';').collect(),
+    );
     for (j, (v, w)) in outs.iter().zip(&want).enumerate() {
-        let bound = format!("{}|{}", tols.get(j).unwrap_or(&"-:0"), scales.get(j).unwrap_or(&"0"));
+        let bound = format!(
+            "{}|{}",
+            tols.get(j).unwrap_or(&"-:0"),
+            scales.get(j).unwrap_or(&"0")
+        );
         lane_check(t, v, w, ("1", &bound), &at);
         if let Some(e) = ext.get(j).filter(|e| !e.is_empty()) {
             lane_check(t, e, w, ("4", &bound), &at);
@@ -142,10 +167,17 @@ pub(super) fn axis() -> Vec<Entry> {
 
 fn circular_row<S: Sample>(f: &[&str], t: &mut Tally) {
     let at = format!("circular_2d.tsv {}({})", col(f, 0), col(f, 1));
-    let (x, k) = (samples::<S>(col(f, 5), S::IS_COMPLEX), samples::<S>(col(f, 6), S::IS_COMPLEX));
+    let (x, k) = (
+        samples::<S>(col(f, 5), S::IS_COMPLEX),
+        samples::<S>(col(f, 6), S::IS_COMPLEX),
+    );
     let mut out = vec![one::<S>(); whole(col(f, 7)) + 1];
     let (head, _) = out.split_at_mut(whole(col(f, 7)));
-    let call = if col(f, 0) == "circular_correlate_2d" { circular_correlate_2d::<S> } else { circular_convolve_2d::<S> };
+    let call = if col(f, 0) == "circular_correlate_2d" {
+        circular_correlate_2d::<S>
+    } else {
+        circular_convolve_2d::<S>
+    };
     let result = call(&x, whole(col(f, 3)), &k, whole(col(f, 4)), head);
     if col(f, 8) != "-" {
         t.error_row();
@@ -164,7 +196,10 @@ fn circular_row<S: Sample>(f: &[&str], t: &mut Tally) {
         let u = unit::<S>(*s);
         t.seen((y - *w).abs(), u, factor, &at);
         if let Some(e) = xr.get(i) {
-            assert!((y - *e).abs() <= factor * u + (*e - *w).abs(), "{at}: route X {i}");
+            assert!(
+                (y - *e).abs() <= factor * u + (*e - *w).abs(),
+                "{at}: route X {i}"
+            );
         }
     }
     if !xr.is_empty() {
@@ -185,10 +220,17 @@ pub(super) fn circular_2d() -> Vec<Entry> {
 
 fn fir_row<S: Sample>(f: &[&str], t: &mut Tally) {
     let at = format!("direct_fir.tsv {}({})", col(f, 0), col(f, 1));
-    let (x, k) = (samples::<S>(col(f, 5), S::IS_COMPLEX), samples::<S>(col(f, 6), S::IS_COMPLEX));
+    let (x, k) = (
+        samples::<S>(col(f, 5), S::IS_COMPLEX),
+        samples::<S>(col(f, 6), S::IS_COMPLEX),
+    );
     let n = whole(col(f, 7));
     let mut out = vec![one::<S>(); n + 1];
-    let nh = if col(f, 4) == "history" { 0 } else { k.len().saturating_sub(1) };
+    let nh = if col(f, 4) == "history" {
+        0
+    } else {
+        k.len().saturating_sub(1)
+    };
     let mut h = vec![one::<S>(); nh];
     let (head, _) = out.split_at_mut(n);
     let result = if ["input", "output"].contains(&col(f, 4)) {
@@ -230,7 +272,10 @@ pub(super) fn stream() -> Vec<Entry> {
 
 fn nsr_row<S: Sample>(c: &[&str], t: &mut Tally) {
     let at = format!("wiener_nsr.tsv {}({})", col(c, 0), col(c, 1));
-    let (y, k) = (samples::<S>(col(c, 4), S::IS_COMPLEX), samples::<S>(col(c, 5), S::IS_COMPLEX));
+    let (y, k) = (
+        samples::<S>(col(c, 4), S::IS_COMPLEX),
+        samples::<S>(col(c, 5), S::IS_COMPLEX),
+    );
     let param: Vec<S::Real> = list(col(c, 3)).into_iter().map(S::Real::from_f64).collect();
     let mut out = vec![S::ZERO; whole(col(c, 6))];
     let mut scratch = vec![Complex::ZERO; whole(col(c, 7))];
@@ -241,7 +286,11 @@ fn nsr_row<S: Sample>(c: &[&str], t: &mut Tally) {
                 .take(n)
                 .flat_map(|s| {
                     let z = wide(s);
-                    if S::IS_COMPLEX { vec![z.re, z.im] } else { vec![z.re] }
+                    if S::IS_COMPLEX {
+                        vec![z.re, z.im]
+                    } else {
+                        vec![z.re]
+                    }
                 })
                 .collect()
         })
@@ -259,7 +308,11 @@ fn nsr_row<S: Sample>(c: &[&str], t: &mut Tally) {
     for (reference, factor) in [(col(c, 9), 1.0), (col(c, 12), 4.0)] {
         let expected = list(reference);
         assert_eq!(actual.len(), expected.len(), "{at}");
-        let sq: f64 = actual.iter().zip(&expected).map(|(a, b)| (a - b).powi(2)).sum();
+        let sq: f64 = actual
+            .iter()
+            .zip(&expected)
+            .map(|(a, b)| (a - b).powi(2))
+            .sum();
         t.bounded(sq.sqrt(), u, limit * factor, factor <= 1.0, &at);
     }
     if !list(col(c, 12)).is_empty() {
@@ -290,7 +343,11 @@ fn rl_row<S: Float + Sample<Real = S>>(c: &[&str], t: &mut Tally) {
     let (u, limit) = (num(col(c, 10)), num(col(c, 9)));
     for (reference, factor) in [(col(c, 8), 1.0), (col(c, 11), 4.0)] {
         let expected = list(reference);
-        let err = out.iter().zip(&expected).map(|(a, b)| (a.to_f64() - b).abs()).fold(0.0, f64::max);
+        let err = out
+            .iter()
+            .zip(&expected)
+            .map(|(a, b)| (a.to_f64() - b).abs())
+            .fold(0.0, f64::max);
         t.bounded(err, u, limit * factor, factor <= 1.0, &at);
     }
     if !list(col(c, 11)).is_empty() {
