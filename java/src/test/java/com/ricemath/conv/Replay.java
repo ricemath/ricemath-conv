@@ -165,6 +165,12 @@ public final class Replay {
         } catch (ConvException e) {
             require(e.getMessage() != null && e.getMessage().contains("degree"), "bad degree: " + e.getMessage());
         }
+        double[] ex = {0, 1, 2, 3, 4, 5, 6, 7, 8}, ey = {1, 1, 1, 5, 9, 5, 1, 1, 1};
+        Peak[] found = new Peak[8];
+        long count = Conv.findPeaks(ex, ey, new double[]{3, Double.NaN, Double.NaN, Double.NaN, 0.5}, found,
+            new long[(int) Conv.findPeaksWorkLen(9)]);
+        String shown = count + " " + found[0].index() + " " + found[0].height() + "\n" + Conv.peakAreaBaseline(ex, ey, 2, 6);
+        require(Files.readString(Path.of("java/README.md")).contains("```text\n" + shown + "\n```"), "README example output");
         System.out.println("Java baseline and peaks: " + rows + " rows");
     }
     private static void replay(boolean f32) throws Exception {

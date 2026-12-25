@@ -84,6 +84,31 @@ INVALID_INPUT mode
 must be 0, 1 or 2
 ```
 
+## Baseline and peaks
+
+These methods work on one curve with `x` and `y` arrays. Each has a `float[]` twin. Peaks come back as `Peak` (or `PeakF32`) records with `index`, `position`, `height`, `fitHeight`, `prominence`, `leftBase`, `rightBase`, `width`, `leftX` and `rightX`.
+
+- `baselineTwoRanges(x, y, left, right, baseline, corrected)`, `baselinePolynomial(x, y, degree, clips, baseline, corrected)`, `baselineAsls(y, lambda, p, maxIter, tol, baseline, corrected, work)` and `baselineBlank(y, blank, scale, baseline, corrected)` fill your buffers and return the sample count (`baselineAsls` returns the number of solves). `corrected` is `y` minus `baseline`, in the unit of `y`. `baselineAslsWorkLen(n)` gives the size of `work`.
+- `findPeaks(x, y, limits, peaks, work)` returns the peak count. `limits` holds min height, min prominence, min distance, min width and width fraction; `NaN` means no limit. `peaks` holds at most 512 records; `findPeaksWorkLen(n)` gives the size of `work`.
+- `peakArea`, `peakAreaBaseline`, `peakResolution`, `noiseStd`, `peakSnr` and the `U` forms (`peakAreaU`, `peakAreaBaselineU`, `peakResolutionU`, `peakSnrU`, `baselineBlankU`) measure a peak. The `U` forms add the standard uncertainty.
+
+A wrong argument throws `ConvException` that names it, for example `degree` for a polynomial degree above 8.
+
+```java
+double[] x = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+double[] y = {1, 1, 1, 5, 9, 5, 1, 1, 1};
+double[] limits = {3, Double.NaN, Double.NaN, Double.NaN, 0.5};
+Peak[] peaks = new Peak[8];
+long n = Conv.findPeaks(x, y, limits, peaks, new long[(int) Conv.findPeaksWorkLen(9)]);
+System.out.println(n + " " + peaks[0].index() + " " + peaks[0].height());
+System.out.println(Conv.peakAreaBaseline(x, y, 2, 6));
+```
+
+```text
+1 4 9.0
+16.0
+```
+
 ## Errors and memory
 
 `ConvException` is unchecked. Its `kind()` is an enum: `INVALID_INPUT`, `NO_VALUE`,
