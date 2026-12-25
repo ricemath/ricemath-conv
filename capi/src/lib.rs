@@ -697,7 +697,7 @@ export!("Core `baseline_asls`; the work buffer holds `double` values; returns th
 export!("Core `baseline_blank`; baseline = scale * blank; returns the sample count.", rm_conv_baseline_blank, rm_conv_baseline_blank_f32, (y: input, ny: usize, blank: input, nblank: usize, scale: real, baseline: output, nbaseline: usize, corrected: output, ncorrected: usize, written: out), params, written, ricemath_conv::baseline::baseline_blank, (read!(y, ny), read!(blank, nblank), scale, write!(baseline, nbaseline), write!(corrected, ncorrected)));
 export!("Core `baseline_blank_u`; independent standard uncertainties in sample units.", rm_conv_baseline_blank_u, rm_conv_baseline_blank_u_f32, (y: input, ny: usize, blank: input, nblank: usize, scale: real, std_y: input, nstd_y: usize, std_blank: input, nstd_blank: usize, baseline: output, nbaseline: usize, corrected: output, ncorrected: usize, out_std: output, nout_std: usize, written: out), params, written, ricemath_conv::baseline::baseline_blank_u, (read!(y, ny), read!(blank, nblank), scale, read!(std_y, nstd_y), read!(std_blank, nstd_blank), write!(baseline, nbaseline), write!(corrected, ncorrected), write!(out_std, nout_std)));
 export!("Core `find_peaks_work_len` length helper, in `size_t` words.", rm_conv_find_peaks_work_len, rm_conv_find_peaks_work_len_f32, (n: usize, out: out), params, out, ricemath_conv::peaks::find_peaks_work_len, (n));
-export!("Core `find_peaks`; `limits` holds min_height, min_prominence, min_distance, min_width and width_fraction, a value that is not finite means no limit; at most 512 peaks; returns the peak count.", rm_conv_find_peaks, rm_conv_find_peaks_f32, (x: input, nx: usize, y: input, ny: usize, limits: input, peaks: peaks, npeaks: usize, work: indices, nwork: usize, written: out), |params, x, nx, y, ny, limits, peaks, npeaks, work, nwork, written| {
+export!("Core `find_peaks`; `limits` holds `min_height`, `min_prominence`, `min_distance`, `min_width` and `width_fraction`, a value that is not finite means no limit; at most 512 peaks; returns the peak count.", rm_conv_find_peaks, rm_conv_find_peaks_f32, (x: input, nx: usize, y: input, ny: usize, limits: input, peaks: peaks, npeaks: usize, work: indices, nwork: usize, written: out), |params, x, nx, y, ny, limits, peaks, npeaks, work, nwork, written| {
     let n = find_peaks_c(read!(x, nx), read!(y, ny), read!(limits, FIVE), write!(peaks, npeaks), write!(work, nwork), params)?;
     // SAFETY: run checked written and the caller provides writable storage.
     unsafe { put(written, n); }
@@ -718,18 +718,22 @@ export!("Core `peak_area_baseline`; area above the chord between the curve value
 export!("Core `peak_area_u`; independent standard uncertainties of `y`.", rm_conv_peak_area_u, rm_conv_peak_area_u_f32, (x: input, nx: usize, y: input, ny: usize, std_y: input, nstd_y: usize, lo: real, hi: real, value: value, out_std: value), |params, x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std| {
     let (v, s) = ricemath_conv::peaks::peak_area_u(read!(x, nx), read!(y, ny), read!(std_y, nstd_y), lo, hi).map_err(|e| fault_of(&e, params))?;
     // SAFETY: run checked both pointers and the caller provides writable storage.
-    unsafe { put(value, v); put(out_std, s); }
+    unsafe { put(value, v) };
+    // SAFETY: run checked out_std and the caller provides writable storage.
+    unsafe { put(out_std, s) };
     Ok(())
 });
 export!("Core `peak_area_baseline_u`; independent standard uncertainties of `y`.", rm_conv_peak_area_baseline_u, rm_conv_peak_area_baseline_u_f32, (x: input, nx: usize, y: input, ny: usize, std_y: input, nstd_y: usize, lo: real, hi: real, value: value, out_std: value), |params, x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std| {
     let (v, s) = ricemath_conv::peaks::peak_area_baseline_u(read!(x, nx), read!(y, ny), read!(std_y, nstd_y), lo, hi).map_err(|e| fault_of(&e, params))?;
     // SAFETY: run checked both pointers and the caller provides writable storage.
-    unsafe { put(value, v); put(out_std, s); }
+    unsafe { put(value, v) };
+    // SAFETY: run checked out_std and the caller provides writable storage.
+    unsafe { put(out_std, s) };
     Ok(())
 });
 export!("Core `peak_resolution` of two peaks.", rm_conv_peak_resolution, rm_conv_peak_resolution_f32, (a: peak_in, b: peak_in, value: value), |params, a, b, value| {
     // SAFETY: run checked non-null; the caller guarantees initialized peaks.
-    let (pa, pb) = unsafe { (peak_of(a), peak_of(b)) };
+    let (pa, pb) = (unsafe { peak_of(a) }, unsafe { peak_of(b) });
     let v = ricemath_conv::peaks::peak_resolution(&pa, &pb).map_err(|e| fault_of(&e, params))?;
     // SAFETY: run checked value and the caller provides writable storage.
     unsafe { put(value, v); }
@@ -737,10 +741,12 @@ export!("Core `peak_resolution` of two peaks.", rm_conv_peak_resolution, rm_conv
 });
 export!("Core `peak_resolution_u`; `std_position` and `std_width` hold two values each.", rm_conv_peak_resolution_u, rm_conv_peak_resolution_u_f32, (a: peak_in, b: peak_in, std_position: input, std_width: input, value: value, out_std: value), |params, a, b, std_position, std_width, value, out_std| {
     // SAFETY: run checked non-null; the caller guarantees initialized peaks.
-    let (pa, pb) = unsafe { (peak_of(a), peak_of(b)) };
+    let (pa, pb) = (unsafe { peak_of(a) }, unsafe { peak_of(b) });
     let (v, s) = ricemath_conv::peaks::peak_resolution_u(&pa, &pb, axes::<_, 2>(read!(std_position, TWO), params)?, axes::<_, 2>(read!(std_width, TWO), params)?).map_err(|e| fault_of(&e, params))?;
     // SAFETY: run checked both pointers and the caller provides writable storage.
-    unsafe { put(value, v); put(out_std, s); }
+    unsafe { put(value, v) };
+    // SAFETY: run checked out_std and the caller provides writable storage.
+    unsafe { put(out_std, s) };
     Ok(())
 });
 export!("Core `noise_std` of a curve without a peak.", rm_conv_noise_std, rm_conv_noise_std_f32, (y: input, ny: usize, value: value), |params, y, ny, value| {
@@ -762,7 +768,9 @@ export!("Core `peak_snr_u`; independent standard uncertainties of the prominence
     let p = unsafe { peak_of(peak) };
     let (v, s) = ricemath_conv::peaks::peak_snr_u(&p, noise, std_prominence, std_noise).map_err(|e| fault_of(&e, params))?;
     // SAFETY: run checked both pointers and the caller provides writable storage.
-    unsafe { put(value, v); put(out_std, s); }
+    unsafe { put(value, v) };
+    // SAFETY: run checked out_std and the caller provides writable storage.
+    unsafe { put(out_std, s) };
     Ok(())
 });
 
