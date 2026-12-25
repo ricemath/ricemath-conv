@@ -9,7 +9,23 @@ No third-party package is needed. Use a 64-bit runtime.
 
 ## Install
 
-Add the package. It holds the native C library for each platform, so no C library is installed:
+The package is not on NuGet yet.
+
+Until then, build it from the source. Build the native library, then the assembly:
+
+```sh
+cargo build --release -p ricemath-conv-capi
+dotnet build csharp/src/RiceMath.Conv.csproj -c Release
+```
+
+Add a project reference to the assembly from your project, and name the native library in the environment variable `RICEMATH_CONV_LIB`:
+
+```sh
+dotnet add <your project>.csproj reference csharp/src/RiceMath.Conv.csproj
+export RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so"
+```
+
+When the package is on NuGet, this command installs it. The package holds the native C library for each platform, so no C library is installed:
 
 ```sh
 dotnet add package RiceMath.Conv
@@ -20,14 +36,6 @@ linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 i
 (the release workflows `c-release.yml` and `release-ci.yml` build no Windows Arm target), so the
 package has no library for it. On that platform set `RICEMATH_CONV_LIB` to a library that you built.
 
-To build from a checkout instead, build the native library, then the assembly:
-
-```sh
-cargo build --release -p ricemath-conv-capi
-dotnet build csharp/src/RiceMath.Conv.csproj -c Release
-```
-
-Add a project reference to `csharp/src/RiceMath.Conv.csproj` from your project.
 The loader tries the file named by the environment variable `RICEMATH_CONV_LIB` first,
 then the library that ships next to the assembly, then the system search path.
 If no file loads, the error names the variable `RICEMATH_CONV_LIB` and the expected file name:
