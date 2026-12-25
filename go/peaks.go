@@ -75,7 +75,7 @@ func FindPeaksWorkLen(n uint) (uint, error) {
 	return n * 2, nil
 }
 
-func pkPlateau[T Float](y []T, m int) (int, int) {
+func pkPlateau[T Float](y []T, m int) (first, last int) {
 	h := y[m]
 	first := m
 	for first > 0 && y[first-1] == h {
@@ -88,7 +88,7 @@ func pkPlateau[T Float](y []T, m int) (int, int) {
 	return first, last
 }
 
-func pkVertex[T Float](x, y []T, m int) (T, T) {
+func pkVertex[T Float](x, y []T, m int) (px, py T) {
 	xm, h := x[m], y[m]
 	u, v := x[m-1]-xm, x[m+1]-xm
 	d1, d2 := y[m-1]-h, y[m+1]-h
@@ -100,7 +100,7 @@ func pkVertex[T Float](x, y []T, m int) (T, T) {
 	return xm, h
 }
 
-func pkSideMin[T Float](y []T, start int, h T, left bool) (T, int) {
+func pkSideMin[T Float](y []T, start int, h T, left bool) (minimum T, index int) {
 	low, atLow, k := h, start, start
 	for {
 		if left {
@@ -234,8 +234,8 @@ func FindPeaks[T Float](x, y []T, limits *PeakLimits[T], peaks []Peak[T], work [
 		{limits.MinDistance, "min_distance", true},
 		{limits.MinWidth, "min_width", true},
 	} {
-		if err := pkCheckLimit(c.v, c.name, c.nn); err != nil {
-			return 0, err
+		if err2 := pkCheckLimit(c.v, c.name, c.nn); err2 != nil {
+			return 0, err2
 		}
 	}
 	f := limits.WidthFraction
@@ -300,7 +300,7 @@ func pkCheckArea[T Float](x, y []T, lo, hi T) (int, error) {
 
 func pkAlpha[T Float](xa, xb, p T) T { return (p - xa) / (xb - xa) }
 
-func pkLocate[T Float](x []T, p T) (int, T) {
+func pkLocate[T Float](x []T, p T) (index int, frac T) {
 	for j := 0; j+1 < len(x); j++ {
 		if p <= x[j+1] {
 			return j, pkAlpha(x[j], x[j+1], p)
@@ -309,7 +309,7 @@ func pkLocate[T Float](x []T, p T) (int, T) {
 	return 0, 0
 }
 
-func pkSegmentWeights[T Float](x []T, j int, lo, hi T) (T, T) {
+func pkSegmentWeights[T Float](x []T, j int, lo, hi T) (wLo, wHi T) {
 	if j+1 >= len(x) {
 		return 0, 0
 	}
@@ -403,7 +403,7 @@ func pkAreaStd[T Float](x, stdY []T, lo, hi T, baseline bool) T {
 }
 
 // PeakAreaU is PeakArea with its standard uncertainty. stdY holds one value or one value for each sample.
-func PeakAreaU[T Float](x, y, stdY []T, lo, hi T) (T, T, error) {
+func PeakAreaU[T Float](x, y, stdY []T, lo, hi T) (area, std T, err error) {
 	n, err := pkCheckArea(x, y, lo, hi)
 	if err != nil {
 		return 0, 0, err
@@ -415,7 +415,7 @@ func PeakAreaU[T Float](x, y, stdY []T, lo, hi T) (T, T, error) {
 }
 
 // PeakAreaBaselineU is PeakAreaBaseline with its standard uncertainty.
-func PeakAreaBaselineU[T Float](x, y, stdY []T, lo, hi T) (T, T, error) {
+func PeakAreaBaselineU[T Float](x, y, stdY []T, lo, hi T) (area, std T, err error) {
 	n, err := pkCheckArea(x, y, lo, hi)
 	if err != nil {
 		return 0, 0, err
@@ -445,7 +445,7 @@ func PeakResolution[T Float](a, b *Peak[T]) (T, error) {
 }
 
 // PeakResolutionU is PeakResolution with its standard uncertainty from the position and width errors of both peaks.
-func PeakResolutionU[T Float](a, b *Peak[T], stdPosition, stdWidth [2]T) (T, T, error) {
+func PeakResolutionU[T Float](a, b *Peak[T], stdPosition, stdWidth [2]T) (value, std T, err error) {
 	if err := pkCheckPair(a, b); err != nil {
 		return 0, 0, err
 	}
@@ -504,7 +504,7 @@ func PeakSnr[T Float](peak *Peak[T], noise T) (T, error) {
 }
 
 // PeakSnrU is PeakSnr with its standard uncertainty.
-func PeakSnrU[T Float](peak *Peak[T], noise, stdProminence, stdNoise T) (T, T, error) {
+func PeakSnrU[T Float](peak *Peak[T], noise, stdProminence, stdNoise T) (value, std T, err error) {
 	if err := pkCheckNoise(noise); err != nil {
 		return 0, 0, err
 	}

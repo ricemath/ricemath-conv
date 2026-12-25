@@ -226,6 +226,7 @@ function extendPeaks(functions, call) {
   };
 }
 
+/** @param {Record<string, unknown>} functions @param {(name: string, ...args: unknown[]) => unknown} call */
 function extend(functions, call) {
   /** @param {unknown} o @returns {{ stdDev?: unknown, stdDevK?: unknown } | null} */
   const opts = (o) => {
