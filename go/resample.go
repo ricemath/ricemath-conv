@@ -24,7 +24,7 @@ func gcdUint(a, b uint) uint {
 	return a
 }
 
-func reduceRates(up, down uint) (uint, uint) {
+func reduceRates(up, down uint) (reducedUp, reducedDown uint) {
 	g := gcdUint(up, down)
 	return up / g, down / g
 }
@@ -126,7 +126,7 @@ func checkStd[T Float](stdDev []T, nx int) error {
 	return nil
 }
 
-func upfirdnVar[T Float](h []T, nx, up, down, delay int, stdDev []T, outStd []T, nOut int) {
+func upfirdnVar[T Float](h []T, nx, up, down, delay int, stdDev, outStd []T, nOut int) {
 	for n := range nOut {
 		t := n*down + delay
 		lo, hi := resampleTaps(t, up, len(h), nx)
@@ -229,17 +229,17 @@ func KaiserLowpass[T Float](up, down, halfWidth uint, beta T, h []T) (uint, erro
 	}
 	u, d := reduceRates(up, down)
 	m := int(max(u, d))
-	centre := int(halfWidth) * m
+	center := int(halfWidth) * m
 	norm := besselI0(b)
 	gain := float64(u) / float64(m)
-	mf, cf := float64(m), float64(centre)
+	mf, cf := float64(m), float64(center)
 	for j := range int(n) {
-		dist := j - centre
+		dist := j - center
 		if dist < 0 {
 			dist = -dist
 		}
 		off := float64(dist)
-		if j < centre {
+		if j < center {
 			off = -off
 		}
 		var sinc float64
