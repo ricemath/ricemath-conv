@@ -15,7 +15,8 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
-        ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
+        ("Fortran", "fortran/README.md"),
+        ("COBOL", "cobol/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
@@ -163,7 +164,8 @@ def check(root: Path) -> list[str]:
     paths = [
         root / name
         for name in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-                     "r/README.md", "java/README.md", "csharp/README.md")
+                     "r/README.md", "java/README.md", "csharp/README.md",
+                     "fortran/README.md", "cobol/README.md")
     ]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in paths:

@@ -1,5 +1,6 @@
 # Release notes
 
+- Added user pages for Fortran and COBOL (`fortran/README.md`, `cobol/README.md`) with examples and function lists.
 - Added complete C header bindings for Perl, R, Fortran and COBOL, optional
   standard uncertainties in Perl and R, native coverage and uncertainty tests.
 
@@ -12,7 +13,7 @@ Go is not released: `go get` does not work yet.
 ## Unreleased
 
 - Resampling and smoothing functions (`upfirdn`, `resample_poly`, `resample_fourier`, `savgol_filter`, `gaussian_filter_1d`, 2d and 3d, with their `_u` forms and length helpers) are now in the C library, C#, Java and Python (ctypes), for `double` and `float`.
-
+- C archives: added Windows on ARM64 and the x86-64-v3 and x86-64-v4 level archives (Linux and Windows), built without fused multiply-add and replayed against the baseline results; the normal archives stay baseline.
 - Go: added resampling (`Upfirdn`, `ResamplePoly`, `ResamplePolyKaiser`, `ResampleFourier` and their helpers), Savitzky-Golay smoothing and Gaussian filters.
 - Ada: added the generic packages `Ricemath_Conv.Resample` and `Ricemath_Conv.Smoothing` with the same functions.
 - New `peaks` module (Rust only): `find_peaks` (position, height, prominence, bases, width), trapezoid areas with and without a local baseline, resolution, noise and signal-to-noise ratio, and `_u` forms; no change to present results.
