@@ -120,7 +120,7 @@ def classify(name: str, params: list[str]) -> list[tuple]:
     return items
 
 
-def c_function(name: str, params: list[str]) -> tuple[str, list]:
+def c_function(name: str, params: list[str]) -> tuple[str, str]:
     """Return the C dispatch function of one header function."""
     real = "float" if name.endswith("_f32") else "double"
     items = classify(name, params)
@@ -143,37 +143,32 @@ def c_function(name: str, params: list[str]) -> tuple[str, list]:
             arg += 1
         elif kind == "in":
             e = ELEM[ctype]
-            lines.append(f"  size_t {extra};")
-            lines.append(f'  const {ctype} *{pname} = rs_in_{e}({get}, "{pname}", &{extra});')
+            lines.extend((f"  size_t {extra};", f'  const {ctype} *{pname} = rs_in_{e}({get}, "{pname}", &{extra});'))
             call += [pname, extra]
             arg += 1
         elif kind == "out":
             e = ELEM[ctype]
-            lines.append(f"  size_t {extra};")
-            lines.append(f'  {ctype} *{pname} = rs_out_{e}({get}, "{pname}", &{extra});')
+            lines.extend((f"  size_t {extra};", f'  {ctype} *{pname} = rs_out_{e}({get}, "{pname}", &{extra});'))
             call += [pname, extra]
             outs.append((pname, ctype, extra))
             arg += 1
         elif kind == "fixed":
             e = ELEM[ctype]
-            lines.append(f"  size_t z_{pname};")
-            lines.append(f'  const {ctype} *{pname} = rs_in_{e}({get}, "{pname}", &z_{pname});')
+            lines.extend((f"  size_t z_{pname};", f'  const {ctype} *{pname} = rs_in_{e}({get}, "{pname}", &z_{pname});'))
             lines.append(f'  if (z_{pname} != {extra}u) Rf_error("{pname}: use {extra} values");')
             call.append(pname)
             arg += 1
         else:
             lines.append(f"  size_t {pname} = 0;")
             call.append(f"&{pname}")
-    lines.append(f"  int32_t status = {name}({', '.join(call)}, &d);")
-    lines.append("  if (status != 0) return failure(status, &d);")
+    lines.extend((f"  int32_t status = {name}({', '.join(call)}, &d);", "  if (status != 0) return failure(status, &d);"))
     res = [p for p in items if p[0] == "result"]
     names = (
         ", ".join(f'"{o[0]}"' for o in outs)
         + (", " if outs else "")
         + ", ".join(f'"{r[2]}"' for r in res)
     )
-    lines.append(f'  const char *names[] = {{{names}, ""}};')
-    lines.append("  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));")
+    lines.extend((f'  const char *names[] = {{{names}, ""}};', "  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));"))
     pos = 0
     for pname, ctype, extra in outs:
         lines.append(f"  SET_VECTOR_ELT(result, {pos}, rs_ret_{ELEM[ctype]}({pname}, {extra}));")
