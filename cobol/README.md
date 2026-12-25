@@ -1015,8 +1015,8 @@ The paragraphs with `-u` also give a standard uncertainty in `RM-out-std`.
 An invalid input gives a status that is not 0 and fills `RM-CONV-DETAIL`; the output is not changed.
 
 Example: `cobol/tests/replay-peaks.cob` calls each paragraph for each row of
-`tests/data/baseline.tsv` and `tests/data/peaks.tsv`, and calls each function once with an invalid input; the gate runs it
-and it prints `replay-peaks OK`.
+`tests/data/baseline.tsv` and `tests/data/peaks.tsv`, and calls each function once with an
+invalid input; the gate runs it and it prints `replay-peaks OK`.
 
 | C function | Paragraph | What it does | C arguments |
 | --- | --- | --- | --- |
