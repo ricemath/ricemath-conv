@@ -189,7 +189,7 @@ It runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck for the win64 platf
 with warning, style, performance and portability checks. Exceptions use only
 `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
-The Wine harness provides the Excel callback, loads the actual XLL, checks all 31
+The Wine harness provides the Excel callback, loads the actual XLL, checks all 91
 registrations and UDFs, and replays supported real-f64 fixture rows against core
 results. Complex, f32 and unsupported large-index rows are excluded by the existing
 replay routes. `docs.inc` is included in `harness.c` so the same gate build also checks
@@ -268,12 +268,24 @@ units divided by kernel units; lambda has squared kernel units.
 | `CONV.CONVOLVE_3D` | `x, shape, k, k_shape, mode` | Samples. |
 | `CONV.CONVOLVE_3D_U` | `x, shape, k, k_shape, std_dev, std_dev_k, mode` | Sample values and standard uncertainties. |
 | `CONV.CONVOLVE_EXACT` | `x, k` | Two rows of exact decimal strings: signed high limb, unsigned low limb. Value = high * 2^64 + low. Inputs are int64 decimal strings or exact integers within ±(2^53 - 1). |
+| `CONV.BASELINE_ASLS_WORK_LEN` | `n` | Length of the work buffer in double values for a curve of n samples. |
+| `CONV.BASELINE_TWO_RANGES` | `x, y, left, right` | Two rows: the baseline, then the corrected curve. `left` and `right` are each a range of 2 cells, low and high x of a quiet part. |
+| `CONV.BASELINE_POLYNOMIAL` | `x, y, degree, clips` | Two rows: the baseline, then the corrected curve. Degree is 0 to 8; `clips` is the number of clipping rounds. |
+| `CONV.BASELINE_ASLS` | `y, lambda, weight, max_iter, tol` | Two rows: the baseline, then the corrected curve. `weight` is the asymmetry p, unitless. |
+| `CONV.BASELINE_BLANK` | `y, blank, scale` | Two rows: the baseline (scale times blank), then the corrected curve. |
+| `CONV.BASELINE_BLANK_U` | `y, blank, scale, std_y, std_blank` | Three rows: the baseline, the corrected curve, then the standard uncertainty of the corrected curve. `std_y` and `std_blank` are one cell each, or one cell for each sample. |
+| `CONV.FIND_PEAKS_WORK_LEN` | `n` | Length of the work buffer in whole numbers for a curve of n samples. |
+| `CONV.FIND_PEAKS` | `x, y, limits` | One row for each peak (at most 512), 10 columns: index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x. `limits` is 5 cells: min_height, min_prominence, min_distance, min_width, width_fraction; a cell that is NaN means no limit. A curve with no peak gives #NUM!. |
+| `CONV.PEAK_AREA` | `x, y, lo, hi` | Area of the curve between lo and hi, in units of y times units of x. |
+| `CONV.PEAK_AREA_BASELINE` | `x, y, lo, hi` | Area above the chord between the curve values at lo and hi. |
+| `CONV.PEAK_AREA_U` | `x, y, std_y, lo, hi` | One row of two cells: value, then standard uncertainty (std_dev). `std_y` is one cell, or one cell for each sample. |
+| `CONV.PEAK_AREA_BASELINE_U` | `x, y, std_y, lo, hi` | One row of two cells: value, then standard uncertainty (std_dev). |
+| `CONV.PEAK_RESOLUTION` | `peak_a, peak_b` | Resolution of two peaks, unitless. A peak is a range of 10 cells, in the column order of FIND_PEAKS; one row of its result is such a range. |
+| `CONV.PEAK_RESOLUTION_U` | `peak_a, peak_b, std_position, std_width` | One row of two cells: value, then standard uncertainty (std_dev). `std_position` and `std_width` are 2 cells each, one for each peak. |
+| `CONV.NOISE_STD` | `y` | Standard deviation of a curve without a peak, in units of y. |
+| `CONV.PEAK_SNR` | `peak, noise` | Prominence divided by noise, unitless. `peak` is a range of 10 cells. |
+| `CONV.PEAK_SNR_U` | `peak, noise, std_prominence, std_noise` | One row of two cells: value, then standard uncertainty (std_dev). |
 
 For example, put 2 in A1, 3 in B1, 0.5 in C1 and 0 in D1.
 `=CONV.CONVOLVE_U(A1,B1,C1,D1,0)` returns 6 in its first row and 1.5 in
 its second row: the value with its standard uncertainty.
-
-
-Not in this language: baseline_asls_work_len, baseline_two_ranges, baseline_polynomial, baseline_asls, baseline_blank, baseline_blank_u, find_peaks_work_len, find_peaks, peak_area, peak_area_baseline, peak_area_u, peak_area_baseline_u, peak_resolution, peak_resolution_u, noise_std, peak_snr, peak_snr_u
-
-Reason: the Excel add-in does not wrap the baseline and peak functions yet, because a peak record does not fit in a worksheet cell; use the C library or Python for them.
