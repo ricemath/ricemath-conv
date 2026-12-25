@@ -1,4 +1,0 @@
-- Plan: change tools/gate.sh gnatcheck step: delete old gnatcheck.out first, on failure print path:line:col findings from it, else print gnatcheck output and searched path.
-- Also update checksum file naming gate.sh and one CHANGELOG.md line.
-- Gate step already in diff; remaining: checksum (none found yet), proof run via gnatcheck at $HOME/.local/opt/gnatcheck/gate-bin
-- Proof done: probe printed ricemath_conv-circular.adb:244:18 goto; probe removed (HEAD had stray probe, restored to base). No checksum file names gate.sh. Committing.
