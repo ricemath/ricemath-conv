@@ -170,7 +170,7 @@ fn area<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()> {
 fn measures<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()> {
     match function {
         86 | 87 => {
-            let zero = T::ZERO;
+            let zero = <T as Float>::ZERO;
             let a = peak_of(num::<T>(r)?, num::<T>(r)?, zero);
             let b = peak_of(num::<T>(r)?, num::<T>(r)?, zero);
             if function == 86 {
@@ -186,12 +186,12 @@ fn measures<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
             out.push(core(pk::noise_std(&y))?.to_f64());
         }
         89 => {
-            let zero = T::ZERO;
+            let zero = <T as Float>::ZERO;
             let p = peak_of(zero, zero, num::<T>(r)?);
             out.push(core(pk::peak_snr(&p, num::<T>(r)?))?.to_f64());
         }
         _ => {
-            let zero = T::ZERO;
+            let zero = <T as Float>::ZERO;
             let p = peak_of(zero, zero, num::<T>(r)?);
             let (noise, sp, sn) = (num::<T>(r)?, num::<T>(r)?, num::<T>(r)?);
             let (v, s) = core(pk::peak_snr_u(&p, noise, sp, sn))?;
