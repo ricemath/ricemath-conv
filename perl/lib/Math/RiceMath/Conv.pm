@@ -189,6 +189,107 @@ for my $row (@TABLE) {
     }
 }
 
+# Resampling and smoothing. Tokens: kind:name. s size_t, i int32, d real, in/out real list, work
+# double list, shape size_t list of fixed length, fix real list of fixed length.
+my @RESAMPLE = (
+# BEGIN GENERATED RESAMPLE TABLE
+    [ 'upfirdn_len', [qw(s:nx s:nh s:up s:down)] ],
+    [ 'resample_poly_len', [qw(s:nx s:up s:down)] ],
+    [ 'kaiser_filter_len', [qw(s:up s:down s:half_width)] ],
+    [ 'upfirdn', [qw(in:x in:h s:up s:down out:out)] ],
+    [ 'upfirdn_u', [qw(in:x in:h s:up s:down in:std_dev out:out out:out_std)] ],
+    [ 'kaiser_lowpass', [qw(s:up s:down s:half_width d:beta out:h)] ],
+    [ 'resample_poly', [qw(in:x s:up s:down in:h out:out)] ],
+    [ 'resample_poly_u', [qw(in:x s:up s:down in:h in:std_dev out:out out:out_std)] ],
+    [ 'resample_poly_kaiser', [qw(in:x s:up s:down s:half_width d:beta out:out out:filter)] ],
+    [ 'resample_fourier', [qw(in:x out:out)] ],
+    [ 'resample_fourier_u', [qw(in:x in:std_dev out:out out:out_std)] ],
+    [ 'savgol_coeffs_work_len', [qw(s:window s:degree)] ],
+    [ 'savgol_filter_work_len', [qw(s:window s:degree)] ],
+    [ 'gaussian_kernel_len', [qw(d:sigma d:truncate)] ],
+    [ 'savgol_coeffs', [qw(s:window s:degree s:deriv d:delta out:coeffs work:work)] ],
+    [ 'savgol_filter', [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval out:out work:work)] ],
+    [ 'savgol_filter_u', [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval in:std_dev out:out out:out_std work:work)] ],
+    [ 'gaussian_kernel', [qw(d:sigma s:order d:truncate out:kernel)] ],
+    [ 'gaussian_filter_1d', [qw(in:x d:sigma s:order d:truncate i:edge d:cval out:kernel out:out)] ],
+    [ 'gaussian_filter_1d_u', [qw(in:x d:sigma s:order d:truncate i:edge d:cval in:std_dev out:kernel out:out out:out_std)] ],
+    [ 'gaussian_filter_2d', [qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)] ],
+    [ 'gaussian_filter_3d', [qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)] ],
+# END GENERATED RESAMPLE TABLE
+);
+my %TRIM = map { $_ => 1 } qw(out out_std coeffs h);
+
+sub _rs_types {
+    my ( $tokens, $real ) = @_;
+    my %by = (
+        s     => ['size_t'],
+        i     => ['sint32'],
+        d     => [$real],
+        in    => [ 'opaque', 'size_t' ],
+        out   => [ 'opaque', 'size_t' ],
+        work  => [ 'opaque', 'size_t' ],
+        shape => ['opaque'],
+        fix   => ['opaque'],
+    );
+    return map { @{ $by{ ( split /:/x, $_ )[0] } } } @{$tokens};
+}
+
+sub _rs_buffer {
+    my ( $kind, $name, $value, $type, $dims, $keep ) = @_;
+    croak "$name must be an array reference" if ref $value ne 'ARRAY';
+    my ( $fmt, $size ) = @{ $SIZE{$type} };
+    ( $fmt, $size ) = ( 'd', 8 ) if $kind eq 'work';
+    ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $kind eq 'shape';
+    my $count = scalar @{$value};
+    croak "$name must contain $dims values" if $kind =~ /\A(?:shape|fix)\z/x && $count != $dims;
+    $keep->{$name} = (
+        $kind =~ /\A(?:in|shape|fix)\z/x
+        ? pack( "${fmt}*", @{$value} )
+        : "\0" x ( $count * $size )
+    ) . ( "\0" x 16 );
+    require FFI::Platypus::Buffer;
+    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $keep->{$name} );
+    return $kind =~ /\A(?:shape|fix)\z/x ? ($pointer) : ( $pointer, $count );
+}
+
+sub _make_resample {
+    my ( $name, $tokens, $type ) = @_;
+    my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
+    my $real   = $type eq 'f32' ? 'float' : 'double';
+    my $dims   = $name =~ /_3d\z/x ? 3 : 2;
+    my @types  = ( _rs_types( $tokens, $real ), 'size_t*', 'detail_t' );
+    my $call;
+    return sub {
+        croak "$name takes " . scalar @{$tokens} . ' arguments' if @_ != @{$tokens};
+        $call //= Math::RiceMath::Conv::FFI::function( $c_name, \@types );
+        my ( %keep, @call, @copy );
+        for my $i ( 0 .. $#{$tokens} ) {
+            my ( $kind, $arg ) = split /:/x, $tokens->[$i];
+            if ( $kind =~ /\A(?:s|i|d)\z/x ) { push @call, $_[$i]; next; }
+            push @call, _rs_buffer( $kind, $arg, $_[$i], $type, $dims, \%keep );
+            push @copy, [ $kind, $arg, $_[$i] ] if $kind eq 'out' || $arg =~ /\A(?:filter|kernel)\z/x;
+        }
+        my $detail = Math::RiceMath::Conv::FFI::Detail->new;
+        my $written;
+        my $code = $call->call( @call, \$written, $detail );
+        _throw( $detail, $code ) if $code != 0;
+        for my $row (@copy) {
+            my ( undef, $arg, $list ) = @{$row};
+            my $count = $TRIM{$arg} || ( $arg eq 'kernel' && $name =~ /\Agaussian_kernel/x ) ? $written : scalar @{$list};
+            @{$list} = unpack "$SIZE{$type}[0]$count", $keep{$arg};
+        }
+        return $written;
+    };
+}
+for my $row (@RESAMPLE) {
+    my ( $name, $tokens ) = @{$row};
+    for my $type (qw(f64 f32)) {
+        my $public = $name . ( $type eq 'f32' ? '_f32' : q{} );
+        *{ qualify_to_ref( $public, __PACKAGE__ ) } = _make_resample( $name, $tokens, $type );
+        push @EXPORT_OK, $public;
+    }
+}
+
 sub error_kind {
     my ($code) = @_;
     return Math::RiceMath::Conv::FFI::function( 'rm_conv_error_kind', ['sint32'] )->call($code);

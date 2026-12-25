@@ -183,6 +183,24 @@ def r_function(name, params, index):
     ])
 
 
+def perl_table(funcs):
+    """Rows of the Perl table: one per double function; the f32 twin has the same tokens."""
+    rows = []
+    for name, params in funcs:
+        if name.endswith("_f32"):
+            continue
+        tokens = []
+        for kind, ctype, pname, _ in classify(name, params):
+            if kind == "scalar":
+                tokens.append({"size_t": "s", "int32_t": "i"}.get(ctype, "d") + ":" + pname)
+            elif kind in ("in", "out"):
+                tokens.append(("work" if pname == "work" and "savgol" in name else kind) + ":" + pname)
+            elif kind == "fixed":
+                tokens.append(("shape" if ctype == "size_t" else "fix") + ":" + pname)
+        rows.append(f"    [ '{name[8:]}', [qw({' '.join(tokens)})] ],")
+    return "\n".join(rows) + "\n"
+
+
 def main():
     funcs = parse()
     if not funcs:
@@ -199,6 +217,11 @@ def main():
     native = ROOT / "r/R/native.R"
     text = native.read_text().split(MARK)[0]
     native.write_text(text + MARK + "\n".join(rfun) + "\n")
+    pm = ROOT / "perl/lib/Math/RiceMath/Conv.pm"
+    text = pm.read_text()
+    begin, end = "# BEGIN GENERATED RESAMPLE TABLE\n", "# END GENERATED RESAMPLE TABLE\n"
+    head, rest = text.split(begin)
+    pm.write_text(head + begin + perl_table(funcs) + end + rest.split(end)[1])
     print(f"{len(funcs)} functions")
 
 
