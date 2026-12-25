@@ -18,50 +18,44 @@ if TYPE_CHECKING:
 MAX_PEAKS = 512
 
 
-@dataclasses.dataclass(frozen=True)
-class Peak:
-    """One peak: positions and widths in x units, heights in y units, indices in samples."""
+# Field name and kind ("i" index in samples, "r" real) of one peak; positions and widths are in x units,
+# heights in y units. The record class and the C struct are both made from this table.
+_PEAK_TABLE = (
+    ("index", "i"),
+    ("position", "r"),
+    ("height", "r"),
+    ("fit_height", "r"),
+    ("prominence", "r"),
+    ("left_base", "i"),
+    ("right_base", "i"),
+    ("width", "r"),
+    ("left_x", "r"),
+    ("right_x", "r"),
+)
 
-    index: int
-    position: float
-    height: float
-    fit_height: float
-    prominence: float
-    left_base: int
-    right_base: int
-    width: float
-    left_x: float
-    right_x: float
-
-
-_PEAK_FIELDS = tuple(f.name for f in dataclasses.fields(Peak))
+Peak = dataclasses.make_dataclass(
+    "Peak",
+    [(name, int if kind == "i" else float) for name, kind in _PEAK_TABLE],
+    frozen=True,
+)
+Peak.__doc__ = "One peak: positions and widths in x units, heights in y units, indices in samples."
+_PEAK_FIELDS = tuple(name for name, _ in _PEAK_TABLE)
 
 
 def _struct(single: bool) -> Any:
     real = _sample(single=single)
-    fields = [
-        ("index", ctypes.c_size_t),
-        ("position", real),
-        ("height", real),
-        ("fit_height", real),
-        ("prominence", real),
-        ("left_base", ctypes.c_size_t),
-        ("right_base", ctypes.c_size_t),
-        ("width", real),
-        ("left_x", real),
-        ("right_x", real),
-    ]
+    fields = [(n, ctypes.c_size_t if k == "i" else real) for n, k in _PEAK_TABLE]
     return type("RmConvPeak", (ctypes.Structure,), {"_fields_": fields})
 
 
 _STRUCTS = {False: _struct(single=False), True: _struct(single=True)}
 
 
-def _to_c(peak: Peak, single: bool) -> Any:
+def _to_c(peak: Any, single: bool) -> Any:
     return _STRUCTS[single](*dataclasses.astuple(peak))
 
 
-def _from_c(item: Any) -> Peak:
+def _from_c(item: Any) -> Any:
     return Peak(*(getattr(item, name) for name in _PEAK_FIELDS))
 
 
@@ -218,7 +212,7 @@ def find_peaks_impl(
     min_distance: float | None = None,
     min_width: float | None = None,
     width_fraction: float = 0.5,
-) -> list[Peak]:
+) -> list[Any]:
     """Find peaks; a limit of None means no limit. At most 512 peaks."""
     limits = [
         math.nan if v is None else v
@@ -312,7 +306,7 @@ def peak_area_baseline_u_impl(
     return _area_u("peak_area_baseline_u", single, x, y, std_y, lo, hi)
 
 
-def peak_resolution_impl(single: bool, a: Peak, b: Peak) -> float:
+def peak_resolution_impl(single: bool, a: Any, b: Any) -> float:
     """Resolution of two peaks."""
     args = [ctypes.byref(_to_c(a, single)), ctypes.byref(_to_c(b, single))]
     return _values("peak_resolution", single, args, 1)[0]
@@ -320,8 +314,8 @@ def peak_resolution_impl(single: bool, a: Peak, b: Peak) -> float:
 
 def peak_resolution_u_impl(
     single: bool,
-    a: Peak,
-    b: Peak,
+    a: Any,
+    b: Any,
     std_position: Sequence[float],
     std_width: Sequence[float],
 ) -> tuple[float, float]:
@@ -341,7 +335,7 @@ def noise_std_impl(single: bool, y: Sequence[float]) -> float:
     return _values("noise_std", single, [*_v(y, single)], 1)[0]
 
 
-def peak_snr_impl(single: bool, peak: Peak, noise: float) -> float:
+def peak_snr_impl(single: bool, peak: Any, noise: float) -> float:
     """Prominence divided by `noise`."""
     return _values(
         "peak_snr", single, [ctypes.byref(_to_c(peak, single)), _num(noise, single)], 1
@@ -349,7 +343,7 @@ def peak_snr_impl(single: bool, peak: Peak, noise: float) -> float:
 
 
 def peak_snr_u_impl(
-    single: bool, peak: Peak, noise: float, std_prominence: float, std_noise: float
+    single: bool, peak: Any, noise: float, std_prominence: float, std_noise: float
 ) -> tuple[float, float]:
     """Ratio and its standard uncertainty."""
     args = [
