@@ -12,13 +12,17 @@ for (const [language, path, pattern] of [
   ['R', 'r/src/new_bindings.h', /\b(rm_conv_\w+)\(/g],
   ['Fortran', 'fortran/src/ricemath_conv_c.f90', /name="(rm_conv_\w+)"/g],
   ['COBOL', 'cobol/copy/RMCONV-CALLS.cpy', /"(rm_conv_\w+)"/g],
+  ['MATLAB', 'matlab/generated/ricemath_conv_mex_table.h', /\{"(\w+)", \d+,/g],
+  ['XLL', 'excel-xll/src/udf_list.h', /^UDF\((\w+),/gm],
 ]) {
   test(`Given the C header, when ${language} coverage runs, then every function has a binding`, () => {
-    const names = language === 'Perl' || language === 'R' ? allNames.filter(n => !later.test(n)) : allNames;
+    const double = language === 'MATLAB' || language === 'XLL'; // one entry holds both precisions, or doubles only
+    const base = double ? [...header.matchAll(/^int32_t (rm_conv_\w+)\(/gm)].map(m => m[1]).filter(n => !n.endsWith('_f32') && n !== 'rm_conv_error_kind') : allNames;
+    const names = language === 'Perl' || language === 'R' ? base.filter(n => !later.test(n)) : base;
     const source = readFileSync(path, 'utf8').replace(/_f32_cob/g, '_f32');
     const found = language === 'Perl'
       ? new Set(execFileSync('perl', ['-Iperl/lib', '-MMath::RiceMath::Conv', '-e', 'print join "\\n", @Math::RiceMath::Conv::EXPORT_OK'], { encoding: 'utf8' }).trim().split('\n'))
-      : new Set([...source.matchAll(pattern)].map(m => m[1]));
+      : new Set([...source.matchAll(pattern)].map(m => double ? `rm_conv_${m[1]}` : m[1]));
     for (const name of new Set(names)) {
       const key = language === 'Perl' ? name.replace(/^rm_conv_/, '') : name;
       assert.ok(found.has(key), `${language}: missing ${name}`);
