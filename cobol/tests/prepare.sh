@@ -49,3 +49,16 @@ $1 != "upfirdn" && $1 != "resample_poly" { next }
   gsub(/,/, " ", $6); gsub(/,/, " ", $7); gsub(/,/, " ", $8)
   print $1, $3, $4, nx, nh, ne, $9, $6, $7, $8
 }' "$fix/../data/resample.tsv" > "$out/resample.txt"
+# Replay file of the baseline, peak and noise rows (tests/data/baseline.tsv and
+# tests/data/peaks.tsv, read in place), in double. Line: name a b c d nx ny ne x... y... expected...
+# The Gaussian rows of find_peaks have closed-form references and stay in the Rust test.
+awk -F'\t' '
+function count(s) { return (s == "") ? 0 : split(s, t, ",") }
+/^#/ { next }
+$1 == "find_peaks" && $2 == "gauss" { next }
+{
+  nx = count($7); ny = count($8); ne = count($9)
+  if (nx > 130 || ny > 130 || ne > 130) next
+  gsub(/,/, " ", $7); gsub(/,/, " ", $8); gsub(/,/, " ", $9)
+  print $1, $3, $4, $5, $6, nx, ny, ne, $7, $8, $9
+}' "$fix/../data/baseline.tsv" "$fix/../data/peaks.tsv" > "$out/peaks.txt"
