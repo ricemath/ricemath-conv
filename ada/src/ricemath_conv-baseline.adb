@@ -13,6 +13,9 @@ package body Ricemath_Conv.Baseline is
    Sd_Reason : constant String :=
      "must hold 1 or y.len() finite values, not negative";
 
+   Not_Pd : constant String :=
+     "the penalized system is not positive definite in f64";
+
    Limit : constant Size := Size (Natural'Last);
 
    M      : constant := Max_Degree + 1;
@@ -61,7 +64,8 @@ package body Ricemath_Conv.Baseline is
       return Count (X'Length);
    end Check_XY;
 
-   procedure Finish (Y : Real_Array; Baseline, Corrected : in out Real_Array)
+   procedure Finish
+     (Y, Baseline : Real_Array; Corrected : in out Real_Array)
    is
    begin
       for I in 0 .. Y'Length - 1 loop
@@ -420,8 +424,7 @@ package body Ricemath_Conv.Baseline is
                   Failure =>
                     (Kind   => No_Value,
                      Reason =>
-                       To_Text
-                         ("the penalized system is not positive definite in f64")));
+                       To_Text (Not_Pd)));
                return;
             end if;
             Work (M1 + I) := L1;
