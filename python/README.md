@@ -28,6 +28,12 @@ pip install pyrmathconv
 import pyrmathconv as rc
 ```
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (CPython 3.11 and later) | abi3 wheel | On PyPI. |
+| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | Not on PyPI yet. |
+| Free-threaded Python 3.14t | Wheel for 3.14t | Built for a manual run or a `.0.0` tag; not on PyPI yet. |
+
 For more help, read the [install guide](https://github.com/ricemath/ricemath-conv/blob/main/docs/python-install.md), the
 [wheel notes](https://github.com/ricemath/ricemath-conv/blob/main/docs/python-wheels.md) and the
 [notes for Python users](https://github.com/ricemath/ricemath-conv/blob/main/docs/python-notes.md).

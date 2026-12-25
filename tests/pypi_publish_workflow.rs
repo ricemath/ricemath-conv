@@ -140,3 +140,46 @@ fn pin_check_rejects_a_short_or_uppercase_sha() {
         "actions/checkout@3D3C42E5AAC5BA805825DA76410C181273BA90B1 # v7.0.1"
     ));
 }
+
+#[test]
+fn extra_jobs_build_the_source_package_and_free_threaded_wheels() {
+    // Given the head, when wheels.yml is read, then it has the jobs sdist and freethreaded.
+    let wheels = read(".github/workflows/wheels.yml");
+    let (build, publish) = split_publish_job(&wheels);
+    assert!(build.contains("\n  sdist:\n"));
+    assert!(build.contains("\n  freethreaded:\n"));
+
+    // And their artifacts start with extra-, and publish takes only wheels-*.
+    assert!(build.contains("name: extra-sdist\n"));
+    assert!(build.contains("name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}\n"));
+    assert!(publish.contains("pattern: wheels-*\n"));
+    assert!(!publish.contains("extra-"));
+
+    // And the sdist job builds no C library, and checks the install with the script.
+    let sdist = build.split_once("\n  sdist:\n").expect("no sdist job").1;
+    let sdist = sdist.split_once("\n  freethreaded:\n").expect("no job").0;
+    assert!(!sdist.contains("-p \"$LIB_CAPI_PACKAGE\""));
+    assert!(!sdist.contains("_lib"));
+    assert!(sdist.contains("tools/python/sdist_install_check.sh sdist-out"));
+
+    // And the free-threaded job runs for a manual run or a tag that ends with .0.0 only.
+    let free = build.split_once("\n  freethreaded:\n").expect("no job").1;
+    assert!(free.contains("endsWith(github.ref, '.0.0')"));
+    assert!(free.contains("fail-fast: false"));
+    assert!(free.contains("python: [\"3.14t\"]"));
+    assert!(free.contains("--no-default-features --features free-threaded"));
+    assert!(free.contains("assert not sys._is_gil_enabled()"));
+    assert!(free.contains("test_threads_four.py"));
+}
+
+#[test]
+fn pyo3_manifest_has_the_abi3_default_and_free_threaded_features() {
+    // Given python/pyo3/Cargo.toml, then abi3 is the default and free-threaded is a feature.
+    let manifest = read("python/pyo3/Cargo.toml");
+    assert!(manifest.contains("default = [\"abi3\"]"));
+    assert!(manifest.contains("abi3 = [\"pyo3/abi3-py311\"]"));
+    assert!(manifest.contains("free-threaded = []"));
+    assert!(manifest.contains("ricemath-conv-capi = { path = \"../../capi\" }"));
+    let lib = read("python/pyo3/src/lib.rs");
+    assert!(lib.contains("pymodule(name = \"_native_pyo3\", gil_used = false)"));
+}

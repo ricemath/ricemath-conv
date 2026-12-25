@@ -533,13 +533,39 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy "${PYO3_CARGO[@]}" --release --all-targets -- -D warnings
 cargo build "${PYO3_CARGO[@]}" --release
 cargo test "${PYO3_CARGO[@]}" --release --test manifest
-ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/test_pyo3_errors.py python/pyo3/tests/test_pyo3_parity.py python/pyrmathconv/__init__.py python/pyrmathconv/_functions.py python/pyrmathconv/_native.py python/pyrmathconv/_transforms.py python/tests/test_part1.py python/tests/test_part2.py python/tests/test_readme.py python/tests/test_replay.py python/tests/test_pyo3_wheel.py
+ruff check --config tools/lint/ruff-baseline.toml python/pyo3/tests/test_pyo3_errors.py python/pyo3/tests/test_pyo3_parity.py python/pyrmathconv/__init__.py python/pyrmathconv/_functions.py python/pyrmathconv/_native.py python/pyrmathconv/_transforms.py python/tests/test_part1.py python/tests/test_part2.py python/tests/test_readme.py python/tests/test_replay.py python/tests/test_pyo3_wheel.py python/tests/test_threads_four.py
 # The installed wheel of the wheel step holds the pyo3 module; these tests run against it.
 (
   cd target/wheel-run
   unset RICEMATH_CONV_LIB PYTHONPATH
   "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/pyo3/tests/test_pyo3_errors.py" "$OLDPWD/python/pyo3/tests/test_pyo3_parity.py"
 )
+
+step "Python: source package (no built C library), free-threaded check and keep.rs"
+python3 -I tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs differs from the C header: run tools/gen_keep.py"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
+rm -rf target/sdist-out
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PY_SDIST'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("pyrmathconv-*.tar.gz"))
+if len(archives) != 1:
+    sys.exit("expected one pyrmathconv-*.tar.gz in " + sys.argv[1])
+with tarfile.open(archives[0]) as tar:
+    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+for want in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs",
+             "python/pyo3/src/keep.rs", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if want not in names:
+        sys.exit("the source package holds no " + want)
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd")) or "/_lib/" in n]
+if bad:
+    sys.exit("the source package holds built files: " + ", ".join(bad))
+print("source package ok:", len(names), "files")
+PY_SDIST
+bash tools/python/sdist_install_check.sh target/sdist-out target/perl/fixture_results.tsv
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
