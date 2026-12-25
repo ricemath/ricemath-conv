@@ -194,45 +194,29 @@ for my $row (@TABLE) {
 my @RESAMPLE = (
 
     # BEGIN GENERATED RESAMPLE TABLE
-    [ 'upfirdn_len',            [qw(s:nx s:nh s:up s:down)] ],
-    [ 'resample_poly_len',      [qw(s:nx s:up s:down)] ],
-    [ 'kaiser_filter_len',      [qw(s:up s:down s:half_width)] ],
-    [ 'upfirdn',                [qw(in:x in:h s:up s:down out:out)] ],
-    [ 'upfirdn_u',              [qw(in:x in:h s:up s:down in:std_dev out:out out:out_std)] ],
-    [ 'kaiser_lowpass',         [qw(s:up s:down s:half_width d:beta out:h)] ],
-    [ 'resample_poly',          [qw(in:x s:up s:down in:h out:out)] ],
-    [ 'resample_poly_u',        [qw(in:x s:up s:down in:h in:std_dev out:out out:out_std)] ],
-    [ 'resample_poly_kaiser',   [qw(in:x s:up s:down s:half_width d:beta out:out out:filter)] ],
-    [ 'resample_fourier',       [qw(in:x out:out)] ],
-    [ 'resample_fourier_u',     [qw(in:x in:std_dev out:out out:out_std)] ],
+    [ 'upfirdn_len', [qw(s:nx s:nh s:up s:down)] ],
+    [ 'resample_poly_len', [qw(s:nx s:up s:down)] ],
+    [ 'kaiser_filter_len', [qw(s:up s:down s:half_width)] ],
+    [ 'upfirdn', [qw(in:x in:h s:up s:down out:out)] ],
+    [ 'upfirdn_u', [qw(in:x in:h s:up s:down in:std_dev out:out out:out_std)] ],
+    [ 'kaiser_lowpass', [qw(s:up s:down s:half_width d:beta out:h)] ],
+    [ 'resample_poly', [qw(in:x s:up s:down in:h out:out)] ],
+    [ 'resample_poly_u', [qw(in:x s:up s:down in:h in:std_dev out:out out:out_std)] ],
+    [ 'resample_poly_kaiser', [qw(in:x s:up s:down s:half_width d:beta out:out out:filter)] ],
+    [ 'resample_fourier', [qw(in:x out:out)] ],
+    [ 'resample_fourier_u', [qw(in:x in:std_dev out:out out:out_std)] ],
     [ 'savgol_coeffs_work_len', [qw(s:window s:degree)] ],
     [ 'savgol_filter_work_len', [qw(s:window s:degree)] ],
-    [ 'gaussian_kernel_len',    [qw(d:sigma d:truncate)] ],
-    [ 'savgol_coeffs',          [qw(s:window s:degree s:deriv d:delta out:coeffs work:work)] ],
-    [   'savgol_filter',
-        [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval out:out work:work)]
-    ],
-    [   'savgol_filter_u',
-        [   qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval in:std_dev out:out out:out_std work:work)
-        ]
-    ],
+    [ 'gaussian_kernel_len', [qw(d:sigma d:truncate)] ],
+    [ 'savgol_coeffs', [qw(s:window s:degree s:deriv d:delta out:coeffs work:work)] ],
+    [ 'savgol_filter', [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval out:out work:work)] ],
+    [ 'savgol_filter_u', [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval in:std_dev out:out out:out_std work:work)] ],
     [ 'gaussian_kernel', [qw(d:sigma s:order d:truncate out:kernel)] ],
-    [   'gaussian_filter_1d', [qw(in:x d:sigma s:order d:truncate i:edge d:cval out:kernel out:out)]
-    ],
-    [   'gaussian_filter_1d_u',
-        [   qw(in:x d:sigma s:order d:truncate i:edge d:cval in:std_dev out:kernel out:out out:out_std)
-        ]
-    ],
-    [   'gaussian_filter_2d',
-        [   qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)
-        ]
-    ],
-    [   'gaussian_filter_3d',
-        [   qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)
-        ]
-    ],
-
-    # END GENERATED RESAMPLE TABLE
+    [ 'gaussian_filter_1d', [qw(in:x d:sigma s:order d:truncate i:edge d:cval out:kernel out:out)] ],
+    [ 'gaussian_filter_1d_u', [qw(in:x d:sigma s:order d:truncate i:edge d:cval in:std_dev out:kernel out:out out:out_std)] ],
+    [ 'gaussian_filter_2d', [qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)] ],
+    [ 'gaussian_filter_3d', [qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)] ],
+# END GENERATED RESAMPLE TABLE
 );
 my %TRIM = map { $_ => 1 } qw(out out_std coeffs h);
 

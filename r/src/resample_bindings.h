@@ -36,7 +36,8 @@ static const size_t *rs_in_sz(SEXP v, const char *name, size_t *n) {
   size_t *p = (size_t *)R_alloc(*n + 1u, sizeof(size_t));
   for (size_t i = 0; i < *n; ++i) {
     double d = REAL(v)[i];
-    if (!R_FINITE(d) || d < 0 || d > 4503599627370496.0 || floor(d) != d) Rf_error("%s: invalid integer", name);
+    if (!R_FINITE(d) || d < 0 || d > 4503599627370496.0 || floor(d) != d)
+      Rf_error("%s: invalid integer", name);
     p[i] = (size_t)d;
   }
   return p;
