@@ -16,15 +16,15 @@ if TYPE_CHECKING:
 EDGES = {"reflect": 0, "nearest": 1, "constant": 2, "periodic": 3, "polynomial": 4}
 
 
-def _sample(*, single: bool) -> Any:
+def _sample(*, single: bool) -> type[ctypes.c_float | ctypes.c_double]:
     return ctypes.c_float if single else ctypes.c_double
 
 
-def _array(values: Sequence[float], single: bool) -> Any:
+def _array(values: Sequence[float], *, single: bool) -> ctypes.Array[Any]:
     return (_sample(single=single) * len(values))(*values)
 
 
-def _sizes(values: Sequence[int]) -> Any:
+def _sizes(values: Sequence[int]) -> ctypes.Array[ctypes.c_size_t]:
     return (ctypes.c_size_t * len(values))(*values)
 
 
@@ -47,15 +47,15 @@ def _call(base: str, *, single: bool, args: list[Any]) -> int:
     return written.value
 
 
-def _num(value: float, single: bool) -> Any:
+def _num(value: float, *, single: bool) -> ctypes.c_float | ctypes.c_double:
     return _sample(single=single)(value)
 
 
-def _v(values: Sequence[float], single: bool) -> list[Any]:
-    return [_array(values, single), ctypes.c_size_t(len(values))]
+def _v(values: Sequence[float], *, single: bool) -> list[Any]:
+    return [_array(values, single=single), ctypes.c_size_t(len(values))]
 
 
-def _o(buf: Any, count: int) -> list[Any]:
+def _o(buf: ctypes.Array[Any], count: int) -> list[Any]:
     return [buf, ctypes.c_size_t(count)]
 
 
@@ -63,48 +63,54 @@ def _z(*values: int) -> list[Any]:
     return [ctypes.c_size_t(value) for value in values]
 
 
-def _buf(count: int, single: bool) -> Any:
+def _buf(count: int, *, single: bool) -> ctypes.Array[Any]:
     return (_sample(single=single) * count)()
 
 
-def upfirdn_len_impl(single: bool, nx: int, nh: int, up: int, down: int) -> int:
+def upfirdn_len_impl(nx: int, nh: int, up: int, down: int, *, single: bool) -> int:
     """Length of the upfirdn output."""
     return _call("upfirdn_len", single=single, args=[*_z(nx, nh, up, down)])
 
 
 def upfirdn_impl(
-    single: bool, x: Sequence[float], h: Sequence[float], up: int, down: int
+    x: Sequence[float],
+    h: Sequence[float],
+    up: int,
+    down: int,
+    *,
+    single: bool,
 ) -> list[float]:
     """Upsample, filter and downsample; the filter delay stays."""
-    count = upfirdn_len_impl(single, len(x), len(h), up, down)
-    out = _buf(count, single)
+    count = upfirdn_len_impl(len(x), len(h), up, down, single=single)
+    out = _buf(count, single=single)
     written = _call(
         "upfirdn",
         single=single,
-        args=[*_v(x, single), *_v(h, single), *_z(up, down), *_o(out, count)],
+        args=[*_v(x, single=single), *_v(h, single=single), *_z(up, down), *_o(out, count)],
     )
     return list(out)[:written]
 
 
 def upfirdn_u_impl(
-    single: bool,
     x: Sequence[float],
     h: Sequence[float],
     up: int,
     down: int,
     std_dev: float | Sequence[float],
+    *,
+    single: bool,
 ) -> tuple[list[float], list[float]]:
     """As `upfirdn`, with the standard uncertainty of each output."""
-    count = upfirdn_len_impl(single, len(x), len(h), up, down)
-    out, out_std = _buf(count, single), _buf(count, single)
+    count = upfirdn_len_impl(len(x), len(h), up, down, single=single)
+    out, out_std = _buf(count, single=single), _buf(count, single=single)
     written = _call(
         "upfirdn_u",
         single=single,
         args=[
-            *_v(x, single),
-            *_v(h, single),
+            *_v(x, single=single),
+            *_v(h, single=single),
             *_z(up, down),
-            *_v(_std(std_dev), single),
+            *_v(_std(std_dev), single=single),
             *_o(out, count),
             *_o(out_std, count),
         ],
@@ -112,57 +118,68 @@ def upfirdn_u_impl(
     return list(out)[:written], list(out_std)[:written]
 
 
-def resample_poly_len_impl(single: bool, nx: int, up: int, down: int) -> int:
+def resample_poly_len_impl(nx: int, up: int, down: int, *, single: bool) -> int:
     """Length of the resampled signal."""
     return _call("resample_poly_len", single=single, args=[*_z(nx, up, down)])
 
 
-def kaiser_filter_len_impl(single: bool, up: int, down: int, half_width: int) -> int:
+def kaiser_filter_len_impl(up: int, down: int, half_width: int, *, single: bool) -> int:
     """Length of the Kaiser filter."""
     return _call("kaiser_filter_len", single=single, args=[*_z(up, down, half_width)])
 
 
 def kaiser_lowpass_impl(
-    single: bool, up: int, down: int, half_width: int, beta: float
+    up: int,
+    down: int,
+    half_width: int,
+    beta: float,
+    *,
+    single: bool,
 ) -> list[float]:
     """Design the Kaiser low-pass filter."""
-    count = kaiser_filter_len_impl(single, up, down, half_width)
-    h = _buf(count, single)
-    args = [*_z(up, down, half_width), _num(beta, single), *_o(h, count)]
+    count = kaiser_filter_len_impl(up, down, half_width, single=single)
+    h = _buf(count, single=single)
+    args = [*_z(up, down, half_width), _num(beta, single=single), *_o(h, count)]
     written = _call("kaiser_lowpass", single=single, args=args)
     return list(h)[:written]
 
 
 def resample_poly_impl(
-    single: bool, x: Sequence[float], up: int, down: int, h: Sequence[float]
+    x: Sequence[float],
+    up: int,
+    down: int,
+    h: Sequence[float],
+    *,
+    single: bool,
 ) -> list[float]:
     """Resample by up / down with a filter you give."""
-    count = resample_poly_len_impl(single, len(x), up, down)
-    out = _buf(count, single)
-    args = [*_v(x, single), *_z(up, down), *_v(h, single), *_o(out, count)]
+    count = resample_poly_len_impl(len(x), up, down, single=single)
+    out = _buf(count, single=single)
+    args = [*_v(x, single=single), *_z(up, down), *_v(h, single=single), *_o(out, count)]
     written = _call("resample_poly", single=single, args=args)
     return list(out)[:written]
 
 
 def resample_poly_u_impl(
-    single: bool,
     x: Sequence[float],
     up: int,
     down: int,
     h: Sequence[float],
     std_dev: float | Sequence[float],
+    *,
+    single: bool,
 ) -> tuple[list[float], list[float]]:
     """As `resample_poly`, with the standard uncertainty of each output."""
-    count = resample_poly_len_impl(single, len(x), up, down)
-    out, out_std = _buf(count, single), _buf(count, single)
+    count = resample_poly_len_impl(len(x), up, down, single=single)
+    out, out_std = _buf(count, single=single), _buf(count, single=single)
     written = _call(
         "resample_poly_u",
         single=single,
         args=[
-            *_v(x, single),
+            *_v(x, single=single),
             *_z(up, down),
-            *_v(h, single),
-            *_v(_std(std_dev), single),
+            *_v(h, single=single),
+            *_v(_std(std_dev), single=single),
             *_o(out, count),
             *_o(out_std, count),
         ],
@@ -171,19 +188,25 @@ def resample_poly_u_impl(
 
 
 def resample_poly_kaiser_impl(
-    single: bool, x: Sequence[float], up: int, down: int, half_width: int, beta: float
+    x: Sequence[float],
+    up: int,
+    down: int,
+    half_width: int,
+    beta: float,
+    *,
+    single: bool,
 ) -> tuple[list[float], list[float]]:
     """Resample with a Kaiser filter; return the signal and the filter."""
-    count = resample_poly_len_impl(single, len(x), up, down)
-    flen = kaiser_filter_len_impl(single, up, down, half_width)
-    out, filt = _buf(count, single), _buf(flen, single)
+    count = resample_poly_len_impl(len(x), up, down, single=single)
+    flen = kaiser_filter_len_impl(up, down, half_width, single=single)
+    out, filt = _buf(count, single=single), _buf(flen, single=single)
     written = _call(
         "resample_poly_kaiser",
         single=single,
         args=[
-            *_v(x, single),
+            *_v(x, single=single),
             *_z(up, down, half_width),
-            _num(beta, single),
+            _num(beta, single=single),
             *_o(out, count),
             *_o(filt, flen),
         ],
@@ -191,48 +214,55 @@ def resample_poly_kaiser_impl(
     return list(out)[:written], list(filt)
 
 
-def resample_fourier_impl(single: bool, x: Sequence[float], nout: int) -> list[float]:
+def resample_fourier_impl(x: Sequence[float], nout: int, *, single: bool) -> list[float]:
     """Resample a periodic signal to `nout` samples."""
-    out = _buf(nout, single)
-    args = [*_v(x, single), *_o(out, nout)]
+    out = _buf(nout, single=single)
+    args = [*_v(x, single=single), *_o(out, nout)]
     written = _call("resample_fourier", single=single, args=args)
     return list(out)[:written]
 
 
 def resample_fourier_u_impl(
-    single: bool, x: Sequence[float], std_dev: float | Sequence[float], nout: int
+    x: Sequence[float],
+    std_dev: float | Sequence[float],
+    nout: int,
+    *,
+    single: bool,
 ) -> tuple[list[float], list[float]]:
     """As `resample_fourier`, with the standard uncertainty of each output."""
-    out, out_std = _buf(nout, single), _buf(nout, single)
-    args = [*_v(x, single), *_v(_std(std_dev), single), *_o(out, nout)]
-    written = _call(
-        "resample_fourier_u", single=single, args=[*args, *_o(out_std, nout)]
-    )
+    out, out_std = _buf(nout, single=single), _buf(nout, single=single)
+    args = [*_v(x, single=single), *_v(_std(std_dev), single=single), *_o(out, nout)]
+    written = _call("resample_fourier_u", single=single, args=[*args, *_o(out_std, nout)])
     return list(out)[:written], list(out_std)[:written]
 
 
-def savgol_coeffs_work_len_impl(single: bool, window: int, degree: int) -> int:
+def savgol_coeffs_work_len_impl(window: int, degree: int, *, single: bool) -> int:
     """Work size, in doubles, for `savgol_coeffs`."""
     return _call("savgol_coeffs_work_len", single=single, args=[*_z(window, degree)])
 
 
-def savgol_filter_work_len_impl(single: bool, window: int, degree: int) -> int:
+def savgol_filter_work_len_impl(window: int, degree: int, *, single: bool) -> int:
     """Work size, in doubles, for `savgol_filter`."""
     return _call("savgol_filter_work_len", single=single, args=[*_z(window, degree)])
 
 
 def savgol_coeffs_impl(
-    single: bool, window: int, degree: int, deriv: int = 0, delta: float = 1.0
+    window: int,
+    degree: int,
+    deriv: int = 0,
+    delta: float = 1.0,
+    *,
+    single: bool,
 ) -> list[float]:
     """Return the Savitzky-Golay weights."""
-    nwork = savgol_coeffs_work_len_impl(single, window, degree)
-    coeffs, work = _buf(window, single), (ctypes.c_double * nwork)()
+    nwork = savgol_coeffs_work_len_impl(window, degree, single=single)
+    coeffs, work = _buf(window, single=single), (ctypes.c_double * nwork)()
     written = _call(
         "savgol_coeffs",
         single=single,
         args=[
             *_z(window, degree, deriv),
-            _num(delta, single),
+            _num(delta, single=single),
             *_o(coeffs, window),
             *_o(work, nwork),
         ],
@@ -241,7 +271,6 @@ def savgol_coeffs_impl(
 
 
 def savgol_filter_impl(
-    single: bool,
     x: Sequence[float],
     window: int,
     degree: int,
@@ -249,19 +278,21 @@ def savgol_filter_impl(
     delta: float = 1.0,
     edge: str | int = "reflect",
     cval: float = 0.0,
+    *,
+    single: bool,
 ) -> list[float]:
     """Smooth, or differentiate, a signal."""
-    nwork = savgol_filter_work_len_impl(single, window, degree)
-    out, work = _buf(len(x), single), (ctypes.c_double * nwork)()
+    nwork = savgol_filter_work_len_impl(window, degree, single=single)
+    out, work = _buf(len(x), single=single), (ctypes.c_double * nwork)()
     written = _call(
         "savgol_filter",
         single=single,
         args=[
-            *_v(x, single),
+            *_v(x, single=single),
             *_z(window, degree, deriv),
-            _num(delta, single),
+            _num(delta, single=single),
             ctypes.c_int32(_edge(edge)),
-            _num(cval, single),
+            _num(cval, single=single),
             *_o(out, len(x)),
             *_o(work, nwork),
         ],
@@ -270,7 +301,6 @@ def savgol_filter_impl(
 
 
 def savgol_filter_u_impl(
-    single: bool,
     x: Sequence[float],
     window: int,
     degree: int,
@@ -279,21 +309,23 @@ def savgol_filter_u_impl(
     delta: float = 1.0,
     edge: str | int = "reflect",
     cval: float = 0.0,
+    *,
+    single: bool,
 ) -> tuple[list[float], list[float]]:
     """As `savgol_filter`, with the standard uncertainty of each output."""
-    nwork = savgol_filter_work_len_impl(single, window, degree)
-    out, out_std = _buf(len(x), single), _buf(len(x), single)
+    nwork = savgol_filter_work_len_impl(window, degree, single=single)
+    out, out_std = _buf(len(x), single=single), _buf(len(x), single=single)
     work = (ctypes.c_double * nwork)()
     written = _call(
         "savgol_filter_u",
         single=single,
         args=[
-            *_v(x, single),
+            *_v(x, single=single),
             *_z(window, degree, deriv),
-            _num(delta, single),
+            _num(delta, single=single),
             ctypes.c_int32(_edge(edge)),
-            _num(cval, single),
-            *_v(_std(std_dev), single),
+            _num(cval, single=single),
+            *_v(_std(std_dev), single=single),
             *_o(out, len(x)),
             *_o(out_std, len(x)),
             *_o(work, nwork),
@@ -302,25 +334,29 @@ def savgol_filter_u_impl(
     return list(out)[:written], list(out_std)[:written]
 
 
-def gaussian_kernel_len_impl(single: bool, sigma: float, truncate: float = 4.0) -> int:
+def gaussian_kernel_len_impl(sigma: float, truncate: float = 4.0, *, single: bool) -> int:
     """Length of the Gaussian kernel."""
-    args = [_num(sigma, single), _num(truncate, single)]
+    args = [_num(sigma, single=single), _num(truncate, single=single)]
     return _call("gaussian_kernel_len", single=single, args=args)
 
 
 def gaussian_kernel_impl(
-    single: bool, sigma: float, order: int = 0, truncate: float = 4.0
+    sigma: float,
+    order: int = 0,
+    truncate: float = 4.0,
+    *,
+    single: bool,
 ) -> list[float]:
     """Return the sampled Gaussian kernel, or its derivative of `order`."""
-    count = gaussian_kernel_len_impl(single, sigma, truncate)
-    kernel = _buf(count, single)
+    count = gaussian_kernel_len_impl(sigma, truncate, single=single)
+    kernel = _buf(count, single=single)
     written = _call(
         "gaussian_kernel",
         single=single,
         args=[
-            _num(sigma, single),
+            _num(sigma, single=single),
             *_z(order),
-            _num(truncate, single),
+            _num(truncate, single=single),
             *_o(kernel, count),
         ],
     )
@@ -328,27 +364,28 @@ def gaussian_kernel_impl(
 
 
 def gaussian_filter_1d_impl(
-    single: bool,
     x: Sequence[float],
     sigma: float,
     order: int = 0,
     truncate: float = 4.0,
     edge: str | int = "reflect",
     cval: float = 0.0,
+    *,
+    single: bool,
 ) -> list[float]:
     """Smooth a signal with a Gaussian."""
-    klen = gaussian_kernel_len_impl(single, sigma, truncate)
-    kernel, out = _buf(klen, single), _buf(len(x), single)
+    klen = gaussian_kernel_len_impl(sigma, truncate, single=single)
+    kernel, out = _buf(klen, single=single), _buf(len(x), single=single)
     written = _call(
         "gaussian_filter_1d",
         single=single,
         args=[
-            *_v(x, single),
-            _num(sigma, single),
+            *_v(x, single=single),
+            _num(sigma, single=single),
             *_z(order),
-            _num(truncate, single),
+            _num(truncate, single=single),
             ctypes.c_int32(_edge(edge)),
-            _num(cval, single),
+            _num(cval, single=single),
             *_o(kernel, klen),
             *_o(out, len(x)),
         ],
@@ -357,7 +394,6 @@ def gaussian_filter_1d_impl(
 
 
 def gaussian_filter_1d_u_impl(
-    single: bool,
     x: Sequence[float],
     sigma: float,
     std_dev: float | Sequence[float],
@@ -365,22 +401,24 @@ def gaussian_filter_1d_u_impl(
     truncate: float = 4.0,
     edge: str | int = "reflect",
     cval: float = 0.0,
+    *,
+    single: bool,
 ) -> tuple[list[float], list[float]]:
     """As `gaussian_filter_1d`, with the standard uncertainty of each output."""
-    klen = gaussian_kernel_len_impl(single, sigma, truncate)
-    kernel = _buf(klen, single)
-    out, out_std = _buf(len(x), single), _buf(len(x), single)
+    klen = gaussian_kernel_len_impl(sigma, truncate, single=single)
+    kernel = _buf(klen, single=single)
+    out, out_std = _buf(len(x), single=single), _buf(len(x), single=single)
     written = _call(
         "gaussian_filter_1d_u",
         single=single,
         args=[
-            *_v(x, single),
-            _num(sigma, single),
+            *_v(x, single=single),
+            _num(sigma, single=single),
             *_z(order),
-            _num(truncate, single),
+            _num(truncate, single=single),
             ctypes.c_int32(_edge(edge)),
-            _num(cval, single),
-            *_v(_std(std_dev), single),
+            _num(cval, single=single),
+            *_v(_std(std_dev), single=single),
             *_o(kernel, klen),
             *_o(out, len(x)),
             *_o(out_std, len(x)),
@@ -391,7 +429,6 @@ def gaussian_filter_1d_u_impl(
 
 def _gaussian_nd(
     base: str,
-    single: bool,
     x: Sequence[float],
     shape: Sequence[int],
     sigma: Sequence[float],
@@ -399,25 +436,25 @@ def _gaussian_nd(
     truncate: float,
     edge: str | int,
     cval: float,
+    *,
+    single: bool,
 ) -> list[float]:
     """Separable Gaussian over 2 or 3 axes; the kernel is as long as the widest axis."""
     order = [0] * len(shape) if order is None else list(order)
-    klen = max(
-        (gaussian_kernel_len_impl(single, s, truncate) for s in sigma), default=1
-    )
-    kernel, work = _buf(klen, single), _buf(len(x), single)
-    out = _buf(len(x), single)
+    klen = max((gaussian_kernel_len_impl(s, truncate, single=single) for s in sigma), default=1)
+    kernel, work = _buf(klen, single=single), _buf(len(x), single=single)
+    out = _buf(len(x), single=single)
     written = _call(
         base,
         single=single,
         args=[
-            *_v(x, single),
+            *_v(x, single=single),
             _sizes(shape),
-            _array(sigma, single),
+            _array(sigma, single=single),
             _sizes(order),
-            _num(truncate, single),
+            _num(truncate, single=single),
             ctypes.c_int32(_edge(edge)),
-            _num(cval, single),
+            _num(cval, single=single),
             *_o(kernel, klen),
             *_o(work, len(x)),
             *_o(out, len(x)),
@@ -427,7 +464,6 @@ def _gaussian_nd(
 
 
 def gaussian_filter_2d_impl(
-    single: bool,
     x: Sequence[float],
     shape: Sequence[int],
     sigma: Sequence[float],
@@ -435,15 +471,16 @@ def gaussian_filter_2d_impl(
     truncate: float = 4.0,
     edge: str | int = "reflect",
     cval: float = 0.0,
+    *,
+    single: bool,
 ) -> list[float]:
     """Smooth a row-major 2-D array with a Gaussian."""
     return _gaussian_nd(
-        "gaussian_filter_2d", single, x, shape, sigma, order, truncate, edge, cval
+        "gaussian_filter_2d", x, shape, sigma, order, truncate, edge, cval, single=single
     )
 
 
 def gaussian_filter_3d_impl(
-    single: bool,
     x: Sequence[float],
     shape: Sequence[int],
     sigma: Sequence[float],
@@ -451,10 +488,12 @@ def gaussian_filter_3d_impl(
     truncate: float = 4.0,
     edge: str | int = "reflect",
     cval: float = 0.0,
+    *,
+    single: bool,
 ) -> list[float]:
     """Smooth a row-major 3-D array with a Gaussian."""
     return _gaussian_nd(
-        "gaussian_filter_3d", single, x, shape, sigma, order, truncate, edge, cval
+        "gaussian_filter_3d", x, shape, sigma, order, truncate, edge, cval, single=single
     )
 
 
@@ -488,11 +527,11 @@ def _pair(impl: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
     """Drop the `single` argument of an implementation and fix it."""
     name = impl.__name__.removesuffix("_impl") + ("_f32" if single else "")
 
-    def call(*args: Any, **named: Any) -> Any:
-        return impl(single, *args, **named)
+    def call(*args: object, **named: object) -> object:
+        return impl(*args, single=single, **named)
 
     sig = inspect.signature(impl)
-    new_sig = sig.replace(parameters=list(sig.parameters.values())[1:])
+    new_sig = sig.replace(parameters=[v for k, v in sig.parameters.items() if k != "single"])
     call.__dict__["__signature__"] = new_sig
     call.__name__ = name
     call.__doc__ = impl.__doc__
