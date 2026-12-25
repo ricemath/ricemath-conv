@@ -449,6 +449,7 @@ test -s target/wasm-example/expected.txt
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm > target/wasm-example/actual.txt
 diff -u target/wasm-example/expected.txt target/wasm-example/actual.txt
 node --test wasm/tests/readme.mjs
+RICEMATH_CONV_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm" node --test wasm/tests/extended.mjs
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
@@ -715,6 +716,7 @@ R_LIBS="$PWD/target/r/lib" RICEMATH_CONV_FIXTURES="$PWD/tests/fixtures" \
   Rscript -e 'library(testthat); library(ricemathconv); test_dir("r/tests/testthat", package = "ricemathconv", load_package = "installed", stop_on_failure = TRUE)'
 
 step "Perl, R, Fortran and COBOL: complete header coverage"
+node --test docs/bindings-coverage.mjs
 step "Fortran and COBOL: executable C ABI checks"
 bash fortran/run_tests.sh
 bash cobol/tests/run.sh
