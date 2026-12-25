@@ -168,3 +168,49 @@ static int check_resample_rows(HMODULE module) {
     (void)printf("XLL resample: %llu reference rows, %d failures\n", (unsigned long long)checked, failed);
     return failed;
 }
+/* The documented example: the gate evaluates these UDF calls and compares them with docs/excel-xll.md. */
+static int rs_print(const XLOPER12 *value, const char *name, char *line, size_t capacity) {
+    int count = snprintf(line, capacity, "%s:", name);
+    if (value == NULL || count < 0 || (size_t)count >= capacity) { return 0; }
+    size_t used = (size_t)count;
+    if (value->xltype == xltypeErr) { count = snprintf(line + used, capacity - used, " #NUM!"); return count > 0; }
+    if (value->xltype == xltypeNum) { count = snprintf(line + used, capacity - used, " %.12g", value->val.num); return count > 0; }
+    if (value->xltype != xltypeMulti || value->val.array.lparray == NULL) { return 0; }
+    for (int32_t i = 0; i < value->val.array.columns; ++i) {
+        count = snprintf(line + used, capacity - used, " %.12g", value->val.array.lparray[i].val.num);
+        if (count < 0 || (size_t)count >= capacity - used) { return 0; }
+        used += (size_t)count;
+    }
+    return 1;
+}
+static int rs_example(HMODULE module, char lines[5][256]) {
+    struct RsRow r = {0}; double xs[] = {1, 2}; double hs[] = {1, 1};
+    XLOPER12 x = rs_cells(&r, xs, 2); XLOPER12 h = rs_cells(&r, hs, 2);
+    typedef XLOPER12 *(WINAPI *Fir)(XLOPER12 *, XLOPER12 *, double, double); RS_PROC(fir, Fir, "upfirdn");
+    typedef XLOPER12 *(WINAPI *Len3)(double, double, double); RS_PROC(poly_len, Len3, "resample_poly_len");
+    typedef XLOPER12 *(WINAPI *Len2)(double, double); RS_PROC(kernel_len, Len2, "gaussian_kernel_len");
+    typedef XLOPER12 *(WINAPI *Coef)(double, double, double, double); RS_PROC(coeffs, Coef, "savgol_coeffs");
+    typedef XLOPER12 *(WINAPI *Poly)(XLOPER12 *, double, double, XLOPER12 *); RS_PROC(poly, Poly, "resample_poly");
+    int ok = fir != NULL && poly_len != NULL && kernel_len != NULL && coeffs != NULL && poly != NULL;
+    ok = ok && rs_print(fir(&x, &h, 2, 1), "upfirdn", lines[0], 256) && rs_print(poly_len(10, 3, 2), "resample_poly_len", lines[1], 256)
+        && rs_print(kernel_len(1, 4), "gaussian_kernel_len", lines[2], 256) && rs_print(coeffs(5, 2, 0, 1), "savgol_coeffs", lines[3], 256)
+        && rs_print(poly(&x, 0, 1, &h), "resample_poly", lines[4], 256);
+    rs_release(&r); return ok;
+}
+static int check_resample_doc(HMODULE module) {
+    char expected[5][256] = {{0}};
+    if (!rs_example(module, expected)) { (void)fprintf(stderr, "XLL docs: could not evaluate the resampling example\n"); return 1; }
+    for (size_t i = 0; i < 5; ++i) { (void)puts(expected[i]); }
+    FILE *file = fopen("docs/excel-xll.md", "r"); char line[2048]; int found = 0; int failed = 0;
+    while (file != NULL && fgets(line, sizeof line, file) != NULL) {
+        if (strcmp(line, "<!-- expected output of the XLL resample example -->\n") != 0) { continue; }
+        found = 1; failed += fgets(line, sizeof line, file) == NULL || strcmp(line, "```text\n") != 0;
+        for (size_t i = 0; i < 5 && failed == 0; ++i) {
+            failed += fgets(line, sizeof line, file) == NULL; line[strcspn(line, "\r\n")] = '\0';
+            if (strcmp(line, expected[i]) != 0) { (void)fprintf(stderr, "XLL docs: resample line %llu differs: %s\n", (unsigned long long)i + 1, line); ++failed; }
+        }
+    }
+    if (file != NULL) { (void)fclose(file); }
+    if (!found || file == NULL) { (void)fprintf(stderr, "XLL docs: missing resample example marker\n"); ++failed; }
+    return failed;
+}

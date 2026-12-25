@@ -266,6 +266,7 @@ int main(int argc, char **argv) {
 #undef UDF
     failures += check_docs(module);
     failures += check_resample_rows(module);
+    failures += check_resample_doc(module);
     failures += replay(module, argc > 2 ? argv[2] : NULL);
     address = GetProcAddress(module, "xlAutoClose"); Lifecycle close = NULL;
     memcpy((void *)&close, (const void *)&address, sizeof close);
