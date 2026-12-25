@@ -99,8 +99,10 @@ def fortran(funcs: list[tuple[str, list[Param]]]) -> str:
     out = [FMARK]
     for name, params in funcs:
         names = ", &\n        ".join(p.name for p in params)
-        out.append(f"    function {name}( &\n        {names}) &\n")
-        out.append(f'        bind(C, name="{name}") result(status)\n      import\n')
+        out.extend((
+            f"    function {name}( &\n        {names}) &\n",
+            f'        bind(C, name="{name}") result(status)\n      import\n',
+        ))
         out.extend(f"      {fortran_decl(p)}\n" for p in params)
         out.append("      integer(c_int32_t) :: status\n    end function\n")
     return "".join(out)
@@ -161,8 +163,10 @@ def wrappers(funcs: list[tuple[str, list[Param]]]) -> str:
         call = ", ".join(
             f"(float){p.name}" if p.ctype == "float" and not p.ptr else p.name for p in params
         )
-        out.append(f"int32_t {cname}({decl});\nint32_t {cname}({decl}) {{\n")
-        out.append(f"    return {name}({call});\n}}\n")
+        out.extend((
+            f"int32_t {cname}({decl});\nint32_t {cname}({decl}) {{\n",
+            f"    return {name}({call});\n}}\n",
+        ))
     return "".join(out)
 
 
