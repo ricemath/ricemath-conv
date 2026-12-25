@@ -576,9 +576,9 @@ MEASURE = {
     "peak_area_u": ("V:x V:y V:std_y D:lo D:hi", "x, nx, y, ny, std_y, nstd_y, lo, hi", True),
     "peak_area_baseline_u": ("V:x V:y V:std_y D:lo D:hi",
                              "x, nx, y, ny, std_y, nstd_y, lo, hi", True),
-    "peak_resolution": ("P:a P:b", "&a, &b", False),
-    "peak_resolution_u": ("P:a P:b V:std_position V:std_width",
-                          "&a, &b, std_position, std_width", True),
+    "peak_resolution": ("P:first P:second", "&first, &second", False),
+    "peak_resolution_u": ("P:first P:second V:std_position V:std_width",
+                          "&first, &second, std_position, std_width", True),
     "noise_std": ("V:y", "y, ny", False),
     "peak_snr": ("P:peak D:noise", "&peak, noise", False),
     "peak_snr_u": ("P:peak D:noise D:std_prominence D:std_noise",
@@ -613,6 +613,11 @@ def measure_typed(name: str, suffix: str) -> str:
                            cast=cast) for t in templates]
         if kind == "V":
             free.append(arg)
+            lines.append(f"    (void)n{arg};")
+    if name == "peak_resolution_u":
+        lines += ["    if (nstd_position != 2 || nstd_width != 2) {",
+                  '        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                  '"Each uncertainty vector needs 2 values");', "    }"]
     lines.append("    RmConvErrorDetail detail = {0};")
     release = "".join(f"    mxFree({arg});\n" for arg in free)
     cls = "mxSINGLE_CLASS" if suffix else "mxDOUBLE_CLASS"

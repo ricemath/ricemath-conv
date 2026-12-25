@@ -1,6 +1,6 @@
-function [result, err] = peak_resolution(a, b, varargin)
+function [result, err] = peak_resolution(first, second, varargin)
 % PEAK_RESOLUTION Call the C peak_resolution function.
-%   result = ricemath.conv.peak_resolution(a, b, varargin)
+%   result = ricemath.conv.peak_resolution(first, second, varargin)
 %   Inputs: real vectors and real scalars; a peak is a vector of 10 values:
 %   index, position, height, fit_height, prominence, left_base, right_base,
 %   width, left_x, right_x (the indices count from 0).
@@ -14,8 +14,8 @@ function [result, err] = peak_resolution(a, b, varargin)
         if numel(varargin) ~= 2
             error('ricemath:conv:invalid_input', 'Wrong number of uncertainty arguments');
         end
-        [result, err] = ricemath_conv_call(nargout, 'peak_resolution_u', {a, b, varargin{1}, varargin{2}});
+        [result, err] = ricemath_conv_call(nargout, 'peak_resolution_u', {first, second, varargin{1}, varargin{2}});
         return;
     end
-    [result, err] = ricemath_conv_call(nargout, 'peak_resolution', {a, b});
+    [result, err] = ricemath_conv_call(nargout, 'peak_resolution', {first, second});
 end

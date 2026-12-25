@@ -4552,10 +4552,13 @@ static mxArray *vector_find_peaks_work_len_dispatch(const mxArray **a, bool sing
 static mxArray *vector_find_peaks(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
     double *y = input(a[1], false, false);
     const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
     double *limits = input(a[2], false, false);
     const size_t nlimits = mxGetNumberOfElements(a[2]);
+    (void)nlimits;
     RmConvErrorDetail detail = {0};
     if (nlimits != 5) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "limits needs 5 values");
@@ -4600,10 +4603,13 @@ static mxArray *vector_find_peaks(const mxArray **a, RmConvErrorDetail *failure)
 static mxArray *vector_find_peaks_f32(const mxArray **a, RmConvErrorDetail *failure) {
     float *x = input(a[0], true, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
     float *y = input(a[1], true, false);
     const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
     float *limits = input(a[2], true, false);
     const size_t nlimits = mxGetNumberOfElements(a[2]);
+    (void)nlimits;
     RmConvErrorDetail detail = {0};
     if (nlimits != 5) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "limits needs 5 values");
@@ -4652,8 +4658,10 @@ static mxArray *vector_find_peaks_dispatch(const mxArray **a, bool single, RmCon
 static mxArray *vector_peak_area(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
     double *y = input(a[1], false, false);
     const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
     const double lo = real_scalar(a[2]);
     const double hi = real_scalar(a[3]);
     RmConvErrorDetail detail = {0};
@@ -4676,8 +4684,10 @@ static mxArray *vector_peak_area(const mxArray **a, RmConvErrorDetail *failure) 
 static mxArray *vector_peak_area_f32(const mxArray **a, RmConvErrorDetail *failure) {
     float *x = input(a[0], true, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
     float *y = input(a[1], true, false);
     const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
     const float lo = (float)real_scalar(a[2]);
     const float hi = (float)real_scalar(a[3]);
     RmConvErrorDetail detail = {0};
@@ -4704,8 +4714,10 @@ static mxArray *vector_peak_area_dispatch(const mxArray **a, bool single, RmConv
 static mxArray *vector_peak_area_baseline(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
     double *y = input(a[1], false, false);
     const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
     const double lo = real_scalar(a[2]);
     const double hi = real_scalar(a[3]);
     RmConvErrorDetail detail = {0};
@@ -4728,8 +4740,10 @@ static mxArray *vector_peak_area_baseline(const mxArray **a, RmConvErrorDetail *
 static mxArray *vector_peak_area_baseline_f32(const mxArray **a, RmConvErrorDetail *failure) {
     float *x = input(a[0], true, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
     float *y = input(a[1], true, false);
     const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
     const float lo = (float)real_scalar(a[2]);
     const float hi = (float)real_scalar(a[3]);
     RmConvErrorDetail detail = {0};
@@ -4756,10 +4770,13 @@ static mxArray *vector_peak_area_baseline_dispatch(const mxArray **a, bool singl
 static mxArray *vector_peak_area_u(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
     double *y = input(a[1], false, false);
     const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
     double *std_y = input(a[2], false, false);
     const size_t nstd_y = mxGetNumberOfElements(a[2]);
+    (void)nstd_y;
     const double lo = real_scalar(a[3]);
     const double hi = real_scalar(a[4]);
     RmConvErrorDetail detail = {0};
@@ -4790,10 +4807,13 @@ static mxArray *vector_peak_area_u(const mxArray **a, RmConvErrorDetail *failure
 static mxArray *vector_peak_area_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
     float *x = input(a[0], true, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
     float *y = input(a[1], true, false);
     const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
     float *std_y = input(a[2], true, false);
     const size_t nstd_y = mxGetNumberOfElements(a[2]);
+    (void)nstd_y;
     const float lo = (float)real_scalar(a[3]);
     const float hi = (float)real_scalar(a[4]);
     RmConvErrorDetail detail = {0};
@@ -4828,10 +4848,13 @@ static mxArray *vector_peak_area_u_dispatch(const mxArray **a, bool single, RmCo
 static mxArray *vector_peak_area_baseline_u(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
     double *y = input(a[1], false, false);
     const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
     double *std_y = input(a[2], false, false);
     const size_t nstd_y = mxGetNumberOfElements(a[2]);
+    (void)nstd_y;
     const double lo = real_scalar(a[3]);
     const double hi = real_scalar(a[4]);
     RmConvErrorDetail detail = {0};
@@ -4862,10 +4885,13 @@ static mxArray *vector_peak_area_baseline_u(const mxArray **a, RmConvErrorDetail
 static mxArray *vector_peak_area_baseline_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
     float *x = input(a[0], true, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
     float *y = input(a[1], true, false);
     const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
     float *std_y = input(a[2], true, false);
     const size_t nstd_y = mxGetNumberOfElements(a[2]);
+    (void)nstd_y;
     const float lo = (float)real_scalar(a[3]);
     const float hi = (float)real_scalar(a[4]);
     RmConvErrorDetail detail = {0};
@@ -4898,27 +4924,27 @@ static mxArray *vector_peak_area_baseline_u_dispatch(const mxArray **a, bool sin
                   : vector_peak_area_baseline_u(a, failure);
 }
 static mxArray *vector_peak_resolution(const mxArray **a, RmConvErrorDetail *failure) {
-    double *a_raw = input(a[0], false, false);
+    double *first_raw = input(a[0], false, false);
     if (mxGetNumberOfElements(a[0]) != 10) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
     }
-    RmConvPeak a = {(size_t)checked(a_raw[0], true), a_raw[1], a_raw[2],
-        a_raw[3], a_raw[4], (size_t)checked(a_raw[5], true),
-        (size_t)checked(a_raw[6], true), a_raw[7], a_raw[8], a_raw[9]};
-    mxFree(a_raw);
-    double *b_raw = input(a[1], false, false);
+    RmConvPeak first = {(size_t)checked(first_raw[0], true), first_raw[1], first_raw[2],
+        first_raw[3], first_raw[4], (size_t)checked(first_raw[5], true),
+        (size_t)checked(first_raw[6], true), first_raw[7], first_raw[8], first_raw[9]};
+    mxFree(first_raw);
+    double *second_raw = input(a[1], false, false);
     if (mxGetNumberOfElements(a[1]) != 10) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
     }
-    RmConvPeak b = {(size_t)checked(b_raw[0], true), b_raw[1], b_raw[2],
-        b_raw[3], b_raw[4], (size_t)checked(b_raw[5], true),
-        (size_t)checked(b_raw[6], true), b_raw[7], b_raw[8], b_raw[9]};
-    mxFree(b_raw);
+    RmConvPeak second = {(size_t)checked(second_raw[0], true), second_raw[1], second_raw[2],
+        second_raw[3], second_raw[4], (size_t)checked(second_raw[5], true),
+        (size_t)checked(second_raw[6], true), second_raw[7], second_raw[8], second_raw[9]};
+    mxFree(second_raw);
     RmConvErrorDetail detail = {0};
     double value = 0;
     double out_std = 0;
     (void)out_std;
-    const int32_t code = rm_conv_peak_resolution(&a, &b, &value, &detail);
+    const int32_t code = rm_conv_peak_resolution(&first, &second, &value, &detail);
     if (code != 0) {
         *failure = detail;
         return mxCreateDoubleMatrix(0, 0, mxREAL);
@@ -4929,27 +4955,27 @@ static mxArray *vector_peak_resolution(const mxArray **a, RmConvErrorDetail *fai
     return value_array;
 }
 static mxArray *vector_peak_resolution_f32(const mxArray **a, RmConvErrorDetail *failure) {
-    float *a_raw = input(a[0], true, false);
+    float *first_raw = input(a[0], true, false);
     if (mxGetNumberOfElements(a[0]) != 10) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
     }
-    RmConvPeak_f32 a = {(size_t)checked(a_raw[0], true), a_raw[1], a_raw[2],
-        a_raw[3], a_raw[4], (size_t)checked(a_raw[5], true),
-        (size_t)checked(a_raw[6], true), a_raw[7], a_raw[8], a_raw[9]};
-    mxFree(a_raw);
-    float *b_raw = input(a[1], true, false);
+    RmConvPeak_f32 first = {(size_t)checked(first_raw[0], true), first_raw[1], first_raw[2],
+        first_raw[3], first_raw[4], (size_t)checked(first_raw[5], true),
+        (size_t)checked(first_raw[6], true), first_raw[7], first_raw[8], first_raw[9]};
+    mxFree(first_raw);
+    float *second_raw = input(a[1], true, false);
     if (mxGetNumberOfElements(a[1]) != 10) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
     }
-    RmConvPeak_f32 b = {(size_t)checked(b_raw[0], true), b_raw[1], b_raw[2],
-        b_raw[3], b_raw[4], (size_t)checked(b_raw[5], true),
-        (size_t)checked(b_raw[6], true), b_raw[7], b_raw[8], b_raw[9]};
-    mxFree(b_raw);
+    RmConvPeak_f32 second = {(size_t)checked(second_raw[0], true), second_raw[1], second_raw[2],
+        second_raw[3], second_raw[4], (size_t)checked(second_raw[5], true),
+        (size_t)checked(second_raw[6], true), second_raw[7], second_raw[8], second_raw[9]};
+    mxFree(second_raw);
     RmConvErrorDetail detail = {0};
     float value = 0;
     float out_std = 0;
     (void)out_std;
-    const int32_t code = rm_conv_peak_resolution_f32(&a, &b, &value, &detail);
+    const int32_t code = rm_conv_peak_resolution_f32(&first, &second, &value, &detail);
     if (code != 0) {
         *failure = detail;
         return mxCreateDoubleMatrix(0, 0, mxREAL);
@@ -4964,31 +4990,36 @@ static mxArray *vector_peak_resolution_dispatch(const mxArray **a, bool single, 
                   : vector_peak_resolution(a, failure);
 }
 static mxArray *vector_peak_resolution_u(const mxArray **a, RmConvErrorDetail *failure) {
-    double *a_raw = input(a[0], false, false);
+    double *first_raw = input(a[0], false, false);
     if (mxGetNumberOfElements(a[0]) != 10) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
     }
-    RmConvPeak a = {(size_t)checked(a_raw[0], true), a_raw[1], a_raw[2],
-        a_raw[3], a_raw[4], (size_t)checked(a_raw[5], true),
-        (size_t)checked(a_raw[6], true), a_raw[7], a_raw[8], a_raw[9]};
-    mxFree(a_raw);
-    double *b_raw = input(a[1], false, false);
+    RmConvPeak first = {(size_t)checked(first_raw[0], true), first_raw[1], first_raw[2],
+        first_raw[3], first_raw[4], (size_t)checked(first_raw[5], true),
+        (size_t)checked(first_raw[6], true), first_raw[7], first_raw[8], first_raw[9]};
+    mxFree(first_raw);
+    double *second_raw = input(a[1], false, false);
     if (mxGetNumberOfElements(a[1]) != 10) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
     }
-    RmConvPeak b = {(size_t)checked(b_raw[0], true), b_raw[1], b_raw[2],
-        b_raw[3], b_raw[4], (size_t)checked(b_raw[5], true),
-        (size_t)checked(b_raw[6], true), b_raw[7], b_raw[8], b_raw[9]};
-    mxFree(b_raw);
+    RmConvPeak second = {(size_t)checked(second_raw[0], true), second_raw[1], second_raw[2],
+        second_raw[3], second_raw[4], (size_t)checked(second_raw[5], true),
+        (size_t)checked(second_raw[6], true), second_raw[7], second_raw[8], second_raw[9]};
+    mxFree(second_raw);
     double *std_position = input(a[2], false, false);
     const size_t nstd_position = mxGetNumberOfElements(a[2]);
+    (void)nstd_position;
     double *std_width = input(a[3], false, false);
     const size_t nstd_width = mxGetNumberOfElements(a[3]);
+    (void)nstd_width;
+    if (nstd_position != 2 || nstd_width != 2) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Each uncertainty vector needs 2 values");
+    }
     RmConvErrorDetail detail = {0};
     double value = 0;
     double out_std = 0;
     (void)out_std;
-    const int32_t code = rm_conv_peak_resolution_u(&a, &b, std_position, std_width, &value, &out_std, &detail);
+    const int32_t code = rm_conv_peak_resolution_u(&first, &second, std_position, std_width, &value, &out_std, &detail);
     if (code != 0) {
         *failure = detail;
         mxFree(std_position);
@@ -5008,31 +5039,36 @@ static mxArray *vector_peak_resolution_u(const mxArray **a, RmConvErrorDetail *f
     return result;
 }
 static mxArray *vector_peak_resolution_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
-    float *a_raw = input(a[0], true, false);
+    float *first_raw = input(a[0], true, false);
     if (mxGetNumberOfElements(a[0]) != 10) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
     }
-    RmConvPeak_f32 a = {(size_t)checked(a_raw[0], true), a_raw[1], a_raw[2],
-        a_raw[3], a_raw[4], (size_t)checked(a_raw[5], true),
-        (size_t)checked(a_raw[6], true), a_raw[7], a_raw[8], a_raw[9]};
-    mxFree(a_raw);
-    float *b_raw = input(a[1], true, false);
+    RmConvPeak_f32 first = {(size_t)checked(first_raw[0], true), first_raw[1], first_raw[2],
+        first_raw[3], first_raw[4], (size_t)checked(first_raw[5], true),
+        (size_t)checked(first_raw[6], true), first_raw[7], first_raw[8], first_raw[9]};
+    mxFree(first_raw);
+    float *second_raw = input(a[1], true, false);
     if (mxGetNumberOfElements(a[1]) != 10) {
         mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
     }
-    RmConvPeak_f32 b = {(size_t)checked(b_raw[0], true), b_raw[1], b_raw[2],
-        b_raw[3], b_raw[4], (size_t)checked(b_raw[5], true),
-        (size_t)checked(b_raw[6], true), b_raw[7], b_raw[8], b_raw[9]};
-    mxFree(b_raw);
+    RmConvPeak_f32 second = {(size_t)checked(second_raw[0], true), second_raw[1], second_raw[2],
+        second_raw[3], second_raw[4], (size_t)checked(second_raw[5], true),
+        (size_t)checked(second_raw[6], true), second_raw[7], second_raw[8], second_raw[9]};
+    mxFree(second_raw);
     float *std_position = input(a[2], true, false);
     const size_t nstd_position = mxGetNumberOfElements(a[2]);
+    (void)nstd_position;
     float *std_width = input(a[3], true, false);
     const size_t nstd_width = mxGetNumberOfElements(a[3]);
+    (void)nstd_width;
+    if (nstd_position != 2 || nstd_width != 2) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Each uncertainty vector needs 2 values");
+    }
     RmConvErrorDetail detail = {0};
     float value = 0;
     float out_std = 0;
     (void)out_std;
-    const int32_t code = rm_conv_peak_resolution_u_f32(&a, &b, std_position, std_width, &value, &out_std, &detail);
+    const int32_t code = rm_conv_peak_resolution_u_f32(&first, &second, std_position, std_width, &value, &out_std, &detail);
     if (code != 0) {
         *failure = detail;
         mxFree(std_position);
@@ -5058,6 +5094,7 @@ static mxArray *vector_peak_resolution_u_dispatch(const mxArray **a, bool single
 static mxArray *vector_noise_std(const mxArray **a, RmConvErrorDetail *failure) {
     double *y = input(a[0], false, false);
     const size_t ny = mxGetNumberOfElements(a[0]);
+    (void)ny;
     RmConvErrorDetail detail = {0};
     double value = 0;
     double out_std = 0;
@@ -5076,6 +5113,7 @@ static mxArray *vector_noise_std(const mxArray **a, RmConvErrorDetail *failure) 
 static mxArray *vector_noise_std_f32(const mxArray **a, RmConvErrorDetail *failure) {
     float *y = input(a[0], true, false);
     const size_t ny = mxGetNumberOfElements(a[0]);
+    (void)ny;
     RmConvErrorDetail detail = {0};
     float value = 0;
     float out_std = 0;
