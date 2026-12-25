@@ -16,6 +16,7 @@ with Ricemath_Conv.Real_Types;
 package body Part13_Tests is
 
    use AUnit.Assertions;
+   use Ricemath_Conv;
    use Ricemath_Conv.Modes;
 
    subtype Vec is Fixture.Float_Vectors.Vector;
@@ -220,7 +221,7 @@ package body Part13_Tests is
          if Want_E /= "-" then
             Assert
               (not Res.Ok
-               and then Res.Failure.Kind = Ricemath_Conv.Invalid_Input
+               and then Res.Failure.Kind = Invalid_Input
                and then "InvalidInput:" & Image (Res.Failure.Name) = Want_E,
                Id & ": expected " & Want_E);
             return;
@@ -231,7 +232,8 @@ package body Part13_Tests is
             Want   : constant Vec := List (Field ("o"));
             Per    : constant Natural := (if Cmplx then 2 else 1);
             M_Len  : constant Natural :=
-              Len (Want) / Per / Natural'Max (1, (if Axis = 0 then Cols else Rows));
+              Len (Want) / Per
+              / Natural'Max (1, (if Axis = 0 then Cols else Rows));
             Lanes  : constant Natural := (if Axis = 0 then Cols else Rows);
          begin
             for J in 0 .. Lanes - 1 loop
