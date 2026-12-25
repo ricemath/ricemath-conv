@@ -1,2 +1,0 @@
-- start: fix gnatcheck step in tools/gate.sh to print findings from gnatcheck.out; delete stale out first; update checksum file and CHANGELOG line
-- simulation: fallback branch ran (no finding line); grep pattern checked on sample. gnatcheck not installed here, so the real finding path is not run. Last line: stop, commit.
