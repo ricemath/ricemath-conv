@@ -206,8 +206,7 @@ def doc_block(name: str, key: str | None, works: dict, funcs: dict, gaps: dict) 
         lines.append(f"/// Kind: {entry['kind']}. Method notes: `{entry['method']}`.")
         lines += [f"/// - {describe(works[r['work']], r)}" for r in entry.get("refs", [])]
     if name in gaps:
-        lines.append("///")
-        lines.append(f"/// Sources are incomplete: {gaps[name]}.")
+        lines.extend(("///", f"/// Sources are incomplete: {gaps[name]}."))
     return lines
 
 
