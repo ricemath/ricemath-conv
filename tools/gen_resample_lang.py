@@ -23,7 +23,7 @@ def functions():
         params = []
         for raw in m.group(2).split(","):
             raw = raw.strip()
-            ptr = "*" in raw
+            ptr = ("const" if "const" in raw else True) if "*" in raw else False
             kind = re.sub(r"\bconst\b|\*", "", raw).split()
             params.append((kind[0] if kind[0] != "RmConvErrorDetail" else "detail_t", kind[-1], ptr))
         found.append((m.group(1), params))
@@ -88,7 +88,7 @@ def cname_type(c, n, p, f32, wrapper):
     t = {"double": "double", "float": "float", "size_t": "size_t", "int32_t": "int32_t"}[c]
     if wrapper and c == "float" and not p:
         t = "double"
-    return f"{'const ' if p and n in ('x', 'h', 'std_dev', 'shape', 'sigma', 'order') else ''}{t} {'*' if p else ''}{n}"
+    return f"{'const ' if p == 'const' else ''}{t} {'*' if p else ''}{n}"
 
 
 def c_wrappers(wrappers):
