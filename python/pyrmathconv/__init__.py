@@ -29,6 +29,7 @@ from pyrmathconv._functions import Complex as Complex
 from pyrmathconv._functions import Method as Method
 from pyrmathconv._functions import Mode as Mode
 from pyrmathconv._native import LibraryNotFoundError as LibraryNotFoundError
+from pyrmathconv._baseline import BASELINE, Peak
 from pyrmathconv._signal import SIGNAL
 
 try:
@@ -72,11 +73,18 @@ globals().update(
     if _native_pyo3 is None
     else {name: _translate(fn, _native_pyo3) for name, fn in SIGNAL.items()}
 )
+globals().update(
+    BASELINE
+    if _native_pyo3 is None
+    else {name: _translate(fn, _native_pyo3) for name, fn in BASELINE.items()}
+)
 __version__ = (_native.load().rm_conv_version() or b"").decode()
 # The functions are bound at run time; __init__.pyi declares them and the literal __all__.
 globals()["__all__"] = [
     *_extended,
     *SIGNAL,
+    *BASELINE,
+    "Peak",
     "Complex",
     "ConvError",
     "InvalidInputError",
