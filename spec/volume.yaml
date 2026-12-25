@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: volume
+module: volume
+status: implemented
+row: CONV-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+functions: [circular_convolve_3d, output_len_3d, convolve_3d, u3_work_len, convolve_3d_u]
+signatures: |
+  pub fn circular_convolve_3d<S: Sample>(x: &[S], shape: [usize; 3], k: &[S], k_shape: [usize; 3], out: &mut [S]) -> Result<usize, Error>
+  pub fn output_len_3d(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<usize, Error>
+  pub fn convolve_3d<S: Sample>(x: &[S], shape: [usize; 3], k: &[S], k_shape: [usize; 3], mode: Mode, out: &mut [S]) -> Result<usize, Error>
+  pub fn u3_work_len(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<usize, Error>
+  pub fn convolve_3d_u<S: Sample<Real = S> + Float>(x: &[S], shape: [usize; 3], k: &[S], k_shape: [usize; 3], sd: StdDevs<'_, S>, mode: Mode, out: &mut [S], out_std: &mut [S], work: &mut [S]) -> Result<usize, Error>
+summary: "Three-dimensional linear and circular convolution by direct sums on row-major arrays, with the mode rule of each axis, and the output uncertainty of the linear form"
+fixture: none
+formula: "out[a, b, c] = sum of x[a - i, b - j, c - l] k[i, j, l] with the start of each axis at 0 (full), (k - 1) / 2 (same) or k - 1 (valid); circular: indices modulo the signal shape; var = conv3(sx^2, k^2 + sk^2) + conv3(x^2, sk^2)"
+range_note: "each shape axis at least 1 and the product equal to the slice length; circular needs k_a <= n_a on each axis; output_len_3d is output_len on each axis; no fixture file: the reference is the direct definition written in the test"
+citations:
+  - source: "Discrete convolution of arrays and the variance of a linear transform of independent errors (textbook signal processing and statistics); written from the definitions; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "no fixture rows: the direct definition written in the test file is the reference"
+    test: tests/volume.rs
+  - route: X
+    what: "no independent library route is used"
+    test: tests/volume.rs
+  - route: P
+    what: "each mode and the circular form equal the definition; the input errors name the argument; the uncertainty agrees with the direct sum of squares; a bad std_dev names std_dev"
+    test: tests/volume.rs
+types: [f32, f64, complex32, complex64]

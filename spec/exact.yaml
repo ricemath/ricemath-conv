@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: exact
+module: exact
+status: implemented
+row: CONV-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+functions: [exact_scratch_len, convolve_exact]
+signatures: |
+  pub fn exact_scratch_len(nx: usize, nk: usize) -> Result<usize, Error>
+  pub fn convolve_exact(x: &[i64], k: &[i64], out: &mut [i128], scratch: &mut [u64]) -> Result<usize, Error>
+summary: "Full linear convolution of two i64 sequences with an exact i128 result, by a direct sum for a short kernel and by a number-theoretic transform modulo several primes with the Chinese remainder theorem for a long one"
+fixture: none
+formula: "out[n] = sum over i + j = n of x[i] k[j], computed exactly; the transform path needs the product of its primes greater than four times min(nx, nk) max|x| max|k|"
+range_note: "x and k not empty; out.len() >= nx + nk - 1; scratch.len() >= exact_scratch_len(nx, nk); an input whose bound passes i128::MAX is an error before any work; no fixture file: the reference is the direct sum in i128 written in the test"
+citations:
+  - source: "Number-theoretic transform and the Chinese remainder theorem in Garner form (textbook computer algebra); written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "no fixture rows: the direct sum in i128 written in the test file is the reference"
+    test: tests/exact.rs
+  - route: X
+    what: "no independent library route is used for exact integers"
+    test: tests/exact.rs
+  - route: P
+    what: "the result equals the direct sum for random integers, at the edge of the direct limit and for extreme values; a result that can pass i128 is an error; the input errors name the argument"
+    test: tests/exact.rs
+types: [i64]
