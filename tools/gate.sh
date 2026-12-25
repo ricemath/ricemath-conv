@@ -545,7 +545,7 @@ step "Python: source package (no built C library), free-threaded check and keep.
 python3 -I tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs differs from the C header: run tools/gen_keep.py"
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 rm -rf target/sdist-out
-(cd python && maturin sdist --quiet --out ../target/sdist-out)
+(cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'PY_SDIST'
 import sys
 import tarfile
