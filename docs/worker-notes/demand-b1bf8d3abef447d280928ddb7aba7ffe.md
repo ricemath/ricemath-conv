@@ -1,0 +1,2 @@
+start: read AGENTS.md, check_pages.py, add sections to java/csharp/ada pages, strict check.
+plan: generate sections via script from functions.md + real signatures; make checker strict for java/csharp/ada (ignore PENDING there)
