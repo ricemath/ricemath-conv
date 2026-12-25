@@ -30,8 +30,8 @@ static XLOPER12 rs_text(struct RsRow *row, const char *text) {
     size_t n = 0; double *values = rs_list(text, &n); XLOPER12 value = rs_cells(row, values, n); free(values); return value;
 }
 static int32_t rs_edge_code(const char *name) {
-    static const char *const names[] = {"reflect", "nearest", "constant", "periodic"};
-    for (int32_t i = 0; i < 4; ++i) { if (strcmp(name, names[i]) == 0) { return i; } }
+    static const char *const edges[] = {"reflect", "nearest", "constant", "periodic"};
+    for (int32_t i = 0; i < 4; ++i) { if (strcmp(name, edges[i]) == 0) { return i; } }
     return 4;
 }
 /* The UDF result must be a row (or rows) of columns equal to the wanted list within the tolerance. */
@@ -100,7 +100,7 @@ static int rs_row_smoothing(HMODULE module, struct RsRow *r, const char *name) {
     typedef XLOPER12 *(WINAPI *G1U)(XLOPER12 *, double, double, double, double, double, XLOPER12 *);
     typedef XLOPER12 *(WINAPI *Gn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double, double);
     if (strcmp(name, "savgol_coeffs_work_len") == 0 || strcmp(name, "savgol_filter_work_len") == 0) {
-        char procedure[64]; (void)snprintf(procedure, sizeof procedure, "xll_%s", name);
+        char procedure[128]; (void)snprintf(procedure, sizeof procedure, "xll_%s", name);
         FARPROC address = GetProcAddress(module, procedure); Len2 call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call);
         ok = call != NULL && rs_number(call(a, b), rs_num(f[9]));
     } else if (strcmp(name, "savgol_coeffs") == 0) {
@@ -122,7 +122,7 @@ static int rs_row_smoothing(HMODULE module, struct RsRow *r, const char *name) {
     } else if (strcmp(name, "gaussian_filter_2d") == 0 || strcmp(name, "gaussian_filter_3d") == 0) {
         char *parts[4] = {NULL, NULL, NULL, NULL}; char *context = NULL; size_t n = 0;
         for (char *part = strtok_s(f[8], "|", &context); part != NULL && n < 4; part = strtok_s(NULL, "|", &context)) { parts[n++] = part; }
-        char procedure[64]; (void)snprintf(procedure, sizeof procedure, "xll_%s", name);
+        char procedure[128]; (void)snprintf(procedure, sizeof procedure, "xll_%s", name);
         FARPROC address = GetProcAddress(module, procedure); Gn call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call);
         if (n != 4 || call == NULL) { return 0; }
         XLOPER12 shape = rs_text(r, parts[0]); XLOPER12 sigma = rs_text(r, parts[1]); XLOPER12 order = rs_text(r, parts[2]);
@@ -140,7 +140,7 @@ static int rs_replay_file(HMODULE module, const char *path, int smoothing, size_
         struct RsRow r = {0}; char *context = NULL; size_t n = 0;
         for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && n < 10; part = strtok_s(NULL, "\t\r\n", &context)) { r.f[n++] = part; }
         if (n < 9 + (smoothing ? 1u : 0u)) { ++failed; continue; }
-        char name[96]; (void)snprintf(name, sizeof name, "%s", r.f[0]);
+        char name[96]; (void)snprintf(name, sizeof name, "%.90s", r.f[0]);
         int ok = smoothing ? rs_row_smoothing(module, &r, name) : rs_row_resample(module, &r, name);
         if (!ok) { (void)fprintf(stderr, "XLL resample: %s %s differs\n", name, r.f[1]); ++failed; }
         ++*checked; rs_release(&r);
