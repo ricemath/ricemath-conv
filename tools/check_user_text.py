@@ -42,6 +42,15 @@ def is_skipped(path):
     return any(rel == d or rel.startswith(d + "/") for d in SKIP_DIRS)
 
 
+def _is_checked_line(line, doc_only, citations_only):
+    """Return True when a line is part of the text that this check reads."""
+    if doc_only:
+        return bool(DOC_LINE.match(line))
+    if citations_only:
+        return bool(SPEC_CITATION.match(line)) and not line.lstrip().startswith("row:")
+    return True
+
+
 def check_text(name, lines, markdown=False, doc_only=False, citations_only=False):
     """Return a list of 'name:line: message' findings for the given lines."""
     findings = []
@@ -50,19 +59,10 @@ def check_text(name, lines, markdown=False, doc_only=False, citations_only=False
         if markdown and FENCE.match(line):
             in_fence = not in_fence
             continue
-        if in_fence:
+        if in_fence or not _is_checked_line(line, doc_only, citations_only):
             continue
-        if doc_only:
-            if not DOC_LINE.match(line):
-                continue
-        if citations_only:
-            if not SPEC_CITATION.match(line):
-                continue
-            if line.lstrip().startswith(("row:",)):
-                continue
-        for pattern, reason in PATTERNS:
-            if pattern.search(line):
-                findings.append(f"{name}:{number}: {reason}: {line.strip()}")
+        findings += [f"{name}:{number}: {reason}: {line.strip()}"
+                     for pattern, reason in PATTERNS if pattern.search(line)]
     return findings
 
 
@@ -74,15 +74,17 @@ def user_files():
             yield path, "markdown"
     for path in sorted(ROOT.rglob("README.md")):
         if path.parent != ROOT and not is_skipped(path):
-            if path.relative_to(ROOT).parts[0] != "cobol":
-                yield path, "markdown"
+            yield path, "markdown"
     for pattern in ("docs/*.md", "docs/pages/**/*", "docs/guide/**/*", "docs/validation/**/*"):
         for path in sorted(ROOT.glob(pattern)):
-            if path.is_file() and not is_skipped(path):
-                if path.name in WORK_NOTES and path.parent == ROOT / "docs":
-                    continue
-                kind = "markdown" if path.suffix == ".md" else "text"
-                yield path, kind
+            if not path.is_file() or is_skipped(path) or is_work_note(path):
+                continue
+            yield path, ("markdown" if path.suffix == ".md" else "text")
+
+
+def is_work_note(path):
+    """Return True for a work note in docs/ that WORK_NOTES lists."""
+    return path.name in WORK_NOTES and path.parent == ROOT / "docs"
 
 
 def run_repository():
