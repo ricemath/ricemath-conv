@@ -17,6 +17,8 @@ Go is not released: `go get` does not work yet.
 - C archives: added Windows on ARM64 and the x86-64-v3 and x86-64-v4 level archives (Linux and Windows), built without fused multiply-add and replayed against the baseline results; the normal archives stay baseline.
 - Perl and R: added the resampling and smoothing functions (`upfirdn`, `resample_poly`, `resample_poly_kaiser`, `resample_fourier`, `savgol_coeffs`, `savgol_filter`, `gaussian_kernel`, `gaussian_filter_1d`, 2d and 3d, with their `_u` forms and length helpers), for `double` and `float`.
 - Go: added resampling (`Upfirdn`, `ResamplePoly`, `ResamplePolyKaiser`, `ResampleFourier` and their helpers), Savitzky-Golay smoothing and Gaussian filters.
+- MATLAB, Octave and the Excel XLL: added the resampling and smoothing functions (22 names; MATLAB and Octave take `double` and `single`, the XLL takes `double`); tests replay `tests/data/resample.tsv` and `tests/data/smoothing.tsv`; `docs/bindings-coverage.mjs` now checks MATLAB and the XLL.
+- Fortran and COBOL: added the resampling and smoothing functions (all 44 of `ricemath_conv.h`, `double` and `float`); `docs/bindings-coverage.mjs` no longer leaves them out. 
 - Ada: added the generic packages `Ricemath_Conv.Resample` and `Ricemath_Conv.Smoothing` with the same functions.
 - New `peaks` module (Rust, Go, Ada, JavaScript and Excel): `find_peaks` (position, height, prominence, bases, width), trapezoid areas with and without a local baseline, resolution, noise and signal-to-noise ratio, and `_u` forms; no change to present results.
 
