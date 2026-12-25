@@ -1,0 +1,170 @@
+/* Included by harness.c: replays tests/data/resample.tsv and tests/data/smoothing.tsv (read in place)
+   through the exported UDFs at the tolerances of tests/resample.rs and tests/smoothing.rs. */
+#include <stdlib.h>
+#define RS_HELD 8
+struct RsRow { XLOPER12 *held[RS_HELD]; size_t count; char *f[12]; };
+static double rs_num(const char *text) { return strtod(text, NULL); }
+static size_t rs_count(const char *text) {
+    if (strcmp(text, "-") == 0) { return 0; }
+    size_t n = 1;
+    for (const char *p = text; *p != '\0'; ++p) { if (*p == ',') { ++n; } }
+    return n;
+}
+/* Parse a comma separated list into doubles; the caller frees the result. */
+static double *rs_list(const char *text, size_t *n) {
+    *n = rs_count(text);
+    double *values = calloc(*n + 1, sizeof *values);
+    const char *p = text;
+    for (size_t i = 0; values != NULL && i < *n; ++i) {
+        char *end = NULL; values[i] = strtod(p, &end); p = end != NULL && *end == ',' ? end + 1 : end;
+    }
+    return values;
+}
+static XLOPER12 rs_cells(struct RsRow *row, const double *values, size_t n) {
+    XLOPER12 *cells = calloc(n + 1, sizeof *cells);
+    for (size_t i = 0; cells != NULL && i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+    if (row->count < RS_HELD) { row->held[row->count++] = cells; }
+    return range(cells, n);
+}
+static XLOPER12 rs_text(struct RsRow *row, const char *text) {
+    size_t n = 0; double *values = rs_list(text, &n); XLOPER12 value = rs_cells(row, values, n); free(values); return value;
+}
+static int32_t rs_edge_code(const char *name) {
+    static const char *const names[] = {"reflect", "nearest", "constant", "periodic"};
+    for (int32_t i = 0; i < 4; ++i) { if (strcmp(name, names[i]) == 0) { return i; } }
+    return 4;
+}
+/* The UDF result must be a row (or rows) of columns equal to the wanted list within the tolerance. */
+static int rs_close(const XLOPER12 *got, const char *want_text, double tolerance, int32_t line) {
+    size_t n = 0; double *want = rs_list(want_text, &n); int ok = got != NULL && got->xltype == xltypeMulti && got->val.array.rows >= line + 1 && (size_t)got->val.array.columns == n;
+    for (size_t i = 0; ok && i < n; ++i) {
+        const XLOPER12 *cell = &got->val.array.lparray[(size_t)line * n + i];
+        ok = cell->xltype == xltypeNum && fabs(cell->val.num - want[i]) <= tolerance;
+    }
+    free(want); return ok;
+}
+static int rs_number(const XLOPER12 *got, double want) {
+    return got != NULL && got->xltype == xltypeNum && got->val.num == want;
+}
+#define RS_PROC(var, sig, name) sig var = NULL; do { FARPROC rs_address = GetProcAddress(module, "xll_" name); memcpy((void *)&var, (const void *)&rs_address, sizeof var); } while (0)
+typedef XLOPER12 *(WINAPI *RsXhh)(XLOPER12 *, XLOPER12 *, double, double);
+static int rs_row_resample(HMODULE module, struct RsRow *r, const char *name) {
+    char **f = r->f; double scale = rs_num(f[8]); double up = rs_num(f[2]); double down = rs_num(f[3]);
+    double tol = 1e-13 * (scale > 1 ? scale : 1);
+    XLOPER12 x = rs_text(r, f[5]); XLOPER12 h = rs_text(r, f[6]); XLOPER12 s = rs_text(r, f[4]);
+    size_t nx = rs_count(f[5]); size_t ns = 0; double *sv = rs_list(f[4], &ns); int ok = 0;
+    if (strcmp(name, "upfirdn") == 0) {
+        RS_PROC(call, RsXhh, "upfirdn"); ok = call != NULL && rs_close(call(&x, &h, up, down), f[7], 0, 0);
+    } else if (strcmp(name, "upfirdn_u") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, XLOPER12 *, double, double, XLOPER12 *); RS_PROC(call, Call, "upfirdn_u");
+        double *wide = calloc(nx + 1, sizeof *wide); for (size_t i = 0; wide != NULL && i < nx; ++i) { wide[i] = ns == 1 ? sv[0] : sv[i]; }
+        XLOPER12 std = rs_cells(r, wide, nx); ok = call != NULL && rs_close(call(&x, &h, up, down, &std), f[7], 1e-13, 1); free(wide);
+    } else if (strcmp(name, "upfirdn_len") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(double, double, double, double); RS_PROC(call, Call, "upfirdn_len");
+        ok = ns == 2 && call != NULL && rs_number(call(sv[0], sv[1], up, down), rs_num(f[7]));
+    } else if (strcmp(name, "resample_poly_len") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(double, double, double); RS_PROC(call, Call, "resample_poly_len");
+        ok = call != NULL && rs_number(call(rs_num(f[4]), up, down), rs_num(f[7]));
+    } else if (strcmp(name, "kaiser_filter_len") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(double, double, double); RS_PROC(call, Call, "kaiser_filter_len");
+        ok = call != NULL && rs_number(call(up, down, rs_num(f[4])), rs_num(f[7]));
+    } else if (strcmp(name, "kaiser_lowpass") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(double, double, double, double); RS_PROC(call, Call, "kaiser_lowpass");
+        ok = ns == 2 && call != NULL && rs_close(call(up, down, sv[0], sv[1]), f[7], tol, 0);
+    } else if (strcmp(name, "resample_poly") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double, double, XLOPER12 *); RS_PROC(call, Call, "resample_poly");
+        ok = call != NULL && rs_close(call(&x, up, down, &h), f[7], 1e-13 * scale, 0);
+    } else if (strcmp(name, "resample_poly_u") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double, double, XLOPER12 *, XLOPER12 *); RS_PROC(call, Call, "resample_poly_u");
+        double *wide = calloc(nx + 1, sizeof *wide); for (size_t i = 0; wide != NULL && i < nx; ++i) { wide[i] = ns == 1 ? sv[0] : sv[i]; }
+        XLOPER12 std = rs_cells(r, wide, nx); ok = call != NULL && rs_close(call(&x, up, down, &h, &std), f[7], tol, 1); free(wide);
+    } else if (strcmp(name, "resample_poly_kaiser") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double, double, double, double); RS_PROC(call, Call, "resample_poly_kaiser");
+        ok = ns == 2 && call != NULL && rs_close(call(&x, up, down, sv[0], sv[1]), f[7], 1e-13 * scale, 0);
+    } else if (strcmp(name, "resample_fourier") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double); RS_PROC(call, Call, "resample_fourier");
+        ok = call != NULL && rs_close(call(&x, (double)rs_count(f[7])), f[7], tol, 0);
+    } else if (strcmp(name, "resample_fourier_u") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, double, XLOPER12 *); RS_PROC(call, Call, "resample_fourier_u");
+        const XLOPER12 *got = call == NULL ? NULL : call(&x, up, &s);
+        ok = got != NULL && got->xltype == xltypeMulti && got->val.array.rows == 2 && (double)got->val.array.columns == up;
+    } else { ok = 1; }
+    (void)h; free(sv); return ok;
+}
+static int rs_row_smoothing(HMODULE module, struct RsRow *r, const char *name) {
+    char **f = r->f; double a = rs_num(f[2]); double b = rs_num(f[3]); double c = rs_num(f[4]); double d = rs_num(f[5]);
+    double e = (double)rs_edge_code(f[6]); XLOPER12 x = rs_text(r, f[7]); XLOPER12 aux = rs_text(r, f[8]); int ok = 1;
+    typedef XLOPER12 *(WINAPI *Len2)(double, double); typedef XLOPER12 *(WINAPI *Sg)(XLOPER12 *, double, double, double, double, double, double);
+    typedef XLOPER12 *(WINAPI *SgU)(XLOPER12 *, double, double, double, double, double, double, XLOPER12 *);
+    typedef XLOPER12 *(WINAPI *G1)(XLOPER12 *, double, double, double, double, double);
+    typedef XLOPER12 *(WINAPI *G1U)(XLOPER12 *, double, double, double, double, double, XLOPER12 *);
+    typedef XLOPER12 *(WINAPI *Gn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double, double, double);
+    if (strcmp(name, "savgol_coeffs_work_len") == 0 || strcmp(name, "savgol_filter_work_len") == 0) {
+        char procedure[64]; (void)snprintf(procedure, sizeof procedure, "xll_%s", name);
+        FARPROC address = GetProcAddress(module, procedure); Len2 call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call);
+        ok = call != NULL && rs_number(call(a, b), rs_num(f[9]));
+    } else if (strcmp(name, "savgol_coeffs") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(double, double, double, double); RS_PROC(call, Call, "savgol_coeffs");
+        ok = call != NULL && rs_close(call(a, b, c, d), f[9], 1e-13, 0);
+    } else if (strcmp(name, "savgol_filter") == 0) {
+        RS_PROC(call, Sg, "savgol_filter"); ok = call != NULL && rs_close(call(&x, a, b, c, d, e, 0), f[9], 1e-12, 0);
+    } else if (strcmp(name, "savgol_filter_u") == 0) {
+        RS_PROC(call, SgU, "savgol_filter_u"); ok = call != NULL && rs_close(call(&x, a, b, c, d, e, 0, &aux), f[9], 1e-12, 1);
+    } else if (strcmp(name, "gaussian_kernel_len") == 0) {
+        RS_PROC(call, Len2, "gaussian_kernel_len"); ok = call != NULL && rs_number(call(a, c), rs_num(f[9]));
+    } else if (strcmp(name, "gaussian_kernel") == 0) {
+        typedef XLOPER12 *(WINAPI *Call)(double, double, double); RS_PROC(call, Call, "gaussian_kernel");
+        ok = call != NULL && rs_close(call(a, b, c), f[9], 1e-13, 0);
+    } else if (strcmp(name, "gaussian_filter_1d") == 0) {
+        RS_PROC(call, G1, "gaussian_filter_1d"); ok = call != NULL && rs_close(call(&x, a, b, c, e, 0), f[9], 1e-13, 0);
+    } else if (strcmp(name, "gaussian_filter_1d_u") == 0) {
+        RS_PROC(call, G1U, "gaussian_filter_1d_u"); ok = call != NULL && rs_close(call(&x, a, b, c, e, 0, &aux), f[9], 1e-13, 1);
+    } else if (strcmp(name, "gaussian_filter_2d") == 0 || strcmp(name, "gaussian_filter_3d") == 0) {
+        char *parts[4] = {NULL, NULL, NULL, NULL}; char *context = NULL; size_t n = 0;
+        for (char *part = strtok_s(f[8], "|", &context); part != NULL && n < 4; part = strtok_s(NULL, "|", &context)) { parts[n++] = part; }
+        char procedure[64]; (void)snprintf(procedure, sizeof procedure, "xll_%s", name);
+        FARPROC address = GetProcAddress(module, procedure); Gn call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call);
+        if (n != 4 || call == NULL) { return 0; }
+        XLOPER12 shape = rs_text(r, parts[0]); XLOPER12 sigma = rs_text(r, parts[1]); XLOPER12 order = rs_text(r, parts[2]);
+        ok = rs_close(call(&x, &shape, &sigma, &order, rs_num(parts[3]), e, 0), f[9], 1e-13, 0);
+    }
+    return ok;
+}
+static void rs_release(struct RsRow *r) { for (size_t i = 0; i < r->count; ++i) { free(r->held[i]); } r->count = 0; }
+static int rs_replay_file(HMODULE module, const char *path, int smoothing, size_t *checked) {
+    FILE *file = fopen(path, "r");
+    if (file == NULL) { (void)fprintf(stderr, "XLL: cannot open %s\n", path); return 1; }
+    char *line = malloc(65536); int failed = 0;
+    while (line != NULL && fgets(line, 65536, file) != NULL) {
+        if (line[0] == '#' || line[0] == '\n') { continue; }
+        struct RsRow r = {0}; char *context = NULL; size_t n = 0;
+        for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && n < 10; part = strtok_s(NULL, "\t\r\n", &context)) { r.f[n++] = part; }
+        if (n < 9 + (smoothing ? 1u : 0u)) { ++failed; continue; }
+        char name[96]; (void)snprintf(name, sizeof name, "%s", r.f[0]);
+        int ok = smoothing ? rs_row_smoothing(module, &r, name) : rs_row_resample(module, &r, name);
+        if (!ok) { (void)fprintf(stderr, "XLL resample: %s %s differs\n", name, r.f[1]); ++failed; }
+        ++*checked; rs_release(&r);
+    }
+    free(line); (void)fclose(file); return failed;
+}
+/* Given invalid input, when a UDF runs, then it returns #NUM! and not a number. */
+static int rs_invalid(HMODULE module) {
+    int failed = 0; double one[] = {1, 2}; struct RsRow r = {0}; XLOPER12 x = rs_cells(&r, one, 2); XLOPER12 h = rs_cells(&r, one, 1);
+    typedef XLOPER12 *(WINAPI *Poly)(XLOPER12 *, double, double, XLOPER12 *); RS_PROC(poly, Poly, "resample_poly");
+    typedef XLOPER12 *(WINAPI *Len4)(double, double, double, double); RS_PROC(len, Len4, "upfirdn_len");
+    typedef XLOPER12 *(WINAPI *Len2)(double, double); RS_PROC(kernel, Len2, "gaussian_kernel_len");
+    const XLOPER12 *a = poly == NULL ? NULL : poly(&x, 0, 1, &h);
+    failed += a == NULL || a->xltype != xltypeErr || a->val.err != xlerrNum;
+    const XLOPER12 *b = len == NULL ? NULL : len(2, 1, 1, 0);
+    failed += b == NULL || b->xltype != xltypeErr || b->val.err != xlerrNum;
+    const XLOPER12 *c = kernel == NULL ? NULL : kernel(-1, 4);
+    failed += c == NULL || c->xltype != xltypeErr || c->val.err != xlerrNum;
+    rs_release(&r); return failed;
+}
+static int check_resample_rows(HMODULE module) {
+    size_t checked = 0;
+    int failed = rs_replay_file(module, "tests/data/resample.tsv", 0, &checked) + rs_replay_file(module, "tests/data/smoothing.tsv", 1, &checked) + rs_invalid(module);
+    if (checked < 100) { ++failed; }
+    (void)printf("XLL resample: %llu reference rows, %d failures\n", (unsigned long long)checked, failed);
+    return failed;
+}
