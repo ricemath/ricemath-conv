@@ -176,6 +176,23 @@ call order; their ranges and units apply to every listed call.
 | `CONV.GAUSSIAN_FILTER_1D_U` | `x`: signal samples; at least one sample.; `std_dev`: standard uncertainty of each sample; same length as `x`; finite, not negative.; `sigma`: standard deviation of the Gaussian; finite, above 0.; `order`: derivative order; `0`, `1` or `2`.; `truncate`: cut-off in standard deviations; finite, above 0.; `edge`: How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).; `cval`: value read past the ends when `edge` is `2`; finite. | [`gaussian_filter_1d_u`](#gaussian_filter_1d_u) |
 | `CONV.GAUSSIAN_FILTER_2D` | `x`: grid values, row by row; `rows * cols` values.; `rows`: number of rows; at least 1.; `cols`: number of columns; at least 1.; `sigma0`: sigma along rows; finite, above 0.; `sigma1`: sigma along columns; finite, above 0.; `order0`: derivative order along rows; `0`, `1` or `2`.; `order1`: derivative order along columns; `0`, `1` or `2`.; `truncate`: cut-off in standard deviations; finite, above 0.; `edge`: How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).; `cval`: value read past the ends when `edge` is `2`; finite. | [`gaussian_filter_2d`](#gaussian_filter_2d) |
 | `CONV.GAUSSIAN_FILTER_3D` | `x`: block values, last axis fastest; `d0 * d1 * d2` values.; `d0`: size of the first axis; at least 1.; `d1`: size of the second axis; at least 1.; `d2`: size of the third axis; at least 1.; `sigma0`: sigma along axis 0; finite, above 0.; `sigma1`: sigma along axis 1; finite, above 0.; `sigma2`: sigma along axis 2; finite, above 0.; `order0`: derivative order, axis 0; `0`, `1` or `2`.; `order1`: derivative order, axis 1; `0`, `1` or `2`.; `order2`: derivative order, axis 2; `0`, `1` or `2`.; `truncate`: cut-off in standard deviations; finite, above 0.; `edge`: How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).; `cval`: value read past the ends when `edge` is `2`; finite. | [`gaussian_filter_3d`](#gaussian_filter_3d) |
+| `CONV.BASELINE_TWO_RANGES` | `x`: Axis values; finite; at least 2 points inside the two ranges.; `y`: Curve values; same length as `x`; finite.; `left`: Left range as two cells: low, high; ends included.; `right`: Right range as two cells: low, high; ends included. | [`baseline_two_ranges`](#baseline_two_ranges) |
+| `CONV.BASELINE_POLYNOMIAL` | `x`: Axis values; finite; at least two different values.; `y`: Curve values; same length as `x`; finite.; `degree`: Polynomial degree; whole number, 0 to 8, less than the number of points.; `clips`: Number of clipping rounds; whole number, 0 or more. | [`baseline_polynomial`](#baseline_polynomial) |
+| `CONV.BASELINE_ASLS_WORK_LEN` | `n`: Number of points; whole number. | [`baseline_asls_work_len`](#baseline_asls_work_len) |
+| `CONV.BASELINE_ASLS` | `y`: Curve values; at least 3; finite.; `lambda`: Smoothness; finite, above 0; larger is stiffer.; `p`: Weight of points above the baseline; between 0 and 1, ends not included.; `max_iter`: Largest number of solves; whole number, at least 1.; `tol`: Stop value relative to the largest absolute `y`; finite, not negative. | [`baseline_asls`](#baseline_asls) |
+| `CONV.BASELINE_BLANK` | `y`: Curve values; finite.; `blank`: Blank curve; same length as `y`; finite.; `scale`: Scale factor; finite. | [`baseline_blank`](#baseline_blank) |
+| `CONV.BASELINE_BLANK_U` | `y`: Curve values; finite.; `blank`: Blank curve; same length as `y`; finite.; `scale`: Scale factor; finite.; `std_y`: Standard uncertainty of `y`; one cell or one for each sample; not negative.; `std_blank`: Standard uncertainty of `blank`; one cell or one for each sample; not negative. | [`baseline_blank_u`](#baseline_blank_u) |
+| `CONV.FIND_PEAKS_WORK_LEN` | `n`: Number of points; whole number. | [`find_peaks_work_len`](#find_peaks_work_len) |
+| `CONV.FIND_PEAKS` | `x`: Axis values; finite; strictly increasing.; `y`: Curve values; same length as `x`; finite.; `min_height`: Lowest height to keep; leave empty or give text for no limit.; `min_prominence`: Lowest prominence to keep; not negative; empty or text for no limit.; `min_distance`: Smallest distance between kept peaks; not negative; empty or text for no limit.; `min_width`: Smallest width to keep; not negative; empty or text for no limit.; `width_fraction`: Fraction of the prominence below the top where the width is taken; above 0, at most 1; 0.5 is the half height. | [`find_peaks`](#find_peaks) |
+| `CONV.PEAK_AREA` | `x`: Axis values; finite; strictly increasing.; `y`: Curve values; same length as `x`; finite.; `lo`: Start of the area; at least the first `x`, below `hi`.; `hi`: End of the area; at most the last `x`. | [`peak_area`](#peak_area) |
+| `CONV.PEAK_AREA_BASELINE` | `x`: Axis values; finite; strictly increasing.; `y`: Curve values; same length as `x`; finite.; `lo`: Start of the area; at least the first `x`, below `hi`.; `hi`: End of the area; at most the last `x`. | [`peak_area_baseline`](#peak_area_baseline) |
+| `CONV.PEAK_AREA_U` | `x`: Axis values; finite; strictly increasing.; `y`: Curve values; same length as `x`; finite.; `std_dev`: Standard uncertainty of `y`; one cell or one for each sample; not negative.; `lo`: Start of the area.; `hi`: End of the area. | [`peak_area_u`](#peak_area_u) |
+| `CONV.PEAK_AREA_BASELINE_U` | `x`: Axis values; finite; strictly increasing.; `y`: Curve values; same length as `x`; finite.; `std_dev`: Standard uncertainty of `y`; one cell or one for each sample; not negative.; `lo`: Start of the area.; `hi`: End of the area. | [`peak_area_baseline_u`](#peak_area_baseline_u) |
+| `CONV.PEAK_RESOLUTION` | `position_a`: Position of peak a.; `width_a`: Width of peak a; above 0.; `position_b`: Position of peak b.; `width_b`: Width of peak b; above 0. | [`peak_resolution`](#peak_resolution) |
+| `CONV.PEAK_RESOLUTION_U` | `position_a`: Position of peak a.; `width_a`: Width of peak a; above 0.; `position_b`: Position of peak b.; `width_b`: Width of peak b; above 0.; `std_position`: Standard uncertainty of the two positions as two cells; not negative.; `std_width`: Standard uncertainty of the two widths as two cells; not negative. | [`peak_resolution_u`](#peak_resolution_u) |
+| `CONV.NOISE_STD` | `y`: Curve values; at least 2; finite. | [`noise_std`](#noise_std) |
+| `CONV.PEAK_SNR` | `prominence`: Prominence of the peak.; `noise`: Noise value; finite, above 0. | [`peak_snr`](#peak_snr) |
+| `CONV.PEAK_SNR_U` | `prominence`: Prominence of the peak.; `noise`: Noise value; finite, above 0.; `std_prominence`: Standard uncertainty of the prominence; not negative.; `std_noise`: Standard uncertainty of the noise; not negative. | [`peak_snr_u`](#peak_snr_u) |
 
 Finite positive regularization parameters are required for Wiener and Tikhonov.
 Wiener and GCV observations have power-of-two length. Richardson-Lucy requires
@@ -2683,6 +2700,564 @@ Printed:
 
 ```text
 0.00192042323708, 0.0105271630691, 0.0227968548645, 0.0105271630691, 0.0577066347377, 0.124965270149, 0.0227968548645, 0.124965270149, 0.270615654758, 0.000886815690087, 0.00486124787575, 0.0105271630691, 0.00486124787575, 0.0266478493487, 0.0577066347377, 0.0105271630691, 0.0577066347377, 0.124965270149, 0.000161777816784, 0.000886815690087, 0.00192042323708, 0.000886815690087, 0.00486124787575, 0.0105271630691, 0.00192042323708, 0.0105271630691, 0.0227968548645
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_two_ranges`
+
+**In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+**Call:** `=CONV.BASELINE_TWO_RANGES(x,y,left,right)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; at least 2 points inside the two ranges. | Axis values; finite; at least 2 points inside the two ranges. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `left` | numeric range or array constant | x unit | Left range as two cells: low, high; ends included. | Left range as two cells: low, high; ends included. |
+| `right` | numeric range or array constant | x unit | Right range as two cells: low, high; ends included. | Right range as two cells: low, high; ends included. |
+
+**Result:** Two columns: baseline, corrected curve.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_TWO_RANGES({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},{0,2},{6,8})
+```
+
+Printed:
+
+```text
+1.67988505747, -0.679885057471, 1.60574712644, -0.405747126437, 1.5316091954, 1.4683908046, 1.45747126437, 3.54252873563, 1.38333333333, 1.61666666667, 1.3091954023, -0.109195402299, 1.23505747126, -0.235057471264, 1.16091954023, -0.0609195402299, 1.0867816092, -0.0867816091954
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_polynomial`
+
+**In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+**Call:** `=CONV.BASELINE_POLYNOMIAL(x,y,degree,clips)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; at least two different values. | Axis values; finite; at least two different values. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `degree` | numeric cell or constant | none | Polynomial degree; whole number, 0 to 8, less than the number of points. | Polynomial degree; whole number, 0 to 8, less than the number of points. |
+| `clips` | numeric cell or constant | none | Number of clipping rounds; whole number, 0 or more. | Number of clipping rounds; whole number, 0 or more. |
+
+**Result:** Two columns: baseline, corrected curve.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_POLYNOMIAL({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},1,3)
+```
+
+Printed:
+
+```text
+1.19408964335, -0.194089643347, 1.17920967936, 0.0207903206447, 1.16432971536, 1.83567028464, 1.14944975137, 3.85055024863, 1.13456978738, 1.86543021262, 1.11968982339, 0.0803101766118, 1.1048098594, -0.104809859396, 1.0899298954, 0.0100701045953, 1.07504993141, -0.0750499314129
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_asls_work_len`
+
+**In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+**Call:** `=CONV.BASELINE_ASLS_WORK_LEN(n)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | numeric cell or constant | none | Number of points; whole number. | Number of points; whole number. |
+
+**Result:** One number.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_ASLS_WORK_LEN(9)
+```
+
+Printed:
+
+```text
+54
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_asls`
+
+**In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+**Call:** `=CONV.BASELINE_ASLS(y,lambda,p,max_iter,tol)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | y unit | Curve values; at least 3; finite. | Curve values; at least 3; finite. |
+| `lambda` | numeric cell or constant | none | Smoothness; finite, above 0; larger is stiffer. | Smoothness; finite, above 0; larger is stiffer. |
+| `p` | numeric cell or constant | none | Weight of points above the baseline; between 0 and 1, ends not included. | Weight of points above the baseline; between 0 and 1, ends not included. |
+| `max_iter` | numeric cell or constant | none | Largest number of solves; whole number, at least 1. | Largest number of solves; whole number, at least 1. |
+| `tol` | numeric cell or constant | none | Stop value relative to the largest absolute `y`; finite, not negative. | Stop value relative to the largest absolute `y`; finite, not negative. |
+
+**Result:** Two columns: baseline, corrected curve. An error when the weights do not settle.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_ASLS({1,1.2,3,5,3,1.2,1,1.1,1},100,0.01,50,0.000001)
+```
+
+Printed:
+
+```text
+1.04565058399, -0.0456505839909, 1.04415608602, 0.15584391398, 1.04220964727, 1.95779035273, 1.03937491134, 3.96062508866, 1.03541130089, 1.96458869911, 1.03047430107, 0.16952569893, 1.0249158559, -0.0249158558989, 1.01910486197, 0.0808951380272, 1.01316354891, -0.0131635489125
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_blank`
+
+**In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+**Call:** `=CONV.BASELINE_BLANK(y,blank,scale)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | y unit | Curve values; finite. | Curve values; finite. |
+| `blank` | numeric range or array constant | y unit | Blank curve; same length as `y`; finite. | Blank curve; same length as `y`; finite. |
+| `scale` | numeric cell or constant | none | Scale factor; finite. | Scale factor; finite. |
+
+**Result:** Two columns: baseline, corrected curve.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_BLANK({5,6,7},{1,1,1},2)
+```
+
+Printed:
+
+```text
+2, 3, 2, 4, 2, 5
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_blank_u`
+
+**In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+**Call:** `=CONV.BASELINE_BLANK_U(y,blank,scale,std_y,std_blank)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | y unit | Curve values; finite. | Curve values; finite. |
+| `blank` | numeric range or array constant | y unit | Blank curve; same length as `y`; finite. | Blank curve; same length as `y`; finite. |
+| `scale` | numeric cell or constant | none | Scale factor; finite. | Scale factor; finite. |
+| `std_y` | numeric range or array constant | y unit | Standard uncertainty of `y`; one cell or one for each sample; not negative. | Standard uncertainty of `y`; one cell or one for each sample; not negative. |
+| `std_blank` | numeric range or array constant | y unit | Standard uncertainty of `blank`; one cell or one for each sample; not negative. | Standard uncertainty of `blank`; one cell or one for each sample; not negative. |
+
+**Result:** Three columns: baseline, corrected curve, standard uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_BLANK_U({5,6,7},{1,1,1},2,{0.1},{0.05})
+```
+
+Printed:
+
+```text
+2, 3, 0.141421356237, 2, 4, 0.141421356237, 2, 5, 0.141421356237
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `find_peaks_work_len`
+
+**In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+**Call:** `=CONV.FIND_PEAKS_WORK_LEN(n)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | numeric cell or constant | none | Number of points; whole number. | Number of points; whole number. |
+
+**Result:** One number.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.FIND_PEAKS_WORK_LEN(9)
+```
+
+Printed:
+
+```text
+18
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `find_peaks`
+
+**In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+**Call:** `=CONV.FIND_PEAKS(x,y,min_height,min_prominence,min_distance,min_width,width_fraction)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; strictly increasing. | Axis values; finite; strictly increasing. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `min_height` | numeric cell or constant | y unit | Lowest height to keep; leave empty or give text for no limit. | Lowest height to keep; leave empty or give text for no limit. |
+| `min_prominence` | numeric cell or constant | y unit | Lowest prominence to keep; not negative; empty or text for no limit. | Lowest prominence to keep; not negative; empty or text for no limit. |
+| `min_distance` | numeric cell or constant | x unit | Smallest distance between kept peaks; not negative; empty or text for no limit. | Smallest distance between kept peaks; not negative; empty or text for no limit. |
+| `min_width` | numeric cell or constant | x unit | Smallest width to keep; not negative; empty or text for no limit. | Smallest width to keep; not negative; empty or text for no limit. |
+| `width_fraction` | numeric cell or constant | none | Fraction of the prominence below the top where the width is taken; above 0, at most 1; 0.5 is the half height. | Fraction of the prominence below the top where the width is taken; above 0, at most 1; 0.5 is the half height. |
+
+**Result:** One row for each peak: index, position, height, fit height, prominence, left base, right base, width, left x, right x.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.FIND_PEAKS({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},"none",1,"none","none",0.5)
+```
+
+Printed:
+
+```text
+3, 3, 5, 5, 4, 0, 6, 2, 2, 4
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_area`
+
+**In plain words:** Gives the area under the curve between two axis values.
+
+**Call:** `=CONV.PEAK_AREA(x,y,lo,hi)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; strictly increasing. | Axis values; finite; strictly increasing. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `lo` | numeric cell or constant | x unit | Start of the area; at least the first `x`, below `hi`. | Start of the area; at least the first `x`, below `hi`. |
+| `hi` | numeric cell or constant | x unit | End of the area; at most the last `x`. | End of the area; at most the last `x`. |
+
+**Result:** One number: area in x unit times y unit.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_AREA({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},0,8)
+```
+
+Printed:
+
+```text
+16.5
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_area_baseline`
+
+**In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+**Call:** `=CONV.PEAK_AREA_BASELINE(x,y,lo,hi)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; strictly increasing. | Axis values; finite; strictly increasing. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `lo` | numeric cell or constant | x unit | Start of the area; at least the first `x`, below `hi`. | Start of the area; at least the first `x`, below `hi`. |
+| `hi` | numeric cell or constant | x unit | End of the area; at most the last `x`. | End of the area; at most the last `x`. |
+
+**Result:** One number: area in x unit times y unit.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_AREA_BASELINE({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},0,8)
+```
+
+Printed:
+
+```text
+8.5
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_area_u`
+
+**In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+**Call:** `=CONV.PEAK_AREA_U(x,y,std_dev,lo,hi)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; strictly increasing. | Axis values; finite; strictly increasing. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `std_dev` | numeric range or array constant | y unit | Standard uncertainty of `y`; one cell or one for each sample; not negative. | Standard uncertainty of `y`; one cell or one for each sample; not negative. |
+| `lo` | numeric cell or constant | x unit | Start of the area. | Start of the area. |
+| `hi` | numeric cell or constant | x unit | End of the area. | End of the area. |
+
+**Result:** One row, two columns: area, standard uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_AREA_U({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},{0.1},0,8)
+```
+
+Printed:
+
+```text
+16.5, 0.273861278753
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_area_baseline_u`
+
+**In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+**Call:** `=CONV.PEAK_AREA_BASELINE_U(x,y,std_dev,lo,hi)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; strictly increasing. | Axis values; finite; strictly increasing. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `std_dev` | numeric range or array constant | y unit | Standard uncertainty of `y`; one cell or one for each sample; not negative. | Standard uncertainty of `y`; one cell or one for each sample; not negative. |
+| `lo` | numeric cell or constant | x unit | Start of the area. | Start of the area. |
+| `hi` | numeric cell or constant | x unit | End of the area. | End of the area. |
+
+**Result:** One row, two columns: area, standard uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_AREA_BASELINE_U({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},{0.1},0,8)
+```
+
+Printed:
+
+```text
+8.5, 0.561248608016
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_resolution`
+
+**In plain words:** Tells how well two neighbour peaks are separated.
+
+**Call:** `=CONV.PEAK_RESOLUTION(position_a,width_a,position_b,width_b)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `position_a` | numeric cell or constant | x unit | Position of peak a. | Position of peak a. |
+| `width_a` | numeric cell or constant | x unit | Width of peak a; above 0. | Width of peak a; above 0. |
+| `position_b` | numeric cell or constant | x unit | Position of peak b. | Position of peak b. |
+| `width_b` | numeric cell or constant | x unit | Width of peak b; above 0. | Width of peak b; above 0. |
+
+**Result:** One number without unit.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_RESOLUTION(3,1,5,1)
+```
+
+Printed:
+
+```text
+2
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_resolution_u`
+
+**In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+**Call:** `=CONV.PEAK_RESOLUTION_U(position_a,width_a,position_b,width_b,std_position,std_width)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `position_a` | numeric cell or constant | x unit | Position of peak a. | Position of peak a. |
+| `width_a` | numeric cell or constant | x unit | Width of peak a; above 0. | Width of peak a; above 0. |
+| `position_b` | numeric cell or constant | x unit | Position of peak b. | Position of peak b. |
+| `width_b` | numeric cell or constant | x unit | Width of peak b; above 0. | Width of peak b; above 0. |
+| `std_position` | numeric range or array constant | x unit | Standard uncertainty of the two positions as two cells; not negative. | Standard uncertainty of the two positions as two cells; not negative. |
+| `std_width` | numeric range or array constant | x unit | Standard uncertainty of the two widths as two cells; not negative. | Standard uncertainty of the two widths as two cells; not negative. |
+
+**Result:** One row, two columns: resolution, standard uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_RESOLUTION_U(3,1,5,1,{0.1,0.1},{0.05,0.05})
+```
+
+Printed:
+
+```text
+2, 0.158113883008
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `noise_std`
+
+**In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+**Call:** `=CONV.NOISE_STD(y)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | y unit | Curve values; at least 2; finite. | Curve values; at least 2; finite. |
+
+**Result:** One number in the unit of `y`.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.NOISE_STD({1,1.1,0.9,1.05,0.95,1})
+```
+
+Printed:
+
+```text
+0.0707106781187
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_snr`
+
+**In plain words:** Gives the signal-to-noise ratio of a peak.
+
+**Call:** `=CONV.PEAK_SNR(prominence,noise)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `prominence` | numeric cell or constant | y unit | Prominence of the peak. | Prominence of the peak. |
+| `noise` | numeric cell or constant | y unit | Noise value; finite, above 0. | Noise value; finite, above 0. |
+
+**Result:** One number without unit.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_SNR(4,0.5)
+```
+
+Printed:
+
+```text
+8
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_snr_u`
+
+**In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+**Call:** `=CONV.PEAK_SNR_U(prominence,noise,std_prominence,std_noise)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `prominence` | numeric cell or constant | y unit | Prominence of the peak. | Prominence of the peak. |
+| `noise` | numeric cell or constant | y unit | Noise value; finite, above 0. | Noise value; finite, above 0. |
+| `std_prominence` | numeric cell or constant | y unit | Standard uncertainty of the prominence; not negative. | Standard uncertainty of the prominence; not negative. |
+| `std_noise` | numeric cell or constant | y unit | Standard uncertainty of the noise; not negative. | Standard uncertainty of the noise; not negative. |
+
+**Result:** One row, two columns: ratio, standard uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_SNR_U(4,0.5,0.2,0.05)
+```
+
+Printed:
+
+```text
+8, 0.894427191
 ```
 
 **Method:** It calls the same Rust function as the other language packages, through the wasm module.
