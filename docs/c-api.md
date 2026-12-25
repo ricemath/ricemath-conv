@@ -2728,6 +2728,89 @@ printf("%.1f +/- %.1f\n", out[0], uncertainty[0]);
 6.0 +/- 1.5
 ```
 
+## Baseline and peaks
+
+These functions work on one curve with `x` and `y` samples. The plain call comes first; options are in the arguments after it. A choice of baseline changes the peak area. Every function has a `float` twin with the suffix `_f32`.
+
+### `baseline_two_ranges`
+- **In plain words:** Draws a straight line through the points of two quiet ranges and subtracts it from the curve.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_baseline_two_ranges(const double *x, size_t nx, const double *y, size_t ny, const double *left, const double *right, double *baseline, size_t nbaseline, double *corrected, size_t ncorrected, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `x` and `y` samples of the same length; `left` and `right` each hold `low` and `high` of a range in the unit of `x`, ends included. At least two points with two different `x` must lie inside the ranges.
+- **Result:** `int32_t` code, `0` on success. `baseline` and `corrected` (`y` minus `baseline`) hold `nx` values in the unit of `y`; `written` is `nx`.
+- **It fails when:** `RM_CONV_INVALID_INPUT` (1) names the wrong argument; a null pointer gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[6] = {0, 1, 2, 3, 4, 5};
+const double y[6] = {1, 2, 3, 9, 5, 6};
+const double left[2] = {0, 2}, right[2] = {4, 5};
+double base[6], corr[6];
+size_t n = 0;
+int32_t code = rm_conv_baseline_two_ranges(x, 6, y, 6, left, right, base, 6, corr, 6, &n, NULL);
+printf("code %d, %zu samples, corrected %g %g\n", code, n, corr[3], corr[0]);
+```
+```text
+code 0, 6 samples, corrected 5 0
+```
+- **Method:** Least-squares line through the points inside the two ranges.
+
+### `find_peaks`
+- **In plain words:** Finds the peaks of a curve and gives position, height, prominence, width and bases of each.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_find_peaks(const double *x, size_t nx, const double *y, size_t ny, const double *limits, RmConvPeak *peaks, size_t npeaks, size_t *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `limits` holds five values: `min_height`, `min_prominence`, `min_distance`, `min_width` and `width_fraction` (0 to 1, `0.5` is the half height); a value that is not finite means no limit. `peaks` has room for at most 512 peaks. `work` needs `rm_conv_find_peaks_work_len` values.
+- **Result:** `int32_t` code, `0` on success. `written` is the peak count; each `RmConvPeak` holds `index`, `position`, `height`, `fit_height`, `prominence`, `left_base`, `right_base`, `width`, `left_x` and `right_x`.
+- **It fails when:** `RM_CONV_INVALID_INPUT` (1) names `width_fraction` when it is not in (0, 1], or another wrong argument.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[9] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+const double y[9] = {0, 1, 2, 3, 4, 3, 2, 1, 0};
+const double limits[5] = {0, 0, 0, 0, 0.5};
+RmConvPeak peaks[4];
+size_t work[128], n = 0;
+int32_t code = rm_conv_find_peaks(x, 9, y, 9, limits, peaks, 4, work, 128, &n, NULL);
+printf("code %d, %zu peak, index %zu, height %g, width %g\n", code, n, peaks[0].index, peaks[0].height, peaks[0].width);
+```
+```text
+code 0, 1 peak, index 4, height 4, width 4
+```
+- **Method:** Parabola through three samples for the position; width by linear interpolation at the chosen fraction of the prominence.
+
+### `peak_area`
+- **In plain words:** Measures the area under the curve between two `x` values.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_peak_area(const double *x, size_t nx, const double *y, size_t ny, double lo, double hi, double *value, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `x` and `y` samples; `lo` and `hi` the limits in the unit of `x`.
+- **Result:** `int32_t` code, `0` on success. `value` is the area in the unit of `x` times the unit of `y`.
+- **It fails when:** `RM_CONV_INVALID_INPUT` (1) names the wrong argument.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[9] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+const double y[9] = {0, 1, 2, 3, 4, 3, 2, 1, 0};
+double area = 0;
+int32_t code = rm_conv_peak_area(x, 9, y, 9, 0.0, 8.0, &area, NULL);
+printf("code %d, area %g\n", code, area);
+```
+```text
+code 0, area 16
+```
+- **Method:** Trapezoid rule on the piecewise-linear curve, cut at `lo` and `hi`.
+
+### Other functions of this group
+`rm_conv_baseline_polynomial`, `rm_conv_baseline_asls_work_len`, `rm_conv_baseline_asls`, `rm_conv_baseline_blank`, `rm_conv_baseline_blank_u`, `rm_conv_find_peaks_work_len`, `rm_conv_peak_area_baseline`, `rm_conv_peak_area_u`, `rm_conv_peak_area_baseline_u`, `rm_conv_peak_resolution`, `rm_conv_peak_resolution_u`, `rm_conv_noise_std`, `rm_conv_peak_snr` and `rm_conv_peak_snr_u` follow the same rules; the signatures are in `capi/include/ricemath_conv.h` and the Rust meaning is in `docs/expansion/baseline-correction-rs.md` and `docs/expansion/peak-finding-rs.md`. `rm_conv_baseline_asls` returns `RM_CONV_NO_VALUE` (2) when it does not converge.
+
 ## Technical notes
 
 `capi/include/ricemath_conv.h` is generated by `python3 -I tools/gen_capi.py`. Do not edit it by hand. The gate runs `python3 -I tools/gen_capi.py --check` and compares the declared names with the symbols that the shared library exports.
