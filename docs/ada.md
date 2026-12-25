@@ -12,13 +12,14 @@ It needs no other package, and it does not use the heap for its errors.
 
 ## Install
 
-With Alire, add the crate to your project:
+The crate is not in the Alire index yet, so `alr with ricemath_conv` alone fails.
+Use a copy of this repository. With Alire, add the crate from the copy:
 
 ```sh
-alr with ricemath_conv
+alr with ricemath_conv --use=<path of the copy>/ada
 ```
 
-From a clone of the repository, add the project file to your own project file:
+Or add the project file to your own project file:
 
 ```ada
 with "ricemath_conv/ada/ricemath_conv.gpr";
@@ -2980,7 +2981,7 @@ Use `Convolve_Batch` and `Correlate_Batch` for lanes of equal or different lengt
 ## Help
 
 Questions and faults: write to info@ricemath.com, or open an issue at https://github.com/ricemath/ricemath-conv.
-The Alire page is https://alire.ada.dev/crates/ricemath_conv.
+The crate is not in the Alire index yet. Use the steps in the section Install.
 The function guide for all languages is https://ricemath.com/conv.
 
 ## Technical notes

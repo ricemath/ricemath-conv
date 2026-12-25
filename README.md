@@ -56,7 +56,7 @@ For Go, run `go get ricemath.com/conv@latest`. The reference is at https://pkg.g
 
 ### Ada
 
-For Ada, run `alr with ricemath_conv`. The guide is [docs/ada.md](docs/ada.md).
+The Ada crate is not in the Alire index yet. Build it from a copy of this repository: see the steps in [docs/ada.md](docs/ada.md).
 
 ## Quick start
 
