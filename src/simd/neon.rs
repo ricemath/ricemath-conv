@@ -1,4 +1,4 @@
-//! NEON kernels (AArch64). No fused multiply-add: a separate product and sum per term.
+//! NEON kernels (`AArch64`). No fused multiply-add: a separate product and sum per term.
 
 use core::arch::aarch64::{
     vaddq_f32, vaddq_f64, vdupq_n_f32, vdupq_n_f64, vld1q_f32, vld1q_f64, vmulq_f32, vmulq_f64,

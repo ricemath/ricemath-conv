@@ -199,9 +199,11 @@ fn direct_filtering_example() {
 #[test]
 #[ignore = "timing check: run explicitly in release mode on an idle CPU"]
 fn benchmark_simd_sizes() {
-    fn one<S: Sample>(name: &str, nx: usize, nk: usize, make: impl Fn(usize) -> S) {
-        let x: Vec<S> = (0..nx).map(&make).collect();
-        let k: Vec<S> = (0..nk).map(|i| make(i * 3 + 1)).collect();
+    fn one<S: Sample>(name: &str, nx: usize, nk: usize, make: impl Fn(u16) -> S) {
+        let x: Vec<S> = (0..u16::try_from(nx).unwrap()).map(&make).collect();
+        let k: Vec<S> = (0..u16::try_from(nk).unwrap())
+            .map(|i| make(i * 3 + 1))
+            .collect();
         let mut out = vec![S::ZERO; nx + nk - 1];
         for correlation in [false, true] {
             let run = if correlation { correlate } else { convolve };
@@ -222,16 +224,8 @@ fn benchmark_simd_sizes() {
             );
         }
     }
-    one::<f64>("f64", 10_000, 64, |i| {
-        f64::from((i % 97) as u32) / 97.0 - 0.5
-    });
-    one::<f64>("f64", 1_000, 16, |i| {
-        f64::from((i % 97) as u32) / 97.0 - 0.5
-    });
-    one::<f32>("f32", 10_000, 64, |i| {
-        f32::from((i % 97) as u16) / 97.0 - 0.5
-    });
-    one::<f32>("f32", 1_000, 16, |i| {
-        f32::from((i % 97) as u16) / 97.0 - 0.5
-    });
+    one::<f64>("f64", 10_000, 64, |i| f64::from(i % 97) / 97.0 - 0.5);
+    one::<f64>("f64", 1_000, 16, |i| f64::from(i % 97) / 97.0 - 0.5);
+    one::<f32>("f32", 10_000, 64, |i| f32::from(i % 97) / 97.0 - 0.5);
+    one::<f32>("f32", 1_000, 16, |i| f32::from(i % 97) / 97.0 - 0.5);
 }

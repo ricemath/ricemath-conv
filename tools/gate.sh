@@ -216,6 +216,19 @@ cmp docs/validation-report.json target/validation-report.json
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
+step "feature simd: clippy, tests, no_std build"
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --features simd
+cargo build --offline --locked $J --no-default-features --features simd
+
+step "feature simd: kernels as ARM64 code under the emulator"
+command -v qemu-aarch64 >/dev/null 2>&1 || fail "required tool qemu-aarch64 is missing"
+command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 || fail "required tool aarch64-linux-gnu-gcc is missing"
+rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu || fail "required Rust target aarch64-unknown-linux-gnu is missing"
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test simd_direct
+
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
