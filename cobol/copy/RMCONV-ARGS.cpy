@@ -72,10 +72,10 @@
        01 RM-cval-f32 usage float-short.
        01 RM-sigma usage float-long.
        01 RM-sigma-f32 usage float-short.
+       01 RM-sigmas usage pointer.
+       01 RM-orders usage pointer.
        01 RM-truncate usage float-long.
        01 RM-truncate-f32 usage float-short.
        01 RM-order usage binary-double unsigned.
-       01 RM-sigmas usage pointer.
-       01 RM-orders usage pointer.
        01 RM-kernel usage pointer.
        01 RM-nkernel usage binary-double unsigned.
