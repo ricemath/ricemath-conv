@@ -198,6 +198,69 @@ package body Ricemath_Conv.Peaks is
                  or else P.Prominence >= Lim.Min_Prominence)
        and then (not Lim.Use_Min_Width or else P.Width >= Lim.Min_Width));
 
+   function Check_Limits (Limits : Peak_Limits) return Size_Result is
+      F : constant Real := Limits.Width_Fraction;
+   begin
+      if Limit_Bad (Limits.Use_Min_Height, Limits.Min_Height, False) then
+         return Bad ("min_height", "must be finite");
+      elsif Limit_Bad (Limits.Use_Min_Prominence, Limits.Min_Prominence, True)
+      then
+         return Bad ("min_prominence", "must be finite and not negative");
+      elsif Limit_Bad (Limits.Use_Min_Distance, Limits.Min_Distance, True) then
+         return Bad ("min_distance", "must be finite and not negative");
+      elsif Limit_Bad (Limits.Use_Min_Width, Limits.Min_Width, True) then
+         return Bad ("min_width", "must be finite and not negative");
+      elsif not (F > 0.0 and then F <= 1.0) then
+         return Bad ("width_fraction", "must be in (0, 1]");
+      end if;
+      return (Ok => True, Value => 0);
+   end Check_Limits;
+
+   --  Marks each candidate in Work (Fb ..): 0 open, 1 kept, 2 dropped.
+   procedure Select_Peaks
+     (X, Y   : Real_Array;
+      Limits : Peak_Limits;
+      Work   : in out Work_Array;
+      Cb, Fb : Natural;
+      Cnt    : Natural)
+   is
+      Best : Integer;
+      Xb   : Real;
+      Dist : constant Real :=
+        (if Limits.Use_Min_Distance then Limits.Min_Distance else Zero_R);
+   begin
+      for C in 0 .. Cnt - 1 loop
+         Work (Fb + C) :=
+           (if Passes
+                 (Measure (X, Y, Work (Cb + C), Limits.Width_Fraction), Limits)
+            then 0
+            else 2);
+      end loop;
+      loop
+         Best := -1;
+         for C in 0 .. Cnt - 1 loop
+            if Work (Fb + C) = 0
+              and then (Best < 0
+                        or else Get (Y, Work (Cb + C))
+                                > Get (Y, Work (Cb + Best)))
+            then
+               Best := C;
+            end if;
+         end loop;
+         exit when Best < 0;
+         Xb := Get (X, Work (Cb + Best));
+         for C in 0 .. Cnt - 1 loop
+            if Work (Fb + C) = 0 then
+               if C = Best then
+                  Work (Fb + C) := 1;
+               elsif Ops.Abs_Of (Get (X, Work (Cb + C)) - Xb) < Dist then
+                  Work (Fb + C) := 2;
+               end if;
+            end if;
+         end loop;
+      end loop;
+   end Select_Peaks;
+
    procedure Find_Peaks
      (X, Y   : Real_Array;
       Limits : Peak_Limits;
@@ -213,8 +276,6 @@ package body Ricemath_Conv.Peaks is
       Cnt         : Natural := 0;
       I           : Natural := 1;
       First, Last : Natural;
-      Best        : Integer;
-      Xb, Dist    : Real;
       Pk          : Peak;
       Slot        : Natural := 0;
    begin
@@ -223,18 +284,7 @@ package body Ricemath_Conv.Peaks is
          return;
       end if;
       N := X'Length;
-      if Limit_Bad (Limits.Use_Min_Height, Limits.Min_Height, False) then
-         Result := Bad ("min_height", "must be finite");
-      elsif Limit_Bad (Limits.Use_Min_Prominence, Limits.Min_Prominence, True)
-      then
-         Result := Bad ("min_prominence", "must be finite and not negative");
-      elsif Limit_Bad (Limits.Use_Min_Distance, Limits.Min_Distance, True) then
-         Result := Bad ("min_distance", "must be finite and not negative");
-      elsif Limit_Bad (Limits.Use_Min_Width, Limits.Min_Width, True) then
-         Result := Bad ("min_width", "must be finite and not negative");
-      elsif not (F > 0.0 and then F <= 1.0) then
-         Result := Bad ("width_fraction", "must be in (0, 1]");
-      end if;
+      Result := Check_Limits (Limits);
       if not Result.Ok then
          return;
       end if;
@@ -267,31 +317,7 @@ package body Ricemath_Conv.Peaks is
             then 0
             else 2);
       end loop;
-      Dist :=
-        (if Limits.Use_Min_Distance then Limits.Min_Distance else Zero_R);
-      loop
-         Best := -1;
-         for C in 0 .. Cnt - 1 loop
-            if Work (Fb + C) = 0
-              and then (Best < 0
-                        or else Get (Y, Work (Cb + C))
-                                > Get (Y, Work (Cb + Best)))
-            then
-               Best := C;
-            end if;
-         end loop;
-         exit when Best < 0;
-         Xb := Get (X, Work (Cb + Best));
-         for C in 0 .. Cnt - 1 loop
-            if Work (Fb + C) = 0 then
-               if C = Best then
-                  Work (Fb + C) := 1;
-               elsif Ops.Abs_Of (Get (X, Work (Cb + C)) - Xb) < Dist then
-                  Work (Fb + C) := 2;
-               end if;
-            end if;
-         end loop;
-      end loop;
+      Select_Peaks (X, Y, Limits, Work, Cb, Fb, Cnt);
       Slot := 0;
       for C in 0 .. Cnt - 1 loop
          if Work (Fb + C) = 1 then

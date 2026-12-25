@@ -309,6 +309,132 @@ package body Ricemath_Conv.Baseline is
       return (Ok => True, Value => N * 6);
    end Baseline_Asls_Work_Len;
 
+   function Check_Asls
+     (Y                   : Real_Array;
+      Lambda, P           : Real;
+      Max_Iter            : Size;
+      Tol                 : Real;
+      Baseline, Corrected : Real_Array;
+      Work                : Work_Array) return Size_Result
+   is
+      N    : constant Natural := Y'Length;
+      Need : Size_Result;
+   begin
+      if N < 3 then
+         return Bad ("y", "needs at least 3 points");
+      elsif not All_Finite (Y) then
+         return Bad ("y", "must be finite");
+      elsif not (Is_Finite (Lambda) and then Lambda > 0.0) then
+         return Bad ("lambda", "must be finite and positive");
+      elsif not (P > 0.0 and then P < 1.0) then
+         return Bad ("p", "must be between 0 and 1, ends not included");
+      elsif Max_Iter = 0 then
+         return Bad ("max_iter", "must be at least 1");
+      elsif not (Is_Finite (Tol) and then Tol >= 0.0) then
+         return Bad ("tol", "must be finite and not negative");
+      elsif Baseline'Length < N then
+         return Bad ("baseline", Too_Short);
+      elsif Corrected'Length < N then
+         return Bad ("corrected", Too_Short);
+      end if;
+      Need := Baseline_Asls_Work_Len (Size (N));
+      if not Need.Ok then
+         return Need;
+      elsif Size (Work'Length) < Need.Value then
+         return Bad ("work", Too_Short);
+      end if;
+      return (Ok => True, Value => 0);
+   end Check_Asls;
+
+   procedure Asls_Solve
+     (Y    : Real_Array;
+      Lam  : Long_Float;
+      Work : in out Work_Array;
+      Ok   : out Boolean)
+   is
+      N                                          : constant Natural := Y'Length;
+      D1, D2, L1, L2, Prev, D, A, C              : Long_Float;
+      W                                          : constant Natural := Work'First;
+      Dg                                         : constant Natural := Work'First + N;
+      M1                                         : constant Natural := Work'First + 2 * N;
+      M2                                         : constant Natural := Work'First + 3 * N;
+      Z                                          : constant Natural := Work'First + 4 * N;
+   begin
+      Ok := True;
+      --  The system W + lambda D^T D (lower bands) and W y.
+      for I in 0 .. N - 1 loop
+         Work (Dg + I) := 0.0;
+         Work (M1 + I) := 0.0;
+         Work (M2 + I) := 0.0;
+      end loop;
+      for R in 0 .. N - 3 loop
+         Work (Dg + R) := Work (Dg + R) + 1.0;
+         Work (Dg + R + 1) := Work (Dg + R + 1) + 4.0;
+         Work (Dg + R + 2) := Work (Dg + R + 2) + 1.0;
+         Work (M1 + R + 1) := Work (M1 + R + 1) + (-2.0);
+         Work (M1 + R + 2) := Work (M1 + R + 2) + (-2.0);
+         Work (M2 + R + 2) := Work (M2 + R + 2) + 1.0;
+      end loop;
+      for I in 0 .. N - 1 loop
+         Work (Dg + I) := Work (Dg + I) * Lam + Work (W + I);
+         Work (M1 + I) := Work (M1 + I) * Lam;
+         Work (M2 + I) := Work (M2 + I) * Lam;
+         Work (Z + I) := Work (W + I) * Long_Float (Y (Y'First + I));
+      end loop;
+      --  L D L^T factorization.
+      for I in 0 .. N - 1 loop
+         D1 := 0.0;
+         D2 := 0.0;
+         L1 := 0.0;
+         L2 := 0.0;
+         Prev := 0.0;
+         if I >= 1 then
+            D1 := Work (Dg + I - 1);
+            Prev := Work (M1 + I - 1);
+         end if;
+         if I >= 2 then
+            D2 := Work (Dg + I - 2);
+            L2 := Work (M2 + I) / D2;
+         end if;
+         if I >= 1 then
+            L1 := (Work (M1 + I) - L2 * D2 * Prev) / D1;
+         end if;
+         D := Work (Dg + I) - L1 * L1 * D1 - L2 * L2 * D2;
+         if D <= 0.0 or else D /= D or else D > Long_Float'Last then
+            Ok := False;
+            return;
+         end if;
+         Work (M1 + I) := L1;
+         Work (M2 + I) := L2;
+         Work (Dg + I) := D;
+      end loop;
+      for I in 0 .. N - 1 loop
+         A := 0.0;
+         C := 0.0;
+         if I >= 1 then
+            A := Work (M1 + I) * Work (Z + I - 1);
+         end if;
+         if I >= 2 then
+            C := Work (M2 + I) * Work (Z + I - 2);
+         end if;
+         Work (Z + I) := Work (Z + I) + (-(A + C));
+      end loop;
+      for I in 0 .. N - 1 loop
+         Work (Z + I) := Work (Z + I) / Work (Dg + I);
+      end loop;
+      for I in reverse 0 .. N - 1 loop
+         A := 0.0;
+         C := 0.0;
+         if I + 1 < N then
+            A := Work (M1 + I + 1) * Work (Z + I + 1);
+         end if;
+         if I + 2 < N then
+            C := Work (M2 + I + 2) * Work (Z + I + 2);
+         end if;
+         Work (Z + I) := Work (Z + I) + (-(A + C));
+      end loop;
+   end Asls_Solve;
+
    procedure Baseline_Asls
      (Y                   : Real_Array;
       Lambda, P           : Real;
@@ -320,12 +446,12 @@ package body Ricemath_Conv.Baseline is
    is
       N                                                       :
         constant Natural := Y'Length;
-      Need                                                    : Size_Result;
       Pw                                                      :
         constant Long_Float := Long_Float (P);
       Lam                                                     :
         constant Long_Float := Long_Float (Lambda);
-      Limit_V, Max_Abs, Change, D1, D2, L1, L2, Prev, D, A, C : Long_Float;
+      Limit_V, Max_Abs, Change : Long_Float;
+      Ok                       : Boolean;
       Done                                                    : Natural := 0;
       Converged                                               : Boolean :=
         False;
@@ -343,37 +469,8 @@ package body Ricemath_Conv.Baseline is
       Zp                                                      :
         constant Natural := Work'First + 5 * N;
    begin
-      if N < 3 then
-         Result := Bad ("y", "needs at least 3 points");
-         return;
-      elsif not All_Finite (Y) then
-         Result := Bad ("y", "must be finite");
-         return;
-      elsif not (Is_Finite (Lambda) and then Lambda > 0.0) then
-         Result := Bad ("lambda", "must be finite and positive");
-         return;
-      elsif not (P > 0.0 and then P < 1.0) then
-         Result := Bad ("p", "must be between 0 and 1, ends not included");
-         return;
-      elsif Max_Iter = 0 then
-         Result := Bad ("max_iter", "must be at least 1");
-         return;
-      elsif not (Is_Finite (Tol) and then Tol >= 0.0) then
-         Result := Bad ("tol", "must be finite and not negative");
-         return;
-      elsif Baseline'Length < N then
-         Result := Bad ("baseline", Too_Short);
-         return;
-      elsif Corrected'Length < N then
-         Result := Bad ("corrected", Too_Short);
-         return;
-      end if;
-      Need := Baseline_Asls_Work_Len (Size (N));
-      if not Need.Ok then
-         Result := Need;
-         return;
-      elsif Size (Work'Length) < Need.Value then
-         Result := Bad ("work", Too_Short);
+      Result := Check_Asls (Y, Lambda, P, Max_Iter, Tol, Baseline, Corrected, Work);
+      if not Result.Ok then
          return;
       end if;
       Max_Abs := 0.0;
@@ -386,80 +483,13 @@ package body Ricemath_Conv.Baseline is
          Work (Zp + I) := 0.0;
       end loop;
       while Size (Done) < Max_Iter and then not Converged loop
-         --  The system W + lambda D^T D (lower bands) and W y.
-         for I in 0 .. N - 1 loop
-            Work (Dg + I) := 0.0;
-            Work (M1 + I) := 0.0;
-            Work (M2 + I) := 0.0;
-         end loop;
-         for R in 0 .. N - 3 loop
-            Work (Dg + R) := Work (Dg + R) + 1.0;
-            Work (Dg + R + 1) := Work (Dg + R + 1) + 4.0;
-            Work (Dg + R + 2) := Work (Dg + R + 2) + 1.0;
-            Work (M1 + R + 1) := Work (M1 + R + 1) + (-2.0);
-            Work (M1 + R + 2) := Work (M1 + R + 2) + (-2.0);
-            Work (M2 + R + 2) := Work (M2 + R + 2) + 1.0;
-         end loop;
-         for I in 0 .. N - 1 loop
-            Work (Dg + I) := Work (Dg + I) * Lam + Work (W + I);
-            Work (M1 + I) := Work (M1 + I) * Lam;
-            Work (M2 + I) := Work (M2 + I) * Lam;
-            Work (Z + I) := Work (W + I) * Long_Float (Y (Y'First + I));
-         end loop;
-         --  L D L^T factorization.
-         for I in 0 .. N - 1 loop
-            D1 := 0.0;
-            D2 := 0.0;
-            L1 := 0.0;
-            L2 := 0.0;
-            Prev := 0.0;
-            if I >= 1 then
-               D1 := Work (Dg + I - 1);
-               Prev := Work (M1 + I - 1);
-            end if;
-            if I >= 2 then
-               D2 := Work (Dg + I - 2);
-               L2 := Work (M2 + I) / D2;
-            end if;
-            if I >= 1 then
-               L1 := (Work (M1 + I) - L2 * D2 * Prev) / D1;
-            end if;
-            D := Work (Dg + I) - L1 * L1 * D1 - L2 * L2 * D2;
-            if D <= 0.0 or else D /= D or else D > Long_Float'Last then
-               Result :=
-                 (Ok      => False,
-                  Failure => (Kind => No_Value, Reason => To_Text (Not_Pd)));
-               return;
-            end if;
-            Work (M1 + I) := L1;
-            Work (M2 + I) := L2;
-            Work (Dg + I) := D;
-         end loop;
-         for I in 0 .. N - 1 loop
-            A := 0.0;
-            C := 0.0;
-            if I >= 1 then
-               A := Work (M1 + I) * Work (Z + I - 1);
-            end if;
-            if I >= 2 then
-               C := Work (M2 + I) * Work (Z + I - 2);
-            end if;
-            Work (Z + I) := Work (Z + I) + (-(A + C));
-         end loop;
-         for I in 0 .. N - 1 loop
-            Work (Z + I) := Work (Z + I) / Work (Dg + I);
-         end loop;
-         for I in reverse 0 .. N - 1 loop
-            A := 0.0;
-            C := 0.0;
-            if I + 1 < N then
-               A := Work (M1 + I + 1) * Work (Z + I + 1);
-            end if;
-            if I + 2 < N then
-               C := Work (M2 + I + 2) * Work (Z + I + 2);
-            end if;
-            Work (Z + I) := Work (Z + I) + (-(A + C));
-         end loop;
+         Asls_Solve (Y, Lam, Work, Ok);
+         if not Ok then
+            Result :=
+              (Ok      => False,
+               Failure => (Kind => No_Value, Reason => To_Text (Not_Pd)));
+            return;
+         end if;
          Done := Done + 1;
          Change := 0.0;
          for I in 0 .. N - 1 loop
