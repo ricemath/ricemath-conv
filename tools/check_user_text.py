@@ -81,14 +81,17 @@ def user_files() -> list[tuple[pathlib.Path, str]]:
         path = ROOT / fixed
         if path.is_file():
             files.append((path, "markdown"))
-    for path in sorted(ROOT.rglob("README.md")):
-        if path.parent != ROOT and not is_skipped(path):
-            files.append((path, "markdown"))
+    files.extend(
+        (path, "markdown")
+        for path in sorted(ROOT.rglob("README.md"))
+        if path.parent != ROOT and not is_skipped(path)
+    )
     for pattern in ("docs/*.md", "docs/pages/**/*", "docs/guide/**/*", "docs/validation/**/*"):
-        for path in sorted(ROOT.glob(pattern)):
-            if not path.is_file() or is_skipped(path) or is_work_note(path):
-                continue
-            files.append((path, "markdown" if path.suffix == ".md" else "text"))
+        files.extend(
+            (path, "markdown" if path.suffix == ".md" else "text")
+            for path in sorted(ROOT.glob(pattern))
+            if path.is_file() and not is_skipped(path) and not is_work_note(path)
+        )
     return files
 
 
