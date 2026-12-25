@@ -1001,10 +1001,13 @@ interface Baseline {
   stdDev?: number[];
 }
 const cols = (r: Baseline): Range =>
-  call(() => r.baseline.map((b, i) => [b, r.corrected[i] ?? 0, ...(r.stdDev ? [r.stdDev[i] ?? 0] : [])]));
+  call(() =>
+    r.baseline.map((b, i) => [b, r.corrected[i] ?? 0, ...(r.stdDev ? [r.stdDev[i] ?? 0] : [])]),
+  );
 const x2 = (r: Range, name: string): number[] => {
   const v = r.flat();
-  if (v.length !== 2) throw new ConvError(STATUS.INVALID_INPUT, "invalid_input", name, "must hold 2 numbers");
+  if (v.length !== 2)
+    throw new ConvError(STATUS.INVALID_INPUT, "invalid_input", name, "must hold 2 numbers");
   return v;
 };
 const opt = (v: unknown): number | undefined => (typeof v === "number" ? v : undefined);
@@ -1022,7 +1025,18 @@ interface PeakRow {
   rightX: number;
 }
 const peakRows = (peaks: PeakRow[]): Range =>
-  peaks.map((p) => [p.index, p.position, p.height, p.fitHeight, p.prominence, p.leftBase, p.rightBase, p.width, p.leftX, p.rightX]);
+  peaks.map((p) => [
+    p.index,
+    p.position,
+    p.height,
+    p.fitHeight,
+    p.prominence,
+    p.leftBase,
+    p.rightBase,
+    p.width,
+    p.leftX,
+    p.rightX,
+  ]);
 /** Subtracts the straight line fitted through two stretches that hold no peak.
  * @customfunction BASELINE_TWO_RANGES
  * @param x Axis values; finite; at least 2 points inside the two ranges.
@@ -1055,8 +1069,13 @@ export const baseline_asls_work_len = (n: number): number =>
  * @param max_iter Largest number of solves; whole number, at least 1.
  * @param tol Stop value relative to the largest absolute `y`; finite, not negative.
  * @returns Two columns: baseline, corrected curve. An error when the weights do not settle. */
-export const baseline_asls = (y: Range, lambda: number, p: number, max_iter: number, tol: number): Range =>
-  cols(f64().baselineAsls(y.flat(), lambda, p, idx(max_iter, "max_iter"), tol));
+export const baseline_asls = (
+  y: Range,
+  lambda: number,
+  p: number,
+  max_iter: number,
+  tol: number,
+): Range => cols(f64().baselineAsls(y.flat(), lambda, p, idx(max_iter, "max_iter"), tol));
 /** Subtracts a measured blank curve times a scale factor.
  * @customfunction BASELINE_BLANK
  * @param y Curve values; finite.
@@ -1073,7 +1092,13 @@ export const baseline_blank = (y: Range, blank: Range, scale: number): Range =>
  * @param std_y Standard uncertainty of `y`; one cell or one for each sample; not negative.
  * @param std_blank Standard uncertainty of `blank`; one cell or one for each sample; not negative.
  * @returns Three columns: baseline, corrected curve, standard uncertainty. */
-export const baseline_blank_u = (y: Range, blank: Range, scale: number, std_y: Range, std_blank: Range): Range =>
+export const baseline_blank_u = (
+  y: Range,
+  blank: Range,
+  scale: number,
+  std_y: Range,
+  std_blank: Range,
+): Range =>
   cols(f64().baselineBlankU(y.flat(), blank.flat(), scale, sdArg(std_y), sdArg(std_blank)));
 /** Tells you the work length that `find_peaks` needs.
  * @customfunction FIND_PEAKS_WORK_LEN
@@ -1091,8 +1116,24 @@ export const find_peaks_work_len = (n: number): number =>
  * @param min_width Smallest width to keep; not negative; empty or text for no limit.
  * @param width_fraction Fraction of the prominence below the top where the width is taken; above 0, at most 1; 0.5 is the half height.
  * @returns One row for each peak: index, position, height, fit height, prominence, left base, right base, width, left x, right x. */
-export const find_peaks = (x: Range, y: Range, min_height: number, min_prominence: number, min_distance: number, min_width: number, width_fraction: number): Range =>
-  peakRows(f64().findPeaks(x.flat(), y.flat(), { minHeight: opt(min_height), minProminence: opt(min_prominence), minDistance: opt(min_distance), minWidth: opt(min_width), widthFraction: width_fraction }));
+export const find_peaks = (
+  x: Range,
+  y: Range,
+  min_height: number,
+  min_prominence: number,
+  min_distance: number,
+  min_width: number,
+  width_fraction: number,
+): Range =>
+  peakRows(
+    f64().findPeaks(x.flat(), y.flat(), {
+      minHeight: opt(min_height),
+      minProminence: opt(min_prominence),
+      minDistance: opt(min_distance),
+      minWidth: opt(min_width),
+      widthFraction: width_fraction,
+    }),
+  );
 /** Gives the area under the curve from `lo` to `hi`.
  * @customfunction PEAK_AREA
  * @param x Axis values; finite; strictly increasing.
@@ -1129,8 +1170,13 @@ export const peak_area_u = (x: Range, y: Range, std_dev: Range, lo: number, hi: 
  * @param lo Start of the area.
  * @param hi End of the area.
  * @returns One row, two columns: area, standard uncertainty. */
-export const peak_area_baseline_u = (x: Range, y: Range, std_dev: Range, lo: number, hi: number): Range =>
-  one(f64().peakAreaBaselineU(x.flat(), y.flat(), sdArg(std_dev), lo, hi));
+export const peak_area_baseline_u = (
+  x: Range,
+  y: Range,
+  std_dev: Range,
+  lo: number,
+  hi: number,
+): Range => one(f64().peakAreaBaselineU(x.flat(), y.flat(), sdArg(std_dev), lo, hi));
 /** Gives the resolution of two peaks from their positions and widths.
  * @customfunction PEAK_RESOLUTION
  * @param position_a Position of peak a.
@@ -1138,8 +1184,18 @@ export const peak_area_baseline_u = (x: Range, y: Range, std_dev: Range, lo: num
  * @param position_b Position of peak b.
  * @param width_b Width of peak b; above 0.
  * @returns One number without unit. */
-export const peak_resolution = (position_a: number, width_a: number, position_b: number, width_b: number): number =>
-  call(() => f64().peakResolution({ position: position_a, width: width_a }, { position: position_b, width: width_b }));
+export const peak_resolution = (
+  position_a: number,
+  width_a: number,
+  position_b: number,
+  width_b: number,
+): number =>
+  call(() =>
+    f64().peakResolution(
+      { position: position_a, width: width_a },
+      { position: position_b, width: width_b },
+    ),
+  );
 /** Does `peak_resolution` and also gives the standard uncertainty.
  * @customfunction PEAK_RESOLUTION_U
  * @param position_a Position of peak a.
@@ -1149,14 +1205,27 @@ export const peak_resolution = (position_a: number, width_a: number, position_b:
  * @param std_position Standard uncertainty of the two positions as two cells; not negative.
  * @param std_width Standard uncertainty of the two widths as two cells; not negative.
  * @returns One row, two columns: resolution, standard uncertainty. */
-export const peak_resolution_u = (position_a: number, width_a: number, position_b: number, width_b: number, std_position: Range, std_width: Range): Range =>
-  one(f64().peakResolutionU({ position: position_a, width: width_a }, { position: position_b, width: width_b }, x2(std_position, "std_position"), x2(std_width, "std_width")));
+export const peak_resolution_u = (
+  position_a: number,
+  width_a: number,
+  position_b: number,
+  width_b: number,
+  std_position: Range,
+  std_width: Range,
+): Range =>
+  one(
+    f64().peakResolutionU(
+      { position: position_a, width: width_a },
+      { position: position_b, width: width_b },
+      x2(std_position, "std_position"),
+      x2(std_width, "std_width"),
+    ),
+  );
 /** Gives the standard deviation of a stretch of curve that holds no peak.
  * @customfunction NOISE_STD
  * @param y Curve values; at least 2; finite.
  * @returns One number in the unit of `y`. */
-export const noise_std = (y: Range): number =>
-  call(() => f64().noiseStd(y.flat()));
+export const noise_std = (y: Range): number => call(() => f64().noiseStd(y.flat()));
 /** Gives the signal-to-noise ratio of a peak: prominence divided by noise.
  * @customfunction PEAK_SNR
  * @param prominence Prominence of the peak.
@@ -1171,5 +1240,9 @@ export const peak_snr = (prominence: number, noise: number): number =>
  * @param std_prominence Standard uncertainty of the prominence; not negative.
  * @param std_noise Standard uncertainty of the noise; not negative.
  * @returns One row, two columns: ratio, standard uncertainty. */
-export const peak_snr_u = (prominence: number, noise: number, std_prominence: number, std_noise: number): Range =>
-  one(f64().peakSnrU({ prominence }, noise, std_prominence, std_noise));
+export const peak_snr_u = (
+  prominence: number,
+  noise: number,
+  std_prominence: number,
+  std_noise: number,
+): Range => one(f64().peakSnrU({ prominence }, noise, std_prominence, std_noise));
