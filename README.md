@@ -9,7 +9,7 @@ It can also estimate the original measurements after a known effect has spread t
 For example, a program can smooth a room temperature record to make a daily trend easier to see.
 People who write measurement, sound, and control programs can use it.
 
-This crate calculates one-dimensional discrete convolution, correlation and Wiener deconvolution.
+This crate calculates discrete convolution, correlation, FFT filtering, smoothing, resampling, baseline correction, peak finding and deconvolution.
 It is for Rust users who process scientific and engineering signals.
 It uses direct sums, the Cooley–Tukey radix-2 FFT, overlap-add or streaming overlap-save.
 A deterministic cost model can choose the method for you.

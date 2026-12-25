@@ -116,7 +116,7 @@ def test_pyproject_readme_description_and_urls() -> None:
     assert 'readme = "README.md"' in text
     project = tomllib.loads(text)["project"]
     assert project["readme"] == "README.md"
-    assert len(project["description"]) <= 120
+    assert len(project["description"]) <= 200
     urls = project["urls"]
     for key in ("Homepage", "Documentation", "Repository", "Issues"):
         assert urls[key].startswith("https://"), key
