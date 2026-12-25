@@ -12,7 +12,7 @@ function [result, err] = resample_poly(x, up, down, h, varargin)
 % Copyright (c) 2026 Kevin J. Rice
 
     if ~isempty(varargin)
-        if numel(varargin) > 1
+        if numel(varargin) ~= 1
             error('ricemath:conv:invalid_input', 'Too many uncertainty arguments');
         end
         [result, err] = ricemath_conv_call(nargout, 'resample_poly_u', {x, up, down, h, varargin{1}});
