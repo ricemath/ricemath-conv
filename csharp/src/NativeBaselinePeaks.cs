@@ -8,9 +8,9 @@ namespace RiceMath.Conv;
 internal static unsafe partial class Native
 {
     [LibraryImport(Lib, EntryPoint = "rm_conv_baseline_asls_work_len")]
-    internal static partial int NBaselineAslsWorkLen(nuint n, nuint* out, NativeDetail* detail);
+    internal static partial int NBaselineAslsWorkLen(nuint n, nuint* output, NativeDetail* detail);
     [LibraryImport(Lib, EntryPoint = "rm_conv_baseline_asls_work_len_f32")]
-    internal static partial int NBaselineAslsWorkLenF32(nuint n, nuint* out, NativeDetail* detail);
+    internal static partial int NBaselineAslsWorkLenF32(nuint n, nuint* output, NativeDetail* detail);
     [LibraryImport(Lib, EntryPoint = "rm_conv_baseline_two_ranges")]
     internal static partial int NBaselineTwoRanges(double* x, nuint nx, double* y, nuint ny, double* left, double* right, double* baseline, nuint nbaseline, double* corrected, nuint ncorrected, nuint* written, NativeDetail* detail);
     [LibraryImport(Lib, EntryPoint = "rm_conv_baseline_two_ranges_f32")]
@@ -32,9 +32,9 @@ internal static unsafe partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_conv_baseline_blank_u_f32")]
     internal static partial int NBaselineBlankUF32(float* y, nuint ny, float* blank, nuint nblank, float scale, float* std_y, nuint nstd_y, float* std_blank, nuint nstd_blank, float* baseline, nuint nbaseline, float* corrected, nuint ncorrected, float* out_std, nuint nout_std, nuint* written, NativeDetail* detail);
     [LibraryImport(Lib, EntryPoint = "rm_conv_find_peaks_work_len")]
-    internal static partial int NFindPeaksWorkLen(nuint n, nuint* out, NativeDetail* detail);
+    internal static partial int NFindPeaksWorkLen(nuint n, nuint* output, NativeDetail* detail);
     [LibraryImport(Lib, EntryPoint = "rm_conv_find_peaks_work_len_f32")]
-    internal static partial int NFindPeaksWorkLenF32(nuint n, nuint* out, NativeDetail* detail);
+    internal static partial int NFindPeaksWorkLenF32(nuint n, nuint* output, NativeDetail* detail);
     [LibraryImport(Lib, EntryPoint = "rm_conv_find_peaks")]
     internal static partial int NFindPeaks(double* x, nuint nx, double* y, nuint ny, double* limits, Peak* peaks, nuint npeaks, nuint* work, nuint nwork, nuint* written, NativeDetail* detail);
     [LibraryImport(Lib, EntryPoint = "rm_conv_find_peaks_f32")]

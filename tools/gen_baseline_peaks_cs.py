@@ -89,7 +89,7 @@ def build(items: list[tuple[str, bool, list[tuple[str, str]]]]) -> tuple[str, st
         base = name.removeprefix("rm_conv_")
         method = pascal(base.removesuffix("_f32"))
         suffix = "F32" if f32 else ""
-        nparams = ", ".join(f"{native_type(t)} {n}" for t, n in params)
+        nparams = ", ".join(f"{native_type(t)} {'output' if n == 'out' else n}" for t, n in params)
         sep = ", " if nparams else ""
         nat.append(f'    [LibraryImport(Lib, EntryPoint = "{name}")]')
         nat.append(f"    internal static partial int N{method}{suffix}({nparams}{sep}NativeDetail* detail);")
