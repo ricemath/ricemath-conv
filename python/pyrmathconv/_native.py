@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ctypes
 import functools
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -147,16 +148,33 @@ def library_path() -> Path:
     bundled = Path(__file__).resolve().parent / "_lib" / name
     default = ROOT / "target" / "release" / name
     given = os.environ.get(ENV_VAR)
+    module = _module_file()
     if given:
         path = Path(given)
     elif bundled.is_file():
         path = bundled
-    else:
+    elif default.is_file() or module is None:
         path = default
+    else:
+        path = module
     if not path.is_file():
-        msg = f"library not found: {ENV_VAR}={given!r}, {bundled} or {default}"
+        msg = (
+            f"library not found: {ENV_VAR}={given!r}, {bundled}, {default} "
+            f"or the pyo3 module file {module}"
+        )
         raise LibraryNotFoundError(msg)
     return path
+
+
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without an import; it holds the C functions."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or spec.origin is None:
+        return None
+    return Path(spec.origin)
 
 
 @functools.cache
