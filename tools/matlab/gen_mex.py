@@ -583,7 +583,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
             + COPYRIGHT
             + f"\n    [result, err] = ricemath_conv_call(nargout, '{name}', {arguments});\nend\n")
-    names = [re.search(r'"(\w+)"', entry)[1] for entry in entries]
+    names = [
+        m.group(1) for m in (re.search(r'"(\w+)"', e) for e in entries) if m]
     files["+ricemath/+conv/version.m"] = (
         "function [result, err] = version()\n% VERSION Return the core library version string.\n"
         "%   result = ricemath.conv.version() takes no inputs.\n"
