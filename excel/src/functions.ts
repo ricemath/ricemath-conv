@@ -995,7 +995,11 @@ export const gaussian_filter_3d = (
       cval,
     ),
   );
-type Baseline = { baseline: number[]; corrected: number[]; stdDev?: number[] };
+interface Baseline {
+  baseline: number[];
+  corrected: number[];
+  stdDev?: number[];
+}
 const cols = (r: Baseline): Range =>
   call(() => r.baseline.map((b, i) => [b, r.corrected[i] ?? 0, ...(r.stdDev ? [r.stdDev[i] ?? 0] : [])]));
 const x2 = (r: Range, name: string): number[] => {
@@ -1005,7 +1009,18 @@ const x2 = (r: Range, name: string): number[] => {
 };
 const opt = (v: unknown): number | undefined => (typeof v === "number" ? v : undefined);
 const one = (r: { value: number; stdDev: number }): Range => [[r.value, r.stdDev]];
-type PeakRow = { index: number; position: number; height: number; fitHeight: number; prominence: number; leftBase: number; rightBase: number; width: number; leftX: number; rightX: number };
+interface PeakRow {
+  index: number;
+  position: number;
+  height: number;
+  fitHeight: number;
+  prominence: number;
+  leftBase: number;
+  rightBase: number;
+  width: number;
+  leftX: number;
+  rightX: number;
+}
 const peakRows = (peaks: PeakRow[]): Range =>
   peaks.map((p) => [p.index, p.position, p.height, p.fitHeight, p.prominence, p.leftBase, p.rightBase, p.width, p.leftX, p.rightX]);
 /** Subtracts the straight line fitted through two stretches that hold no peak.
