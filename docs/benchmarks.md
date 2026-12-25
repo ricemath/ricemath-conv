@@ -53,3 +53,38 @@ first two. The line printed is the ratio old / new. The test asserts nothing.
 | 65,536 | 2723.1 µs | 3512.8 µs | 0.775 |
 
 Three runs of the same program gave ratios of 0.695, 0.775 and 0.800 (the latest run used a loop with each block as the outer loop and the table read in bit-reversed slot order). All runs are slower than the previous code, so this layout does not meet the goal of a 1.15 times speedup at 65,536 points. The earlier layout (inner loop over the stage index) ran at ratio 0.467 and was replaced. The packed-twiddle goal is open.
+
+# Direct filtering with the feature `simd`
+
+With the feature `simd`, the blocks of 16 outputs of `convolve` and `correlate` for real `f64`
+and `f32` samples use AVX2 (x86-64, found at run time) or NEON (ARM64). Each term keeps one
+product and one sum, with no fused multiply-add and the same order of sums, so every finite
+result has the same bits (`tests/simd_direct.rs`). Complex samples and inputs with NaN or
+infinity use the earlier code. `convolve_auto` keeps its cost model; its choice does not change.
+
+Measured on 2026-12-25, Intel Xeon CPU at 2.80 GHz (x86-64 Linux, AVX2), Rust 1.100.0,
+release profile, default target features. "Before" is the build without `simd` (16 outputs
+together, compiler-made 128-bit code); "after" is the build with `--features simd`. Times are
+microseconds per call in `Full` mode. Each case has five warmup calls, then nine batches of 32
+calls; the table reports the median batch time divided by 32. Input samples are
+`(i % 97) / 97 - 0.5`; kernel samples use index `3 i + 1` of the same formula.
+
+| Samples | Signal × kernel | Operation | Before | After | Speedup |
+|---|---|---|---:|---:|---:|
+| `f64` | 10,000 × 64 | convolution | 157.870 µs | 69.129 µs | 2.28× |
+| `f64` | 10,000 × 64 | correlation | 166.442 µs | 65.743 µs | 2.53× |
+| `f64` | 1,000 × 16 | convolution | 6.374 µs | 2.546 µs | 2.50× |
+| `f64` | 1,000 × 16 | correlation | 5.982 µs | 2.428 µs | 2.46× |
+| `f32` | 10,000 × 64 | convolution | 69.773 µs | 51.541 µs | 1.35× |
+| `f32` | 10,000 × 64 | correlation | 110.619 µs | 99.793 µs | 1.11× |
+| `f32` | 1,000 × 16 | convolution | 4.028 µs | 1.905 µs | 2.11× |
+| `f32` | 1,000 × 16 | correlation | 3.430 µs | 1.899 µs | 1.81× |
+
+The decision rule asks for at least 1.25× on the stated `f64` input (10,000 × 64): it is met
+(2.28× and 2.53×), so the kernels are in the code. The `f32` 10,000 × 64 correlation case is
+below 1.25× in this single run; timings vary with load. Method:
+
+```sh
+cargo test --offline --locked --release --test direct_blocked benchmark_simd_sizes -- --ignored --nocapture
+cargo test --offline --locked --release --features simd --test direct_blocked benchmark_simd_sizes -- --ignored --nocapture
+```

@@ -84,7 +84,10 @@ fn run<S: Sample>(
     for (block, outputs) in blocks.by_ref().enumerate() {
         let t = middle_start + block * 16;
         let mut sums = [S::ZERO; 16];
-        if correlate {
+        let window = x.get(t + 1 - k.len()..t + 16).unwrap_or(&[]);
+        if S::block16(&mut sums, window, k, correlate) {
+            // The vector kernel wrote all 16 sums.
+        } else if correlate {
             for (j, a) in k.iter().rev().enumerate() {
                 accumulate(&mut sums, x, t - j, a.conj());
             }
