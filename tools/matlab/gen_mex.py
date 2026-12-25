@@ -330,8 +330,8 @@ RESAMPLE_BODY = {
                         "x, nx, up, down, h, nh, " + _UX + "out, nout, out_std, nout",
                         "values:out std_dev:out_std"),
     "resample_poly_kaiser": ("V:x S:up S:down S:half_width D:beta",
-                             "len:resample_poly_len(nx, up, down)=nout "
-                             "len:kaiser_filter_len(up, down, half_width)=nfilter",
+                             ("len:resample_poly_len(nx, up, down)=nout "
+                              "len:kaiser_filter_len(up, down, half_width)=nfilter"),
                              "out:nout filter:nfilter",
                              "x, nx, up, down, half_width, beta, out, nout, filter, nfilter",
                              "values:out filter:filter"),
@@ -429,8 +429,8 @@ def resample_typed(name: str, suffix: str) -> str:
     if sizing.startswith("dims:"):
         dims = int(sizing[5:])
         lines += [f"    if (nshape != {dims} || nsigma != {dims} || norder != {dims}) {{",
-                  '        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
-                  f'"Expected {dims} dimensions");', "    }",
+                  ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                   f'"Expected {dims} dimensions");'), "    }",
                   "    size_t nkernel = 0;",
                   f"    for (size_t i = 0; i < {dims}; ++i) {{",
                   "        size_t one = 0;",
