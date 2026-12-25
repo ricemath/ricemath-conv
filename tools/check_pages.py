@@ -214,7 +214,7 @@ def self_test() -> None:
     pend = sections(section.replace("fft_len", PENDING_PORTS[0]))
     assert not check_functions("", pend)
     assert check_functions("", pend, True)
-    assert check_functions("Not in this language: " + PENDING_PORTS[0], pend, True) == []
+    assert not check_functions("Not in this language: " + PENDING_PORTS[0], pend, True)
     assert check_page(Path("java/README.md"), page, pend)
     assert not check_page(path, "Unmarked page", canonical)
     assert check_page(Path("functions.md"), "", canonical)
