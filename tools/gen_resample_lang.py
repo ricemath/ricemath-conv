@@ -6,6 +6,7 @@ cobol/src/float_args.c. Standard library only. Run: python3 tools/gen_resample_l
 """
 
 import re
+import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -82,28 +83,34 @@ def functions() -> list[tuple[str, list[Param]]]:
     ]
 
 
-def fortran_decl(param: Param) -> str:
-    """Return the Fortran declaration of one argument."""
+def fortran_decl(param: Param) -> tuple[str, str]:
+    """Return the Fortran type text and the name text of one argument."""
     if param.ctype == "detail":
-        return "type(rm_detail) :: detail"
+        return "type(rm_detail)", param.name
     base = FTYPES[param.ctype]
     if param.ptr and param.ctype == "size_t" and param.name in {"out", "written"}:
-        return f"{base} :: {param.name}"
+        return base, param.name
     if param.ptr:
-        return f"{base} :: {param.name}(*)"
-    return f"{base}, value :: {param.name}"
+        return base, f"{param.name}(*)"
+    return f"{base}, value", param.name
 
 
 def fortran(funcs: list[tuple[str, list[Param]]]) -> str:
-    """Return the interface block."""
+    """Return the interface block, one line of arguments and one line per type."""
     out = [FMARK]
     for name, params in funcs:
-        names = ", &\n        ".join(p.name for p in params)
+        names = textwrap.fill(
+            ", ".join(p.name for p in params), 70, subsequent_indent="        ", break_long_words=False
+        ).replace("\n", " &\n")
         out.extend((
-            f"    function {name}( &\n        {names}) &\n",
+            f"    function {name}({names}) &\n",
             f'        bind(C, name="{name}") result(status)\n      import\n',
         ))
-        out.extend(f"      {fortran_decl(p)}\n" for p in params)
+        groups: dict[str, list[str]] = {}
+        for p in params:
+            kind, text = fortran_decl(p)
+            groups.setdefault(kind, []).append(text)
+        out.extend(f"      {kind} :: {', '.join(texts)}\n" for kind, texts in groups.items())
         out.append("      integer(c_int32_t) :: status\n    end function\n")
     return "".join(out)
 
