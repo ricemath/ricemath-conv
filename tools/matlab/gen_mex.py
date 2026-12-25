@@ -5,15 +5,6 @@ import difflib
 import re
 from pathlib import Path
 
-# Resampling and smoothing functions: MATLAB and Octave get them in a later row.
-PENDING = {
-    "upfirdn_len", "upfirdn", "upfirdn_u", "resample_poly_len", "kaiser_filter_len",
-    "kaiser_lowpass", "resample_poly", "resample_poly_u", "resample_poly_kaiser",
-    "resample_fourier", "resample_fourier_u", "savgol_coeffs_work_len",
-    "savgol_filter_work_len", "savgol_coeffs", "savgol_filter", "savgol_filter_u",
-    "gaussian_kernel_len", "gaussian_kernel", "gaussian_filter_1d", "gaussian_filter_1d_u",
-    "gaussian_filter_2d", "gaussian_filter_3d",
-}
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "matlab/generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
@@ -315,6 +306,209 @@ def shape_adapter(name: str) -> str:
         "    mxFree(shape); mxFree(k_shape);\n"
         "    return mxCreateDoubleScalar((double)value);\n}\n")
 
+# Resampling and smoothing: name -> (inputs, sizing, buffers, call, results).
+# Input kinds: V real vector, I size vector, S size scalar, E int32 scalar, D real scalar.
+LENGTHS = {
+    "upfirdn_len": "SSSS", "resample_poly_len": "SSS", "kaiser_filter_len": "SSS",
+    "savgol_coeffs_work_len": "SS", "savgol_filter_work_len": "SS", "gaussian_kernel_len": "DD",
+}
+_UX = "std_dev, nstd_dev, "
+RESAMPLE_BODY = {
+    "upfirdn": ("V:x V:h S:up S:down", "len:upfirdn_len(nx, nh, up, down)=nout",
+                "out:nout", "x, nx, h, nh, up, down, out, nout", "values:out"),
+    "upfirdn_u": ("V:x V:h S:up S:down V:std_dev", "len:upfirdn_len(nx, nh, up, down)=nout",
+                  "out:nout out_std:nout",
+                  "x, nx, h, nh, up, down, " + _UX + "out, nout, out_std, nout",
+                  "values:out std_dev:out_std"),
+    "kaiser_lowpass": ("S:up S:down S:half_width D:beta",
+                       "len:kaiser_filter_len(up, down, half_width)=nh", "h:nh",
+                       "up, down, half_width, beta, h, nh", "values:h"),
+    "resample_poly": ("V:x S:up S:down V:h", "len:resample_poly_len(nx, up, down)=nout",
+                      "out:nout", "x, nx, up, down, h, nh, out, nout", "values:out"),
+    "resample_poly_u": ("V:x S:up S:down V:h V:std_dev",
+                        "len:resample_poly_len(nx, up, down)=nout", "out:nout out_std:nout",
+                        "x, nx, up, down, h, nh, " + _UX + "out, nout, out_std, nout",
+                        "values:out std_dev:out_std"),
+    "resample_poly_kaiser": ("V:x S:up S:down S:half_width D:beta",
+                             "len:resample_poly_len(nx, up, down)=nout "
+                             "len:kaiser_filter_len(up, down, half_width)=nfilter",
+                             "out:nout filter:nfilter",
+                             "x, nx, up, down, half_width, beta, out, nout, filter, nfilter",
+                             "values:out filter:filter"),
+    "resample_fourier": ("V:x S:nout", "", "out:nout", "x, nx, out, nout", "values:out"),
+    "resample_fourier_u": ("V:x S:nout V:std_dev", "", "out:nout out_std:nout",
+                           "x, nx, " + _UX + "out, nout, out_std, nout",
+                           "values:out std_dev:out_std"),
+    "savgol_coeffs": ("S:window S:degree S:deriv D:delta",
+                      "len:savgol_coeffs_work_len(window, degree)=nwork",
+                      "coeffs:window work:nwork:double",
+                      "window, degree, deriv, delta, coeffs, window, work, nwork",
+                      "values:coeffs:window"),
+    "savgol_filter": ("V:x S:window S:degree S:deriv D:delta E:edge D:cval",
+                      "len:savgol_filter_work_len(window, degree)=nwork",
+                      "out:nx work:nwork:double",
+                      "x, nx, window, degree, deriv, delta, edge, cval, out, nx, work, nwork",
+                      "values:out:nx"),
+    "savgol_filter_u": ("V:x S:window S:degree S:deriv D:delta E:edge D:cval V:std_dev",
+                        "len:savgol_filter_work_len(window, degree)=nwork",
+                        "out:nx out_std:nx work:nwork:double",
+                        "x, nx, window, degree, deriv, delta, edge, cval, " + _UX
+                        + "out, nx, out_std, nx, work, nwork",
+                        "values:out:nx std_dev:out_std:nx"),
+    "gaussian_kernel": ("D:sigma S:order D:truncate", "len:gaussian_kernel_len(sigma, truncate)=nkernel",
+                        "kernel:nkernel", "sigma, order, truncate, kernel, nkernel",
+                        "values:kernel"),
+    "gaussian_filter_1d": ("V:x D:sigma S:order D:truncate E:edge D:cval",
+                           "len:gaussian_kernel_len(sigma, truncate)=nkernel",
+                           "kernel:nkernel out:nx",
+                           "x, nx, sigma, order, truncate, edge, cval, kernel, nkernel, out, nx",
+                           "values:out:nx"),
+    "gaussian_filter_1d_u": ("V:x D:sigma S:order D:truncate E:edge D:cval V:std_dev",
+                             "len:gaussian_kernel_len(sigma, truncate)=nkernel",
+                             "kernel:nkernel out:nx out_std:nx",
+                             "x, nx, sigma, order, truncate, edge, cval, " + _UX
+                             + "kernel, nkernel, out, nx, out_std, nx",
+                             "values:out:nx std_dev:out_std:nx"),
+}
+for _dim in (2, 3):
+    RESAMPLE_BODY[f"gaussian_filter_{_dim}d"] = (
+        "V:x I:shape V:sigma I:order D:truncate E:edge D:cval",
+        f"dims:{_dim}", "kernel:nkernel work:nx out:nx",
+        "x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nx, out, nx",
+        "values:out:nx")
+RESAMPLE = set(LENGTHS) | set(RESAMPLE_BODY)
+LEN_NOTES = {"S": "nonnegative integer", "D": "real scalar"}
+
+
+def resample_inputs(name: str) -> list[tuple[str, str]]:
+    """Return (kind, argument) pairs for a resampling or smoothing function."""
+    if name in LENGTHS:
+        header = (ROOT / "capi/include/ricemath_conv.h").read_text()
+        text = re.search(rf"int32_t rm_conv_{name}\(([^;]+)\);", header)[1]
+        args = [p.rsplit(" ", 1)[1] for p in text.split(", ")][:len(LENGTHS[name])]
+        return list(zip(LENGTHS[name], args))
+    return [tuple(item.split(":")) for item in RESAMPLE_BODY[name][0].split()]
+
+
+def resample_typed(name: str, suffix: str) -> str:
+    """Render one precision of a resampling or smoothing adapter."""
+    real = "float" if suffix else "double"
+    inputs = resample_inputs(name)
+    lines, free = [], []
+    single = "true" if suffix else "false"
+    for i, (kind, arg) in enumerate(inputs):
+        if kind == "V":
+            lines += [f"    {real} *{arg} = input(a[{i}], {single}, false);",
+                      f"    const size_t n{arg} = mxGetNumberOfElements(a[{i}]);"]
+            free.append(arg)
+        elif kind == "I":
+            lines += [f"    size_t *{arg} = input(a[{i}], false, true);",
+                      f"    const size_t n{arg} = mxGetNumberOfElements(a[{i}]);"]
+            free.append(arg)
+        elif kind == "S":
+            lines.append(f"    const size_t {arg} = (size_t)scalar(a[{i}], true);")
+        elif kind == "E":
+            lines.append(f"    const int32_t {arg} = (int32_t)scalar(a[{i}], false);")
+        else:
+            lines.append(f"    const {real} {arg} = ({real})real_scalar(a[{i}]);")
+    lines += ["    RmConvErrorDetail detail = {0};", "    size_t written = 0;"]
+    release = "".join(f"        mxFree({arg});\n" for arg in free)
+    fail = ("    if (detail.code != 0) {\n        *failure = detail;\n" + release
+            + "        return mxCreateDoubleMatrix(0, 0, mxREAL);\n    }\n")
+    if name in LENGTHS:
+        args = ", ".join(arg for _, arg in inputs)
+        lines += ["    size_t value = 0;",
+                  f"    (void)rm_conv_{name}{suffix}({args}, &value, &detail);"]
+        lines += fail.rstrip("\n").split("\n")
+        lines.append("    return mxCreateDoubleScalar((double)value);")
+        return (f"static mxArray *vector_{name}{suffix}(const mxArray **a, "
+                "RmConvErrorDetail *failure) {\n" + "\n".join(lines) + "\n}\n")
+    _, sizing, buffers, call, results = RESAMPLE_BODY[name]
+    if sizing.startswith("dims:"):
+        dims = int(sizing[5:])
+        lines += [f"    if (nshape != {dims} || nsigma != {dims} || norder != {dims}) {{",
+                  '        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                  f'"Expected {dims} dimensions");', "    }",
+                  "    size_t nkernel = 0;",
+                  f"    for (size_t i = 0; i < {dims}; ++i) {{",
+                  "        size_t one = 0;",
+                  f"        (void)rm_conv_gaussian_kernel_len{suffix}(sigma[i], truncate, &one, &detail);",
+                  "        if (one > nkernel) { nkernel = one; }", "    }"]
+    elif name.startswith("resample_fourier"):
+        lines += []
+    for call_text, var in re.findall(r"len:(\w+\([^)]*\))=(\w+)", sizing):
+        if True:
+            lines += [f"    size_t {var} = 0;",
+                      f"    (void)rm_conv_{call_text.replace('(', suffix + '(', 1)[:-1]}, &{var}, &detail);"]
+    if name.startswith("resample_fourier"):
+        pass
+    lines += fail.rstrip("\n").split("\n")
+    for item in buffers.split():
+        parts = item.split(":")
+        ctype = parts[2] if len(parts) > 2 else real
+        lines.append(f"    {ctype} *{parts[0]} = buffer({parts[1]}, sizeof({ctype}));")
+        free.append(parts[0])
+    if name.startswith("resample_fourier"):
+        pass
+    lines += [f"    const int32_t code = rm_conv_{name}{suffix}({call}, &written, &detail);",
+              "    if (code != 0) { *failure = detail; written = 0; }"]
+    fields = [item.split(":") for item in results.split()]
+    structured = len(fields) > 1
+    if structured:
+        names = ", ".join(f'"{f[0]}"' for f in fields)
+        lines += [f"    const char *fields[] = {{{names}}};",
+                  f"    mxArray *result = mxCreateStructMatrix(1, 1, {len(fields)}, fields);"]
+    cls = "mxSINGLE_CLASS" if suffix else "mxDOUBLE_CLASS"
+    for field in fields:
+        count = "written"
+        if field[0] == "filter":
+            count = "(code == 0 ? nfilter : 0)"
+        elif name.startswith("savgol_coeffs"):
+            count = "(code == 0 ? window : 0)"
+        var = f"result_{field[0]}" if structured else "result"
+        lines += [f"    mxArray *{var} = mxCreateNumericMatrix((mwSize){count}, 1, {cls}, mxREAL);",
+                  f"    memcpy(mxGetData({var}), {field[1]}, {count} * sizeof({real}));"]
+        if structured:
+            lines.append(f'    mxSetField(result, 0, "{field[0]}", {var});')
+    lines += [f"    mxFree({arg});" for arg in free]
+    lines.append("    return result;")
+    return (f"static mxArray *vector_{name}{suffix}(const mxArray **a, "
+            "RmConvErrorDetail *failure) {\n" + "\n".join(lines) + "\n}\n")
+
+
+def resample_adapter(name: str) -> tuple[str, str, int]:
+    """Build both precisions, the dispatcher and the MATLAB wrapper."""
+    inputs = resample_inputs(name)
+    arguments = ", ".join(arg for _, arg in inputs)
+    body = resample_typed(name, "") + resample_typed(name, "_f32")
+    body += (f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single, "
+             "RmConvErrorDetail *failure) {\n"
+             f"    return single ? vector_{name}_f32(a, failure) : vector_{name}(a, failure);\n}}\n")
+    header = (ROOT / "capi/include/ricemath_conv.h").read_text()
+    note = re.search(rf"/\* Core `{name}`([^*]*)\*/", header)
+    summary = note[1].strip(" ;.") if note else "length helper"
+    optional = f"rm_conv_{name}_u(" in header
+    sig = f"{arguments}, varargin" if optional else arguments
+    text = (f"function [result, err] = {name}({sig})\n"
+            f"% {name.upper()} Call the C {name} function.\n"
+            f"%   result = ricemath.conv.{name}({sig})\n"
+            "%   Inputs: real vectors; counts, orders, up, down, window, degree and edge are\n"
+            "%   nonnegative integers; sigma, truncate, beta, delta and cval are real scalars.\n"
+            "%   Output: column vector, single if any input is single; length helpers return a scalar.\n"
+            "%   Fields: values, plus std_dev for the _u form and filter for resample_poly_kaiser.\n"
+            f"%   Note: {summary or 'see the C header'}.\n"
+            "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
+            + COPYRIGHT + "\n")
+    if optional:
+        text += ("    if ~isempty(varargin)\n"
+                 "        if numel(varargin) > 1\n"
+                 "            error('ricemath:conv:invalid_input', 'Too many uncertainty arguments');\n"
+                 "        end\n"
+                 f"        [result, err] = ricemath_conv_call(nargout, '{name}_u', "
+                 f"{{{arguments}, varargin{{1}}}});\n        return;\n    end\n")
+    text += f"    [result, err] = ricemath_conv_call(nargout, '{name}', {{{arguments}}});\nend\n"
+    return body, text, len(inputs)
+
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return generated paths, bound names, and skipped buffer functions."""
@@ -324,7 +518,11 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     for name, signature in re.findall(r"int32_t rm_conv_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
-        if name in PENDING:
+        if name in RESAMPLE:
+            adapter, wrapper, count = resample_adapter(name)
+            adapters.append(adapter)
+            files[f"+ricemath/+conv/{name}.m"] = wrapper
+            entries.append(f'    {{"{name}", {count}, NULL, vector_{name}_dispatch}},\n')
             continue
         params = signature.split(", ")
         if len(re.findall(r"\*", signature)) != 2 or "const " in signature:
