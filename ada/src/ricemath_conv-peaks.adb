@@ -269,7 +269,8 @@ package body Ricemath_Conv.Peaks is
            (if Passes (Measure (X, Y, Work (Cb + C), F), Limits) then 0
             else 2);
       end loop;
-      Dist := (if Limits.Use_Min_Distance then Limits.Min_Distance else Zero_R);
+      Dist :=
+        (if Limits.Use_Min_Distance then Limits.Min_Distance else Zero_R);
       loop
          Best := -1;
          for C in 0 .. Cnt - 1 loop
