@@ -234,6 +234,11 @@ two-ranges.
 do-asls.
     *> x is empty in the asls rows: the curve is the y list; the work length is 6 n.
     set RM-y to address of ys
+    move nyr to RM-n
+    set RM-out to address of outlen
+    perform rm-conv-baseline-asls-work-len
+    perform check-status
+    move outlen to RM-nwork
     move pv(1) to RM-lambda
     move pv(2) to RM-p
     compute RM-max-iter = pv(3)
