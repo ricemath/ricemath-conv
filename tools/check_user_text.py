@@ -1,11 +1,13 @@
-"""Gate check of the text that a user reads (standard library only): python3 -I tools/check_user_text.py
+"""Gate check of the text that a user reads.
+
+Standard library only. Run it with: python3 -I tools/check_user_text.py
 
 It reads README.md, CHANGELOG.md, */README.md, docs/*.md, docs/pages/, docs/guide/,
 docs/validation/, the citation fields of spec/*.yaml (source, via, read, locator, note) and the
 doc comments of src/. It fails, with file and line, on:
 
 - "plan row" or "plan rows";
-- a task name: CONV- and at least three words in capitals with "-" between them;
+- a task name: CONV- and at least two more words in capitals with "-" between them;
 - "Row " or "task " before a word in capitals that starts with CONV-.
 
 It does not read cobol/, code blocks, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/
@@ -21,7 +23,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Work notes in docs/ that no page links to. Each entry: file name -> reason.
-WORK_NOTES = {}
+WORK_NOTES: dict[str, str] = {}
 
 SKIP_DIRS = {"cobol", "target", "node_modules", ".git", ".codegraph", "docs/planning",
              "docs/expansion", "docs/sources"}
@@ -37,93 +39,99 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 DOC_LINE = re.compile(r"^\s*(///|//!)")
 
 
-def is_skipped(path):
+def is_skipped(path: pathlib.Path) -> bool:
+    """Return True when a path lies in a folder that this check does not read."""
     rel = path.relative_to(ROOT).as_posix()
     return any(rel == d or rel.startswith(d + "/") for d in SKIP_DIRS)
 
 
-def _is_checked_line(line, doc_only, citations_only):
+def _is_checked_line(line: str, mode: str) -> bool:
     """Return True when a line is part of the text that this check reads."""
-    if doc_only:
+    if mode == "doc":
         return bool(DOC_LINE.match(line))
-    if citations_only:
+    if mode == "citations":
         return bool(SPEC_CITATION.match(line)) and not line.lstrip().startswith("row:")
     return True
 
 
-def check_text(name, lines, markdown=False, doc_only=False, citations_only=False):
-    """Return a list of 'name:line: message' findings for the given lines."""
-    findings = []
+def check_text(name: str, lines: list[str], mode: str = "text") -> list[str]:
+    """Return 'name:line: message' findings. mode: text, markdown, doc or citations."""
+    findings: list[str] = []
     in_fence = False
     for number, line in enumerate(lines, start=1):
-        if markdown and FENCE.match(line):
+        if mode == "markdown" and FENCE.match(line):
             in_fence = not in_fence
             continue
-        if in_fence or not _is_checked_line(line, doc_only, citations_only):
+        if in_fence or not _is_checked_line(line, mode):
             continue
-        findings += [f"{name}:{number}: {reason}: {line.strip()}"
-                     for pattern, reason in PATTERNS if pattern.search(line)]
+        findings.extend(f"{name}:{number}: {reason}: {line.strip()}"
+                        for pattern, reason in PATTERNS if pattern.search(line))
     return findings
 
 
-def user_files():
-    """Yield (path, kind) for each file that a user reads."""
-    for fixed in ("README.md", "CHANGELOG.md"):
-        path = ROOT / fixed
-        if path.is_file():
-            yield path, "markdown"
-    for path in sorted(ROOT.rglob("README.md")):
-        if path.parent != ROOT and not is_skipped(path):
-            yield path, "markdown"
-    for pattern in ("docs/*.md", "docs/pages/**/*", "docs/guide/**/*", "docs/validation/**/*"):
-        for path in sorted(ROOT.glob(pattern)):
-            if not path.is_file() or is_skipped(path) or is_work_note(path):
-                continue
-            yield path, ("markdown" if path.suffix == ".md" else "text")
-
-
-def is_work_note(path):
+def is_work_note(path: pathlib.Path) -> bool:
     """Return True for a work note in docs/ that WORK_NOTES lists."""
     return path.name in WORK_NOTES and path.parent == ROOT / "docs"
 
 
-def run_repository():
-    findings = []
+def user_files() -> list[tuple[pathlib.Path, str]]:
+    """Return (path, kind) for each file that a user reads."""
+    files: list[tuple[pathlib.Path, str]] = []
+    for fixed in ("README.md", "CHANGELOG.md"):
+        path = ROOT / fixed
+        if path.is_file():
+            files.append((path, "markdown"))
+    for path in sorted(ROOT.rglob("README.md")):
+        if path.parent != ROOT and not is_skipped(path):
+            files.append((path, "markdown"))
+    for pattern in ("docs/*.md", "docs/pages/**/*", "docs/guide/**/*", "docs/validation/**/*"):
+        for path in sorted(ROOT.glob(pattern)):
+            if not path.is_file() or is_skipped(path) or is_work_note(path):
+                continue
+            files.append((path, "markdown" if path.suffix == ".md" else "text"))
+    return files
+
+
+def run_repository() -> list[str]:
+    """Return the findings for every file that a user reads, citation and doc line."""
+    findings: list[str] = []
     for path, kind in user_files():
         rel = path.relative_to(ROOT).as_posix()
         lines = path.read_text(encoding="utf-8").splitlines()
-        findings += check_text(rel, lines, markdown=(kind == "markdown"))
+        findings += check_text(rel, lines, "markdown" if kind == "markdown" else "text")
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         lines = path.read_text(encoding="utf-8").splitlines()
-        findings += check_text(path.relative_to(ROOT).as_posix(), lines, citations_only=True)
+        findings += check_text(path.relative_to(ROOT).as_posix(), lines, "citations")
     for path in sorted((ROOT / "src").rglob("*.rs")):
         lines = path.read_text(encoding="utf-8").splitlines()
-        findings += check_text(path.relative_to(ROOT).as_posix(), lines, doc_only=True)
+        findings += check_text(path.relative_to(ROOT).as_posix(), lines, "doc")
     return findings
 
 
-def self_test():
-    failures = []
-
-    def expect(label, lines, want, **options):
-        got = check_text("t", lines, **options)
+def self_test() -> int:
+    """Run the built-in cases; return 0 when every case gives the wanted result."""
+    cases = [
+        ("plan row fails", ["The plan row is done."], "text", True),
+        ("plan rows fails", ["Two plan rows."], "text", True),
+        ("task name fails", ["See CONV-RESAMPLING-RS for this."], "text", True),
+        ("Row before name fails", ["Row `CONV-BASELINE-CORRECTION-RS` provides this."],
+         "text", True),
+        ("task before name fails", ["the task CONV-PEAK-FINDING-AND-AREAS-RS"], "text", True),
+        ("COBOL name passes", ["Copy RM-CONV-DETAIL and RM-CONV-MODE-FULL here."],
+         "text", False),
+        ("COBOL copy file passes", ['COPY "RMCONV-ARGS.cpy".'], "text", False),
+        ("code block skipped", ["```", "plan row", "```"], "markdown", False),
+        ("doc line only", ["plan row in code"], "doc", False),
+        ("doc comment fails", ["//! plan row here"], "doc", True),
+        ("citation field fails", ["  - note: from CONV-SMOOTHING-FILTERS-RS"], "citations", True),
+        ("row key passes", ["row: CONV-RESAMPLING-RS"], "citations", False),
+    ]
+    failures: list[str] = []
+    for label, lines, mode, want in cases:
+        got = check_text("t", lines, mode)
         if bool(got) != want:
-            failures.append(f"{label}: expected {'a finding' if want else 'no finding'}, got {got}")
-
-    expect("plan row fails", ["The plan row is done."], True)
-    expect("plan rows fails", ["Two plan rows."], True)
-    expect("task name fails", ["See CONV-RESAMPLING-RS for this."], True)
-    expect("Row before name fails", ["Row `CONV-BASELINE-CORRECTION-RS` provides this."], True)
-    expect("task before name fails", ["the task CONV-PEAK-FINDING-AND-AREAS-RS"], True)
-    expect("COBOL name passes", ["Copy RM-CONV-DETAIL and RM-CONV-MODE-FULL here."], False)
-    expect("COBOL copy file passes", ['COPY "RMCONV-ARGS.cpy".'], False)
-    expect("code block skipped", ["```", "plan row", "```"], False, markdown=True)
-    expect("doc line only", ["plan row in code"], False, doc_only=True)
-    expect("doc comment fails", ["//! plan row here"], True, doc_only=True)
-    expect("citation field fails", ["  - note: from CONV-SMOOTHING-FILTERS-RS"], True,
-           citations_only=True)
-    expect("row key passes", ["row: CONV-RESAMPLING-RS"], False, citations_only=True)
-    expect("row key with dash passes", ["row: CONV-RESAMPLING-RS"], False, citations_only=True)
+            expected = "a finding" if want else "no finding"
+            failures.append(f"{label}: expected {expected}, got {got}")
     if failures:
         for failure in failures:
             print(f"check_user_text self-test: {failure}", file=sys.stderr)
@@ -132,7 +140,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test (with --self-test) or the repository check; return the exit code."""
     if argv[1:] == ["--self-test"]:
         return self_test()
     if self_test() != 0:
