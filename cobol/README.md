@@ -998,6 +998,65 @@ The table of all C arguments is in [cobol.md](https://github.com/ricemath/ricema
 
 <!-- resampling-and-smoothing -->
 
+<!-- baseline-and-peaks -->
+## Baseline, peaks and noise
+
+These paragraphs remove a background from a curve, find peaks in it, measure the area, the
+resolution and the signal-to-noise ratio of peaks, and estimate the noise.
+A peak is a record of 10 fields in the order of `RmConvPeak` in `ricemath_conv.h`: `index`,
+`position`, `height`, `fit_height`, `prominence`, `left_base`, `right_base`, `width`, `left_x` and
+`right_x`. `index`, `left_base` and `right_base` are `binary-double unsigned`; the others are
+`float-long` (or `float-short` for the `-f32` paragraphs). Set the slot `RM-peaks`, `RM-peak`,
+`RM-a` or `RM-b` with `SET ... TO ADDRESS OF` the first record.
+`RM-limits` of `rm-conv-find-peaks` points to 5 reals: `min_height`, `min_prominence`,
+`min_distance`, `min_width` and `width_fraction`. A value that is not finite means no limit.
+Use `rm-conv-baseline-asls-work-len` and `rm-conv-find-peaks-work-len` to size `RM-work`.
+The paragraphs with `-u` also give a standard uncertainty in `RM-out-std`.
+An invalid input gives a status that is not 0 and fills `RM-CONV-DETAIL`; the output is not changed.
+
+Example: `cobol/tests/replay-peaks.cob` calls each paragraph for each row of
+`tests/data/baseline.tsv` and `tests/data/peaks.tsv`, and calls each function once with an invalid input; the gate runs it
+and it prints `replay-peaks OK`.
+
+| C function | Paragraph | What it does | C arguments |
+| --- | --- | --- | --- |
+| `rm_conv_baseline_asls_work_len` | `rm-conv-baseline-asls-work-len` | Core `baseline_asls_work_len` length helper, in `double` words | n, out, detail |
+| `rm_conv_baseline_asls_work_len_f32` | `rm-conv-baseline-asls-work-len-f32` | Core `baseline_asls_work_len` length helper, in `double` words | n, out, detail |
+| `rm_conv_baseline_two_ranges` | `rm-conv-baseline-two-ranges` | Core `baseline_two_ranges`; `left` and `right` are [low, high] pairs; returns the sample count | x, nx, y, ny, left, right, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_two_ranges_f32` | `rm-conv-baseline-two-ranges-f32` | Core `baseline_two_ranges`; `left` and `right` are [low, high] pairs; returns the sample count | x, nx, y, ny, left, right, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_polynomial` | `rm-conv-baseline-polynomial` | Core `baseline_polynomial`; degree 0 to 8; `clips` rounds of clipping; returns the sample count | x, nx, y, ny, degree, clips, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_polynomial_f32` | `rm-conv-baseline-polynomial-f32` | Core `baseline_polynomial`; degree 0 to 8; `clips` rounds of clipping; returns the sample count | x, nx, y, ny, degree, clips, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_asls` | `rm-conv-baseline-asls` | Core `baseline_asls`; the work buffer holds `double` values; returns the number of solves | y, ny, lambda, p, max_iter, tol, baseline, nbaseline, corrected, ncorrected, work, nwork, written, detail |
+| `rm_conv_baseline_asls_f32` | `rm-conv-baseline-asls-f32` | Core `baseline_asls`; the work buffer holds `double` values; returns the number of solves | y, ny, lambda, p, max_iter, tol, baseline, nbaseline, corrected, ncorrected, work, nwork, written, detail |
+| `rm_conv_baseline_blank` | `rm-conv-baseline-blank` | Core `baseline_blank`; baseline = scale * blank; returns the sample count | y, ny, blank, nblank, scale, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_blank_f32` | `rm-conv-baseline-blank-f32` | Core `baseline_blank`; baseline = scale * blank; returns the sample count | y, ny, blank, nblank, scale, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_blank_u` | `rm-conv-baseline-blank-u` | Core `baseline_blank_u`; independent standard uncertainties in sample units | y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, baseline, nbaseline, corrected, ncorrected, out_std, nout_std, written, detail |
+| `rm_conv_baseline_blank_u_f32` | `rm-conv-baseline-blank-u-f32` | Core `baseline_blank_u`; independent standard uncertainties in sample units | y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, baseline, nbaseline, corrected, ncorrected, out_std, nout_std, written, detail |
+| `rm_conv_find_peaks_work_len` | `rm-conv-find-peaks-work-len` | Core `find_peaks_work_len` length helper, in `size_t` words | n, out, detail |
+| `rm_conv_find_peaks_work_len_f32` | `rm-conv-find-peaks-work-len-f32` | Core `find_peaks_work_len` length helper, in `size_t` words | n, out, detail |
+| `rm_conv_find_peaks` | `rm-conv-find-peaks` | Core `find_peaks`; `limits` holds `min_height`, `min_prominence`, `min_distance`, `min_width` and `width_fraction`, a value that is not finite means no limit; at most 512 peaks; returns the peak count | x, nx, y, ny, limits, peaks, npeaks, work, nwork, written, detail |
+| `rm_conv_find_peaks_f32` | `rm-conv-find-peaks-f32` | Core `find_peaks`; `limits` holds `min_height`, `min_prominence`, `min_distance`, `min_width` and `width_fraction`, a value that is not finite means no limit; at most 512 peaks; returns the peak count | x, nx, y, ny, limits, peaks, npeaks, work, nwork, written, detail |
+| `rm_conv_peak_area` | `rm-conv-peak-area` | Core `peak_area`; area of the curve between `lo` and `hi` | x, nx, y, ny, lo, hi, value, detail |
+| `rm_conv_peak_area_f32` | `rm-conv-peak-area-f32` | Core `peak_area`; area of the curve between `lo` and `hi` | x, nx, y, ny, lo, hi, value, detail |
+| `rm_conv_peak_area_baseline` | `rm-conv-peak-area-baseline` | Core `peak_area_baseline`; area above the chord between the curve values at `lo` and `hi` | x, nx, y, ny, lo, hi, value, detail |
+| `rm_conv_peak_area_baseline_f32` | `rm-conv-peak-area-baseline-f32` | Core `peak_area_baseline`; area above the chord between the curve values at `lo` and `hi` | x, nx, y, ny, lo, hi, value, detail |
+| `rm_conv_peak_area_u` | `rm-conv-peak-area-u` | Core `peak_area_u`; independent standard uncertainties of `y` | x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std, detail |
+| `rm_conv_peak_area_u_f32` | `rm-conv-peak-area-u-f32` | Core `peak_area_u`; independent standard uncertainties of `y` | x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std, detail |
+| `rm_conv_peak_area_baseline_u` | `rm-conv-peak-area-baseline-u` | Core `peak_area_baseline_u`; independent standard uncertainties of `y` | x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std, detail |
+| `rm_conv_peak_area_baseline_u_f32` | `rm-conv-peak-area-baseline-u-f32` | Core `peak_area_baseline_u`; independent standard uncertainties of `y` | x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std, detail |
+| `rm_conv_peak_resolution` | `rm-conv-peak-resolution` | Core `peak_resolution` of two peaks | a, b, value, detail |
+| `rm_conv_peak_resolution_f32` | `rm-conv-peak-resolution-f32` | Core `peak_resolution` of two peaks | a, b, value, detail |
+| `rm_conv_peak_resolution_u` | `rm-conv-peak-resolution-u` | Core `peak_resolution_u`; `std_position` and `std_width` hold two values each | a, b, std_position, std_width, value, out_std, detail |
+| `rm_conv_peak_resolution_u_f32` | `rm-conv-peak-resolution-u-f32` | Core `peak_resolution_u`; `std_position` and `std_width` hold two values each | a, b, std_position, std_width, value, out_std, detail |
+| `rm_conv_noise_std` | `rm-conv-noise-std` | Core `noise_std` of a curve without a peak | y, ny, value, detail |
+| `rm_conv_noise_std_f32` | `rm-conv-noise-std-f32` | Core `noise_std` of a curve without a peak | y, ny, value, detail |
+| `rm_conv_peak_snr` | `rm-conv-peak-snr` | Core `peak_snr`; prominence divided by `noise` | peak, noise, value, detail |
+| `rm_conv_peak_snr_f32` | `rm-conv-peak-snr-f32` | Core `peak_snr`; prominence divided by `noise` | peak, noise, value, detail |
+| `rm_conv_peak_snr_u` | `rm-conv-peak-snr-u` | Core `peak_snr_u`; independent standard uncertainties of the prominence and the noise | peak, noise, std_prominence, std_noise, value, out_std, detail |
+| `rm_conv_peak_snr_u_f32` | `rm-conv-peak-snr-u-f32` | Core `peak_snr_u`; independent standard uncertainties of the prominence and the noise | peak, noise, std_prominence, std_noise, value, out_std, detail |
+
+<!-- /baseline-and-peaks -->
+
 ## Resampling and smoothing
 
 Every function below is in the C header and in `cobol/copy/RMCONV-CALLS.cpy` (one paragraph for each; set the `RM-` arguments of `cobol/copy/RMCONV-ARGS.cpy` first, then `PERFORM` it).
