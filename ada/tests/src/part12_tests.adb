@@ -130,10 +130,13 @@ package body Part12_Tests is
             Cr : RT.Real_Array := Zeros (X'Length);
          begin
             B.Baseline_Two_Ranges
-              (X, Y,
+              (X,
+               Y,
                (Low => Param (C, 0), High => Param (C, 1)),
                (Low => Param (C, 2), High => Param (C, 3)),
-               Bl, Cr, Res);
+               Bl,
+               Cr,
+               Res);
             Good (Res, "two ranges");
             Close (Bl, E, 1.0e-12, "two ranges");
          end;
@@ -160,12 +163,18 @@ package body Part12_Tests is
             Cr : RT.Real_Array := Zeros (Y'Length);
             Wl : constant Size_Result :=
               B.Baseline_Asls_Work_Len (Size (Y'Length));
-            Wk : B.Work_Array (0 .. Natural (Wl.Value) - 1) :=
-              [others => 0.0];
+            Wk : B.Work_Array (0 .. Natural (Wl.Value) - 1) := [others => 0.0];
          begin
             B.Baseline_Asls
-              (Y, Param (C, 0), Param (C, 1), Whole (Cell (C, 4)),
-               Param (C, 3), Bl, Cr, Wk, Res);
+              (Y,
+               Param (C, 0),
+               Param (C, 1),
+               Whole (Cell (C, 4)),
+               Param (C, 3),
+               Bl,
+               Cr,
+               Wk,
+               Res);
             Good (Res, "asls");
             Assert (Res.Value in 2 .. 199, "asls: solves");
             Close (Bl, E, 1.0e-8, "asls");
@@ -200,8 +209,15 @@ package body Part12_Tests is
             Sd : RT.Real_Array := Zeros (Y'Length);
          begin
             B.Baseline_Blank_U
-              (Y, Bk, Param (C, 0), [Param (C, 1)], [Param (C, 2)],
-               Bl, Cr, Sd, Res);
+              (Y,
+               Bk,
+               Param (C, 0),
+               [Param (C, 1)],
+               [Param (C, 2)],
+               Bl,
+               Cr,
+               Sd,
+               Res);
             Good (Res, "blank_u");
             Close (Sd, E, 1.0e-12, "blank_u");
          end;
@@ -228,19 +244,19 @@ package body Part12_Tests is
       Assert (Bl (10) /= 0.0, "the last iterate must be written");
    end Test_Asls_No_Convergence;
 
-   function Limits_Of
-     (C : Fixture.String_Vectors.Vector) return P.Peak_Limits is
+   function Limits_Of (C : Fixture.String_Vectors.Vector) return P.Peak_Limits
+   is
    begin
       return
         (Use_Min_Height     => Param (C, 3) = Param (C, 3),
-         Min_Height         => (if Param (C, 3) = Param (C, 3)
-                                then Param (C, 3) else 0.0),
+         Min_Height         =>
+           (if Param (C, 3) = Param (C, 3) then Param (C, 3) else 0.0),
          Use_Min_Prominence => Param (C, 1) = Param (C, 1),
-         Min_Prominence     => (if Param (C, 1) = Param (C, 1)
-                                then Param (C, 1) else 0.0),
+         Min_Prominence     =>
+           (if Param (C, 1) = Param (C, 1) then Param (C, 1) else 0.0),
          Use_Min_Distance   => Param (C, 2) = Param (C, 2),
-         Min_Distance       => (if Param (C, 2) = Param (C, 2)
-                                then Param (C, 2) else 0.0),
+         Min_Distance       =>
+           (if Param (C, 2) = Param (C, 2) then Param (C, 2) else 0.0),
          Use_Min_Width      => False,
          Min_Width          => 0.0,
          Width_Fraction     => Param (C, 0));
@@ -264,11 +280,9 @@ package body Part12_Tests is
             if Name = "gauss" then
                Assert (Res.Value >= 1, "gauss: a peak");
                Assert
-                 (abs (Found (0).Position - E (0)) < 1.0e-4,
-                  "gauss position");
+                 (abs (Found (0).Position - E (0)) < 1.0e-4, "gauss position");
                Assert
-                 (abs (Found (0).Fit_Height - E (1)) < 1.0e-5,
-                  "gauss height");
+                 (abs (Found (0).Fit_Height - E (1)) < 1.0e-5, "gauss height");
                Assert (abs (Found (0).Width - E (2)) < 3.0e-3, "gauss width");
                declare
                   A : constant RT.Value_Result :=
@@ -285,8 +299,7 @@ package body Part12_Tests is
                      W : constant Natural := 10 * K;
                      Q : constant P.Peak := Found (K);
                   begin
-                     Assert
-                       (Long_Float (Q.Index) = E (W), Name & ": index");
+                     Assert (Long_Float (Q.Index) = E (W), Name & ": index");
                      Assert
                        (Long_Float (Q.Left_Base) = E (W + 5),
                         Name & ": left base");
@@ -372,11 +385,11 @@ package body Part12_Tests is
    begin
       for C of Rows (Peaks_File, "peak_resolution") loop
          declare
-            A : constant P.Peak :=
+            A  : constant P.Peak :=
               (Position => Param (C, 0), Width => Param (C, 1), others => <>);
             Bp : constant P.Peak :=
               (Position => Param (C, 2), Width => Param (C, 3), others => <>);
-            R : constant RT.Value_Result := P.Peak_Resolution (A, Bp);
+            R  : constant RT.Value_Result := P.Peak_Resolution (A, Bp);
          begin
             Assert (R.Ok, "resolution");
             Near (R.Value, List (Cell (C, 8)) (0), 1.0e-12, "resolution");

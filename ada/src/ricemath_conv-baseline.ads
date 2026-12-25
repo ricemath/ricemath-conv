@@ -35,10 +35,10 @@ is
    --  or Right. Errors: Invalid_Input x, y, left, right, baseline,
    --  corrected.
    procedure Baseline_Two_Ranges
-     (X, Y                  : RT.Real_Array;
-      Left, Right           : Span;
-      Baseline, Corrected   : in out RT.Real_Array;
-      Result                : out Modes.Size_Result);
+     (X, Y                : RT.Real_Array;
+      Left, Right         : Span;
+      Baseline, Corrected : in out RT.Real_Array;
+      Result              : out Modes.Size_Result);
 
    --  Formula: Chebyshev polynomial of Degree 0 .. Max_Degree, refitted
    --  Clips times to min (y, fit). Errors: Invalid_Input x, y, degree,

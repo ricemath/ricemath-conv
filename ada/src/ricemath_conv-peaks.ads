@@ -19,16 +19,16 @@ is
    --  One peak. Index, Left_Base and Right_Base count from the first
    --  sample of x (0 up).
    type Peak is record
-      Index      : Natural  := 0;
-      Position   : RT.Real  := 0.0;
-      Height     : RT.Real  := 0.0;
-      Fit_Height : RT.Real  := 0.0;
-      Prominence : RT.Real  := 0.0;
-      Left_Base  : Natural  := 0;
-      Right_Base : Natural  := 0;
-      Width      : RT.Real  := 0.0;
-      Left_X     : RT.Real  := 0.0;
-      Right_X    : RT.Real  := 0.0;
+      Index      : Natural := 0;
+      Position   : RT.Real := 0.0;
+      Height     : RT.Real := 0.0;
+      Fit_Height : RT.Real := 0.0;
+      Prominence : RT.Real := 0.0;
+      Left_Base  : Natural := 0;
+      Right_Base : Natural := 0;
+      Width      : RT.Real := 0.0;
+      Left_X     : RT.Real := 0.0;
+      Right_X    : RT.Real := 0.0;
    end record;
 
    type Peak_Array is array (Natural range <>) of Peak;
@@ -112,7 +112,6 @@ is
    function Peak_Snr (P : Peak; Noise : RT.Real) return RT.Value_Result;
 
    function Peak_Snr_U
-     (P                         : Peak;
-      Noise, Std_Prominence, Std_Noise : RT.Real) return Pair_Result;
+     (P : Peak; Noise, Std_Prominence, Std_Noise : RT.Real) return Pair_Result;
 
 end Ricemath_Conv.Peaks;

@@ -65,8 +65,8 @@ package body Ricemath_Conv.Peaks is
       return (Ok => True, Value => Size (X'Length));
    end Check_Curve;
 
-   function Limit_Bad (Use_It : Boolean; V : Real; Not_Negative : Boolean)
-      return Boolean
+   function Limit_Bad
+     (Use_It : Boolean; V : Real; Not_Negative : Boolean) return Boolean
    is (Use_It
        and then (not Is_Finite (V) or else (Not_Negative and then V < 0.0)));
 
@@ -112,12 +112,12 @@ package body Ricemath_Conv.Peaks is
    end Vertex;
 
    procedure Side_Min
-     (Y       : Real_Array;
-      Start   : Natural;
-      H       : Real;
-      Left    : Boolean;
-      Low     : out Real;
-      At_Low  : out Natural)
+     (Y      : Real_Array;
+      Start  : Natural;
+      H      : Real;
+      Left   : Boolean;
+      Low    : out Real;
+      At_Low : out Natural)
    is
       K : Integer := Start;
    begin
@@ -149,15 +149,16 @@ package body Ricemath_Conv.Peaks is
          if Get (Y, J) <= Level then
             return
               Get (X, J)
-              + (Level - Get (Y, J)) * (Get (X, K) - Get (X, J))
+              + (Level - Get (Y, J))
+                * (Get (X, K) - Get (X, J))
                 / (Get (Y, K) - Get (Y, J));
          end if;
          K := J;
       end loop;
    end Crossing;
 
-   function Measure (X, Y : Real_Array; M : Natural; Fraction : Real)
-      return Peak
+   function Measure
+     (X, Y : Real_Array; M : Natural; Fraction : Real) return Peak
    is
       First, Last, Lb, Rb : Natural;
       H                   : constant Real := Get (Y, M);
@@ -193,9 +194,8 @@ package body Ricemath_Conv.Peaks is
 
    function Passes (P : Peak; Lim : Peak_Limits) return Boolean
    is ((not Lim.Use_Min_Height or else P.Height >= Lim.Min_Height)
-       and then
-         (not Lim.Use_Min_Prominence
-          or else P.Prominence >= Lim.Min_Prominence)
+       and then (not Lim.Use_Min_Prominence
+                 or else P.Prominence >= Lim.Min_Prominence)
        and then (not Lim.Use_Min_Width or else P.Width >= Lim.Min_Width));
 
    procedure Find_Peaks
@@ -205,18 +205,18 @@ package body Ricemath_Conv.Peaks is
       Work   : in out Work_Array;
       Result : out Size_Result)
    is
-      N     : Natural;
-      Need  : Size_Result;
-      F     : constant Real := Limits.Width_Fraction;
-      Cb    : Natural;
-      Fb    : Natural;
-      Cnt   : Natural := 0;
-      I     : Natural := 1;
+      N           : Natural;
+      Need        : Size_Result;
+      F           : constant Real := Limits.Width_Fraction;
+      Cb          : Natural;
+      Fb          : Natural;
+      Cnt         : Natural := 0;
+      I           : Natural := 1;
       First, Last : Natural;
-      Best  : Integer;
-      Xb, Dist : Real;
-      Pk    : Peak;
-      Slot  : Natural := 0;
+      Best        : Integer;
+      Xb, Dist    : Real;
+      Pk          : Peak;
+      Slot        : Natural := 0;
    begin
       Result := Check_Curve (X, Y);
       if not Result.Ok then
@@ -225,13 +225,10 @@ package body Ricemath_Conv.Peaks is
       N := X'Length;
       if Limit_Bad (Limits.Use_Min_Height, Limits.Min_Height, False) then
          Result := Bad ("min_height", "must be finite");
-      elsif Limit_Bad
-          (Limits.Use_Min_Prominence, Limits.Min_Prominence, True)
+      elsif Limit_Bad (Limits.Use_Min_Prominence, Limits.Min_Prominence, True)
       then
-         Result :=
-           Bad ("min_prominence", "must be finite and not negative");
-      elsif Limit_Bad (Limits.Use_Min_Distance, Limits.Min_Distance, True)
-      then
+         Result := Bad ("min_prominence", "must be finite and not negative");
+      elsif Limit_Bad (Limits.Use_Min_Distance, Limits.Min_Distance, True) then
          Result := Bad ("min_distance", "must be finite and not negative");
       elsif Limit_Bad (Limits.Use_Min_Width, Limits.Min_Width, True) then
          Result := Bad ("min_width", "must be finite and not negative");
@@ -266,7 +263,8 @@ package body Ricemath_Conv.Peaks is
       end loop;
       for C in 0 .. Cnt - 1 loop
          Work (Fb + C) :=
-           (if Passes (Measure (X, Y, Work (Cb + C), F), Limits) then 0
+           (if Passes (Measure (X, Y, Work (Cb + C), F), Limits)
+            then 0
             else 2);
       end loop;
       Dist :=
@@ -275,9 +273,9 @@ package body Ricemath_Conv.Peaks is
          Best := -1;
          for C in 0 .. Cnt - 1 loop
             if Work (Fb + C) = 0
-              and then
-                (Best < 0
-                 or else Get (Y, Work (Cb + C)) > Get (Y, Work (Cb + Best)))
+              and then (Best < 0
+                        or else Get (Y, Work (Cb + C))
+                                > Get (Y, Work (Cb + Best)))
             then
                Best := C;
             end if;
@@ -315,8 +313,7 @@ package body Ricemath_Conv.Peaks is
       Result := (Ok => True, Value => Size (Slot));
    end Find_Peaks;
 
-   function Check_Area (X, Y : Real_Array; Lo, Hi : Real) return Size_Result
-   is
+   function Check_Area (X, Y : Real_Array; Lo, Hi : Real) return Size_Result is
       R : constant Size_Result := Check_Curve (X, Y);
    begin
       if not R.Ok then
@@ -392,9 +389,7 @@ package body Ricemath_Conv.Peaks is
    function Baseline_Value (X, Y : Real_Array; Lo, Hi : Real) return Real
    is ((Hi - Lo) * (Value_At (X, Y, Lo) + Value_At (X, Y, Hi)) / 2.0);
 
-   function Peak_Area
-     (X, Y : Real_Array; Lo, Hi : Real) return Value_Result
-   is
+   function Peak_Area (X, Y : Real_Array; Lo, Hi : Real) return Value_Result is
       R : constant Size_Result := Check_Area (X, Y, Lo, Hi);
    begin
       if not R.Ok then
@@ -430,10 +425,10 @@ package body Ricemath_Conv.Peaks is
    function Area_Std
      (X, Std_Y : Real_Array; Lo, Hi : Real; Baseline : Boolean) return Real
    is
-      Jl, Jh : Natural;
-      Al, Ah : Real;
-      Half   : constant Real := (Hi - Lo) / 2.0;
-      Var    : Real := 0.0;
+      Jl, Jh               : Natural;
+      Al, Ah               : Real;
+      Half                 : constant Real := (Hi - Lo) / 2.0;
+      Var                  : Real := 0.0;
       W, S, Wl, Wr, Unused : Real;
 
       function Point (K, J : Natural; A : Real) return Real
@@ -523,7 +518,7 @@ package body Ricemath_Conv.Peaks is
    function Peak_Resolution_U
      (A, B : Peak; Std_Position, Std_Width : Pair) return Pair_Result
    is
-      Name : constant String := Pair_Name (A, B);
+      Name              : constant String := Pair_Name (A, B);
       R, W, Dx, Dw, Var : Real;
    begin
       if Name /= "" then
@@ -531,8 +526,7 @@ package body Ricemath_Conv.Peaks is
       end if;
       for V of Std_Position loop
          if not (Is_Finite (V) and then V >= 0.0) then
-            return
-              Bad_P ("std_position", "must be finite and not negative");
+            return Bad_P ("std_position", "must be finite and not negative");
          end if;
       end loop;
       for V of Std_Width loop
@@ -545,15 +539,19 @@ package body Ricemath_Conv.Peaks is
       Dx := 2.0 / W;
       Dw := R / W;
       Var :=
-        Dx * Dx * (Std_Position (0) * Std_Position (0)
-                   + Std_Position (1) * Std_Position (1))
-        + Dw * Dw * (Std_Width (0) * Std_Width (0)
-                     + Std_Width (1) * Std_Width (1));
+        Dx
+        * Dx
+        * (Std_Position (0)
+           * Std_Position (0)
+           + Std_Position (1) * Std_Position (1))
+        + Dw
+          * Dw
+          * (Std_Width (0) * Std_Width (0) + Std_Width (1) * Std_Width (1));
       return (Ok => True, Value => R, Std_Dev => Ops.Sqrt (Var));
    end Peak_Resolution_U;
 
    function Noise_Std (Y : Real_Array) return Value_Result is
-      N          : Real;
+      N             : Real;
       Sum, Mean, Ss : Real := 0.0;
    begin
       if Y'Length < 2 then
@@ -592,8 +590,7 @@ package body Ricemath_Conv.Peaks is
          return Bad_P ("noise", "must be finite and above 0");
       elsif not (Is_Finite (Std_Prominence) and then Std_Prominence >= 0.0)
       then
-         return
-           Bad_P ("std_prominence", "must be finite and not negative");
+         return Bad_P ("std_prominence", "must be finite and not negative");
       elsif not (Is_Finite (Std_Noise) and then Std_Noise >= 0.0) then
          return Bad_P ("std_noise", "must be finite and not negative");
       end if;

@@ -64,8 +64,7 @@ package body Ricemath_Conv.Baseline is
       return Count (X'Length);
    end Check_XY;
 
-   procedure Finish
-     (Y, Baseline : Real_Array; Corrected : in out Real_Array)
+   procedure Finish (Y, Baseline : Real_Array; Corrected : in out Real_Array)
    is
    begin
       for I in 0 .. Y'Length - 1 loop
@@ -199,8 +198,8 @@ package body Ricemath_Conv.Baseline is
       Coef     : out Coeffs;
       Ok       : out Boolean)
    is
-      Floor : constant Long_Float := 1.0e-12 * Long_Float (N_Points);
-      Piv   : Natural;
+      Floor     : constant Long_Float := 1.0e-12 * Long_Float (N_Points);
+      Piv       : Natural;
       F, S, Tmp : Long_Float;
    begin
       Coef := [others => 0.0];
@@ -258,8 +257,7 @@ package body Ricemath_Conv.Baseline is
       end if;
       N := X'Length;
       if Degree > Max_Degree or else Degree >= Size (N) then
-         Result :=
-           Bad ("degree", "must be at most 8 and less than x.len()");
+         Result := Bad ("degree", "must be at most 8 and less than x.len()");
          return;
       elsif Clips > Limit then
          Result := Fail (Too_Large);
@@ -282,18 +280,17 @@ package body Ricemath_Conv.Baseline is
                Clip_Copy (I) := Baseline (Baseline'First + I);
             end loop;
          end if;
-         Normal_Equations
-           (X, Y, Clip_Copy, Round > 0, D, Lo, Hi, G);
+         Normal_Equations (X, Y, Clip_Copy, Round > 0, D, Lo, Hi, G);
          Solve_Normal (G, D + 1, N, Coef, Ok);
          if not Ok then
-            Result :=
-              Bad ("x", "too few different x values for the degree");
+            Result := Bad ("x", "too few different x values for the degree");
             return;
          end if;
          for I in 0 .. N - 1 loop
             Cheb
               ((2.0 * Long_Float (X (X'First + I)) - Lo - Hi) / (Hi - Lo),
-               D, Tk);
+               D,
+               Tk);
             S := 0.0;
             for K in 0 .. D loop
                S := S + Coef (K) * Tk (K);
@@ -321,20 +318,30 @@ package body Ricemath_Conv.Baseline is
       Work                : in out Work_Array;
       Result              : out Size_Result)
    is
-      N      : constant Natural := Y'Length;
-      Need   : Size_Result;
-      Pw     : constant Long_Float := Long_Float (P);
-      Lam    : constant Long_Float := Long_Float (Lambda);
+      N                                                       :
+        constant Natural := Y'Length;
+      Need                                                    : Size_Result;
+      Pw                                                      :
+        constant Long_Float := Long_Float (P);
+      Lam                                                     :
+        constant Long_Float := Long_Float (Lambda);
       Limit_V, Max_Abs, Change, D1, D2, L1, L2, Prev, D, A, C : Long_Float;
-      Done   : Natural := 0;
-      Converged : Boolean := False;
+      Done                                                    : Natural := 0;
+      Converged                                               : Boolean :=
+        False;
       --  Work layout: w, dg, m1, m2, z, zp (n values each).
-      W  : constant Natural := Work'First;
-      Dg : constant Natural := Work'First + N;
-      M1 : constant Natural := Work'First + 2 * N;
-      M2 : constant Natural := Work'First + 3 * N;
-      Z  : constant Natural := Work'First + 4 * N;
-      Zp : constant Natural := Work'First + 5 * N;
+      W                                                       :
+        constant Natural := Work'First;
+      Dg                                                      :
+        constant Natural := Work'First + N;
+      M1                                                      :
+        constant Natural := Work'First + 2 * N;
+      M2                                                      :
+        constant Natural := Work'First + 3 * N;
+      Z                                                       :
+        constant Natural := Work'First + 4 * N;
+      Zp                                                      :
+        constant Natural := Work'First + 5 * N;
    begin
       if N < 3 then
          Result := Bad ("y", "needs at least 3 points");
@@ -421,10 +428,7 @@ package body Ricemath_Conv.Baseline is
             if D <= 0.0 or else D /= D or else D > Long_Float'Last then
                Result :=
                  (Ok      => False,
-                  Failure =>
-                    (Kind   => No_Value,
-                     Reason =>
-                       To_Text (Not_Pd)));
+                  Failure => (Kind => No_Value, Reason => To_Text (Not_Pd)));
                return;
             end if;
             Work (M1 + I) := L1;
@@ -488,9 +492,8 @@ package body Ricemath_Conv.Baseline is
    end Baseline_Asls;
 
    function Check_Blank
-     (Y, Blank : Real_Array;
-      Scale    : Real;
-      Baseline, Corrected : Real_Array) return Size_Result is
+     (Y, Blank : Real_Array; Scale : Real; Baseline, Corrected : Real_Array)
+      return Size_Result is
    begin
       if Y'Length = 0 then
          return Bad ("y", "must not be empty");
