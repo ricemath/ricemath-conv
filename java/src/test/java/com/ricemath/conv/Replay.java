@@ -45,6 +45,8 @@ public final class Replay {
         while (matcher.find()) {
             String symbol = matcher.group(1);
             String name = symbol.substring(8);
+            // Baseline and peaks: the Java methods come in a later row (peak structs need their own transport).
+            if (name.matches("^(baseline_|find_peaks|peak_|noise_std).*")) continue;
             boolean f32 = name.endsWith("_f32");
             if (f32) name = name.substring(0, name.length() - 4);
             Method m = method(name, f32);

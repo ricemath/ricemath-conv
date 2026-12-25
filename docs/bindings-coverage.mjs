@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const header = readFileSync('capi/include/ricemath_conv.h', 'utf8');
+// Baseline and peaks: Perl, R, Fortran and COBOL get these in their own later rows.
 // Resampling and smoothing: Fortran and COBOL get these in their own later rows.
-const later = /^rm_conv_(upfirdn|resample_|kaiser_|savgol_|gaussian_)/;
+const later = /^rm_conv_(upfirdn|resample_|kaiser_|savgol_|gaussian_|baseline_|find_peaks|peak_|noise_std)/;
 const allNames = [...header.matchAll(/\b(rm_conv_\w+)\(/g)].map(m => m[1]);
 const names = allNames.filter(n => !later.test(n));
 for (const [language, path, pattern] of [
@@ -19,7 +20,7 @@ for (const [language, path, pattern] of [
     const found = language === 'Perl'
       ? new Set(execFileSync('perl', ['-Iperl/lib', '-MMath::RiceMath::Conv', '-e', 'print join "\\n", @Math::RiceMath::Conv::EXPORT_OK'], { encoding: 'utf8' }).trim().split('\n'))
       : new Set([...source.matchAll(pattern)].map(m => m[1]));
-    const required = language === 'Perl' || language === 'R' ? allNames : names;
+    const required = language === 'Perl' || language === 'R' ? allNames.filter(n => !/^rm_conv_(baseline_|find_peaks|peak_|noise_std)/.test(n)) : names;
     for (const name of new Set(required)) {
       const key = language === 'Perl' ? name.replace(/^rm_conv_/, '') : name;
       assert.ok(found.has(key), `${language}: missing ${name}`);
