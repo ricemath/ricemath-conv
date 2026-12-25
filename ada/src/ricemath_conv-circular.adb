@@ -236,10 +236,3 @@ package body Ricemath_Conv.Circular is
    end Circular_Correlate_2d;
 
 end Ricemath_Conv.Circular;
-
-procedure Zz_Probe is
-   I : Integer := 0;
-begin
-   <<Top>> I := I + 1;
-   if I < 3 then goto Top; end if;
-end Zz_Probe;
