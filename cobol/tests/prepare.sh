@@ -37,3 +37,15 @@ $3 != "r" || $9 != "-" || $6 ~ /[a-df-z]/ || $7 ~ /[a-df-z]/ || $10 ~ /[a-df-z]/
   gsub(/,/, " ", $6); gsub(/,/, " ", $7); gsub(/,/, " ", $10)
   print $1, m, p, nx, nk, $8, no, $6, $7, $10
 }' "$fix/values.tsv" > "$out/values.txt"
+# Replay file of the resampling rows (tests/data/resample.tsv, read in place): upfirdn and
+# resample_poly in double. Line: name up down nx nh nexp scale x... h... expected...
+awk -F'\t' '
+function count(s) { return (s == "-") ? 0 : split(s, t, ",") }
+/^#/ { next }
+$1 != "upfirdn" && $1 != "resample_poly" { next }
+{
+  nx = count($6); nh = count($7); ne = count($8)
+  if (nx > 40 || nh > 40 || ne > 140 || nx == 0 || nh == 0) next
+  gsub(/,/, " ", $6); gsub(/,/, " ", $7); gsub(/,/, " ", $8)
+  print $1, $3, $4, nx, nh, ne, $9, $6, $7, $8
+}' "$fix/../data/resample.tsv" > "$out/resample.txt"

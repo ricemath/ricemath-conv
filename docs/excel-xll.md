@@ -77,6 +77,49 @@ take a two-entry `shape` and apply the kernel along the chosen axis. Streaming a
 FIR calls start with zero history and return the full output, including the tail;
 they do not keep state between worksheet calls.
 
+## Resampling and smoothing
+
+These functions take and give doubles only. Excel cells hold doubles, so the `_f32` forms of the C library have no UDF.
+Whole-number arguments (`up`, `down`, `half_width`, `window`, `degree`, `deriv`, `order`, `nout`, `edge`) must be whole numbers; samples keep your units; `sigma` is in samples; `delta` is the sample spacing.
+Range arguments are flattened in row order. A result is one row of values; the `_u` forms add a second row of standard uncertainties. Length helpers return one number.
+Bad input (for example `up` or `down` is 0, a length is 0, `sigma` is negative, or a range holds text) returns `#NUM!`; a length that cannot be represented returns `#NUM!` too.
+
+| Function | Arguments | Result |
+|---|---|---|
+| `CONV.UPFIRDN_LEN` | nx, nh, up, down (whole numbers) | Scalar: the number of samples `upfirdn` writes. |
+| `CONV.UPFIRDN` | x, h, up, down | One row: the full up-sample, filter and down-sample result; the filter delay stays. |
+| `CONV.UPFIRDN_U` | x, h, up, down, std_dev | Two rows: values, then standard uncertainties (sample units, independent errors). |
+| `CONV.RESAMPLE_POLY_LEN` | nx, up, down | Scalar: the number of samples `resample_poly` writes. |
+| `CONV.KAISER_FILTER_LEN` | up, down, half_width | Scalar: the length of the Kaiser filter. |
+| `CONV.KAISER_LOWPASS` | up, down, half_width, beta | One row: the Kaiser low-pass taps (`beta` has no unit, 0 to 100). |
+| `CONV.RESAMPLE_POLY` | x, up, down, h | One row: the signal resampled by `up / down` with your filter `h`; sample 0 stays at time 0. |
+| `CONV.RESAMPLE_POLY_U` | x, up, down, h, std_dev | Two rows: values, then standard uncertainties. |
+| `CONV.RESAMPLE_POLY_KAISER` | x, up, down, half_width, beta | One row: the resampled values. The designed filter is not returned; call `CONV.KAISER_LOWPASS` for it (a range cannot hold two lengths). |
+| `CONV.RESAMPLE_FOURIER` | x, nout | One row of `nout` samples of a periodic signal resampled by the Fourier method. |
+| `CONV.RESAMPLE_FOURIER_U` | x, nout, std_dev | Two rows: values, then standard uncertainties. |
+| `CONV.SAVGOL_COEFFS_WORK_LEN` | window, degree | Scalar: the work length of `savgol_coeffs` in double words (the UDF allocates it). |
+| `CONV.SAVGOL_FILTER_WORK_LEN` | window, degree | Scalar: the work length of `savgol_filter` in double words (the UDF allocates it). |
+| `CONV.SAVGOL_COEFFS` | window, degree, deriv, delta | One row: the Savitzky-Golay weights; `delta` is the sample spacing. |
+| `CONV.SAVGOL_FILTER` | x, window, degree, deriv, delta, edge, cval | One row: the smoothed or differentiated signal. `edge` 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial; `cval` is the constant edge value. |
+| `CONV.SAVGOL_FILTER_U` | x, window, degree, deriv, delta, edge, cval, std_dev | Two rows: values, then standard uncertainties. |
+| `CONV.GAUSSIAN_KERNEL_LEN` | sigma, truncate | Scalar: the kernel length for `sigma` (samples) and `truncate` (widths of sigma). |
+| `CONV.GAUSSIAN_KERNEL` | sigma, order, truncate | One row: the Gaussian kernel or its derivative of the given `order`. |
+| `CONV.GAUSSIAN_FILTER_1D` | x, sigma, order, truncate, edge, cval | One row: the Gaussian-filtered signal. `edge` 0 reflect, 1 nearest, 2 constant, 3 periodic. |
+| `CONV.GAUSSIAN_FILTER_1D_U` | x, sigma, order, truncate, edge, cval, std_dev | Two rows: values, then standard uncertainties. |
+| `CONV.GAUSSIAN_FILTER_2D` | x, shape, sigma, order, truncate, edge, cval | One row: the row-major grid, filtered along both axes. `shape`, `sigma` and `order` have two entries. |
+| `CONV.GAUSSIAN_FILTER_3D` | x, shape, sigma, order, truncate, edge, cval | One row: the row-major grid, filtered along three axes. `shape`, `sigma` and `order` have three entries. |
+
+Example. The gate evaluates these UDF calls through the harness and compares the printed lines with the block below:
+
+<!-- expected output of the XLL resample example -->
+```text
+upfirdn: 1 1 2 2
+resample_poly_len: 15
+gaussian_kernel_len: 9
+savgol_coeffs: -0.0857142857143 0.342857142857 0.485714285714 0.342857142857 -0.0857142857143
+resample_poly: #NUM!
+```
+
 ## Errors
 
 Invalid input and lengths that cannot be represented return `#NUM!`, including a

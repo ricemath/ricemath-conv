@@ -2827,6 +2827,1276 @@ static mxArray *vector_convolve_3d_u_f32(const mxArray **a, RmConvErrorDetail *f
 static mxArray *vector_convolve_3d_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
     (void)single; return single ? vector_convolve_3d_u_f32(a, failure) : vector_convolve_3d_u(a, failure);
 }
+static mxArray *vector_upfirdn_len(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t nx = (size_t)scalar(a[0], true);
+    const size_t nh = (size_t)scalar(a[1], true);
+    const size_t up = (size_t)scalar(a[2], true);
+    const size_t down = (size_t)scalar(a[3], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_upfirdn_len(nx, nh, up, down, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_upfirdn_len_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t nx = (size_t)scalar(a[0], true);
+    const size_t nh = (size_t)scalar(a[1], true);
+    const size_t up = (size_t)scalar(a[2], true);
+    const size_t down = (size_t)scalar(a[3], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_upfirdn_len_f32(nx, nh, up, down, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_upfirdn_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_upfirdn_len_f32(a, failure)
+                  : vector_upfirdn_len(a, failure);
+}
+static mxArray *vector_resample_poly_len(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t nx = (size_t)scalar(a[0], true);
+    const size_t up = (size_t)scalar(a[1], true);
+    const size_t down = (size_t)scalar(a[2], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_resample_poly_len(nx, up, down, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_resample_poly_len_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t nx = (size_t)scalar(a[0], true);
+    const size_t up = (size_t)scalar(a[1], true);
+    const size_t down = (size_t)scalar(a[2], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_resample_poly_len_f32(nx, up, down, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_resample_poly_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_resample_poly_len_f32(a, failure)
+                  : vector_resample_poly_len(a, failure);
+}
+static mxArray *vector_kaiser_filter_len(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t up = (size_t)scalar(a[0], true);
+    const size_t down = (size_t)scalar(a[1], true);
+    const size_t half_width = (size_t)scalar(a[2], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_kaiser_filter_len(up, down, half_width, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_kaiser_filter_len_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t up = (size_t)scalar(a[0], true);
+    const size_t down = (size_t)scalar(a[1], true);
+    const size_t half_width = (size_t)scalar(a[2], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_kaiser_filter_len_f32(up, down, half_width, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_kaiser_filter_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_kaiser_filter_len_f32(a, failure)
+                  : vector_kaiser_filter_len(a, failure);
+}
+static mxArray *vector_upfirdn(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    double *h = input(a[1], false, false);
+    const size_t nh = mxGetNumberOfElements(a[1]);
+    const size_t up = (size_t)scalar(a[2], true);
+    const size_t down = (size_t)scalar(a[3], true);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nout = 0;
+    (void)rm_conv_upfirdn_len(nx, nh, up, down, &nout, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(h);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *out = buffer(nout, sizeof(double));
+    const int32_t code = rm_conv_upfirdn(x, nx, h, nh, up, down, out, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(double));
+    mxFree(x);
+    mxFree(h);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_upfirdn_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    float *h = input(a[1], true, false);
+    const size_t nh = mxGetNumberOfElements(a[1]);
+    const size_t up = (size_t)scalar(a[2], true);
+    const size_t down = (size_t)scalar(a[3], true);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nout = 0;
+    (void)rm_conv_upfirdn_len_f32(nx, nh, up, down, &nout, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(h);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *out = buffer(nout, sizeof(float));
+    const int32_t code = rm_conv_upfirdn_f32(x, nx, h, nh, up, down, out, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(float));
+    mxFree(x);
+    mxFree(h);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_upfirdn_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_upfirdn_f32(a, failure)
+                  : vector_upfirdn(a, failure);
+}
+static mxArray *vector_upfirdn_u(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    double *h = input(a[1], false, false);
+    const size_t nh = mxGetNumberOfElements(a[1]);
+    const size_t up = (size_t)scalar(a[2], true);
+    const size_t down = (size_t)scalar(a[3], true);
+    double *std_dev = input(a[4], false, false);
+    const size_t nstd_dev = mxGetNumberOfElements(a[4]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nout = 0;
+    (void)rm_conv_upfirdn_len(nx, nh, up, down, &nout, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(h);
+        mxFree(std_dev);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *out = buffer(nout, sizeof(double));
+    double *out_std = buffer(nout, sizeof(double));
+    const int32_t code = rm_conv_upfirdn_u(x, nx, h, nh, up, down, std_dev, nstd_dev, out, nout, out_std, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(double));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, written * sizeof(double));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(x);
+    mxFree(h);
+    mxFree(std_dev);
+    mxFree(out);
+    mxFree(out_std);
+    return result;
+}
+static mxArray *vector_upfirdn_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    float *h = input(a[1], true, false);
+    const size_t nh = mxGetNumberOfElements(a[1]);
+    const size_t up = (size_t)scalar(a[2], true);
+    const size_t down = (size_t)scalar(a[3], true);
+    float *std_dev = input(a[4], true, false);
+    const size_t nstd_dev = mxGetNumberOfElements(a[4]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nout = 0;
+    (void)rm_conv_upfirdn_len_f32(nx, nh, up, down, &nout, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(h);
+        mxFree(std_dev);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *out = buffer(nout, sizeof(float));
+    float *out_std = buffer(nout, sizeof(float));
+    const int32_t code = rm_conv_upfirdn_u_f32(x, nx, h, nh, up, down, std_dev, nstd_dev, out, nout, out_std, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(float));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, written * sizeof(float));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(x);
+    mxFree(h);
+    mxFree(std_dev);
+    mxFree(out);
+    mxFree(out_std);
+    return result;
+}
+static mxArray *vector_upfirdn_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_upfirdn_u_f32(a, failure)
+                  : vector_upfirdn_u(a, failure);
+}
+static mxArray *vector_kaiser_lowpass(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t up = (size_t)scalar(a[0], true);
+    const size_t down = (size_t)scalar(a[1], true);
+    const size_t half_width = (size_t)scalar(a[2], true);
+    const double beta = real_scalar(a[3]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nh = 0;
+    (void)rm_conv_kaiser_filter_len(up, down, half_width, &nh, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *h = buffer(nh, sizeof(double));
+    const int32_t code = rm_conv_kaiser_lowpass(up, down, half_width, beta, h, nh, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), h, written * sizeof(double));
+    mxFree(h);
+    return result;
+}
+static mxArray *vector_kaiser_lowpass_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t up = (size_t)scalar(a[0], true);
+    const size_t down = (size_t)scalar(a[1], true);
+    const size_t half_width = (size_t)scalar(a[2], true);
+    const float beta = (float)real_scalar(a[3]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nh = 0;
+    (void)rm_conv_kaiser_filter_len_f32(up, down, half_width, &nh, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *h = buffer(nh, sizeof(float));
+    const int32_t code = rm_conv_kaiser_lowpass_f32(up, down, half_width, beta, h, nh, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), h, written * sizeof(float));
+    mxFree(h);
+    return result;
+}
+static mxArray *vector_kaiser_lowpass_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_kaiser_lowpass_f32(a, failure)
+                  : vector_kaiser_lowpass(a, failure);
+}
+static mxArray *vector_resample_poly(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t up = (size_t)scalar(a[1], true);
+    const size_t down = (size_t)scalar(a[2], true);
+    double *h = input(a[3], false, false);
+    const size_t nh = mxGetNumberOfElements(a[3]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nout = 0;
+    (void)rm_conv_resample_poly_len(nx, up, down, &nout, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(h);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *out = buffer(nout, sizeof(double));
+    const int32_t code = rm_conv_resample_poly(x, nx, up, down, h, nh, out, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(double));
+    mxFree(x);
+    mxFree(h);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_resample_poly_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t up = (size_t)scalar(a[1], true);
+    const size_t down = (size_t)scalar(a[2], true);
+    float *h = input(a[3], true, false);
+    const size_t nh = mxGetNumberOfElements(a[3]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nout = 0;
+    (void)rm_conv_resample_poly_len_f32(nx, up, down, &nout, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(h);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *out = buffer(nout, sizeof(float));
+    const int32_t code = rm_conv_resample_poly_f32(x, nx, up, down, h, nh, out, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(float));
+    mxFree(x);
+    mxFree(h);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_resample_poly_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_resample_poly_f32(a, failure)
+                  : vector_resample_poly(a, failure);
+}
+static mxArray *vector_resample_poly_u(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t up = (size_t)scalar(a[1], true);
+    const size_t down = (size_t)scalar(a[2], true);
+    double *h = input(a[3], false, false);
+    const size_t nh = mxGetNumberOfElements(a[3]);
+    double *std_dev = input(a[4], false, false);
+    const size_t nstd_dev = mxGetNumberOfElements(a[4]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nout = 0;
+    (void)rm_conv_resample_poly_len(nx, up, down, &nout, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(h);
+        mxFree(std_dev);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *out = buffer(nout, sizeof(double));
+    double *out_std = buffer(nout, sizeof(double));
+    const int32_t code = rm_conv_resample_poly_u(x, nx, up, down, h, nh, std_dev, nstd_dev, out, nout, out_std, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(double));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, written * sizeof(double));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(x);
+    mxFree(h);
+    mxFree(std_dev);
+    mxFree(out);
+    mxFree(out_std);
+    return result;
+}
+static mxArray *vector_resample_poly_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t up = (size_t)scalar(a[1], true);
+    const size_t down = (size_t)scalar(a[2], true);
+    float *h = input(a[3], true, false);
+    const size_t nh = mxGetNumberOfElements(a[3]);
+    float *std_dev = input(a[4], true, false);
+    const size_t nstd_dev = mxGetNumberOfElements(a[4]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nout = 0;
+    (void)rm_conv_resample_poly_len_f32(nx, up, down, &nout, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(h);
+        mxFree(std_dev);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *out = buffer(nout, sizeof(float));
+    float *out_std = buffer(nout, sizeof(float));
+    const int32_t code = rm_conv_resample_poly_u_f32(x, nx, up, down, h, nh, std_dev, nstd_dev, out, nout, out_std, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(float));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, written * sizeof(float));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(x);
+    mxFree(h);
+    mxFree(std_dev);
+    mxFree(out);
+    mxFree(out_std);
+    return result;
+}
+static mxArray *vector_resample_poly_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_resample_poly_u_f32(a, failure)
+                  : vector_resample_poly_u(a, failure);
+}
+static mxArray *vector_resample_poly_kaiser(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t up = (size_t)scalar(a[1], true);
+    const size_t down = (size_t)scalar(a[2], true);
+    const size_t half_width = (size_t)scalar(a[3], true);
+    const double beta = real_scalar(a[4]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nout = 0;
+    (void)rm_conv_resample_poly_len(nx, up, down, &nout, &detail);
+    size_t nfilter = 0;
+    (void)rm_conv_kaiser_filter_len(up, down, half_width, &nfilter, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *out = buffer(nout, sizeof(double));
+    double *filter = buffer(nfilter, sizeof(double));
+    const int32_t code = rm_conv_resample_poly_kaiser(x, nx, up, down, half_width, beta, out, nout, filter, nfilter, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "filter"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(double));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_filter = mxCreateNumericMatrix((mwSize)(code == 0 ? nfilter : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_filter), filter, (code == 0 ? nfilter : 0) * sizeof(double));
+    mxSetField(result, 0, "filter", result_filter);
+    mxFree(x);
+    mxFree(out);
+    mxFree(filter);
+    return result;
+}
+static mxArray *vector_resample_poly_kaiser_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t up = (size_t)scalar(a[1], true);
+    const size_t down = (size_t)scalar(a[2], true);
+    const size_t half_width = (size_t)scalar(a[3], true);
+    const float beta = (float)real_scalar(a[4]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nout = 0;
+    (void)rm_conv_resample_poly_len_f32(nx, up, down, &nout, &detail);
+    size_t nfilter = 0;
+    (void)rm_conv_kaiser_filter_len_f32(up, down, half_width, &nfilter, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *out = buffer(nout, sizeof(float));
+    float *filter = buffer(nfilter, sizeof(float));
+    const int32_t code = rm_conv_resample_poly_kaiser_f32(x, nx, up, down, half_width, beta, out, nout, filter, nfilter, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "filter"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(float));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_filter = mxCreateNumericMatrix((mwSize)(code == 0 ? nfilter : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_filter), filter, (code == 0 ? nfilter : 0) * sizeof(float));
+    mxSetField(result, 0, "filter", result_filter);
+    mxFree(x);
+    mxFree(out);
+    mxFree(filter);
+    return result;
+}
+static mxArray *vector_resample_poly_kaiser_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_resample_poly_kaiser_f32(a, failure)
+                  : vector_resample_poly_kaiser(a, failure);
+}
+static mxArray *vector_resample_fourier(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t nout = (size_t)scalar(a[1], true);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *out = buffer(nout, sizeof(double));
+    const int32_t code = rm_conv_resample_fourier(x, nx, out, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(double));
+    mxFree(x);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_resample_fourier_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t nout = (size_t)scalar(a[1], true);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *out = buffer(nout, sizeof(float));
+    const int32_t code = rm_conv_resample_fourier_f32(x, nx, out, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(float));
+    mxFree(x);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_resample_fourier_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_resample_fourier_f32(a, failure)
+                  : vector_resample_fourier(a, failure);
+}
+static mxArray *vector_resample_fourier_u(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t nout = (size_t)scalar(a[1], true);
+    double *std_dev = input(a[2], false, false);
+    const size_t nstd_dev = mxGetNumberOfElements(a[2]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(std_dev);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *out = buffer(nout, sizeof(double));
+    double *out_std = buffer(nout, sizeof(double));
+    const int32_t code = rm_conv_resample_fourier_u(x, nx, std_dev, nstd_dev, out, nout, out_std, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(double));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, written * sizeof(double));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(x);
+    mxFree(std_dev);
+    mxFree(out);
+    mxFree(out_std);
+    return result;
+}
+static mxArray *vector_resample_fourier_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t nout = (size_t)scalar(a[1], true);
+    float *std_dev = input(a[2], true, false);
+    const size_t nstd_dev = mxGetNumberOfElements(a[2]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(std_dev);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *out = buffer(nout, sizeof(float));
+    float *out_std = buffer(nout, sizeof(float));
+    const int32_t code = rm_conv_resample_fourier_u_f32(x, nx, std_dev, nstd_dev, out, nout, out_std, nout, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(float));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, written * sizeof(float));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(x);
+    mxFree(std_dev);
+    mxFree(out);
+    mxFree(out_std);
+    return result;
+}
+static mxArray *vector_resample_fourier_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_resample_fourier_u_f32(a, failure)
+                  : vector_resample_fourier_u(a, failure);
+}
+static mxArray *vector_savgol_coeffs_work_len(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t window = (size_t)scalar(a[0], true);
+    const size_t degree = (size_t)scalar(a[1], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_savgol_coeffs_work_len(window, degree, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_savgol_coeffs_work_len_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t window = (size_t)scalar(a[0], true);
+    const size_t degree = (size_t)scalar(a[1], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_savgol_coeffs_work_len_f32(window, degree, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_savgol_coeffs_work_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_savgol_coeffs_work_len_f32(a, failure)
+                  : vector_savgol_coeffs_work_len(a, failure);
+}
+static mxArray *vector_savgol_filter_work_len(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t window = (size_t)scalar(a[0], true);
+    const size_t degree = (size_t)scalar(a[1], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_savgol_filter_work_len(window, degree, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_savgol_filter_work_len_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t window = (size_t)scalar(a[0], true);
+    const size_t degree = (size_t)scalar(a[1], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_savgol_filter_work_len_f32(window, degree, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_savgol_filter_work_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_savgol_filter_work_len_f32(a, failure)
+                  : vector_savgol_filter_work_len(a, failure);
+}
+static mxArray *vector_gaussian_kernel_len(const mxArray **a, RmConvErrorDetail *failure) {
+    const double sigma = real_scalar(a[0]);
+    const double truncate = real_scalar(a[1]);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_gaussian_kernel_len(sigma, truncate, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_gaussian_kernel_len_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const float sigma = (float)real_scalar(a[0]);
+    const float truncate = (float)real_scalar(a[1]);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_gaussian_kernel_len_f32(sigma, truncate, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_gaussian_kernel_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_gaussian_kernel_len_f32(a, failure)
+                  : vector_gaussian_kernel_len(a, failure);
+}
+static mxArray *vector_savgol_coeffs(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t window = (size_t)scalar(a[0], true);
+    const size_t degree = (size_t)scalar(a[1], true);
+    const size_t deriv = (size_t)scalar(a[2], true);
+    const double delta = real_scalar(a[3]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nwork = 0;
+    (void)rm_conv_savgol_coeffs_work_len(window, degree, &nwork, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *coeffs = buffer(window, sizeof(double));
+    double *work = buffer(nwork, sizeof(double));
+    const int32_t code = rm_conv_savgol_coeffs(window, degree, deriv, delta, coeffs, window, work, nwork, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)(code == 0 ? window : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), coeffs, (code == 0 ? window : 0) * sizeof(double));
+    mxFree(coeffs);
+    mxFree(work);
+    return result;
+}
+static mxArray *vector_savgol_coeffs_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t window = (size_t)scalar(a[0], true);
+    const size_t degree = (size_t)scalar(a[1], true);
+    const size_t deriv = (size_t)scalar(a[2], true);
+    const float delta = (float)real_scalar(a[3]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nwork = 0;
+    (void)rm_conv_savgol_coeffs_work_len_f32(window, degree, &nwork, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *coeffs = buffer(window, sizeof(float));
+    double *work = buffer(nwork, sizeof(double));
+    const int32_t code = rm_conv_savgol_coeffs_f32(window, degree, deriv, delta, coeffs, window, work, nwork, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)(code == 0 ? window : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), coeffs, (code == 0 ? window : 0) * sizeof(float));
+    mxFree(coeffs);
+    mxFree(work);
+    return result;
+}
+static mxArray *vector_savgol_coeffs_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_savgol_coeffs_f32(a, failure)
+                  : vector_savgol_coeffs(a, failure);
+}
+static mxArray *vector_savgol_filter(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t window = (size_t)scalar(a[1], true);
+    const size_t degree = (size_t)scalar(a[2], true);
+    const size_t deriv = (size_t)scalar(a[3], true);
+    const double delta = real_scalar(a[4]);
+    const int32_t edge = (int32_t)scalar(a[5], false);
+    const double cval = real_scalar(a[6]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nwork = 0;
+    (void)rm_conv_savgol_filter_work_len(window, degree, &nwork, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *out = buffer(nx, sizeof(double));
+    double *work = buffer(nwork, sizeof(double));
+    const int32_t code = rm_conv_savgol_filter(x, nx, window, degree, deriv, delta, edge, cval, out, nx, work, nwork, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(double));
+    mxFree(x);
+    mxFree(out);
+    mxFree(work);
+    return result;
+}
+static mxArray *vector_savgol_filter_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t window = (size_t)scalar(a[1], true);
+    const size_t degree = (size_t)scalar(a[2], true);
+    const size_t deriv = (size_t)scalar(a[3], true);
+    const float delta = (float)real_scalar(a[4]);
+    const int32_t edge = (int32_t)scalar(a[5], false);
+    const float cval = (float)real_scalar(a[6]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nwork = 0;
+    (void)rm_conv_savgol_filter_work_len_f32(window, degree, &nwork, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *out = buffer(nx, sizeof(float));
+    double *work = buffer(nwork, sizeof(double));
+    const int32_t code = rm_conv_savgol_filter_f32(x, nx, window, degree, deriv, delta, edge, cval, out, nx, work, nwork, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(float));
+    mxFree(x);
+    mxFree(out);
+    mxFree(work);
+    return result;
+}
+static mxArray *vector_savgol_filter_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_savgol_filter_f32(a, failure)
+                  : vector_savgol_filter(a, failure);
+}
+static mxArray *vector_savgol_filter_u(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t window = (size_t)scalar(a[1], true);
+    const size_t degree = (size_t)scalar(a[2], true);
+    const size_t deriv = (size_t)scalar(a[3], true);
+    const double delta = real_scalar(a[4]);
+    const int32_t edge = (int32_t)scalar(a[5], false);
+    const double cval = real_scalar(a[6]);
+    double *std_dev = input(a[7], false, false);
+    const size_t nstd_dev = mxGetNumberOfElements(a[7]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nwork = 0;
+    (void)rm_conv_savgol_filter_work_len(window, degree, &nwork, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(std_dev);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *out = buffer(nx, sizeof(double));
+    double *out_std = buffer(nx, sizeof(double));
+    double *work = buffer(nwork, sizeof(double));
+    const int32_t code = rm_conv_savgol_filter_u(x, nx, window, degree, deriv, delta, edge, cval, std_dev, nstd_dev, out, nx, out_std, nx, work, nwork, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(double));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, written * sizeof(double));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(x);
+    mxFree(std_dev);
+    mxFree(out);
+    mxFree(out_std);
+    mxFree(work);
+    return result;
+}
+static mxArray *vector_savgol_filter_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const size_t window = (size_t)scalar(a[1], true);
+    const size_t degree = (size_t)scalar(a[2], true);
+    const size_t deriv = (size_t)scalar(a[3], true);
+    const float delta = (float)real_scalar(a[4]);
+    const int32_t edge = (int32_t)scalar(a[5], false);
+    const float cval = (float)real_scalar(a[6]);
+    float *std_dev = input(a[7], true, false);
+    const size_t nstd_dev = mxGetNumberOfElements(a[7]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nwork = 0;
+    (void)rm_conv_savgol_filter_work_len_f32(window, degree, &nwork, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(std_dev);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *out = buffer(nx, sizeof(float));
+    float *out_std = buffer(nx, sizeof(float));
+    double *work = buffer(nwork, sizeof(double));
+    const int32_t code = rm_conv_savgol_filter_u_f32(x, nx, window, degree, deriv, delta, edge, cval, std_dev, nstd_dev, out, nx, out_std, nx, work, nwork, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(float));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, written * sizeof(float));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(x);
+    mxFree(std_dev);
+    mxFree(out);
+    mxFree(out_std);
+    mxFree(work);
+    return result;
+}
+static mxArray *vector_savgol_filter_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_savgol_filter_u_f32(a, failure)
+                  : vector_savgol_filter_u(a, failure);
+}
+static mxArray *vector_gaussian_kernel(const mxArray **a, RmConvErrorDetail *failure) {
+    const double sigma = real_scalar(a[0]);
+    const size_t order = (size_t)scalar(a[1], true);
+    const double truncate = real_scalar(a[2]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nkernel = 0;
+    (void)rm_conv_gaussian_kernel_len(sigma, truncate, &nkernel, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *kernel = buffer(nkernel, sizeof(double));
+    const int32_t code = rm_conv_gaussian_kernel(sigma, order, truncate, kernel, nkernel, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), kernel, written * sizeof(double));
+    mxFree(kernel);
+    return result;
+}
+static mxArray *vector_gaussian_kernel_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const float sigma = (float)real_scalar(a[0]);
+    const size_t order = (size_t)scalar(a[1], true);
+    const float truncate = (float)real_scalar(a[2]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nkernel = 0;
+    (void)rm_conv_gaussian_kernel_len_f32(sigma, truncate, &nkernel, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *kernel = buffer(nkernel, sizeof(float));
+    const int32_t code = rm_conv_gaussian_kernel_f32(sigma, order, truncate, kernel, nkernel, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), kernel, written * sizeof(float));
+    mxFree(kernel);
+    return result;
+}
+static mxArray *vector_gaussian_kernel_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_gaussian_kernel_f32(a, failure)
+                  : vector_gaussian_kernel(a, failure);
+}
+static mxArray *vector_gaussian_filter_1d(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const double sigma = real_scalar(a[1]);
+    const size_t order = (size_t)scalar(a[2], true);
+    const double truncate = real_scalar(a[3]);
+    const int32_t edge = (int32_t)scalar(a[4], false);
+    const double cval = real_scalar(a[5]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nkernel = 0;
+    (void)rm_conv_gaussian_kernel_len(sigma, truncate, &nkernel, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *kernel = buffer(nkernel, sizeof(double));
+    double *out = buffer(nx, sizeof(double));
+    const int32_t code = rm_conv_gaussian_filter_1d(x, nx, sigma, order, truncate, edge, cval, kernel, nkernel, out, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(double));
+    mxFree(x);
+    mxFree(kernel);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_gaussian_filter_1d_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const float sigma = (float)real_scalar(a[1]);
+    const size_t order = (size_t)scalar(a[2], true);
+    const float truncate = (float)real_scalar(a[3]);
+    const int32_t edge = (int32_t)scalar(a[4], false);
+    const float cval = (float)real_scalar(a[5]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nkernel = 0;
+    (void)rm_conv_gaussian_kernel_len_f32(sigma, truncate, &nkernel, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *kernel = buffer(nkernel, sizeof(float));
+    float *out = buffer(nx, sizeof(float));
+    const int32_t code = rm_conv_gaussian_filter_1d_f32(x, nx, sigma, order, truncate, edge, cval, kernel, nkernel, out, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(float));
+    mxFree(x);
+    mxFree(kernel);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_gaussian_filter_1d_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_gaussian_filter_1d_f32(a, failure)
+                  : vector_gaussian_filter_1d(a, failure);
+}
+static mxArray *vector_gaussian_filter_1d_u(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const double sigma = real_scalar(a[1]);
+    const size_t order = (size_t)scalar(a[2], true);
+    const double truncate = real_scalar(a[3]);
+    const int32_t edge = (int32_t)scalar(a[4], false);
+    const double cval = real_scalar(a[5]);
+    double *std_dev = input(a[6], false, false);
+    const size_t nstd_dev = mxGetNumberOfElements(a[6]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nkernel = 0;
+    (void)rm_conv_gaussian_kernel_len(sigma, truncate, &nkernel, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(std_dev);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *kernel = buffer(nkernel, sizeof(double));
+    double *out = buffer(nx, sizeof(double));
+    double *out_std = buffer(nx, sizeof(double));
+    const int32_t code = rm_conv_gaussian_filter_1d_u(x, nx, sigma, order, truncate, edge, cval, std_dev, nstd_dev, kernel, nkernel, out, nx, out_std, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(double));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, written * sizeof(double));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(x);
+    mxFree(std_dev);
+    mxFree(kernel);
+    mxFree(out);
+    mxFree(out_std);
+    return result;
+}
+static mxArray *vector_gaussian_filter_1d_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    const float sigma = (float)real_scalar(a[1]);
+    const size_t order = (size_t)scalar(a[2], true);
+    const float truncate = (float)real_scalar(a[3]);
+    const int32_t edge = (int32_t)scalar(a[4], false);
+    const float cval = (float)real_scalar(a[5]);
+    float *std_dev = input(a[6], true, false);
+    const size_t nstd_dev = mxGetNumberOfElements(a[6]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nkernel = 0;
+    (void)rm_conv_gaussian_kernel_len_f32(sigma, truncate, &nkernel, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(std_dev);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *kernel = buffer(nkernel, sizeof(float));
+    float *out = buffer(nx, sizeof(float));
+    float *out_std = buffer(nx, sizeof(float));
+    const int32_t code = rm_conv_gaussian_filter_1d_u_f32(x, nx, sigma, order, truncate, edge, cval, std_dev, nstd_dev, kernel, nkernel, out, nx, out_std, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"values", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_values = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_values), out, written * sizeof(float));
+    mxSetField(result, 0, "values", result_values);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, written * sizeof(float));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(x);
+    mxFree(std_dev);
+    mxFree(kernel);
+    mxFree(out);
+    mxFree(out_std);
+    return result;
+}
+static mxArray *vector_gaussian_filter_1d_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_gaussian_filter_1d_u_f32(a, failure)
+                  : vector_gaussian_filter_1d_u(a, failure);
+}
+static mxArray *vector_gaussian_filter_2d(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    size_t *shape = input(a[1], false, true);
+    const size_t nshape = mxGetNumberOfElements(a[1]);
+    double *sigma = input(a[2], false, false);
+    const size_t nsigma = mxGetNumberOfElements(a[2]);
+    size_t *order = input(a[3], false, true);
+    const size_t norder = mxGetNumberOfElements(a[3]);
+    const double truncate = real_scalar(a[4]);
+    const int32_t edge = (int32_t)scalar(a[5], false);
+    const double cval = real_scalar(a[6]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (nshape != 2 || nsigma != 2 || norder != 2) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected 2 dimensions");
+    }
+    size_t nkernel = 0;
+    for (size_t i = 0; i < 2; ++i) {
+        size_t one = 0;
+        (void)rm_conv_gaussian_kernel_len(sigma[i], truncate, &one, &detail);
+        if (one > nkernel) { nkernel = one; }
+    }
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(shape);
+        mxFree(sigma);
+        mxFree(order);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *kernel = buffer(nkernel, sizeof(double));
+    double *work = buffer(nx, sizeof(double));
+    double *out = buffer(nx, sizeof(double));
+    const int32_t code = rm_conv_gaussian_filter_2d(x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nx, out, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(double));
+    mxFree(x);
+    mxFree(shape);
+    mxFree(sigma);
+    mxFree(order);
+    mxFree(kernel);
+    mxFree(work);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_gaussian_filter_2d_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    size_t *shape = input(a[1], false, true);
+    const size_t nshape = mxGetNumberOfElements(a[1]);
+    float *sigma = input(a[2], true, false);
+    const size_t nsigma = mxGetNumberOfElements(a[2]);
+    size_t *order = input(a[3], false, true);
+    const size_t norder = mxGetNumberOfElements(a[3]);
+    const float truncate = (float)real_scalar(a[4]);
+    const int32_t edge = (int32_t)scalar(a[5], false);
+    const float cval = (float)real_scalar(a[6]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (nshape != 2 || nsigma != 2 || norder != 2) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected 2 dimensions");
+    }
+    size_t nkernel = 0;
+    for (size_t i = 0; i < 2; ++i) {
+        size_t one = 0;
+        (void)rm_conv_gaussian_kernel_len_f32(sigma[i], truncate, &one, &detail);
+        if (one > nkernel) { nkernel = one; }
+    }
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(shape);
+        mxFree(sigma);
+        mxFree(order);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *kernel = buffer(nkernel, sizeof(float));
+    float *work = buffer(nx, sizeof(float));
+    float *out = buffer(nx, sizeof(float));
+    const int32_t code = rm_conv_gaussian_filter_2d_f32(x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nx, out, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(float));
+    mxFree(x);
+    mxFree(shape);
+    mxFree(sigma);
+    mxFree(order);
+    mxFree(kernel);
+    mxFree(work);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_gaussian_filter_2d_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_gaussian_filter_2d_f32(a, failure)
+                  : vector_gaussian_filter_2d(a, failure);
+}
+static mxArray *vector_gaussian_filter_3d(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    size_t *shape = input(a[1], false, true);
+    const size_t nshape = mxGetNumberOfElements(a[1]);
+    double *sigma = input(a[2], false, false);
+    const size_t nsigma = mxGetNumberOfElements(a[2]);
+    size_t *order = input(a[3], false, true);
+    const size_t norder = mxGetNumberOfElements(a[3]);
+    const double truncate = real_scalar(a[4]);
+    const int32_t edge = (int32_t)scalar(a[5], false);
+    const double cval = real_scalar(a[6]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (nshape != 3 || nsigma != 3 || norder != 3) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected 3 dimensions");
+    }
+    size_t nkernel = 0;
+    for (size_t i = 0; i < 3; ++i) {
+        size_t one = 0;
+        (void)rm_conv_gaussian_kernel_len(sigma[i], truncate, &one, &detail);
+        if (one > nkernel) { nkernel = one; }
+    }
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(shape);
+        mxFree(sigma);
+        mxFree(order);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *kernel = buffer(nkernel, sizeof(double));
+    double *work = buffer(nx, sizeof(double));
+    double *out = buffer(nx, sizeof(double));
+    const int32_t code = rm_conv_gaussian_filter_3d(x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nx, out, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(double));
+    mxFree(x);
+    mxFree(shape);
+    mxFree(sigma);
+    mxFree(order);
+    mxFree(kernel);
+    mxFree(work);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_gaussian_filter_3d_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    size_t *shape = input(a[1], false, true);
+    const size_t nshape = mxGetNumberOfElements(a[1]);
+    float *sigma = input(a[2], true, false);
+    const size_t nsigma = mxGetNumberOfElements(a[2]);
+    size_t *order = input(a[3], false, true);
+    const size_t norder = mxGetNumberOfElements(a[3]);
+    const float truncate = (float)real_scalar(a[4]);
+    const int32_t edge = (int32_t)scalar(a[5], false);
+    const float cval = (float)real_scalar(a[6]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (nshape != 3 || nsigma != 3 || norder != 3) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Expected 3 dimensions");
+    }
+    size_t nkernel = 0;
+    for (size_t i = 0; i < 3; ++i) {
+        size_t one = 0;
+        (void)rm_conv_gaussian_kernel_len_f32(sigma[i], truncate, &one, &detail);
+        if (one > nkernel) { nkernel = one; }
+    }
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(shape);
+        mxFree(sigma);
+        mxFree(order);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *kernel = buffer(nkernel, sizeof(float));
+    float *work = buffer(nx, sizeof(float));
+    float *out = buffer(nx, sizeof(float));
+    const int32_t code = rm_conv_gaussian_filter_3d_f32(x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nx, out, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result), out, written * sizeof(float));
+    mxFree(x);
+    mxFree(shape);
+    mxFree(sigma);
+    mxFree(order);
+    mxFree(kernel);
+    mxFree(work);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_gaussian_filter_3d_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_gaussian_filter_3d_f32(a, failure)
+                  : vector_gaussian_filter_3d(a, failure);
+}
 static int32_t call_exact_scratch_len(const double *a, bool single, double *out, RmConvErrorDetail *detail) {
     size_t value = 0;
     (void)single; int32_t code = rm_conv_exact_scratch_len((size_t)checked(a[0], true), (size_t)checked(a[1], true), &value, detail);
@@ -2930,6 +4200,28 @@ static const Entry entries[] = {
     {"circular_convolve_3d", 4, NULL, vector_circular_convolve_3d_dispatch},
     {"convolve_3d", 5, NULL, vector_convolve_3d_dispatch},
     {"convolve_3d_u", 7, NULL, vector_convolve_3d_u_dispatch},
+    {"upfirdn_len", 4, NULL, vector_upfirdn_len_dispatch},
+    {"resample_poly_len", 3, NULL, vector_resample_poly_len_dispatch},
+    {"kaiser_filter_len", 3, NULL, vector_kaiser_filter_len_dispatch},
+    {"upfirdn", 4, NULL, vector_upfirdn_dispatch},
+    {"upfirdn_u", 5, NULL, vector_upfirdn_u_dispatch},
+    {"kaiser_lowpass", 4, NULL, vector_kaiser_lowpass_dispatch},
+    {"resample_poly", 4, NULL, vector_resample_poly_dispatch},
+    {"resample_poly_u", 5, NULL, vector_resample_poly_u_dispatch},
+    {"resample_poly_kaiser", 5, NULL, vector_resample_poly_kaiser_dispatch},
+    {"resample_fourier", 2, NULL, vector_resample_fourier_dispatch},
+    {"resample_fourier_u", 3, NULL, vector_resample_fourier_u_dispatch},
+    {"savgol_coeffs_work_len", 2, NULL, vector_savgol_coeffs_work_len_dispatch},
+    {"savgol_filter_work_len", 2, NULL, vector_savgol_filter_work_len_dispatch},
+    {"gaussian_kernel_len", 2, NULL, vector_gaussian_kernel_len_dispatch},
+    {"savgol_coeffs", 4, NULL, vector_savgol_coeffs_dispatch},
+    {"savgol_filter", 7, NULL, vector_savgol_filter_dispatch},
+    {"savgol_filter_u", 8, NULL, vector_savgol_filter_u_dispatch},
+    {"gaussian_kernel", 3, NULL, vector_gaussian_kernel_dispatch},
+    {"gaussian_filter_1d", 6, NULL, vector_gaussian_filter_1d_dispatch},
+    {"gaussian_filter_1d_u", 7, NULL, vector_gaussian_filter_1d_u_dispatch},
+    {"gaussian_filter_2d", 7, NULL, vector_gaussian_filter_2d_dispatch},
+    {"gaussian_filter_3d", 7, NULL, vector_gaussian_filter_3d_dispatch},
     {"exact_scratch_len", 2, call_exact_scratch_len, NULL},
     {"convolve_exact", 2, NULL, vector_convolve_exact_dispatch},
 };

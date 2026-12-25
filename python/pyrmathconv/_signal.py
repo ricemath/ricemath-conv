@@ -224,7 +224,7 @@ def savgol_filter_work_len_impl(single: bool, window: int, degree: int) -> int:
 def savgol_coeffs_impl(
     single: bool, window: int, degree: int, deriv: int = 0, delta: float = 1.0
 ) -> list[float]:
-    """The Savitzky-Golay weights."""
+    """Return the Savitzky-Golay weights."""
     nwork = savgol_coeffs_work_len_impl(single, window, degree)
     coeffs, work = _buf(window, single), (ctypes.c_double * nwork)()
     written = _call(
@@ -311,7 +311,7 @@ def gaussian_kernel_len_impl(single: bool, sigma: float, truncate: float = 4.0) 
 def gaussian_kernel_impl(
     single: bool, sigma: float, order: int = 0, truncate: float = 4.0
 ) -> list[float]:
-    """The sampled Gaussian kernel, or its derivative of `order`."""
+    """Return the sampled Gaussian kernel, or its derivative of `order`."""
     count = gaussian_kernel_len_impl(single, sigma, truncate)
     kernel = _buf(count, single)
     written = _call(

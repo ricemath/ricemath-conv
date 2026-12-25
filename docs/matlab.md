@@ -132,6 +132,28 @@ invalid input mode: must be 0, 1 or 2
 | [`wiener_deconvolve`](#wiener_deconvolve) | Estimates a record before a known filter changed it. |
 | [`wiener_deconvolve_nsr`](#wiener_deconvolve_nsr) | Estimates a record before filtering with a different noise level for each frequency. |
 | [`wiener_scratch_len`](#wiener_scratch_len) | Tells you how much work space transform-based signal recovery needs. |
+| [`upfirdn_len`](#upfirdn_len) | Tells you how many samples `upfirdn` writes. |
+| [`upfirdn`](#upfirdn) | Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own. |
+| [`upfirdn_u`](#upfirdn_u) | Does the same as `upfirdn` and also gives the uncertainty of each output. |
+| [`resample_poly_len`](#resample_poly_len) | Tells you how many samples the polyphase resampler writes. |
+| [`kaiser_filter_len`](#kaiser_filter_len) | Tells you how many taps the designed low-pass filter has. |
+| [`kaiser_lowpass`](#kaiser_lowpass) | Designs the low-pass filter that `resample_poly_kaiser` uses. |
+| [`resample_poly`](#resample_poly) | Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0. |
+| [`resample_poly_u`](#resample_poly_u) | Does the same as `resample_poly` and also gives the uncertainty of each output. |
+| [`resample_poly_kaiser`](#resample_poly_kaiser) | Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call. |
+| [`resample_fourier`](#resample_fourier) | Resamples a periodic signal to a new length. |
+| [`resample_fourier_u`](#resample_fourier_u) | Does the same as `resample_fourier` and also gives the uncertainty of each output. |
+| [`savgol_coeffs_work_len`](#savgol_coeffs_work_len) | Tells you how many `f64` work values `savgol_coeffs` needs. |
+| [`savgol_filter_work_len`](#savgol_filter_work_len) | Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need. |
+| [`savgol_coeffs`](#savgol_coeffs) | Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative. |
+| [`savgol_filter`](#savgol_filter) | Smooths a signal, or takes its derivative, and keeps the height and width of peaks. |
+| [`savgol_filter_u`](#savgol_filter_u) | Does the same as `savgol_filter` and also gives the uncertainty of each output. |
+| [`gaussian_kernel_len`](#gaussian_kernel_len) | Tells you how many taps a Gaussian kernel has. |
+| [`gaussian_kernel`](#gaussian_kernel) | Gives the sampled Gaussian kernel or its first or second derivative. |
+| [`gaussian_filter_1d`](#gaussian_filter_1d) | Blurs a signal with a Gaussian, or takes its smoothed derivative. |
+| [`gaussian_filter_1d_u`](#gaussian_filter_1d_u) | Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output. |
+| [`gaussian_filter_2d`](#gaussian_filter_2d) | Blurs an image with a Gaussian, or takes a smoothed derivative along one axis. |
+| [`gaussian_filter_3d`](#gaussian_filter_3d) | Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis. |
 
 ### `choose_method`
 
@@ -1197,6 +1219,695 @@ Printed:
 - **Method:** It counts two transform buffers and rotation factors.
 
 Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
+
+<!-- resampling-and-smoothing -->
+
+### upfirdn_len
+
+- **In plain words:** Tells you how many samples `upfirdn` writes.
+
+- **Call:** `ricemath.conv.upfirdn_len(nx, nh, up, down)`
+
+  Two-output form: `[result, err] = ricemath.conv.upfirdn_len(nx, nh, up, down)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | whole number | samples | signal length. | see the C header `capi/include/ricemath_conv.h`. |
+| `nh` | whole number | samples | filter length. | see the C header `capi/include/ricemath_conv.h`. |
+| `up` | whole number | none | up-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `down` | whole number | none | down-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A whole number: the length to use for the buffer or the output.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+fprintf('%d\n', ricemath.conv.upfirdn_len(4, 3, 2, 3));
+```
+
+Printed:
+
+```text
+3
+```
+
+### upfirdn
+
+- **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
+- **Call:** `ricemath.conv.upfirdn(x, h, up, down)`
+
+  Two-output form: `[result, err] = ricemath.conv.upfirdn(x, h, up, down)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `h` | real vector | none | filter taps. | see the C header `capi/include/ricemath_conv.h`. |
+| `up` | whole number | none | up-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `down` | whole number | none | down-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A column vector. It is `double`; if any numeric input is `single`, it is `single`.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.upfirdn([1; 2], [1; 1], 2, 1);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[1 1 2 2]
+```
+
+### upfirdn_u
+
+- **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
+- **Call:** `ricemath.conv.upfirdn_u(x, h, up, down, std_dev)`
+
+  Two-output form: `[result, err] = ricemath.conv.upfirdn_u(x, h, up, down, std_dev)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `h` | real vector | none | filter taps. | see the C header `capi/include/ricemath_conv.h`. |
+| `up` | whole number | none | up-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `down` | whole number | none | down-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_dev` | real scalar or vector | sample unit | standard uncertainty of each sample; one value or one per sample. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with `values` and `std_dev`, both column vectors. The sample errors are independent.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+r = ricemath.conv.upfirdn([1; 2], [1; 1], 2, 1, 0.5);
+fprintf('%s\n', mat2str(r.std_dev.', 12));
+```
+
+Printed:
+
+```text
+[0.5 0.5 0.5 0.5]
+```
+
+### resample_poly_len
+
+- **In plain words:** Tells you how many samples the polyphase resampler writes.
+
+- **Call:** `ricemath.conv.resample_poly_len(nx, up, down)`
+
+  Two-output form: `[result, err] = ricemath.conv.resample_poly_len(nx, up, down)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | whole number | samples | signal length. | see the C header `capi/include/ricemath_conv.h`. |
+| `up` | whole number | none | up-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `down` | whole number | none | down-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A whole number: the length to use for the buffer or the output.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+fprintf('%d\n', ricemath.conv.resample_poly_len(10, 3, 2));
+```
+
+Printed:
+
+```text
+15
+```
+
+### kaiser_filter_len
+
+- **In plain words:** Tells you how many taps the designed low-pass filter has.
+
+- **Call:** `ricemath.conv.kaiser_filter_len(up, down, half_width)`
+
+  Two-output form: `[result, err] = ricemath.conv.kaiser_filter_len(up, down, half_width)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `up` | whole number | none | up-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `down` | whole number | none | down-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `half_width` | whole number | none | filter half width in units of the larger of up and down. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A whole number: the length to use for the buffer or the output.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+fprintf('%d\n', ricemath.conv.kaiser_filter_len(1, 1, 2));
+```
+
+Printed:
+
+```text
+5
+```
+
+### kaiser_lowpass
+
+- **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
+- **Call:** `ricemath.conv.kaiser_lowpass(up, down, half_width, beta)`
+
+  Two-output form: `[result, err] = ricemath.conv.kaiser_lowpass(up, down, half_width, beta)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `up` | whole number | none | up-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `down` | whole number | none | down-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `half_width` | whole number | none | filter half width in units of the larger of up and down. | see the C header `capi/include/ricemath_conv.h`. |
+| `beta` | real scalar | none | Kaiser window shape, 0 to 100. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A column vector. It is `double`; if any numeric input is `single`, it is `single`.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+h = ricemath.conv.kaiser_lowpass(1, 1, 2, 5);
+fprintf('%s\n', mat2str(h.', 12));
+```
+
+Printed:
+
+```text
+[0 0 1 0 0]
+```
+
+### resample_poly
+
+- **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
+- **Call:** `ricemath.conv.resample_poly(x, up, down, h)`
+
+  Two-output form: `[result, err] = ricemath.conv.resample_poly(x, up, down, h)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `up` | whole number | none | up-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `down` | whole number | none | down-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `h` | real vector | none | filter taps. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A column vector. It is `double`; if any numeric input is `single`, it is `single`.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.resample_poly([1; 2; 3; 4], 1, 1, 1);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[1 2 3 4]
+```
+
+### resample_poly_u
+
+- **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
+- **Call:** `ricemath.conv.resample_poly_u(x, up, down, h, std_dev)`
+
+  Two-output form: `[result, err] = ricemath.conv.resample_poly_u(x, up, down, h, std_dev)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `up` | whole number | none | up-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `down` | whole number | none | down-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `h` | real vector | none | filter taps. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_dev` | real scalar or vector | sample unit | standard uncertainty of each sample; one value or one per sample. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with `values` and `std_dev`, both column vectors. The sample errors are independent.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+r = ricemath.conv.resample_poly([1; 2; 3; 4], 1, 1, 1, 0.5);
+fprintf('%s\n', mat2str(r.std_dev.', 12));
+```
+
+Printed:
+
+```text
+[0.5 0.5 0.5 0.5]
+```
+
+### resample_poly_kaiser
+
+- **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
+- **Call:** `ricemath.conv.resample_poly_kaiser(x, up, down, half_width, beta)`
+
+  Two-output form: `[result, err] = ricemath.conv.resample_poly_kaiser(x, up, down, half_width, beta)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `up` | whole number | none | up-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `down` | whole number | none | down-sampling factor, at least 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `half_width` | whole number | none | filter half width in units of the larger of up and down. | see the C header `capi/include/ricemath_conv.h`. |
+| `beta` | real scalar | none | Kaiser window shape, 0 to 100. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with `values` (the resampled column vector) and `filter` (the designed filter taps).
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+r = ricemath.conv.resample_poly_kaiser(ones(8, 1), 1, 1, 2, 5);
+fprintf('%d %d\n', numel(r.values), numel(r.filter));
+```
+
+Printed:
+
+```text
+8 5
+```
+
+### resample_fourier
+
+- **In plain words:** Resamples a periodic signal to a new length.
+
+- **Call:** `ricemath.conv.resample_fourier(x, nout)`
+
+  Two-output form: `[result, err] = ricemath.conv.resample_fourier(x, nout)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `nout` | whole number | samples | number of output samples. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A column vector. It is `double`; if any numeric input is `single`, it is `single`.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.resample_fourier([1; 2; 3; 4], 4);
+fprintf('%s\n', mat2str(y.', 12));
+```
+
+Printed:
+
+```text
+[1 2 3 4]
+```
+
+### resample_fourier_u
+
+- **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
+- **Call:** `ricemath.conv.resample_fourier_u(x, nout, std_dev)`
+
+  Two-output form: `[result, err] = ricemath.conv.resample_fourier_u(x, nout, std_dev)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `nout` | whole number | samples | number of output samples. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_dev` | real scalar or vector | sample unit | standard uncertainty of each sample; one value or one per sample. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with `values` and `std_dev`, both column vectors. The sample errors are independent.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+r = ricemath.conv.resample_fourier([1; 2; 3; 4], 4, 0.5);
+fprintf('%d\n', numel(r.std_dev));
+```
+
+Printed:
+
+```text
+4
+```
+
+### savgol_coeffs_work_len
+
+- **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
+
+- **Call:** `ricemath.conv.savgol_coeffs_work_len(window, degree)`
+
+  Two-output form: `[result, err] = ricemath.conv.savgol_coeffs_work_len(window, degree)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window` | whole number | samples | odd window length. | see the C header `capi/include/ricemath_conv.h`. |
+| `degree` | whole number | none | polynomial degree, below window. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A whole number: the length to use for the buffer or the output.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+fprintf('%d\n', ricemath.conv.savgol_coeffs_work_len(5, 2) > 0);
+```
+
+Printed:
+
+```text
+1
+```
+
+### savgol_filter_work_len
+
+- **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
+
+- **Call:** `ricemath.conv.savgol_filter_work_len(window, degree)`
+
+  Two-output form: `[result, err] = ricemath.conv.savgol_filter_work_len(window, degree)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window` | whole number | samples | odd window length. | see the C header `capi/include/ricemath_conv.h`. |
+| `degree` | whole number | none | polynomial degree, below window. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A whole number: the length to use for the buffer or the output.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+fprintf('%d\n', ricemath.conv.savgol_filter_work_len(5, 2) > 0);
+```
+
+Printed:
+
+```text
+1
+```
+
+### savgol_coeffs
+
+- **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
+- **Call:** `ricemath.conv.savgol_coeffs(window, degree, deriv, delta)`
+
+  Two-output form: `[result, err] = ricemath.conv.savgol_coeffs(window, degree, deriv, delta)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window` | whole number | samples | odd window length. | see the C header `capi/include/ricemath_conv.h`. |
+| `degree` | whole number | none | polynomial degree, below window. | see the C header `capi/include/ricemath_conv.h`. |
+| `deriv` | whole number | none | derivative order, at most degree. | see the C header `capi/include/ricemath_conv.h`. |
+| `delta` | real scalar | sample spacing | spacing of the samples. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A column vector. It is `double`; if any numeric input is `single`, it is `single`.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+c = ricemath.conv.savgol_coeffs(5, 2, 0, 1);
+fprintf('%s\n', mat2str(c.', 4));
+```
+
+Printed:
+
+```text
+[-0.08571 0.3429 0.4857 0.3429 -0.08571]
+```
+
+### savgol_filter
+
+- **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
+- **Call:** `ricemath.conv.savgol_filter(x, window, degree, deriv, delta, edge, cval)`
+
+  Two-output form: `[result, err] = ricemath.conv.savgol_filter(x, window, degree, deriv, delta, edge, cval)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `window` | whole number | samples | odd window length. | see the C header `capi/include/ricemath_conv.h`. |
+| `degree` | whole number | none | polynomial degree, below window. | see the C header `capi/include/ricemath_conv.h`. |
+| `deriv` | whole number | none | derivative order, at most degree. | see the C header `capi/include/ricemath_conv.h`. |
+| `delta` | real scalar | sample spacing | spacing of the samples. | see the C header `capi/include/ricemath_conv.h`. |
+| `edge` | whole number | none | edge rule: 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial (`savgol_filter` only). | see the C header `capi/include/ricemath_conv.h`. |
+| `cval` | real scalar | sample unit | value used by the constant edge rule. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A column vector. It is `double`; if any numeric input is `single`, it is `single`.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.savgol_filter((1:7).', 5, 2, 0, 1, 0, 0);
+fprintf('%s\n', mat2str(round(y.' * 1e9) / 1e9));
+```
+
+Printed:
+
+```text
+[1.085714286 1.914285714 3 4 5 6.085714286 6.914285714]
+```
+
+### savgol_filter_u
+
+- **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
+- **Call:** `ricemath.conv.savgol_filter_u(x, window, degree, deriv, delta, edge, cval, std_dev)`
+
+  Two-output form: `[result, err] = ricemath.conv.savgol_filter_u(x, window, degree, deriv, delta, edge, cval, std_dev)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `window` | whole number | samples | odd window length. | see the C header `capi/include/ricemath_conv.h`. |
+| `degree` | whole number | none | polynomial degree, below window. | see the C header `capi/include/ricemath_conv.h`. |
+| `deriv` | whole number | none | derivative order, at most degree. | see the C header `capi/include/ricemath_conv.h`. |
+| `delta` | real scalar | sample spacing | spacing of the samples. | see the C header `capi/include/ricemath_conv.h`. |
+| `edge` | whole number | none | edge rule: 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial (`savgol_filter` only). | see the C header `capi/include/ricemath_conv.h`. |
+| `cval` | real scalar | sample unit | value used by the constant edge rule. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_dev` | real scalar or vector | sample unit | standard uncertainty of each sample; one value or one per sample. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with `values` and `std_dev`, both column vectors. The sample errors are independent.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+r = ricemath.conv.savgol_filter((1:7).', 5, 2, 0, 1, 0, 0, 0.1);
+fprintf('%d\n', numel(r.std_dev));
+```
+
+Printed:
+
+```text
+7
+```
+
+### gaussian_kernel_len
+
+- **In plain words:** Tells you how many taps a Gaussian kernel has.
+
+- **Call:** `ricemath.conv.gaussian_kernel_len(sigma, truncate)`
+
+  Two-output form: `[result, err] = ricemath.conv.gaussian_kernel_len(sigma, truncate)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma` | real scalar or vector | samples | Gaussian width; one value per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `truncate` | real scalar | sigma | kernel radius in widths of sigma. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A whole number: the length to use for the buffer or the output.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+fprintf('%d\n', ricemath.conv.gaussian_kernel_len(1, 4));
+```
+
+Printed:
+
+```text
+9
+```
+
+### gaussian_kernel
+
+- **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
+- **Call:** `ricemath.conv.gaussian_kernel(sigma, order, truncate)`
+
+  Two-output form: `[result, err] = ricemath.conv.gaussian_kernel(sigma, order, truncate)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma` | real scalar or vector | samples | Gaussian width; one value per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `order` | whole number or vector | none | derivative order of the Gaussian; one per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `truncate` | real scalar | sigma | kernel radius in widths of sigma. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A column vector. It is `double`; if any numeric input is `single`, it is `single`.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+k = ricemath.conv.gaussian_kernel(1, 0, 4);
+fprintf('%.9f\n', sum(k));
+```
+
+Printed:
+
+```text
+1.000000000
+```
+
+### gaussian_filter_1d
+
+- **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
+- **Call:** `ricemath.conv.gaussian_filter_1d(x, sigma, order, truncate, edge, cval)`
+
+  Two-output form: `[result, err] = ricemath.conv.gaussian_filter_1d(x, sigma, order, truncate, edge, cval)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `sigma` | real scalar or vector | samples | Gaussian width; one value per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `order` | whole number or vector | none | derivative order of the Gaussian; one per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `truncate` | real scalar | sigma | kernel radius in widths of sigma. | see the C header `capi/include/ricemath_conv.h`. |
+| `edge` | whole number | none | edge rule: 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial (`savgol_filter` only). | see the C header `capi/include/ricemath_conv.h`. |
+| `cval` | real scalar | sample unit | value used by the constant edge rule. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A column vector. It is `double`; if any numeric input is `single`, it is `single`.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.gaussian_filter_1d(ones(6, 1), 1, 0, 4, 0, 0);
+fprintf('%d\n', max(abs(y - 1)) < 1e-12);
+```
+
+Printed:
+
+```text
+1
+```
+
+### gaussian_filter_1d_u
+
+- **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
+- **Call:** `ricemath.conv.gaussian_filter_1d_u(x, sigma, order, truncate, edge, cval, std_dev)`
+
+  Two-output form: `[result, err] = ricemath.conv.gaussian_filter_1d_u(x, sigma, order, truncate, edge, cval, std_dev)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `sigma` | real scalar or vector | samples | Gaussian width; one value per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `order` | whole number or vector | none | derivative order of the Gaussian; one per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `truncate` | real scalar | sigma | kernel radius in widths of sigma. | see the C header `capi/include/ricemath_conv.h`. |
+| `edge` | whole number | none | edge rule: 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial (`savgol_filter` only). | see the C header `capi/include/ricemath_conv.h`. |
+| `cval` | real scalar | sample unit | value used by the constant edge rule. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_dev` | real scalar or vector | sample unit | standard uncertainty of each sample; one value or one per sample. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with `values` and `std_dev`, both column vectors. The sample errors are independent.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+r = ricemath.conv.gaussian_filter_1d(ones(6, 1), 1, 0, 4, 0, 0, 0.1);
+fprintf('%d\n', numel(r.std_dev));
+```
+
+Printed:
+
+```text
+6
+```
+
+### gaussian_filter_2d
+
+- **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
+- **Call:** `ricemath.conv.gaussian_filter_2d(x, shape, sigma, order, truncate, edge, cval)`
+
+  Two-output form: `[result, err] = ricemath.conv.gaussian_filter_2d(x, shape, sigma, order, truncate, edge, cval)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `shape` | vector of whole numbers | samples | grid size per axis, row-major, as many as there are axes. | see the C header `capi/include/ricemath_conv.h`. |
+| `sigma` | real scalar or vector | samples | Gaussian width; one value per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `order` | whole number or vector | none | derivative order of the Gaussian; one per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `truncate` | real scalar | sigma | kernel radius in widths of sigma. | see the C header `capi/include/ricemath_conv.h`. |
+| `edge` | whole number | none | edge rule: 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial (`savgol_filter` only). | see the C header `capi/include/ricemath_conv.h`. |
+| `cval` | real scalar | sample unit | value used by the constant edge rule. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A column vector. It is `double`; if any numeric input is `single`, it is `single`.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.gaussian_filter_2d(ones(20, 1), [4; 5], [1; 1.5], [0; 0], 3, 0, 0);
+fprintf('%d\n', max(abs(y - 1)) < 1e-12);
+```
+
+Printed:
+
+```text
+1
+```
+
+### gaussian_filter_3d
+
+- **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
+- **Call:** `ricemath.conv.gaussian_filter_3d(x, shape, sigma, order, truncate, edge, cval)`
+
+  Two-output form: `[result, err] = ricemath.conv.gaussian_filter_3d(x, shape, sigma, order, truncate, edge, cval)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | sample unit | the signal. | see the C header `capi/include/ricemath_conv.h`. |
+| `shape` | vector of whole numbers | samples | grid size per axis, row-major, as many as there are axes. | see the C header `capi/include/ricemath_conv.h`. |
+| `sigma` | real scalar or vector | samples | Gaussian width; one value per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `order` | whole number or vector | none | derivative order of the Gaussian; one per axis for 2-D and 3-D. | see the C header `capi/include/ricemath_conv.h`. |
+| `truncate` | real scalar | sigma | kernel radius in widths of sigma. | see the C header `capi/include/ricemath_conv.h`. |
+| `edge` | whole number | none | edge rule: 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial (`savgol_filter` only). | see the C header `capi/include/ricemath_conv.h`. |
+| `cval` | real scalar | sample unit | value used by the constant edge rule. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A column vector. It is `double`; if any numeric input is `single`, it is `single`.
+- **Errors:** An argument that is not valid (for example `up` or `down` is 0, a length is 0, or `sigma` is negative) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+y = ricemath.conv.gaussian_filter_3d(ones(8, 1), [2; 2; 2], [1; 1; 1], [0; 0; 0], 3, 0, 0);
+fprintf('%d\n', max(abs(y - 1)) < 1e-12);
+```
+
+Printed:
+
+```text
+1
+```
+
+<!-- /resampling-and-smoothing -->
 
 ## Errors
 

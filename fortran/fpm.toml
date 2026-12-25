@@ -12,3 +12,8 @@ auto-examples = false
 
 [library]
 source-dir = "src"
+
+[[example]]
+name = "resample"
+source-dir = "examples"
+main = "resample.f90"
