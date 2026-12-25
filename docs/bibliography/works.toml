@@ -1,0 +1,34 @@
+[oppenheim]
+kind = "book"
+authors = ["Oppenheim", "Schafer"]
+title = "Discrete-Time Signal Processing"
+publisher = "Pearson"
+checked = "no"
+
+[cooley1965]
+kind = "paper"
+authors = ["Cooley", "Tukey"]
+title = "An algorithm for the machine calculation of complex Fourier series"
+year = 1965
+container = "Mathematics of Computation"
+checked = "no"
+
+[higham]
+kind = "book"
+authors = ["Higham"]
+title = "Accuracy and Stability of Numerical Algorithms"
+publisher = "SIAM"
+checked = "no"
+
+[scipy-signal-docs]
+kind = "web"
+authors = ["SciPy developers"]
+title = "scipy.signal.convolve, documented output modes full, same and valid"
+container = "SciPy documentation"
+checked = "no"
+
+[hansen-lcurve]
+kind = "book"
+authors = ["Hansen"]
+title = "Textbook on discrete inverse problems (L-curve choice of the regularization strength)"
+checked = "no"

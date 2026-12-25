@@ -86,6 +86,11 @@ fn run<S: Sample>(x: &[S], k: &[S], out: &mut [S], correlate: bool) -> Result<us
 /// assert_eq!(circular_convolve(&[2.0, 4.0, 8.0], &[0.0, 1.0], &mut out), Ok(3));
 /// assert_eq!(out.map(f64::to_bits), [8.0_f64, 2.0, 4.0].map(f64::to_bits));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/circular.md#circular_convolve`.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn circular_convolve<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<usize, Error> {
     run(x, k, out, false)
 }
@@ -119,6 +124,11 @@ pub fn circular_convolve<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<u
 /// assert_eq!(circular_correlate(&[2.0, 4.0, 8.0], &[0.0, 1.0], &mut out), Ok(3));
 /// assert_eq!(out.map(f32::to_bits), [4.0_f32, 8.0, 2.0].map(f32::to_bits));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/circular.md#circular_correlate`.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn circular_correlate<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<usize, Error> {
     run(x, k, out, true)
 }
@@ -180,6 +190,11 @@ fn run_2d<S: Sample>(
 /// use ricemath_conv::circular::circular_convolve_2d;
 /// assert_eq!(circular_convolve_2d(&[1.0_f64; 4], 2, &[2.0], 1, &mut [0.0; 4]), Ok(4));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/circular.md#circular_convolve_2d`.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn circular_convolve_2d<S: Sample>(
     x: &[S],
     rows: usize,
@@ -206,6 +221,11 @@ pub fn circular_convolve_2d<S: Sample>(
 /// use ricemath_conv::circular::circular_correlate_2d;
 /// assert_eq!(circular_correlate_2d(&[1.0_f32; 4], 2, &[2.0], 1, &mut [0.0; 4]), Ok(4));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/circular.md#circular_correlate_2d`.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn circular_correlate_2d<S: Sample>(
     x: &[S],
     rows: usize,
