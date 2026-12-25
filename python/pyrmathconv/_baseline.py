@@ -5,17 +5,35 @@ from __future__ import annotations
 
 import ctypes
 import dataclasses
+import inspect
 import math
 from typing import TYPE_CHECKING, Any
 
 from pyrmathconv import _native
 from pyrmathconv._errors import check
-from pyrmathconv._signal import _array, _buf, _num, _o, _pair, _sample, _v, _z
+from pyrmathconv import _signal
+from pyrmathconv._signal import _o, _sample, _z
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
 MAX_PEAKS = 512
+
+
+def _array(values: Sequence[float], single: bool) -> ctypes.Array[Any]:
+    return _signal._array(values, single=single)
+
+
+def _buf(count: int, single: bool) -> ctypes.Array[Any]:
+    return _signal._buf(count, single=single)
+
+
+def _num(value: float, single: bool) -> ctypes.c_float | ctypes.c_double:
+    return _signal._num(value, single=single)
+
+
+def _v(values: Sequence[float], single: bool) -> list[Any]:
+    return _signal._v(values, single=single)
 
 
 # Field name and kind ("i" index in samples, "r" real) of one peak; positions and widths are in x units,
@@ -375,6 +393,22 @@ _IMPLS = (
     peak_snr_impl,
     peak_snr_u_impl,
 )
+
+def _pair(impl: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
+    """Drop the leading `single` argument of an implementation and fix it."""
+    name = impl.__name__.removesuffix("_impl") + ("_f32" if single else "")
+
+    def call(*args: object, **named: object) -> object:
+        return impl(single, *args, **named)
+
+    sig = inspect.signature(impl)
+    call.__dict__["__signature__"] = sig.replace(
+        parameters=[v for k, v in sig.parameters.items() if k != "single"]
+    )
+    call.__name__ = name
+    call.__doc__ = impl.__doc__
+    return call
+
 
 BASELINE: dict[str, Callable[..., Any]] = {}
 for _impl in _IMPLS:
