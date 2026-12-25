@@ -148,7 +148,7 @@ one-row.
     perform call-it
     if bad = 1
         add 1 to fails
-        display "FAIL " fn " rc " RM-STATUS " written " written
+        display "FAIL " fn " rc " RM-STATUS " written " written " " function trim(RM-DETAIL-FIELD) ": " function trim(RM-DETAIL-REASON)
     end-if.
 point-all.
     set RM-x to address of xs
@@ -186,10 +186,10 @@ call-it.
         move 1 to j
         perform check-one
     when "baseline_asls"
-        perform asls
+        perform do-asls
     when "baseline_blank"
     when "baseline_blank_u"
-        perform blank
+        perform do-blank
     when "find_peaks_work_len"
         compute RM-n = pv(1)
         set RM-out to address of written
@@ -199,20 +199,20 @@ call-it.
         move 1 to j
         perform check-one
     when "find_peaks"
-        perform peaks
+        perform do-peaks
     when "peak_area"
     when "peak_area_baseline"
     when "peak_area_u"
     when "peak_area_baseline_u"
-        perform area
+        perform do-area
     when "peak_resolution"
     when "peak_resolution_u"
-        perform resolution
+        perform do-resolution
     when "noise_std"
-        perform noise
+        perform do-noise
     when "peak_snr"
     when "peak_snr_u"
-        perform snr
+        perform do-snr
     when other
         move 1 to bad
     end-evaluate.
@@ -229,7 +229,7 @@ two-ranges.
         move bv(j) to got
         perform check-one
     end-perform.
-asls.
+do-asls.
     *> x is empty in the asls rows: the curve is the y list; the work length is 6 n.
     set RM-y to address of ys
     move pv(1) to RM-lambda
@@ -243,7 +243,7 @@ asls.
         move bv(j) to got
         perform check-one
     end-perform.
-blank.
+do-blank.
     *> The blank is the x list; baseline_blank compares the corrected values and
     *> baseline_blank_u compares the standard uncertainties.
     set RM-blank to address of xs
@@ -269,7 +269,7 @@ blank.
             perform check-one
         end-perform
     end-if.
-peaks.
+do-peaks.
     perform varying i from 1 by 1 until i > 5
         move nan-d to lv(i)
     end-perform
@@ -326,7 +326,7 @@ check-peak.
     add 1 to j
     move pk-right-x(i) to got
     perform check-one.
-area.
+do-area.
     move pv(1) to RM-lo
     move pv(2) to RM-hi
     set RM-std-y to address of std-one
@@ -352,7 +352,7 @@ area.
         move 2 to j
         perform check-one
     end-if.
-resolution.
+do-resolution.
     move 0 to pk-index(1) pk-index(2)
     move pv(1) to pk-position(1)
     move pv(2) to pk-width(1)
@@ -381,13 +381,13 @@ resolution.
         move 2 to j
         perform check-one
     end-if.
-noise.
+do-noise.
     perform rm-conv-noise-std
     perform check-status
     move val-d to got
     move 1 to j
     perform check-one.
-snr.
+do-snr.
     move 0 to pk-index(1)
     move pv(1) to pk-prominence(1)
     set RM-peak to address of pk(1)
