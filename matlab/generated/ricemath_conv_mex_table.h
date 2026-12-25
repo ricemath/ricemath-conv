@@ -2833,7 +2833,6 @@ static mxArray *vector_upfirdn_len(const mxArray **a, RmConvErrorDetail *failure
     const size_t up = (size_t)scalar(a[2], true);
     const size_t down = (size_t)scalar(a[3], true);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_upfirdn_len(nx, nh, up, down, &value, &detail);
     if (detail.code != 0) {
@@ -2848,7 +2847,6 @@ static mxArray *vector_upfirdn_len_f32(const mxArray **a, RmConvErrorDetail *fai
     const size_t up = (size_t)scalar(a[2], true);
     const size_t down = (size_t)scalar(a[3], true);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_upfirdn_len_f32(nx, nh, up, down, &value, &detail);
     if (detail.code != 0) {
@@ -2865,7 +2863,6 @@ static mxArray *vector_resample_poly_len(const mxArray **a, RmConvErrorDetail *f
     const size_t up = (size_t)scalar(a[1], true);
     const size_t down = (size_t)scalar(a[2], true);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_resample_poly_len(nx, up, down, &value, &detail);
     if (detail.code != 0) {
@@ -2879,7 +2876,6 @@ static mxArray *vector_resample_poly_len_f32(const mxArray **a, RmConvErrorDetai
     const size_t up = (size_t)scalar(a[1], true);
     const size_t down = (size_t)scalar(a[2], true);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_resample_poly_len_f32(nx, up, down, &value, &detail);
     if (detail.code != 0) {
@@ -2896,7 +2892,6 @@ static mxArray *vector_kaiser_filter_len(const mxArray **a, RmConvErrorDetail *f
     const size_t down = (size_t)scalar(a[1], true);
     const size_t half_width = (size_t)scalar(a[2], true);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_kaiser_filter_len(up, down, half_width, &value, &detail);
     if (detail.code != 0) {
@@ -2910,7 +2905,6 @@ static mxArray *vector_kaiser_filter_len_f32(const mxArray **a, RmConvErrorDetai
     const size_t down = (size_t)scalar(a[1], true);
     const size_t half_width = (size_t)scalar(a[2], true);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_kaiser_filter_len_f32(up, down, half_width, &value, &detail);
     if (detail.code != 0) {
@@ -3430,7 +3424,6 @@ static mxArray *vector_savgol_coeffs_work_len(const mxArray **a, RmConvErrorDeta
     const size_t window = (size_t)scalar(a[0], true);
     const size_t degree = (size_t)scalar(a[1], true);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_savgol_coeffs_work_len(window, degree, &value, &detail);
     if (detail.code != 0) {
@@ -3443,7 +3436,6 @@ static mxArray *vector_savgol_coeffs_work_len_f32(const mxArray **a, RmConvError
     const size_t window = (size_t)scalar(a[0], true);
     const size_t degree = (size_t)scalar(a[1], true);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_savgol_coeffs_work_len_f32(window, degree, &value, &detail);
     if (detail.code != 0) {
@@ -3459,7 +3451,6 @@ static mxArray *vector_savgol_filter_work_len(const mxArray **a, RmConvErrorDeta
     const size_t window = (size_t)scalar(a[0], true);
     const size_t degree = (size_t)scalar(a[1], true);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_savgol_filter_work_len(window, degree, &value, &detail);
     if (detail.code != 0) {
@@ -3472,7 +3463,6 @@ static mxArray *vector_savgol_filter_work_len_f32(const mxArray **a, RmConvError
     const size_t window = (size_t)scalar(a[0], true);
     const size_t degree = (size_t)scalar(a[1], true);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_savgol_filter_work_len_f32(window, degree, &value, &detail);
     if (detail.code != 0) {
@@ -3488,7 +3478,6 @@ static mxArray *vector_gaussian_kernel_len(const mxArray **a, RmConvErrorDetail 
     const double sigma = (double)real_scalar(a[0]);
     const double truncate = (double)real_scalar(a[1]);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_gaussian_kernel_len(sigma, truncate, &value, &detail);
     if (detail.code != 0) {
@@ -3501,7 +3490,6 @@ static mxArray *vector_gaussian_kernel_len_f32(const mxArray **a, RmConvErrorDet
     const float sigma = (float)real_scalar(a[0]);
     const float truncate = (float)real_scalar(a[1]);
     RmConvErrorDetail detail = {0};
-    size_t written = 0;
     size_t value = 0;
     (void)rm_conv_gaussian_kernel_len_f32(sigma, truncate, &value, &detail);
     if (detail.code != 0) {

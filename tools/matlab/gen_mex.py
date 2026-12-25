@@ -411,7 +411,9 @@ def resample_typed(name: str, suffix: str) -> str:
             lines.append(f"    const int32_t {arg} = (int32_t)scalar(a[{i}], false);")
         else:
             lines.append(f"    const {real} {arg} = ({real})real_scalar(a[{i}]);")
-    lines += ["    RmConvErrorDetail detail = {0};", "    size_t written = 0;"]
+    lines.append("    RmConvErrorDetail detail = {0};")
+    if name not in LENGTHS:
+        lines.append("    size_t written = 0;")
     release = "".join(f"        mxFree({arg});\n" for arg in free)
     fail = ("    if (detail.code != 0) {\n        *failure = detail;\n" + release
             + "        return mxCreateDoubleMatrix(0, 0, mxREAL);\n    }\n")
