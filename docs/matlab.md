@@ -1278,6 +1278,10 @@ Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, c
 
 Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
+Also not in this language: baseline_asls_work_len, baseline_two_ranges, baseline_polynomial, baseline_asls, baseline_blank, baseline_blank_u, find_peaks_work_len, find_peaks, peak_area, peak_area_baseline, peak_area_u, peak_area_baseline_u, peak_resolution, peak_resolution_u, noise_std, peak_snr, peak_snr_u
+
+Reason: the MATLAB and Octave wrapper does not pass the peak record or the work buffer of these functions yet; use the C library, Python or R for them.
+
 
 ## Uncertainties, volumes and exact integers
 

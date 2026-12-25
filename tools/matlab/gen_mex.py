@@ -13,6 +13,11 @@ PENDING = {
     "savgol_filter_work_len", "savgol_coeffs", "savgol_filter", "savgol_filter_u",
     "gaussian_kernel_len", "gaussian_kernel", "gaussian_filter_1d", "gaussian_filter_1d_u",
     "gaussian_filter_2d", "gaussian_filter_3d",
+    # Baseline correction and peak finding take a peak record or a work buffer of another type.
+    "baseline_asls_work_len", "baseline_two_ranges", "baseline_polynomial", "baseline_asls",
+    "baseline_blank", "baseline_blank_u", "find_peaks_work_len", "find_peaks", "peak_area",
+    "peak_area_baseline", "peak_area_u", "peak_area_baseline_u", "peak_resolution",
+    "peak_resolution_u", "noise_std", "peak_snr", "peak_snr_u",
 }
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "matlab/generated"
