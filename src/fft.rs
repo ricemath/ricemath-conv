@@ -386,6 +386,110 @@ mod packed_tests {
         }
     }
 
+    /// Pseudo-random finite values (xorshift), a few zeros of both signs, a few near the limit.
+    #[cfg(feature = "simd")]
+    fn finite_input<T: Float>(n: usize, kind: u32) -> Vec<Complex<T>> {
+        let mut s = 0x9E37_79B9_7F4A_7C15_u64 ^ u64::from(kind);
+        let mut next = move || {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            s
+        };
+        let big = T::from_f64(1e30).to_f64() * 1e-10;
+        (0..n)
+            .map(|_| {
+                let mut part = || {
+                    let v = next();
+                    let u = index_f64((v >> 11) as usize) / 9_007_199_254_740_992.0 - 0.5;
+                    let x = match kind {
+                        0 => u,
+                        1 => match v % 4 {
+                            0 => 0.0,
+                            1 => -0.0,
+                            2 => u,
+                            _ => -u,
+                        },
+                        _ => u * big,
+                    };
+                    T::from_f64(x)
+                };
+                let re = part();
+                Complex::new(re, part())
+            })
+            .collect()
+    }
+
+    #[cfg(feature = "simd")]
+    fn simd_same_bits<T: Float>() {
+        let mut n = 2_usize;
+        while n <= 4096 {
+            for inverse in [false, true] {
+                for kind in 0..3 {
+                    let mut wo = std::vec![Complex::<T>::ZERO; n / 2];
+                    let mut wn = std::vec![Complex::<T>::ZERO; n / 2];
+                    old_twiddles(&mut wo);
+                    twiddles(&mut wn);
+                    let src = finite_input::<T>(n, kind);
+                    let mut old = src.clone();
+                    let mut new = src;
+                    assert!(old_fft(&mut old, &wo, inverse).is_ok());
+                    assert!(fft(&mut new, &wn, inverse).is_ok());
+                    for (i, (o, z)) in old.iter().zip(new.iter()).enumerate() {
+                        assert_eq!(bits(*o), bits(*z), "n {n} inv {inverse} kind {kind} i {i}");
+                    }
+                }
+            }
+            n *= 2;
+        }
+    }
+
+    #[cfg(feature = "simd")]
+    #[test]
+    fn simd_f64_bits_equal_the_scalar_code() {
+        simd_same_bits::<f64>();
+    }
+
+    #[cfg(feature = "simd")]
+    #[test]
+    fn simd_f32_bits_equal_the_scalar_code() {
+        simd_same_bits::<f32>();
+    }
+
+    /// Timing only; compare the output with and without `--features simd`.
+    #[test]
+    #[ignore = "timing benchmark, run by hand"]
+    fn benchmark_fft_sizes() {
+        for n in [1024_usize, 65_536] {
+            let src = finite_bench::<f64>(n);
+            let mut w = std::vec![Complex::<f64>::ZERO; n / 2];
+            twiddles(&mut w);
+            let mut work = src.clone();
+            let mut best = f64::MAX;
+            for round in 0..40 {
+                work.copy_from_slice(&src);
+                let t0 = Instant::now();
+                fft(&mut work, &w, false).unwrap();
+                let e = t0.elapsed().as_secs_f64();
+                if round > 4 {
+                    best = best.min(e);
+                }
+            }
+            std::println!("n {n}: fft best {:.2} us", best * 1e6);
+        }
+    }
+
+    fn finite_bench<T: Float>(n: usize) -> Vec<Complex<T>> {
+        (0..n)
+            .map(|i| {
+                Complex::new(
+                    T::from_f64(index_f64(i % 97) / 97.0 - 0.5),
+                    T::from_f64(index_f64(i % 13) / 13.0 - 0.5),
+                )
+            })
+            .collect()
+    }
+
     /// Timing only: `cargo test --release ... benchmark_65536_points -- --ignored --nocapture`.
     /// It prints the ratio and asserts nothing, so a busy machine cannot fail a test.
     #[test]
