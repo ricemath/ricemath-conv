@@ -633,7 +633,9 @@ fn core_peak<T: ricemath_conv::Float>(p: &RmConvPeak<T>) -> ricemath_conv::peaks
         right_x: p.right_x,
     }
 }
-unsafe fn peak_of<T: ricemath_conv::Float>(p: *const RmConvPeak<T>) -> ricemath_conv::peaks::Peak<T> {
+unsafe fn peak_of<T: ricemath_conv::Float>(
+    p: *const RmConvPeak<T>,
+) -> ricemath_conv::peaks::Peak<T> {
     // SAFETY: the caller checked non-null and guarantees an initialized peak.
     core_peak(unsafe { &*p })
 }
@@ -662,8 +664,14 @@ fn find_peaks_c<T: ricemath_conv::Float>(
     work: &mut [usize],
     params: &[&[&str]],
 ) -> Result<usize, Fault> {
-    let [min_height, min_prominence, min_distance, min_width, width_fraction] =
-        <[T; FIVE]>::try_from(limits).map_err(|_| invalid("limits", "needs five values", params))?;
+    let [
+        min_height,
+        min_prominence,
+        min_distance,
+        min_width,
+        width_fraction,
+    ] = <[T; FIVE]>::try_from(limits)
+        .map_err(|_| invalid("limits", "needs five values", params))?;
     let spec = ricemath_conv::peaks::PeakLimits {
         min_height: optional(min_height),
         min_prominence: optional(min_prominence),
