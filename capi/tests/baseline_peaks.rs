@@ -1,4 +1,5 @@
 //! C exports of baseline correction and peaks: the reference files of `tests/data/` are replayed
+#![cfg(test)]
 //! through the C boundary, and one invalid input per group gives a named error.
 use ricemath_conv_capi::*;
 
@@ -22,7 +23,12 @@ fn param(r: &[&str], i: usize) -> f64 {
 }
 
 fn count(r: &[&str], i: usize) -> usize {
-    param(r, i) as usize
+    r[2 + i]
+        .parse::<f64>()
+        .unwrap()
+        .to_string()
+        .parse()
+        .unwrap()
 }
 
 fn detail_field(d: &RmConvErrorDetail) -> String {
@@ -30,7 +36,7 @@ fn detail_field(d: &RmConvErrorDetail) -> String {
         .field
         .iter()
         .take_while(|c| **c != 0)
-        .map(|c| *c as u8)
+        .map(|c| c.to_ne_bytes()[0])
         .collect();
     String::from_utf8(bytes).unwrap()
 }
@@ -141,10 +147,8 @@ fn asls_matches_core() {
         let mut wl = 0;
         let mut d = RmConvErrorDetail::default();
         // SAFETY: the out pointers are live.
-        assert_eq!(
-            unsafe { rm_conv_baseline_asls_work_len(m, &raw mut wl, &raw mut d) },
-            0
-        );
+        let wcode = unsafe { rm_conv_baseline_asls_work_len(m, &raw mut wl, &raw mut d) };
+        assert_eq!(wcode, 0);
         let (mut b, mut c, mut w) = (vec![0.0; m], vec![0.0; m], vec![0.0; wl]);
         let (mut b2, mut c2, mut w2) = (vec![0.0; m], vec![0.0; m], vec![0.0; wl]);
         let want = ricemath_conv::baseline::baseline_asls(
@@ -240,8 +244,12 @@ fn find_peaks_replay() {
         assert_eq!(n * 10, want.len(), "{}", r[1]);
         for (p, w) in peaks.iter().zip(want.chunks(10)) {
             assert_eq!(
-                (p.index as f64, p.left_base as f64, p.right_base as f64),
-                (w[0], w[5], w[6])
+                (
+                    p.index.to_string(),
+                    p.left_base.to_string(),
+                    p.right_base.to_string()
+                ),
+                (w[0].to_string(), w[5].to_string(), w[6].to_string())
             );
             for (v, e) in [
                 p.position,
@@ -336,7 +344,7 @@ fn area_rejects_null() {
         rm_conv_peak_area(
             x.as_ptr(),
             2,
-            std::ptr::null(),
+            core::ptr::null(),
             2,
             0.0,
             1.0,
