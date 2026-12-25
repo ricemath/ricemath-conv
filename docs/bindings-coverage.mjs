@@ -4,8 +4,6 @@ import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const header = readFileSync('capi/include/ricemath_conv.h', 'utf8');
-// Perl and R have no resampling or smoothing binding on this base (their row merged a packet only).
-const later = /^rm_conv_(upfirdn|resample_|kaiser_|savgol_|gaussian_)/;
 const allNames = [...header.matchAll(/\b(rm_conv_\w+)\(/g)].map(m => m[1]);
 for (const [language, path, pattern] of [
   ['Perl', 'perl/lib/Math/RiceMath/Conv.pm', /'([a-z][a-z0-9_]*)'/g],
@@ -18,8 +16,8 @@ for (const [language, path, pattern] of [
   test(`Given the C header, when ${language} coverage runs, then every function has a binding`, () => {
     const double = language === 'MATLAB' || language === 'XLL'; // one entry holds both precisions, or doubles only
     const base = !double ? allNames : [...header.matchAll(/^int32_t (rm_conv_\w+)\(/gm)].map(m => m[1]).filter(n => !n.endsWith('_f32') && n !== 'rm_conv_error_kind');
-    const names = language === 'Perl' || language === 'R' ? base.filter(n => !later.test(n)) : base;
-    const source = readFileSync(path, 'utf8').replace(/_f32_cob/g, '_f32');
+    const names = base;
+    const source = (readFileSync(path, 'utf8') + (language === 'R' ? readFileSync('r/src/resample_bindings.h', 'utf8') : '')).replace(/_f32_cob/g, '_f32');
     const found = language === 'Perl'
       ? new Set(execFileSync('perl', ['-Iperl/lib', '-MMath::RiceMath::Conv', '-e', 'print join "\\n", @Math::RiceMath::Conv::EXPORT_OK'], { encoding: 'utf8' }).trim().split('\n'))
       : new Set([...source.matchAll(pattern)].map(m => double ? `rm_conv_${m[1]}` : m[1]));
