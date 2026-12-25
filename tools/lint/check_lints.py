@@ -211,7 +211,8 @@ def check_cargo(root: Path) -> list[str]:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    if not re.search(r'^#!\[cfg_attr\(not\(feature = "simd"\), forbid\(unsafe_code\)\)\]$', lib, re.MULTILINE):
+    forbid_line = r'^#!\[cfg_attr\(not\(feature = "simd"\), forbid\(unsafe_code\)\)\]$'
+    if not re.search(forbid_line, lib, re.MULTILINE):
         faults.append("check_lints: src/lib.rs: missing forbid(unsafe_code)")
     return faults
 
@@ -356,7 +357,12 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', "")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(
+                        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', ""
+                    ),
+                ),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),
