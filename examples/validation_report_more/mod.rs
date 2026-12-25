@@ -47,6 +47,15 @@ impl Tally {
         self.0.worst = self.0.worst.max(err / unit);
     }
 
+    /// Like `seen`, and for a route X comparison (`track` false) only checks the bound.
+    pub(crate) fn bounded(&mut self, err: f64, unit: f64, limit: f64, track: bool, at: &str) {
+        if track {
+            self.seen(err, unit, limit, at);
+        } else {
+            assert!(err <= limit * unit, "{at}: route X error {err:e} is outside the bound");
+        }
+    }
+
     /// Checks two lists of equal length, value by value, with an absolute tolerance.
     pub(crate) fn close(&mut self, got: &[f64], want: &[f64], tol: f64, at: &str) {
         assert_eq!(got.len(), want.len(), "{at}: length");
