@@ -117,7 +117,6 @@ one-row.
     move 1 to ptr
     perform next-token
     move tok to fn
-    perform next-token
     perform varying i from 1 by 1 until i > 4
         perform read-number
         move val-d to pv(i)
@@ -162,6 +161,7 @@ point-all.
     set RM-value to address of val-d
     move nxr to RM-nx
     move nyr to RM-ny
+    move 800 to RM-nwork
     move nyr to RM-nbaseline RM-ncorrected RM-nout-std.
 check-status.
     if RM-STATUS not = 0
@@ -187,6 +187,8 @@ call-it.
         perform check-one
     when "baseline_asls"
         perform do-asls
+    when "baseline_polynomial"
+        perform do-polynomial
     when "baseline_blank"
     when "baseline_blank_u"
         perform do-blank
@@ -238,6 +240,17 @@ do-asls.
     move pv(4) to RM-tol
     move 0.00000001 to tol
     perform rm-conv-baseline-asls
+    perform check-status
+    perform varying j from 1 by 1 until j > nyr
+        move bv(j) to got
+        perform check-one
+    end-perform.
+do-polynomial.
+    *> degree is a, rounds of clipping is b; the x list is the axis and y the curve.
+    compute RM-degree = pv(1)
+    compute RM-clips = pv(2)
+    move 0.00000001 to tol
+    perform rm-conv-baseline-polynomial
     perform check-status
     perform varying j from 1 by 1 until j > nyr
         move bv(j) to got
