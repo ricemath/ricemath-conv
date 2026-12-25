@@ -146,3 +146,22 @@ for (single in c(FALSE, TRUE)) {
     expect_equal(ok, matrix(2, 3, 4), tolerance = 1e-5)
   })
 }
+
+test_that("Given the page r/README.md, when its resampling and smoothing examples run, then each printed result equals the page", {
+  page <- test_path("..", "..", "README.md")
+  skip_if_not(file.exists(page))
+  text <- paste(readLines(page), collapse = "\n")
+  start <- regexpr("\n## Resampling and smoothing\n", text, fixed = TRUE)
+  expect_true(start > 0)
+  text <- substring(text, start)
+  text <- sub("\n## Release notes\n.*$", "", text)
+  show <- function(v) cat(signif(v, 6), "\n")
+  blocks <- regmatches(text, gregexpr("(?s)```r\n((?:(?!```).)*?)\n```\n\nPrinted result:\n\n```text\n(.*?)\n```", text, perl = TRUE))[[1]]
+  expect_equal(length(blocks), 22L)
+  for (block in blocks) {
+    code <- sub("(?s)^```r\n(.*?)\n```\n\nPrinted result:.*$", "\\1", block, perl = TRUE)
+    want <- sub("(?s)^.*Printed result:\n\n```text\n(.*?)\n```$", "\\1", block, perl = TRUE)
+    got <- paste(capture.output(eval(parse(text = code))), collapse = "\n")
+    expect_identical(got, want, info = code)
+  }
+})
