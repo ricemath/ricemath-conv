@@ -64,9 +64,9 @@ def interfaces() -> str:
             subsequent_indent="        ",
             break_long_words=False,
         ).replace("\n", " &\n")
-        out.extend((f'    function {name}({names}) &\n'
-                    f'        bind(C, name="{name}") result(status)\n',
-                    "      import\n"))
+        header = (f'    function {name}({names}) &\n'
+                  f'        bind(C, name="{name}") result(status)\n')
+        out.extend((header, "      import\n"))
         groups: dict[str, list[str]] = {}
         for ctype, pname, ptr in params:
             many = name.startswith("rm_conv_baseline_blank_u")
