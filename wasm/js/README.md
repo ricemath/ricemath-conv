@@ -2556,7 +2556,8 @@ console.log(m.f64.peakSnr({ prominence: 4 }, 0.5));
 
 ### `peakSnrU`
 
-- **In plain words:** Does the same as `peakSnr` and also gives the uncertainty of the ratio.
+**In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
 - **Call:** `m.f64.peakSnrU(peak, noise, stdProminence, stdNoise)`. TypeScript: `peakSnrU(peak: PeakShape, noise: number, stdProminence: number, stdNoise: number): ScalarWithStdDev`
 - **Inputs:** The inputs of `peakSnr`, plus `stdProminence` and `stdNoise`: finite, not negative standard deviations in the unit of `y`.
 - **Result:** `{ value, stdDev }`. `value` matches `peakSnr` bit for bit.
