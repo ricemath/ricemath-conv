@@ -1,8 +1,13 @@
 //! NEON kernels (`AArch64`). No fused multiply-add: a separate product and sum per term.
 
+use crate::complex::Complex;
+use crate::fft::next_reversed;
 use core::arch::aarch64::{
-    vaddq_f32, vaddq_f64, vdupq_n_f32, vdupq_n_f64, vld1q_f32, vld1q_f64, vmulq_f32, vmulq_f64,
-    vst1q_f32, vst1q_f64,
+    float32x4_t, float64x2_t, vaddq_f32, vaddq_f64, vdupq_laneq_f64, vdupq_n_f32, vdupq_n_f64,
+    veorq_u32, veorq_u64, vextq_f64, vld1q_f32, vld1q_f64, vld1q_u32, vld1q_u64, vmulq_f32,
+    vmulq_f64, vreinterpretq_f32_u32, vreinterpretq_f64_u64, vreinterpretq_u32_f32,
+    vreinterpretq_u64_f64, vrev64q_f32, vst1q_f32, vst1q_f64, vsubq_f32, vsubq_f64, vtrn1q_f32,
+    vtrn2q_f32,
 };
 
 pub(super) fn block16_f64(sums: &mut [f64; 16], w: &[f64], k: &[f64], rev: bool) -> bool {
@@ -93,14 +98,6 @@ fn kernel_f32(sums: &mut [f32; 16], w: &[f32], k: &[f32], rev: bool) -> bool {
     true
 }
 
-use crate::complex::Complex;
-use crate::fft::next_reversed;
-use core::arch::aarch64::{
-    float32x4_t, float64x2_t, vdupq_laneq_f64, vextq_f64, vld1q_f32, vreinterpretq_f32_u32,
-    vreinterpretq_f64_u64, vreinterpretq_u32_f32, vreinterpretq_u64_f64, vrev64q_f32, vsubq_f32,
-    vsubq_f64, vtrn1q_f32, vtrn2q_f32, veorq_u32, veorq_u64,
-};
-
 /// Runs one FFT stage (blocks of `m` values) with 2 butterflies per step for `f64`.
 pub(super) fn stage_f64(d: &mut [Complex<f64>], w: &[Complex<f64>], m: usize, inv: bool) -> bool {
     let half = m / 2;
@@ -143,29 +140,24 @@ fn stage_kernel_f64(d: &mut [Complex<f64>], w: &[Complex<f64>], half: usize, inv
                 core::ptr::from_ref(&t).cast::<f64>(),
             );
             // SAFETY: `t` is one complex value (2 `f64`); the load reads both.
-            let tv: float64x2_t = unsafe { core::arch::aarch64::vld1q_f64(tp) };
+            let tv: float64x2_t = unsafe { vld1q_f64(tp) };
             // SAFETY: `a` is one complex value; the load reads both parts.
-            let av: float64x2_t = unsafe { core::arch::aarch64::vld1q_f64(ap) };
+            let av: float64x2_t = unsafe { vld1q_f64(ap) };
             // SAFETY: `b` is one complex value; the load reads both parts.
-            let bv: float64x2_t = unsafe { core::arch::aarch64::vld1q_f64(bp) };
+            let bv: float64x2_t = unsafe { vld1q_f64(bp) };
             // SAFETY: both arrays hold 2 `u64`; the loads read all of them.
-            let (m_lo, m_hi) = unsafe {
-                (
-                    core::arch::aarch64::vld1q_u64(neg_lo.as_ptr()),
-                    core::arch::aarch64::vld1q_u64(neg_hi.as_ptr()),
-                )
-            };
+            let (m_lo, m_hi) = unsafe { (vld1q_u64(neg_lo.as_ptr()), vld1q_u64(neg_hi.as_ptr())) };
             let tv = vreinterpretq_f64_u64(veorq_u64(vreinterpretq_u64_f64(tv), m_hi));
-            let x = core::arch::aarch64::vmulq_f64(vdupq_laneq_f64::<0>(bv), tv);
-            let y = core::arch::aarch64::vmulq_f64(vdupq_laneq_f64::<1>(bv), vextq_f64::<1>(tv, tv));
+            let x = vmulq_f64(vdupq_laneq_f64::<0>(bv), tv);
+            let y = vmulq_f64(vdupq_laneq_f64::<1>(bv), vextq_f64::<1>(tv, tv));
             let y = vreinterpretq_f64_u64(veorq_u64(vreinterpretq_u64_f64(y), m_lo));
-            let p = core::arch::aarch64::vaddq_f64(x, y);
-            let s = core::arch::aarch64::vaddq_f64(av, p);
+            let p = vaddq_f64(x, y);
+            let s = vaddq_f64(av, p);
             let df = vsubq_f64(av, p);
             // SAFETY: the store writes the complex value of `a`.
-            unsafe { core::arch::aarch64::vst1q_f64(ap, s) };
+            unsafe { vst1q_f64(ap, s) };
             // SAFETY: the store writes the complex value of `b`.
-            unsafe { core::arch::aarch64::vst1q_f64(bp, df) };
+            unsafe { vst1q_f64(bp, df) };
         }
     }
 }
@@ -200,23 +192,18 @@ fn stage_kernel_f32(d: &mut [Complex<f32>], w: &[Complex<f32>], half: usize, inv
             // SAFETY: `b` holds 2 complex values; the load reads all of them.
             let bv: float32x4_t = unsafe { vld1q_f32(bp) };
             // SAFETY: both arrays hold 4 `u32`; the loads read all of them.
-            let (m_lo, m_hi) = unsafe {
-                (
-                    core::arch::aarch64::vld1q_u32(neg_lo.as_ptr()),
-                    core::arch::aarch64::vld1q_u32(neg_hi.as_ptr()),
-                )
-            };
+            let (m_lo, m_hi) = unsafe { (vld1q_u32(neg_lo.as_ptr()), vld1q_u32(neg_hi.as_ptr())) };
             let tv = vreinterpretq_f32_u32(veorq_u32(vreinterpretq_u32_f32(tv), m_hi));
-            let x = core::arch::aarch64::vmulq_f32(vtrn1q_f32(bv, bv), tv);
-            let y = core::arch::aarch64::vmulq_f32(vtrn2q_f32(bv, bv), vrev64q_f32(tv));
+            let x = vmulq_f32(vtrn1q_f32(bv, bv), tv);
+            let y = vmulq_f32(vtrn2q_f32(bv, bv), vrev64q_f32(tv));
             let y = vreinterpretq_f32_u32(veorq_u32(vreinterpretq_u32_f32(y), m_lo));
-            let p = core::arch::aarch64::vaddq_f32(x, y);
-            let s = core::arch::aarch64::vaddq_f32(av, p);
+            let p = vaddq_f32(x, y);
+            let s = vaddq_f32(av, p);
             let df = vsubq_f32(av, p);
             // SAFETY: the store writes the 2 complex values of `a`.
-            unsafe { core::arch::aarch64::vst1q_f32(ap, s) };
+            unsafe { vst1q_f32(ap, s) };
             // SAFETY: the store writes the 2 complex values of `b`.
-            unsafe { core::arch::aarch64::vst1q_f32(bp, df) };
+            unsafe { vst1q_f32(bp, df) };
         }
     }
 }

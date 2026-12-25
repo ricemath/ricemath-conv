@@ -2,9 +2,9 @@
 //! feature `simd`; the bit equality of the FFT is tested in `src/fft.rs` (`simd_*_bits_equal_*`).
 
 use ricemath_conv::complex::Complex;
-use ricemath_conv::mode::fft_scratch_len;
 use ricemath_conv::fftconvolve;
 use ricemath_conv::mode::Mode;
+use ricemath_conv::mode::fft_scratch_len;
 use std::time::Instant;
 
 #[test]

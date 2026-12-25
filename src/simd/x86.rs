@@ -237,10 +237,7 @@ fn stage_kernel_f32(d: &mut [Complex<f32>], w: &[Complex<f32>], half: usize, inv
             let bv: __m256 = unsafe { _mm256_loadu_ps(bp) };
             let tv = _mm256_xor_ps(tv, flip);
             let x = _mm256_mul_ps(_mm256_moveldup_ps(bv), tv);
-            let y = _mm256_mul_ps(
-                _mm256_movehdup_ps(bv),
-                _mm256_permute_ps(tv, 0b1011_0001),
-            );
+            let y = _mm256_mul_ps(_mm256_movehdup_ps(bv), _mm256_permute_ps(tv, 0b1011_0001));
             let p = _mm256_addsub_ps(x, y);
             let s = _mm256_add_ps(av, p);
             let df = _mm256_sub_ps(av, p);

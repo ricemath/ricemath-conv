@@ -64,12 +64,7 @@ pub(crate) fn block16_f32(sums: &mut [f32; 16], w: &[f32], k: &[f32], rev: bool)
 
 /// Runs one FFT stage (blocks of `m` values) for `f64`. Returns false when the kernel does not
 /// run (no vector unit, or a block that is too short); the caller then uses the scalar loop.
-pub(crate) fn stage_f64(
-    d: &mut [Complex<f64>],
-    w: &[Complex<f64>],
-    m: usize,
-    inv: bool,
-) -> bool {
+pub(crate) fn stage_f64(d: &mut [Complex<f64>], w: &[Complex<f64>], m: usize, inv: bool) -> bool {
     #[cfg(target_arch = "x86_64")]
     {
         x86::stage_f64(d, w, m, inv)
@@ -89,12 +84,7 @@ pub(crate) fn stage_f64(
 }
 
 /// As [`stage_f64`], for `f32`.
-pub(crate) fn stage_f32(
-    d: &mut [Complex<f32>],
-    w: &[Complex<f32>],
-    m: usize,
-    inv: bool,
-) -> bool {
+pub(crate) fn stage_f32(d: &mut [Complex<f32>], w: &[Complex<f32>], m: usize, inv: bool) -> bool {
     #[cfg(target_arch = "x86_64")]
     {
         x86::stage_f32(d, w, m, inv)
