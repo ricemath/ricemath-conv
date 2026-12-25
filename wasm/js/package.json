@@ -1,7 +1,7 @@
 {
   "name": "@ricemath/conv",
   "version": "0.1.2",
-  "description": "WebAssembly module of ricemath-conv (convolution, correlation, deconvolution) with a small JavaScript wrapper",
+  "description": "Convolution, correlation, FFT, 2-D and 3-D filters, exact convolution, smoothing, resampling, baseline correction, peak finding and deconvolution for JavaScript and WebAssembly.",
   "type": "module",
   "main": "./conv.js",
   "types": "./conv.d.ts",
@@ -15,7 +15,7 @@
   },
   "homepage": "https://github.com/ricemath/ricemath-conv/blob/HEAD/docs/wasm.md",
   "bugs": { "url": "https://github.com/ricemath/ricemath-conv/issues" },
-  "keywords": ["convolution", "correlation", "fft", "deconvolution", "no-std", "webassembly", "wasm"],
+  "keywords": ["convolution", "correlation", "fft", "deconvolution", "smoothing", "resampling", "webassembly", "wasm"],
   "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }
