@@ -2906,7 +2906,7 @@ module ricemath_conv_c
         written, detail) &
         bind(C, name="rm_conv_baseline_blank_u") result(status)
       import
-      real(c_double) :: y(*), blank(*), std_y(*), std_blank(*), baseline(*), corrected(*), out_std
+      real(c_double) :: y(*), blank(*), std_y(*), std_blank(*), baseline(*), corrected(*), out_std(*)
       integer(c_size_t), value :: ny, nblank, nstd_y, nstd_blank, nbaseline, ncorrected, nout_std
       real(c_double), value :: scale
       integer(c_size_t) :: written
@@ -2918,7 +2918,7 @@ module ricemath_conv_c
         written, detail) &
         bind(C, name="rm_conv_baseline_blank_u_f32") result(status)
       import
-      real(c_float) :: y(*), blank(*), std_y(*), std_blank(*), baseline(*), corrected(*), out_std
+      real(c_float) :: y(*), blank(*), std_y(*), std_blank(*), baseline(*), corrected(*), out_std(*)
       integer(c_size_t), value :: ny, nblank, nstd_y, nstd_blank, nbaseline, ncorrected, nout_std
       real(c_float), value :: scale
       integer(c_size_t) :: written

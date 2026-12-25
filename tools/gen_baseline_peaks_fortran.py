@@ -31,7 +31,7 @@ FTYPES = {
 SCALARS = {"out", "written", "value", "out_std", "a", "b", "peak"}
 
 
-def declaration(ctype: str, name: str, *, ptr: bool) -> tuple[str, str]:
+def declaration(ctype: str, name: str, *, ptr: bool, many: bool) -> tuple[str, str]:
     """Return the Fortran type text and the name text of one argument."""
     if ctype == "RmConvErrorDetail":
         return "type(rm_detail)", name
@@ -40,7 +40,7 @@ def declaration(ctype: str, name: str, *, ptr: bool) -> tuple[str, str]:
         return kind, name if name in SCALARS else f"{name}(*)"
     base = FTYPES[ctype]
     if ptr:
-        return base, name if name in SCALARS else f"{name}(*)"
+        return base, f"{name}(*)" if many and name == "out_std" or name not in SCALARS else name
     return f"{base}, value", name
 
 
@@ -63,7 +63,7 @@ def interfaces() -> str:
         out.append("      import\n")
         groups: dict[str, list[str]] = {}
         for ctype, pname, ptr in params:
-            kind, label = declaration(ctype, pname, ptr=ptr)
+            kind, label = declaration(ctype, pname, ptr=ptr, many=name.startswith("rm_conv_baseline_blank_u"))
             groups.setdefault(kind, []).append(label)
         out.extend(f"      {kind} :: {', '.join(v)}\n" for kind, v in groups.items())
         out.append("      integer(c_int32_t) :: status\n    end function\n")
