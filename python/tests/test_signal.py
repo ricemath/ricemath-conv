@@ -12,14 +12,14 @@ DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
 
 
 def rows(file: str, name: str) -> list[list[str]]:
-    """The reference rows of one function."""
+    """Return the reference rows of one function."""
     lines = (DATA / file).read_text().splitlines()
     cells = [line.split("\t") for line in lines if not line.startswith("#")]
     return [c for c in cells if c[0] == name]
 
 
 def lst(text: str) -> list[float]:
-    """A comma list; `-` is empty."""
+    """Parse a comma list; `-` is empty."""
     return [] if text == "-" else [float(v) for v in text.split(",")]
 
 
