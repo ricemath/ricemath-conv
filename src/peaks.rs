@@ -1,9 +1,8 @@
 //! Peaks of a measured curve: find them and measure position, height, prominence, width and area.
 //!
-//! Status: implemented. Row `CONV-PEAK-FINDING-AND-AREAS-RS` provides this module,
-//! `tests/peaks.rs` and `spec/peaks.yaml`. The equations come from the definitions below; no paper
-//! and no other library were read (`read: none`, `locator: missing`). Fitting of peak shapes is
-//! not part of this module.
+//! The specification is in `spec/peaks.yaml` and the tests are in `tests/peaks.rs`. The equations
+//! come from the definitions below; no paper and no other library were read (`read: none`,
+//! `locator: missing`). Fitting of peak shapes is not part of this module.
 //!
 //! # Definitions
 //!
