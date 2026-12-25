@@ -1,7 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 import enum
 from collections.abc import Sequence
-from typing import Final, NamedTuple, TypeAlias
+from dataclasses import dataclass
+from typing import Final, TypeAlias
 
 from pyrmathconv._native import Detail
 from pyrmathconv._transforms import ComplexUncertainty as ComplexUncertainty
@@ -11,41 +12,6 @@ StdDev: TypeAlias = float | Sequence[float] | dict[str, float | Sequence[float]]
 __version__: Final[str]
 
 __all__ = [
-    "Peak",
-    "baseline_asls_work_len",
-    "baseline_asls_work_len_f32",
-    "find_peaks_work_len",
-    "find_peaks_work_len_f32",
-    "baseline_two_ranges",
-    "baseline_two_ranges_f32",
-    "baseline_polynomial",
-    "baseline_polynomial_f32",
-    "baseline_asls",
-    "baseline_asls_f32",
-    "baseline_blank",
-    "baseline_blank_f32",
-    "baseline_blank_u",
-    "baseline_blank_u_f32",
-    "find_peaks",
-    "find_peaks_f32",
-    "peak_area",
-    "peak_area_f32",
-    "peak_area_baseline",
-    "peak_area_baseline_f32",
-    "peak_area_u",
-    "peak_area_u_f32",
-    "peak_area_baseline_u",
-    "peak_area_baseline_u_f32",
-    "peak_resolution",
-    "peak_resolution_f32",
-    "peak_resolution_u",
-    "peak_resolution_u_f32",
-    "noise_std",
-    "noise_std_f32",
-    "peak_snr",
-    "peak_snr_f32",
-    "peak_snr_u",
-    "peak_snr_u_f32",
     "Complex",
     "ComplexUncertainty",
     "ConvError",
@@ -56,8 +22,21 @@ __all__ = [
     "NoValueError",
     "NullPointerError",
     "PanicError",
+    "Peak",
     "UnknownConvError",
     "__version__",
+    "baseline_asls",
+    "baseline_asls_f32",
+    "baseline_asls_work_len",
+    "baseline_asls_work_len_f32",
+    "baseline_blank",
+    "baseline_blank_f32",
+    "baseline_blank_u",
+    "baseline_blank_u_f32",
+    "baseline_polynomial",
+    "baseline_polynomial_f32",
+    "baseline_two_ranges",
+    "baseline_two_ranges_f32",
     "choose_method",
     "choose_method_f32",
     "circular_convolve",
@@ -114,6 +93,10 @@ __all__ = [
     "fftcorrelate_f32",
     "fftcorrelate_u",
     "fftcorrelate_u_f32",
+    "find_peaks",
+    "find_peaks_f32",
+    "find_peaks_work_len",
+    "find_peaks_work_len_f32",
     "gaussian_filter_1d",
     "gaussian_filter_1d_f32",
     "gaussian_filter_1d_u",
@@ -132,6 +115,8 @@ __all__ = [
     "kaiser_lowpass_f32",
     "method_cost",
     "method_cost_f32",
+    "noise_std",
+    "noise_std_f32",
     "oa_block_len",
     "oa_block_len_f32",
     "oa_scratch_len",
@@ -150,6 +135,22 @@ __all__ = [
     "output_len_f32",
     "overlap_save",
     "overlap_save_f32",
+    "peak_area",
+    "peak_area_baseline",
+    "peak_area_baseline_f32",
+    "peak_area_baseline_u",
+    "peak_area_baseline_u_f32",
+    "peak_area_f32",
+    "peak_area_u",
+    "peak_area_u_f32",
+    "peak_resolution",
+    "peak_resolution_f32",
+    "peak_resolution_u",
+    "peak_resolution_u_f32",
+    "peak_snr",
+    "peak_snr_f32",
+    "peak_snr_u",
+    "peak_snr_u_f32",
     "resample_fourier",
     "resample_fourier_f32",
     "resample_fourier_u",
@@ -1028,7 +1029,8 @@ def gaussian_filter_2d_f32(x: Sequence[float], shape: Sequence[int], sigma: Sequ
 def gaussian_filter_3d(x: Sequence[float], shape: Sequence[int], sigma: Sequence[float], order: Sequence[int] | None = None, truncate: float = 4.0, edge: str | int = "reflect", cval: float = 0.0) -> list[float]: ...
 def gaussian_filter_3d_f32(x: Sequence[float], shape: Sequence[int], sigma: Sequence[float], order: Sequence[int] | None = None, truncate: float = 4.0, edge: str | int = "reflect", cval: float = 0.0) -> list[float]: ...
 
-class Peak(NamedTuple):
+@dataclass(frozen=True)
+class Peak:
     index: int
     position: float
     height: float

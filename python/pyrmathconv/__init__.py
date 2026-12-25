@@ -6,6 +6,8 @@ from __future__ import annotations
 import importlib
 
 from pyrmathconv import _native
+from pyrmathconv._baseline import BASELINE
+from pyrmathconv._baseline import Peak as Peak
 from pyrmathconv._errors import (
     ConvError as ConvError,
 )
@@ -29,7 +31,6 @@ from pyrmathconv._functions import Complex as Complex
 from pyrmathconv._functions import Method as Method
 from pyrmathconv._functions import Mode as Mode
 from pyrmathconv._native import LibraryNotFoundError as LibraryNotFoundError
-from pyrmathconv._baseline import BASELINE, Peak
 from pyrmathconv._signal import SIGNAL
 
 try:

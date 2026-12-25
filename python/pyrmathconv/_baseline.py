@@ -4,8 +4,9 @@
 from __future__ import annotations
 
 import ctypes
+import dataclasses
 import math
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, Any
 
 from pyrmathconv import _native
 from pyrmathconv._errors import check
@@ -17,7 +18,8 @@ if TYPE_CHECKING:
 MAX_PEAKS = 512
 
 
-class Peak(NamedTuple):
+@dataclasses.dataclass(frozen=True)
+class Peak:
     """One peak: positions and widths in x units, heights in y units, indices in samples."""
 
     index: int
@@ -30,6 +32,9 @@ class Peak(NamedTuple):
     width: float
     left_x: float
     right_x: float
+
+
+_PEAK_FIELDS = tuple(f.name for f in dataclasses.fields(Peak))
 
 
 def _struct(single: bool) -> Any:
@@ -53,11 +58,11 @@ _STRUCTS = {False: _struct(single=False), True: _struct(single=True)}
 
 
 def _to_c(peak: Peak, single: bool) -> Any:
-    return _STRUCTS[single](*peak)
+    return _STRUCTS[single](*dataclasses.astuple(peak))
 
 
 def _from_c(item: Any) -> Peak:
-    return Peak(*(getattr(item, name) for name in Peak._fields))
+    return Peak(*(getattr(item, name) for name in _PEAK_FIELDS))
 
 
 def _name(base: str, single: bool) -> str:
@@ -237,25 +242,50 @@ def find_peaks_impl(
     return [_from_c(peaks[i]) for i in range(count)]
 
 
+def _area(
+    base: str,
+    single: bool,
+    x: Sequence[float],
+    y: Sequence[float],
+    lo: float,
+    hi: float,
+) -> float:
+    args = [*_v(x, single), *_v(y, single), _num(lo, single), _num(hi, single)]
+    return _values(base, single, args, 1)[0]
+
+
+def _area_u(
+    base: str,
+    single: bool,
+    x: Sequence[float],
+    y: Sequence[float],
+    std_y: Sequence[float],
+    lo: float,
+    hi: float,
+) -> tuple[float, float]:
+    a = [
+        *_v(x, single),
+        *_v(y, single),
+        *_v(std_y, single),
+        _num(lo, single),
+        _num(hi, single),
+    ]
+    v = _values(base, single, a, 2)
+    return v[0], v[1]
+
+
 def peak_area_impl(
     single: bool, x: Sequence[float], y: Sequence[float], lo: float, hi: float
 ) -> float:
     """Area of the curve between `lo` and `hi`."""
-    return _values(
-        "peak_area", single, [*_v(x, single), *_v(y, single), _num(lo, single), _num(hi, single)], 1
-    )[0]
+    return _area("peak_area", single, x, y, lo, hi)
 
 
 def peak_area_baseline_impl(
     single: bool, x: Sequence[float], y: Sequence[float], lo: float, hi: float
 ) -> float:
     """Area above the chord between the curve values at `lo` and `hi`."""
-    return _values(
-        "peak_area_baseline",
-        single,
-        [*_v(x, single), *_v(y, single), _num(lo, single), _num(hi, single)],
-        1,
-    )[0]
+    return _area("peak_area_baseline", single, x, y, lo, hi)
 
 
 def peak_area_u_impl(
@@ -267,9 +297,7 @@ def peak_area_u_impl(
     hi: float,
 ) -> tuple[float, float]:
     """Area and its standard uncertainty."""
-    a = [*_v(x, single), *_v(y, single), *_v(std_y, single), _num(lo, single), _num(hi, single)]
-    v = _values("peak_area_u", single, a, 2)
-    return v[0], v[1]
+    return _area_u("peak_area_u", single, x, y, std_y, lo, hi)
 
 
 def peak_area_baseline_u_impl(
@@ -281,9 +309,7 @@ def peak_area_baseline_u_impl(
     hi: float,
 ) -> tuple[float, float]:
     """Baseline area and its standard uncertainty."""
-    a = [*_v(x, single), *_v(y, single), *_v(std_y, single), _num(lo, single), _num(hi, single)]
-    v = _values("peak_area_baseline_u", single, a, 2)
-    return v[0], v[1]
+    return _area_u("peak_area_baseline_u", single, x, y, std_y, lo, hi)
 
 
 def peak_resolution_impl(single: bool, a: Peak, b: Peak) -> float:
@@ -293,7 +319,11 @@ def peak_resolution_impl(single: bool, a: Peak, b: Peak) -> float:
 
 
 def peak_resolution_u_impl(
-    single: bool, a: Peak, b: Peak, std_position: Sequence[float], std_width: Sequence[float]
+    single: bool,
+    a: Peak,
+    b: Peak,
+    std_position: Sequence[float],
+    std_width: Sequence[float],
 ) -> tuple[float, float]:
     """Resolution and its standard uncertainty; each list holds two values."""
     args = [
@@ -313,9 +343,9 @@ def noise_std_impl(single: bool, y: Sequence[float]) -> float:
 
 def peak_snr_impl(single: bool, peak: Peak, noise: float) -> float:
     """Prominence divided by `noise`."""
-    return _values("peak_snr", single, [ctypes.byref(_to_c(peak, single)), _num(noise, single)], 1)[
-        0
-    ]
+    return _values(
+        "peak_snr", single, [ctypes.byref(_to_c(peak, single)), _num(noise, single)], 1
+    )[0]
 
 
 def peak_snr_u_impl(
