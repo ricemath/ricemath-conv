@@ -642,7 +642,9 @@ def measure_typed(name: str, suffix: str) -> str:
                    "work, nwork, &written, &detail);"),
                   "    }",
                   "    mxFree(work);",
-                  *fail.replace("        return", "        mxFree(peaks);\n        return").split("\n"),
+                  *fail.replace(
+                      "        return", "        mxFree(peaks);\n        return"
+                  ).split("\n"),
                   (f"    mxArray *result = mxCreateNumericMatrix("
                    f"(mwSize)written, 10, {cls}, mxREAL);"),
                   f"    {real} *out = mxGetData(result);"]
