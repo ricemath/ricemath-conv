@@ -17,7 +17,11 @@ fn emit<T: Num>(out: &mut Vec<f64>, v: &[T], n: usize) {
 
 fn limit<T: Num>(r: &mut Rd<'_>) -> Res<Option<T>> {
     let v = r.num()?;
-    Ok(if v.is_nan() { None } else { Some(T::from_f64(v)) })
+    Ok(if v.is_nan() {
+        None
+    } else {
+        Some(T::from_f64(v))
+    })
 }
 
 fn ends<T: Num>(r: &mut Rd<'_>) -> Res<[T; 2]> {
@@ -39,24 +43,29 @@ fn baseline<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
             let x = r.vec::<T>(nx)?;
             let y = r.rest::<T>()?;
             (b, cr) = (zeros::<T>(x.len())?, zeros::<T>(x.len())?);
-            count = core(bl::baseline_two_ranges(&x, &y, left, right, &mut b, &mut cr))?;
+            count = core(bl::baseline_two_ranges(
+                &x, &y, left, right, &mut b, &mut cr,
+            ))?;
         }
         75 => {
             let (degree, clips, nx) = (r.us()?, r.us()?, r.us()?);
             let x = r.vec::<T>(nx)?;
             let y = r.rest::<T>()?;
             (b, cr) = (zeros::<T>(x.len())?, zeros::<T>(x.len())?);
-            count = core(bl::baseline_polynomial(&x, &y, degree, clips, &mut b, &mut cr))?;
+            count = core(bl::baseline_polynomial(
+                &x, &y, degree, clips, &mut b, &mut cr,
+            ))?;
         }
         77 => {
             let (lambda, p, max_iter, tol) = (num::<T>(r)?, num::<T>(r)?, r.us()?, num::<T>(r)?);
             let y = r.rest::<T>()?;
             (b, cr) = (zeros::<T>(y.len())?, zeros::<T>(y.len())?);
             let mut work = vec![0.0_f64; core(bl::baseline_asls_work_len(y.len()))?];
-            count = core(bl::baseline_asls(
+            let solves = core(bl::baseline_asls(
                 &y, lambda, p, max_iter, tol, &mut b, &mut cr, &mut work,
             ))?;
-            put(&mut extra, count)?;
+            put(&mut extra, solves)?;
+            count = y.len();
         }
         78 => {
             let scale = num::<T>(r)?;
