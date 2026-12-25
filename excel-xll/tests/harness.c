@@ -193,9 +193,9 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
 #define UDF(fn, id, shape, help) CHECK_##shape(fn)
 #include "udf_list.h"
 #undef UDF
-/* Resampling and smoothing: the Excel row for these functions is a later row. */
+/* Resampling, smoothing, baseline and peak functions: the Excel row for these functions is a later row. */
 static int later_row(const char *name) {
-    static const char *const prefixes[]={"upfirdn","resample_","kaiser_","savgol_","gaussian_"};
+    static const char *const prefixes[]={"upfirdn","resample_","kaiser_","savgol_","gaussian_","baseline_","find_peaks","peak_","noise_std"};
     for (size_t i=0; i<sizeof prefixes/sizeof prefixes[0]; ++i) {
         if (strncmp(name,prefixes[i],strlen(prefixes[i]))==0) { return 1; }
     }
