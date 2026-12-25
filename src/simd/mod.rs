@@ -74,7 +74,14 @@ pub(crate) fn stage_f64(
     {
         x86::stage_f64(d, w, m, inv)
     }
-    #[cfg(not(target_arch = "x86_64"))]
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+    {
+        neon::stage_f64(d, w, m, inv)
+    }
+    #[cfg(not(any(
+        target_arch = "x86_64",
+        all(target_arch = "aarch64", target_feature = "neon")
+    )))]
     {
         let _ = (d, w, m, inv);
         false
@@ -92,7 +99,14 @@ pub(crate) fn stage_f32(
     {
         x86::stage_f32(d, w, m, inv)
     }
-    #[cfg(not(target_arch = "x86_64"))]
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+    {
+        neon::stage_f32(d, w, m, inv)
+    }
+    #[cfg(not(any(
+        target_arch = "x86_64",
+        all(target_arch = "aarch64", target_feature = "neon")
+    )))]
     {
         let _ = (d, w, m, inv);
         false
