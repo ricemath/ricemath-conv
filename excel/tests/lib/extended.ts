@@ -45,6 +45,23 @@ export const EXTENDED: readonly (readonly [string, string])[] = [
   ["gaussianFilter2d", "gaussian_filter_2d"],
   ["gaussianFilter3d", "gaussian_filter_3d"],
   ["kaiser_lowpass", "savgol_coeffs"],
+  ["baselineTwoRanges", "baseline_two_ranges"],
+  ["baselinePolynomial", "baseline_polynomial"],
+  ["baselineAslsWorkLen", "baseline_asls_work_len"],
+  ["baselineAsls", "baseline_asls"],
+  ["baselineBlank", "baseline_blank"],
+  ["baselineBlankU", "baseline_blank_u"],
+  ["findPeaksWorkLen", "find_peaks_work_len"],
+  ["findPeaks", "find_peaks"],
+  ["peakArea", "peak_area"],
+  ["peakAreaBaseline", "peak_area_baseline"],
+  ["peakAreaU", "peak_area_u"],
+  ["peakAreaBaselineU", "peak_area_baseline_u"],
+  ["peakResolution", "peak_resolution"],
+  ["peakResolutionU", "peak_resolution_u"],
+  ["noiseStd", "noise_std"],
+  ["peakSnr", "peak_snr"],
+  ["peakSnrU", "peak_snr_u"],
 ];
 export const EXTENDED_MEMBERS: ReadonlySet<string> = new Set(
   EXTENDED.map(([m]) => m).filter(

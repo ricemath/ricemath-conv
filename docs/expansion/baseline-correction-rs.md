@@ -3,7 +3,7 @@
 Module `ricemath_conv::baseline` (`src/baseline.rs`, spec `spec/baseline.yaml`, tests
 `tests/baseline.rs`, reference values `tests/data/baseline.tsv` from `tools/oracle/gen_baseline.py`).
 Real samples only (`f32`, `f64`), no allocation, errors as `Error::InvalidInput { name, .. }` or
-`Error::NoValue`. Not in `capi/` or any other language yet. The corrected curve is `y - baseline`.
+`Error::NoValue`. Also in Go (`go/baseline.go`), Ada (`ricemath_conv-baseline`), WebAssembly and JavaScript and the Excel add-in; not in `capi/` or other languages yet. The corrected curve is `y - baseline`.
 Every function returns a count (`n`, or the number of solves for `baseline_asls`).
 
 ```text
