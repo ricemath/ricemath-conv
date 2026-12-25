@@ -1,5 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Baseline correction and peaks over the C library: buffers are made here, results are Python values."""
+"""Baseline correction and peaks over the C library.
+
+Buffers are made here, results are Python values.
+"""
 
 from __future__ import annotations
 
@@ -35,7 +38,8 @@ def _v(values: Sequence[float], single: bool) -> list[Any]:
     return _signal._v(values, single=single)
 
 
-# Field name and kind ("i" index in samples, "r" real) of one peak; positions and widths are in x units,
+# Field name and kind ("i" index in samples, "r" real) of one peak;
+# positions and widths are in x units,
 # heights in y units. The record class and the C struct are both made from this table.
 _PEAK_TABLE = (
     ("index", "i"),
@@ -54,7 +58,12 @@ Peak = dataclasses.make_dataclass(
     "Peak",
     [(name, int if kind == "i" else float) for name, kind in _PEAK_TABLE],
     frozen=True,
-    namespace={"__doc__": "One peak: positions and widths in x units, heights in y units, indices in samples."},
+    namespace={
+        "__doc__": (
+            "One peak: positions and widths in x units, heights in y units, "
+            "indices in samples."
+        )
+    },
 )
 _PEAK_FIELDS = tuple(name for name, _ in _PEAK_TABLE)
 
@@ -116,7 +125,10 @@ def baseline_two_ranges_impl(
     left: Sequence[float],
     right: Sequence[float],
 ) -> tuple[list[float], list[float]]:
-    """Baseline from a line through the means of two x ranges, each `[low, high]`; returns (baseline, corrected)."""
+    """Baseline from a line through the means of two x ranges.
+
+    Each range is `[low, high]`; returns (baseline, corrected).
+    """
     n = len(x)
     b, c = _buf(n, single), _buf(n, single)
     count = _written(
@@ -137,7 +149,10 @@ def baseline_two_ranges_impl(
 def baseline_polynomial_impl(
     single: bool, x: Sequence[float], y: Sequence[float], degree: int, clips: int = 0
 ) -> tuple[list[float], list[float]]:
-    """Polynomial baseline of degree 0 to 8 with `clips` rounds of clipping; returns (baseline, corrected)."""
+    """Polynomial baseline of degree 0 to 8 with `clips` rounds of clipping.
+
+    Returns (baseline, corrected).
+    """
     n = len(x)
     b, c = _buf(n, single), _buf(n, single)
     count = _written(
