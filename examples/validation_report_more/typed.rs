@@ -192,7 +192,9 @@ fn fir_row<S: Sample>(f: &[&str], t: &mut Tally) {
     let mut h = vec![one::<S>(); nh];
     let (head, _) = out.split_at_mut(n);
     let result = if ["input", "output"].contains(&col(f, 4)) {
-        let mut fir = ok(DirectFir::new(&k, &mut h), &at);
+        let made = DirectFir::new(&k, &mut h);
+        assert!(made.is_ok(), "{at}: {:?}", made.as_ref().err());
+        let Ok(mut fir) = made else { return };
         fir.process(if col(f, 4) == "input" { &[] } else { &x }, &mut [])
     } else {
         direct_fir(&x, &k, head, &mut h)
