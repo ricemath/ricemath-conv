@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Make the R bindings of the resampling and smoothing functions from capi/include/ricemath_conv.h.
 
 Writes r/src/resample_bindings.h (C dispatch) and the generated tail of r/R/native.R.
