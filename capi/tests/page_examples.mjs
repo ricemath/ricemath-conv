@@ -31,9 +31,10 @@ test("each function of the header has its own section with the parts of the page
     assert.ok(start >= 0, `no section for ${name}`);
     const end = page.indexOf("\n### ", start + 5);
     const part = page.slice(start, end < 0 ? undefined : end);
-    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+    for (const label of ["In plain words", "Call", "Inputs", "Result", "Example", "Method"]) {
       assert.ok(part.includes(`**${label}:**`), `${name} has no ${label}`);
     }
+    assert.ok(part.includes("**Errors:**") || part.includes("**It fails when:**"), `${name} has no Errors`);
   }
 });
 
