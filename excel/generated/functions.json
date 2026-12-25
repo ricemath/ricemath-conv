@@ -2511,6 +2511,583 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "BASELINE_TWO_RANGES",
+      "name": "BASELINE_TWO_RANGES",
+      "description": "Subtracts the straight line fitted through two stretches that hold no peak.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; at least 2 points inside the two ranges.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "left",
+          "description": "Left range as two cells: low, high; ends included.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "right",
+          "description": "Right range as two cells: low, high; ends included.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASELINE_POLYNOMIAL",
+      "name": "BASELINE_POLYNOMIAL",
+      "description": "Subtracts a low-degree polynomial fitted with clipping of the peaks.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; at least two different values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "degree",
+          "description": "Polynomial degree; whole number, 0 to 8, less than the number of points.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "clips",
+          "description": "Number of clipping rounds; whole number, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASELINE_ASLS_WORK_LEN",
+      "name": "BASELINE_ASLS_WORK_LEN",
+      "description": "Tells you the work length that `baseline_asls` needs.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of points; whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BASELINE_ASLS",
+      "name": "BASELINE_ASLS",
+      "description": "Subtracts a smooth baseline fitted with asymmetric penalized least squares.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Curve values; at least 3; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lambda",
+          "description": "Smoothness; finite, above 0; larger is stiffer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Weight of points above the baseline; between 0 and 1, ends not included.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_iter",
+          "description": "Largest number of solves; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tol",
+          "description": "Stop value relative to the largest absolute `y`; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASELINE_BLANK",
+      "name": "BASELINE_BLANK",
+      "description": "Subtracts a measured blank curve times a scale factor.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Curve values; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "blank",
+          "description": "Blank curve; same length as `y`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scale",
+          "description": "Scale factor; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASELINE_BLANK_U",
+      "name": "BASELINE_BLANK_U",
+      "description": "Does `baseline_blank` and also gives the uncertainty of each corrected value.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Curve values; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "blank",
+          "description": "Blank curve; same length as `y`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scale",
+          "description": "Scale factor; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_y",
+          "description": "Standard uncertainty of `y`; one cell or one for each sample; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_blank",
+          "description": "Standard uncertainty of `blank`; one cell or one for each sample; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FIND_PEAKS_WORK_LEN",
+      "name": "FIND_PEAKS_WORK_LEN",
+      "description": "Tells you the work length that `find_peaks` needs.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of points; whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FIND_PEAKS",
+      "name": "FIND_PEAKS",
+      "description": "Finds the peaks of a curve and gives the position, height, width and more of each.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "min_height",
+          "description": "Lowest height to keep; leave empty or give text for no limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_prominence",
+          "description": "Lowest prominence to keep; not negative; empty or text for no limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_distance",
+          "description": "Smallest distance between kept peaks; not negative; empty or text for no limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_width",
+          "description": "Smallest width to keep; not negative; empty or text for no limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_fraction",
+          "description": "Fraction of the prominence below the top where the width is taken; above 0, at most 1; 0.5 is the half height.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PEAK_AREA",
+      "name": "PEAK_AREA",
+      "description": "Gives the area under the curve from `lo` to `hi`.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lo",
+          "description": "Start of the area; at least the first `x`, below `hi`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "End of the area; at most the last `x`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_AREA_BASELINE",
+      "name": "PEAK_AREA_BASELINE",
+      "description": "Gives the area from `lo` to `hi` above the chord between the curve values at both ends.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lo",
+          "description": "Start of the area; at least the first `x`, below `hi`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "End of the area; at most the last `x`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_AREA_U",
+      "name": "PEAK_AREA_U",
+      "description": "Does `peak_area` and also gives the standard uncertainty.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Standard uncertainty of `y`; one cell or one for each sample; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lo",
+          "description": "Start of the area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "End of the area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PEAK_AREA_BASELINE_U",
+      "name": "PEAK_AREA_BASELINE_U",
+      "description": "Does `peak_area_baseline` and also gives the standard uncertainty.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Standard uncertainty of `y`; one cell or one for each sample; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lo",
+          "description": "Start of the area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "End of the area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PEAK_RESOLUTION",
+      "name": "PEAK_RESOLUTION",
+      "description": "Gives the resolution of two peaks from their positions and widths.",
+      "parameters": [
+        {
+          "name": "position_a",
+          "description": "Position of peak a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_a",
+          "description": "Width of peak a; above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "position_b",
+          "description": "Position of peak b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_b",
+          "description": "Width of peak b; above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_RESOLUTION_U",
+      "name": "PEAK_RESOLUTION_U",
+      "description": "Does `peak_resolution` and also gives the standard uncertainty.",
+      "parameters": [
+        {
+          "name": "position_a",
+          "description": "Position of peak a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_a",
+          "description": "Width of peak a; above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "position_b",
+          "description": "Position of peak b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_b",
+          "description": "Width of peak b; above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_position",
+          "description": "Standard uncertainty of the two positions as two cells; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_width",
+          "description": "Standard uncertainty of the two widths as two cells; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOISE_STD",
+      "name": "NOISE_STD",
+      "description": "Gives the standard deviation of a stretch of curve that holds no peak.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Curve values; at least 2; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_SNR",
+      "name": "PEAK_SNR",
+      "description": "Gives the signal-to-noise ratio of a peak: prominence divided by noise.",
+      "parameters": [
+        {
+          "name": "prominence",
+          "description": "Prominence of the peak.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "noise",
+          "description": "Noise value; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_SNR_U",
+      "name": "PEAK_SNR_U",
+      "description": "Does `peak_snr` and also gives the standard uncertainty.",
+      "parameters": [
+        {
+          "name": "prominence",
+          "description": "Prominence of the peak.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "noise",
+          "description": "Noise value; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_prominence",
+          "description": "Standard uncertainty of the prominence; not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_noise",
+          "description": "Standard uncertainty of the noise; not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

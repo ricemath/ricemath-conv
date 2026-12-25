@@ -129,6 +129,103 @@ function halves(r) {
  * @param {Record<string, unknown>} functions
  * @param {(name: string, args: ArrayLike<number>) => number[]} call
  */
+/**
+ * Baseline correction and peak functions (calls 74 to 90).
+ * @param {Record<string, unknown>} functions
+ * @param {(name: string, args: ArrayLike<number>) => number[]} call
+ */
+function extendPeaks(functions, call) {
+  /** @param {string} key @param {unknown} v @returns {number[]} */
+  const pair = (key, v) => {
+    const list = Array.from(arrayArg(key, v));
+    if (list.length !== 2) throw invalid(key, "must hold 2 numbers");
+    return list;
+  };
+  /** @param {string} key @param {unknown} p @returns {{ position: number, width: number, prominence: number }} */
+  const peakArg = (key, p) => {
+    if (typeof p !== "object" || p === null) bad(`expected peak: ${key}`);
+    const o = /** @type {{ position?: number, width?: number, prominence?: number }} */ (p);
+    return { position: o.position ?? 0, width: o.width ?? 0, prominence: o.prominence ?? 0 };
+  };
+  /** @param {unknown[]} parts @returns {number[]} */
+  const flat = (...parts) => {
+    /** @type {number[]} */
+    const args = [];
+    for (const part of parts) {
+      if (typeof part === "number") args.push(part);
+      else append(args, /** @type {ArrayLike<number>} */ (part));
+    }
+    return args;
+  };
+  /** @param {number[]} r @param {number} n @returns {{ baseline: number[], corrected: number[] }} */
+  const two = (r, n) => ({ baseline: r.slice(0, n), corrected: r.slice(n, 2 * n) });
+  functions.baselineTwoRanges = (/** @type {unknown} */ x, /** @type {unknown} */ y, /** @type {unknown} */ left, /** @type {unknown} */ right) => {
+    const xs = arrayArg("x", x);
+    return two(call("baseline_two_ranges", flat(...pair("left", left), ...pair("right", right), xs.length, xs, arrayArg("y", y))), xs.length);
+  };
+  functions.baselinePolynomial = (/** @type {unknown} */ x, /** @type {unknown} */ y, /** @type {unknown} */ degree, /** @type {unknown} */ clips) => {
+    const xs = arrayArg("x", x);
+    return two(call("baseline_polynomial", flat(numberArg("degree", degree), numberArg("clips", clips), xs.length, xs, arrayArg("y", y))), xs.length);
+  };
+  functions.baselineAslsWorkLen = (/** @type {unknown} */ n) => call("baseline_asls_work_len", [numberArg("n", n)])[0];
+  functions.baselineAsls = (/** @type {unknown} */ y, /** @type {unknown} */ lambda, /** @type {unknown} */ p, /** @type {unknown} */ maxIter, /** @type {unknown} */ tol) => {
+    const ys = arrayArg("y", y);
+    const r = call("baseline_asls", flat(numberArg("lambda", lambda), numberArg("p", p), numberArg("maxIter", maxIter), numberArg("tol", tol), ys));
+    return { iterations: r[0], ...two(r.slice(1), ys.length) };
+  };
+  functions.baselineBlank = (/** @type {unknown} */ y, /** @type {unknown} */ blank, /** @type {unknown} */ scale) => {
+    const ys = arrayArg("y", y);
+    return two(call("baseline_blank", flat(numberArg("scale", scale), ys.length, ys, arrayArg("blank", blank))), ys.length);
+  };
+  functions.baselineBlankU = (/** @type {unknown} */ y, /** @type {unknown} */ blank, /** @type {unknown} */ scale, /** @type {unknown} */ sdY, /** @type {unknown} */ sdBlank) => {
+    const ys = arrayArg("y", y);
+    const bs = arrayArg("blank", blank);
+    const sy = stdList("std_y", sdY, ys.length);
+    const sb = stdList("std_blank", sdBlank, ys.length);
+    const r = call("baseline_blank_u", flat(numberArg("scale", scale), ys.length, bs.length, sy.length, ys, bs, sy, sb));
+    return { ...two(r, ys.length), stdDev: r.slice(2 * ys.length) };
+  };
+  functions.findPeaksWorkLen = (/** @type {unknown} */ n) => call("find_peaks_work_len", [numberArg("n", n)])[0];
+  functions.findPeaks = (/** @type {unknown} */ x, /** @type {unknown} */ y, /** @type {unknown} */ limits) => {
+    const xs = arrayArg("x", x);
+    const l = /** @type {Record<string, number | undefined>} */ (limits ?? {});
+    const lim = (/** @type {string} */ k) => l[k] ?? Number.NaN;
+    const r = call("find_peaks", flat(lim("minHeight"), lim("minProminence"), lim("minDistance"), lim("minWidth"), l.widthFraction ?? 0.5, xs.length, xs, arrayArg("y", y)));
+    const keys = ["index", "position", "height", "fitHeight", "prominence", "leftBase", "rightBase", "width", "leftX", "rightX"];
+    return Array.from({ length: r[0] }, (_, i) => Object.fromEntries(keys.map((k, j) => [k, r[1 + 10 * i + j]])));
+  };
+  for (const [member, name] of [["peakArea", "peak_area"], ["peakAreaBaseline", "peak_area_baseline"]]) {
+    functions[member] = (/** @type {unknown} */ x, /** @type {unknown} */ y, /** @type {unknown} */ lo, /** @type {unknown} */ hi) => {
+      const xs = arrayArg("x", x);
+      return call(name, flat(numberArg("lo", lo), numberArg("hi", hi), xs.length, xs, arrayArg("y", y)))[0];
+    };
+  }
+  for (const [member, name] of [["peakAreaU", "peak_area_u"], ["peakAreaBaselineU", "peak_area_baseline_u"]]) {
+    functions[member] = (/** @type {unknown} */ x, /** @type {unknown} */ y, /** @type {unknown} */ sd, /** @type {unknown} */ lo, /** @type {unknown} */ hi) => {
+      const xs = arrayArg("x", x);
+      const ys = arrayArg("y", y);
+      const r = call(name, flat(numberArg("lo", lo), numberArg("hi", hi), xs.length, ys.length, xs, ys, stdList("std_y", sd, xs.length)));
+      return { value: r[0], stdDev: r[1] };
+    };
+  }
+  functions.peakResolution = (/** @type {unknown} */ a, /** @type {unknown} */ b) => {
+    const [pa, pb] = [peakArg("a", a), peakArg("b", b)];
+    return call("peak_resolution", [pa.position, pa.width, pb.position, pb.width])[0];
+  };
+  functions.peakResolutionU = (/** @type {unknown} */ a, /** @type {unknown} */ b, /** @type {unknown} */ stdPosition, /** @type {unknown} */ stdWidth) => {
+    const [pa, pb] = [peakArg("a", a), peakArg("b", b)];
+    const r = call("peak_resolution_u", flat(pa.position, pa.width, pb.position, pb.width, ...pair("std_position", stdPosition), ...pair("std_width", stdWidth)));
+    return { value: r[0], stdDev: r[1] };
+  };
+  functions.noiseStd = (/** @type {unknown} */ y) => call("noise_std", flat(arrayArg("y", y)))[0];
+  functions.peakSnr = (/** @type {unknown} */ peak, /** @type {unknown} */ noise) =>
+    call("peak_snr", [peakArg("peak", peak).prominence, numberArg("noise", noise)])[0];
+  functions.peakSnrU = (/** @type {unknown} */ peak, /** @type {unknown} */ noise, /** @type {unknown} */ stdProminence, /** @type {unknown} */ stdNoise) => {
+    const r = call("peak_snr_u", [peakArg("peak", peak).prominence, numberArg("noise", noise), numberArg("stdProminence", stdProminence), numberArg("stdNoise", stdNoise)]);
+    return { value: r[0], stdDev: r[1] };
+  };
+}
+
 function extend(functions, call) {
   /** @param {unknown} o @returns {{ stdDev?: unknown, stdDevK?: unknown } | null} */
   const opts = (o) => {
@@ -411,6 +508,7 @@ export async function load(source) {
       };
     }
     extend(functions, call);
+    extendPeaks(functions, call);
     return /** @type {import('./conv.d.ts').Functions} */ (/** @type {unknown} */ (Object.freeze(functions)));
   };
   return { version, exports, functionNames, f64: precision("call"), f32: precision("call_f32") };

@@ -995,3 +995,254 @@ export const gaussian_filter_3d = (
       cval,
     ),
   );
+interface Baseline {
+  baseline: number[];
+  corrected: number[];
+  stdDev?: number[];
+}
+const cols = (r: Baseline): Range =>
+  call(() =>
+    r.baseline.map((b, i) => [b, r.corrected[i] ?? 0, ...(r.stdDev ? [r.stdDev[i] ?? 0] : [])]),
+  );
+const x2 = (r: Range, name: string): number[] => {
+  const v = r.flat();
+  if (v.length !== 2)
+    throw new ConvError(STATUS.INVALID_INPUT, "invalid_input", name, "must hold 2 numbers");
+  return v;
+};
+const opt = (v: unknown): number | undefined => (typeof v === "number" ? v : undefined);
+const one = (r: { value: number; stdDev: number }): Range => [[r.value, r.stdDev]];
+interface PeakRow {
+  index: number;
+  position: number;
+  height: number;
+  fitHeight: number;
+  prominence: number;
+  leftBase: number;
+  rightBase: number;
+  width: number;
+  leftX: number;
+  rightX: number;
+}
+const peakRows = (peaks: PeakRow[]): Range =>
+  peaks.map((p) => [
+    p.index,
+    p.position,
+    p.height,
+    p.fitHeight,
+    p.prominence,
+    p.leftBase,
+    p.rightBase,
+    p.width,
+    p.leftX,
+    p.rightX,
+  ]);
+/** Subtracts the straight line fitted through two stretches that hold no peak.
+ * @customfunction BASELINE_TWO_RANGES
+ * @param x Axis values; finite; at least 2 points inside the two ranges.
+ * @param y Curve values; same length as `x`; finite.
+ * @param left Left range as two cells: low, high; ends included.
+ * @param right Right range as two cells: low, high; ends included.
+ * @returns Two columns: baseline, corrected curve. */
+export const baseline_two_ranges = (x: Range, y: Range, left: Range, right: Range): Range =>
+  cols(f64().baselineTwoRanges(x.flat(), y.flat(), x2(left, "left"), x2(right, "right")));
+/** Subtracts a low-degree polynomial fitted with clipping of the peaks.
+ * @customfunction BASELINE_POLYNOMIAL
+ * @param x Axis values; finite; at least two different values.
+ * @param y Curve values; same length as `x`; finite.
+ * @param degree Polynomial degree; whole number, 0 to 8, less than the number of points.
+ * @param clips Number of clipping rounds; whole number, 0 or more.
+ * @returns Two columns: baseline, corrected curve. */
+export const baseline_polynomial = (x: Range, y: Range, degree: number, clips: number): Range =>
+  cols(f64().baselinePolynomial(x.flat(), y.flat(), idx(degree, "degree"), idx(clips, "clips")));
+/** Tells you the work length that `baseline_asls` needs.
+ * @customfunction BASELINE_ASLS_WORK_LEN
+ * @param n Number of points; whole number.
+ * @returns One number. */
+export const baseline_asls_work_len = (n: number): number =>
+  call(() => f64().baselineAslsWorkLen(idx(n, "n")));
+/** Subtracts a smooth baseline fitted with asymmetric penalized least squares.
+ * @customfunction BASELINE_ASLS
+ * @param y Curve values; at least 3; finite.
+ * @param lambda Smoothness; finite, above 0; larger is stiffer.
+ * @param p Weight of points above the baseline; between 0 and 1, ends not included.
+ * @param max_iter Largest number of solves; whole number, at least 1.
+ * @param tol Stop value relative to the largest absolute `y`; finite, not negative.
+ * @returns Two columns: baseline, corrected curve. An error when the weights do not settle. */
+export const baseline_asls = (
+  y: Range,
+  lambda: number,
+  p: number,
+  max_iter: number,
+  tol: number,
+): Range => cols(f64().baselineAsls(y.flat(), lambda, p, idx(max_iter, "max_iter"), tol));
+/** Subtracts a measured blank curve times a scale factor.
+ * @customfunction BASELINE_BLANK
+ * @param y Curve values; finite.
+ * @param blank Blank curve; same length as `y`; finite.
+ * @param scale Scale factor; finite.
+ * @returns Two columns: baseline, corrected curve. */
+export const baseline_blank = (y: Range, blank: Range, scale: number): Range =>
+  cols(f64().baselineBlank(y.flat(), blank.flat(), scale));
+/** Does `baseline_blank` and also gives the uncertainty of each corrected value.
+ * @customfunction BASELINE_BLANK_U
+ * @param y Curve values; finite.
+ * @param blank Blank curve; same length as `y`; finite.
+ * @param scale Scale factor; finite.
+ * @param std_y Standard uncertainty of `y`; one cell or one for each sample; not negative.
+ * @param std_blank Standard uncertainty of `blank`; one cell or one for each sample; not negative.
+ * @returns Three columns: baseline, corrected curve, standard uncertainty. */
+export const baseline_blank_u = (
+  y: Range,
+  blank: Range,
+  scale: number,
+  std_y: Range,
+  std_blank: Range,
+): Range =>
+  cols(f64().baselineBlankU(y.flat(), blank.flat(), scale, sdArg(std_y), sdArg(std_blank)));
+/** Tells you the work length that `find_peaks` needs.
+ * @customfunction FIND_PEAKS_WORK_LEN
+ * @param n Number of points; whole number.
+ * @returns One number. */
+export const find_peaks_work_len = (n: number): number =>
+  call(() => f64().findPeaksWorkLen(idx(n, "n")));
+/** Finds the peaks of a curve and gives the position, height, width and more of each.
+ * @customfunction FIND_PEAKS
+ * @param x Axis values; finite; strictly increasing.
+ * @param y Curve values; same length as `x`; finite.
+ * @param min_height Lowest height to keep; leave empty or give text for no limit.
+ * @param min_prominence Lowest prominence to keep; not negative; empty or text for no limit.
+ * @param min_distance Smallest distance between kept peaks; not negative; empty or text for no limit.
+ * @param min_width Smallest width to keep; not negative; empty or text for no limit.
+ * @param width_fraction Fraction of the prominence below the top where the width is taken; above 0, at most 1; 0.5 is the half height.
+ * @returns One row for each peak: index, position, height, fit height, prominence, left base, right base, width, left x, right x. */
+export const find_peaks = (
+  x: Range,
+  y: Range,
+  min_height: number,
+  min_prominence: number,
+  min_distance: number,
+  min_width: number,
+  width_fraction: number,
+): Range =>
+  peakRows(
+    f64().findPeaks(x.flat(), y.flat(), {
+      minHeight: opt(min_height),
+      minProminence: opt(min_prominence),
+      minDistance: opt(min_distance),
+      minWidth: opt(min_width),
+      widthFraction: width_fraction,
+    }),
+  );
+/** Gives the area under the curve from `lo` to `hi`.
+ * @customfunction PEAK_AREA
+ * @param x Axis values; finite; strictly increasing.
+ * @param y Curve values; same length as `x`; finite.
+ * @param lo Start of the area; at least the first `x`, below `hi`.
+ * @param hi End of the area; at most the last `x`.
+ * @returns One number: area in x unit times y unit. */
+export const peak_area = (x: Range, y: Range, lo: number, hi: number): number =>
+  call(() => f64().peakArea(x.flat(), y.flat(), lo, hi));
+/** Gives the area from `lo` to `hi` above the chord between the curve values at both ends.
+ * @customfunction PEAK_AREA_BASELINE
+ * @param x Axis values; finite; strictly increasing.
+ * @param y Curve values; same length as `x`; finite.
+ * @param lo Start of the area; at least the first `x`, below `hi`.
+ * @param hi End of the area; at most the last `x`.
+ * @returns One number: area in x unit times y unit. */
+export const peak_area_baseline = (x: Range, y: Range, lo: number, hi: number): number =>
+  call(() => f64().peakAreaBaseline(x.flat(), y.flat(), lo, hi));
+/** Does `peak_area` and also gives the standard uncertainty.
+ * @customfunction PEAK_AREA_U
+ * @param x Axis values; finite; strictly increasing.
+ * @param y Curve values; same length as `x`; finite.
+ * @param std_dev Standard uncertainty of `y`; one cell or one for each sample; not negative.
+ * @param lo Start of the area.
+ * @param hi End of the area.
+ * @returns One row, two columns: area, standard uncertainty. */
+export const peak_area_u = (x: Range, y: Range, std_dev: Range, lo: number, hi: number): Range =>
+  one(f64().peakAreaU(x.flat(), y.flat(), sdArg(std_dev), lo, hi));
+/** Does `peak_area_baseline` and also gives the standard uncertainty.
+ * @customfunction PEAK_AREA_BASELINE_U
+ * @param x Axis values; finite; strictly increasing.
+ * @param y Curve values; same length as `x`; finite.
+ * @param std_dev Standard uncertainty of `y`; one cell or one for each sample; not negative.
+ * @param lo Start of the area.
+ * @param hi End of the area.
+ * @returns One row, two columns: area, standard uncertainty. */
+export const peak_area_baseline_u = (
+  x: Range,
+  y: Range,
+  std_dev: Range,
+  lo: number,
+  hi: number,
+): Range => one(f64().peakAreaBaselineU(x.flat(), y.flat(), sdArg(std_dev), lo, hi));
+/** Gives the resolution of two peaks from their positions and widths.
+ * @customfunction PEAK_RESOLUTION
+ * @param position_a Position of peak a.
+ * @param width_a Width of peak a; above 0.
+ * @param position_b Position of peak b.
+ * @param width_b Width of peak b; above 0.
+ * @returns One number without unit. */
+export const peak_resolution = (
+  position_a: number,
+  width_a: number,
+  position_b: number,
+  width_b: number,
+): number =>
+  call(() =>
+    f64().peakResolution(
+      { position: position_a, width: width_a },
+      { position: position_b, width: width_b },
+    ),
+  );
+/** Does `peak_resolution` and also gives the standard uncertainty.
+ * @customfunction PEAK_RESOLUTION_U
+ * @param position_a Position of peak a.
+ * @param width_a Width of peak a; above 0.
+ * @param position_b Position of peak b.
+ * @param width_b Width of peak b; above 0.
+ * @param std_position Standard uncertainty of the two positions as two cells; not negative.
+ * @param std_width Standard uncertainty of the two widths as two cells; not negative.
+ * @returns One row, two columns: resolution, standard uncertainty. */
+export const peak_resolution_u = (
+  position_a: number,
+  width_a: number,
+  position_b: number,
+  width_b: number,
+  std_position: Range,
+  std_width: Range,
+): Range =>
+  one(
+    f64().peakResolutionU(
+      { position: position_a, width: width_a },
+      { position: position_b, width: width_b },
+      x2(std_position, "std_position"),
+      x2(std_width, "std_width"),
+    ),
+  );
+/** Gives the standard deviation of a stretch of curve that holds no peak.
+ * @customfunction NOISE_STD
+ * @param y Curve values; at least 2; finite.
+ * @returns One number in the unit of `y`. */
+export const noise_std = (y: Range): number => call(() => f64().noiseStd(y.flat()));
+/** Gives the signal-to-noise ratio of a peak: prominence divided by noise.
+ * @customfunction PEAK_SNR
+ * @param prominence Prominence of the peak.
+ * @param noise Noise value; finite, above 0.
+ * @returns One number without unit. */
+export const peak_snr = (prominence: number, noise: number): number =>
+  call(() => f64().peakSnr({ prominence }, noise));
+/** Does `peak_snr` and also gives the standard uncertainty.
+ * @customfunction PEAK_SNR_U
+ * @param prominence Prominence of the peak.
+ * @param noise Noise value; finite, above 0.
+ * @param std_prominence Standard uncertainty of the prominence; not negative.
+ * @param std_noise Standard uncertainty of the noise; not negative.
+ * @returns One row, two columns: ratio, standard uncertainty. */
+export const peak_snr_u = (
+  prominence: number,
+  noise: number,
+  std_prominence: number,
+  std_noise: number,
+): Range => one(f64().peakSnrU({ prominence }, noise, std_prominence, std_noise));

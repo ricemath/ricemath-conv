@@ -15,7 +15,7 @@ pub const RM_CONV_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
 
 /// Function names; the index is the function number (the order of the C export lines).
-pub const FUNCTION_NAMES: [&CStr; 74] = [
+pub const FUNCTION_NAMES: [&CStr; 91] = [
     c"fft_len",
     c"fft_scratch_len",
     c"oa_block_len",
@@ -90,9 +90,27 @@ pub const FUNCTION_NAMES: [&CStr; 74] = [
     c"gaussian_filter_1d_u",
     c"gaussian_filter_2d",
     c"gaussian_filter_3d",
+    c"baseline_two_ranges",
+    c"baseline_polynomial",
+    c"baseline_asls_work_len",
+    c"baseline_asls",
+    c"baseline_blank",
+    c"baseline_blank_u",
+    c"find_peaks_work_len",
+    c"find_peaks",
+    c"peak_area",
+    c"peak_area_baseline",
+    c"peak_area_u",
+    c"peak_area_baseline_u",
+    c"peak_resolution",
+    c"peak_resolution_u",
+    c"noise_std",
+    c"peak_snr",
+    c"peak_snr_u",
 ];
 
 mod extra;
+mod peaks;
 mod smooth;
 
 /// A float type the calls run on: `f32` or `f64`.
@@ -467,6 +485,7 @@ pub fn call<T: Num>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(
         27..=30 => wiener::<T>(function, r, out),
         31..=51 => extra::dispatch::<T>(function, r, out),
         52..=73 => smooth::dispatch::<T>(function, r, out),
+        74..=90 => peaks::dispatch::<T>(function, r, out),
         _ => bad("unknown function"),
     };
     let res = res.and_then(|()| r.done());
@@ -813,9 +832,9 @@ mod tests {
     }
     #[test]
     fn function_names_count() {
-        // 74 numbered calls; no core function lacks one.
-        assert_eq!(FUNCTION_NAMES.len(), 74);
-        assert_eq!(rm_conv_wasm_function_count(), 74);
-        assert_eq!(rm_conv_wasm_function_name(74), 0);
+        // 91 numbered calls; no core function lacks one.
+        assert_eq!(FUNCTION_NAMES.len(), 91);
+        assert_eq!(rm_conv_wasm_function_count(), 91);
+        assert_eq!(rm_conv_wasm_function_name(91), 0);
     }
 }

@@ -8,6 +8,7 @@
 | 2 | JavaScript wrapper | done |
 | 3 | Gate step: types check and fixture replay | done |
 | 4 | Document and example | done |
+| 5 | Baseline correction and peak finding (calls 74 to 90) | done |
 
 ## Module ABI
 

@@ -109,7 +109,30 @@ export interface Functions {
   gaussianFilter1dU(x: Samples, sd: Samples, sigma: number, order: number, truncate: number, edge: number, cval: number): WithStdDev;
   gaussianFilter2d(x: Samples, rows: number, cols: number, sigma0: number, sigma1: number, order0: number, order1: number, truncate: number, edge: number, cval: number): SampleResult;
   gaussianFilter3d(x: Samples, d0: number, d1: number, d2: number, sigma0: number, sigma1: number, sigma2: number, order0: number, order1: number, order2: number, truncate: number, edge: number, cval: number): SampleResult;
+  /** Baseline correction and peaks (calls 74 to 90). The corrected curve is y minus the baseline. A peak has `position`, `width` and `prominence`. */
+  baselineTwoRanges(x: Samples, y: Samples, left: Samples, right: Samples): BaselineResult;
+  baselinePolynomial(x: Samples, y: Samples, degree: number, clips: number): BaselineResult;
+  baselineAslsWorkLen(n: number): number;
+  baselineAsls(y: Samples, lambda: number, p: number, maxIter: number, tol: number): BaselineResult & { iterations: number };
+  baselineBlank(y: Samples, blank: Samples, scale: number): BaselineResult;
+  baselineBlankU(y: Samples, blank: Samples, scale: number, sdY: Samples | number, sdBlank: Samples | number): BaselineResult & { stdDev: number[] };
+  findPeaksWorkLen(n: number): number;
+  findPeaks(x: Samples, y: Samples, limits?: PeakLimits): Peak[];
+  peakArea(x: Samples, y: Samples, lo: number, hi: number): number;
+  peakAreaBaseline(x: Samples, y: Samples, lo: number, hi: number): number;
+  peakAreaU(x: Samples, y: Samples, sd: Samples | number, lo: number, hi: number): ScalarWithStdDev;
+  peakAreaBaselineU(x: Samples, y: Samples, sd: Samples | number, lo: number, hi: number): ScalarWithStdDev;
+  peakResolution(a: PeakShape, b: PeakShape): number;
+  peakResolutionU(a: PeakShape, b: PeakShape, stdPosition: Samples, stdWidth: Samples): ScalarWithStdDev;
+  noiseStd(y: Samples): number;
+  peakSnr(peak: PeakShape, noise: number): number;
+  peakSnrU(peak: PeakShape, noise: number, stdProminence: number, stdNoise: number): ScalarWithStdDev;
 }
+export interface BaselineResult { baseline: number[]; corrected: number[]; }
+export interface ScalarWithStdDev { value: number; stdDev: number; }
+export interface PeakShape { position?: number; width?: number; prominence?: number; }
+export interface PeakLimits { minHeight?: number; minProminence?: number; minDistance?: number; minWidth?: number; widthFraction?: number; }
+export interface Peak { index: number; position: number; height: number; fitHeight: number; prominence: number; leftBase: number; rightBase: number; width: number; leftX: number; rightX: number; }
 export interface ConvModule {
   version: string;
   exports: WebAssembly.Exports;

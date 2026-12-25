@@ -84,6 +84,23 @@ export const registrations = {
   GAUSSIAN_FILTER_1D_U: functions.gaussian_filter_1d_u,
   GAUSSIAN_FILTER_2D: functions.gaussian_filter_2d,
   GAUSSIAN_FILTER_3D: functions.gaussian_filter_3d,
+  BASELINE_TWO_RANGES: functions.baseline_two_ranges,
+  BASELINE_POLYNOMIAL: functions.baseline_polynomial,
+  BASELINE_ASLS_WORK_LEN: functions.baseline_asls_work_len,
+  BASELINE_ASLS: functions.baseline_asls,
+  BASELINE_BLANK: functions.baseline_blank,
+  BASELINE_BLANK_U: functions.baseline_blank_u,
+  FIND_PEAKS_WORK_LEN: functions.find_peaks_work_len,
+  FIND_PEAKS: functions.find_peaks,
+  PEAK_AREA: functions.peak_area,
+  PEAK_AREA_BASELINE: functions.peak_area_baseline,
+  PEAK_AREA_U: functions.peak_area_u,
+  PEAK_AREA_BASELINE_U: functions.peak_area_baseline_u,
+  PEAK_RESOLUTION: functions.peak_resolution,
+  PEAK_RESOLUTION_U: functions.peak_resolution_u,
+  NOISE_STD: functions.noise_std,
+  PEAK_SNR: functions.peak_snr,
+  PEAK_SNR_U: functions.peak_snr_u,
 };
 
 Office.onReady(async (): Promise<void> => {

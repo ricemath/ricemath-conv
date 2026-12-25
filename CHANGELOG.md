@@ -16,9 +16,9 @@ Go is not released: `go get` does not work yet.
 - C archives: added Windows on ARM64 and the x86-64-v3 and x86-64-v4 level archives (Linux and Windows), built without fused multiply-add and replayed against the baseline results; the normal archives stay baseline.
 - Go: added resampling (`Upfirdn`, `ResamplePoly`, `ResamplePolyKaiser`, `ResampleFourier` and their helpers), Savitzky-Golay smoothing and Gaussian filters.
 - Ada: added the generic packages `Ricemath_Conv.Resample` and `Ricemath_Conv.Smoothing` with the same functions.
-- New `peaks` module (Rust only): `find_peaks` (position, height, prominence, bases, width), trapezoid areas with and without a local baseline, resolution, noise and signal-to-noise ratio, and `_u` forms; no change to present results.
+- New `peaks` module (Rust, Go, Ada, JavaScript and Excel): `find_peaks` (position, height, prominence, bases, width), trapezoid areas with and without a local baseline, resolution, noise and signal-to-noise ratio, and `_u` forms; no change to present results.
 
-- New `baseline` module (Rust only): baseline by two ranges, clipped polynomial, penalized least squares with asymmetric weights, and blank subtraction with a `_u` form; no change to present functions.
+- New `baseline` module (Rust, Go, Ada, JavaScript and Excel): baseline by two ranges, clipped polynomial, penalized least squares with asymmetric weights, and blank subtraction with a `_u` form; no change to present functions.
 
 - New `smoothing` module (Rust only): Savitzky-Golay weights and filter (edge modes reflect, nearest, constant, periodic and polynomial fit), Gaussian filters in 1, 2 and 3 dimensions with derivative orders 0 to 2, and `_u` forms for the 1-D filters; no change to present functions.
 

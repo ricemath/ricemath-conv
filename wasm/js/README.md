@@ -2210,6 +2210,371 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 - **Example:** Append `{ stdDev, stdDevK }` with `stdDev: 0.1` to the `convolve3d` example above; print `result.value` and `result.stdDev`. The executable uncertainty example below demonstrates this call.
 - **Method:** Independent input errors; variance propagation includes uncertain signal and kernel products. Both `m.f64` and `m.f32` support this overload.
 
+### `baselineTwoRanges`
+
+**In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+- **Call:** `m.f64.baselineTwoRanges(x, y, left, right)`. TypeScript: `baselineTwoRanges(x: Samples, y: Samples, left: Samples, right: Samples): BaselineResult`
+- **Inputs:** `x` and `y` are lists of equal length, finite, with `x` rising. `left` and `right` are `[from, to]` pairs in the unit of `x`; each must cover at least one sample.
+- **Result:** `{ baseline, corrected }`, two lists with the length of `y` in the unit of `y`. `corrected` is `y` minus `baseline`.
+- **Errors:** A `ConvError` is thrown. `invalid_input` (status 1) when an input is outside its limits; read `error.input` for the name. `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+const x = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const y = [1, 1.2, 3, 5, 3, 1.2, 1, 1.1, 1];
+const r = m.f64.baselineTwoRanges(x, y, [0, 2], [6, 8]);
+console.log(JSON.stringify(Array.from(r.corrected, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[-0.679885,-0.405747,1.468391,3.542529,1.616667,-0.109195,-0.235057,-0.06092,-0.086782]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on baseline correction and peaks in the technical notes.
+
+### `baselinePolynomial`
+
+**In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+- **Call:** `m.f64.baselinePolynomial(x, y, degree, clips)`. TypeScript: `baselinePolynomial(x: Samples, y: Samples, degree: number, clips: number): BaselineResult`
+- **Inputs:** `x` and `y` as in `baselineTwoRanges`. `degree` is a whole number from 0 up (no unit). `clips` is the number of clipping passes, a whole number of 1 or more.
+- **Result:** `{ baseline, corrected }` as in `baselineTwoRanges`.
+- **Errors:** A `ConvError` is thrown. `invalid_input` (status 1) when an input is outside its limits; read `error.input`. `no_value` (status 2) when the fit has no solution. `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+const x = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const y = [1, 1.2, 3, 5, 3, 1.2, 1, 1.1, 1];
+const r = m.f64.baselinePolynomial(x, y, 1, 3);
+console.log(JSON.stringify(Array.from(r.baseline, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[1.19409,1.17921,1.16433,1.14945,1.13457,1.11969,1.10481,1.08993,1.07505]
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on baseline correction and peaks in the technical notes.
+
+### `baselineAslsWorkLen`
+
+**In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+- **Call:** `m.f64.baselineAslsWorkLen(n)`. TypeScript: `baselineAslsWorkLen(n: number): number`
+- **Inputs:** `n` is the number of samples, a whole number of 0 or more.
+- **Result:** `number`. Six values for each sample.
+- **Errors:** A `ConvError` is thrown. `no_value` (status 2) when `n` is too large. `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+console.log(m.f64.baselineAslsWorkLen(9));
+```
+
+```text
+54
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `baselineAsls`
+
+**In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+- **Call:** `m.f64.baselineAsls(y, lambda, p, maxIter, tol)`. TypeScript: `baselineAsls(y: Samples, lambda: number, p: number, maxIter: number, tol: number): BaselineResult & { iterations: number }`
+- **Inputs:** `y` has at least 3 finite samples. `lambda` is the smoothness, finite and above 0. `p` is the weight of points above the baseline, between 0 and 1, ends not included. `maxIter` is at least 1. `tol` is finite and not negative.
+- **Result:** `{ baseline, corrected, iterations }`; `iterations` is the number of passes used.
+- **Errors:** A `ConvError` is thrown. `invalid_input` (status 1) when an input is outside its limits; read `error.input`. `no_value` (status 2) when the passes do not converge. `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+const y = [1, 1.2, 3, 5, 3, 1.2, 1, 1.1, 1];
+const r = m.f64.baselineAsls(y, 100, 0.01, 50, 1e-6);
+console.log(JSON.stringify(Array.from(r.baseline, (v) => Math.round(v * 1e6) / 1e6)), r.iterations);
+```
+
+```text
+[1.045651,1.044156,1.04221,1.039375,1.035411,1.030474,1.024916,1.019105,1.013164] 4
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on baseline correction and peaks in the technical notes.
+
+### `baselineBlank`
+
+**In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+- **Call:** `m.f64.baselineBlank(y, blank, scale)`. TypeScript: `baselineBlank(y: Samples, blank: Samples, scale: number): BaselineResult`
+- **Inputs:** `y` and `blank` are finite lists of the same length, not empty. `scale` is a finite factor without a unit.
+- **Result:** `{ baseline, corrected }`; `baseline` is `scale` times `blank`.
+- **Errors:** A `ConvError` is thrown. `invalid_input` (status 1) when an input is outside its limits; read `error.input`. `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+const r = m.f64.baselineBlank([5, 6, 7], [1, 1, 1], 2);
+console.log(JSON.stringify(r.baseline), JSON.stringify(r.corrected));
+```
+
+```text
+[2,2,2] [3,4,5]
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `baselineBlankU`
+
+**In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+- **Call:** `m.f64.baselineBlankU(y, blank, scale, sdY, sdBlank)`. TypeScript: `baselineBlankU(y: Samples, blank: Samples, scale: number, sdY: Samples | number, sdBlank: Samples | number): BaselineResult & { stdDev: number[] }`
+- **Inputs:** The inputs of `baselineBlank`, plus `sdY` and `sdBlank`: finite, not negative standard deviations in the unit of `y`, one value for all samples or one per sample.
+- **Result:** `{ baseline, corrected, stdDev }`. The values match `baselineBlank` bit for bit.
+- **Errors:** The errors of `baselineBlank`. An invalid uncertainty names `sd_y` or `sd_blank` in `error.input`.
+- **Example:**
+
+```js
+const r = m.f64.baselineBlankU([5, 6, 7], [1, 1, 1], 2, 0.1, 0.05);
+console.log(JSON.stringify(r.corrected), JSON.stringify(Array.from(r.stdDev, (v) => Math.round(v * 1e6) / 1e6)));
+```
+
+```text
+[3,4,5] [0.141421,0.141421,0.141421]
+```
+
+- **Method:** Independent errors; the variance is the sum of the variance of `y` and of the scaled blank.
+
+### `findPeaksWorkLen`
+
+**In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+- **Call:** `m.f64.findPeaksWorkLen(n)`. TypeScript: `findPeaksWorkLen(n: number): number`
+- **Inputs:** `n` is the number of samples, a whole number of 0 or more.
+- **Result:** `number`. Two values for each sample.
+- **Errors:** A `ConvError` is thrown. `no_value` (status 2) when `n` is too large. `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+console.log(m.f64.findPeaksWorkLen(9));
+```
+
+```text
+18
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `findPeaks`
+
+**In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+- **Call:** `m.f64.findPeaks(x, y)` or `m.f64.findPeaks(x, y, limits)`. TypeScript: `findPeaks(x: Samples, y: Samples, limits?: PeakLimits): Peak[]`
+- **Inputs:** `x` and `y` are finite lists of equal length, at least 3 samples, with `x` rising. The plain call needs nothing else. `limits` is optional: `minHeight` (unit of `y`), `minProminence` (unit of `y`, not negative), `minDistance` (unit of `x`, not negative), `minWidth` (unit of `x`, not negative) and `widthFraction` (above 0, up to 1; the default is one half).
+- **Result:** A list of peaks in the order of `x`. Each peak has `index`, `position`, `height`, `fitHeight`, `prominence`, `leftBase`, `rightBase`, `width`, `leftX` and `rightX`. Positions and widths are in the unit of `x`, heights in the unit of `y`.
+- **Errors:** A `ConvError` is thrown. `invalid_input` (status 1) when an input is outside its limits; read `error.input`. `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+const x = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const y = [1, 1.2, 3, 5, 3, 1.2, 1, 1.1, 1];
+const peaks = m.f64.findPeaks(x, y, { minProminence: 1 });
+console.log(peaks.length, peaks[0].position, peaks[0].height, peaks[0].prominence, peaks[0].width);
+```
+
+```text
+1 3 5 4 2
+```
+
+- **Method:** It follows the Rust function of the same name; see the notes on baseline correction and peaks in the technical notes.
+
+### `peakArea`
+
+**In plain words:** Gives the area under the curve between two axis values.
+
+- **Call:** `m.f64.peakArea(x, y, lo, hi)`. TypeScript: `peakArea(x: Samples, y: Samples, lo: number, hi: number): number`
+- **Inputs:** `x` and `y` as in `findPeaks`. `lo` and `hi` are in the unit of `x`, with `x[0] <= lo < hi <= x[last]`.
+- **Result:** `number`, in the unit of `x` times the unit of `y`.
+- **Errors:** A `ConvError` is thrown. `invalid_input` (status 1) when an input is outside its limits; read `error.input` (`lo` or `hi` for the range). `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+const x = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const y = [1, 1.2, 3, 5, 3, 1.2, 1, 1.1, 1];
+console.log(m.f64.peakArea(x, y, 0, 8));
+```
+
+```text
+16.5
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `peakAreaBaseline`
+
+**In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+- **Call:** `m.f64.peakAreaBaseline(x, y, lo, hi)`. TypeScript: `peakAreaBaseline(x: Samples, y: Samples, lo: number, hi: number): number`
+- **Inputs:** The same as `peakArea`.
+- **Result:** `number`, in the unit of `x` times the unit of `y`.
+- **Errors:** The errors of `peakArea`.
+- **Example:**
+
+```js
+const x = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const y = [1, 1.2, 3, 5, 3, 1.2, 1, 1.1, 1];
+console.log(m.f64.peakAreaBaseline(x, y, 0, 8));
+```
+
+```text
+8.5
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `peakAreaU`
+
+**In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+- **Call:** `m.f64.peakAreaU(x, y, sd, lo, hi)`. TypeScript: `peakAreaU(x: Samples, y: Samples, sd: Samples | number, lo: number, hi: number): ScalarWithStdDev`
+- **Inputs:** The inputs of `peakArea`, plus `sd`: a finite, not negative standard deviation in the unit of `y`, one value for all samples or one per sample.
+- **Result:** `{ value, stdDev }`. `value` matches `peakArea` bit for bit.
+- **Errors:** The errors of `peakArea`. An invalid `sd` names `sd` in `error.input`.
+- **Example:**
+
+```js
+const x = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const y = [1, 1.2, 3, 5, 3, 1.2, 1, 1.1, 1];
+const r = m.f64.peakAreaU(x, y, 0.1, 0, 8);
+console.log(r.value, Math.round(r.stdDev * 1e6) / 1e6);
+```
+
+```text
+16.5 0.273861
+```
+
+- **Method:** Independent errors of the samples, propagated through the trapezoid weights.
+
+### `peakAreaBaselineU`
+
+**In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+- **Call:** `m.f64.peakAreaBaselineU(x, y, sd, lo, hi)`. TypeScript: `peakAreaBaselineU(x: Samples, y: Samples, sd: Samples | number, lo: number, hi: number): ScalarWithStdDev`
+- **Inputs:** The same as `peakAreaU`.
+- **Result:** `{ value, stdDev }`. `value` matches `peakAreaBaseline` bit for bit.
+- **Errors:** The errors of `peakAreaU`.
+- **Example:**
+
+```js
+const x = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const y = [1, 1.2, 3, 5, 3, 1.2, 1, 1.1, 1];
+const r = m.f64.peakAreaBaselineU(x, y, 0.1, 0, 8);
+console.log(r.value, Math.round(r.stdDev * 1e6) / 1e6);
+```
+
+```text
+8.5 0.561249
+```
+
+- **Method:** Independent errors of the samples, propagated through the weights of the area and of the line.
+
+### `peakResolution`
+
+**In plain words:** Tells how well two neighbour peaks are separated.
+
+- **Call:** `m.f64.peakResolution(a, b)`. TypeScript: `peakResolution(a: PeakShape, b: PeakShape): number`
+- **Inputs:** `a` and `b` are peaks with `position` and `width`, both in the unit of `x`, finite; the widths are above 0.
+- **Result:** `number` without a unit.
+- **Errors:** A `ConvError` is thrown. `invalid_input` (status 1) when an input is outside its limits. `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+console.log(m.f64.peakResolution({ position: 3, width: 1 }, { position: 5, width: 1 }));
+```
+
+```text
+2
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `peakResolutionU`
+
+**In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+- **Call:** `m.f64.peakResolutionU(a, b, stdPosition, stdWidth)`. TypeScript: `peakResolutionU(a: PeakShape, b: PeakShape, stdPosition: Samples, stdWidth: Samples): ScalarWithStdDev`
+- **Inputs:** The inputs of `peakResolution`, plus `stdPosition` and `stdWidth`: lists of two finite, not negative standard deviations (peak `a`, then peak `b`) in the unit of `x`.
+- **Result:** `{ value, stdDev }`. `value` matches `peakResolution` bit for bit.
+- **Errors:** The errors of `peakResolution`.
+- **Example:**
+
+```js
+const r = m.f64.peakResolutionU({ position: 3, width: 1 }, { position: 5, width: 1 }, [0.1, 0.1], [0.05, 0.05]);
+console.log(r.value, Math.round(r.stdDev * 1e6) / 1e6);
+```
+
+```text
+2 0.158114
+```
+
+- **Method:** Independent errors, first-derivative propagation.
+
+### `noiseStd`
+
+**In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+- **Call:** `m.f64.noiseStd(y)`. TypeScript: `noiseStd(y: Samples): number`
+- **Inputs:** `y` is a finite list of at least 2 samples, taken where the curve has no peak.
+- **Result:** `number`, in the unit of `y`.
+- **Errors:** A `ConvError` is thrown. `invalid_input` (status 1) when an input is outside its limits. `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+console.log(Math.round(m.f64.noiseStd([1, 1.1, 0.9, 1.05, 0.95, 1]) * 1e6) / 1e6);
+```
+
+```text
+0.070711
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `peakSnr`
+
+**In plain words:** Gives the signal-to-noise ratio of a peak.
+
+- **Call:** `m.f64.peakSnr(peak, noise)`. TypeScript: `peakSnr(peak: PeakShape, noise: number): number`
+- **Inputs:** `peak` has `prominence` in the unit of `y`, finite. `noise` is finite and above 0, in the unit of `y`.
+- **Result:** `number` without a unit.
+- **Errors:** A `ConvError` is thrown. `invalid_input` (status 1) when an input is outside its limits. `bad_call` (status 100) when the argument count is wrong.
+- **Example:**
+
+```js
+console.log(m.f64.peakSnr({ prominence: 4 }, 0.5));
+```
+
+```text
+8
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `peakSnrU`
+
+**In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+- **Call:** `m.f64.peakSnrU(peak, noise, stdProminence, stdNoise)`. TypeScript: `peakSnrU(peak: PeakShape, noise: number, stdProminence: number, stdNoise: number): ScalarWithStdDev`
+- **Inputs:** The inputs of `peakSnr`, plus `stdProminence` and `stdNoise`: finite, not negative standard deviations in the unit of `y`.
+- **Result:** `{ value, stdDev }`. `value` matches `peakSnr` bit for bit.
+- **Errors:** The errors of `peakSnr`.
+- **Example:**
+
+```js
+const r = m.f64.peakSnrU({ prominence: 4 }, 0.5, 0.2, 0.05);
+console.log(r.value, Math.round(r.stdDev * 1e6) / 1e6);
+```
+
+```text
+8 0.894427
+```
+
+- **Method:** Independent errors, first-derivative propagation.
+
 ### Uncertainty
 
 Give `{ stdDev, stdDevK }` as the last argument of `convolve`, `correlate`, `fftconvolve`, `fftcorrelate`, `oaconvolve`, `oacorrelate`, `circularConvolve`, `circularCorrelate`, `convolve3d`, and `{ stdDev }` for `wienerDeconvolve`, `wienerDeconvolveNsr`, `tikhonovGcv` and `tikhonovLcurve`. The function then returns `{ value, stdDev }` (`tikhonovLcurve` adds `lambda`). Each is a standard uncertainty in the unit of the samples: one number for all samples, or one number for each sample; it is finite and not negative, or the call throws a `ConvError` whose `input` is `std_dev` or `std_dev_k`. The sample errors are independent. For the linear functions the variance is exact, `k² sx² + x² sk² + sx² sk²` summed over the products. For the Wiener and Tikhonov functions the result is a first-derivative propagation (the filter is fixed, `lambda` is not varied). The values equal the call without options, bit for bit. For a complex value use `amplitudePhase(re, im, sdRe, sdIm, cov)`, which gives the amplitude, the phase and their uncertainties from the two component uncertainties and their covariance, and throws a `ConvError` when the amplitude cannot be told from zero, because the phase is then undefined.

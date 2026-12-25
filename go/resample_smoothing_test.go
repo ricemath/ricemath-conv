@@ -26,7 +26,7 @@ func rsRows(t *testing.T, file, fn string) [][]string {
 }
 
 func rsList(s string) []float64 {
-	if s == "-" {
+	if s == "-" || s == "" {
 		return nil
 	}
 	return list(s)
