@@ -3,8 +3,7 @@
 
 from __future__ import annotations
 
-import subprocess
-import sys
+import multiprocessing
 from concurrent.futures import ThreadPoolExecutor
 
 from .test_replay import read_results
@@ -35,10 +34,8 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_the_gil_off() -> None:
     """Given sys._is_gil_enabled is False before the import, it is still False after it."""
-    done = subprocess.run(
-        [sys.executable, "-c", GIL_CHECK],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    assert done.returncode == 0, done.stderr
+    # A spawned child starts with no import of pyrmathconv; the built-in exec runs the probe in it.
+    child = multiprocessing.get_context("spawn").Process(target=exec, args=(GIL_CHECK,))
+    child.start()
+    child.join(timeout=60)
+    assert child.exitcode == 0, "the import turned the GIL on"
