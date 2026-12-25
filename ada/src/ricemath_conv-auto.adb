@@ -412,12 +412,12 @@ package body Ricemath_Conv.Auto is
       Lane    : in out Samples;
       Result  : out Size_Result)
    is
-      N     : constant Natural := (if Axis = 0 then Rows else Cols);
-      Other : constant Natural := (if Axis = 0 then Cols else Rows);
-      Len   : Size_Result;
-      Need  : Size_Result;
-      Total : Size;
-      R     : Size_Result;
+      N        : constant Natural := (if Axis = 0 then Rows else Cols);
+      Other    : constant Natural := (if Axis = 0 then Cols else Rows);
+      Len      : Size_Result;
+      Need     : Size_Result;
+      Total    : Size;
+      R        : Size_Result;
       Overflow : constant Size_Result :=
         (Ok      => False,
          Failure =>
@@ -443,8 +443,7 @@ package body Ricemath_Conv.Auto is
          return;
       elsif M = Valid and then K'Length > N then
          Result :=
-           Fail
-             (Invalid ("k", "mode valid needs k no longer than the axis"));
+           Fail (Invalid ("k", "mode valid needs k no longer than the axis"));
          return;
       end if;
       Len := Output_Len (Size (N), Size (K'Length), M);
@@ -503,8 +502,9 @@ package body Ricemath_Conv.Auto is
                   K,
                   M,
                   Output
-                    (Output'First + I * M_Len ..
-                     Output'First + (I + 1) * M_Len - 1),
+                    (Output'First
+                     + I * M_Len
+                     .. Output'First + (I + 1) * M_Len - 1),
                   Scratch,
                   R);
                if not R.Ok then

@@ -104,13 +104,11 @@ package body Part13_Tests is
       end Dim;
 
       --  The bound of one lane: Got and Want hold the lane in output order.
-      function Lane_Ok
-        (Got, Want, Scale : Vec; Tol : String) return Boolean
-      is
-         Colon : constant Natural := Ada.Strings.Fixed.Index (Tol, ":");
-         K     : constant Long_Float := Num (Tol (Colon + 1 .. Tol'Last));
-         Kind  : constant String := Tol (Tol'First .. Colon - 1);
-         Step  : constant Natural :=
+      function Lane_Ok (Got, Want, Scale : Vec; Tol : String) return Boolean is
+         Colon   : constant Natural := Ada.Strings.Fixed.Index (Tol, ":");
+         K       : constant Long_Float := Num (Tol (Colon + 1 .. Tol'Last));
+         Kind    : constant String := Tol (Tol'First .. Colon - 1);
+         Step    : constant Natural :=
            Natural'Max (1, Len (Got) / Natural'Max (1, Len (Scale)));
          Diffs_G : Vec;
          Diffs_W : Vec;
@@ -124,8 +122,7 @@ package body Part13_Tests is
                  Scale.Element (Natural'Min (Len (Scale), (I - 1) / Step + 1));
             begin
                if Kind = "elem" then
-                  if not Replay.Value_Ok
-                           (Got (I), Want (I), K, S, Eps, Tiny)
+                  if not Replay.Value_Ok (Got (I), Want (I), K, S, Eps, Tiny)
                   then
                      return False;
                   end if;
@@ -143,35 +140,66 @@ package body Part13_Tests is
 
       Seen : Natural := 0;
 
-      procedure Run_Row
-        (Row : Fixture.String_Vectors.Vector; T : Fixture.Table)
-      is
+      procedure Run_Row (Row : Fixture.String_Vectors.Vector) is
+         --  The header of the file is a comment: the columns are fixed.
          function Field (N : String) return String
-         is (Row (Fixture.Col (T, N)));
+         is (Row
+               ((if N = "function"
+                 then 1
+                 elsif N = "case"
+                 then 2
+                 elsif N = "kind"
+                 then 3
+                 elsif N = "mode"
+                 then 4
+                 elsif N = "param"
+                 then 5
+                 elsif N = "x"
+                 then 6
+                 elsif N = "k"
+                 then 7
+                 elsif N = "out"
+                 then 8
+                 elsif N = "error"
+                 then 9
+                 elsif N = "o"
+                 then 10
+                 elsif N = "tol"
+                 then 11
+                 elsif N = "scale"
+                 then 12
+                 elsif N = "rows"
+                 then 14
+                 elsif N = "cols"
+                 then 15
+                 else 16)));
 
-         Id      : constant String :=
+         Id       : constant String :=
            Field ("function") & " " & Field ("case");
-         Cmplx   : constant Boolean := Field ("kind") = "c";
-         Want_E  : constant String := Field ("error");
-         Param   : constant String := Field ("param");
-         Rows    : constant Natural := Dim (Field ("rows"));
-         Cols    : constant Natural := Dim (Field ("cols"));
-         Axis    : constant Natural := Dim (Field ("axis"));
-         Xv      : constant Vec := List (Field ("x"));
-         Kv      : constant Vec := List (Field ("k"));
-         Out_Len : constant Natural := Dim (Field ("out"));
-         Mo      : constant Mode := Mode_Of (Field ("mode"));
-         Conv    : constant Boolean := Field ("function") = "convolve_axis";
-         Res     : Size_Result;
-         Got     : Vec;
-         N_Axis  : constant Natural :=
-           (if Axis = 0 then Natural'Min (Rows, 40)
+         Cmplx    : constant Boolean := Field ("kind") = "c";
+         Want_E   : constant String := Field ("error");
+         Param    : constant String := Field ("param");
+         Rows     : constant Natural := Dim (Field ("rows"));
+         Cols     : constant Natural := Dim (Field ("cols"));
+         Axis     : constant Natural := Dim (Field ("axis"));
+         Xv       : constant Vec := List (Field ("x"));
+         Kv       : constant Vec := List (Field ("k"));
+         Out_Len  : constant Natural := Dim (Field ("out"));
+         Mo       : constant Mode := Mode_Of (Field ("mode"));
+         Conv     : constant Boolean := Field ("function") = "convolve_axis";
+         Res      : Size_Result;
+         Got      : Vec;
+         N_Axis   : constant Natural :=
+           (if Axis = 0
+            then Natural'Min (Rows, 40)
             else Natural'Min (Cols, 40));
-         Nk      : constant Natural := (if Kv.Is_Empty then 1 else
-                     (if Cmplx then Len (Kv) / 2 else Len (Kv)));
-         Need    : constant Size_Result :=
+         Nk       : constant Natural :=
+           (if Kv.Is_Empty
+            then 1
+            else (if Cmplx then Len (Kv) / 2 else Len (Kv)));
+         Need     : constant Size_Result :=
            Fft_Scratch_Len (Size (Natural'Max (1, N_Axis)), Size (Nk));
-         Scr_Len : constant Natural :=
+         Scr_Len  : constant Natural :=
            Natural (Need.Value) - (if Param = "scratch" then 1 else 0);
          Lane_Len : constant Natural := (if Param = "lane" then 1 else 128);
       begin
@@ -187,8 +215,7 @@ package body Part13_Tests is
                K : constant RT.Complex_Array := Cplx (Kv);
                Y : RT.Complex_Array (0 .. Out_Len - 1) := [others => RT.Zero];
                C : RT.Complex_Array (0 .. Scr_Len - 1) := [others => RT.Zero];
-               L : RT.Complex_Array (0 .. Lane_Len - 1) :=
-                 [others => RT.Zero];
+               L : RT.Complex_Array (0 .. Lane_Len - 1) := [others => RT.Zero];
             begin
                if Conv then
                   A.Convolve_Axis (X, Rows, Cols, Axis, K, Mo, Y, C, L, Res);
@@ -229,12 +256,13 @@ package body Part13_Tests is
          Assert (Res.Ok, Id & ": unexpected error");
          Assert (Res.Value = Size (Out_Len), Id & ": length");
          declare
-            Want   : constant Vec := List (Field ("o"));
-            Per    : constant Natural := (if Cmplx then 2 else 1);
-            M_Len  : constant Natural :=
-              Len (Want) / Per
+            Want  : constant Vec := List (Field ("o"));
+            Per   : constant Natural := (if Cmplx then 2 else 1);
+            M_Len : constant Natural :=
+              Len (Want)
+              / Per
               / Natural'Max (1, (if Axis = 0 then Cols else Rows));
-            Lanes  : constant Natural := (if Axis = 0 then Cols else Rows);
+            Lanes : constant Natural := (if Axis = 0 then Cols else Rows);
          begin
             for J in 0 .. Lanes - 1 loop
                declare
@@ -266,7 +294,7 @@ package body Part13_Tests is
    begin
       Assert (R.Ok, Path & " cannot be read");
       for Row of R.Data.Rows loop
-         Run_Row (Row, R.Data);
+         Run_Row (Row);
       end loop;
       Assert (Seen > 10, Path & ": too few axis rows");
    end Replay_File;
