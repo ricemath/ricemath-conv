@@ -3,7 +3,7 @@
 //! result is the baseline, then the corrected curve (equal lengths). A `NaN` limit of `find_peaks`
 //! sets no limit. `find_peaks` gives the count, then ten values for each peak.
 use super::{Fault, Num, Rd, Res, bad, core, put, zeros};
-use ricemath_conv as c;
+use ricemath_conv::Float;
 use ricemath_conv::baseline as bl;
 use ricemath_conv::peaks as pk;
 
@@ -33,47 +33,48 @@ fn baseline<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
     if function == 76 {
         return put(out, core(bl::baseline_asls_work_len(r.us()?))?);
     }
-    let (mut b, mut cr);
-    let count;
     let mut extra = Vec::new();
-    match function {
+    let (b, cr, count) = match function {
         74 => {
             let (left, right) = (ends::<T>(r)?, ends::<T>(r)?);
             let nx = r.us()?;
             let x = r.vec::<T>(nx)?;
             let y = r.rest::<T>()?;
-            (b, cr) = (zeros::<T>(x.len())?, zeros::<T>(x.len())?);
-            count = core(bl::baseline_two_ranges(
+            let (mut b, mut cr) = (zeros::<T>(x.len())?, zeros::<T>(x.len())?);
+            let n = core(bl::baseline_two_ranges(
                 &x, &y, left, right, &mut b, &mut cr,
             ))?;
+            (b, cr, n)
         }
         75 => {
             let (degree, clips, nx) = (r.us()?, r.us()?, r.us()?);
             let x = r.vec::<T>(nx)?;
             let y = r.rest::<T>()?;
-            (b, cr) = (zeros::<T>(x.len())?, zeros::<T>(x.len())?);
-            count = core(bl::baseline_polynomial(
+            let (mut b, mut cr) = (zeros::<T>(x.len())?, zeros::<T>(x.len())?);
+            let n = core(bl::baseline_polynomial(
                 &x, &y, degree, clips, &mut b, &mut cr,
             ))?;
+            (b, cr, n)
         }
         77 => {
             let (lambda, p, max_iter, tol) = (num::<T>(r)?, num::<T>(r)?, r.us()?, num::<T>(r)?);
             let y = r.rest::<T>()?;
-            (b, cr) = (zeros::<T>(y.len())?, zeros::<T>(y.len())?);
+            let (mut b, mut cr) = (zeros::<T>(y.len())?, zeros::<T>(y.len())?);
             let mut work = vec![0.0_f64; core(bl::baseline_asls_work_len(y.len()))?];
             let solves = core(bl::baseline_asls(
                 &y, lambda, p, max_iter, tol, &mut b, &mut cr, &mut work,
             ))?;
             put(&mut extra, solves)?;
-            count = y.len();
+            (b, cr, y.len())
         }
         78 => {
             let scale = num::<T>(r)?;
             let ny = r.us()?;
             let y = r.vec::<T>(ny)?;
             let blank = r.rest::<T>()?;
-            (b, cr) = (zeros::<T>(y.len())?, zeros::<T>(y.len())?);
-            count = core(bl::baseline_blank(&y, &blank, scale, &mut b, &mut cr))?;
+            let (mut b, mut cr) = (zeros::<T>(y.len())?, zeros::<T>(y.len())?);
+            let n = core(bl::baseline_blank(&y, &blank, scale, &mut b, &mut cr))?;
+            (b, cr, n)
         }
         79 => {
             let scale = num::<T>(r)?;
@@ -82,9 +83,9 @@ fn baseline<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
             let blank = r.vec::<T>(nb)?;
             let sy = r.vec::<T>(nsy)?;
             let sb = r.rest::<T>()?;
-            (b, cr) = (zeros::<T>(y.len())?, zeros::<T>(y.len())?);
+            let (mut b, mut cr) = (zeros::<T>(y.len())?, zeros::<T>(y.len())?);
             let mut std = zeros::<T>(y.len())?;
-            count = core(bl::baseline_blank_u(
+            let count = core(bl::baseline_blank_u(
                 &y, &blank, scale, &sy, &sb, &mut b, &mut cr, &mut std,
             ))?;
             emit(out, &b, count);
@@ -93,7 +94,7 @@ fn baseline<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
             return Ok(());
         }
         _ => return Err(Fault::BadCall("unknown function")),
-    }
+    };
     out.extend(extra);
     emit(out, &b, count);
     emit(out, &cr, count);
@@ -130,10 +131,10 @@ fn find<T: Num>(r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()> {
     put(out, n)?;
     for p in peaks.iter().take(n) {
         put(out, p.index)?;
-        out.extend([p.position, p.height, p.fit_height, p.prominence].map(|v| v.to_f64()));
+        out.extend([p.position, p.height, p.fit_height, p.prominence].map(Float::to_f64));
         put(out, p.left_base)?;
         put(out, p.right_base)?;
-        out.extend([p.width, p.left_x, p.right_x].map(|v| v.to_f64()));
+        out.extend([p.width, p.left_x, p.right_x].map(Float::to_f64));
     }
     Ok(())
 }
@@ -169,7 +170,7 @@ fn area<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()> {
 fn measures<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()> {
     match function {
         86 | 87 => {
-            let zero = <T as c::Float>::ZERO;
+            let zero = T::ZERO;
             let a = peak_of(num::<T>(r)?, num::<T>(r)?, zero);
             let b = peak_of(num::<T>(r)?, num::<T>(r)?, zero);
             if function == 86 {
@@ -185,12 +186,12 @@ fn measures<T: Num>(function: u32, r: &mut Rd<'_>, out: &mut Vec<f64>) -> Res<()
             out.push(core(pk::noise_std(&y))?.to_f64());
         }
         89 => {
-            let zero = <T as c::Float>::ZERO;
+            let zero = T::ZERO;
             let p = peak_of(zero, zero, num::<T>(r)?);
             out.push(core(pk::peak_snr(&p, num::<T>(r)?))?.to_f64());
         }
         _ => {
-            let zero = <T as c::Float>::ZERO;
+            let zero = T::ZERO;
             let p = peak_of(zero, zero, num::<T>(r)?);
             let (noise, sp, sn) = (num::<T>(r)?, num::<T>(r)?, num::<T>(r)?);
             let (v, s) = core(pk::peak_snr_u(&p, noise, sp, sn))?;
