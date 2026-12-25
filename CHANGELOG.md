@@ -4,6 +4,7 @@
 - Added the optional feature `simd`: AVX2 and NEON kernels for direct `convolve` and `correlate` of real `f64` and `f32` samples, with the same result bits. It is off by default; without it the crate still forbids unsafe code.
 - Added a Python source package that needs no built C library, and wheels for free-threaded Python 3.14t (`wheels.yml` jobs `sdist` and `freethreaded`, artifacts `extra-*`).
 - Added baseline correction and peak finding to the C library (`rm_conv_baseline_*`, `rm_conv_find_peaks`, `rm_conv_peak_*`, `rm_conv_noise_std`, in `double` and `float`) and to C# (`Conv.BaselineTwoRanges`, `Conv.FindPeaks`, `Conv.PeakArea` and the others), Java (`Conv.baselineTwoRanges`, `Conv.findPeaks`, `Conv.peakArea` and the others) and Python (`baseline_two_ranges`, `find_peaks`, `peak_area` and the others); no change to present results.
+- COBOL: added the baseline, peak and noise functions (`rm-conv-baseline-two-ranges`, `rm-conv-baseline-asls`, `rm-conv-baseline-blank`, `rm-conv-find-peaks`, `rm-conv-peak-area`, `rm-conv-peak-resolution`, `rm-conv-noise-std`, `rm-conv-peak-snr` and the others, in `double` and `float`, with the `-u` forms); the test `cobol/tests/replay-peaks.cob` replays `tests/data/baseline.tsv` and `tests/data/peaks.tsv`.
 - Added user pages for Fortran and COBOL (`fortran/README.md`, `cobol/README.md`) with examples and function lists.
 - Added complete C header bindings for Perl, R, Fortran and COBOL, optional
   standard uncertainties in Perl and R, native coverage and uncertainty tests.
