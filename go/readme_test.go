@@ -149,19 +149,10 @@ func TestPerlPageMatchesGoReplay(t *testing.T) {
 	for _, e := range goPage {
 		byName[e.name] = e.want
 	}
-	// Resampling and smoothing functions are not in the Go port yet: the Perl page
-	// shows them, and the Perl tests check their output.
-	later := regexp.MustCompile(`^(upfirdn|resample_|kaiser_|savgol_|gaussian_)`)
-	var shared []pageExample
+	if len(perl) != 31 {
+		t.Fatalf("want 31 Perl examples, found %d", len(perl))
+	}
 	for _, e := range perl {
-		if !later.MatchString(e.name) {
-			shared = append(shared, e)
-		}
-	}
-	if len(shared) != 31 {
-		t.Fatalf("want 31 Perl examples with a Go section, found %d", len(shared))
-	}
-	for _, e := range shared {
 		want, found := byName[perlHeading(e.name)]
 		if !found {
 			t.Errorf("no Go section for %s", e.name)
