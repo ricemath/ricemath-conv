@@ -239,7 +239,7 @@ internal static partial class Program
             .ToArray();
     }
 
-    private static double[] Values(string text)
+    private static double[] BaselineValues(string text)
     {
         return text.Length == 0
             ? Array.Empty<double>()
@@ -255,7 +255,7 @@ internal static partial class Program
     {
         foreach (string[] r in DataRows(root, "baseline.tsv", "baseline_two_ranges"))
         {
-            double[] x = Values(r[6]), y = Values(r[7]), want = Values(r[8]);
+            double[] x = BaselineValues(r[6]), y = BaselineValues(r[7]), want = BaselineValues(r[8]);
             double[] b = new double[x.Length], c = new double[x.Length];
             long n = Conv.BaselineTwoRanges(x, y, new[] { Param(r, 0), Param(r, 1) }, new[] { Param(r, 2), Param(r, 3) }, b, c);
             Require(n == x.Length, "baseline count");
@@ -267,7 +267,7 @@ internal static partial class Program
 
         foreach (string[] r in DataRows(root, "peaks.tsv", "find_peaks").Where(row => row[1] != "gauss"))
         {
-            double[] x = Values(r[6]), y = Values(r[7]), want = Values(r[8]);
+            double[] x = BaselineValues(r[6]), y = BaselineValues(r[7]), want = BaselineValues(r[8]);
             double Opt(int i) => double.IsFinite(Param(r, i)) ? Param(r, i) : double.NaN;
             double[] limits = { Opt(3), Opt(1), Opt(2), double.NaN, Param(r, 0) };
             Peak[] peaks = new Peak[x.Length];
