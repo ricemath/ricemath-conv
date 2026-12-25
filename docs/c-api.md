@@ -2733,7 +2733,7 @@ printf("%.1f +/- %.1f\n", out[0], uncertainty[0]);
 These functions work on one curve with `x` and `y` samples. The plain call comes first; options are in the arguments after it. A choice of baseline changes the peak area. Every function has a `float` twin with the suffix `_f32`.
 
 ### `baseline_two_ranges`
-- **In plain words:** Draws a straight line through the points of two quiet ranges and subtracts it from the curve.
+- **In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
 
 - **Call:**
   ```c
@@ -2759,7 +2759,7 @@ code 0, 6 samples, corrected 5 0
 - **Method:** Least-squares line through the points inside the two ranges.
 
 ### `find_peaks`
-- **In plain words:** Finds the peaks of a curve and gives position, height, prominence, width and bases of each.
+- **In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
 
 - **Call:**
   ```c
@@ -2785,7 +2785,7 @@ code 0, 1 peak, index 4, height 4, width 4
 - **Method:** Parabola through three samples for the position; width by linear interpolation at the chosen fraction of the prominence.
 
 ### `peak_area`
-- **In plain words:** Measures the area under the curve between two `x` values.
+- **In plain words:** Gives the area under the curve between two axis values.
 
 - **Call:**
   ```c
