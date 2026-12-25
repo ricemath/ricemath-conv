@@ -444,21 +444,17 @@ package body Ricemath_Conv.Baseline is
       Work                : in out Work_Array;
       Result              : out Size_Result)
    is
-      N                                                       :
-        constant Natural := Y'Length;
-      Pw                                                      :
-        constant Long_Float := Long_Float (P);
-      Lam                                                     :
-        constant Long_Float := Long_Float (Lambda);
+      N                        : constant Natural := Y'Length;
+      Pw                       : constant Long_Float := Long_Float (P);
+      Lam                      : constant Long_Float := Long_Float (Lambda);
       Limit_V, Max_Abs, Change : Long_Float;
       Ok                       : Boolean;
-      Done                                                    : Natural := 0;
-      Converged                                               : Boolean :=
-        False;
+      Done                     : Natural := 0;
+      Converged                : Boolean := False;
       --  Work layout: w, dg, m1, m2, z, zp (n values each).
-      W  : constant Natural := Work'First;
-      Z  : constant Natural := Work'First + 4 * N;
-      Zp : constant Natural := Work'First + 5 * N;
+      W                        : constant Natural := Work'First;
+      Z                        : constant Natural := Work'First + 4 * N;
+      Zp                       : constant Natural := Work'First + 5 * N;
    begin
       Result :=
         Check_Asls (Y, Lambda, P, Max_Iter, Tol, Baseline, Corrected, Work);
