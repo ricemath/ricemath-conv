@@ -219,11 +219,11 @@ contains
       st = rm_conv_noise_std(y, size(y, kind=c_size_t), val, d)
       call expect(st == 0 .and. near([val], want(1:1), 1.0e-12_c_double), trim(id))
     case ("peak_snr")
-      pa = rm_peak(0, 0, 0, 0.0_c_double, 0.0_c_double, 0.0_c_double, p(1), 0.0_c_double, 0.0_c_double, 0.0_c_double)
+      pa = rm_peak(0, 0.0_c_double, 0.0_c_double, 0.0_c_double, p(1), 0, 0, 0.0_c_double, 0.0_c_double, 0.0_c_double)
       st = rm_conv_peak_snr(pa, p(2), val, d)
       call expect(st == 0 .and. near([val], want(1:1), 1.0e-12_c_double), trim(id))
     case ("peak_snr_u")
-      pa = rm_peak(0, 0, 0, 0.0_c_double, 0.0_c_double, 0.0_c_double, p(1), 0.0_c_double, 0.0_c_double, 0.0_c_double)
+      pa = rm_peak(0, 0.0_c_double, 0.0_c_double, 0.0_c_double, p(1), 0, 0, 0.0_c_double, 0.0_c_double, 0.0_c_double)
       st = rm_conv_peak_snr_u(pa, p(2), p(3), p(4), val, sdv, d)
       call expect(st == 0 .and. near([val, sdv], want(1:2), 1.0e-12_c_double), trim(id))
     end select
@@ -243,7 +243,7 @@ contains
   function make_peak(position, width) result(q)
     real(c_double), intent(in) :: position, width
     type(rm_peak) :: q
-    q = rm_peak(0, 0, 0, position, 0.0_c_double, 0.0_c_double, 0.0_c_double, width, 0.0_c_double, 0.0_c_double)
+    q = rm_peak(0, position, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0, 0, width, 0.0_c_double, 0.0_c_double)
   end function make_peak
 
   !> Given an invalid input, when a function is called, then the status is not zero.
