@@ -1111,6 +1111,626 @@ Standard uncertainties have the same unit as their sample. Use one value for all
 
 **Method:** Calls the Rust function through the C boundary. The value part of an uncertainty call has the same bits as the corresponding call without uncertainties.
 
+### UpfirdnLen
+
+**Call:** `long UpfirdnLen(long nx, long nh, long up, long down)`
+
+**In plain words:** Tells you how many samples `upfirdn` writes.
+
+**Inputs:**
+
+- `nx`, `nh`: lengths of the signal and of the filter, at least 1.
+- `up`, `down`: integer factors, at least 1.
+
+**Result:** Returns the number of output samples.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`.
+
+### Upfirdn
+
+**Call:** `long Upfirdn(ReadOnlySpan<double> x, ReadOnlySpan<double> h, long up, long down, Span<double> output)`
+
+**In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
+**Inputs:**
+
+- `x`: signal, not empty (any unit).
+- `h`: filter taps, not empty.
+- `up`, `down`: integers, at least 1.
+- `output`: at least `upfirdn_len(..)` elements.
+
+**Result:** Writes `y[n] = sum_i x[i] h[n down - i up]` and returns the length. Valid for `f32` and `f64`; no allocation.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`.
+
+### UpfirdnU
+
+**Call:** `long UpfirdnU(ReadOnlySpan<double> x, ReadOnlySpan<double> h, long up, long down, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std)`
+
+**In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `h`, `up`, `down`, `output`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output slice, at least the result length.
+
+**Result:** Returns the output length; `out_std[n]` is the standard uncertainty of `out[n]`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`. `std_dev` has a wrong length or a value that is negative or not finite (`std_dev`); `out_std` is too short.
+
+### ResamplePolyLen
+
+**Call:** `long ResamplePolyLen(long nx, long up, long down)`
+
+**In plain words:** Tells you how many samples the polyphase resampler writes.
+
+**Inputs:**
+
+- `nx`: signal length, at least 1.
+- `up`, `down`: integers, at least 1.
+
+**Result:** Returns the number of output samples.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`.
+
+### KaiserFilterLen
+
+**Call:** `long KaiserFilterLen(long up, long down, long halfWidth)`
+
+**In plain words:** Tells you how many taps the designed low-pass filter has.
+
+**Inputs:**
+
+- `up`, `down`: integers, at least 1.
+- `half_width`: filter half width in samples of the slower rate, at least 1.
+
+**Result:** Returns `2 half_width m + 1`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`. `half_width` is 0.
+
+### KaiserLowpass
+
+**Call:** `long KaiserLowpass(long up, long down, long halfWidth, double beta, Span<double> h)`
+
+**In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
+**Inputs:**
+
+- `up`, `down`, `half_width`: as for `kaiser_filter_len`.
+- `beta`: window shape, finite, `0` to `100` (no unit).
+- `h`: at least `kaiser_filter_len(..)` elements.
+
+**Result:** Writes the taps and returns the length. The centre tap is at `(L - 1) / 2`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`. `beta` is NaN, negative or above 100 (`beta`); `h` is too short.
+
+### ResamplePoly
+
+**Call:** `long ResamplePoly(ReadOnlySpan<double> x, long up, long down, ReadOnlySpan<double> h, Span<double> output)`
+
+**In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
+**Inputs:**
+
+- `x`: signal, not empty.
+- `up`, `down`: integers, at least 1.
+- `h`: odd number of taps, pass-band gain `up`, for the reduced ratio.
+- `output`: at least `resample_poly_len(..)` elements.
+
+**Result:** Writes `y[n] = sum_i x[i] h[n down + D - i up]` and returns `ceil(nx up / down)`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`. `h` is empty or has an even length.
+
+### ResamplePolyU
+
+**Call:** `long ResamplePolyU(ReadOnlySpan<double> x, long up, long down, ReadOnlySpan<double> h, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std)`
+
+**In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `up`, `down`, `h`, `output`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output slice, at least the result length.
+
+**Result:** Returns the output length with `out_std`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`. `std_dev` is not valid (`std_dev`); `out_std` is too short.
+
+### ResamplePolyKaiser
+
+**Call:** `long ResamplePolyKaiser(ReadOnlySpan<double> x, long up, long down, long halfWidth, double beta, Span<double> output, Span<double> filter)`
+
+**In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
+**Inputs:**
+
+- `x`, `up`, `down`, `output`: as for `resample_poly`.
+- `half_width`, `beta`: filter design.
+- `filter`: work memory, at least `kaiser_filter_len(..)` elements.
+
+**Result:** Returns `ceil(nx up / down)`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`. `half_width` is 0 or `beta` is outside `0..=100`.
+
+### ResampleFourier
+
+**Call:** `long ResampleFourier(ReadOnlySpan<double> x, Span<double> output)`
+
+**In plain words:** Resamples a periodic signal to a new length.
+
+**Inputs:**
+
+- `x`: one period, not empty.
+- `output`: the new period, not empty; its length is the new length.
+
+**Result:** Returns `out.len()`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`.
+
+### ResampleFourierU
+
+**Call:** `long ResampleFourierU(ReadOnlySpan<double> x, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std)`
+
+**In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `output`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output slice, at least the result length.
+
+**Result:** Returns `out.len()` with `out_std`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `output`, ...). A length that does not fit in `size_t` gives `NoValue`. `std_dev` is not valid (`std_dev`); `out_std` is too short.
+
+### SavgolCoeffsWorkLen
+
+**Call:** `long SavgolCoeffsWorkLen(long window, long degree)`
+
+**In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
+
+**Inputs:**
+
+- `window`: odd, at least 1.
+- `degree`: less than `window`.
+
+**Result:** Returns the number of `f64` values.
+
+**It fails when:** `window` is even or 0, or `degree` is not less than `window` (the error names it). A length that does not fit in `size_t` gives `NoValue`.
+
+### SavgolFilterWorkLen
+
+**Call:** `long SavgolFilterWorkLen(long window, long degree)`
+
+**In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
+
+**Inputs:**
+
+- `window`: odd, at least 1.
+- `degree`: less than `window`.
+
+**Result:** Returns the number of `f64` values.
+
+**It fails when:** `window` is even or 0, or `degree` is not less than `window` (the error names it). A length that does not fit in `size_t` gives `NoValue`.
+
+### SavgolCoeffs
+
+**Call:** `long SavgolCoeffs(long window, long degree, long deriv, double delta, Span<double> coeffs, Span<double> work)`
+
+**In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
+**Inputs:**
+
+- `window`: odd, at least 1 (samples).
+- `degree`: polynomial degree, less than `window`.
+- `deriv`: derivative order, at most `degree`.
+- `delta`: distance between samples, finite and positive; the weights then give the derivative per unit.
+- `coeffs`: output, at least `window` long.
+- `work`: at least `savgol_coeffs_work_len(window, degree)` values.
+
+**Result:** Returns `window`.
+
+**It fails when:** An argument is not valid: the error names it (`window`, `degree`, `deriv`, `delta`, `coeffs`, `work`).
+
+### SavgolFilter
+
+**Call:** `long SavgolFilter(ReadOnlySpan<double> x, long window, long degree, long deriv, double delta, int edge, double cval, Span<double> output, Span<double> work)`
+
+**In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
+**Inputs:**
+
+- `x`: samples, not empty.
+- `spec`: `SavgolSpec { window, degree, deriv, delta }` (see `savgol_coeffs`).
+- `edge`: `Reflect`, `Nearest`, `Constant`, `Periodic` or `Polynomial` (needs `x.len() >= window`).
+- `cval`: the value for `Constant`.
+- `output`: at least `x.len()` long.
+- `work`: at least `savgol_filter_work_len(window, degree)` `f64` values.
+
+**Result:** Returns `x.len()`. The unit is the unit of `x` per unit of the axis to the power `deriv`.
+
+**It fails when:** An argument is not valid: the error names it (`window`, `degree`, `deriv`, `delta`, `x`, `output`, `work`).
+
+### SavgolFilterU
+
+**Call:** `long SavgolFilterU(ReadOnlySpan<double> x, long window, long degree, long deriv, double delta, int edge, double cval, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std, Span<double> work)`
+
+**In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `spec`, `edge`, `cval`, `output`, `work`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `x.len()` long.
+
+**Result:** Returns `x.len()` with `out_std`.
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `out_std` is not valid (the error names it).
+
+### GaussianKernelLen
+
+**Call:** `long GaussianKernelLen(double sigma, double truncate)`
+
+**In plain words:** Tells you how many taps a Gaussian kernel has.
+
+**Inputs:**
+
+- `sigma`: standard deviation in samples, finite and positive.
+- `truncate`: radius in standard deviations, finite and positive.
+
+**Result:** Returns the number of taps.
+
+**It fails when:** `sigma` or `truncate` is not valid (the error names it). A length above 10 million gives `NoValue`.
+
+### GaussianKernel
+
+**Call:** `long GaussianKernel(double sigma, long order, double truncate, Span<double> kernel)`
+
+**In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
+**Inputs:**
+
+- `sigma`: standard deviation in samples; `truncate`: radius in standard deviations.
+- `order`: 0, 1 or 2.
+- `kernel`: at least `gaussian_kernel_len(sigma, truncate)` long.
+
+**Result:** Returns the number of taps.
+
+**It fails when:** An argument is not valid: the error names it (`sigma`, `truncate`, `order`, `kernel`).
+
+### GaussianFilter1d
+
+**Call:** `long GaussianFilter1d(ReadOnlySpan<double> x, double sigma, long order, double truncate, int edge, double cval, Span<double> kernel, Span<double> output)`
+
+**In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
+**Inputs:**
+
+- `x`: samples, not empty.
+- `sigma`, `order`, `truncate`: as for `gaussian_kernel`.
+- `edge`, `cval`: `Reflect`, `Nearest`, `Constant` (with `cval`) or `Periodic`; `Polynomial` is not allowed.
+- `kernel`: work memory, at least `gaussian_kernel_len(sigma, truncate)` long.
+- `output`: at least `x.len()` long.
+
+**Result:** Returns `x.len()`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `output`).
+
+### GaussianFilter1dU
+
+**Call:** `long GaussianFilter1dU(ReadOnlySpan<double> x, double sigma, long order, double truncate, int edge, double cval, ReadOnlySpan<double> std_dev, Span<double> kernel, Span<double> output, Span<double> out_std)`
+
+**In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
+**Inputs:**
+
+- `x`, `edge`, `cval`, `kernel`, `output`: as for the function without `_u`.
+- `spec`: `GaussianSpec { sigma: [s], order: [o], truncate }`.
+- `std_dev`: standard uncertainty of each sample, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `x.len()` long.
+
+**Result:** Returns `x.len()` with `out_std`.
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `out_std` is not valid (the error names it).
+
+### GaussianFilter2d
+
+**Call:** `long GaussianFilter2d(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> sigma, ReadOnlySpan<long> order, double truncate, int edge, double cval, Span<double> kernel, Span<double> work, Span<double> output)`
+
+**In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
+**Inputs:**
+
+- `x`: row-major image, at least `rows cols` samples; `shape`: `[rows, cols]`, each at least 1.
+- `spec`: `GaussianSpec { sigma: [s0, s1], order: [o0, o1], truncate }`.
+- `edge`, `cval`: as for `gaussian_filter_1d`; with `Constant` use `cval = 0` when the result must equal the direct 2-D sum.
+- `kernel`: at least the larger `gaussian_kernel_len` of the axes.
+- `work`, `output`: at least `rows cols` long.
+
+**Result:** Returns `rows cols`.
+
+**It fails when:** An argument is not valid: the error names it (`shape`, `x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `work`, `output`).
+
+### GaussianFilter3d
+
+**Call:** `long GaussianFilter3d(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> sigma, ReadOnlySpan<long> order, double truncate, int edge, double cval, Span<double> kernel, Span<double> work, Span<double> output)`
+
+**In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
+**Inputs:**
+
+- `x`: row-major volume, element `(p, r, c)` at `(p rows + r) cols + c`; `shape`: `[planes, rows, cols]`, each at least 1.
+- `spec`: `GaussianSpec { sigma: [s0, s1, s2], order: [o0, o1, o2], truncate }`.
+- `edge`, `cval`, `kernel`: as for `gaussian_filter_2d`.
+- `work`, `output`: at least `planes rows cols` long.
+
+**Result:** Returns `planes rows cols`.
+
+**It fails when:** An argument is not valid: the error names it (`shape`, `x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `work`, `output`).
+
+### BaselineTwoRanges
+
+**Call:** `long BaselineTwoRanges(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> left, ReadOnlySpan<double> right, Span<double> baseline, Span<double> corrected)`
+
+**In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+**Inputs:**
+
+- `x`, `y`: axis and curve, same length, not empty, finite.
+- `left`, `right`: `[low, high]` ranges of `x`, ends included, `low <= high`. Together they need at least 2 points with two different `x`.
+- `baseline`, `corrected`: outputs, at least `x.len()` long.
+
+**Result:** Returns `x.len()`. The unit of both outputs is the unit of `y`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `y`, `left`, `right`, `baseline`, `corrected`).
+
+### BaselinePolynomial
+
+**Call:** `long BaselinePolynomial(ReadOnlySpan<double> x, ReadOnlySpan<double> y, long degree, long clips, Span<double> baseline, Span<double> corrected)`
+
+**In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+**Inputs:**
+
+- `x`, `y`: axis and curve, same length, not empty, finite.
+- `degree`: 0 to 8 and less than `x.len()`.
+- `clips`: number of clip rounds, 0 for a plain fit.
+- `baseline`, `corrected`: outputs, at least `x.len()` long.
+
+**Result:** Returns `x.len()`. The unit of both outputs is the unit of `y`.
+
+**It fails when:** An argument is not valid (`x`, `y`, `degree`, `baseline`, `corrected`), or the fit has no value (`NoValue`).
+
+### BaselineAslsWorkLen
+
+**Call:** `long BaselineAslsWorkLen(long n)`
+
+**In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+**Inputs:**
+
+- `n`: number of points.
+
+**Result:** Returns the number of `f64` values.
+
+**It fails when:** `6 n` does not fit in `size_t` (`NoValue`).
+
+### BaselineAsls
+
+**Call:** `long BaselineAsls(ReadOnlySpan<double> y, double lambda, double p, long maxIter, double tol, Span<double> baseline, Span<double> corrected, Span<double> work)`
+
+**In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+**Inputs:**
+
+- `y`: curve, at least 3 points, finite.
+- `lambda`: smoothness, positive; larger gives a straighter baseline.
+- `p`: asymmetry, between 0 and 1 (not included); small values let peaks pull the baseline less.
+- `max_iter`: most solves, at least 1.
+- `tol`: stop when the largest change of the baseline is at most `tol` times the largest `|y|`; not negative.
+- `baseline`, `corrected`: outputs, at least `y.len()` long.
+- `work`: at least `baseline_asls_work_len(y.len())` `f64` values.
+
+**Result:** Returns the number of solves done. The unit of both outputs is the unit of `y`.
+
+**It fails when:** An argument is not valid (`y`, `lambda`, `p`, `max_iter`, `tol`, `baseline`, `corrected`, `work`). If the loop does not converge in `max_iter` solves, or the matrix is not positive definite, the call gives `NoValue`; after a missing convergence the last iterate is still in the outputs.
+
+### BaselineBlank
+
+**Call:** `long BaselineBlank(ReadOnlySpan<double> y, ReadOnlySpan<double> blank, double scale, Span<double> baseline, Span<double> corrected)`
+
+**In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+**Inputs:**
+
+- `y`, `blank`: curves of the same length, not empty, finite, same unit.
+- `scale`: finite, no unit (for example the ratio of the measuring times).
+- `baseline`, `corrected`: outputs, at least `y.len()` long.
+
+**Result:** Returns `y.len()`.
+
+**It fails when:** An argument is not valid (`y`, `blank`, `scale`, `baseline`, `corrected`).
+
+### BaselineBlankU
+
+**Call:** `long BaselineBlankU(ReadOnlySpan<double> y, ReadOnlySpan<double> blank, double scale, ReadOnlySpan<double> stdY, ReadOnlySpan<double> stdBlank, Span<double> baseline, Span<double> corrected, Span<double> outStd)`
+
+**In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+**Inputs:**
+
+- `y`, `blank`, `scale`, `baseline`, `corrected`: as for the function without `_u`.
+- `std_y`, `std_blank`: standard uncertainties in the unit of `y`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `y.len()` long.
+
+**Result:** Returns `y.len()` with `out_std`.
+
+**It fails when:** An input of the plain function is not valid, or `std_y`, `std_blank` or `out_std` is not valid (the error names it).
+
+### FindPeaksWorkLen
+
+**Call:** `long FindPeaksWorkLen(long n)`
+
+**In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+**Inputs:**
+
+- `n`: number of samples.
+
+**Result:** Returns `2 n`.
+
+**It fails when:** `2 n` does not fit in `size_t` (`NoValue`).
+
+### FindPeaks
+
+**Call:** `long FindPeaks(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> limits, Span<Peak> peaks, Span<nuint> work)`
+
+**In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+**Inputs:**
+
+- `x`, `y`: axis (strictly increasing) and curve, same length, not empty, finite. A curve with NaN is an error.
+- `limits`: smallest height (any finite value), smallest prominence, distance and width (finite, not negative), and the width fraction in `(0, 1]`.
+- `peaks`: output, at least as long as the number of peaks found.
+- `work`: at least `find_peaks_work_len(x.len())` values.
+
+**Result:** Returns the number of peaks, written in the order of the index. A flat curve gives 0. The `x` unit is the unit of the axis and the `y` unit the unit of the curve.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `y`, `min_height`, `min_prominence`, `min_distance`, `min_width`, `width_fraction`, `work`, `peaks`). Nothing is written then.
+
+### PeakArea
+
+**Call:** `double PeakArea(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double lo, double hi)`
+
+**In plain words:** Gives the area under the curve between two axis values.
+
+**Inputs:**
+
+- `x`, `y`: axis and curve as for `find_peaks`.
+- `lo`, `hi`: limits, finite, `x[0] <= lo < hi <= last x`.
+
+**Result:** Returns the area.
+
+**It fails when:** An argument is not valid (`x`, `y`, `lo`, `hi`).
+
+### PeakAreaBaseline
+
+**Call:** `double PeakAreaBaseline(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double lo, double hi)`
+
+**In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`: as for `peak_area`.
+
+**Result:** Returns the area above the line.
+
+**It fails when:** As for `peak_area`.
+
+### PeakAreaU
+
+**Call:** `(double Value, double StdDev) PeakAreaU(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> stdY, double lo, double hi)`
+
+**In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`: as for `peak_area`.
+- `std_y`: standard uncertainties in the unit of `y`: one value or one for each sample, finite and not negative.
+
+**Result:** Returns `(area, std)`.
+
+**It fails when:** An input of `peak_area` is not valid, or `std_y` is (the error names it).
+
+### PeakAreaBaselineU
+
+**Call:** `(double Value, double StdDev) PeakAreaBaselineU(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> stdY, double lo, double hi)`
+
+**In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`, `std_y`: as for `peak_area_u`.
+
+**Result:** Returns `(area, std)`.
+
+**It fails when:** As for `peak_area_u`.
+
+### PeakResolution
+
+**Call:** `double PeakResolution(Peak a, Peak b)`
+
+**In plain words:** Tells how well two neighbour peaks are separated.
+
+**Inputs:**
+
+- `a`, `b`: peaks with a finite position and a width above 0.
+
+**Result:** Returns `R`, without unit.
+
+**It fails when:** `a` or `b` has no valid width or position.
+
+### PeakResolutionU
+
+**Call:** `(double Value, double StdDev) PeakResolutionU(Peak a, Peak b, ReadOnlySpan<double> stdPosition, ReadOnlySpan<double> stdWidth)`
+
+**In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+**Inputs:**
+
+- `a`, `b`: as for `peak_resolution`.
+- `std_position`, `std_width`: standard uncertainties of the two positions and of the two widths, finite and not negative.
+
+**Result:** Returns `(R, std)`.
+
+**It fails when:** An input of `peak_resolution` is not valid, or `std_position` or `std_width` is.
+
+### NoiseStd
+
+**Call:** `double NoiseStd(ReadOnlySpan<double> y)`
+
+**In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+**Inputs:**
+
+- `y`: at least 2 finite samples.
+
+**Result:** Returns the standard deviation.
+
+**It fails when:** `y` has fewer than 2 samples or is not finite.
+
+### PeakSnr
+
+**Call:** `double PeakSnr(Peak peak, double noise)`
+
+**In plain words:** Gives the signal-to-noise ratio of a peak.
+
+**Inputs:**
+
+- `peak`: a found peak.
+- `noise`: standard deviation in the unit of `y`, finite and above 0.
+
+**Result:** Returns the ratio.
+
+**It fails when:** `noise` is not valid.
+
+### PeakSnrU
+
+**Call:** `(double Value, double StdDev) PeakSnrU(Peak peak, double noise, double stdProminence, double stdNoise)`
+
+**In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+**Inputs:**
+
+- `peak`, `noise`: as for `peak_snr`.
+- `std_prominence`, `std_noise`: standard uncertainties, finite and not negative.
+
+**Result:** Returns `(S/N, std)`.
+
+**It fails when:** An input of `peak_snr` is not valid, or `std_prominence` or `std_noise` is.
+
 ## Measured-sample example
 
 ```csharp

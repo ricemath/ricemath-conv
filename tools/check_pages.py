@@ -8,8 +8,11 @@ BASE = "https://github.com/ricemath/ricemath-conv/blob/main/"
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{label}]({BASE}{path})"
     for label, path in (
-        ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
-        ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+        ("Rust", "README.md"),
+        ("Go", "go/README.md"),
+        ("Python", "python/README.md"),
+        ("JavaScript and TypeScript", "wasm/js/README.md"),
+        ("C", "docs/c-api.md"),
         ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
@@ -31,26 +34,68 @@ FOOTER = (
     f"[MIT licence]({BASE}LICENSE-MIT) or the [Apache Licence 2.0]({BASE}LICENSE-APACHE), "
     "at your option.\n\n<!-- user-page -->"
 )
-BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-          "route O", "route X", "not yet published", "names no overlap")
+BANNED = (
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+)
 LABELS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
 # Rust-only for now (row CONV-RESAMPLING-RS): the language rows that follow add each function to
 # their pages and remove its name from this list.
 PENDING_PORTS = [
-    "upfirdn_len", "upfirdn", "upfirdn_u", "resample_poly_len", "kaiser_filter_len",
-    "kaiser_lowpass", "resample_poly", "resample_poly_u", "resample_poly_kaiser",
-    "resample_fourier", "resample_fourier_u",
-    "savgol_coeffs_work_len", "savgol_filter_work_len", "savgol_coeffs", "savgol_filter",
-    "savgol_filter_u", "gaussian_kernel_len", "gaussian_kernel", "gaussian_filter_1d",
-    "gaussian_filter_1d_u", "gaussian_filter_2d", "gaussian_filter_3d",
-    "baseline_two_ranges", "baseline_polynomial", "baseline_asls_work_len", "baseline_asls",
-    "baseline_blank", "baseline_blank_u",
-    "find_peaks_work_len", "find_peaks", "peak_area", "peak_area_baseline", "peak_area_u",
-    "peak_area_baseline_u", "peak_resolution", "peak_resolution_u", "noise_std", "peak_snr",
+    "upfirdn_len",
+    "upfirdn",
+    "upfirdn_u",
+    "resample_poly_len",
+    "kaiser_filter_len",
+    "kaiser_lowpass",
+    "resample_poly",
+    "resample_poly_u",
+    "resample_poly_kaiser",
+    "resample_fourier",
+    "resample_fourier_u",
+    "savgol_coeffs_work_len",
+    "savgol_filter_work_len",
+    "savgol_coeffs",
+    "savgol_filter",
+    "savgol_filter_u",
+    "gaussian_kernel_len",
+    "gaussian_kernel",
+    "gaussian_filter_1d",
+    "gaussian_filter_1d_u",
+    "gaussian_filter_2d",
+    "gaussian_filter_3d",
+    "baseline_two_ranges",
+    "baseline_polynomial",
+    "baseline_asls_work_len",
+    "baseline_asls",
+    "baseline_blank",
+    "baseline_blank_u",
+    "find_peaks_work_len",
+    "find_peaks",
+    "peak_area",
+    "peak_area_baseline",
+    "peak_area_u",
+    "peak_area_baseline_u",
+    "peak_resolution",
+    "peak_resolution_u",
+    "noise_std",
+    "peak_snr",
     "peak_snr_u",
 ]
+
+
+# Pages that must have every function: no name of PENDING_PORTS is skipped on them.
+STRICT_PAGES = ("java/README.md", "csharp/README.md", "docs/ada.md")
 
 
 def public_names(root: Path) -> set[str]:
@@ -113,10 +158,13 @@ def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]
         faults.append("missing Release notes")
     if path.name == "under-construction.md":
         return faults
-    return faults + check_functions(text, canonical)
+    strict = path.as_posix().endswith(STRICT_PAGES)
+    return faults + check_functions(text, canonical, strict=strict)
 
 
-def check_functions(text: str, canonical: dict[str, list[tuple[str, str]]]) -> list[str]:
+def check_functions(
+    text: str, canonical: dict[str, list[tuple[str, str]]], *, strict: bool = False
+) -> list[str]:
     """Compare documented function paragraphs and explicit language omissions."""
     faults = []
     omitted = {
@@ -126,7 +174,7 @@ def check_functions(text: str, canonical: dict[str, list[tuple[str, str]]]) -> l
         if name
     }
     actual = sections(text)
-    pending = {normalize(name) for name in PENDING_PORTS}
+    pending = set() if strict else {normalize(name) for name in PENDING_PORTS}
     for name, entries in canonical.items():
         if name in pending and name not in actual:
             continue
@@ -163,9 +211,17 @@ def check(root: Path) -> list[str]:
         )
     paths = [
         root / name
-        for name in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-                     "r/README.md", "java/README.md", "csharp/README.md",
-                     "fortran/README.md", "cobol/README.md")
+        for name in (
+            "README.md",
+            "python/README.md",
+            "wasm/js/README.md",
+            "go/README.md",
+            "r/README.md",
+            "java/README.md",
+            "csharp/README.md",
+            "fortran/README.md",
+            "cobol/README.md",
+        )
     ]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in paths:
@@ -204,9 +260,15 @@ def self_test() -> None:
     assert check_page(path, page.replace(plain, ""), canonical)
     assert not check_page(path, page + "\n## Technical notes\nfixture", canonical)
     assert check_page(path, page + "\n## Technical notes\nfixture\n# More\n", canonical)
+    pend = sections(section.replace("fft_len", PENDING_PORTS[0]))
+    assert not check_functions("", pend)
+    assert check_functions("", pend, strict=True)
+    assert not check_functions("Not in this language: " + PENDING_PORTS[0], pend, strict=True)
+    assert check_page(Path("java/README.md"), page, pend)
     assert not check_page(path, "Unmarked page", canonical)
     assert check_page(Path("functions.md"), "", canonical)
     print("page checker self-test passed")
+
 
 def main() -> None:
     """Run the self-test or validate this checkout."""
@@ -219,5 +281,7 @@ def main() -> None:
     if faults:
         raise SystemExit("\n".join(faults))
     print("user pages checked")
+
+
 if __name__ == "__main__":
     main()

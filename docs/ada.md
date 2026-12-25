@@ -3019,6 +3019,369 @@ The declaration is in the generic package `Ricemath_Conv.Smoothing`; instantiate
 
 **Method:** As in the plain words, written in `Long_Float` and rounded once to the sample type.
 
+### Baseline_Two_Ranges
+
+**In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+**Call:**
+
+```ada
+procedure Baseline_Two_Ranges (X, Y : RT.Real_Array;
+```
+
+The declaration is in `Ricemath_Conv.Baseline`.
+
+**Inputs:**
+
+- `X`, `Y`: axis and curve, same length, not empty, finite.
+- `Left`, `Right`: `[low, high]` ranges of `X`, ends included, `low <= high`. Together they need at least 2 points with two different `X`.
+- `Baseline`, `Corrected`: outputs, at least `x.len()` long.
+
+**Result:** Returns `x.len()`. The unit of both outputs is the unit of `Y`.
+
+**Errors:** An argument is not valid: the error names it (`X`, `Y`, `Left`, `Right`, `Baseline`, `Corrected`).
+
+### Baseline_Polynomial
+
+**In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+**Call:**
+
+```ada
+procedure Baseline_Polynomial (X, Y : RT.Real_Array;
+```
+
+The declaration is in `Ricemath_Conv.Baseline`.
+
+**Inputs:**
+
+- `X`, `Y`: axis and curve, same length, not empty, finite.
+- `Degree`: 0 to 8 and less than `x.len()`.
+- `Clips`: number of clip rounds, 0 for a plain fit.
+- `Baseline`, `Corrected`: outputs, at least `x.len()` long.
+
+**Result:** Returns `x.len()`. The unit of both outputs is the unit of `Y`.
+
+**Errors:** An argument is not valid (`X`, `Y`, `Degree`, `Baseline`, `Corrected`), or the fit has no value (`NoValue`).
+
+### Baseline_Asls_Work_Len
+
+**In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+**Call:**
+
+```ada
+function Baseline_Asls_Work_Len (N : Modes.Size) return Modes.Size_Result;
+```
+
+The declaration is in `Ricemath_Conv.Baseline`.
+
+**Inputs:**
+
+- `N`: number of points.
+
+**Result:** Returns the number of `F64` values.
+
+**Errors:** `6 n` does not fit in `Usize` (`NoValue`).
+
+### Baseline_Asls
+
+**In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+**Call:**
+
+```ada
+procedure Baseline_Asls (Y : RT.Real_Array;
+```
+
+The declaration is in `Ricemath_Conv.Baseline`.
+
+**Inputs:**
+
+- `Y`: curve, at least 3 points, finite.
+- `Lambda`: smoothness, positive; larger gives a straighter baseline.
+- `P`: asymmetry, between 0 and 1 (not included); small values let peaks pull the baseline less.
+- `Max_Iter`: most solves, at least 1.
+- `Tol`: stop when the largest change of the baseline is at most `Tol` times the largest `|y|`; not negative.
+- `Baseline`, `Corrected`: outputs, at least `y.len()` long.
+- `Work`: at least `baseline_asls_work_len(y.len())` `F64` values.
+
+**Result:** Returns the number of solves done. The unit of both outputs is the unit of `Y`.
+
+**Errors:** An argument is not valid (`Y`, `Lambda`, `P`, `Max_Iter`, `Tol`, `Baseline`, `Corrected`, `Work`). If the loop does not converge in `Max_Iter` solves, or the matrix is not positive definite, the call gives `NoValue`; after a missing convergence the last iterate is still in the outputs.
+
+### Baseline_Blank
+
+**In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+**Call:**
+
+```ada
+procedure Baseline_Blank (Y, Blank : RT.Real_Array;
+```
+
+The declaration is in `Ricemath_Conv.Baseline`.
+
+**Inputs:**
+
+- `Y`, `Blank`: curves of the same length, not empty, finite, same unit.
+- `Scale`: finite, no unit (for example the ratio of the measuring times).
+- `Baseline`, `Corrected`: outputs, at least `y.len()` long.
+
+**Result:** Returns `y.len()`.
+
+**Errors:** An argument is not valid (`Y`, `Blank`, `Scale`, `Baseline`, `Corrected`).
+
+### Baseline_Blank_U
+
+**In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+**Call:**
+
+```ada
+procedure Baseline_Blank_U (Y, Blank : RT.Real_Array;
+```
+
+The declaration is in `Ricemath_Conv.Baseline`.
+
+**Inputs:**
+
+- `Y`, `Blank`, `Scale`, `Baseline`, `Corrected`: as for the function without `_u`.
+- `Std_Y`, `Std_Blank`: standard uncertainties in the unit of `Y`: one value or one for each sample, finite and not negative.
+- `Out_Std`: output, at least `y.len()` long.
+
+**Result:** Returns `y.len()` with `Out_Std`.
+
+**Errors:** An input of the plain function is not valid, or `Std_Y`, `Std_Blank` or `Out_Std` is not valid (the error names it).
+
+### Find_Peaks_Work_Len
+
+**In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+**Call:**
+
+```ada
+function Find_Peaks_Work_Len (N : Modes.Size) return Modes.Size_Result;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `N`: number of samples.
+
+**Result:** Returns `2 n`.
+
+**Errors:** `2 n` does not fit in `Usize` (`NoValue`).
+
+### Find_Peaks
+
+**In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+**Call:**
+
+```ada
+procedure Find_Peaks (X, Y : RT.Real_Array;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `X`, `Y`: axis (strictly increasing) and curve, same length, not empty, finite. A curve with NaN is an error.
+- `Limits`: smallest height (any finite value), smallest prominence, distance and width (finite, not negative), and the width fraction in `(0, 1]`.
+- `Peaks`: output, at least as long as the number of peaks found.
+- `Work`: at least `find_peaks_work_len(x.len())` values.
+
+**Result:** Returns the number of peaks, written in the order of the index. A flat curve gives 0. The `X` unit is the unit of the axis and the `Y` unit the unit of the curve.
+
+**Errors:** An argument is not valid: the error names it (`X`, `Y`, `Min_Height`, `Min_Prominence`, `Min_Distance`, `Min_Width`, `Width_Fraction`, `Work`, `Peaks`). Nothing is written then.
+
+### Peak_Area
+
+**In plain words:** Gives the area under the curve between two axis values.
+
+**Call:**
+
+```ada
+function Peak_Area (X, Y : RT.Real_Array;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `X`, `Y`: axis and curve as for `Find_Peaks`.
+- `Lo`, `Hi`: limits, finite, `x[0] <= lo < hi <= last x`.
+
+**Result:** Returns the area.
+
+**Errors:** An argument is not valid (`X`, `Y`, `Lo`, `Hi`).
+
+### Peak_Area_Baseline
+
+**In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+**Call:**
+
+```ada
+function Peak_Area_Baseline (X, Y : RT.Real_Array;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `X`, `Y`, `Lo`, `Hi`: as for `Peak_Area`.
+
+**Result:** Returns the area above the line.
+
+**Errors:** As for `Peak_Area`.
+
+### Peak_Area_U
+
+**In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+**Call:**
+
+```ada
+function Peak_Area_U (X, Y, Std_Y : RT.Real_Array;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `X`, `Y`, `Lo`, `Hi`: as for `Peak_Area`.
+- `Std_Y`: standard uncertainties in the unit of `Y`: one value or one for each sample, finite and not negative.
+
+**Result:** Returns `(area, std)`.
+
+**Errors:** An input of `Peak_Area` is not valid, or `Std_Y` is (the error names it).
+
+### Peak_Area_Baseline_U
+
+**In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+**Call:**
+
+```ada
+function Peak_Area_Baseline_U (X, Y, Std_Y : RT.Real_Array;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `X`, `Y`, `Lo`, `Hi`, `Std_Y`: as for `Peak_Area_U`.
+
+**Result:** Returns `(area, std)`.
+
+**Errors:** As for `Peak_Area_U`.
+
+### Peak_Resolution
+
+**In plain words:** Tells how well two neighbour peaks are separated.
+
+**Call:**
+
+```ada
+function Peak_Resolution (A, B : Peak) return RT.Value_Result;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `A`, `B`: peaks with a finite position and a width above 0.
+
+**Result:** Returns `R`, without unit.
+
+**Errors:** `A` or `B` has no valid width or position.
+
+### Peak_Resolution_U
+
+**In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+**Call:**
+
+```ada
+function Peak_Resolution_U (A, B : Peak;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `A`, `B`: as for `Peak_Resolution`.
+- `Std_Position`, `Std_Width`: standard uncertainties of the two positions and of the two widths, finite and not negative.
+
+**Result:** Returns `(R, std)`.
+
+**Errors:** An input of `Peak_Resolution` is not valid, or `Std_Position` or `Std_Width` is.
+
+### Noise_Std
+
+**In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+**Call:**
+
+```ada
+function Noise_Std (Y : RT.Real_Array) return RT.Value_Result;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `Y`: at least 2 finite samples.
+
+**Result:** Returns the standard deviation.
+
+**Errors:** `Y` has fewer than 2 samples or is not finite.
+
+### Peak_Snr
+
+**In plain words:** Gives the signal-to-noise ratio of a peak.
+
+**Call:**
+
+```ada
+function Peak_Snr (P : Peak;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `Peak`: a found peak.
+- `Noise`: standard deviation in the unit of `Y`, finite and above 0.
+
+**Result:** Returns the ratio.
+
+**Errors:** `Noise` is not valid.
+
+### Peak_Snr_U
+
+**In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+**Call:**
+
+```ada
+function Peak_Snr_U (P : Peak;
+```
+
+The declaration is in `Ricemath_Conv.Peaks`.
+
+**Inputs:**
+
+- `Peak`, `Noise`: as for `Peak_Snr`.
+- `Std_Prominence`, `Std_Noise`: standard uncertainties, finite and not negative.
+
+**Result:** Returns `(S/N, std)`.
+
+**Errors:** An input of `Peak_Snr` is not valid, or `Std_Prominence` or `Std_Noise` is.
+
 ## Errors
 
 An error is a value, not an exception.
