@@ -163,6 +163,29 @@ static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *
 #define RL(fn) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(RL, &v, x,k,NULL,a,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.a, v.lane, v.nl, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
 #include "extended.inc"
+#include "resample.inc"
+#define RS_UPFIRDN_LEN(fn)
+#define RS_UPFIRDN(fn)
+#define RS_UPFIRDN_U(fn)
+#define RS_RESAMPLE_POLY_LEN(fn)
+#define RS_KAISER_FILTER_LEN(fn)
+#define RS_KAISER_LOWPASS(fn)
+#define RS_RESAMPLE_POLY(fn)
+#define RS_RESAMPLE_POLY_U(fn)
+#define RS_RESAMPLE_POLY_KAISER(fn)
+#define RS_RESAMPLE_FOURIER(fn)
+#define RS_RESAMPLE_FOURIER_U(fn)
+#define RS_SAVGOL_COEFFS_WORK_LEN(fn)
+#define RS_SAVGOL_FILTER_WORK_LEN(fn)
+#define RS_SAVGOL_COEFFS(fn)
+#define RS_SAVGOL_FILTER(fn)
+#define RS_SAVGOL_FILTER_U(fn)
+#define RS_GAUSSIAN_KERNEL_LEN(fn)
+#define RS_GAUSSIAN_KERNEL(fn)
+#define RS_GAUSSIAN_FILTER_1D(fn)
+#define RS_GAUSSIAN_FILTER_1D_U(fn)
+#define RS_GAUSSIAN_FILTER_2D(fn)
+#define RS_GAUSSIAN_FILTER_3D(fn)
 #define EXT_CONVOLVE_U(fn)
 #define EXT_CORRELATE_U(fn)
 #define EXT_FFTCONVOLVE_U(fn)
@@ -202,6 +225,28 @@ static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *
 #undef NSR
 #undef GCV
 #undef RL
+#undef RS_UPFIRDN_LEN
+#undef RS_UPFIRDN
+#undef RS_UPFIRDN_U
+#undef RS_RESAMPLE_POLY_LEN
+#undef RS_KAISER_FILTER_LEN
+#undef RS_KAISER_LOWPASS
+#undef RS_RESAMPLE_POLY
+#undef RS_RESAMPLE_POLY_U
+#undef RS_RESAMPLE_POLY_KAISER
+#undef RS_RESAMPLE_FOURIER
+#undef RS_RESAMPLE_FOURIER_U
+#undef RS_SAVGOL_COEFFS_WORK_LEN
+#undef RS_SAVGOL_FILTER_WORK_LEN
+#undef RS_SAVGOL_COEFFS
+#undef RS_SAVGOL_FILTER
+#undef RS_SAVGOL_FILTER_U
+#undef RS_GAUSSIAN_KERNEL_LEN
+#undef RS_GAUSSIAN_KERNEL
+#undef RS_GAUSSIAN_FILTER_1D
+#undef RS_GAUSSIAN_FILTER_1D_U
+#undef RS_GAUSSIAN_FILTER_2D
+#undef RS_GAUSSIAN_FILTER_3D
 #undef EXT_CONVOLVE_U
 #undef EXT_CORRELATE_U
 #undef EXT_FFTCONVOLVE_U
@@ -295,6 +340,50 @@ static const struct Row rows[] = {
 #define ARGS_EXT_CONVOLVE_3D_U "x,shape,k,k_shape,std_dev,std_dev_k,mode"
 #define EXT_CONVOLVE_EXACT "QQQ$"
 #define ARGS_EXT_CONVOLVE_EXACT "x,k"
+#define RS_UPFIRDN_LEN "QBBBB$"
+#define ARGS_RS_UPFIRDN_LEN "nx,nh,up,down"
+#define RS_UPFIRDN "QQQBB$"
+#define ARGS_RS_UPFIRDN "x,h,up,down"
+#define RS_UPFIRDN_U "QQQBBQ$"
+#define ARGS_RS_UPFIRDN_U "x,h,up,down,std_dev"
+#define RS_RESAMPLE_POLY_LEN "QBBB$"
+#define ARGS_RS_RESAMPLE_POLY_LEN "nx,up,down"
+#define RS_KAISER_FILTER_LEN "QBBB$"
+#define ARGS_RS_KAISER_FILTER_LEN "up,down,half_width"
+#define RS_KAISER_LOWPASS "QBBBB$"
+#define ARGS_RS_KAISER_LOWPASS "up,down,half_width,beta"
+#define RS_RESAMPLE_POLY "QQBBQ$"
+#define ARGS_RS_RESAMPLE_POLY "x,up,down,h"
+#define RS_RESAMPLE_POLY_U "QQBBQQ$"
+#define ARGS_RS_RESAMPLE_POLY_U "x,up,down,h,std_dev"
+#define RS_RESAMPLE_POLY_KAISER "QQBBBB$"
+#define ARGS_RS_RESAMPLE_POLY_KAISER "x,up,down,half_width,beta"
+#define RS_RESAMPLE_FOURIER "QQB$"
+#define ARGS_RS_RESAMPLE_FOURIER "x,nout"
+#define RS_RESAMPLE_FOURIER_U "QQBQ$"
+#define ARGS_RS_RESAMPLE_FOURIER_U "x,nout,std_dev"
+#define RS_SAVGOL_COEFFS_WORK_LEN "QBB$"
+#define ARGS_RS_SAVGOL_COEFFS_WORK_LEN "window,degree"
+#define RS_SAVGOL_FILTER_WORK_LEN "QBB$"
+#define ARGS_RS_SAVGOL_FILTER_WORK_LEN "window,degree"
+#define RS_SAVGOL_COEFFS "QBBBB$"
+#define ARGS_RS_SAVGOL_COEFFS "window,degree,deriv,delta"
+#define RS_SAVGOL_FILTER "QQBBBBBB$"
+#define ARGS_RS_SAVGOL_FILTER "x,window,degree,deriv,delta,edge,cval"
+#define RS_SAVGOL_FILTER_U "QQBBBBBBQ$"
+#define ARGS_RS_SAVGOL_FILTER_U "x,window,degree,deriv,delta,edge,cval,std_dev"
+#define RS_GAUSSIAN_KERNEL_LEN "QBB$"
+#define ARGS_RS_GAUSSIAN_KERNEL_LEN "sigma,truncate"
+#define RS_GAUSSIAN_KERNEL "QBBB$"
+#define ARGS_RS_GAUSSIAN_KERNEL "sigma,order,truncate"
+#define RS_GAUSSIAN_FILTER_1D "QQBBBBB$"
+#define ARGS_RS_GAUSSIAN_FILTER_1D "x,sigma,order,truncate,edge,cval"
+#define RS_GAUSSIAN_FILTER_1D_U "QQBBBBBQ$"
+#define ARGS_RS_GAUSSIAN_FILTER_1D_U "x,sigma,order,truncate,edge,cval,std_dev"
+#define RS_GAUSSIAN_FILTER_2D "QQQQBBB$"
+#define ARGS_RS_GAUSSIAN_FILTER_2D "x,shape,sigma,order,truncate,edge,cval"
+#define RS_GAUSSIAN_FILTER_3D "QQQQBBB$"
+#define ARGS_RS_GAUSSIAN_FILTER_3D "x,shape,sigma,order,truncate,edge,cval"
 #define UDF(fn, id, shape, help) {"xll_" #fn, shape, "CONV." #id, ARGS_##shape, help, sizeof(shape) - 3},
 #include "udf_list.h"
 #undef UDF

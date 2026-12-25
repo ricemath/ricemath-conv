@@ -76,6 +76,28 @@ static XLOPER12 *invoke_EXT_CIRCULAR_CONVOLVE_3D(FARPROC address, struct Operand
 static XLOPER12 *invoke_EXT_CONVOLVE_3D(FARPROC address, struct Operands *o) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double); Call call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call); return call(&o->x, &o->z, &o->k, &o->z, o->a); }
 static XLOPER12 *invoke_EXT_CONVOLVE_3D_U(FARPROC address, struct Operands *o) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *, double); Call call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call); return call(&o->x, &o->z, &o->k, &o->z, &o->z, &o->z, o->a); }
 static XLOPER12 *invoke_EXT_CONVOLVE_EXACT(FARPROC address, struct Operands *o) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *, XLOPER12 *); Call call = NULL; memcpy((void *)&call, (const void *)&address, sizeof call); return call(&o->x, &o->k); }
+static XLOPER12 *invoke_RS_UPFIRDN_LEN(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_UPFIRDN(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_UPFIRDN_U(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_RESAMPLE_POLY_LEN(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_KAISER_FILTER_LEN(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_KAISER_LOWPASS(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_RESAMPLE_POLY(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_RESAMPLE_POLY_U(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_RESAMPLE_POLY_KAISER(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_RESAMPLE_FOURIER(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_RESAMPLE_FOURIER_U(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_SAVGOL_COEFFS_WORK_LEN(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_SAVGOL_FILTER_WORK_LEN(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_SAVGOL_COEFFS(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_SAVGOL_FILTER(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_SAVGOL_FILTER_U(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_GAUSSIAN_KERNEL_LEN(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_GAUSSIAN_KERNEL(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_GAUSSIAN_FILTER_1D(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_GAUSSIAN_FILTER_1D_U(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_GAUSSIAN_FILTER_2D(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_RS_GAUSSIAN_FILTER_3D(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
 static XLOPER12 *invoke(HMODULE module, const char *name, struct Operands *o) {
     static const struct { const char *name; XLOPER12 *(*call)(FARPROC,struct Operands *); } calls[]={
 #define UDF(fn,id,shape,help) {#fn,invoke_##shape},

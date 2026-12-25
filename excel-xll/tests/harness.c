@@ -63,6 +63,28 @@ static const char *const types[] = {
 #define EXT_CONVOLVE_3D "QQQQQB$"
 #define EXT_CONVOLVE_3D_U "QQQQQQQB$"
 #define EXT_CONVOLVE_EXACT "QQQ$"
+#define RS_UPFIRDN_LEN "QBBBB$"
+#define RS_UPFIRDN "QQQBB$"
+#define RS_UPFIRDN_U "QQQBBQ$"
+#define RS_RESAMPLE_POLY_LEN "QBBB$"
+#define RS_KAISER_FILTER_LEN "QBBB$"
+#define RS_KAISER_LOWPASS "QBBBB$"
+#define RS_RESAMPLE_POLY "QQBBQ$"
+#define RS_RESAMPLE_POLY_U "QQBBQQ$"
+#define RS_RESAMPLE_POLY_KAISER "QQBBBB$"
+#define RS_RESAMPLE_FOURIER "QQB$"
+#define RS_RESAMPLE_FOURIER_U "QQBQ$"
+#define RS_SAVGOL_COEFFS_WORK_LEN "QBB$"
+#define RS_SAVGOL_FILTER_WORK_LEN "QBB$"
+#define RS_SAVGOL_COEFFS "QBBBB$"
+#define RS_SAVGOL_FILTER "QQBBBBBB$"
+#define RS_SAVGOL_FILTER_U "QQBBBBBBQ$"
+#define RS_GAUSSIAN_KERNEL_LEN "QBB$"
+#define RS_GAUSSIAN_KERNEL "QBBB$"
+#define RS_GAUSSIAN_FILTER_1D "QQBBBBB$"
+#define RS_GAUSSIAN_FILTER_1D_U "QQBBBBBQ$"
+#define RS_GAUSSIAN_FILTER_2D "QQQQBBB$"
+#define RS_GAUSSIAN_FILTER_3D "QQQQBBB$"
 #define UDF(fn, id, shape, help) shape,
 #include "udf_list.h"
 #undef UDF
@@ -190,6 +212,28 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
 #define CHECK_EXT_CONVOLVE_3D(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
 #define CHECK_EXT_CONVOLVE_3D_U(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
 #define CHECK_EXT_CONVOLVE_EXACT(fn) static void check_##fn(HMODULE module) { check_extended(module, #fn); }
+#define CHECK_RS_UPFIRDN_LEN(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_UPFIRDN(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_UPFIRDN_U(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_RESAMPLE_POLY_LEN(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_KAISER_FILTER_LEN(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_KAISER_LOWPASS(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_RESAMPLE_POLY(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_RESAMPLE_POLY_U(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_RESAMPLE_POLY_KAISER(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_RESAMPLE_FOURIER(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_RESAMPLE_FOURIER_U(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_SAVGOL_COEFFS_WORK_LEN(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_SAVGOL_FILTER_WORK_LEN(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_SAVGOL_COEFFS(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_SAVGOL_FILTER(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_SAVGOL_FILTER_U(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_GAUSSIAN_KERNEL_LEN(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_GAUSSIAN_KERNEL(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_GAUSSIAN_FILTER_1D(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_GAUSSIAN_FILTER_1D_U(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_GAUSSIAN_FILTER_2D(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_RS_GAUSSIAN_FILTER_3D(fn) static void check_##fn(HMODULE module) { (void)module; }
 #define UDF(fn, id, shape, help) CHECK_##shape(fn)
 #include "udf_list.h"
 #undef UDF
