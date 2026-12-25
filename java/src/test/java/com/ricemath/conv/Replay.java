@@ -125,7 +125,7 @@ public final class Replay {
             .filter(l -> !l.startsWith("#")).map(l -> l.split("\t", -1))
             .filter(c -> c[0].equals(function)).toArray(String[][]::new);
     }
-    private static double param(String[] r, int i) { return Double.parseDouble(r[2 + i]); }
+    private static double param(String[] r, int i) { return number(r[2 + i]); }
     /** Given the reference rows, when the Java methods run, then they match within the Rust tolerance (1e-12). */
     private static void baselinePeaks() throws Exception {
         int rows = 0;
