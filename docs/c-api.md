@@ -1606,6 +1606,568 @@ Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush
 
 The Rust crate has streaming objects, complex number helpers and number helpers. The C library has none of them. Use `rm_conv_overlap_save` and `rm_conv_direct_fir` to filter a whole record.
 
+### `upfirdn_len`
+- **In plain words:** Tells you how many samples `upfirdn` writes.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_upfirdn_len(size_t nx, size_t nh, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_upfirdn_len_f32(size_t nx, size_t nh, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `nx` signal samples, `nh` filter taps, `up` and `down` the integer factors (each at least 1), `out` the result (not null), `detail` may be null.
+- **Result:** `int32_t` code, `0` on success. `*out` is the output length in samples.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `up`, `down`, `nx` or `nh` when a value is 0. A null `out` gives `RM_CONV_NULL_POINTER` (3). `RM_CONV_NO_VALUE` (2) means the length does not fit in `size_t`.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+size_t n = 0;
+int32_t code = rm_conv_upfirdn_len(5, 3, 2, 1, &n, NULL);
+printf("code %d, length %zu\n", code, n);
+```
+```text
+code 0, length 11
+```
+- **Method:** Counts the samples of the upsampled signal, the full filtering and the downsampling.
+
+### `resample_poly_len`
+- **In plain words:** Tells you how many samples the polyphase resampler writes.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_resample_poly_len(size_t nx, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_poly_len_f32(size_t nx, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `nx` signal samples, `up` and `down` the factors (each at least 1), `out` the result (not null), `detail` may be null.
+- **Result:** `int32_t` code, `0` on success. `*out` is `ceil(nx * up / down)` samples.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `up` or `down` when it is 0. A null `out` gives `RM_CONV_NULL_POINTER` (3). `RM_CONV_NO_VALUE` (2) means the length does not fit in `size_t`.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+size_t n = 0;
+int32_t code = rm_conv_resample_poly_len(10, 3, 2, &n, NULL);
+printf("code %d, length %zu\n", code, n);
+```
+```text
+code 0, length 15
+```
+- **Method:** The ratio is divided by its greatest common divisor, then the length is rounded up.
+
+### `kaiser_filter_len`
+- **In plain words:** Tells you how many taps the designed low-pass filter has.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_kaiser_filter_len(size_t up, size_t down, size_t half_width, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_kaiser_filter_len_f32(size_t up, size_t down, size_t half_width, size_t *out, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `up` and `down` the factors (each at least 1), `half_width` the half width in input samples (at least 1), `out` the result (not null), `detail` may be null.
+- **Result:** `int32_t` code, `0` on success. `*out` is `2 * half_width * max(up, down) + 1` after the ratio is reduced.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names the argument that is 0. A null `out` gives `RM_CONV_NULL_POINTER` (3). `RM_CONV_NO_VALUE` (2) means the length does not fit in `size_t`.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+size_t n = 0;
+int32_t code = rm_conv_kaiser_filter_len(2, 1, 4, &n, NULL);
+printf("code %d, taps %zu\n", code, n);
+```
+```text
+code 0, taps 17
+```
+- **Method:** The filter is odd in length so that it has a centre tap.
+
+### `savgol_coeffs_work_len`
+- **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_savgol_coeffs_work_len(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_savgol_coeffs_work_len_f32(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `window` the window length (odd), `degree` the polynomial degree (less than `window`), `out` the result (not null), `detail` may be null.
+- **Result:** `int32_t` code, `0` on success. `*out` is `window + 6 * (degree + 1)` values.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `window` or `degree` when the window is even or the degree is too large. A null `out` gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+size_t n = 0;
+int32_t code = rm_conv_savgol_coeffs_work_len(5, 2, &n, NULL);
+printf("code %d, work %zu\n", code, n);
+```
+```text
+code 0, work 23
+```
+- **Method:** The three-term recurrence of discrete orthogonal polynomials keeps the work memory small.
+
+### `savgol_filter_work_len`
+- **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_savgol_filter_work_len(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_savgol_filter_work_len_f32(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `window` the window length (odd), `degree` the polynomial degree (less than `window`), `out` the result (not null), `detail` may be null.
+- **Result:** `int32_t` code, `0` on success. `*out` is `2 * window + 6 * (degree + 1)` values.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `window` or `degree` when the window is even or the degree is too large. A null `out` gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+size_t n = 0;
+int32_t code = rm_conv_savgol_filter_work_len(5, 2, &n, NULL);
+printf("code %d, work %zu\n", code, n);
+```
+```text
+code 0, work 28
+```
+- **Method:** The work holds the weights and the recurrence terms.
+
+### `gaussian_kernel_len`
+- **In plain words:** Tells you how many taps a Gaussian kernel has.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_gaussian_kernel_len(double sigma, double truncate, size_t *out, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_kernel_len_f32(float sigma, float truncate, size_t *out, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `sigma` the standard deviation in samples (finite, above 0), `truncate` the radius in standard deviations (finite, above 0), `out` the result (not null), `detail` may be null.
+- **Result:** `int32_t` code, `0` on success. `*out` is `2 * ceil(truncate * sigma) + 1` taps.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `sigma` or `truncate` when it is not finite or not above 0. A null `out` gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+size_t n = 0;
+int32_t code = rm_conv_gaussian_kernel_len(1.0, 4.0, &n, NULL);
+printf("code %d, taps %zu\n", code, n);
+```
+```text
+code 0, taps 9
+```
+- **Method:** The radius is the cut-off times sigma, rounded up.
+
+### `upfirdn`
+- **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_upfirdn(const double *x, size_t nx, const double *h, size_t nh, size_t up, size_t down, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_upfirdn_f32(const float *x, size_t nx, const float *h, size_t nh, size_t up, size_t down, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `x` signal samples, `h` filter taps (in the unit of the filter), `up` and `down` the factors (at least 1), `out` the result space of at least `rm_conv_upfirdn_len` samples, `written` the count written. All pointers except `detail` are not null.
+- **Result:** `int32_t` code, `0` on success. Writes the samples and the count `*written`.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `out` when it is too short, or `up`, `down`, `x` or `h` when a value is 0 or empty. A null required pointer gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[2] = {1, 2};
+const double h[2] = {1, 1};
+double out[4];
+size_t n = 0;
+int32_t code = rm_conv_upfirdn(x, 2, h, 2, 2, 1, out, 4, &n, NULL);
+size_t i;
+printf("code %d, %zu values:", code, n);
+for (i = 0; i < n; i++) printf(" %g", out[i]);
+printf("\n");
+```
+```text
+code 0, 4 values: 1 1 2 2
+```
+- **Method:** Only the filter taps that meet a non-zero sample are summed, so no work is spent on the inserted zeros.
+
+### `upfirdn_u`
+- **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_upfirdn_u(const double *x, size_t nx, const double *h, size_t nh, size_t up, size_t down, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_upfirdn_u_f32(const float *x, size_t nx, const float *h, size_t nh, size_t up, size_t down, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** as `rm_conv_upfirdn`, plus `std_dev` (one value, or one per sample; finite and not negative) and `out_std` (as long as `out`). The filter is treated as exact.
+- **Result:** `int32_t` code, `0` on success. `out_std` holds the standard uncertainties in the unit of `out`.
+- **Errors:** as `rm_conv_upfirdn`; `RM_CONV_INVALID_INPUT` (1) names `std_dev` when its length is wrong or a value is negative or not finite.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[2] = {1, 2};
+const double h[2] = {1, 1};
+const double s[1] = {0.5};
+double out[4], os[4];
+size_t n = 0;
+int32_t code = rm_conv_upfirdn_u(x, 2, h, 2, 2, 1, s, 1, out, 4, os, 4, &n, NULL);
+printf("code %d, %zu values, first std %g\n", code, n, os[0]);
+```
+```text
+code 0, 4 values, first std 0.5
+```
+- **Method:** The variance of each output is the sum of the squared taps times the variance of each sample.
+
+### `kaiser_lowpass`
+- **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_kaiser_lowpass(size_t up, size_t down, size_t half_width, double beta, double *h, size_t nh, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_kaiser_lowpass_f32(size_t up, size_t down, size_t half_width, float beta, float *h, size_t nh, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `up`, `down` and `half_width` as for `rm_conv_kaiser_filter_len`; `beta` the window shape from 0 to 100 (larger is stronger stop-band rejection and a wider transition); `h` the space for the taps (at least `rm_conv_kaiser_filter_len` values).
+- **Result:** `int32_t` code, `0` on success. The taps have gain `up`; `*written` is the tap count.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `beta` when it is outside 0 to 100, `h` when it is too short, or the factor that is 0. A null required pointer gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+double h[17];
+size_t n = 0;
+int32_t code = rm_conv_kaiser_lowpass(2, 1, 4, 8.0, h, 17, &n, NULL);
+printf("code %d, taps %zu, centre %g\n", code, n, h[8]);
+```
+```text
+code 0, taps 17, centre 1
+```
+- **Method:** A windowed sinc with a Kaiser window; the caller gives `beta`, so no attenuation formula is used.
+
+### `resample_poly`
+- **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_resample_poly(const double *x, size_t nx, size_t up, size_t down, const double *h, size_t nh, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_poly_f32(const float *x, size_t nx, size_t up, size_t down, const float *h, size_t nh, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `x` signal samples, `up` and `down` the factors, `h` the filter taps (odd length; its centre is the delay), `out` space for `rm_conv_resample_poly_len` samples.
+- **Result:** `int32_t` code, `0` on success. Writes `ceil(nx * up / down)` samples; the first and last `ceil(delay / down)` samples depend on the edge of the signal.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `h` when its length is even, `out` when it is too short, or the factor that is 0. A null required pointer gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[3] = {1, 2, 3};
+const double h[1] = {1};
+double out[6];
+size_t n = 0;
+int32_t code = rm_conv_resample_poly(x, 3, 2, 1, h, 1, out, 6, &n, NULL);
+size_t i;
+printf("code %d, %zu values:", code, n);
+for (i = 0; i < n; i++) printf(" %g", out[i]);
+printf("\n");
+```
+```text
+code 0, 6 values: 1 0 2 0 3 0
+```
+- **Method:** Polyphase form: each output sums only the taps that meet a real sample.
+
+### `resample_poly_u`
+- **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_resample_poly_u(const double *x, size_t nx, size_t up, size_t down, const double *h, size_t nh, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_poly_u_f32(const float *x, size_t nx, size_t up, size_t down, const float *h, size_t nh, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** as `rm_conv_resample_poly`, plus `std_dev` (one value, or one per sample; finite and not negative) and `out_std`. The filter is treated as exact.
+- **Result:** `int32_t` code, `0` on success. `out_std` holds standard uncertainties in the unit of `out`.
+- **Errors:** as `rm_conv_resample_poly`; `RM_CONV_INVALID_INPUT` (1) names `std_dev` when its length is wrong or a value is negative or not finite.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[3] = {1, 2, 3};
+const double h[1] = {1};
+const double s[1] = {0.25};
+double out[6], os[6];
+size_t n = 0;
+int32_t code = rm_conv_resample_poly_u(x, 3, 2, 1, h, 1, s, 1, out, 6, os, 6, &n, NULL);
+printf("code %d, %zu values, first std %g\n", code, n, os[0]);
+```
+```text
+code 0, 6 values, first std 0.25
+```
+- **Method:** The variance of each output is the sum of the squared taps times the variance of each sample.
+
+### `resample_poly_kaiser`
+- **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_resample_poly_kaiser(const double *x, size_t nx, size_t up, size_t down, size_t half_width, double beta, double *out, size_t nout, double *filter, size_t nfilter, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_poly_kaiser_f32(const float *x, size_t nx, size_t up, size_t down, size_t half_width, float beta, float *out, size_t nout, float *filter, size_t nfilter, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `x`, `up`, `down` as before; `half_width` and `beta` as for `rm_conv_kaiser_lowpass` (a half width of 10 and a `beta` of 8 are a usual start); `out` space for `rm_conv_resample_poly_len` samples; `filter` space for `rm_conv_kaiser_filter_len` taps.
+- **Result:** `int32_t` code, `0` on success. The designed filter is left in `filter`.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `beta`, `filter`, `out` or the factor that is wrong. A null required pointer gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[3] = {1, 2, 3};
+double out[3], filter[3];
+size_t n = 0;
+int32_t code = rm_conv_resample_poly_kaiser(x, 3, 1, 1, 1, 0.0, out, 3, filter, 3, &n, NULL);
+printf("code %d, %zu values, %zu filter taps\n", code, n, (size_t)3);
+```
+```text
+code 0, 3 values, 3 filter taps
+```
+- **Method:** Designs with `rm_conv_kaiser_lowpass`, then runs `rm_conv_resample_poly`.
+
+### `resample_fourier`
+- **In plain words:** Resamples a periodic signal to a new length.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_resample_fourier(const double *x, size_t nx, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_fourier_f32(const float *x, size_t nx, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `x` signal samples (at least one), `out` the space; `nout` is the new sample count (at least one).
+- **Result:** `int32_t` code, `0` on success. Writes `nout` samples; going up and back returns the input.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `x` or `out` when it is empty. A null required pointer gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[2] = {1, 1};
+double out[4];
+size_t n = 0;
+int32_t code = rm_conv_resample_fourier(x, 2, out, 4, &n, NULL);
+size_t i;
+printf("code %d, %zu values:", code, n);
+for (i = 0; i < n; i++) printf(" %g", out[i]);
+printf("\n");
+```
+```text
+code 0, 4 values: 1 1 1 1
+```
+- **Method:** A direct sum over the kept frequency bins; the cost is `nx * nout`, for any length.
+
+### `resample_fourier_u`
+- **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_resample_fourier_u(const double *x, size_t nx, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_resample_fourier_u_f32(const float *x, size_t nx, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** as `rm_conv_resample_fourier`, plus `std_dev` (one value, or one per sample; finite and not negative) and `out_std`.
+- **Result:** `int32_t` code, `0` on success. `out_std` holds standard uncertainties in the unit of `out`.
+- **Errors:** as `rm_conv_resample_fourier`; `RM_CONV_INVALID_INPUT` (1) names `std_dev` when its length is wrong or a value is negative or not finite.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[2] = {1, 1};
+const double s[1] = {0.0};
+double out[4], os[4];
+size_t n = 0;
+int32_t code = rm_conv_resample_fourier_u(x, 2, s, 1, out, 4, os, 4, &n, NULL);
+printf("code %d, %zu values, first std %g\n", code, n, os[0]);
+```
+```text
+code 0, 4 values, first std 0
+```
+- **Method:** First-order propagation through the same direct sum.
+
+### `savgol_coeffs`
+- **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_savgol_coeffs(size_t window, size_t degree, size_t deriv, double delta, double *coeffs, size_t ncoeffs, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_savgol_coeffs_f32(size_t window, size_t degree, size_t deriv, float delta, float *coeffs, size_t ncoeffs, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `window` (odd), `degree` (less than `window`), `deriv` (at most `degree`; 0 smooths), `delta` the sample spacing (finite, above 0; the derivative is divided by `delta` to the power `deriv`), `coeffs` space for `window` values, `work` space of `rm_conv_savgol_coeffs_work_len` `double` values (also for `f32`).
+- **Result:** `int32_t` code, `0` on success. `coeffs[t]` weights the offset `t - window / 2`.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `window`, `degree`, `deriv`, `delta`, `coeffs` or `work` when the value is wrong or the space is short. A null required pointer gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+double c[5], work[23];
+size_t n = 0;
+int32_t code = rm_conv_savgol_coeffs(5, 2, 0, 1.0, c, 5, work, 23, &n, NULL);
+size_t i;
+printf("code %d, %zu weights:", code, n);
+for (i = 0; i < n; i++) printf(" %g", c[i]);
+printf("\n");
+```
+```text
+code 0, 5 weights: -0.0857143 0.342857 0.485714 0.342857 -0.0857143
+```
+- **Method:** Discrete orthogonal polynomials by a three-term recurrence; no matrix is solved.
+
+### `savgol_filter`
+- **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_savgol_filter(const double *x, size_t nx, size_t window, size_t degree, size_t deriv, double delta, int32_t edge, double cval, double *out, size_t nout, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_savgol_filter_f32(const float *x, size_t nx, size_t window, size_t degree, size_t deriv, float delta, int32_t edge, float cval, float *out, size_t nout, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `x` signal samples; `window`, `degree`, `deriv`, `delta` as for `rm_conv_savgol_coeffs`; `edge` what is read beyond the ends: 0 reflect, 1 nearest, 2 constant (uses `cval`), 3 periodic, 4 polynomial (the ends use the fitted polynomial; needs `nx` at least `window`); `out` space for `nx` samples; `work` space of `rm_conv_savgol_filter_work_len` `double` values.
+- **Result:** `int32_t` code, `0` on success. Writes `nx` samples in the unit of `x` (per `delta` to the power `deriv` when `deriv` is above 0).
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `edge` when it is not 0 to 4, `x` when polynomial edge needs more samples, or any other wrong argument. A null required pointer gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[5] = {2, 2, 2, 2, 2};
+double out[5], work[28];
+size_t n = 0;
+int32_t code = rm_conv_savgol_filter(x, 5, 5, 2, 0, 1.0, 1, 0.0, out, 5, work, 28, &n, NULL);
+printf("code %d, %zu values, first %g\n", code, n, out[0]);
+```
+```text
+code 0, 5 values, first 2
+```
+- **Method:** Each output is the weights times the window; the edge mode supplies the missing samples.
+
+### `savgol_filter_u`
+- **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_savgol_filter_u(const double *x, size_t nx, size_t window, size_t degree, size_t deriv, double delta, int32_t edge, double cval, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_savgol_filter_u_f32(const float *x, size_t nx, size_t window, size_t degree, size_t deriv, float delta, int32_t edge, float cval, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** as `rm_conv_savgol_filter`, plus `std_dev` (one value, or one per sample; finite and not negative) and `out_std`. `cval` has no error.
+- **Result:** `int32_t` code, `0` on success. `out_std` holds standard uncertainties in the unit of `out`.
+- **Errors:** as `rm_conv_savgol_filter`; `RM_CONV_INVALID_INPUT` (1) names `std_dev` when its length is wrong or a value is negative or not finite.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[5] = {2, 2, 2, 2, 2};
+const double s[1] = {0.0};
+double out[5], os[5], work[28];
+size_t n = 0;
+int32_t code = rm_conv_savgol_filter_u(x, 5, 5, 2, 0, 1.0, 1, 0.0, s, 1, out, 5, os, 5, work, 28, &n, NULL);
+printf("code %d, %zu values, first std %g\n", code, n, os[0]);
+```
+```text
+code 0, 5 values, first std 0
+```
+- **Method:** A sample that an edge mode uses twice counts with the sum of its weights.
+
+### `gaussian_kernel`
+- **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_gaussian_kernel(double sigma, size_t order, double truncate, double *kernel, size_t nkernel, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_kernel_f32(float sigma, size_t order, float truncate, float *kernel, size_t nkernel, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `sigma` in samples, `order` 0, 1 or 2, `truncate` the radius in standard deviations, `kernel` space for `rm_conv_gaussian_kernel_len` taps.
+- **Result:** `int32_t` code, `0` on success. Order 0 taps add up to 1.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `order` when it is above 2, `kernel` when it is too short, or `sigma` or `truncate` when it is not above 0. A null `kernel` gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+double k[9];
+size_t n = 0;
+int32_t code = rm_conv_gaussian_kernel(1.0, 0, 4.0, k, 9, &n, NULL);
+printf("code %d, %zu taps, centre %.4f\n", code, n, k[4]);
+```
+```text
+code 0, 9 taps, centre 0.3989
+```
+- **Method:** Samples the Gaussian and divides by its sum; orders 1 and 2 are sampled, not corrected.
+
+### `gaussian_filter_1d`
+- **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_gaussian_filter_1d(const double *x, size_t nx, double sigma, size_t order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_filter_1d_f32(const float *x, size_t nx, float sigma, size_t order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `x` signal samples; `sigma`, `order`, `truncate` as for `rm_conv_gaussian_kernel`; `edge` 0 reflect, 1 nearest, 2 constant (uses `cval`), 3 periodic (4 is not valid here); `kernel` space for the taps; `out` space for `nx` samples.
+- **Result:** `int32_t` code, `0` on success. Writes `nx` samples in the unit of `x`.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `edge` when it is not 0 to 3, or any other wrong argument. A null required pointer gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[5] = {3, 3, 3, 3, 3};
+double k[9], out[5];
+size_t n = 0;
+int32_t code = rm_conv_gaussian_filter_1d(x, 5, 1.0, 0, 4.0, 1, 0.0, k, 9, out, 5, &n, NULL);
+printf("code %d, %zu values, first %.4f\n", code, n, out[0]);
+```
+```text
+code 0, 5 values, first 3.0000
+```
+- **Method:** The output is the sum of the taps times the samples, with the edge mode supplying the missing ones.
+
+### `gaussian_filter_1d_u`
+- **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_gaussian_filter_1d_u(const double *x, size_t nx, double sigma, size_t order, double truncate, int32_t edge, double cval, const double *std_dev, size_t nstd_dev, double *kernel, size_t nkernel, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_filter_1d_u_f32(const float *x, size_t nx, float sigma, size_t order, float truncate, int32_t edge, float cval, const float *std_dev, size_t nstd_dev, float *kernel, size_t nkernel, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** as `rm_conv_gaussian_filter_1d`, plus `std_dev` (one value, or one per sample; finite and not negative) and `out_std`.
+- **Result:** `int32_t` code, `0` on success. `out_std` holds standard uncertainties in the unit of `out`.
+- **Errors:** as `rm_conv_gaussian_filter_1d`; `RM_CONV_INVALID_INPUT` (1) names `std_dev` when its length is wrong or a value is negative or not finite.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[5] = {3, 3, 3, 3, 3};
+const double s[1] = {0.0};
+double k[9], out[5], os[5];
+size_t n = 0;
+int32_t code = rm_conv_gaussian_filter_1d_u(x, 5, 1.0, 0, 4.0, 1, 0.0, s, 1, k, 9, out, 5, os, 5, &n, NULL);
+printf("code %d, %zu values, first std %g\n", code, n, os[0]);
+```
+```text
+code 0, 5 values, first std 0
+```
+- **Method:** The variance of each output is the sum of the squared effective weights times the variance of each sample.
+
+### `gaussian_filter_2d`
+- **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_gaussian_filter_2d(const double *x, size_t nx, const size_t *shape, const double *sigma, const size_t *order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_filter_2d_f32(const float *x, size_t nx, const size_t *shape, const float *sigma, const size_t *order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** `x` row-major samples; `shape` points to two `size_t` values (rows, columns), and `nx` must be their product; `sigma` two values and `order` two values (rows first); `truncate`, `edge`, `cval` as for the 1-D filter; `kernel` space for the longest kernel; `work` and `out` space for `nx` samples each.
+- **Result:** `int32_t` code, `0` on success. Writes `nx` samples. With `edge` 2 the `cval` applies in each pass, so use 0 when the result must equal the direct sum.
+- **Errors:** `RM_CONV_INVALID_INPUT` (1) names `shape` when it does not match `nx`, or any other wrong argument. A null required pointer gives `RM_CONV_NULL_POINTER` (3).
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[4] = {5, 5, 5, 5};
+const size_t shape[2] = {2, 2};
+const double sigma[2] = {1.0, 1.0};
+const size_t order[2] = {0, 0};
+double k[9], work[4], out[4];
+size_t n = 0;
+int32_t code = rm_conv_gaussian_filter_2d(x, 4, shape, sigma, order, 4.0, 1, 0.0, k, 9, work, 4, out, 4, &n, NULL);
+printf("code %d, %zu values, first %.4f\n", code, n, out[0]);
+```
+```text
+code 0, 4 values, first 5.0000
+```
+- **Method:** One 1-D pass along each axis, last axis first.
+
+### `gaussian_filter_3d`
+- **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
+- **Call:**
+  ```c
+  int32_t rm_conv_gaussian_filter_3d(const double *x, size_t nx, const size_t *shape, const double *sigma, const size_t *order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  int32_t rm_conv_gaussian_filter_3d_f32(const float *x, size_t nx, const size_t *shape, const float *sigma, const size_t *order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+  ```
+- **Inputs:** as `rm_conv_gaussian_filter_2d`, with three values in `shape`, `sigma` and `order`.
+- **Result:** `int32_t` code, `0` on success. Writes `nx` samples.
+- **Errors:** as `rm_conv_gaussian_filter_2d`.
+- **Example:** (the lines run inside `main` after `#include <stdio.h>` and `#include "ricemath_conv.h"`)
+
+```c
+const double x[8] = {1, 1, 1, 1, 1, 1, 1, 1};
+const size_t shape[3] = {2, 2, 2};
+const double sigma[3] = {1.0, 1.0, 1.0};
+const size_t order[3] = {0, 0, 0};
+double k[9], work[8], out[8];
+size_t n = 0;
+int32_t code = rm_conv_gaussian_filter_3d(x, 8, shape, sigma, order, 4.0, 1, 0.0, k, 9, work, 8, out, 8, &n, NULL);
+printf("code %d, %zu values, first %.4f\n", code, n, out[0]);
+```
+```text
+code 0, 8 values, first 1.0000
+```
+- **Method:** One 1-D pass along each axis, last axis first.
+
 ## Errors
 
 Every function returns an `int32_t` code. `0` is success.
