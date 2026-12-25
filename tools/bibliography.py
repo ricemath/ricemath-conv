@@ -203,7 +203,7 @@ def doc_block(name: str, key: str | None, works: dict, funcs: dict, gaps: dict) 
     if entry.get("kind") == "same-as":
         lines.append(f"/// Same method as `{entry['of']}`.")
     elif entry:
-        lines.append(f"/// Kind: {entry['kind']}. Method notes: {entry['method']}.")
+        lines.append(f"/// Kind: {entry['kind']}. Method notes: `{entry["method"]}`.")
         lines += [f"/// - {describe(works[r['work']], r)}" for r in entry.get("refs", [])]
     if name in gaps:
         lines.append(f"/// Sources are incomplete: {gaps[name]}.")

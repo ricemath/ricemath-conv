@@ -50,7 +50,7 @@ fn uses_direct(nx: usize, nk: usize) -> bool {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/exact.md#exact_scratch_len.
+/// Kind: definition. Method notes: `docs/methods/exact.md#exact_scratch_len`.
 pub fn exact_scratch_len(nx: usize, nk: usize) -> Result<usize, Error> {
     not_empty("x", nx)?;
     not_empty("k", nk)?;
@@ -227,7 +227,7 @@ fn garner(c: &mut [u64], primes: &[u64], invs: &[u64]) -> i128 {
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/exact.md#convolve_exact.
+/// Kind: algorithm. Method notes: `docs/methods/exact.md#convolve_exact`.
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn convolve_exact(
     x: &[i64],

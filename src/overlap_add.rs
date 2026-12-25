@@ -124,7 +124,7 @@ fn run<S: Sample>(
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/overlap_add.md#oaconvolve.
+/// Kind: algorithm. Method notes: `docs/methods/overlap_add.md#oaconvolve`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
 /// - Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
 /// - Higham, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
@@ -172,7 +172,7 @@ pub fn oaconvolve<S: Sample>(
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/overlap_add.md#oacorrelate.
+/// Kind: algorithm. Method notes: `docs/methods/overlap_add.md#oacorrelate`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
 /// - Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
 /// - Higham, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.

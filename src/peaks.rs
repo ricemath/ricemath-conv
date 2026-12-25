@@ -179,7 +179,7 @@ fn check_limit<T: Float>(
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/peaks.md#find_peaks_work_len.
+/// Kind: definition. Method notes: `docs/methods/peaks.md#find_peaks_work_len`.
 pub fn find_peaks_work_len(n: usize) -> Result<usize, Error> {
     n.checked_mul(2).ok_or_else(too_large)
 }
@@ -377,7 +377,7 @@ fn thin<T: Float>(x: &[T], y: &[T], cand: &[usize], flag: &mut [usize], dist: T)
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/peaks.md#find_peaks.
+/// Kind: algorithm. Method notes: `docs/methods/peaks.md#find_peaks`.
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn find_peaks<T: Float>(
     x: &[T],
@@ -500,7 +500,7 @@ fn baseline_value<T: Float>(x: &[T], y: &[T], lo: T, hi: T) -> T {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/peaks.md#peak_area.
+/// Kind: definition. Method notes: `docs/methods/peaks.md#peak_area`.
 pub fn peak_area<T: Float>(x: &[T], y: &[T], lo: T, hi: T) -> Result<T, Error> {
     check_area(x, y, lo, hi)?;
     Ok(area_value(x, y, lo, hi))
@@ -526,7 +526,7 @@ pub fn peak_area<T: Float>(x: &[T], y: &[T], lo: T, hi: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/peaks.md#peak_area_baseline.
+/// Kind: definition. Method notes: `docs/methods/peaks.md#peak_area_baseline`.
 pub fn peak_area_baseline<T: Float>(x: &[T], y: &[T], lo: T, hi: T) -> Result<T, Error> {
     check_area(x, y, lo, hi)?;
     Ok(area_value(x, y, lo, hi) - baseline_value(x, y, lo, hi))
@@ -598,7 +598,7 @@ fn area_std<T: Float>(x: &[T], std_y: &[T], lo: T, hi: T, baseline: bool) -> T {
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/peaks.md#peak_area_u.
+/// Kind: algorithm. Method notes: `docs/methods/peaks.md#peak_area_u`.
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn peak_area_u<T: Float>(x: &[T], y: &[T], std_y: &[T], lo: T, hi: T) -> Result<(T, T), Error> {
     let n = check_area(x, y, lo, hi)?;
@@ -628,7 +628,7 @@ pub fn peak_area_u<T: Float>(x: &[T], y: &[T], std_y: &[T], lo: T, hi: T) -> Res
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/peaks.md#peak_area_baseline_u.
+/// Kind: algorithm. Method notes: `docs/methods/peaks.md#peak_area_baseline_u`.
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn peak_area_baseline_u<T: Float>(
     x: &[T],
@@ -677,7 +677,7 @@ fn check_pair<T: Float>(a: &Peak<T>, b: &Peak<T>) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/peaks.md#peak_resolution.
+/// Kind: definition. Method notes: `docs/methods/peaks.md#peak_resolution`.
 pub fn peak_resolution<T: Float>(a: &Peak<T>, b: &Peak<T>) -> Result<T, Error> {
     check_pair(a, b)?;
     let d = (b.position - a.position).abs();
@@ -709,7 +709,7 @@ pub fn peak_resolution<T: Float>(a: &Peak<T>, b: &Peak<T>) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/peaks.md#peak_resolution_u.
+/// Kind: algorithm. Method notes: `docs/methods/peaks.md#peak_resolution_u`.
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn peak_resolution_u<T: Float>(
     a: &Peak<T>,
@@ -752,7 +752,7 @@ pub fn peak_resolution_u<T: Float>(
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/peaks.md#noise_std.
+/// Kind: definition. Method notes: `docs/methods/peaks.md#noise_std`.
 pub fn noise_std<T: Float>(y: &[T]) -> Result<T, Error> {
     if y.len() < 2 {
         return Err(invalid("y", "needs at least 2 samples"));
@@ -795,7 +795,7 @@ fn check_noise<T: Float>(noise: T) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/peaks.md#peak_snr.
+/// Kind: definition. Method notes: `docs/methods/peaks.md#peak_snr`.
 pub fn peak_snr<T: Float>(peak: &Peak<T>, noise: T) -> Result<T, Error> {
     check_noise(noise)?;
     Ok(peak.prominence / noise)
@@ -823,7 +823,7 @@ pub fn peak_snr<T: Float>(peak: &Peak<T>, noise: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/peaks.md#peak_snr_u.
+/// Kind: algorithm. Method notes: `docs/methods/peaks.md#peak_snr_u`.
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn peak_snr_u<T: Float>(
     peak: &Peak<T>,

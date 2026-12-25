@@ -115,7 +115,7 @@ fn finish<T: Float>(y: &[T], baseline: &mut [T], corrected: &mut [T]) {
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/baseline.md#baseline_two_ranges.
+/// Kind: algorithm. Method notes: `docs/methods/baseline.md#baseline_two_ranges`.
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn baseline_two_ranges<T: Float>(
     x: &[T],
@@ -300,7 +300,7 @@ fn solve_normal(g: &mut [f64], m: usize, n_points: usize) -> Result<[f64; M], Er
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/baseline.md#baseline_polynomial.
+/// Kind: algorithm. Method notes: `docs/methods/baseline.md#baseline_polynomial`.
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn baseline_polynomial<T: Float>(
     x: &[T],
@@ -357,7 +357,7 @@ pub fn baseline_polynomial<T: Float>(
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/baseline.md#baseline_asls_work_len.
+/// Kind: definition. Method notes: `docs/methods/baseline.md#baseline_asls_work_len`.
 pub fn baseline_asls_work_len(n: usize) -> Result<usize, Error> {
     n.checked_mul(6).ok_or_else(too_large)
 }
@@ -462,7 +462,7 @@ fn asls_solve(n: usize, b: &mut Bands<'_>) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/baseline.md#baseline_asls.
+/// Kind: algorithm. Method notes: `docs/methods/baseline.md#baseline_asls`.
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn baseline_asls<T: Float>(
     y: &[T],
@@ -581,7 +581,7 @@ fn check_blank<T: Float>(
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/baseline.md#baseline_blank.
+/// Kind: definition. Method notes: `docs/methods/baseline.md#baseline_blank`.
 pub fn baseline_blank<T: Float>(
     y: &[T],
     blank: &[T],
@@ -624,7 +624,7 @@ pub fn baseline_blank<T: Float>(
 ///
 /// # References
 ///
-/// Kind: derived. Method notes: docs/methods/baseline.md#baseline_blank_u.
+/// Kind: derived. Method notes: `docs/methods/baseline.md#baseline_blank_u`.
 pub fn baseline_blank_u<T: Float>(
     y: &[T],
     blank: &[T],

@@ -80,7 +80,7 @@ use crate::mode::{Method, fft_len, oa_block_len};
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/method.md#method_cost.
+/// Kind: definition. Method notes: `docs/methods/method.md#method_cost`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: see-also; locator: missing; no source text was read.
 pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Result<usize, Error> {
     if nx == 0 {
@@ -147,7 +147,7 @@ pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Resul
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/method.md#choose_method.
+/// Kind: definition. Method notes: `docs/methods/method.md#choose_method`.
 pub fn choose_method(nx: usize, nk: usize, complex: bool, finite: bool) -> Result<Method, Error> {
     let mut best_cost = method_cost(Method::Direct, nx, nk, complex)?;
     let mut best = Method::Direct;

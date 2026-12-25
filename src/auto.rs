@@ -87,7 +87,7 @@ fn checked_method<S: Sample>(
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/auto.md#convolve_auto.
+/// Kind: algorithm. Method notes: `docs/methods/auto.md#convolve_auto`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
 /// - Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
 /// - Higham, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
@@ -141,7 +141,7 @@ pub fn convolve_auto<S: Sample>(
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/auto.md#correlate_auto.
+/// Kind: algorithm. Method notes: `docs/methods/auto.md#correlate_auto`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
 /// - Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
 /// - Higham, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.

@@ -142,7 +142,7 @@ fn run<S: Sample>(
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/fftconv.md#fftconvolve.
+/// Kind: algorithm. Method notes: `docs/methods/fftconv.md#fftconvolve`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
 /// - Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
 /// - Higham, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
@@ -187,7 +187,7 @@ pub fn fftconvolve<S: Sample>(
 ///
 /// # References
 ///
-/// Kind: algorithm. Method notes: docs/methods/fftconv.md#fftcorrelate.
+/// Kind: algorithm. Method notes: `docs/methods/fftconv.md#fftcorrelate`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
 /// - Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
 /// - Higham, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.

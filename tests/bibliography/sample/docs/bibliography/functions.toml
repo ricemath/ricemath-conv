@@ -1,0 +1,12 @@
+["alpha"]
+kind = "definition"
+method = "docs/methods/a.md#alpha"
+
+["beta"]
+kind = "algorithm"
+method = "docs/methods/a.md#beta"
+refs = [{ work = "smith2000", locator = "missing", read = "none", role = "algorithm" }]
+
+["alpha_u"]
+kind = "same-as"
+of = "alpha"

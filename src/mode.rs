@@ -61,7 +61,7 @@ pub enum Method {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/mode.md#output_len.
+/// Kind: definition. Method notes: `docs/methods/mode.md#output_len`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn output_len(nx: usize, nk: usize, mode: Mode) -> Result<usize, Error> {
     Ok(window(nx, nk, mode)?.1)
@@ -143,7 +143,7 @@ fn scratch_of(n: usize) -> Result<usize, Error> {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/mode.md#fft_len.
+/// Kind: definition. Method notes: `docs/methods/mode.md#fft_len`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn fft_len(nx: usize, nk: usize) -> Result<usize, Error> {
     let (_, full) = window(nx, nk, Mode::Full)?;
@@ -173,7 +173,7 @@ pub fn fft_len(nx: usize, nk: usize) -> Result<usize, Error> {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/mode.md#fft_scratch_len.
+/// Kind: definition. Method notes: `docs/methods/mode.md#fft_scratch_len`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn fft_scratch_len(nx: usize, nk: usize) -> Result<usize, Error> {
     scratch_of(fft_len(nx, nk)?)
@@ -203,7 +203,7 @@ pub fn fft_scratch_len(nx: usize, nk: usize) -> Result<usize, Error> {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/mode.md#oa_block_len.
+/// Kind: definition. Method notes: `docs/methods/mode.md#oa_block_len`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn oa_block_len(nx: usize, nk: usize) -> Result<usize, Error> {
     let l = fft_len(nx, nk)?;
@@ -236,7 +236,7 @@ pub fn oa_block_len(nx: usize, nk: usize) -> Result<usize, Error> {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/mode.md#oa_scratch_len.
+/// Kind: definition. Method notes: `docs/methods/mode.md#oa_scratch_len`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn oa_scratch_len(nx: usize, nk: usize) -> Result<usize, Error> {
     scratch_of(oa_block_len(nx, nk)?)
@@ -266,7 +266,7 @@ pub fn oa_scratch_len(nx: usize, nk: usize) -> Result<usize, Error> {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/mode.md#stream_scratch_len.
+/// Kind: definition. Method notes: `docs/methods/mode.md#stream_scratch_len`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn stream_scratch_len(nk: usize, block: usize) -> Result<usize, Error> {
     if nk == 0 {
@@ -303,7 +303,7 @@ pub fn stream_scratch_len(nk: usize, block: usize) -> Result<usize, Error> {
 ///
 /// # References
 ///
-/// Kind: definition. Method notes: docs/methods/mode.md#wiener_scratch_len.
+/// Kind: definition. Method notes: `docs/methods/mode.md#wiener_scratch_len`.
 /// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn wiener_scratch_len(ny: usize) -> Result<usize, Error> {
     if !ny.is_power_of_two() {

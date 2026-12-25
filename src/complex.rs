@@ -34,7 +34,7 @@ impl<T: Float> Complex<T> {
     ///
     /// # References
     ///
-    /// Kind: definition. Method notes: docs/methods/complex.md#complex-accessors.
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
@@ -52,7 +52,7 @@ impl<T: Float> Complex<T> {
     ///
     /// # References
     ///
-    /// Kind: definition. Method notes: docs/methods/complex.md#complex-accessors.
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -72,7 +72,7 @@ impl<T: Float> Complex<T> {
     ///
     /// # References
     ///
-    /// Kind: definition. Method notes: docs/methods/complex.md#complex-accessors.
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -92,7 +92,7 @@ impl<T: Float> Complex<T> {
     ///
     /// # References
     ///
-    /// Kind: definition. Method notes: docs/methods/complex.md#complex-accessors.
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
@@ -109,7 +109,7 @@ impl<T: Float> Complex<T> {
     ///
     /// # References
     ///
-    /// Kind: definition. Method notes: docs/methods/complex.md#complex-accessors.
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
@@ -126,7 +126,7 @@ impl<T: Float> Complex<T> {
     ///
     /// # References
     ///
-    /// Kind: definition. Method notes: docs/methods/complex.md#complex-accessors.
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()
