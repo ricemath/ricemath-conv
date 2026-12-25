@@ -866,6 +866,10 @@ C ABI operation with inputs C<code>. List arguments are array references; counts
 
 C ABI operation with inputs C<>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
 
+=head2 Resampling and smoothing
+
+C<upfirdn_len>, C<upfirdn>, C<upfirdn_u>, C<resample_poly_len>, C<kaiser_filter_len>, C<kaiser_lowpass>, C<resample_poly>, C<resample_poly_u>, C<resample_poly_kaiser>, C<resample_fourier>, C<resample_fourier_u>, C<savgol_coeffs_work_len>, C<savgol_filter_work_len>, C<savgol_coeffs>, C<savgol_filter>, C<savgol_filter_u>, C<gaussian_kernel_len>, C<gaussian_kernel>, C<gaussian_filter_1d>, C<gaussian_filter_1d_u>, C<gaussian_filter_2d> and C<gaussian_filter_3d>, each with an C<_f32> twin. List arguments are array references in the order of the C header with the length arguments left out. The C<_u> forms take the standard uncertainties as a list and fill C<out_std>. Output lists of C<out>, C<out_std>, C<h>, C<coeffs> and the Gaussian kernel function are replaced with the written samples. The functions return the written count or the length. Edge rules are C<0> reflect, C<1> nearest, C<2> constant, C<3> periodic and, for C<savgol_filter>, C<4> polynomial. The page F<docs/perl.md> lists each argument.
+
 =head1 ERRORS
 
 Catch an exception with C<eval>. Test C<ref $@> and C<< $@->isa('Math::RiceMath::Conv::Error') >>. Each class below inherits from L<Math::RiceMath::Conv::Error>:
