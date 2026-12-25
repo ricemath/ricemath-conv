@@ -100,7 +100,10 @@ def fortran(funcs: list[tuple[str, list[Param]]]) -> str:
     out = [FMARK]
     for name, params in funcs:
         names = textwrap.fill(
-            ", ".join(p.name for p in params), 70, subsequent_indent="        ", break_long_words=False
+            ", ".join(p.name for p in params),
+            70,
+            subsequent_indent="        ",
+            break_long_words=False,
         ).replace("\n", " &\n")
         out.extend((
             f"    function {name}({names}) &\n",
