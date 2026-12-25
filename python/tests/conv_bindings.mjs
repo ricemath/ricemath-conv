@@ -368,3 +368,19 @@ else:
     raise AssertionError('degree 9 accepted')
 `,
 );
+
+scenario(
+  "python_baseline_peaks_page: Given the Python page, when its baseline example runs, then it prints the documented output",
+  String.raw`
+import contextlib, io
+text=(ROOT/'docs/pages/python.md').read_text().split('## Baseline and peaks')[1]
+code=re.search(chr(96)*3+'python\n(.*?)'+chr(96)*3,text,re.S).group(1)
+shown=re.search(chr(96)*3+'text\n(.*?)'+chr(96)*3,text,re.S).group(1)
+buffer_out=io.StringIO()
+with contextlib.redirect_stdout(buffer_out):
+    exec(compile(code,'docs/pages/python.md','exec'))
+assert buffer_out.getvalue()==shown,(buffer_out.getvalue(),shown)
+for name in ('find_peaks','baseline_two_ranges','peak_snr_u','noise_std'):
+    assert chr(96)+name in text,name
+`,
+);

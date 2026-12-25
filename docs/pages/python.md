@@ -88,3 +88,41 @@ covariance-aware amplitude and phase conversion. Phase uncertainty is printed in
 Run `node --test python/tests/conv_bindings.mjs` from the checkout after building the C library
 to check header coverage, fixture parity, propagation references and this example. The project
 gate also runs these checks through the installed wheel.
+
+## Baseline and peaks
+
+These functions work on one curve with `x` and `y` samples (lists or arrays of numbers). Each has a
+`_f32` twin for single precision. Start with the plain call; the options come after it.
+
+- `baseline_two_ranges(x, y, left, right)`, `baseline_polynomial(x, y, degree, clips=0)`,
+  `baseline_asls(y, lam, p, max_iter=20, tol=1e-6)` and `baseline_blank(y, blank, scale=1.0)` return
+  `(baseline, corrected)`; `corrected` is `y` minus `baseline`, in the unit of `y`.
+  `baseline_asls` also returns the number of solves; `baseline_blank_u` also returns the
+  standard uncertainty of each corrected value.
+- `find_peaks(x, y, min_height=None, min_prominence=None, min_distance=None, min_width=None,
+  width_fraction=0.5)` returns a list of `Peak` tuples with `index`, `position`, `height`,
+  `fit_height`, `prominence`, `left_base`, `right_base`, `width`, `left_x` and `right_x`. A limit of
+  `None` means no limit. At most 512 peaks are returned.
+- `peak_area`, `peak_area_baseline`, `peak_area_u`, `peak_area_baseline_u`, `peak_resolution`,
+  `peak_resolution_u`, `noise_std`, `peak_snr` and `peak_snr_u` measure a peak. The `_u` forms
+  return `(value, standard_uncertainty)`. Areas are in `x` unit times `y` unit.
+- `baseline_asls_work_len` and `find_peaks_work_len` give the work sizes; the Python functions
+  allocate the work buffers for you.
+
+A wrong argument raises `InvalidInputError` that names it, for example `degree` for a polynomial
+degree above 8. A baseline choice changes the peak area: report the method with the area.
+
+```python
+import pyrmathconv as conv
+
+x = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
+y = [1.0, 1.0, 1.0, 5.0, 9.0, 5.0, 1.0, 1.0, 1.0]
+peaks = conv.find_peaks(x, y, min_height=3.0)
+print(len(peaks), peaks[0].index, peaks[0].height)
+print(conv.peak_area_baseline(x, y, 2.0, 6.0))
+```
+
+```text
+1 4 9.0
+16.0
+```
