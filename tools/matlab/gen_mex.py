@@ -273,7 +273,8 @@ def optional_wrapper(name: str, inputs: list[tuple[str, str]], wrapper: str) -> 
     wrapper = wrapper.replace(f"{name}({arguments})", f"{name}({arguments}, varargin)", 1)
     body = ("    if ~isempty(varargin)\n"
             f"        if numel(varargin) > {len(optional)}\n"
-            "            error('ricemath:conv:invalid_input', 'Too many uncertainty arguments');\n"
+            "            error('ricemath:conv:invalid_input', "
+                 "'Too many uncertainty arguments');\n"
             "        end\n"
             "        std_dev = varargin{1};\n")
     if kernel:
@@ -355,7 +356,8 @@ RESAMPLE_BODY = {
                         "x, nx, window, degree, deriv, delta, edge, cval, " + _UX
                         + "out, nx, out_std, nx, work, nwork",
                         "values:out:nx std_dev:out_std:nx"),
-    "gaussian_kernel": ("D:sigma S:order D:truncate", "len:gaussian_kernel_len(sigma, truncate)=nkernel",
+    "gaussian_kernel": ("D:sigma S:order D:truncate",
+                        "len:gaussian_kernel_len(sigma, truncate)=nkernel",
                         "kernel:nkernel", "sigma, order, truncate, kernel, nkernel",
                         "values:kernel"),
     "gaussian_filter_1d": ("V:x D:sigma S:order D:truncate E:edge D:cval",
@@ -386,74 +388,57 @@ def resample_inputs(name: str) -> list[tuple[str, str]]:
         header = (ROOT / "capi/include/ricemath_conv.h").read_text()
         text = re.search(rf"int32_t rm_conv_{name}\(([^;]+)\);", header)[1]
         args = [p.rsplit(" ", 1)[1] for p in text.split(", ")][:len(LENGTHS[name])]
-        return list(zip(LENGTHS[name], args))
+        return list(zip(LENGTHS[name], args, strict=False))
     return [tuple(item.split(":")) for item in RESAMPLE_BODY[name][0].split()]
 
 
-def resample_typed(name: str, suffix: str) -> str:
-    """Render one precision of a resampling or smoothing adapter."""
-    real = "float" if suffix else "double"
-    inputs = resample_inputs(name)
+INPUT_LINES = {
+    "V": ("    {real} *{arg} = input(a[{i}], {single}, false);",
+          "    const size_t n{arg} = mxGetNumberOfElements(a[{i}]);"),
+    "I": ("    size_t *{arg} = input(a[{i}], false, true);",
+          "    const size_t n{arg} = mxGetNumberOfElements(a[{i}]);"),
+    "S": ("    const size_t {arg} = (size_t)scalar(a[{i}], true);",),
+    "E": ("    const int32_t {arg} = (int32_t)scalar(a[{i}], false);",),
+    "D": ("    const {real} {arg} = ({real})real_scalar(a[{i}]);",),
+}
+
+
+def input_lines(
+    inputs: list[tuple[str, str]], real: str, single: str
+) -> tuple[list[str], list[str]]:
+    """Render the argument conversions and name the buffers to free."""
     lines, free = [], []
-    single = "true" if suffix else "false"
     for i, (kind, arg) in enumerate(inputs):
-        if kind == "V":
-            lines += [f"    {real} *{arg} = input(a[{i}], {single}, false);",
-                      f"    const size_t n{arg} = mxGetNumberOfElements(a[{i}]);"]
+        templates = INPUT_LINES.get(kind, INPUT_LINES["D"])
+        lines += [t.format(real=real, arg=arg, i=i, single=single) for t in templates]
+        if kind in {"V", "I"}:
             free.append(arg)
-        elif kind == "I":
-            lines += [f"    size_t *{arg} = input(a[{i}], false, true);",
-                      f"    const size_t n{arg} = mxGetNumberOfElements(a[{i}]);"]
-            free.append(arg)
-        elif kind == "S":
-            lines.append(f"    const size_t {arg} = (size_t)scalar(a[{i}], true);")
-        elif kind == "E":
-            lines.append(f"    const int32_t {arg} = (int32_t)scalar(a[{i}], false);")
-        else:
-            lines.append(f"    const {real} {arg} = ({real})real_scalar(a[{i}]);")
-    lines.append("    RmConvErrorDetail detail = {0};")
-    if name not in LENGTHS:
-        lines.append("    size_t written = 0;")
-    release = "".join(f"        mxFree({arg});\n" for arg in free)
-    fail = ("    if (detail.code != 0) {\n        *failure = detail;\n" + release
-            + "        return mxCreateDoubleMatrix(0, 0, mxREAL);\n    }\n")
-    if name in LENGTHS:
-        args = ", ".join(arg for _, arg in inputs)
-        lines += ["    size_t value = 0;",
-                  f"    (void)rm_conv_{name}{suffix}({args}, &value, &detail);"]
-        lines += fail.rstrip("\n").split("\n")
-        lines.append("    return mxCreateDoubleScalar((double)value);")
-        return (f"static mxArray *vector_{name}{suffix}(const mxArray **a, "
-                "RmConvErrorDetail *failure) {\n" + "\n".join(lines) + "\n}\n")
-    _, sizing, buffers, call, results = RESAMPLE_BODY[name]
+    return lines, free
+
+
+def sizing_lines(sizing: str, suffix: str) -> list[str]:
+    """Render the output length queries of one function."""
+    lines = []
     if sizing.startswith("dims:"):
         dims = int(sizing[5:])
+        kernel_len = f"rm_conv_gaussian_kernel_len{suffix}(sigma[i], truncate, &one, &detail)"
         lines += [f"    if (nshape != {dims} || nsigma != {dims} || norder != {dims}) {{",
                   ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
                    f'"Expected {dims} dimensions");'), "    }",
                   "    size_t nkernel = 0;",
                   f"    for (size_t i = 0; i < {dims}; ++i) {{",
                   "        size_t one = 0;",
-                  f"        (void)rm_conv_gaussian_kernel_len{suffix}(sigma[i], truncate, &one, &detail);",
+                  f"        (void){kernel_len};",
                   "        if (one > nkernel) { nkernel = one; }", "    }"]
-    elif name.startswith("resample_fourier"):
-        lines += []
     for call_text, var in re.findall(r"len:(\w+\([^)]*\))=(\w+)", sizing):
-        if True:
-            lines += [f"    size_t {var} = 0;",
-                      f"    (void)rm_conv_{call_text.replace('(', suffix + '(', 1)[:-1]}, &{var}, &detail);"]
-    if name.startswith("resample_fourier"):
-        pass
-    lines += fail.rstrip("\n").split("\n")
-    for item in buffers.split():
-        parts = item.split(":")
-        ctype = parts[2] if len(parts) > 2 else real
-        lines.append(f"    {ctype} *{parts[0]} = buffer({parts[1]}, sizeof({ctype}));")
-        free.append(parts[0])
-    if name.startswith("resample_fourier"):
-        pass
-    lines += [f"    const int32_t code = rm_conv_{name}{suffix}({call}, &written, &detail);",
-              "    if (code != 0) { *failure = detail; written = 0; }"]
+        query = call_text.replace("(", suffix + "(", 1)[:-1]
+        lines += [f"    size_t {var} = 0;", f"    (void)rm_conv_{query}, &{var}, &detail);"]
+    return lines
+
+
+def result_lines(name: str, results: str, real: str, suffix: str) -> list[str]:
+    """Render the copy of each output buffer into a MATLAB value."""
+    lines = []
     fields = [item.split(":") for item in results.split()]
     structured = len(fields) > 1
     if structured:
@@ -472,10 +457,41 @@ def resample_typed(name: str, suffix: str) -> str:
                   f"    memcpy(mxGetData({var}), {field[1]}, {count} * sizeof({real}));"]
         if structured:
             lines.append(f'    mxSetField(result, 0, "{field[0]}", {var});')
+    return lines
+
+
+def resample_typed(name: str, suffix: str) -> str:
+    """Render one precision of a resampling or smoothing adapter."""
+    real = "float" if suffix else "double"
+    inputs = resample_inputs(name)
+    lines, free = input_lines(inputs, real, "true" if suffix else "false")
+    lines.append("    RmConvErrorDetail detail = {0};")
+    if name not in LENGTHS:
+        lines.append("    size_t written = 0;")
+    release = "".join(f"        mxFree({arg});\n" for arg in free)
+    fail = ("    if (detail.code != 0) {\n        *failure = detail;\n" + release
+            + "        return mxCreateDoubleMatrix(0, 0, mxREAL);\n    }").split("\n")
+    head = (f"static mxArray *vector_{name}{suffix}(const mxArray **a, "
+            "RmConvErrorDetail *failure) {\n")
+    if name in LENGTHS:
+        args = ", ".join(arg for _, arg in inputs)
+        lines += ["    size_t value = 0;",
+                  f"    (void)rm_conv_{name}{suffix}({args}, &value, &detail);", *fail,
+                  "    return mxCreateDoubleScalar((double)value);"]
+        return head + "\n".join(lines) + "\n}\n"
+    _, sizing, buffers, call, results = RESAMPLE_BODY[name]
+    lines += sizing_lines(sizing, suffix) + fail
+    for item in buffers.split():
+        parts = item.split(":")
+        ctype = parts[2] if len(parts) > 2 else real
+        lines.append(f"    {ctype} *{parts[0]} = buffer({parts[1]}, sizeof({ctype}));")
+        free.append(parts[0])
+    lines += [f"    const int32_t code = rm_conv_{name}{suffix}({call}, &written, &detail);",
+              "    if (code != 0) { *failure = detail; written = 0; }"]
+    lines += result_lines(name, results, real, suffix)
     lines += [f"    mxFree({arg});" for arg in free]
     lines.append("    return result;")
-    return (f"static mxArray *vector_{name}{suffix}(const mxArray **a, "
-            "RmConvErrorDetail *failure) {\n" + "\n".join(lines) + "\n}\n")
+    return head + "\n".join(lines) + "\n}\n"
 
 
 def resample_adapter(name: str) -> tuple[str, str, int]:
@@ -485,7 +501,8 @@ def resample_adapter(name: str) -> tuple[str, str, int]:
     body = resample_typed(name, "") + resample_typed(name, "_f32")
     body += (f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single, "
              "RmConvErrorDetail *failure) {\n"
-             f"    return single ? vector_{name}_f32(a, failure) : vector_{name}(a, failure);\n}}\n")
+             f"    return single ? vector_{name}_f32(a, failure)\n"
+             f"                  : vector_{name}(a, failure);\n}}\n")
     header = (ROOT / "capi/include/ricemath_conv.h").read_text()
     note = re.search(rf"/\* Core `{name}`([^*]*)\*/", header)
     summary = note[1].strip(" ;.") if note else "length helper"
@@ -496,15 +513,18 @@ def resample_adapter(name: str) -> tuple[str, str, int]:
             f"%   result = ricemath.conv.{name}({sig})\n"
             "%   Inputs: real vectors; counts, orders, up, down, window, degree and edge are\n"
             "%   nonnegative integers; sigma, truncate, beta, delta and cval are real scalars.\n"
-            "%   Output: column vector, single if any input is single; length helpers return a scalar.\n"
-            "%   Fields: values, plus std_dev for the _u form and filter for resample_poly_kaiser.\n"
+            "%   Output: column vector, single if any input is single;\n"
+            "%   length helpers return a scalar.\n"
+            "%   Fields: values, plus std_dev for the _u form and filter for\n"
+            "%   resample_poly_kaiser.\n"
             f"%   Note: {summary or 'see the C header'}.\n"
             "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
             + COPYRIGHT + "\n")
     if optional:
         text += ("    if ~isempty(varargin)\n"
                  "        if numel(varargin) > 1\n"
-                 "            error('ricemath:conv:invalid_input', 'Too many uncertainty arguments');\n"
+                 "            error('ricemath:conv:invalid_input', "
+                 "'Too many uncertainty arguments');\n"
                  "        end\n"
                  f"        [result, err] = ricemath_conv_call(nargout, '{name}_u', "
                  f"{{{arguments}, varargin{{1}}}});\n        return;\n    end\n")

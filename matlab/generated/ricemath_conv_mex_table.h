@@ -2856,7 +2856,8 @@ static mxArray *vector_upfirdn_len_f32(const mxArray **a, RmConvErrorDetail *fai
     return mxCreateDoubleScalar((double)value);
 }
 static mxArray *vector_upfirdn_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_upfirdn_len_f32(a, failure) : vector_upfirdn_len(a, failure);
+    return single ? vector_upfirdn_len_f32(a, failure)
+                  : vector_upfirdn_len(a, failure);
 }
 static mxArray *vector_resample_poly_len(const mxArray **a, RmConvErrorDetail *failure) {
     const size_t nx = (size_t)scalar(a[0], true);
@@ -2885,7 +2886,8 @@ static mxArray *vector_resample_poly_len_f32(const mxArray **a, RmConvErrorDetai
     return mxCreateDoubleScalar((double)value);
 }
 static mxArray *vector_resample_poly_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_resample_poly_len_f32(a, failure) : vector_resample_poly_len(a, failure);
+    return single ? vector_resample_poly_len_f32(a, failure)
+                  : vector_resample_poly_len(a, failure);
 }
 static mxArray *vector_kaiser_filter_len(const mxArray **a, RmConvErrorDetail *failure) {
     const size_t up = (size_t)scalar(a[0], true);
@@ -2914,7 +2916,8 @@ static mxArray *vector_kaiser_filter_len_f32(const mxArray **a, RmConvErrorDetai
     return mxCreateDoubleScalar((double)value);
 }
 static mxArray *vector_kaiser_filter_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_kaiser_filter_len_f32(a, failure) : vector_kaiser_filter_len(a, failure);
+    return single ? vector_kaiser_filter_len_f32(a, failure)
+                  : vector_kaiser_filter_len(a, failure);
 }
 static mxArray *vector_upfirdn(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -2971,7 +2974,8 @@ static mxArray *vector_upfirdn_f32(const mxArray **a, RmConvErrorDetail *failure
     return result;
 }
 static mxArray *vector_upfirdn_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_upfirdn_f32(a, failure) : vector_upfirdn(a, failure);
+    return single ? vector_upfirdn_f32(a, failure)
+                  : vector_upfirdn(a, failure);
 }
 static mxArray *vector_upfirdn_u(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3052,7 +3056,8 @@ static mxArray *vector_upfirdn_u_f32(const mxArray **a, RmConvErrorDetail *failu
     return result;
 }
 static mxArray *vector_upfirdn_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_upfirdn_u_f32(a, failure) : vector_upfirdn_u(a, failure);
+    return single ? vector_upfirdn_u_f32(a, failure)
+                  : vector_upfirdn_u(a, failure);
 }
 static mxArray *vector_kaiser_lowpass(const mxArray **a, RmConvErrorDetail *failure) {
     const size_t up = (size_t)scalar(a[0], true);
@@ -3097,7 +3102,8 @@ static mxArray *vector_kaiser_lowpass_f32(const mxArray **a, RmConvErrorDetail *
     return result;
 }
 static mxArray *vector_kaiser_lowpass_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_kaiser_lowpass_f32(a, failure) : vector_kaiser_lowpass(a, failure);
+    return single ? vector_kaiser_lowpass_f32(a, failure)
+                  : vector_kaiser_lowpass(a, failure);
 }
 static mxArray *vector_resample_poly(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3154,7 +3160,8 @@ static mxArray *vector_resample_poly_f32(const mxArray **a, RmConvErrorDetail *f
     return result;
 }
 static mxArray *vector_resample_poly_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_resample_poly_f32(a, failure) : vector_resample_poly(a, failure);
+    return single ? vector_resample_poly_f32(a, failure)
+                  : vector_resample_poly(a, failure);
 }
 static mxArray *vector_resample_poly_u(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3235,7 +3242,8 @@ static mxArray *vector_resample_poly_u_f32(const mxArray **a, RmConvErrorDetail 
     return result;
 }
 static mxArray *vector_resample_poly_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_resample_poly_u_f32(a, failure) : vector_resample_poly_u(a, failure);
+    return single ? vector_resample_poly_u_f32(a, failure)
+                  : vector_resample_poly_u(a, failure);
 }
 static mxArray *vector_resample_poly_kaiser(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3308,7 +3316,8 @@ static mxArray *vector_resample_poly_kaiser_f32(const mxArray **a, RmConvErrorDe
     return result;
 }
 static mxArray *vector_resample_poly_kaiser_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_resample_poly_kaiser_f32(a, failure) : vector_resample_poly_kaiser(a, failure);
+    return single ? vector_resample_poly_kaiser_f32(a, failure)
+                  : vector_resample_poly_kaiser(a, failure);
 }
 static mxArray *vector_resample_fourier(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3351,7 +3360,8 @@ static mxArray *vector_resample_fourier_f32(const mxArray **a, RmConvErrorDetail
     return result;
 }
 static mxArray *vector_resample_fourier_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_resample_fourier_f32(a, failure) : vector_resample_fourier(a, failure);
+    return single ? vector_resample_fourier_f32(a, failure)
+                  : vector_resample_fourier(a, failure);
 }
 static mxArray *vector_resample_fourier_u(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3418,7 +3428,8 @@ static mxArray *vector_resample_fourier_u_f32(const mxArray **a, RmConvErrorDeta
     return result;
 }
 static mxArray *vector_resample_fourier_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_resample_fourier_u_f32(a, failure) : vector_resample_fourier_u(a, failure);
+    return single ? vector_resample_fourier_u_f32(a, failure)
+                  : vector_resample_fourier_u(a, failure);
 }
 static mxArray *vector_savgol_coeffs_work_len(const mxArray **a, RmConvErrorDetail *failure) {
     const size_t window = (size_t)scalar(a[0], true);
@@ -3445,7 +3456,8 @@ static mxArray *vector_savgol_coeffs_work_len_f32(const mxArray **a, RmConvError
     return mxCreateDoubleScalar((double)value);
 }
 static mxArray *vector_savgol_coeffs_work_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_savgol_coeffs_work_len_f32(a, failure) : vector_savgol_coeffs_work_len(a, failure);
+    return single ? vector_savgol_coeffs_work_len_f32(a, failure)
+                  : vector_savgol_coeffs_work_len(a, failure);
 }
 static mxArray *vector_savgol_filter_work_len(const mxArray **a, RmConvErrorDetail *failure) {
     const size_t window = (size_t)scalar(a[0], true);
@@ -3472,7 +3484,8 @@ static mxArray *vector_savgol_filter_work_len_f32(const mxArray **a, RmConvError
     return mxCreateDoubleScalar((double)value);
 }
 static mxArray *vector_savgol_filter_work_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_savgol_filter_work_len_f32(a, failure) : vector_savgol_filter_work_len(a, failure);
+    return single ? vector_savgol_filter_work_len_f32(a, failure)
+                  : vector_savgol_filter_work_len(a, failure);
 }
 static mxArray *vector_gaussian_kernel_len(const mxArray **a, RmConvErrorDetail *failure) {
     const double sigma = (double)real_scalar(a[0]);
@@ -3499,7 +3512,8 @@ static mxArray *vector_gaussian_kernel_len_f32(const mxArray **a, RmConvErrorDet
     return mxCreateDoubleScalar((double)value);
 }
 static mxArray *vector_gaussian_kernel_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_gaussian_kernel_len_f32(a, failure) : vector_gaussian_kernel_len(a, failure);
+    return single ? vector_gaussian_kernel_len_f32(a, failure)
+                  : vector_gaussian_kernel_len(a, failure);
 }
 static mxArray *vector_savgol_coeffs(const mxArray **a, RmConvErrorDetail *failure) {
     const size_t window = (size_t)scalar(a[0], true);
@@ -3548,7 +3562,8 @@ static mxArray *vector_savgol_coeffs_f32(const mxArray **a, RmConvErrorDetail *f
     return result;
 }
 static mxArray *vector_savgol_coeffs_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_savgol_coeffs_f32(a, failure) : vector_savgol_coeffs(a, failure);
+    return single ? vector_savgol_coeffs_f32(a, failure)
+                  : vector_savgol_coeffs(a, failure);
 }
 static mxArray *vector_savgol_filter(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3609,7 +3624,8 @@ static mxArray *vector_savgol_filter_f32(const mxArray **a, RmConvErrorDetail *f
     return result;
 }
 static mxArray *vector_savgol_filter_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_savgol_filter_f32(a, failure) : vector_savgol_filter(a, failure);
+    return single ? vector_savgol_filter_f32(a, failure)
+                  : vector_savgol_filter(a, failure);
 }
 static mxArray *vector_savgol_filter_u(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3694,7 +3710,8 @@ static mxArray *vector_savgol_filter_u_f32(const mxArray **a, RmConvErrorDetail 
     return result;
 }
 static mxArray *vector_savgol_filter_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_savgol_filter_u_f32(a, failure) : vector_savgol_filter_u(a, failure);
+    return single ? vector_savgol_filter_u_f32(a, failure)
+                  : vector_savgol_filter_u(a, failure);
 }
 static mxArray *vector_gaussian_kernel(const mxArray **a, RmConvErrorDetail *failure) {
     const double sigma = (double)real_scalar(a[0]);
@@ -3737,7 +3754,8 @@ static mxArray *vector_gaussian_kernel_f32(const mxArray **a, RmConvErrorDetail 
     return result;
 }
 static mxArray *vector_gaussian_kernel_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_gaussian_kernel_f32(a, failure) : vector_gaussian_kernel(a, failure);
+    return single ? vector_gaussian_kernel_f32(a, failure)
+                  : vector_gaussian_kernel(a, failure);
 }
 static mxArray *vector_gaussian_filter_1d(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3796,7 +3814,8 @@ static mxArray *vector_gaussian_filter_1d_f32(const mxArray **a, RmConvErrorDeta
     return result;
 }
 static mxArray *vector_gaussian_filter_1d_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_gaussian_filter_1d_f32(a, failure) : vector_gaussian_filter_1d(a, failure);
+    return single ? vector_gaussian_filter_1d_f32(a, failure)
+                  : vector_gaussian_filter_1d(a, failure);
 }
 static mxArray *vector_gaussian_filter_1d_u(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3879,7 +3898,8 @@ static mxArray *vector_gaussian_filter_1d_u_f32(const mxArray **a, RmConvErrorDe
     return result;
 }
 static mxArray *vector_gaussian_filter_1d_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_gaussian_filter_1d_u_f32(a, failure) : vector_gaussian_filter_1d_u(a, failure);
+    return single ? vector_gaussian_filter_1d_u_f32(a, failure)
+                  : vector_gaussian_filter_1d_u(a, failure);
 }
 static mxArray *vector_gaussian_filter_2d(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -3976,7 +3996,8 @@ static mxArray *vector_gaussian_filter_2d_f32(const mxArray **a, RmConvErrorDeta
     return result;
 }
 static mxArray *vector_gaussian_filter_2d_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_gaussian_filter_2d_f32(a, failure) : vector_gaussian_filter_2d(a, failure);
+    return single ? vector_gaussian_filter_2d_f32(a, failure)
+                  : vector_gaussian_filter_2d(a, failure);
 }
 static mxArray *vector_gaussian_filter_3d(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
@@ -4073,7 +4094,8 @@ static mxArray *vector_gaussian_filter_3d_f32(const mxArray **a, RmConvErrorDeta
     return result;
 }
 static mxArray *vector_gaussian_filter_3d_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
-    return single ? vector_gaussian_filter_3d_f32(a, failure) : vector_gaussian_filter_3d(a, failure);
+    return single ? vector_gaussian_filter_3d_f32(a, failure)
+                  : vector_gaussian_filter_3d(a, failure);
 }
 static int32_t call_exact_scratch_len(const double *a, bool single, double *out, RmConvErrorDetail *detail) {
     size_t value = 0;
