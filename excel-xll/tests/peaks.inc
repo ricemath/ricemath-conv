@@ -87,7 +87,7 @@ static int pt_split(char *line, char **f) {
 /* A curve of the wanted length that has no peak gives an error cell, not an empty grid. */
 static int pt_row(HMODULE module, const char *name, char **f) {
     struct PtRow r = {0}; pt_fill(&r, name, f);
-    XLOPER12 *got = pt_invoke(module, name, &r); int ok = 0; const char *want = f[8];
+    const XLOPER12 *got = pt_invoke(module, name, &r); int ok = 0; const char *want = f[8];
     if (strcmp(name, "find_peaks") == 0 && strcmp(f[1], "gauss") == 0) { ok = 1; }
     else if (strcmp(name, "find_peaks") == 0 && want[0] == '\0') { ok = got != NULL && got->xltype == xltypeErr; }
     else if (strcmp(name, "baseline_blank") == 0) { ok = pt_close(got, want, (size_t)r.y.val.array.columns, 1e-12); }
@@ -119,7 +119,7 @@ static void check_peaks(HMODULE module, const char *name) {
     bad.a = -1; bad.b = -1; bad.c = -1; bad.d = -1;
     bad.x = pt_range(&bad, three, 3); bad.y = pt_range(&bad, three, 0); bad.u = pt_range(&bad, three, 1); bad.v = pt_range(&bad, three, 1);
     bad.pa = pt_range(&bad, three, 3); bad.pb = pt_range(&bad, three, 3); bad.lim = pt_range(&bad, three, 2);
-    XLOPER12 *got = pt_invoke(module, name, &bad);
+    const XLOPER12 *got = pt_invoke(module, name, &bad);
     if (got == NULL || got->xltype != xltypeErr) { (void)fprintf(stderr, "XLL peaks: %s accepts an invalid input\n", name); ++failures; }
     for (size_t i = 0; i < bad.count; ++i) { free(bad.held[i]); }
 }
