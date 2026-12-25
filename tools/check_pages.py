@@ -53,6 +53,10 @@ PENDING_PORTS = [
 ]
 
 
+# Pages that must have every function: no name of PENDING_PORTS is skipped on them.
+STRICT_PAGES = ("java/README.md", "csharp/README.md", "docs/ada.md")
+
+
 def public_names(root: Path) -> set[str]:
     """Read declarations, including methods of public types and sealed traits."""
     names = set()
@@ -113,10 +117,13 @@ def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]
         faults.append("missing Release notes")
     if path.name == "under-construction.md":
         return faults
-    return faults + check_functions(text, canonical)
+    strict = path.as_posix().endswith(STRICT_PAGES)
+    return faults + check_functions(text, canonical, strict)
 
 
-def check_functions(text: str, canonical: dict[str, list[tuple[str, str]]]) -> list[str]:
+def check_functions(
+    text: str, canonical: dict[str, list[tuple[str, str]]], strict: bool = False
+) -> list[str]:
     """Compare documented function paragraphs and explicit language omissions."""
     faults = []
     omitted = {
@@ -126,7 +133,7 @@ def check_functions(text: str, canonical: dict[str, list[tuple[str, str]]]) -> l
         if name
     }
     actual = sections(text)
-    pending = {normalize(name) for name in PENDING_PORTS}
+    pending = set() if strict else {normalize(name) for name in PENDING_PORTS}
     for name, entries in canonical.items():
         if name in pending and name not in actual:
             continue
@@ -204,6 +211,11 @@ def self_test() -> None:
     assert check_page(path, page.replace(plain, ""), canonical)
     assert not check_page(path, page + "\n## Technical notes\nfixture", canonical)
     assert check_page(path, page + "\n## Technical notes\nfixture\n# More\n", canonical)
+    pend = sections(section.replace("fft_len", PENDING_PORTS[0]))
+    assert not check_functions("", pend)
+    assert check_functions("", pend, True)
+    assert check_functions("Not in this language: " + PENDING_PORTS[0], pend, True) == []
+    assert check_page(Path("java/README.md"), page, pend)
     assert not check_page(path, "Unmarked page", canonical)
     assert check_page(Path("functions.md"), "", canonical)
     print("page checker self-test passed")
