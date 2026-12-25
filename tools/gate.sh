@@ -177,6 +177,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "bibliography: every public function has its entry and method, or is in the gap list"
+python3 -I tools/bibliography.py --check
+
 step "user pages: shared words, public functions, and page checker self-test"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

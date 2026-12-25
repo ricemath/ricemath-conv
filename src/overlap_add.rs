@@ -121,6 +121,16 @@ fn run<S: Sample>(
 ///     assert!((y - expected).abs() < 1e-14);
 /// }
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/overlap_add.md#oaconvolve`.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+/// - `Cooley and Tukey` (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+/// - `Higham`, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+/// - `SciPy developers`, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn oaconvolve<S: Sample>(
     x: &[S],
     k: &[S],
@@ -160,6 +170,16 @@ pub fn oaconvolve<S: Sample>(
 ///     &mut out, &mut scratch), Ok(2));
 /// assert!((out[0] - 3.0).abs() < 1e-6 && (out[1] - 5.0).abs() < 1e-6);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/overlap_add.md#oacorrelate`.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+/// - `Cooley and Tukey` (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+/// - `Higham`, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+/// - `SciPy developers`, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn oacorrelate<S: Sample>(
     x: &[S],
     k: &[S],

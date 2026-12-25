@@ -31,6 +31,10 @@ impl<T: Float> Complex<T> {
     /// Read about [complex number](https://en.wikipedia.org/wiki/Complex_number) on English Wikipedia.
     ///
     /// The complex number `re + i im`.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub const fn new(re: T, im: T) -> Self {
         Self { re, im }
@@ -45,6 +49,10 @@ impl<T: Float> Complex<T> {
     /// English Wikipedia.
     ///
     /// The complex conjugate `re - i im`.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub fn conj(self) -> Self {
         Self {
@@ -61,6 +69,10 @@ impl<T: Float> Complex<T> {
     /// Wikipedia.
     ///
     /// The product with a real factor: `(re s, im s)`.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub fn scale(self, s: T) -> Self {
         Self {
@@ -77,6 +89,10 @@ impl<T: Float> Complex<T> {
     /// English Wikipedia.
     ///
     /// `re^2 + im^2` (plain arithmetic; it can overflow where the modulus does not).
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub fn norm_sqr(self) -> T {
         self.re * self.re + self.im * self.im
@@ -90,6 +106,10 @@ impl<T: Float> Complex<T> {
     /// samples. Read about [hypotenuse](https://en.wikipedia.org/wiki/Hypot) on English Wikipedia.
     ///
     /// The modulus `|z|` by `libm::hypot` (no overflow of the squares).
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub fn abs(self) -> T {
         self.re.hypot(self.im)
@@ -103,6 +123,10 @@ impl<T: Float> Complex<T> {
     /// [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on English Wikipedia.
     ///
     /// True when both parts are finite.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method notes: `docs/methods/complex.md#complex-accessors`.
     #[must_use]
     pub fn is_finite(self) -> bool {
         self.re.is_finite() && self.im.is_finite()

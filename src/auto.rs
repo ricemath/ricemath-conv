@@ -84,6 +84,16 @@ fn checked_method<S: Sample>(
 ///     &mut out, &mut scratch), Ok(3));
 /// assert_eq!(out, [1.0, 3.0, 2.0]);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/auto.md#convolve_auto`.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+/// - `Cooley and Tukey` (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+/// - `Higham`, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+/// - `SciPy developers`, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn convolve_auto<S: Sample>(
     x: &[S],
     k: &[S],
@@ -129,6 +139,16 @@ pub fn convolve_auto<S: Sample>(
 ///     &mut out, &mut scratch), Ok(2));
 /// assert_eq!(out, [3.0, 5.0]);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/auto.md#correlate_auto`.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+/// - `Cooley and Tukey` (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+/// - `Higham`, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+/// - `SciPy developers`, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn correlate_auto<S: Sample>(
     x: &[S],
     k: &[S],
@@ -206,6 +226,12 @@ fn check_batch(
 ///     Mode::Full, &mut out, &mut scratch), Ok(5));
 /// assert_eq!(out, [1.0, 1.0, 2.0, 5.0, 3.0]);
 /// ```
+///
+/// # References
+///
+/// Same method as `convolve_auto`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn convolve_batch<S: Sample>(
     mut x: &[S],
     lens: &[usize],
@@ -246,6 +272,12 @@ pub fn convolve_batch<S: Sample>(
 ///     &mut out, &mut scratch), Ok(1));
 /// assert_eq!(out, [6.0]);
 /// ```
+///
+/// # References
+///
+/// Same method as `correlate_auto`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn correlate_batch<S: Sample>(
     mut x: &[S],
     lens: &[usize],
@@ -344,6 +376,12 @@ fn axis_run<S: Sample>(
 ///     &mut out, &mut scratch, &mut []), Ok(2));
 /// assert_eq!(out, [2.0, 3.0]);
 /// ```
+///
+/// # References
+///
+/// Same method as `convolve_auto`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn convolve_axis<S: Sample>(
     x: &[S],
     shape: [usize; 2],
@@ -374,6 +412,12 @@ pub fn convolve_axis<S: Sample>(
 ///     &mut out, &mut scratch, &mut lane), Ok(1));
 /// assert_eq!(out, [6.0]);
 /// ```
+///
+/// # References
+///
+/// Same method as `correlate_auto`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn correlate_axis<S: Sample>(
     x: &[S],
     shape: [usize; 2],

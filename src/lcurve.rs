@@ -170,6 +170,13 @@ fn choose<S: Sample>(y: &[S], k: &[S], scratch: &mut [Complex<S::Real>]) -> Resu
 /// let r = tikhonov_lcurve(&[0.0_f64; 4], &[1.0], &mut [0.0; 4], &mut [Complex::ZERO; 8]);
 /// assert!(r.is_err());
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/lcurve.md#tikhonov_lcurve`.
+/// - `Hansen`, Textbook on discrete inverse problems (L-curve choice of the regularization strength); role: algorithm; locator: missing; no source text was read.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn tikhonov_lcurve<S: Sample>(
     y: &[S],
     k: &[S],
@@ -196,6 +203,13 @@ pub fn tikhonov_lcurve<S: Sample>(
 /// # Errors
 /// The errors of [`tikhonov_lcurve`]; `std_dev`, `out_std` or `work` unusable (name `std_dev`
 /// for a negative, non-finite or wrongly sized value).
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/lcurve.md#tikhonov_lcurve_u`.
+/// - `Hansen`, Textbook on discrete inverse problems (L-curve choice of the regularization strength); role: see-also; locator: missing; no source text was read.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn tikhonov_lcurve_u<S: Sample<Real = S> + Float>(
     y: &[S],
     k: &[S],
