@@ -1,0 +1,1 @@
+- start: fix gnatcheck step in tools/gate.sh to print findings from gnatcheck.out; delete stale out first; update checksum file and CHANGELOG line
