@@ -136,6 +136,14 @@ Do not share one output, scratch or history buffer between threads.
 `python/tests/test_threads.py` runs every function from 8 threads.
 Each result equals the serial result.
 
+## Source package and free-threaded Python
+
+The `sdist` job of `wheels.yml` builds the source package with `maturin sdist`.
+It holds no built C library: the pyo3 module links the `capi/` crate as a Rust library, and `src/keep.rs`
+(made by `tools/gen_keep.py`) keeps the C functions in the module file, which the ctypes layer loads last.
+The `freethreaded` job builds the wheels for Python 3.14t with `--no-default-features --features free-threaded`,
+because the abi3 wheels cannot run there and PyO3 has no free-threaded build below 3.14.
+
 ## Compiled module or ctypes layer
 
 The wheel has a compiled pyo3 module and a ctypes layer.
