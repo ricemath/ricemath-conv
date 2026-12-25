@@ -61,8 +61,8 @@ def interfaces() -> str:
         names = textwrap.fill(
             ", ".join(p[1] for p in params), 70, subsequent_indent="        ", break_long_words=False
         ).replace("\n", " &\n")
-        out.append(f'    function {name}({names}) &\n        bind(C, name="{name}") result(status)\n')
-        out.append("      import\n")
+        out.extend((f'    function {name}({names}) &\n        bind(C, name="{name}") result(status)\n',
+                    "      import\n"))
         groups: dict[str, list[str]] = {}
         for ctype, pname, ptr in params:
             kind, label = declaration(ctype, pname, ptr=ptr, many=name.startswith("rm_conv_baseline_blank_u"))

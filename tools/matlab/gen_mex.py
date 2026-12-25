@@ -390,8 +390,8 @@ RESAMPLE_BODY.update({
                        "y, ny, blank, nblank, scale, baseline, ny, corrected, ny", _BASE),
     "baseline_blank_u": ("V:y V:blank D:scale V:std_y V:std_blank", "",
                          "baseline:ny corrected:ny out_std:ny",
-                         "y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, "
-                         "baseline, ny, corrected, ny, out_std, ny",
+                         ("y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, "
+                          "baseline, ny, corrected, ny, out_std, ny"),
                          _BASE + " std_dev:out_std:@ny"),
 })
 for _dim in (2, 3):
@@ -616,8 +616,8 @@ def measure_typed(name: str, suffix: str) -> str:
             lines.append(f"    (void)n{arg};")
     if name == "peak_resolution_u":
         lines += ["    if (nstd_position != 2 || nstd_width != 2) {",
-                  '        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
-                  '"Each uncertainty vector needs 2 values");', "    }"]
+                  ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                   '"Each uncertainty vector needs 2 values");'), "    }"]
     lines.append("    RmConvErrorDetail detail = {0};")
     release = "".join(f"    mxFree({arg});\n" for arg in free)
     cls = "mxSINGLE_CLASS" if suffix else "mxDOUBLE_CLASS"
@@ -636,8 +636,8 @@ def measure_typed(name: str, suffix: str) -> str:
                   "    size_t written = 0;",
                   "    int32_t code = detail.code;",
                   "    if (code == 0) {",
-                  f"        code = rm_conv_find_peaks{suffix}(x, nx, y, ny, limits, peaks, 512, "
-                  "work, nwork, &written, &detail);",
+                  (f"        code = rm_conv_find_peaks{suffix}(x, nx, y, ny, limits, peaks, 512, "
+                   "work, nwork, &written, &detail);"),
                   "    }",
                   "    mxFree(work);", *fail.replace("    }", "        mxFree(peaks);\n    }").split("\n"),
                   f"    mxArray *result = mxCreateNumericMatrix((mwSize)written, 10, {cls}, mxREAL);",
@@ -653,8 +653,8 @@ def measure_typed(name: str, suffix: str) -> str:
               f"    const int32_t code = rm_conv_{name}{suffix}({MEASURE[name][1]}, &value, "
               + ("&out_std, " if std else "") + "&detail);", *fail.split("\n")]
     lines.append(release.rstrip("\n"))
-    lines.append(f"    mxArray *value_array = mxCreateNumericMatrix(1, 1, {cls}, mxREAL);")
-    lines.append(f"    *({real} *)mxGetData(value_array) = value;")
+    lines.extend((f"    mxArray *value_array = mxCreateNumericMatrix(1, 1, {cls}, mxREAL);",
+                  f"    *({real} *)mxGetData(value_array) = value;"))
     if std:
         lines += ['    const char *fields[] = {"value", "std_dev"};',
                   "    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);",
