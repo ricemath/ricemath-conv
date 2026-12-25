@@ -3099,7 +3099,7 @@ The package gives the results of the Rust core. It does not change them. The
 - Reference values come from high-precision sums (50 digits for direct sums, 60 digits for Wiener sums).
 
 The report gives the largest error of each function in units. One unit is the machine epsilon (the smallest relative step
-of the number type) times the size of the values. This is a count of units, not a percentage.
+of the number type) times the size of the values. This is a count of units, not a percentage. For a function that the test compares with an absolute tolerance, the unit is that tolerance, so 1 is the limit.
 
 
 
