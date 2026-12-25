@@ -6,11 +6,17 @@
 //! run (no vector unit, or a window that is too short); the caller then uses the scalar loop.
 
 #[cfg(target_arch = "x86_64")]
-#[expect(unsafe_code, reason = "AVX2 intrinsics from core::arch need unsafe calls")]
+#[expect(
+    unsafe_code,
+    reason = "AVX2 intrinsics from core::arch need unsafe calls"
+)]
 mod x86;
 
 #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
-#[expect(unsafe_code, reason = "NEON intrinsics from core::arch need unsafe calls")]
+#[expect(
+    unsafe_code,
+    reason = "NEON intrinsics from core::arch need unsafe calls"
+)]
 mod neon;
 
 /// Computes the 16 sums of a block for `f64`. `w` is the signal window of `k.len() + 15`

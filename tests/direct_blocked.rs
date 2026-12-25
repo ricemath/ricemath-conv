@@ -193,3 +193,45 @@ fn direct_filtering_example() {
         );
     }
 }
+
+// Timing of the blocked direct sums for the sizes of the vector-kernel decision. Run it with and
+// without `--features simd` and compare the printed lines.
+#[test]
+#[ignore = "timing check: run explicitly in release mode on an idle CPU"]
+fn benchmark_simd_sizes() {
+    fn one<S: Sample>(name: &str, nx: usize, nk: usize, make: impl Fn(usize) -> S) {
+        let x: Vec<S> = (0..nx).map(&make).collect();
+        let k: Vec<S> = (0..nk).map(|i| make(i * 3 + 1)).collect();
+        let mut out = vec![S::ZERO; nx + nk - 1];
+        for correlation in [false, true] {
+            let run = if correlation { correlate } else { convolve };
+            let time = measure(|| {
+                run(
+                    black_box(&x),
+                    black_box(&k),
+                    Mode::Full,
+                    black_box(&mut out),
+                )
+                .unwrap();
+                black_box(&out);
+            });
+            println!(
+                "simd={} {name} {nx}x{nk} correlation={correlation}: {:.3} us",
+                cfg!(feature = "simd"),
+                time.as_secs_f64() * 1e6
+            );
+        }
+    }
+    one::<f64>("f64", 10_000, 64, |i| {
+        f64::from((i % 97) as u32) / 97.0 - 0.5
+    });
+    one::<f64>("f64", 1_000, 16, |i| {
+        f64::from((i % 97) as u32) / 97.0 - 0.5
+    });
+    one::<f32>("f32", 10_000, 64, |i| {
+        f32::from((i % 97) as u16) / 97.0 - 0.5
+    });
+    one::<f32>("f32", 1_000, 16, |i| {
+        f32::from((i % 97) as u16) / 97.0 - 0.5
+    });
+}
