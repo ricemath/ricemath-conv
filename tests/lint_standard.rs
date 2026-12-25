@@ -2,8 +2,13 @@
 
 use std::process::Command;
 
+mod tool_present;
+
 #[test]
 fn given_reason_strings_when_counting_exceptions_then_only_lint_names_count() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let output = Command::new("python3")
         .args([
             "-I",
@@ -38,6 +43,9 @@ assert not faults, faults
 
 #[test]
 fn given_valid_repository_when_checker_self_test_runs_then_mutations_are_rejected() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_lints.py", "--self-test"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

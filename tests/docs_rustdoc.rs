@@ -1,5 +1,7 @@
 //! Contracts for approachable public Rust documentation.
 
+mod tool_present;
+
 use std::fs;
 use std::path::Path;
 
@@ -72,6 +74,9 @@ fn public_functions_explain_use_and_link_related_calls() {
 #[ignore = "requires live HTTPS access to English Wikipedia; the repository gate is offline"]
 fn wikipedia_reading_links_return_existing_english_articles() {
     // Python supplies HTTPS from its standard library without a crate dependency.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let script = r#"
 import concurrent.futures
 import pathlib

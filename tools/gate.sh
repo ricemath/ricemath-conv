@@ -10,6 +10,8 @@ cd "${BASH_SOURCE[0]%/*}/.."
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 # Include the system AUnit project without replacing caller project paths.
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
+# A missing program is an error in every test that needs it (tests/tool_present).
+export RICEMATH_REPO_TESTS=1
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -240,7 +242,6 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
