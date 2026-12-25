@@ -4585,15 +4585,15 @@ static mxArray *vector_find_peaks(const mxArray **a, RmConvErrorDetail *failure)
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 10, mxDOUBLE_CLASS, mxREAL);
     double *out = mxGetData(result);
     for (size_t i = 0; i < written; ++i) { out[0 * written + i] = (double)peaks[i].index; }
-    for (size_t i = 0; i < written; ++i) { out[1 * written + i] = (double)peaks[i].position; }
-    for (size_t i = 0; i < written; ++i) { out[2 * written + i] = (double)peaks[i].height; }
-    for (size_t i = 0; i < written; ++i) { out[3 * written + i] = (double)peaks[i].fit_height; }
-    for (size_t i = 0; i < written; ++i) { out[4 * written + i] = (double)peaks[i].prominence; }
+    for (size_t i = 0; i < written; ++i) { out[1 * written + i] = peaks[i].position; }
+    for (size_t i = 0; i < written; ++i) { out[2 * written + i] = peaks[i].height; }
+    for (size_t i = 0; i < written; ++i) { out[3 * written + i] = peaks[i].fit_height; }
+    for (size_t i = 0; i < written; ++i) { out[4 * written + i] = peaks[i].prominence; }
     for (size_t i = 0; i < written; ++i) { out[5 * written + i] = (double)peaks[i].left_base; }
     for (size_t i = 0; i < written; ++i) { out[6 * written + i] = (double)peaks[i].right_base; }
-    for (size_t i = 0; i < written; ++i) { out[7 * written + i] = (double)peaks[i].width; }
-    for (size_t i = 0; i < written; ++i) { out[8 * written + i] = (double)peaks[i].left_x; }
-    for (size_t i = 0; i < written; ++i) { out[9 * written + i] = (double)peaks[i].right_x; }
+    for (size_t i = 0; i < written; ++i) { out[7 * written + i] = peaks[i].width; }
+    for (size_t i = 0; i < written; ++i) { out[8 * written + i] = peaks[i].left_x; }
+    for (size_t i = 0; i < written; ++i) { out[9 * written + i] = peaks[i].right_x; }
     mxFree(peaks);
     mxFree(x);
     mxFree(y);
@@ -4636,15 +4636,15 @@ static mxArray *vector_find_peaks_f32(const mxArray **a, RmConvErrorDetail *fail
     mxArray *result = mxCreateNumericMatrix((mwSize)written, 10, mxSINGLE_CLASS, mxREAL);
     float *out = mxGetData(result);
     for (size_t i = 0; i < written; ++i) { out[0 * written + i] = (float)peaks[i].index; }
-    for (size_t i = 0; i < written; ++i) { out[1 * written + i] = (float)peaks[i].position; }
-    for (size_t i = 0; i < written; ++i) { out[2 * written + i] = (float)peaks[i].height; }
-    for (size_t i = 0; i < written; ++i) { out[3 * written + i] = (float)peaks[i].fit_height; }
-    for (size_t i = 0; i < written; ++i) { out[4 * written + i] = (float)peaks[i].prominence; }
+    for (size_t i = 0; i < written; ++i) { out[1 * written + i] = peaks[i].position; }
+    for (size_t i = 0; i < written; ++i) { out[2 * written + i] = peaks[i].height; }
+    for (size_t i = 0; i < written; ++i) { out[3 * written + i] = peaks[i].fit_height; }
+    for (size_t i = 0; i < written; ++i) { out[4 * written + i] = peaks[i].prominence; }
     for (size_t i = 0; i < written; ++i) { out[5 * written + i] = (float)peaks[i].left_base; }
     for (size_t i = 0; i < written; ++i) { out[6 * written + i] = (float)peaks[i].right_base; }
-    for (size_t i = 0; i < written; ++i) { out[7 * written + i] = (float)peaks[i].width; }
-    for (size_t i = 0; i < written; ++i) { out[8 * written + i] = (float)peaks[i].left_x; }
-    for (size_t i = 0; i < written; ++i) { out[9 * written + i] = (float)peaks[i].right_x; }
+    for (size_t i = 0; i < written; ++i) { out[7 * written + i] = peaks[i].width; }
+    for (size_t i = 0; i < written; ++i) { out[8 * written + i] = peaks[i].left_x; }
+    for (size_t i = 0; i < written; ++i) { out[9 * written + i] = peaks[i].right_x; }
     mxFree(peaks);
     mxFree(x);
     mxFree(y);

@@ -648,8 +648,9 @@ def measure_typed(name: str, suffix: str) -> str:
                   f"    {real} *out = mxGetData(result);"]
         for k, part in enumerate(("index", "position", "height", "fit_height", "prominence",
                                   "left_base", "right_base", "width", "left_x", "right_x")):
+            cast = f"({real})" if part in ("index", "left_base", "right_base") else ""
             lines.append(f"    for (size_t i = 0; i < written; ++i) "
-                         f"{{ out[{k} * written + i] = ({real})peaks[i].{part}; }}")
+                         f"{{ out[{k} * written + i] = {cast}peaks[i].{part}; }}")
         lines += ["    mxFree(peaks);", release.rstrip("\n"), "    return result;"]
         return head + "\n".join(lines) + "\n}\n"
     std = MEASURE[name][2]
