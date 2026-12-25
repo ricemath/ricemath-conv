@@ -4,7 +4,9 @@ import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const header = readFileSync('capi/include/ricemath_conv.h', 'utf8');
-const names = [...header.matchAll(/\b(rm_conv_\w+)\(/g)].map(m => m[1]);
+// Resampling and smoothing: Perl, R, Fortran and COBOL get these in their own later rows.
+const later = /^rm_conv_(upfirdn|resample_|kaiser_|savgol_|gaussian_)/;
+const names = [...header.matchAll(/\b(rm_conv_\w+)\(/g)].map(m => m[1]).filter(n => !later.test(n));
 for (const [language, path, pattern] of [
   ['Perl', 'perl/lib/Math/RiceMath/Conv.pm', /'([a-z][a-z0-9_]*)'/g],
   ['R', 'r/src/new_bindings.h', /\b(rm_conv_\w+)\(/g],

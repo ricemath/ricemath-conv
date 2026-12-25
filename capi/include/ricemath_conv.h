@@ -226,6 +226,94 @@ int32_t rm_conv_convolve_3d_f32(const float *x, size_t nx, const size_t *shape, 
 int32_t rm_conv_convolve_3d_u(const double *x, size_t nx, const size_t *shape, const double *k, size_t nk, const size_t *k_shape, const double *std_dev, size_t nstd_dev, const double *std_dev_k, size_t nstd_dev_k, int32_t mode, double *out_std, size_t nout_std, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
 /* Core `convolve_3d_u`; independent standard uncertainties in sample units. */
 int32_t rm_conv_convolve_3d_u_f32(const float *x, size_t nx, const size_t *shape, const float *k, size_t nk, const size_t *k_shape, const float *std_dev, size_t nstd_dev, const float *std_dev_k, size_t nstd_dev_k, int32_t mode, float *out_std, size_t nout_std, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `upfirdn_len` length helper. */
+int32_t rm_conv_upfirdn_len(size_t nx, size_t nh, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+/* Core `upfirdn_len` length helper. */
+int32_t rm_conv_upfirdn_len_f32(size_t nx, size_t nh, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+/* Core `resample_poly_len` length helper. */
+int32_t rm_conv_resample_poly_len(size_t nx, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+/* Core `resample_poly_len` length helper. */
+int32_t rm_conv_resample_poly_len_f32(size_t nx, size_t up, size_t down, size_t *out, RmConvErrorDetail *detail);
+/* Core `kaiser_filter_len` length helper. */
+int32_t rm_conv_kaiser_filter_len(size_t up, size_t down, size_t half_width, size_t *out, RmConvErrorDetail *detail);
+/* Core `kaiser_filter_len` length helper. */
+int32_t rm_conv_kaiser_filter_len_f32(size_t up, size_t down, size_t half_width, size_t *out, RmConvErrorDetail *detail);
+/* Core `upfirdn`; returns the written sample count. */
+int32_t rm_conv_upfirdn(const double *x, size_t nx, const double *h, size_t nh, size_t up, size_t down, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `upfirdn`; returns the written sample count. */
+int32_t rm_conv_upfirdn_f32(const float *x, size_t nx, const float *h, size_t nh, size_t up, size_t down, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `upfirdn_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_upfirdn_u(const double *x, size_t nx, const double *h, size_t nh, size_t up, size_t down, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+/* Core `upfirdn_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_upfirdn_u_f32(const float *x, size_t nx, const float *h, size_t nh, size_t up, size_t down, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+/* Core `kaiser_lowpass`; returns the written filter length. */
+int32_t rm_conv_kaiser_lowpass(size_t up, size_t down, size_t half_width, double beta, double *h, size_t nh, size_t *written, RmConvErrorDetail *detail);
+/* Core `kaiser_lowpass`; returns the written filter length. */
+int32_t rm_conv_kaiser_lowpass_f32(size_t up, size_t down, size_t half_width, float beta, float *h, size_t nh, size_t *written, RmConvErrorDetail *detail);
+/* Core `resample_poly`; returns the written sample count. */
+int32_t rm_conv_resample_poly(const double *x, size_t nx, size_t up, size_t down, const double *h, size_t nh, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `resample_poly`; returns the written sample count. */
+int32_t rm_conv_resample_poly_f32(const float *x, size_t nx, size_t up, size_t down, const float *h, size_t nh, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `resample_poly_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_resample_poly_u(const double *x, size_t nx, size_t up, size_t down, const double *h, size_t nh, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+/* Core `resample_poly_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_resample_poly_u_f32(const float *x, size_t nx, size_t up, size_t down, const float *h, size_t nh, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+/* Core `resample_poly_kaiser`; the filter buffer receives the designed filter. */
+int32_t rm_conv_resample_poly_kaiser(const double *x, size_t nx, size_t up, size_t down, size_t half_width, double beta, double *out, size_t nout, double *filter, size_t nfilter, size_t *written, RmConvErrorDetail *detail);
+/* Core `resample_poly_kaiser`; the filter buffer receives the designed filter. */
+int32_t rm_conv_resample_poly_kaiser_f32(const float *x, size_t nx, size_t up, size_t down, size_t half_width, float beta, float *out, size_t nout, float *filter, size_t nfilter, size_t *written, RmConvErrorDetail *detail);
+/* Core `resample_fourier`; returns the written sample count. */
+int32_t rm_conv_resample_fourier(const double *x, size_t nx, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `resample_fourier`; returns the written sample count. */
+int32_t rm_conv_resample_fourier_f32(const float *x, size_t nx, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `resample_fourier_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_resample_fourier_u(const double *x, size_t nx, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+/* Core `resample_fourier_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_resample_fourier_u_f32(const float *x, size_t nx, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+/* Core `savgol_coeffs_work_len` length helper, in `double` words. */
+int32_t rm_conv_savgol_coeffs_work_len(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+/* Core `savgol_coeffs_work_len` length helper, in `double` words. */
+int32_t rm_conv_savgol_coeffs_work_len_f32(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+/* Core `savgol_filter_work_len` length helper, in `double` words. */
+int32_t rm_conv_savgol_filter_work_len(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+/* Core `savgol_filter_work_len` length helper, in `double` words. */
+int32_t rm_conv_savgol_filter_work_len_f32(size_t window, size_t degree, size_t *out, RmConvErrorDetail *detail);
+/* Core `gaussian_kernel_len` length helper. */
+int32_t rm_conv_gaussian_kernel_len(double sigma, double truncate, size_t *out, RmConvErrorDetail *detail);
+/* Core `gaussian_kernel_len` length helper. */
+int32_t rm_conv_gaussian_kernel_len_f32(float sigma, float truncate, size_t *out, RmConvErrorDetail *detail);
+/* Core `savgol_coeffs`; the work buffer holds `double` values; returns the written count. */
+int32_t rm_conv_savgol_coeffs(size_t window, size_t degree, size_t deriv, double delta, double *coeffs, size_t ncoeffs, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+/* Core `savgol_coeffs`; the work buffer holds `double` values; returns the written count. */
+int32_t rm_conv_savgol_coeffs_f32(size_t window, size_t degree, size_t deriv, float delta, float *coeffs, size_t ncoeffs, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+/* Core `savgol_filter`; edge 0..4 is reflect, nearest, constant, periodic, polynomial; the work buffer holds `double` values. */
+int32_t rm_conv_savgol_filter(const double *x, size_t nx, size_t window, size_t degree, size_t deriv, double delta, int32_t edge, double cval, double *out, size_t nout, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+/* Core `savgol_filter`; edge 0..4 is reflect, nearest, constant, periodic, polynomial; the work buffer holds `double` values. */
+int32_t rm_conv_savgol_filter_f32(const float *x, size_t nx, size_t window, size_t degree, size_t deriv, float delta, int32_t edge, float cval, float *out, size_t nout, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+/* Core `savgol_filter_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_savgol_filter_u(const double *x, size_t nx, size_t window, size_t degree, size_t deriv, double delta, int32_t edge, double cval, const double *std_dev, size_t nstd_dev, double *out, size_t nout, double *out_std, size_t nout_std, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+/* Core `savgol_filter_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_savgol_filter_u_f32(const float *x, size_t nx, size_t window, size_t degree, size_t deriv, float delta, int32_t edge, float cval, const float *std_dev, size_t nstd_dev, float *out, size_t nout, float *out_std, size_t nout_std, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+/* Core `gaussian_kernel`; returns the written kernel length. */
+int32_t rm_conv_gaussian_kernel(double sigma, size_t order, double truncate, double *kernel, size_t nkernel, size_t *written, RmConvErrorDetail *detail);
+/* Core `gaussian_kernel`; returns the written kernel length. */
+int32_t rm_conv_gaussian_kernel_f32(float sigma, size_t order, float truncate, float *kernel, size_t nkernel, size_t *written, RmConvErrorDetail *detail);
+/* Core `gaussian_filter_1d`; edge 0..3 is reflect, nearest, constant, periodic. */
+int32_t rm_conv_gaussian_filter_1d(const double *x, size_t nx, double sigma, size_t order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `gaussian_filter_1d`; edge 0..3 is reflect, nearest, constant, periodic. */
+int32_t rm_conv_gaussian_filter_1d_f32(const float *x, size_t nx, float sigma, size_t order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `gaussian_filter_1d_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_gaussian_filter_1d_u(const double *x, size_t nx, double sigma, size_t order, double truncate, int32_t edge, double cval, const double *std_dev, size_t nstd_dev, double *kernel, size_t nkernel, double *out, size_t nout, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+/* Core `gaussian_filter_1d_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_gaussian_filter_1d_u_f32(const float *x, size_t nx, float sigma, size_t order, float truncate, int32_t edge, float cval, const float *std_dev, size_t nstd_dev, float *kernel, size_t nkernel, float *out, size_t nout, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+/* Core `gaussian_filter_2d`; `shape` has two `size_t` values; `sigma` two reals; `order` two `size_t` values. */
+int32_t rm_conv_gaussian_filter_2d(const double *x, size_t nx, const size_t *shape, const double *sigma, const size_t *order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `gaussian_filter_2d`; `shape` has two `size_t` values; `sigma` two reals; `order` two `size_t` values. */
+int32_t rm_conv_gaussian_filter_2d_f32(const float *x, size_t nx, const size_t *shape, const float *sigma, const size_t *order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values. */
+int32_t rm_conv_gaussian_filter_3d(const double *x, size_t nx, const size_t *shape, const double *sigma, const size_t *order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values. */
+int32_t rm_conv_gaussian_filter_3d_f32(const float *x, size_t nx, const size_t *shape, const float *sigma, const size_t *order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
 /* Workspace in `uint64_t` words, including aligned result staging for `convolve_exact`. */
 int32_t rm_conv_exact_scratch_len(size_t nx, size_t nk, size_t *out, RmConvErrorDetail *detail);
 /* Exact i64 convolution; result = `out_hi * 2^64 + out_lo`. No floating conversion. */

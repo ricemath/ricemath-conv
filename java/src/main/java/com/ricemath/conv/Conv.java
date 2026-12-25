@@ -2622,4 +2622,612 @@ public final class Conv {
         return result.get(ValueLayout.JAVA_LONG, 0);
         }
     }
+
+    /** Output array of the shared call helper: copied back after a successful call. */
+    private record Out(Object array) {}
+
+    /** Pointer-only array of the shared call helper: no length argument follows it. */
+    private record Ptr(Object array) {}
+
+    /** Calls one resampling or smoothing export; returns the written count or helper result. */
+    private static long call(String symbol, Object... args) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment detail = arena.allocate(208, 8);
+            MemorySegment result = arena.allocate(8, 8);
+            StringBuilder signature = new StringBuilder();
+            java.util.List<Object> values = new java.util.ArrayList<>();
+            java.util.List<MemorySegment> segments = new java.util.ArrayList<>();
+            java.util.List<Object> targets = new java.util.ArrayList<>();
+            for (Object arg : args) {
+                Object array = arg instanceof Out o ? o.array() : arg instanceof Ptr p ? p.array() : arg;
+                if (array instanceof double[] || array instanceof float[] || array instanceof long[]) {
+                    MemorySegment memory = Native.array(arena, array);
+                    values.add(memory);
+                    signature.append('p');
+                    if (!(arg instanceof Ptr)) {
+                        values.add((long) java.lang.reflect.Array.getLength(array));
+                        signature.append('l');
+                    }
+                    if (arg instanceof Out) {
+                        segments.add(memory);
+                        targets.add(array);
+                    }
+                } else {
+                    values.add(arg);
+                    signature.append(arg instanceof Long ? 'l' : arg instanceof Integer ? 'i'
+                        : arg instanceof Float ? 'f' : 'd');
+                }
+            }
+            values.add(result);
+            values.add(detail);
+            signature.append("pp");
+            Native.check((int) Native.invoke(symbol, signature.toString(), 'i', values.toArray()), detail);
+            for (int i = 0; i < targets.size(); i++) Native.copy(segments.get(i), targets.get(i));
+            return result.get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /** Calls {@code rm_conv_upfirdn_len}.
+     * @param nx signal length in samples
+     * @param nh filter length in samples
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @return output length in samples
+     */
+    public static long upfirdnLen(long nx, long nh, long up, long down) {
+        return call("rm_conv_upfirdn_len", nx, nh, up, down);
+    }
+
+    /** Calls {@code rm_conv_upfirdn_len_f32}.
+     * @param nx signal length in samples
+     * @param nh filter length in samples
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @return output length in samples
+     */
+    public static long upfirdnLenF32(long nx, long nh, long up, long down) {
+        return call("rm_conv_upfirdn_len_f32", nx, nh, up, down);
+    }
+
+    /** Calls {@code rm_conv_resample_poly_len}.
+     * @param nx signal length in samples
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @return output length in samples
+     */
+    public static long resamplePolyLen(long nx, long up, long down) {
+        return call("rm_conv_resample_poly_len", nx, up, down);
+    }
+
+    /** Calls {@code rm_conv_resample_poly_len_f32}.
+     * @param nx signal length in samples
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @return output length in samples
+     */
+    public static long resamplePolyLenF32(long nx, long up, long down) {
+        return call("rm_conv_resample_poly_len_f32", nx, up, down);
+    }
+
+    /** Calls {@code rm_conv_kaiser_filter_len}.
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param halfWidth half width of the filter in input samples
+     * @return filter length in samples
+     */
+    public static long kaiserFilterLen(long up, long down, long halfWidth) {
+        return call("rm_conv_kaiser_filter_len", up, down, halfWidth);
+    }
+
+    /** Calls {@code rm_conv_kaiser_filter_len_f32}.
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param halfWidth half width of the filter in input samples
+     * @return filter length in samples
+     */
+    public static long kaiserFilterLenF32(long up, long down, long halfWidth) {
+        return call("rm_conv_kaiser_filter_len_f32", up, down, halfWidth);
+    }
+
+    /** Calls {@code rm_conv_savgol_coeffs_work_len}.
+     * @param window window length in samples
+     * @param degree polynomial degree
+     * @return work length in double values
+     */
+    public static long savgolCoeffsWorkLen(long window, long degree) {
+        return call("rm_conv_savgol_coeffs_work_len", window, degree);
+    }
+
+    /** Calls {@code rm_conv_savgol_coeffs_work_len_f32}.
+     * @param window window length in samples
+     * @param degree polynomial degree
+     * @return work length in double values
+     */
+    public static long savgolCoeffsWorkLenF32(long window, long degree) {
+        return call("rm_conv_savgol_coeffs_work_len_f32", window, degree);
+    }
+
+    /** Calls {@code rm_conv_savgol_filter_work_len}.
+     * @param window window length in samples
+     * @param degree polynomial degree
+     * @return work length in double values
+     */
+    public static long savgolFilterWorkLen(long window, long degree) {
+        return call("rm_conv_savgol_filter_work_len", window, degree);
+    }
+
+    /** Calls {@code rm_conv_savgol_filter_work_len_f32}.
+     * @param window window length in samples
+     * @param degree polynomial degree
+     * @return work length in double values
+     */
+    public static long savgolFilterWorkLenF32(long window, long degree) {
+        return call("rm_conv_savgol_filter_work_len_f32", window, degree);
+    }
+
+    /** Calls {@code rm_conv_gaussian_kernel_len}.
+     * @param sigma standard deviation in samples
+     * @param truncate kernel radius in standard deviations
+     * @return kernel length in samples
+     */
+    public static long gaussianKernelLen(double sigma, double truncate) {
+        return call("rm_conv_gaussian_kernel_len", sigma, truncate);
+    }
+
+    /** Calls {@code rm_conv_gaussian_kernel_len_f32}.
+     * @param sigma standard deviation in samples
+     * @param truncate kernel radius in standard deviations
+     * @return kernel length in samples
+     */
+    public static long gaussianKernelLen(float sigma, float truncate) {
+        return call("rm_conv_gaussian_kernel_len_f32", sigma, truncate);
+    }
+
+    /** Calls {@code rm_conv_upfirdn}: upsample, filter, downsample.
+     * @param x input samples
+     * @param h filter taps
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param out caller output buffer
+     * @return written sample count
+     */
+    public static long upfirdn(double[] x, double[] h, long up, long down, double[] out) {
+        return call("rm_conv_upfirdn", x, h, up, down, new Out(out));
+    }
+
+    /** Calls {@code rm_conv_upfirdn_f32}: upsample, filter, downsample.
+     * @param x input samples
+     * @param h filter taps
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param out caller output buffer
+     * @return written sample count
+     */
+    public static long upfirdn(float[] x, float[] h, long up, long down, float[] out) {
+        return call("rm_conv_upfirdn_f32", x, h, up, down, new Out(out));
+    }
+
+    /** Calls {@code rm_conv_upfirdn_u}: as upfirdn with standard uncertainties.
+     * @param x input samples
+     * @param h filter taps
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param stdDev standard uncertainty of the input, one value or one per sample
+     * @param out caller output buffer
+     * @param outStd caller buffer for the output standard uncertainties
+     * @return written sample count
+     */
+    public static long upfirdnU(double[] x, double[] h, long up, long down, double[] stdDev, double[] out, double[] outStd) {
+        return call("rm_conv_upfirdn_u", x, h, up, down, stdDev, new Out(out), new Out(outStd));
+    }
+
+    /** Calls {@code rm_conv_upfirdn_u_f32}: as upfirdn with standard uncertainties.
+     * @param x input samples
+     * @param h filter taps
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param stdDev standard uncertainty of the input, one value or one per sample
+     * @param out caller output buffer
+     * @param outStd caller buffer for the output standard uncertainties
+     * @return written sample count
+     */
+    public static long upfirdnU(float[] x, float[] h, long up, long down, float[] stdDev, float[] out, float[] outStd) {
+        return call("rm_conv_upfirdn_u_f32", x, h, up, down, stdDev, new Out(out), new Out(outStd));
+    }
+
+    /** Calls {@code rm_conv_kaiser_lowpass}: designs the Kaiser low-pass filter.
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param halfWidth half width of the filter in input samples
+     * @param beta Kaiser window shape, 0 to 100
+     * @param h caller buffer for the filter taps
+     * @return written filter length
+     */
+    public static long kaiserLowpass(long up, long down, long halfWidth, double beta, double[] h) {
+        return call("rm_conv_kaiser_lowpass", up, down, halfWidth, beta, new Out(h));
+    }
+
+    /** Calls {@code rm_conv_kaiser_lowpass_f32}: designs the Kaiser low-pass filter.
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param halfWidth half width of the filter in input samples
+     * @param beta Kaiser window shape, 0 to 100
+     * @param h caller buffer for the filter taps
+     * @return written filter length
+     */
+    public static long kaiserLowpass(long up, long down, long halfWidth, float beta, float[] h) {
+        return call("rm_conv_kaiser_lowpass_f32", up, down, halfWidth, beta, new Out(h));
+    }
+
+    /** Calls {@code rm_conv_resample_poly}: polyphase resampling by up/down.
+     * @param x input samples
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param h filter taps of odd length
+     * @param out caller output buffer
+     * @return written sample count
+     */
+    public static long resamplePoly(double[] x, long up, long down, double[] h, double[] out) {
+        return call("rm_conv_resample_poly", x, up, down, h, new Out(out));
+    }
+
+    /** Calls {@code rm_conv_resample_poly_f32}: polyphase resampling by up/down.
+     * @param x input samples
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param h filter taps of odd length
+     * @param out caller output buffer
+     * @return written sample count
+     */
+    public static long resamplePoly(float[] x, long up, long down, float[] h, float[] out) {
+        return call("rm_conv_resample_poly_f32", x, up, down, h, new Out(out));
+    }
+
+    /** Calls {@code rm_conv_resample_poly_u}: as resamplePoly with standard uncertainties.
+     * @param x input samples
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param h filter taps of odd length
+     * @param stdDev standard uncertainty of the input, one value or one per sample
+     * @param out caller output buffer
+     * @param outStd caller buffer for the output standard uncertainties
+     * @return written sample count
+     */
+    public static long resamplePolyU(double[] x, long up, long down, double[] h, double[] stdDev, double[] out, double[] outStd) {
+        return call("rm_conv_resample_poly_u", x, up, down, h, stdDev, new Out(out), new Out(outStd));
+    }
+
+    /** Calls {@code rm_conv_resample_poly_u_f32}: as resamplePoly with standard uncertainties.
+     * @param x input samples
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param h filter taps of odd length
+     * @param stdDev standard uncertainty of the input, one value or one per sample
+     * @param out caller output buffer
+     * @param outStd caller buffer for the output standard uncertainties
+     * @return written sample count
+     */
+    public static long resamplePolyU(float[] x, long up, long down, float[] h, float[] stdDev, float[] out, float[] outStd) {
+        return call("rm_conv_resample_poly_u_f32", x, up, down, h, stdDev, new Out(out), new Out(outStd));
+    }
+
+    /** Calls {@code rm_conv_resample_poly_kaiser}: polyphase resampling with a Kaiser filter.
+     * @param x input samples
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param halfWidth half width of the filter in input samples
+     * @param beta Kaiser window shape, 0 to 100
+     * @param out caller output buffer
+     * @param filter caller buffer for the designed filter
+     * @return written sample count
+     */
+    public static long resamplePolyKaiser(double[] x, long up, long down, long halfWidth, double beta, double[] out, double[] filter) {
+        return call("rm_conv_resample_poly_kaiser", x, up, down, halfWidth, beta, new Out(out), new Out(filter));
+    }
+
+    /** Calls {@code rm_conv_resample_poly_kaiser_f32}: polyphase resampling with a Kaiser filter.
+     * @param x input samples
+     * @param up upsampling factor
+     * @param down downsampling factor
+     * @param halfWidth half width of the filter in input samples
+     * @param beta Kaiser window shape, 0 to 100
+     * @param out caller output buffer
+     * @param filter caller buffer for the designed filter
+     * @return written sample count
+     */
+    public static long resamplePolyKaiser(float[] x, long up, long down, long halfWidth, float beta, float[] out, float[] filter) {
+        return call("rm_conv_resample_poly_kaiser_f32", x, up, down, halfWidth, beta, new Out(out), new Out(filter));
+    }
+
+    /** Calls {@code rm_conv_resample_fourier}: Fourier resampling to the length of out.
+     * @param x input samples
+     * @param out caller output buffer; its length is the new sample count
+     * @return written sample count
+     */
+    public static long resampleFourier(double[] x, double[] out) {
+        return call("rm_conv_resample_fourier", x, new Out(out));
+    }
+
+    /** Calls {@code rm_conv_resample_fourier_f32}: Fourier resampling to the length of out.
+     * @param x input samples
+     * @param out caller output buffer; its length is the new sample count
+     * @return written sample count
+     */
+    public static long resampleFourier(float[] x, float[] out) {
+        return call("rm_conv_resample_fourier_f32", x, new Out(out));
+    }
+
+    /** Calls {@code rm_conv_resample_fourier_u}: as resampleFourier with standard uncertainties.
+     * @param x input samples
+     * @param stdDev standard uncertainty of the input, one value or one per sample
+     * @param out caller output buffer
+     * @param outStd caller buffer for the output standard uncertainties
+     * @return written sample count
+     */
+    public static long resampleFourierU(double[] x, double[] stdDev, double[] out, double[] outStd) {
+        return call("rm_conv_resample_fourier_u", x, stdDev, new Out(out), new Out(outStd));
+    }
+
+    /** Calls {@code rm_conv_resample_fourier_u_f32}: as resampleFourier with standard uncertainties.
+     * @param x input samples
+     * @param stdDev standard uncertainty of the input, one value or one per sample
+     * @param out caller output buffer
+     * @param outStd caller buffer for the output standard uncertainties
+     * @return written sample count
+     */
+    public static long resampleFourierU(float[] x, float[] stdDev, float[] out, float[] outStd) {
+        return call("rm_conv_resample_fourier_u_f32", x, stdDev, new Out(out), new Out(outStd));
+    }
+
+    /** Calls {@code rm_conv_savgol_coeffs}: Savitzky-Golay weights.
+     * @param window window length in samples, odd
+     * @param degree polynomial degree, less than window
+     * @param deriv derivative order, at most degree
+     * @param delta sample spacing, positive
+     * @param coeffs caller buffer for the weights
+     * @param work double work buffer, see savgolCoeffsWorkLen
+     * @return written weight count
+     */
+    public static long savgolCoeffs(long window, long degree, long deriv, double delta, double[] coeffs, double[] work) {
+        return call("rm_conv_savgol_coeffs", window, degree, deriv, delta, new Out(coeffs), new Out(work));
+    }
+
+    /** Calls {@code rm_conv_savgol_coeffs_f32}: Savitzky-Golay weights.
+     * @param window window length in samples, odd
+     * @param degree polynomial degree, less than window
+     * @param deriv derivative order, at most degree
+     * @param delta sample spacing, positive
+     * @param coeffs caller buffer for the weights
+     * @param work double work buffer, see savgolCoeffsWorkLen
+     * @return written weight count
+     */
+    public static long savgolCoeffs(long window, long degree, long deriv, float delta, float[] coeffs, double[] work) {
+        return call("rm_conv_savgol_coeffs_f32", window, degree, deriv, delta, new Out(coeffs), new Out(work));
+    }
+
+    /** Calls {@code rm_conv_savgol_filter}: Savitzky-Golay smoothing or derivative.
+     * @param x input samples
+     * @param window window length in samples, odd
+     * @param degree polynomial degree, less than window
+     * @param deriv derivative order, at most degree
+     * @param delta sample spacing, positive
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial
+     * @param cval value beyond the ends for edge 2
+     * @param out caller output buffer
+     * @param work double work buffer, see savgolFilterWorkLen
+     * @return written sample count
+     */
+    public static long savgolFilter(double[] x, long window, long degree, long deriv, double delta, int edge, double cval, double[] out, double[] work) {
+        return call("rm_conv_savgol_filter", x, window, degree, deriv, delta, edge, cval, new Out(out), new Out(work));
+    }
+
+    /** Calls {@code rm_conv_savgol_filter_f32}: Savitzky-Golay smoothing or derivative.
+     * @param x input samples
+     * @param window window length in samples, odd
+     * @param degree polynomial degree, less than window
+     * @param deriv derivative order, at most degree
+     * @param delta sample spacing, positive
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial
+     * @param cval value beyond the ends for edge 2
+     * @param out caller output buffer
+     * @param work double work buffer, see savgolFilterWorkLen
+     * @return written sample count
+     */
+    public static long savgolFilter(float[] x, long window, long degree, long deriv, float delta, int edge, float cval, float[] out, double[] work) {
+        return call("rm_conv_savgol_filter_f32", x, window, degree, deriv, delta, edge, cval, new Out(out), new Out(work));
+    }
+
+    /** Calls {@code rm_conv_savgol_filter_u}: as savgolFilter with standard uncertainties.
+     * @param x input samples
+     * @param window window length in samples, odd
+     * @param degree polynomial degree, less than window
+     * @param deriv derivative order, at most degree
+     * @param delta sample spacing, positive
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial
+     * @param cval value beyond the ends for edge 2
+     * @param stdDev standard uncertainty of the input, one value or one per sample
+     * @param out caller output buffer
+     * @param outStd caller buffer for the output standard uncertainties
+     * @param work double work buffer, see savgolFilterWorkLen
+     * @return written sample count
+     */
+    public static long savgolFilterU(double[] x, long window, long degree, long deriv, double delta, int edge, double cval, double[] stdDev, double[] out, double[] outStd, double[] work) {
+        return call("rm_conv_savgol_filter_u", x, window, degree, deriv, delta, edge, cval, stdDev, new Out(out), new Out(outStd), new Out(work));
+    }
+
+    /** Calls {@code rm_conv_savgol_filter_u_f32}: as savgolFilter with standard uncertainties.
+     * @param x input samples
+     * @param window window length in samples, odd
+     * @param degree polynomial degree, less than window
+     * @param deriv derivative order, at most degree
+     * @param delta sample spacing, positive
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial
+     * @param cval value beyond the ends for edge 2
+     * @param stdDev standard uncertainty of the input, one value or one per sample
+     * @param out caller output buffer
+     * @param outStd caller buffer for the output standard uncertainties
+     * @param work double work buffer, see savgolFilterWorkLen
+     * @return written sample count
+     */
+    public static long savgolFilterU(float[] x, long window, long degree, long deriv, float delta, int edge, float cval, float[] stdDev, float[] out, float[] outStd, double[] work) {
+        return call("rm_conv_savgol_filter_u_f32", x, window, degree, deriv, delta, edge, cval, stdDev, new Out(out), new Out(outStd), new Out(work));
+    }
+
+    /** Calls {@code rm_conv_gaussian_kernel}: Gaussian kernel taps.
+     * @param sigma standard deviation in samples
+     * @param order derivative order, 0, 1 or 2
+     * @param truncate kernel radius in standard deviations
+     * @param kernel caller buffer for the taps
+     * @return written kernel length
+     */
+    public static long gaussianKernel(double sigma, long order, double truncate, double[] kernel) {
+        return call("rm_conv_gaussian_kernel", sigma, order, truncate, new Out(kernel));
+    }
+
+    /** Calls {@code rm_conv_gaussian_kernel_f32}: Gaussian kernel taps.
+     * @param sigma standard deviation in samples
+     * @param order derivative order, 0, 1 or 2
+     * @param truncate kernel radius in standard deviations
+     * @param kernel caller buffer for the taps
+     * @return written kernel length
+     */
+    public static long gaussianKernel(float sigma, long order, float truncate, float[] kernel) {
+        return call("rm_conv_gaussian_kernel_f32", sigma, order, truncate, new Out(kernel));
+    }
+
+    /** Calls {@code rm_conv_gaussian_filter_1d}: Gaussian filter of a signal.
+     * @param x input samples
+     * @param sigma standard deviation in samples
+     * @param order derivative order, 0, 1 or 2
+     * @param truncate kernel radius in standard deviations
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic
+     * @param cval value beyond the ends for edge 2
+     * @param kernel caller buffer for the kernel
+     * @param out caller output buffer
+     * @return written sample count
+     */
+    public static long gaussianFilter1d(double[] x, double sigma, long order, double truncate, int edge, double cval, double[] kernel, double[] out) {
+        return call("rm_conv_gaussian_filter_1d", x, sigma, order, truncate, edge, cval, new Out(kernel), new Out(out));
+    }
+
+    /** Calls {@code rm_conv_gaussian_filter_1d_f32}: Gaussian filter of a signal.
+     * @param x input samples
+     * @param sigma standard deviation in samples
+     * @param order derivative order, 0, 1 or 2
+     * @param truncate kernel radius in standard deviations
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic
+     * @param cval value beyond the ends for edge 2
+     * @param kernel caller buffer for the kernel
+     * @param out caller output buffer
+     * @return written sample count
+     */
+    public static long gaussianFilter1d(float[] x, float sigma, long order, float truncate, int edge, float cval, float[] kernel, float[] out) {
+        return call("rm_conv_gaussian_filter_1d_f32", x, sigma, order, truncate, edge, cval, new Out(kernel), new Out(out));
+    }
+
+    /** Calls {@code rm_conv_gaussian_filter_1d_u}: as gaussianFilter1d with standard uncertainties.
+     * @param x input samples
+     * @param sigma standard deviation in samples
+     * @param order derivative order, 0, 1 or 2
+     * @param truncate kernel radius in standard deviations
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic
+     * @param cval value beyond the ends for edge 2
+     * @param stdDev standard uncertainty of the input, one value or one per sample
+     * @param kernel caller buffer for the kernel
+     * @param out caller output buffer
+     * @param outStd caller buffer for the output standard uncertainties
+     * @return written sample count
+     */
+    public static long gaussianFilter1dU(double[] x, double sigma, long order, double truncate, int edge, double cval, double[] stdDev, double[] kernel, double[] out, double[] outStd) {
+        return call("rm_conv_gaussian_filter_1d_u", x, sigma, order, truncate, edge, cval, stdDev, new Out(kernel), new Out(out), new Out(outStd));
+    }
+
+    /** Calls {@code rm_conv_gaussian_filter_1d_u_f32}: as gaussianFilter1d with standard uncertainties.
+     * @param x input samples
+     * @param sigma standard deviation in samples
+     * @param order derivative order, 0, 1 or 2
+     * @param truncate kernel radius in standard deviations
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic
+     * @param cval value beyond the ends for edge 2
+     * @param stdDev standard uncertainty of the input, one value or one per sample
+     * @param kernel caller buffer for the kernel
+     * @param out caller output buffer
+     * @param outStd caller buffer for the output standard uncertainties
+     * @return written sample count
+     */
+    public static long gaussianFilter1dU(float[] x, float sigma, long order, float truncate, int edge, float cval, float[] stdDev, float[] kernel, float[] out, float[] outStd) {
+        return call("rm_conv_gaussian_filter_1d_u_f32", x, sigma, order, truncate, edge, cval, stdDev, new Out(kernel), new Out(out), new Out(outStd));
+    }
+
+    /** Calls {@code rm_conv_gaussian_filter_2d}: Gaussian filter of a row-major image.
+     * @param x input samples, row-major
+     * @param shape rows and columns
+     * @param sigma standard deviation of each axis in samples
+     * @param order derivative order of each axis, 0, 1 or 2
+     * @param truncate kernel radius in standard deviations
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic
+     * @param cval value beyond the ends for edge 2
+     * @param kernel caller buffer for the kernel
+     * @param work caller work buffer of the size of x
+     * @param out caller output buffer
+     * @return written sample count
+     */
+    public static long gaussianFilter2d(double[] x, long[] shape, double[] sigma, long[] order, double truncate, int edge, double cval, double[] kernel, double[] work, double[] out) {
+        if (shape.length != 2 || sigma.length != 2 || order.length != 2) throw new IllegalArgumentException("shape, sigma and order need two values");
+        return call("rm_conv_gaussian_filter_2d", x, new Ptr(shape), new Ptr(sigma), new Ptr(order), truncate, edge, cval, new Out(kernel), new Out(work), new Out(out));
+    }
+
+    /** Calls {@code rm_conv_gaussian_filter_2d_f32}: Gaussian filter of a row-major image.
+     * @param x input samples, row-major
+     * @param shape rows and columns
+     * @param sigma standard deviation of each axis in samples
+     * @param order derivative order of each axis, 0, 1 or 2
+     * @param truncate kernel radius in standard deviations
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic
+     * @param cval value beyond the ends for edge 2
+     * @param kernel caller buffer for the kernel
+     * @param work caller work buffer of the size of x
+     * @param out caller output buffer
+     * @return written sample count
+     */
+    public static long gaussianFilter2d(float[] x, long[] shape, float[] sigma, long[] order, float truncate, int edge, float cval, float[] kernel, float[] work, float[] out) {
+        if (shape.length != 2 || sigma.length != 2 || order.length != 2) throw new IllegalArgumentException("shape, sigma and order need two values");
+        return call("rm_conv_gaussian_filter_2d_f32", x, new Ptr(shape), new Ptr(sigma), new Ptr(order), truncate, edge, cval, new Out(kernel), new Out(work), new Out(out));
+    }
+
+    /** Calls {@code rm_conv_gaussian_filter_3d}: Gaussian filter of a row-major volume.
+     * @param x input samples, row-major
+     * @param shape the three dimensions
+     * @param sigma standard deviation of each axis in samples
+     * @param order derivative order of each axis, 0, 1 or 2
+     * @param truncate kernel radius in standard deviations
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic
+     * @param cval value beyond the ends for edge 2
+     * @param kernel caller buffer for the kernel
+     * @param work caller work buffer of the size of x
+     * @param out caller output buffer
+     * @return written sample count
+     */
+    public static long gaussianFilter3d(double[] x, long[] shape, double[] sigma, long[] order, double truncate, int edge, double cval, double[] kernel, double[] work, double[] out) {
+        if (shape.length != 3 || sigma.length != 3 || order.length != 3) throw new IllegalArgumentException("shape, sigma and order need three values");
+        return call("rm_conv_gaussian_filter_3d", x, new Ptr(shape), new Ptr(sigma), new Ptr(order), truncate, edge, cval, new Out(kernel), new Out(work), new Out(out));
+    }
+
+    /** Calls {@code rm_conv_gaussian_filter_3d_f32}: Gaussian filter of a row-major volume.
+     * @param x input samples, row-major
+     * @param shape the three dimensions
+     * @param sigma standard deviation of each axis in samples
+     * @param order derivative order of each axis, 0, 1 or 2
+     * @param truncate kernel radius in standard deviations
+     * @param edge 0 reflect, 1 nearest, 2 constant, 3 periodic
+     * @param cval value beyond the ends for edge 2
+     * @param kernel caller buffer for the kernel
+     * @param work caller work buffer of the size of x
+     * @param out caller output buffer
+     * @return written sample count
+     */
+    public static long gaussianFilter3d(float[] x, long[] shape, float[] sigma, long[] order, float truncate, int edge, float cval, float[] kernel, float[] work, float[] out) {
+        if (shape.length != 3 || sigma.length != 3 || order.length != 3) throw new IllegalArgumentException("shape, sigma and order need three values");
+        return call("rm_conv_gaussian_filter_3d_f32", x, new Ptr(shape), new Ptr(sigma), new Ptr(order), truncate, edge, cval, new Out(kernel), new Out(work), new Out(out));
+    }
 }

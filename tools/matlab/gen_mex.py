@@ -5,6 +5,15 @@ import difflib
 import re
 from pathlib import Path
 
+# Resampling and smoothing functions: MATLAB and Octave get them in a later row.
+PENDING = {
+    "upfirdn_len", "upfirdn", "upfirdn_u", "resample_poly_len", "kaiser_filter_len",
+    "kaiser_lowpass", "resample_poly", "resample_poly_u", "resample_poly_kaiser",
+    "resample_fourier", "resample_fourier_u", "savgol_coeffs_work_len",
+    "savgol_filter_work_len", "savgol_coeffs", "savgol_filter", "savgol_filter_u",
+    "gaussian_kernel_len", "gaussian_kernel", "gaussian_filter_1d", "gaussian_filter_1d_u",
+    "gaussian_filter_2d", "gaussian_filter_3d",
+}
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "matlab/generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
@@ -314,6 +323,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     entries, adapters, skipped = [], [], []
     for name, signature in re.findall(r"int32_t rm_conv_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
+            continue
+        if name in PENDING:
             continue
         params = signature.split(", ")
         if len(re.findall(r"\*", signature)) != 2 or "const " in signature:
