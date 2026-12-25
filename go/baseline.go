@@ -119,12 +119,12 @@ func baselineNormalEquations[T Float](x, y, clip []T, degree int, lo, hi float64
 			v = min(v, float64(clip[i]))
 		}
 		chebValues(t, degree, &tk)
-		for k := 0; k < m; k++ {
+		for k, tkk := range tk[:m] {
 			row := g[k*chebStride : (k+1)*chebStride]
-			for l := 0; l < m; l++ {
-				row[l] += float64(tk[k] * tk[l])
+			for l, tl := range tk[:m] {
+				row[l] += float64(tkk * tl)
 			}
-			row[m] += float64(tk[k] * v)
+			row[m] += float64(tkk * v)
 		}
 	}
 	return g

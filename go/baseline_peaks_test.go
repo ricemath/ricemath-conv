@@ -142,6 +142,7 @@ func bpFind(x, y []float64, lim PeakLimits[float64]) ([]Peak[float64], error) {
 func TestPeaksReference(t *testing.T) {
 	checkFindPeaksRows(t)
 	checkAreaRows(t)
+	checkResolutionRows(t)
 }
 
 func checkFindPeaksRows(t *testing.T) {
@@ -214,6 +215,10 @@ func checkAreaRows(t *testing.T) {
 			bpNear(t, s, want[1], c[1])
 		}
 	}
+}
+
+func checkResolutionRows(t *testing.T) {
+	t.Helper()
 	for _, c := range rsRows(t, "peaks.tsv", "peak_resolution") {
 		a, b := Peak[float64]{Position: bpParam(c, 0), Width: bpParam(c, 1)}, Peak[float64]{Position: bpParam(c, 2), Width: bpParam(c, 3)}
 		bpNear(t, must(PeakResolution(&a, &b)), rsList(c[8])[0], c[1])
