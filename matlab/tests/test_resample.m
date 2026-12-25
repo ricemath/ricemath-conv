@@ -8,8 +8,8 @@ function names = test_resample()
         folder = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data');
     end
     [first, names] = replay(fullfile(folder, 'resample.tsv'));
-    [second, more] = replay(fullfile(folder, 'smoothing.tsv'));
-    assert(first + second > 100, 'Too few reference rows replayed');
+    [later, more] = replay(fullfile(folder, 'smoothing.tsv'));
+    assert(first + later > 100, 'Too few reference rows replayed');
     names = [names, more];
     % Each _u form is reached through the wrapper of its plain name.
     names = [names, strcat(names, '_u')];
@@ -64,6 +64,14 @@ function row(f)
         case 'resample_poly'
             got = ricemath.conv.resample_poly(list(f{6}), num(f{3}), num(f{4}), list(f{7}));
             close(got, list(f{8}), 1e-13 * num(f{9}), name);
+        otherwise
+            fourier_row(name, f);
+    end
+end
+
+function fourier_row(name, f)
+    % Uncertainty and Fourier rows.
+    switch name
         case 'resample_poly_u'
             x = list(f{6});
             std_dev = list(f{5});
@@ -76,7 +84,8 @@ function row(f)
             s = list(f{5});
             got = ricemath.conv.resample_poly_kaiser(list(f{6}), num(f{3}), num(f{4}), s(1), s(2));
             close(got.values, list(f{8}), 1e-13 * num(f{9}), name);
-            assert(numel(got.filter) == ricemath.conv.kaiser_filter_len(num(f{3}), num(f{4}), s(1)));
+            taps = ricemath.conv.kaiser_filter_len(num(f{3}), num(f{4}), s(1));
+            assert(numel(got.filter) == taps);
         case 'resample_fourier'
             want = list(f{8});
             got = ricemath.conv.resample_fourier(list(f{6}), numel(want));
