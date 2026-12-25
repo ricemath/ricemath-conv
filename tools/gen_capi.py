@@ -50,7 +50,8 @@ def pointer_type(rust: str, item: str, real: str, cplx: str, peak: str = "") -> 
     const = rust.startswith("*const ")
     pointer = const or rust.startswith("*mut ")
     base = rust.removeprefix("*const ").removeprefix("*mut ")
-    mapped = {"$real": real, "RmConvComplex<$real>": cplx, "RmConvPeak<$real>": peak}.get(base) or scalar(base, item, real)
+    table = {"$real": real, "RmConvComplex<$real>": cplx, "RmConvPeak<$real>": peak}
+    mapped = table.get(base) or scalar(base, item, real)
     if not pointer:
         return mapped + " "
     return ("const " if const else "") + mapped + " *"
