@@ -1,5 +1,6 @@
 # Release notes
 
+- Added a Python source package that needs no built C library, and wheels for free-threaded Python 3.14t (`wheels.yml` jobs `sdist` and `freethreaded`, artifacts `extra-*`).
 - Added user pages for Fortran and COBOL (`fortran/README.md`, `cobol/README.md`) with examples and function lists.
 - Added complete C header bindings for Perl, R, Fortran and COBOL, optional
   standard uncertainties in Perl and R, native coverage and uncertainty tests.

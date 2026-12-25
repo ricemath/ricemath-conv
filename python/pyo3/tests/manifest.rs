@@ -65,7 +65,7 @@ fn pyo3_package_is_excluded_from_the_root_workspace() -> Outcome {
 }
 
 // Given python/pyo3/Cargo.toml, when it is parsed, then crate-type is ["cdylib"], pyo3 has an
-// exact version pin with features abi3-py311 and extension-module, and the lint tables equal the
+// exact version pin with feature extension-module, and the abi3 feature gives abi3-py311, and the lint tables equal the
 // root lint tables.
 #[test]
 fn pyo3_package_manifest_is_pinned_and_linted() -> Outcome {
@@ -84,7 +84,15 @@ fn pyo3_package_manifest_is_pinned_and_linted() -> Outcome {
         pyo3.contains("version = \"="),
         "pyo3 is not pinned exactly: {pyo3}"
     );
-    assert!(pyo3.contains("\"abi3-py311\""), "{pyo3}");
+    let features = table(&manifest, "[features]");
+    assert!(
+        features.contains(&"abi3 = [\"pyo3/abi3-py311\"]".to_owned()),
+        "{features:?}"
+    );
+    assert!(
+        features.contains(&"default = [\"abi3\"]".to_owned()),
+        "{features:?}"
+    );
     assert!(pyo3.contains("\"extension-module\""), "{pyo3}");
     assert!(
         dependencies

@@ -11,6 +11,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_conv::Error;
 
 mod functions;
+mod keep;
 
 /// The full name of the module.
 const MODULE: &str = "pyrmathconv._native_pyo3";
@@ -163,7 +164,11 @@ fn raise_core_error(module: &Bound<'_, PyModule>, kind: &str) -> PyResult<()> {
 }
 
 /// The module `pyrmathconv._native_pyo3`.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     module.setattr("__name__", MODULE)?;

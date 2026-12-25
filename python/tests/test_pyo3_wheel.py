@@ -85,7 +85,10 @@ def test_pyproject_builds_with_maturin() -> None:
     assert maturin["module-name"] == "pyrmathconv._native_pyo3"
     assert "setuptools" not in data.get("tool", {})
     manifest = (REPO / "python" / maturin["manifest-path"]).read_text(encoding="utf-8")
-    assert 'features = ["abi3-py311", "extension-module"]' in manifest
+    assert 'features = ["extension-module"]' in manifest
+    assert 'default = ["abi3"]' in manifest
+    assert 'abi3 = ["pyo3/abi3-py311"]' in manifest
+    assert "free-threaded = []" in manifest
 
 
 def test_wheels_workflow_publishes_only_on_tag() -> None:
