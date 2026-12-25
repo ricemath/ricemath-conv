@@ -88,3 +88,76 @@ fn release_open_to_dispatch_fails() {
 fn doc_section_missing_fails() {
     assert!(problem(WORKFLOW, "").is_some());
 }
+
+/// Returns the matrix text of the job `build`.
+fn matrix(text: &str) -> &str {
+    let after = text.split("        include:\n").nth(1).unwrap_or("");
+    after.split("    runs-on:").next().unwrap_or("")
+}
+
+#[test]
+fn matrix_has_ten_entries() {
+    let entries: Vec<&str> = matrix(WORKFLOW)
+        .split("          - target: ")
+        .skip(1)
+        .collect();
+    assert_eq!(entries.len(), 10);
+    let count = |level: &str| {
+        entries
+            .iter()
+            .filter(|e| e.contains(&format!("level: {level}\n")))
+            .count()
+    };
+    assert_eq!(count("baseline"), 6);
+    assert_eq!(count("x86-64-v3"), 2);
+    assert_eq!(count("x86-64-v4"), 2);
+    let windows_arm = entries
+        .iter()
+        .find(|e| e.starts_with("aarch64-pc-windows-msvc"))
+        .copied()
+        .unwrap_or("");
+    for want in [
+        "os: windows-11-arm",
+        "shared: dll",
+        "static: lib",
+        "level: baseline",
+    ] {
+        assert!(windows_arm.contains(want), "{want}");
+    }
+    for entry in entries.iter().filter(|e| !e.contains("level: baseline")) {
+        assert!(
+            entry.starts_with("x86_64-unknown-linux-gnu")
+                || entry.starts_with("x86_64-pc-windows-msvc")
+        );
+    }
+}
+
+#[test]
+fn level_builds_have_flags_replay_and_count() {
+    assert!(WORKFLOW.contains("RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\""));
+    assert!(!WORKFLOW.contains("target-cpu=native"));
+    assert!(WORKFLOW.contains("built and not run"));
+    assert!(WORKFLOW.contains("tests/c-archives/cpu.rs"));
+    assert!(WORKFLOW.contains("--example \"$LIB_REPLAY_EXAMPLE\""));
+    assert!(WORKFLOW.contains("tests/test_replay.py -k test_fixture_rows_replay"));
+    assert!(WORKFLOW.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(!WORKFLOW.contains("-eq 5"));
+    assert!(WORKFLOW.contains("shopt -s nullglob"));
+    assert!(WORKFLOW.contains("-arch=$arch -host_arch=$arch"));
+    assert!(WORKFLOW.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(!WORKFLOW.contains("-arch=x64"));
+    assert!(WORKFLOW.contains("c-archive-${{ matrix.target }}-${{ matrix.level }}"));
+}
+
+#[test]
+fn doc_table_lists_normal_archive_first() {
+    let section = DOC.split("## Prebuilt archives").nth(1).unwrap_or("");
+    let table: Vec<&str> = section
+        .lines()
+        .filter(|l| l.starts_with("| `ricemath-conv-capi-"))
+        .collect();
+    assert_eq!(table.len(), 10);
+    assert!(table[0].contains("baseline") && table[0].contains("recommended"));
+    assert_eq!(table.iter().filter(|l| l.contains("baseline")).count(), 6);
+    assert!(DOC.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+}
