@@ -1,6 +1,7 @@
 # Release notes
 
 - Added a Python source package that needs no built C library, and wheels for free-threaded Python 3.14t (`wheels.yml` jobs `sdist` and `freethreaded`, artifacts `extra-*`).
+- Added baseline correction and peak finding to the C library (`rm_conv_baseline_*`, `rm_conv_find_peaks`, `rm_conv_peak_*`, `rm_conv_noise_std`, in `double` and `float`) and to C# (`Conv.BaselineTwoRanges`, `Conv.FindPeaks`, `Conv.PeakArea` and the others), Java (`Conv.baselineTwoRanges`, `Conv.findPeaks`, `Conv.peakArea` and the others) and Python (`baseline_two_ranges`, `find_peaks`, `peak_area` and the others); no change to present results.
 - Added user pages for Fortran and COBOL (`fortran/README.md`, `cobol/README.md`) with examples and function lists.
 - Added complete C header bindings for Perl, R, Fortran and COBOL, optional
   standard uncertainties in Perl and R, native coverage and uncertainty tests.

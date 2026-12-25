@@ -157,3 +157,9 @@ end program
 ```
 
 This prints the value 1 with standard uncertainty 0.125.
+
+## Not yet in Fortran
+
+Not in this language: baseline_asls_work_len, baseline_two_ranges, baseline_polynomial, baseline_asls, baseline_blank, baseline_blank_u, find_peaks_work_len, find_peaks, peak_area, peak_area_baseline, peak_area_u, peak_area_baseline_u, peak_resolution, peak_resolution_u, noise_std, peak_snr, peak_snr_u
+
+Reason: the Fortran binding does not wrap the baseline and peak functions yet, because a peak record is a C structure that the Fortran call layer does not map; use the C library or Python for them.

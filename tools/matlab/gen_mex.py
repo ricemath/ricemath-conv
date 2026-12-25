@@ -544,6 +544,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     for name, signature in re.findall(r"int32_t rm_conv_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
+        if name.startswith(("baseline_", "find_peaks", "peak_", "noise_std")):
+            skipped.append(name)  # struct and range buffers: no MATLAB adapter yet
+            continue
         if name in RESAMPLE:
             adapter, wrapper, count = resample_adapter(name)
             adapters.append(adapter)

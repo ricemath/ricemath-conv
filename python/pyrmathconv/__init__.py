@@ -6,6 +6,8 @@ from __future__ import annotations
 import importlib
 
 from pyrmathconv import _native
+from pyrmathconv._baseline import BASELINE
+from pyrmathconv._baseline import Peak as Peak
 from pyrmathconv._errors import (
     ConvError as ConvError,
 )
@@ -72,11 +74,18 @@ globals().update(
     if _native_pyo3 is None
     else {name: _translate(fn, _native_pyo3) for name, fn in SIGNAL.items()}
 )
+globals().update(
+    BASELINE
+    if _native_pyo3 is None
+    else {name: _translate(fn, _native_pyo3) for name, fn in BASELINE.items()}
+)
 __version__ = (_native.load().rm_conv_version() or b"").decode()
 # The functions are bound at run time; __init__.pyi declares them and the literal __all__.
 globals()["__all__"] = [
     *_extended,
     *SIGNAL,
+    *BASELINE,
+    "Peak",
     "Complex",
     "ConvError",
     "InvalidInputError",

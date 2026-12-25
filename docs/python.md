@@ -126,6 +126,23 @@ function returns the length. Failed calls raise an error class.
 | `gaussian_filter_1d_u`, `gaussian_filter_1d_u_f32` | `rm_conv_gaussian_filter_1d_u`, `rm_conv_gaussian_filter_1d_u_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
 | `gaussian_filter_2d`, `gaussian_filter_2d_f32` | `rm_conv_gaussian_filter_2d`, `rm_conv_gaussian_filter_2d_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
 | `gaussian_filter_3d`, `gaussian_filter_3d_f32` | `rm_conv_gaussian_filter_3d`, `rm_conv_gaussian_filter_3d_f32` | list of samples (a pair of lists for the `_u` forms and `resample_poly_kaiser`) |
+| `baseline_asls_work_len`, `baseline_asls_work_len_f32` | `rm_conv_baseline_asls_work_len`, `rm_conv_baseline_asls_work_len_f32` | number, or tuple |
+| `find_peaks_work_len`, `find_peaks_work_len_f32` | `rm_conv_find_peaks_work_len`, `rm_conv_find_peaks_work_len_f32` | number, or tuple |
+| `baseline_two_ranges`, `baseline_two_ranges_f32` | `rm_conv_baseline_two_ranges`, `rm_conv_baseline_two_ranges_f32` | number, or tuple |
+| `baseline_polynomial`, `baseline_polynomial_f32` | `rm_conv_baseline_polynomial`, `rm_conv_baseline_polynomial_f32` | number, or tuple |
+| `baseline_asls`, `baseline_asls_f32` | `rm_conv_baseline_asls`, `rm_conv_baseline_asls_f32` | number, or tuple |
+| `baseline_blank`, `baseline_blank_f32` | `rm_conv_baseline_blank`, `rm_conv_baseline_blank_f32` | number, or tuple |
+| `baseline_blank_u`, `baseline_blank_u_f32` | `rm_conv_baseline_blank_u`, `rm_conv_baseline_blank_u_f32` | number, or tuple |
+| `find_peaks`, `find_peaks_f32` | `rm_conv_find_peaks`, `rm_conv_find_peaks_f32` | `list[Peak]` |
+| `peak_area`, `peak_area_f32` | `rm_conv_peak_area`, `rm_conv_peak_area_f32` | number, or tuple |
+| `peak_area_baseline`, `peak_area_baseline_f32` | `rm_conv_peak_area_baseline`, `rm_conv_peak_area_baseline_f32` | number, or tuple |
+| `peak_area_u`, `peak_area_u_f32` | `rm_conv_peak_area_u`, `rm_conv_peak_area_u_f32` | number, or tuple |
+| `peak_area_baseline_u`, `peak_area_baseline_u_f32` | `rm_conv_peak_area_baseline_u`, `rm_conv_peak_area_baseline_u_f32` | number, or tuple |
+| `peak_resolution`, `peak_resolution_f32` | `rm_conv_peak_resolution`, `rm_conv_peak_resolution_f32` | number, or tuple |
+| `peak_resolution_u`, `peak_resolution_u_f32` | `rm_conv_peak_resolution_u`, `rm_conv_peak_resolution_u_f32` | number, or tuple |
+| `noise_std`, `noise_std_f32` | `rm_conv_noise_std`, `rm_conv_noise_std_f32` | number, or tuple |
+| `peak_snr`, `peak_snr_f32` | `rm_conv_peak_snr`, `rm_conv_peak_snr_f32` | number, or tuple |
+| `peak_snr_u`, `peak_snr_u_f32` | `rm_conv_peak_snr_u`, `rm_conv_peak_snr_u_f32` | number, or tuple |
 
 Other public names:
 
@@ -133,6 +150,7 @@ Other public names:
 | --- | --- |
 | `Mode` | `IntEnum`: `FULL` 0, `SAME` 1, `VALID` 2 |
 | `Method` | `IntEnum`: `DIRECT` 0, `FFT` 1, `OVERLAP_ADD` 2 |
+| `Peak` | A peak: `index`, `position`, `height`, `fit_height`, `prominence`, `left_base`, `right_base`, `width`, `left_x`, `right_x` |
 | `Complex` | A complex sample with the fields `re` and `im` |
 | `__version__` | The version text of the C library (`rm_conv_version`) |
 | `LibraryNotFoundError` | An `OSError`: the C library is not found |
