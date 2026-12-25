@@ -5,3 +5,4 @@ Java done and Replay passes (183 fns, 14 baseline/peak rows). Next: Python ctype
 Python ctypes _baseline.py works; next pyi, keep.rs, mjs test, then docs pages
 Python done (ctypes, pyi, keep.rs regenerated, mjs scenario passes). Next: docs pages python/java/functions, bindings-coverage.mjs
 python page + test done. Next functions.md note, CHANGELOG/java README, then try gate pieces; Perl/MATLAB/R/Fortran/COBOL/XLL likely not reachable
+committed; header regenerated, lint ok? checking. Remaining: Perl/MATLAB/R/Fortran/COBOL/XLL not done
