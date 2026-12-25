@@ -21,6 +21,36 @@ package body Ricemath_Conv.Auto is
    function Empty (Name : String) return Error
    is (Invalid (Name, "must not be empty"));
 
+   procedure Check_Axis_Args
+     (X_Len  : Natural;
+      Rows   : Natural;
+      Cols   : Natural;
+      Axis   : Natural;
+      K_Len  : Natural;
+      M      : Mode;
+      N      : Natural;
+      Result : out Size_Result) is
+   begin
+      Result := (Ok => True, Value => 0);
+      if X_Len = 0 then
+         Result := Fail (Empty ("x"));
+      elsif Rows = 0
+        or else Cols = 0
+        or else Size (Rows) > Size'Last / Size (Cols)
+        or else Size (Rows) * Size (Cols) /= Size (X_Len)
+      then
+         Result :=
+           Fail (Invalid ("shape", "dimensions must multiply to x.len()"));
+      elsif Axis > 1 then
+         Result := Fail (Invalid ("axis", "must be 0 or 1"));
+      elsif K_Len = 0 then
+         Result := Fail (Empty ("k"));
+      elsif M = Valid and then K_Len > N then
+         Result :=
+           Fail (Invalid ("k", "mode valid needs k no longer than the axis"));
+      end if;
+   end Check_Axis_Args;
+
    generic
       type Sample is private;
       type Samples is array (Natural range <>) of Sample;
@@ -424,26 +454,9 @@ package body Ricemath_Conv.Auto is
            (Kind   => No_Value,
             Reason => To_Text ("axis buffer length does not fit in usize")));
    begin
-      if X'Length = 0 then
-         Result := Fail (Empty ("x"));
-         return;
-      elsif Rows = 0
-        or else Cols = 0
-        or else Size (Rows) > Size'Last / Size (Cols)
-        or else Size (Rows) * Size (Cols) /= Size (X'Length)
-      then
-         Result :=
-           Fail (Invalid ("shape", "dimensions must multiply to x.len()"));
-         return;
-      elsif Axis > 1 then
-         Result := Fail (Invalid ("axis", "must be 0 or 1"));
-         return;
-      elsif K'Length = 0 then
-         Result := Fail (Empty ("k"));
-         return;
-      elsif M = Valid and then K'Length > N then
-         Result :=
-           Fail (Invalid ("k", "mode valid needs k no longer than the axis"));
+      Check_Axis_Args (X'Length, Rows, Cols, Axis, K'Length, M, N, R);
+      if not R.Ok then
+         Result := R;
          return;
       end if;
       Len := Output_Len (Size (N), Size (K'Length), M);
