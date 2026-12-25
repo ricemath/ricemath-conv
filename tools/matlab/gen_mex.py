@@ -387,7 +387,8 @@ def resample_inputs(name: str) -> list[tuple[str, str]]:
         header = (ROOT / "capi/include/ricemath_conv.h").read_text()
         found = re.search(rf"int32_t rm_conv_{name}\(([^;]+)\);", header)
         if found is None:
-            raise ValueError(f"no prototype for {name}")
+            message = f"no prototype for {name}"
+            raise ValueError(message)
         text = found[1]
         args = [p.rsplit(" ", 1)[1] for p in text.split(", ")][:len(LENGTHS[name])]
         return list(zip(LENGTHS[name], args, strict=False))
