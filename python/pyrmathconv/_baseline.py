@@ -106,7 +106,14 @@ def baseline_two_ranges_impl(
     count = _written(
         "baseline_two_ranges",
         single,
-        [*_v(x, single), *_v(y, single), _array(left, single), _array(right, single), *_o(b, n), *_o(c, n)],
+        [
+            *_v(x, single),
+            *_v(y, single),
+            _array(left, single),
+            _array(right, single),
+            *_o(b, n),
+            *_o(c, n),
+        ],
     )
     return list(b)[:count], list(c)[:count]
 
@@ -141,7 +148,16 @@ def baseline_asls_impl(
     solves = _written(
         "baseline_asls",
         single,
-        [*_v(y, single), _num(lam, single), _num(p, single), *_z(max_iter), _num(tol, single), *_o(b, n), *_o(c, n), *_o(work, work_n)],
+        [
+            *_v(y, single),
+            _num(lam, single),
+            _num(p, single),
+            *_z(max_iter),
+            _num(tol, single),
+            *_o(b, n),
+            *_o(c, n),
+            *_o(work, work_n),
+        ],
     )
     return list(b), list(c), solves
 
@@ -199,30 +215,56 @@ def find_peaks_impl(
     width_fraction: float = 0.5,
 ) -> list[Peak]:
     """Find peaks; a limit of None means no limit. At most 512 peaks."""
-    limits = [math.nan if v is None else v for v in (min_height, min_prominence, min_distance, min_width, width_fraction)]
+    limits = [
+        math.nan if v is None else v
+        for v in (min_height, min_prominence, min_distance, min_width, width_fraction)
+    ]
     work_n = find_peaks_work_len_impl(single, len(y))
     work = (ctypes.c_size_t * work_n)()
     peaks = (_STRUCTS[single] * MAX_PEAKS)()
     count = _written(
         "find_peaks",
         single,
-        [*_v(x, single), *_v(y, single), _array(limits, single), peaks, ctypes.c_size_t(MAX_PEAKS), *_o(work, work_n)],
+        [
+            *_v(x, single),
+            *_v(y, single),
+            _array(limits, single),
+            peaks,
+            ctypes.c_size_t(MAX_PEAKS),
+            *_o(work, work_n),
+        ],
     )
     return [_from_c(peaks[i]) for i in range(count)]
 
 
-def peak_area_impl(single: bool, x: Sequence[float], y: Sequence[float], lo: float, hi: float) -> float:
+def peak_area_impl(
+    single: bool, x: Sequence[float], y: Sequence[float], lo: float, hi: float
+) -> float:
     """Area of the curve between `lo` and `hi`."""
-    return _values("peak_area", single, [*_v(x, single), *_v(y, single), _num(lo, single), _num(hi, single)], 1)[0]
+    return _values(
+        "peak_area", single, [*_v(x, single), *_v(y, single), _num(lo, single), _num(hi, single)], 1
+    )[0]
 
 
-def peak_area_baseline_impl(single: bool, x: Sequence[float], y: Sequence[float], lo: float, hi: float) -> float:
+def peak_area_baseline_impl(
+    single: bool, x: Sequence[float], y: Sequence[float], lo: float, hi: float
+) -> float:
     """Area above the chord between the curve values at `lo` and `hi`."""
-    return _values("peak_area_baseline", single, [*_v(x, single), *_v(y, single), _num(lo, single), _num(hi, single)], 1)[0]
+    return _values(
+        "peak_area_baseline",
+        single,
+        [*_v(x, single), *_v(y, single), _num(lo, single), _num(hi, single)],
+        1,
+    )[0]
 
 
 def peak_area_u_impl(
-    single: bool, x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float
+    single: bool,
+    x: Sequence[float],
+    y: Sequence[float],
+    std_y: Sequence[float],
+    lo: float,
+    hi: float,
 ) -> tuple[float, float]:
     """Area and its standard uncertainty."""
     a = [*_v(x, single), *_v(y, single), *_v(std_y, single), _num(lo, single), _num(hi, single)]
@@ -231,7 +273,12 @@ def peak_area_u_impl(
 
 
 def peak_area_baseline_u_impl(
-    single: bool, x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float
+    single: bool,
+    x: Sequence[float],
+    y: Sequence[float],
+    std_y: Sequence[float],
+    lo: float,
+    hi: float,
 ) -> tuple[float, float]:
     """Baseline area and its standard uncertainty."""
     a = [*_v(x, single), *_v(y, single), *_v(std_y, single), _num(lo, single), _num(hi, single)]
@@ -266,14 +313,21 @@ def noise_std_impl(single: bool, y: Sequence[float]) -> float:
 
 def peak_snr_impl(single: bool, peak: Peak, noise: float) -> float:
     """Prominence divided by `noise`."""
-    return _values("peak_snr", single, [ctypes.byref(_to_c(peak, single)), _num(noise, single)], 1)[0]
+    return _values("peak_snr", single, [ctypes.byref(_to_c(peak, single)), _num(noise, single)], 1)[
+        0
+    ]
 
 
 def peak_snr_u_impl(
     single: bool, peak: Peak, noise: float, std_prominence: float, std_noise: float
 ) -> tuple[float, float]:
     """Ratio and its standard uncertainty."""
-    args = [ctypes.byref(_to_c(peak, single)), _num(noise, single), _num(std_prominence, single), _num(std_noise, single)]
+    args = [
+        ctypes.byref(_to_c(peak, single)),
+        _num(noise, single),
+        _num(std_prominence, single),
+        _num(std_noise, single),
+    ]
     v = _values("peak_snr_u", single, args, 2)
     return v[0], v[1]
 

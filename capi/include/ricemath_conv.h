@@ -344,9 +344,9 @@ int32_t rm_conv_baseline_blank_u_f32(const float *y, size_t ny, const float *bla
 int32_t rm_conv_find_peaks_work_len(size_t n, size_t *out, RmConvErrorDetail *detail);
 /* Core `find_peaks_work_len` length helper, in `size_t` words. */
 int32_t rm_conv_find_peaks_work_len_f32(size_t n, size_t *out, RmConvErrorDetail *detail);
-/* Core `find_peaks`; `limits` holds min_height, min_prominence, min_distance, min_width and width_fraction, a value that is not finite means no limit; at most 512 peaks; returns the peak count. */
+/* Core `find_peaks`; `limits` holds `min_height`, `min_prominence`, `min_distance`, `min_width` and `width_fraction`, a value that is not finite means no limit; at most 512 peaks; returns the peak count. */
 int32_t rm_conv_find_peaks(const double *x, size_t nx, const double *y, size_t ny, const double *limits, RmConvPeak *peaks, size_t npeaks, size_t *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
-/* Core `find_peaks`; `limits` holds min_height, min_prominence, min_distance, min_width and width_fraction, a value that is not finite means no limit; at most 512 peaks; returns the peak count. */
+/* Core `find_peaks`; `limits` holds `min_height`, `min_prominence`, `min_distance`, `min_width` and `width_fraction`, a value that is not finite means no limit; at most 512 peaks; returns the peak count. */
 int32_t rm_conv_find_peaks_f32(const float *x, size_t nx, const float *y, size_t ny, const float *limits, RmConvPeak_f32 *peaks, size_t npeaks, size_t *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
 /* Core `peak_area`; area of the curve between `lo` and `hi`. */
 int32_t rm_conv_peak_area(const double *x, size_t nx, const double *y, size_t ny, double lo, double hi, double *value, RmConvErrorDetail *detail);
