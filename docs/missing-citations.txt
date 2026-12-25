@@ -13,9 +13,13 @@ circular_correlate_u	next part
 convolve_3d	next part
 convolve_3d_u	next part
 convolve_auto	no source text was read and no full derivation is written yet
+convolve_axis	no source text was read and no full derivation is written yet
+convolve_batch	no source text was read and no full derivation is written yet
 convolve_exact	no source text was read and no full derivation is written yet
 convolve_u	next part
 correlate_auto	no source text was read and no full derivation is written yet
+correlate_axis	no source text was read and no full derivation is written yet
+correlate_batch	no source text was read and no full derivation is written yet
 correlate_u	next part
 direct_fir	next part
 fftconvolve	no source text was read and no full derivation is written yet
