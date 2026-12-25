@@ -114,7 +114,7 @@ def classify(name, params):
     return items
 
 
-def c_function(name, params, index):
+def c_function(name, params):
     single = name.endswith("_f32")
     real = "float" if single else "double"
     items = classify(name, params)
@@ -189,7 +189,7 @@ def main():
         raise SystemExit("no resampling or smoothing function in the header")
     body, cases, rfun = [HELPERS], [], []
     for index, (name, params) in enumerate(funcs):
-        code, _ = c_function(name, params, index)
+        code, _ = c_function(name, params)
         body.append(code)
         cases.append(f"  case {index}: return rs_{name[8:]}(args);")
         rfun.append(r_function(name, params, index))
