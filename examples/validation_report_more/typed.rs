@@ -8,7 +8,7 @@ use ricemath_conv::wiener::{richardson_lucy, tikhonov_gcv, wiener_deconvolve_nsr
 use ricemath_conv::{Complex, Error, Float, Mode, Sample};
 
 use super::{
-    Entry, Tally, both, by_type, col, list, named, num, ok, samples, unit, whole, wide,
+    Entry, Tally, both, by_type, col, list, num, ok, samples, unit, whole, wide,
 };
 
 const AXIS: [&str; 2] = [
@@ -34,7 +34,7 @@ fn one<S: Sample>() -> S {
 }
 
 /// The error name that a row expects, when the row expects an error.
-fn expected_error<'a>(text: &'a str) -> Option<&'a str> {
+fn expected_error(text: &str) -> Option<&str> {
     text.strip_prefix("InvalidInput:")
 }
 
@@ -313,6 +313,5 @@ pub(super) fn wiener() -> Vec<Entry> {
         include_str!("../../tests/data/richardson_lucy_f32.tsv"),
     ];
     v.extend(both("richardson_lucy", rl, rl_run));
-    let _ = named;
     v
 }

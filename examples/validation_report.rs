@@ -5,6 +5,9 @@ mod common;
 
 use std::io::{self, Write};
 
+#[path = "validation_report_more/mod.rs"]
+mod more;
+
 use ricemath_conv::{
     Complex, Error, Sample, choose_method, fft_len, fft_scratch_len, method_cost, oa_block_len,
     oa_scratch_len, output_len, stream_scratch_len, wiener_scratch_len,
@@ -216,8 +219,14 @@ fn report(out: &mut impl Write) -> io::Result<()> {
         "wiener_deconvolve",
         "f32",
         common::replay::<f32, _>("wiener_deconvolve", &Wiener),
-        "",
+        ",",
     )?;
+    // The functions whose reference rows are in tests/data/, after the first release entries.
+    let more = more::entries();
+    let last = more.len().saturating_sub(1);
+    for (i, (name, kind, r)) in more.into_iter().enumerate() {
+        entry(out, name, kind, r, if i == last { "" } else { "," })?;
+    }
     writeln!(out, "]")
 }
 
