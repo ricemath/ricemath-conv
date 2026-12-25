@@ -352,13 +352,13 @@ package body Ricemath_Conv.Baseline is
       Work : in out Work_Array;
       Ok   : out Boolean)
    is
-      N                                          : constant Natural := Y'Length;
-      D1, D2, L1, L2, Prev, D, A, C              : Long_Float;
-      W                                          : constant Natural := Work'First;
-      Dg                                         : constant Natural := Work'First + N;
-      M1                                         : constant Natural := Work'First + 2 * N;
-      M2                                         : constant Natural := Work'First + 3 * N;
-      Z                                          : constant Natural := Work'First + 4 * N;
+      N                             : constant Natural := Y'Length;
+      D1, D2, L1, L2, Prev, D, A, C : Long_Float;
+      W                             : constant Natural := Work'First;
+      Dg                            : constant Natural := Work'First + N;
+      M1                            : constant Natural := Work'First + 2 * N;
+      M2                            : constant Natural := Work'First + 3 * N;
+      Z                             : constant Natural := Work'First + 4 * N;
    begin
       Ok := True;
       --  The system W + lambda D^T D (lower bands) and W y.
@@ -456,20 +456,12 @@ package body Ricemath_Conv.Baseline is
       Converged                                               : Boolean :=
         False;
       --  Work layout: w, dg, m1, m2, z, zp (n values each).
-      W                                                       :
-        constant Natural := Work'First;
-      Dg                                                      :
-        constant Natural := Work'First + N;
-      M1                                                      :
-        constant Natural := Work'First + 2 * N;
-      M2                                                      :
-        constant Natural := Work'First + 3 * N;
-      Z                                                       :
-        constant Natural := Work'First + 4 * N;
-      Zp                                                      :
-        constant Natural := Work'First + 5 * N;
+      W  : constant Natural := Work'First;
+      Z  : constant Natural := Work'First + 4 * N;
+      Zp : constant Natural := Work'First + 5 * N;
    begin
-      Result := Check_Asls (Y, Lambda, P, Max_Iter, Tol, Baseline, Corrected, Work);
+      Result :=
+        Check_Asls (Y, Lambda, P, Max_Iter, Tol, Baseline, Corrected, Work);
       if not Result.Ok then
          return;
       end if;
