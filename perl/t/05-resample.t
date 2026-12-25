@@ -50,28 +50,30 @@ sub near {
     return ok !$bad, $what;
 }
 
-my $res = table('resample.tsv');
-my $smo = table('smoothing.tsv');
+my $res  = table('resample.tsv');
+my $smo  = table('smoothing.tsv');
 my %edge = ( reflect => 0, nearest => 1, constant => 2, periodic => 3 );
 
 subtest 'Given resample.tsv, when the length helpers run, then they equal the reference' => sub {
     for my $c ( @{ $res->{upfirdn_len} } ) {
         my ( $nx, $nh ) = list( $c->[4] );
-        is upfirdn_len( $nx, $nh, $c->[2], $c->[3] ), $c->[7], $c->[1];
+        is upfirdn_len( $nx, $nh, $c->[2], $c->[3] ), 0 + $c->[7], $c->[1];
     }
     for my $c ( @{ $res->{resample_poly_len} } ) {
-        is resample_poly_len( $c->[4], $c->[2], $c->[3] ), $c->[7], $c->[1];
+        is resample_poly_len( $c->[4], $c->[2], $c->[3] ), 0 + $c->[7], $c->[1];
     }
     for my $c ( @{ $res->{kaiser_filter_len} } ) {
-        is kaiser_filter_len( $c->[2], $c->[3], $c->[4] ), $c->[7], $c->[1];
+        is kaiser_filter_len( $c->[2], $c->[3], $c->[4] ), 0 + $c->[7], $c->[1];
     }
 };
 
-subtest 'Given resample.tsv, when upfirdn and resample_poly run, then they equal the reference' => sub {
+subtest 'Given resample.tsv, when upfirdn and resample_poly run, then they equal the reference' =>
+    sub {
     for my $c ( @{ $res->{upfirdn} } ) {
         my @e   = list( $c->[7] );
         my @out = (0) x @e;
-        is upfirdn( [ list $c->[5] ], [ list $c->[6] ], $c->[2], $c->[3], \@out ), scalar @e, $c->[1];
+        is upfirdn( [ list $c->[5] ], [ list $c->[6] ], $c->[2], $c->[3], \@out ), scalar @e,
+            $c->[1];
         near( \@out, \@e, 1e-15, "upfirdn $c->[1]" );
         my @o32 = (0) x @e;
         upfirdn_f32( [ list $c->[5] ], [ list $c->[6] ], $c->[2], $c->[3], \@o32 );
@@ -85,7 +87,7 @@ subtest 'Given resample.tsv, when upfirdn and resample_poly run, then they equal
             [ list $c->[5] ],
             [ list $c->[6] ],
             $c->[2], $c->[3], [ list $c->[4] ],
-            \@out, \@std
+            \@out,   \@std
         );
         near( \@std, \@e, 1e-14, "upfirdn_u $c->[1]" );
     }
@@ -104,15 +106,18 @@ subtest 'Given resample.tsv, when upfirdn and resample_poly run, then they equal
         @std = (0) x @e;
         resample_poly_u(
             [ list $c->[5] ],
-            $c->[2], $c->[3], [ list $c->[6] ],
+            $c->[2], $c->[3],
+            [ list $c->[6] ],
             [ list $c->[4] ],
             \@out, \@std
         );
         near( \@std, \@e, 1e-13, "resample_poly_u $c->[1]" );
     }
-};
+    };
 
-subtest 'Given resample.tsv, when Kaiser and Fourier functions run, then they equal the reference' => sub {
+subtest
+    'Given resample.tsv, when Kaiser and Fourier functions run, then they equal the reference' =>
+    sub {
     for my $c ( @{ $res->{kaiser_lowpass} } ) {
         my @e = list( $c->[7] );
         my ( $half, $beta ) = list( $c->[4] );
@@ -144,9 +149,10 @@ subtest 'Given resample.tsv, when Kaiser and Fourier functions run, then they eq
         resample_fourier_u( [ list $c->[5] ], [ list $c->[4] ], \@out, \@std );
         near( \@std, \@e, 1e-13, "resample_fourier_u $c->[1]" );
     }
-};
+    };
 
-subtest 'Given smoothing.tsv, when Savitzky-Golay functions run, then they equal the reference' => sub {
+subtest 'Given smoothing.tsv, when Savitzky-Golay functions run, then they equal the reference' =>
+    sub {
     for my $c ( @{ $smo->{savgol_coeffs} } ) {
         my @e    = list( $c->[9] );
         my @out  = (0) x @e;
@@ -158,20 +164,22 @@ subtest 'Given smoothing.tsv, when Savitzky-Golay functions run, then they equal
         near( \@o32, \@e, 1e-5, "savgol_coeffs f32 $c->[1]" );
     }
     for my $c ( @{ $smo->{savgol_coeffs_work_len} } ) {
-        is savgol_coeffs_work_len( $c->[2], $c->[3] ), $c->[9], $c->[1];
+        is savgol_coeffs_work_len( $c->[2], $c->[3] ), 0 + $c->[9], $c->[1];
     }
     for my $c ( @{ $smo->{savgol_filter_work_len} } ) {
-        is savgol_filter_work_len( $c->[2], $c->[3] ), $c->[9], $c->[1];
+        is savgol_filter_work_len( $c->[2], $c->[3] ), 0 + $c->[9], $c->[1];
     }
     for my $c ( @{ $smo->{savgol_filter} } ) {
         my @x    = list( $c->[7] );
         my @e    = list( $c->[9] );
         my @out  = (0) x @x;
         my @work = (0) x 64;
-        savgol_filter( \@x, $c->[2], $c->[3], $c->[4], $c->[5], $edge{ $c->[6] }, 0, \@out, \@work );
+        savgol_filter( \@x, $c->[2], $c->[3], $c->[4], $c->[5], $edge{ $c->[6] }, 0, \@out,
+            \@work );
         near( \@out, \@e, 1e-12, "savgol_filter $c->[1]" );
         my @o32 = (0) x @x;
-        savgol_filter_f32( \@x, $c->[2], $c->[3], $c->[4], $c->[5], $edge{ $c->[6] }, 0, \@o32, \@work );
+        savgol_filter_f32( \@x, $c->[2], $c->[3], $c->[4], $c->[5], $edge{ $c->[6] },
+            0, \@o32, \@work );
         near( \@o32, \@e, 1e-4, "savgol_filter f32 $c->[1]" );
     }
     for my $c ( @{ $smo->{savgol_filter_u} } ) {
@@ -180,13 +188,12 @@ subtest 'Given smoothing.tsv, when Savitzky-Golay functions run, then they equal
         @std = (0) x @x;
         my @work = (0) x 64;
         savgol_filter_u(
-            \@x, $c->[2], $c->[3], $c->[4], $c->[5], $edge{ $c->[6] }, 0,
-            [ list $c->[8] ],
-            \@out, \@std, \@work
+            \@x, $c->[2],          $c->[3], $c->[4], $c->[5], $edge{ $c->[6] },
+            0,   [ list $c->[8] ], \@out,   \@std,   \@work
         );
         near( \@std, [ list $c->[9] ], 1e-13, "savgol_filter_u $c->[1]" );
     }
-};
+    };
 
 subtest 'Given smoothing.tsv, when Gaussian functions run, then they equal the reference' => sub {
     for my $c ( @{ $smo->{gaussian_kernel} } ) {
@@ -199,7 +206,7 @@ subtest 'Given smoothing.tsv, when Gaussian functions run, then they equal the r
         near( \@k32, \@e, 1e-5, "gaussian_kernel f32 $c->[1]" );
     }
     for my $c ( @{ $smo->{gaussian_kernel_len} } ) {
-        is gaussian_kernel_len( $c->[2], $c->[4] ), $c->[9], $c->[1];
+        is gaussian_kernel_len( $c->[2], $c->[4] ), 0 + $c->[9], $c->[1];
     }
     for my $c ( @{ $smo->{gaussian_filter_1d} } ) {
         my @x = list( $c->[7] );
@@ -218,8 +225,7 @@ subtest 'Given smoothing.tsv, when Gaussian functions run, then they equal the r
         @k   = (0) x 64;
         gaussian_filter_1d_u(
             \@x, $c->[2], $c->[3], $c->[4], $edge{ $c->[6] }, 0,
-            [ list $c->[8] ],
-            \@k, \@out, \@std
+            [ list $c->[8] ], \@k, \@out, \@std
         );
         near( \@std, [ list $c->[9] ], 1e-13, "gaussian_filter_1d_u $c->[1]" );
     }
@@ -232,26 +238,34 @@ subtest 'Given smoothing.tsv, when Gaussian functions run, then they equal the r
         @k    = (0) x 32;
         @work = (0) x @x;
         my $f = @shape == 2 ? \&gaussian_filter_2d : \&gaussian_filter_3d;
-        $f->( \@x, \@shape, [ list $sigma ], [ list $order ], $truncate, $edge{ $c->[6] }, 0, \@k, \@work, \@out );
+        $f->(
+            \@x, \@shape,
+            [ list $sigma ],
+            [ list $order ],
+            $truncate, $edge{ $c->[6] },
+            0, \@k, \@work, \@out
+        );
         near( \@out, [ list $c->[9] ], 1e-13, "gaussian_filter_nd $c->[1]" );
         $seen++;
     }
     is $seen, 6, 'six 2-D and 3-D rows';
 };
 
-subtest 'Given invalid input, when a resampling or smoothing function runs, then it throws InvalidInput' => sub {
+subtest
+    'Given invalid input, when a resampling or smoothing function runs, then it throws InvalidInput'
+    => sub {
     my $class = 'Math::RiceMath::Conv::Error::InvalidInput';
     my @out   = (0) x 4;
-    isa_ok dies { upfirdn( [ 1, 2 ], [1], 0, 1, \@out ) },             [$class], 'up of zero';
-    isa_ok dies { upfirdn( [], [1], 1, 1, \@out ) },                   [$class], 'empty x';
-    isa_ok dies { resample_poly_len( 4, 1, 0 ) },                      [$class], 'down of zero';
-    isa_ok dies { savgol_coeffs( 4, 2, 0, 1, \@out, [ (0) x 64 ] ) },  [$class], 'even window';
-    isa_ok dies { gaussian_kernel( -1, 0, 4, [ (0) x 9 ] ) },          [$class], 'negative sigma';
+    isa_ok dies { upfirdn( [ 1, 2 ], [1], 0, 1, \@out ) },            [$class], 'up of zero';
+    isa_ok dies { upfirdn( [], [1], 1, 1, \@out ) },                  [$class], 'empty x';
+    isa_ok dies { resample_poly_len( 4, 1, 0 ) },                     [$class], 'down of zero';
+    isa_ok dies { savgol_coeffs( 4, 2, 0, 1, \@out, [ (0) x 64 ] ) }, [$class], 'even window';
+    isa_ok dies { gaussian_kernel( -1, 0, 4, [ (0) x 9 ] ) },         [$class], 'negative sigma';
     isa_ok dies { gaussian_filter_1d( [ 1, 2, 3 ], 1, 0, 4, 99, 0, [ (0) x 9 ], [ (0) x 3 ] ) },
         [$class], 'unknown edge';
     like dies { gaussian_filter_2d( [ (1) x 6 ], [3], [ 1, 1 ], [ 0, 0 ], 4, 0, 0, [], [], [] ) },
         qr/2\ values/x, 'shape with one value';
     like dies { upfirdn_len( 1, 1, 1 ) }, qr/takes\ 4\ arguments/x, 'wrong argument count';
-};
+    };
 
 done_testing;

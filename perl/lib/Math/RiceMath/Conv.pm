@@ -192,30 +192,47 @@ for my $row (@TABLE) {
 # Resampling and smoothing. Tokens: kind:name. s size_t, i int32, d real, in/out real list, work
 # double list, shape size_t list of fixed length, fix real list of fixed length.
 my @RESAMPLE = (
-# BEGIN GENERATED RESAMPLE TABLE
-    [ 'upfirdn_len', [qw(s:nx s:nh s:up s:down)] ],
-    [ 'resample_poly_len', [qw(s:nx s:up s:down)] ],
-    [ 'kaiser_filter_len', [qw(s:up s:down s:half_width)] ],
-    [ 'upfirdn', [qw(in:x in:h s:up s:down out:out)] ],
-    [ 'upfirdn_u', [qw(in:x in:h s:up s:down in:std_dev out:out out:out_std)] ],
-    [ 'kaiser_lowpass', [qw(s:up s:down s:half_width d:beta out:h)] ],
-    [ 'resample_poly', [qw(in:x s:up s:down in:h out:out)] ],
-    [ 'resample_poly_u', [qw(in:x s:up s:down in:h in:std_dev out:out out:out_std)] ],
-    [ 'resample_poly_kaiser', [qw(in:x s:up s:down s:half_width d:beta out:out out:filter)] ],
-    [ 'resample_fourier', [qw(in:x out:out)] ],
-    [ 'resample_fourier_u', [qw(in:x in:std_dev out:out out:out_std)] ],
+
+    # BEGIN GENERATED RESAMPLE TABLE
+    [ 'upfirdn_len',            [qw(s:nx s:nh s:up s:down)] ],
+    [ 'resample_poly_len',      [qw(s:nx s:up s:down)] ],
+    [ 'kaiser_filter_len',      [qw(s:up s:down s:half_width)] ],
+    [ 'upfirdn',                [qw(in:x in:h s:up s:down out:out)] ],
+    [ 'upfirdn_u',              [qw(in:x in:h s:up s:down in:std_dev out:out out:out_std)] ],
+    [ 'kaiser_lowpass',         [qw(s:up s:down s:half_width d:beta out:h)] ],
+    [ 'resample_poly',          [qw(in:x s:up s:down in:h out:out)] ],
+    [ 'resample_poly_u',        [qw(in:x s:up s:down in:h in:std_dev out:out out:out_std)] ],
+    [ 'resample_poly_kaiser',   [qw(in:x s:up s:down s:half_width d:beta out:out out:filter)] ],
+    [ 'resample_fourier',       [qw(in:x out:out)] ],
+    [ 'resample_fourier_u',     [qw(in:x in:std_dev out:out out:out_std)] ],
     [ 'savgol_coeffs_work_len', [qw(s:window s:degree)] ],
     [ 'savgol_filter_work_len', [qw(s:window s:degree)] ],
-    [ 'gaussian_kernel_len', [qw(d:sigma d:truncate)] ],
-    [ 'savgol_coeffs', [qw(s:window s:degree s:deriv d:delta out:coeffs work:work)] ],
-    [ 'savgol_filter', [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval out:out work:work)] ],
-    [ 'savgol_filter_u', [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval in:std_dev out:out out:out_std work:work)] ],
+    [ 'gaussian_kernel_len',    [qw(d:sigma d:truncate)] ],
+    [ 'savgol_coeffs',          [qw(s:window s:degree s:deriv d:delta out:coeffs work:work)] ],
+    [   'savgol_filter',
+        [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval out:out work:work)]
+    ],
+    [   'savgol_filter_u',
+        [   qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval in:std_dev out:out out:out_std work:work)
+        ]
+    ],
     [ 'gaussian_kernel', [qw(d:sigma s:order d:truncate out:kernel)] ],
-    [ 'gaussian_filter_1d', [qw(in:x d:sigma s:order d:truncate i:edge d:cval out:kernel out:out)] ],
-    [ 'gaussian_filter_1d_u', [qw(in:x d:sigma s:order d:truncate i:edge d:cval in:std_dev out:kernel out:out out:out_std)] ],
-    [ 'gaussian_filter_2d', [qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)] ],
-    [ 'gaussian_filter_3d', [qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)] ],
-# END GENERATED RESAMPLE TABLE
+    [   'gaussian_filter_1d', [qw(in:x d:sigma s:order d:truncate i:edge d:cval out:kernel out:out)]
+    ],
+    [   'gaussian_filter_1d_u',
+        [   qw(in:x d:sigma s:order d:truncate i:edge d:cval in:std_dev out:kernel out:out out:out_std)
+        ]
+    ],
+    [   'gaussian_filter_2d',
+        [   qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)
+        ]
+    ],
+    [   'gaussian_filter_3d',
+        [   qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)
+        ]
+    ],
+
+    # END GENERATED RESAMPLE TABLE
 );
 my %TRIM = map { $_ => 1 } qw(out out_std coeffs h);
 
@@ -255,8 +272,8 @@ sub _rs_buffer {
 sub _make_resample {
     my ( $name, $tokens, $type ) = @_;
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
-    my $real   = $type eq 'f32' ? 'float' : 'double';
-    my $dims   = $name =~ /_3d\z/x ? 3 : 2;
+    my $real   = $type eq 'f32'    ? 'float' : 'double';
+    my $dims   = $name =~ /_3d\z/x ? 3       : 2;
     my @types  = ( _rs_types( $tokens, $real ), 'size_t*', 'detail_t' );
     my $call;
     return sub {
@@ -267,7 +284,8 @@ sub _make_resample {
             my ( $kind, $arg ) = split /:/x, $tokens->[$i];
             if ( $kind =~ /\A(?:s|i|d)\z/x ) { push @call, $_[$i]; next; }
             push @call, _rs_buffer( $kind, $arg, $_[$i], $type, $dims, \%keep );
-            push @copy, [ $kind, $arg, $_[$i] ] if $kind eq 'out' || $arg =~ /\A(?:filter|kernel)\z/x;
+            push @copy, [ $kind, $arg, $_[$i] ]
+                if $kind eq 'out' || $arg =~ /\A(?:filter|kernel)\z/x;
         }
         my $detail = Math::RiceMath::Conv::FFI::Detail->new;
         my $written;
@@ -275,7 +293,10 @@ sub _make_resample {
         _throw( $detail, $code ) if $code != 0;
         for my $row (@copy) {
             my ( undef, $arg, $list ) = @{$row};
-            my $count = $TRIM{$arg} || ( $arg eq 'kernel' && $name =~ /\Agaussian_kernel/x ) ? $written : scalar @{$list};
+            my $count
+                = $TRIM{$arg} || ( $arg eq 'kernel' && $name =~ /\Agaussian_kernel/x )
+                ? $written
+                : scalar @{$list};
             @{$list} = unpack "$SIZE{$type}[0]$count", $keep{$arg};
         }
         return $written;
