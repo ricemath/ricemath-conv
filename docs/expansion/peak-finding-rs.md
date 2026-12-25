@@ -3,7 +3,7 @@
 Module `ricemath_conv::peaks` (`src/peaks.rs`, spec `spec/peaks.yaml`, tests `tests/peaks.rs`,
 reference values `tests/data/peaks.tsv` from `tools/oracle/gen_peaks.py`). Real samples only (`f32`,
 `f64`), no allocation (the caller gives `peaks` and `work`), errors as `Error::InvalidInput { name, .. }`
-or `Error::NoValue`. Not in `capi/` or any other language yet. Units: `x` unit for positions, widths and
+or `Error::NoValue`. Also in Go (`go/peaks.go`), Ada (`ricemath_conv-peaks`), WebAssembly and JavaScript (`wasm/src/peaks.rs`) and the Excel add-in; not in `capi/` or other languages yet. Units: `x` unit for positions, widths and
 distances; `y` unit for heights and prominences; areas in `x` unit times `y` unit; resolution and
 signal-to-noise ratio have no unit. The definitions are in the module doc of `src/peaks.rs` and in
 `docs/pages/functions.md`.
@@ -55,4 +55,4 @@ limit and the half height.
   rule is not useful and the result changes in steps. Use `peak_resolution_u`, `peak_snr_u` and the area
   `_u` forms, which are linear or smooth.
 - Fitting of peak shapes: not part of this task.
-- `capi/`, WASM and other language folders: later tasks.
+- `capi/` and the other language folders: later tasks.
