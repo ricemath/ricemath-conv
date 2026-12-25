@@ -378,4 +378,217 @@ package body Ricemath_Conv.Auto is
       Corr_Batch_Complex (X, Lens, K, M, Output, Scratch, Result);
    end Correlate_Batch;
 
+   generic
+      type Sample is private;
+      type Samples is array (Natural range <>) of Sample;
+      with
+        procedure One
+          (X, K    : Samples;
+           M       : Mode;
+           Output  : in out Samples;
+           Scratch : in out Complex_Array;
+           Result  : out Size_Result);
+   procedure Axis_Run
+     (X       : Samples;
+      Rows    : Natural;
+      Cols    : Natural;
+      Axis    : Natural;
+      K       : Samples;
+      M       : Mode;
+      Output  : in out Samples;
+      Scratch : in out Complex_Array;
+      Lane    : in out Samples;
+      Result  : out Size_Result);
+
+   procedure Axis_Run
+     (X       : Samples;
+      Rows    : Natural;
+      Cols    : Natural;
+      Axis    : Natural;
+      K       : Samples;
+      M       : Mode;
+      Output  : in out Samples;
+      Scratch : in out Complex_Array;
+      Lane    : in out Samples;
+      Result  : out Size_Result)
+   is
+      N     : constant Natural := (if Axis = 0 then Rows else Cols);
+      Other : constant Natural := (if Axis = 0 then Cols else Rows);
+      Len   : Size_Result;
+      Need  : Size_Result;
+      Total : Size;
+      R     : Size_Result;
+      Overflow : constant Size_Result :=
+        (Ok      => False,
+         Failure =>
+           (Kind   => No_Value,
+            Reason => To_Text ("axis buffer length does not fit in usize")));
+   begin
+      if X'Length = 0 then
+         Result := Fail (Empty ("x"));
+         return;
+      elsif Rows = 0
+        or else Cols = 0
+        or else Size (Rows) > Size'Last / Size (Cols)
+        or else Size (Rows) * Size (Cols) /= Size (X'Length)
+      then
+         Result :=
+           Fail (Invalid ("shape", "dimensions must multiply to x.len()"));
+         return;
+      elsif Axis > 1 then
+         Result := Fail (Invalid ("axis", "must be 0 or 1"));
+         return;
+      elsif K'Length = 0 then
+         Result := Fail (Empty ("k"));
+         return;
+      elsif M = Valid and then K'Length > N then
+         Result :=
+           Fail
+             (Invalid ("k", "mode valid needs k no longer than the axis"));
+         return;
+      end if;
+      Len := Output_Len (Size (N), Size (K'Length), M);
+      if not Len.Ok then
+         Result := Len;
+         return;
+      elsif Len.Value > Size'Last / Size (Other) then
+         Result := Overflow;
+         return;
+      end if;
+      Total := Len.Value * Size (Other);
+      if Size (Output'Length) < Total then
+         Result := Fail (Too_Short ("out"));
+         return;
+      end if;
+      Need := Fft_Scratch_Len (Size (N), Size (K'Length));
+      if not Need.Ok then
+         Result := Need;
+         return;
+      elsif Size (Scratch'Length) < Need.Value then
+         Result := Fail (Too_Short ("scratch"));
+         return;
+      end if;
+      declare
+         M_Len : constant Natural := Natural (Len.Value);
+      begin
+         if Axis = 0 then
+            if Size (Lane'Length) < Size (N) + Len.Value then
+               Result := Fail (Too_Short ("lane"));
+               return;
+            end if;
+            declare
+               Inp : Samples renames Lane (Lane'First .. Lane'First + N - 1);
+               Res : Samples renames
+                 Lane (Lane'First + N .. Lane'First + N + M_Len - 1);
+            begin
+               for J in 0 .. Cols - 1 loop
+                  for I in 0 .. N - 1 loop
+                     Inp (Inp'First + I) := X (X'First + I * Cols + J);
+                  end loop;
+                  One (Inp, K, M, Res, Scratch, R);
+                  if not R.Ok then
+                     Result := R;
+                     return;
+                  end if;
+                  for I in 0 .. M_Len - 1 loop
+                     Output (Output'First + I * Cols + J) :=
+                       Res (Res'First + I);
+                  end loop;
+               end loop;
+            end;
+         else
+            for I in 0 .. Rows - 1 loop
+               One
+                 (X (X'First + I * N .. X'First + (I + 1) * N - 1),
+                  K,
+                  M,
+                  Output
+                    (Output'First + I * M_Len ..
+                     Output'First + (I + 1) * M_Len - 1),
+                  Scratch,
+                  R);
+               if not R.Ok then
+                  Result := R;
+                  return;
+               end if;
+            end loop;
+         end if;
+      end;
+      Result := (Ok => True, Value => Total);
+   end Axis_Run;
+
+   procedure Conv_Axis_Real is new Axis_Run (Real, Real_Array, Convolve_Auto);
+
+   procedure Conv_Axis_Complex is new
+     Axis_Run (Complex, Complex_Array, Convolve_Auto);
+
+   procedure Corr_Axis_Real is new Axis_Run (Real, Real_Array, Correlate_Auto);
+
+   procedure Corr_Axis_Complex is new
+     Axis_Run (Complex, Complex_Array, Correlate_Auto);
+
+   procedure Convolve_Axis
+     (X       : RT.Real_Array;
+      Rows    : Natural;
+      Cols    : Natural;
+      Axis    : Natural;
+      K       : RT.Real_Array;
+      M       : Mode;
+      Output  : in out RT.Real_Array;
+      Scratch : in out RT.Complex_Array;
+      Lane    : in out RT.Real_Array;
+      Result  : out Modes.Size_Result) is
+   begin
+      Conv_Axis_Real
+        (X, Rows, Cols, Axis, K, M, Output, Scratch, Lane, Result);
+   end Convolve_Axis;
+
+   procedure Convolve_Axis
+     (X       : RT.Complex_Array;
+      Rows    : Natural;
+      Cols    : Natural;
+      Axis    : Natural;
+      K       : RT.Complex_Array;
+      M       : Mode;
+      Output  : in out RT.Complex_Array;
+      Scratch : in out RT.Complex_Array;
+      Lane    : in out RT.Complex_Array;
+      Result  : out Modes.Size_Result) is
+   begin
+      Conv_Axis_Complex
+        (X, Rows, Cols, Axis, K, M, Output, Scratch, Lane, Result);
+   end Convolve_Axis;
+
+   procedure Correlate_Axis
+     (X       : RT.Real_Array;
+      Rows    : Natural;
+      Cols    : Natural;
+      Axis    : Natural;
+      K       : RT.Real_Array;
+      M       : Mode;
+      Output  : in out RT.Real_Array;
+      Scratch : in out RT.Complex_Array;
+      Lane    : in out RT.Real_Array;
+      Result  : out Modes.Size_Result) is
+   begin
+      Corr_Axis_Real
+        (X, Rows, Cols, Axis, K, M, Output, Scratch, Lane, Result);
+   end Correlate_Axis;
+
+   procedure Correlate_Axis
+     (X       : RT.Complex_Array;
+      Rows    : Natural;
+      Cols    : Natural;
+      Axis    : Natural;
+      K       : RT.Complex_Array;
+      M       : Mode;
+      Output  : in out RT.Complex_Array;
+      Scratch : in out RT.Complex_Array;
+      Lane    : in out RT.Complex_Array;
+      Result  : out Modes.Size_Result) is
+   begin
+      Corr_Axis_Complex
+        (X, Rows, Cols, Axis, K, M, Output, Scratch, Lane, Result);
+   end Correlate_Axis;
+
 end Ricemath_Conv.Auto;
