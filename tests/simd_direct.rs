@@ -92,13 +92,13 @@ macro_rules! non_finite {
         #[test]
         fn $name() {
             for special in [<$t>::NAN, <$t>::INFINITY, <$t>::NEG_INFINITY] {
-                let mut x: Vec<$t> = (0..60).map(|i| 0.25 + i as $t).collect();
-                let mut k: Vec<$t> = (0..20).map(|i| 1.5 - i as $t).collect();
+                let mut x: Vec<$t> = (0..60_u8).map(|i| 0.25 + <$t>::from(i)).collect();
+                let mut k: Vec<$t> = (0..20_u8).map(|i| 1.5 - <$t>::from(i)).collect();
                 x[30] = special;
                 k[7] = special;
                 for correlation in [false, true] {
                     let want = reference(&x, &k, Mode::Full, correlation);
-                    let mut got = vec![0.0 as $t; want.len()];
+                    let mut got = vec![<$t>::default(); want.len()];
                     let run = if correlation { correlate } else { convolve };
                     assert_eq!(run(&x, &k, Mode::Full, &mut got), Ok(want.len()));
                     for (a, b) in want.iter().zip(&got) {

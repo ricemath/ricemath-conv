@@ -9,6 +9,12 @@ pub(super) fn block16_f64(sums: &mut [f64; 16], w: &[f64], k: &[f64], rev: bool)
     if w.len() < k.len() + 15 {
         return false;
     }
+    // SAFETY: NEON is enabled in the build configuration, the only requirement of the kernel.
+    unsafe { kernel_f64(sums, w, k, rev) }
+}
+
+#[target_feature(enable = "neon")]
+fn kernel_f64(sums: &mut [f64; 16], w: &[f64], k: &[f64], rev: bool) -> bool {
     let nk = k.len();
     let z = vdupq_n_f64(0.0);
     let mut s = [z; 8];
@@ -47,6 +53,12 @@ pub(super) fn block16_f32(sums: &mut [f32; 16], w: &[f32], k: &[f32], rev: bool)
     if w.len() < k.len() + 15 {
         return false;
     }
+    // SAFETY: NEON is enabled in the build configuration, the only requirement of the kernel.
+    unsafe { kernel_f32(sums, w, k, rev) }
+}
+
+#[target_feature(enable = "neon")]
+fn kernel_f32(sums: &mut [f32; 16], w: &[f32], k: &[f32], rev: bool) -> bool {
     let nk = k.len();
     let z = vdupq_n_f32(0.0);
     let mut s = [z; 4];
