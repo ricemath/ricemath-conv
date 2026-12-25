@@ -623,11 +623,13 @@ def measure_typed(name: str, suffix: str) -> str:
     cls = "mxSINGLE_CLASS" if suffix else "mxDOUBLE_CLASS"
     head = (f"static mxArray *vector_{name}{suffix}(const mxArray **a, "
             "RmConvErrorDetail *failure) {\n")
-    fail = ("    if (code != 0) {\n        *failure = detail;\n" + release.replace("    m", "        m")
+    fail = ("    if (code != 0) {\n        *failure = detail;\n"
+            + release.replace("    m", "        m")
             + "        return mxCreateDoubleMatrix(0, 0, mxREAL);\n    }")
     if name == "find_peaks":
         lines += ["    if (nlimits != 5) {",
-                  '        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "limits needs 5 values");',
+                  ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                   '"limits needs 5 values");'),
                   "    }", "    size_t nwork = 0;",
                   f"    (void)rm_conv_find_peaks_work_len{suffix}(nx, &nwork, &detail);",
                   f"    {real} *unused = NULL; (void)unused;",
@@ -639,8 +641,10 @@ def measure_typed(name: str, suffix: str) -> str:
                   (f"        code = rm_conv_find_peaks{suffix}(x, nx, y, ny, limits, peaks, 512, "
                    "work, nwork, &written, &detail);"),
                   "    }",
-                  "    mxFree(work);", *fail.replace("    }", "        mxFree(peaks);\n    }").split("\n"),
-                  f"    mxArray *result = mxCreateNumericMatrix((mwSize)written, 10, {cls}, mxREAL);",
+                  "    mxFree(work);",
+                  *fail.replace("    }", "        mxFree(peaks);\n    }").split("\n"),
+                  (f"    mxArray *result = mxCreateNumericMatrix("
+                   f"(mwSize)written, 10, {cls}, mxREAL);"),
                   f"    {real} *out = mxGetData(result);"]
         for k, part in enumerate(("index", "position", "height", "fit_height", "prominence",
                                   "left_base", "right_base", "width", "left_x", "right_x")):
@@ -720,7 +724,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             files[f"+ricemath/+conv/{name}.m"] = wrapper
             entries.append(f'    {{"{name}", {count}, NULL, vector_{name}_dispatch}},\n')
             continue
-        if name.startswith(("baseline_", "find_peaks", "peak_", "noise_std")) and name not in RESAMPLE:
+        prefixes = ("baseline_", "find_peaks", "peak_", "noise_std")
+        if name.startswith(prefixes) and name not in RESAMPLE:
             skipped.append(name)  # no MATLAB adapter
             continue
         if name in RESAMPLE:

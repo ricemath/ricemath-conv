@@ -42,7 +42,7 @@ def declaration(ctype: str, name: str, *, ptr: bool, many: bool) -> tuple[str, s
         return kind, name if name in SCALARS else f"{name}(*)"
     base = FTYPES[ctype]
     if ptr:
-        return base, f"{name}(*)" if many and name == "out_std" or name not in SCALARS else name
+        return base, f"{name}(*)" if (many and name == "out_std") or name not in SCALARS else name
     return f"{base}, value", name
 
 
@@ -59,13 +59,18 @@ def interfaces() -> str:
             words = re.sub(r"\bconst\b|\*", "", raw).split()
             params.append((words[0], words[-1], "*" in raw))
         names = textwrap.fill(
-            ", ".join(p[1] for p in params), 70, subsequent_indent="        ", break_long_words=False
+            ", ".join(p[1] for p in params),
+            70,
+            subsequent_indent="        ",
+            break_long_words=False,
         ).replace("\n", " &\n")
-        out.extend((f'    function {name}({names}) &\n        bind(C, name="{name}") result(status)\n',
+        out.extend((f'    function {name}({names}) &\n'
+                    f'        bind(C, name="{name}") result(status)\n',
                     "      import\n"))
         groups: dict[str, list[str]] = {}
         for ctype, pname, ptr in params:
-            kind, label = declaration(ctype, pname, ptr=ptr, many=name.startswith("rm_conv_baseline_blank_u"))
+            many = name.startswith("rm_conv_baseline_blank_u")
+            kind, label = declaration(ctype, pname, ptr=ptr, many=many)
             groups.setdefault(kind, []).append(label)
         out.extend(f"      {kind} :: {', '.join(v)}\n" for kind, v in groups.items())
         out.append("      integer(c_int32_t) :: status\n    end function\n")
