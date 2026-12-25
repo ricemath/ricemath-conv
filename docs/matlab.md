@@ -1928,7 +1928,7 @@ Printed:
 
 ### baseline_asls_work_len
 
-- **In plain words:** Tells you how many `f64` work values `baseline_asls` needs for a curve of `n` samples.
+- **In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
 
 - **Call:** `ricemath.conv.baseline_asls_work_len(n)`
 
@@ -1955,7 +1955,7 @@ Printed:
 
 ### baseline_two_ranges
 
-- **In plain words:** Fits a straight line through two quiet parts of a curve and subtracts it.
+- **In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
 
 - **Call:** `ricemath.conv.baseline_two_ranges(x, y, left, right)`
 
@@ -1988,7 +1988,7 @@ Printed:
 
 ### baseline_polynomial
 
-- **In plain words:** Fits a polynomial to a curve, with clipping rounds that ignore peaks, and subtracts it.
+- **In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
 
 - **Call:** `ricemath.conv.baseline_polynomial(x, y, degree, clips)`
 
@@ -2021,7 +2021,7 @@ Printed:
 
 ### baseline_asls
 
-- **In plain words:** Finds a smooth baseline under peaks with asymmetric least squares, and subtracts it.
+- **In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
 
 - **Call:** `ricemath.conv.baseline_asls(y, lambda, p, max_iter, tol)`
 
@@ -2053,7 +2053,7 @@ Printed:
 
 ### baseline_blank
 
-- **In plain words:** Subtracts a scaled blank measurement from a curve.
+- **In plain words:** Subtracts a curve measured without the sample, times a scale factor.
 
 - **Call:** `ricemath.conv.baseline_blank(y, blank, scale)`
 
@@ -2083,7 +2083,7 @@ Printed:
 
 ### baseline_blank_u
 
-- **In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each output.
+- **In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
 
 - **Call:** `ricemath.conv.baseline_blank_u(y, blank, scale, std_y, std_blank)`
 
@@ -2115,7 +2115,7 @@ Printed:
 
 ### find_peaks_work_len
 
-- **In plain words:** Tells you how many work values `find_peaks` needs for a curve of `n` samples.
+- **In plain words:** Tells you how many `usize` work values `find_peaks` needs.
 
 - **Call:** `ricemath.conv.find_peaks_work_len(n)`
 
@@ -2142,7 +2142,7 @@ Printed:
 
 ### find_peaks
 
-- **In plain words:** Finds the peaks of a curve and measures each one.
+- **In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
 
 - **Call:** `ricemath.conv.find_peaks(x, y, limits)`
 
@@ -2174,7 +2174,7 @@ Printed:
 
 ### peak_area
 
-- **In plain words:** Gives the area of a curve between two positions.
+- **In plain words:** Gives the area under the curve between two axis values.
 
 - **Call:** `ricemath.conv.peak_area(x, y, lo, hi)`
 
@@ -2206,7 +2206,7 @@ Printed:
 
 ### peak_area_baseline
 
-- **In plain words:** Gives the area of a curve above the straight line between its values at two positions.
+- **In plain words:** Gives the area of a peak above the straight line between its two limits.
 
 - **Call:** `ricemath.conv.peak_area_baseline(x, y, lo, hi)`
 
@@ -2306,7 +2306,7 @@ Printed:
 
 ### peak_resolution
 
-- **In plain words:** Tells how well two peaks are apart from each other.
+- **In plain words:** Tells how well two neighbour peaks are separated.
 
 - **Call:** `ricemath.conv.peak_resolution(first, second)`
 
@@ -2336,7 +2336,7 @@ Printed:
 
 ### peak_resolution_u
 
-- **In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of the number.
+- **In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
 
 - **Call:** `ricemath.conv.peak_resolution_u(first, second, std_position, std_width)`
 
@@ -2369,7 +2369,7 @@ Printed:
 
 ### noise_std
 
-- **In plain words:** Gives the standard deviation of a curve that has no peak.
+- **In plain words:** Measures the noise of a stretch of the curve that holds no peak.
 
 - **Call:** `ricemath.conv.noise_std(y)`
 
@@ -2396,7 +2396,7 @@ Printed:
 
 ### peak_snr
 
-- **In plain words:** Gives the prominence of a peak divided by the noise.
+- **In plain words:** Gives the signal-to-noise ratio of a peak.
 
 - **Call:** `ricemath.conv.peak_snr(peak, noise)`
 
