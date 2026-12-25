@@ -2212,7 +2212,8 @@ console.log(JSON.stringify(Array.from(r, (v) => Math.round(v * 1e6) / 1e6)));
 
 ### `baselineTwoRanges`
 
-- **In plain words:** Draws a straight baseline through the mean of two quiet ranges of a curve and subtracts it.
+**In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
 - **Call:** `m.f64.baselineTwoRanges(x, y, left, right)`. TypeScript: `baselineTwoRanges(x: Samples, y: Samples, left: Samples, right: Samples): BaselineResult`
 - **Inputs:** `x` and `y` are lists of equal length, finite, with `x` rising. `left` and `right` are `[from, to]` pairs in the unit of `x`; each must cover at least one sample.
 - **Result:** `{ baseline, corrected }`, two lists with the length of `y` in the unit of `y`. `corrected` is `y` minus `baseline`.
@@ -2234,7 +2235,8 @@ console.log(JSON.stringify(Array.from(r.corrected, (v) => Math.round(v * 1e6) / 
 
 ### `baselinePolynomial`
 
-- **In plain words:** Fits a polynomial baseline that ignores the peaks and subtracts it.
+**In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
 - **Call:** `m.f64.baselinePolynomial(x, y, degree, clips)`. TypeScript: `baselinePolynomial(x: Samples, y: Samples, degree: number, clips: number): BaselineResult`
 - **Inputs:** `x` and `y` as in `baselineTwoRanges`. `degree` is a whole number from 0 up (no unit). `clips` is the number of clipping passes, a whole number of 1 or more.
 - **Result:** `{ baseline, corrected }` as in `baselineTwoRanges`.
@@ -2256,7 +2258,8 @@ console.log(JSON.stringify(Array.from(r.baseline, (v) => Math.round(v * 1e6) / 1
 
 ### `baselineAslsWorkLen`
 
-- **In plain words:** Tells you how many work values `baselineAsls` uses for a curve of `n` samples.
+**In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
 - **Call:** `m.f64.baselineAslsWorkLen(n)`. TypeScript: `baselineAslsWorkLen(n: number): number`
 - **Inputs:** `n` is the number of samples, a whole number of 0 or more.
 - **Result:** `number`. Six values for each sample.
