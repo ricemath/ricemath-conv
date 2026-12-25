@@ -27,6 +27,9 @@ MODULES = [
     "baseline",
     "peaks",
     "auto",
+    "exact",
+    "lcurve",
+    "volume",
 ]
 KEYS = [
     "name",
@@ -81,7 +84,9 @@ class Specs:
         self.fixture_functions: set[str] = set()
 
     def fixture(self, where: pathlib.Path, value: str, listed: list[str]) -> None:
-        """Check the fixture key of a spec."""
+        """Check the fixture key of a spec; `none` means a spec with no fixture rows."""
+        if value.strip() == "none":
+            return
         parts = value.split()
         if len(parts) != len(("file", "key")):
             self.errors.append(f"{where}: fixture must be '<file> <key>'")
