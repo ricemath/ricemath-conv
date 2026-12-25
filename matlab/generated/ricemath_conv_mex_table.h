@@ -3063,7 +3063,7 @@ static mxArray *vector_kaiser_lowpass(const mxArray **a, RmConvErrorDetail *fail
     const size_t up = (size_t)scalar(a[0], true);
     const size_t down = (size_t)scalar(a[1], true);
     const size_t half_width = (size_t)scalar(a[2], true);
-    const double beta = (double)real_scalar(a[3]);
+    const double beta = real_scalar(a[3]);
     RmConvErrorDetail detail = {0};
     size_t written = 0;
     size_t nh = 0;
@@ -3251,7 +3251,7 @@ static mxArray *vector_resample_poly_kaiser(const mxArray **a, RmConvErrorDetail
     const size_t up = (size_t)scalar(a[1], true);
     const size_t down = (size_t)scalar(a[2], true);
     const size_t half_width = (size_t)scalar(a[3], true);
-    const double beta = (double)real_scalar(a[4]);
+    const double beta = real_scalar(a[4]);
     RmConvErrorDetail detail = {0};
     size_t written = 0;
     size_t nout = 0;
@@ -3488,8 +3488,8 @@ static mxArray *vector_savgol_filter_work_len_dispatch(const mxArray **a, bool s
                   : vector_savgol_filter_work_len(a, failure);
 }
 static mxArray *vector_gaussian_kernel_len(const mxArray **a, RmConvErrorDetail *failure) {
-    const double sigma = (double)real_scalar(a[0]);
-    const double truncate = (double)real_scalar(a[1]);
+    const double sigma = real_scalar(a[0]);
+    const double truncate = real_scalar(a[1]);
     RmConvErrorDetail detail = {0};
     size_t value = 0;
     (void)rm_conv_gaussian_kernel_len(sigma, truncate, &value, &detail);
@@ -3519,7 +3519,7 @@ static mxArray *vector_savgol_coeffs(const mxArray **a, RmConvErrorDetail *failu
     const size_t window = (size_t)scalar(a[0], true);
     const size_t degree = (size_t)scalar(a[1], true);
     const size_t deriv = (size_t)scalar(a[2], true);
-    const double delta = (double)real_scalar(a[3]);
+    const double delta = real_scalar(a[3]);
     RmConvErrorDetail detail = {0};
     size_t written = 0;
     size_t nwork = 0;
@@ -3571,9 +3571,9 @@ static mxArray *vector_savgol_filter(const mxArray **a, RmConvErrorDetail *failu
     const size_t window = (size_t)scalar(a[1], true);
     const size_t degree = (size_t)scalar(a[2], true);
     const size_t deriv = (size_t)scalar(a[3], true);
-    const double delta = (double)real_scalar(a[4]);
+    const double delta = real_scalar(a[4]);
     const int32_t edge = (int32_t)scalar(a[5], false);
-    const double cval = (double)real_scalar(a[6]);
+    const double cval = real_scalar(a[6]);
     RmConvErrorDetail detail = {0};
     size_t written = 0;
     size_t nwork = 0;
@@ -3633,9 +3633,9 @@ static mxArray *vector_savgol_filter_u(const mxArray **a, RmConvErrorDetail *fai
     const size_t window = (size_t)scalar(a[1], true);
     const size_t degree = (size_t)scalar(a[2], true);
     const size_t deriv = (size_t)scalar(a[3], true);
-    const double delta = (double)real_scalar(a[4]);
+    const double delta = real_scalar(a[4]);
     const int32_t edge = (int32_t)scalar(a[5], false);
-    const double cval = (double)real_scalar(a[6]);
+    const double cval = real_scalar(a[6]);
     double *std_dev = input(a[7], false, false);
     const size_t nstd_dev = mxGetNumberOfElements(a[7]);
     RmConvErrorDetail detail = {0};
@@ -3714,9 +3714,9 @@ static mxArray *vector_savgol_filter_u_dispatch(const mxArray **a, bool single, 
                   : vector_savgol_filter_u(a, failure);
 }
 static mxArray *vector_gaussian_kernel(const mxArray **a, RmConvErrorDetail *failure) {
-    const double sigma = (double)real_scalar(a[0]);
+    const double sigma = real_scalar(a[0]);
     const size_t order = (size_t)scalar(a[1], true);
-    const double truncate = (double)real_scalar(a[2]);
+    const double truncate = real_scalar(a[2]);
     RmConvErrorDetail detail = {0};
     size_t written = 0;
     size_t nkernel = 0;
@@ -3760,11 +3760,11 @@ static mxArray *vector_gaussian_kernel_dispatch(const mxArray **a, bool single, 
 static mxArray *vector_gaussian_filter_1d(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
-    const double sigma = (double)real_scalar(a[1]);
+    const double sigma = real_scalar(a[1]);
     const size_t order = (size_t)scalar(a[2], true);
-    const double truncate = (double)real_scalar(a[3]);
+    const double truncate = real_scalar(a[3]);
     const int32_t edge = (int32_t)scalar(a[4], false);
-    const double cval = (double)real_scalar(a[5]);
+    const double cval = real_scalar(a[5]);
     RmConvErrorDetail detail = {0};
     size_t written = 0;
     size_t nkernel = 0;
@@ -3820,11 +3820,11 @@ static mxArray *vector_gaussian_filter_1d_dispatch(const mxArray **a, bool singl
 static mxArray *vector_gaussian_filter_1d_u(const mxArray **a, RmConvErrorDetail *failure) {
     double *x = input(a[0], false, false);
     const size_t nx = mxGetNumberOfElements(a[0]);
-    const double sigma = (double)real_scalar(a[1]);
+    const double sigma = real_scalar(a[1]);
     const size_t order = (size_t)scalar(a[2], true);
-    const double truncate = (double)real_scalar(a[3]);
+    const double truncate = real_scalar(a[3]);
     const int32_t edge = (int32_t)scalar(a[4], false);
-    const double cval = (double)real_scalar(a[5]);
+    const double cval = real_scalar(a[5]);
     double *std_dev = input(a[6], false, false);
     const size_t nstd_dev = mxGetNumberOfElements(a[6]);
     RmConvErrorDetail detail = {0};
@@ -3910,9 +3910,9 @@ static mxArray *vector_gaussian_filter_2d(const mxArray **a, RmConvErrorDetail *
     const size_t nsigma = mxGetNumberOfElements(a[2]);
     size_t *order = input(a[3], false, true);
     const size_t norder = mxGetNumberOfElements(a[3]);
-    const double truncate = (double)real_scalar(a[4]);
+    const double truncate = real_scalar(a[4]);
     const int32_t edge = (int32_t)scalar(a[5], false);
-    const double cval = (double)real_scalar(a[6]);
+    const double cval = real_scalar(a[6]);
     RmConvErrorDetail detail = {0};
     size_t written = 0;
     if (nshape != 2 || nsigma != 2 || norder != 2) {
@@ -4008,9 +4008,9 @@ static mxArray *vector_gaussian_filter_3d(const mxArray **a, RmConvErrorDetail *
     const size_t nsigma = mxGetNumberOfElements(a[2]);
     size_t *order = input(a[3], false, true);
     const size_t norder = mxGetNumberOfElements(a[3]);
-    const double truncate = (double)real_scalar(a[4]);
+    const double truncate = real_scalar(a[4]);
     const int32_t edge = (int32_t)scalar(a[5], false);
-    const double cval = (double)real_scalar(a[6]);
+    const double cval = real_scalar(a[6]);
     RmConvErrorDetail detail = {0};
     size_t written = 0;
     if (nshape != 3 || nsigma != 3 || norder != 3) {

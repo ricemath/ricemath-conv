@@ -399,7 +399,7 @@ INPUT_LINES = {
           "    const size_t n{arg} = mxGetNumberOfElements(a[{i}]);"),
     "S": ("    const size_t {arg} = (size_t)scalar(a[{i}], true);",),
     "E": ("    const int32_t {arg} = (int32_t)scalar(a[{i}], false);",),
-    "D": ("    const {real} {arg} = ({real})real_scalar(a[{i}]);",),
+    "D": ("    const {real} {arg} = {cast}real_scalar(a[{i}]);",),
 }
 
 
@@ -408,9 +408,10 @@ def input_lines(
 ) -> tuple[list[str], list[str]]:
     """Render the argument conversions and name the buffers to free."""
     lines, free = [], []
+    cast = "" if real == "double" else f"({real})"
     for i, (kind, arg) in enumerate(inputs):
         templates = INPUT_LINES.get(kind, INPUT_LINES["D"])
-        lines += [t.format(real=real, arg=arg, i=i, single=single) for t in templates]
+        lines += [t.format(real=real, arg=arg, i=i, single=single, cast=cast) for t in templates]
         if kind in {"V", "I"}:
             free.append(arg)
     return lines, free
