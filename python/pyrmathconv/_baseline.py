@@ -9,9 +9,8 @@ import inspect
 import math
 from typing import TYPE_CHECKING, Any
 
-from pyrmathconv import _native
+from pyrmathconv import _native, _signal
 from pyrmathconv._errors import check
-from pyrmathconv import _signal
 from pyrmathconv._signal import _o, _sample, _z
 
 if TYPE_CHECKING:
