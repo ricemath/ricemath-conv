@@ -78,9 +78,9 @@ static int pt_close(const XLOPER12 *got, const char *want_text, size_t offset, d
     free(want); return ok;
 }
 static int pt_split(char *line, char **f) {
-    size_t n = 0; f[n++] = line;
+    size_t n = 0; f[n++] = line; line[strcspn(line, "\r\n")] = '\0';
     for (char *p = line; *p != '\0' && n < 9; ++p) {
-        if (*p == '\t') { *p = '\0'; f[n++] = p + 1; } else if (*p == '\n' || *p == '\r') { *p = '\0'; }
+        if (*p == '\t') { *p = '\0'; f[n++] = p + 1; }
     }
     return n == 9 ? 0 : 1;
 }
