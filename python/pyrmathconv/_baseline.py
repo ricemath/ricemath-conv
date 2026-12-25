@@ -37,8 +37,8 @@ Peak = dataclasses.make_dataclass(
     "Peak",
     [(name, int if kind == "i" else float) for name, kind in _PEAK_TABLE],
     frozen=True,
+    namespace={"__doc__": "One peak: positions and widths in x units, heights in y units, indices in samples."},
 )
-Peak.__doc__ = "One peak: positions and widths in x units, heights in y units, indices in samples."
 _PEAK_FIELDS = tuple(name for name, _ in _PEAK_TABLE)
 
 
