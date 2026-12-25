@@ -293,7 +293,23 @@ gnatformat --check -P ada/ricemath_conv.gpr
 gnatformat --check -P ada/tests/format_tests.gpr
 
 step "Ada: gnatcheck"
-gnatcheck -q -P ada/ricemath_conv.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+# Findings go to the object folder; remove an old file so that no earlier finding is printed.
+GNATCHECK_OUT="$ADA_OBJ/lib/gnatcheck.out"
+rm -f "$GNATCHECK_OUT"
+if ! gnatcheck_text=$(gnatcheck -q -P ada/ricemath_conv.gpr -rules -from="$PWD/ada/gnatcheck.rules" 2>&1); then
+  printf 'gate: gnatcheck reported a failure; findings are read from %s\n' "$GNATCHECK_OUT" >&2
+  findings=""
+  if [ -f "$GNATCHECK_OUT" ]; then
+    findings=$(grep -E '[^[:space:]]+:[0-9]+:[0-9]+' "$GNATCHECK_OUT" || true)
+  fi
+  if [ -n "$findings" ]; then
+    printf '%s\n' "$findings" >&2
+  else
+    printf 'gate: no finding with file, line and column in %s (missing or empty)\n' "$GNATCHECK_OUT" >&2
+    printf 'gate: gnatcheck output follows\n%s\n' "$gnatcheck_text" >&2
+  fi
+  fail "gnatcheck found rule violations (see the findings above)"
+fi
 
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 gnatprove -P ada/ricemath_conv.gpr --level=2 --report=all -j2 --warnings=error
