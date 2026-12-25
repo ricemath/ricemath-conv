@@ -996,6 +996,69 @@ The table of all C arguments is in [cobol.md](https://github.com/ricemath/ricema
 
 **It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
 
+<!-- resampling-and-smoothing -->
+
+## Resampling and smoothing
+
+Every function below is in the C header and in `cobol/copy/RMCONV-CALLS.cpy` (one paragraph for each; set the `RM-` arguments of `cobol/copy/RMCONV-ARGS.cpy` first, then `PERFORM` it).
+The `_f32` names take and give `float`; the others take `double`.
+Sizes and counts are whole numbers of samples. Samples have the unit of your signal; `up`, `down`, `half_width`, `window`, `degree` and `deriv` have no unit; `delta` is the sample spacing; `sigma` is in samples; `beta` and `truncate` have no unit.
+Edge rule `edge`: 0 reflect, 1 nearest, 2 constant, 3 periodic, 4 polynomial (`savgol_filter` only).
+**Result:** the status (0 is success) and, through `written` or `out`, the number of samples written.
+**It fails when:** an argument is not valid (for example `up` or `down` is 0, a length is 0, or a buffer is too short). The status is not 0, `written` is not changed, and the detail names the argument; `rm_conv_error_kind` gives the kind.
+Length helpers (`*_len`, `*_work_len`) tell you how large to make each buffer.
+
+| C name | Paragraph | Purpose | Arguments (C order) |
+|---|---|---|---|
+| `rm_conv_upfirdn_len` | `rm-conv-upfirdn-len` | Core `upfirdn_len` length helper | nx, nh, up, down, out, detail |
+| `rm_conv_upfirdn_len_f32` | `rm-conv-upfirdn-len-f32` | Core `upfirdn_len` length helper | nx, nh, up, down, out, detail |
+| `rm_conv_resample_poly_len` | `rm-conv-resample-poly-len` | Core `resample_poly_len` length helper | nx, up, down, out, detail |
+| `rm_conv_resample_poly_len_f32` | `rm-conv-resample-poly-len-f32` | Core `resample_poly_len` length helper | nx, up, down, out, detail |
+| `rm_conv_kaiser_filter_len` | `rm-conv-kaiser-filter-len` | Core `kaiser_filter_len` length helper | up, down, half_width, out, detail |
+| `rm_conv_kaiser_filter_len_f32` | `rm-conv-kaiser-filter-len-f32` | Core `kaiser_filter_len` length helper | up, down, half_width, out, detail |
+| `rm_conv_upfirdn` | `rm-conv-upfirdn` | Core `upfirdn`; returns the written sample count | x, nx, h, nh, up, down, out, nout, written, detail |
+| `rm_conv_upfirdn_f32` | `rm-conv-upfirdn-f32` | Core `upfirdn`; returns the written sample count | x, nx, h, nh, up, down, out, nout, written, detail |
+| `rm_conv_upfirdn_u` | `rm-conv-upfirdn-u` | Core `upfirdn_u`; independent standard uncertainties in sample units | x, nx, h, nh, up, down, std_dev, nstd_dev, out, nout, out_std, nout_std, written, detail |
+| `rm_conv_upfirdn_u_f32` | `rm-conv-upfirdn-u-f32` | Core `upfirdn_u`; independent standard uncertainties in sample units | x, nx, h, nh, up, down, std_dev, nstd_dev, out, nout, out_std, nout_std, written, detail |
+| `rm_conv_kaiser_lowpass` | `rm-conv-kaiser-lowpass` | Core `kaiser_lowpass`; returns the written filter length | up, down, half_width, beta, h, nh, written, detail |
+| `rm_conv_kaiser_lowpass_f32` | `rm-conv-kaiser-lowpass-f32` | Core `kaiser_lowpass`; returns the written filter length | up, down, half_width, beta, h, nh, written, detail |
+| `rm_conv_resample_poly` | `rm-conv-resample-poly` | Core `resample_poly`; returns the written sample count | x, nx, up, down, h, nh, out, nout, written, detail |
+| `rm_conv_resample_poly_f32` | `rm-conv-resample-poly-f32` | Core `resample_poly`; returns the written sample count | x, nx, up, down, h, nh, out, nout, written, detail |
+| `rm_conv_resample_poly_u` | `rm-conv-resample-poly-u` | Core `resample_poly_u`; independent standard uncertainties in sample units | x, nx, up, down, h, nh, std_dev, nstd_dev, out, nout, out_std, nout_std, written, detail |
+| `rm_conv_resample_poly_u_f32` | `rm-conv-resample-poly-u-f32` | Core `resample_poly_u`; independent standard uncertainties in sample units | x, nx, up, down, h, nh, std_dev, nstd_dev, out, nout, out_std, nout_std, written, detail |
+| `rm_conv_resample_poly_kaiser` | `rm-conv-resample-poly-kaiser` | Core `resample_poly_kaiser`; the filter buffer receives the designed filter | x, nx, up, down, half_width, beta, out, nout, filter, nfilter, written, detail |
+| `rm_conv_resample_poly_kaiser_f32` | `rm-conv-resample-poly-kaiser-f32` | Core `resample_poly_kaiser`; the filter buffer receives the designed filter | x, nx, up, down, half_width, beta, out, nout, filter, nfilter, written, detail |
+| `rm_conv_resample_fourier` | `rm-conv-resample-fourier` | Core `resample_fourier`; returns the written sample count | x, nx, out, nout, written, detail |
+| `rm_conv_resample_fourier_f32` | `rm-conv-resample-fourier-f32` | Core `resample_fourier`; returns the written sample count | x, nx, out, nout, written, detail |
+| `rm_conv_resample_fourier_u` | `rm-conv-resample-fourier-u` | Core `resample_fourier_u`; independent standard uncertainties in sample units | x, nx, std_dev, nstd_dev, out, nout, out_std, nout_std, written, detail |
+| `rm_conv_resample_fourier_u_f32` | `rm-conv-resample-fourier-u-f32` | Core `resample_fourier_u`; independent standard uncertainties in sample units | x, nx, std_dev, nstd_dev, out, nout, out_std, nout_std, written, detail |
+| `rm_conv_savgol_coeffs_work_len` | `rm-conv-savgol-coeffs-work-len` | Core `savgol_coeffs_work_len` length helper, in `double` words | window, degree, out, detail |
+| `rm_conv_savgol_coeffs_work_len_f32` | `rm-conv-savgol-coeffs-work-len-f32` | Core `savgol_coeffs_work_len` length helper, in `double` words | window, degree, out, detail |
+| `rm_conv_savgol_filter_work_len` | `rm-conv-savgol-filter-work-len` | Core `savgol_filter_work_len` length helper, in `double` words | window, degree, out, detail |
+| `rm_conv_savgol_filter_work_len_f32` | `rm-conv-savgol-filter-work-len-f32` | Core `savgol_filter_work_len` length helper, in `double` words | window, degree, out, detail |
+| `rm_conv_gaussian_kernel_len` | `rm-conv-gaussian-kernel-len` | Core `gaussian_kernel_len` length helper | sigma, truncate, out, detail |
+| `rm_conv_gaussian_kernel_len_f32` | `rm-conv-gaussian-kernel-len-f32` | Core `gaussian_kernel_len` length helper | sigma, truncate, out, detail |
+| `rm_conv_savgol_coeffs` | `rm-conv-savgol-coeffs` | Core `savgol_coeffs`; the work buffer holds `double` values; returns the written count | window, degree, deriv, delta, coeffs, ncoeffs, work, nwork, written, detail |
+| `rm_conv_savgol_coeffs_f32` | `rm-conv-savgol-coeffs-f32` | Core `savgol_coeffs`; the work buffer holds `double` values; returns the written count | window, degree, deriv, delta, coeffs, ncoeffs, work, nwork, written, detail |
+| `rm_conv_savgol_filter` | `rm-conv-savgol-filter` | Core `savgol_filter`; edge 0..4 is reflect, nearest, constant, periodic, polynomial; the work buffer holds `double` values | x, nx, window, degree, deriv, delta, edge, cval, out, nout, work, nwork, written, detail |
+| `rm_conv_savgol_filter_f32` | `rm-conv-savgol-filter-f32` | Core `savgol_filter`; edge 0..4 is reflect, nearest, constant, periodic, polynomial; the work buffer holds `double` values | x, nx, window, degree, deriv, delta, edge, cval, out, nout, work, nwork, written, detail |
+| `rm_conv_savgol_filter_u` | `rm-conv-savgol-filter-u` | Core `savgol_filter_u`; independent standard uncertainties in sample units | x, nx, window, degree, deriv, delta, edge, cval, std_dev, nstd_dev, out, nout, out_std, nout_std, work, nwork, written, detail |
+| `rm_conv_savgol_filter_u_f32` | `rm-conv-savgol-filter-u-f32` | Core `savgol_filter_u`; independent standard uncertainties in sample units | x, nx, window, degree, deriv, delta, edge, cval, std_dev, nstd_dev, out, nout, out_std, nout_std, work, nwork, written, detail |
+| `rm_conv_gaussian_kernel` | `rm-conv-gaussian-kernel` | Core `gaussian_kernel`; returns the written kernel length | sigma, order, truncate, kernel, nkernel, written, detail |
+| `rm_conv_gaussian_kernel_f32` | `rm-conv-gaussian-kernel-f32` | Core `gaussian_kernel`; returns the written kernel length | sigma, order, truncate, kernel, nkernel, written, detail |
+| `rm_conv_gaussian_filter_1d` | `rm-conv-gaussian-filter-1d` | Core `gaussian_filter_1d`; edge 0..3 is reflect, nearest, constant, periodic | x, nx, sigma, order, truncate, edge, cval, kernel, nkernel, out, nout, written, detail |
+| `rm_conv_gaussian_filter_1d_f32` | `rm-conv-gaussian-filter-1d-f32` | Core `gaussian_filter_1d`; edge 0..3 is reflect, nearest, constant, periodic | x, nx, sigma, order, truncate, edge, cval, kernel, nkernel, out, nout, written, detail |
+| `rm_conv_gaussian_filter_1d_u` | `rm-conv-gaussian-filter-1d-u` | Core `gaussian_filter_1d_u`; independent standard uncertainties in sample units | x, nx, sigma, order, truncate, edge, cval, std_dev, nstd_dev, kernel, nkernel, out, nout, out_std, nout_std, written, detail |
+| `rm_conv_gaussian_filter_1d_u_f32` | `rm-conv-gaussian-filter-1d-u-f32` | Core `gaussian_filter_1d_u`; independent standard uncertainties in sample units | x, nx, sigma, order, truncate, edge, cval, std_dev, nstd_dev, kernel, nkernel, out, nout, out_std, nout_std, written, detail |
+| `rm_conv_gaussian_filter_2d` | `rm-conv-gaussian-filter-2d` | Core `gaussian_filter_2d`; `shape` has two `size_t` values; `sigma` two reals; `order` two `size_t` values | x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nwork, out, nout, written, detail |
+| `rm_conv_gaussian_filter_2d_f32` | `rm-conv-gaussian-filter-2d-f32` | Core `gaussian_filter_2d`; `shape` has two `size_t` values; `sigma` two reals; `order` two `size_t` values | x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nwork, out, nout, written, detail |
+| `rm_conv_gaussian_filter_3d` | `rm-conv-gaussian-filter-3d` | Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values | x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nwork, out, nout, written, detail |
+| `rm_conv_gaussian_filter_3d_f32` | `rm-conv-gaussian-filter-3d-f32` | Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values | x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nwork, out, nout, written, detail |
+
+Example: `cobol/tests/replay-resample.cob` calls `rm_conv_upfirdn` and `rm_conv_resample_poly` for each row of `tests/data/resample.tsv`, and calls `rm_conv_resample_poly` with `up` = 0 to check the error; the gate runs it and it prints `replay-resample OK`.
+
+<!-- /resampling-and-smoothing -->
+
 ## Not in this language
 
 A COBOL program has no use for these names: they are Rust types, methods, generic helpers or functions that the C header does not offer.

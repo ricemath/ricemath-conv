@@ -52,4 +52,4 @@ pub fn resample_fourier_u<T: Float>(x: &[T], std_dev: &[T], out: &mut [T], out_s
 - Language pages: `tools/check_pages.py` lists the new names in `PENDING_PORTS`; each language row
   removes its names from that list when it adds the function to its page.
 
-- Languages with these functions now: Go (`go/resample.go`), Ada (`ada/src/ricemath_conv-resample.ads`). WebAssembly and Excel: not yet.
+- Languages with these functions now: Go (`go/resample.go`), Ada (`ada/src/ricemath_conv-resample.ads`). Fortran and COBOL (C ABI: `fortran/src/ricemath_conv_c.f90`, `cobol/copy/RMCONV-CALLS.cpy`; made by `tools/gen_resample_lang.py`). MATLAB and Octave (`matlab/generated`, made by `tools/matlab/gen_mex.py`; `double` and `single`) and the Excel XLL (`excel-xll/src/resample.inc`; `double` only, `resample_poly_kaiser` returns the values and not the filter). WebAssembly and Excel (the Office.js add-in): not yet.
