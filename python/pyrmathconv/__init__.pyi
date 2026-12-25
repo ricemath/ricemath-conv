@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 import enum
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Final, TypeAlias
 
 from pyrmathconv._native import Detail
@@ -21,8 +22,21 @@ __all__ = [
     "NoValueError",
     "NullPointerError",
     "PanicError",
+    "Peak",
     "UnknownConvError",
     "__version__",
+    "baseline_asls",
+    "baseline_asls_f32",
+    "baseline_asls_work_len",
+    "baseline_asls_work_len_f32",
+    "baseline_blank",
+    "baseline_blank_f32",
+    "baseline_blank_u",
+    "baseline_blank_u_f32",
+    "baseline_polynomial",
+    "baseline_polynomial_f32",
+    "baseline_two_ranges",
+    "baseline_two_ranges_f32",
     "choose_method",
     "choose_method_f32",
     "circular_convolve",
@@ -79,6 +93,10 @@ __all__ = [
     "fftcorrelate_f32",
     "fftcorrelate_u",
     "fftcorrelate_u_f32",
+    "find_peaks",
+    "find_peaks_f32",
+    "find_peaks_work_len",
+    "find_peaks_work_len_f32",
     "gaussian_filter_1d",
     "gaussian_filter_1d_f32",
     "gaussian_filter_1d_u",
@@ -97,6 +115,8 @@ __all__ = [
     "kaiser_lowpass_f32",
     "method_cost",
     "method_cost_f32",
+    "noise_std",
+    "noise_std_f32",
     "oa_block_len",
     "oa_block_len_f32",
     "oa_scratch_len",
@@ -115,6 +135,22 @@ __all__ = [
     "output_len_f32",
     "overlap_save",
     "overlap_save_f32",
+    "peak_area",
+    "peak_area_baseline",
+    "peak_area_baseline_f32",
+    "peak_area_baseline_u",
+    "peak_area_baseline_u_f32",
+    "peak_area_f32",
+    "peak_area_u",
+    "peak_area_u_f32",
+    "peak_resolution",
+    "peak_resolution_f32",
+    "peak_resolution_u",
+    "peak_resolution_u_f32",
+    "peak_snr",
+    "peak_snr_f32",
+    "peak_snr_u",
+    "peak_snr_u_f32",
     "resample_fourier",
     "resample_fourier_f32",
     "resample_fourier_u",
@@ -992,3 +1028,51 @@ def gaussian_filter_2d(x: Sequence[float], shape: Sequence[int], sigma: Sequence
 def gaussian_filter_2d_f32(x: Sequence[float], shape: Sequence[int], sigma: Sequence[float], order: Sequence[int] | None = None, truncate: float = 4.0, edge: str | int = "reflect", cval: float = 0.0) -> list[float]: ...
 def gaussian_filter_3d(x: Sequence[float], shape: Sequence[int], sigma: Sequence[float], order: Sequence[int] | None = None, truncate: float = 4.0, edge: str | int = "reflect", cval: float = 0.0) -> list[float]: ...
 def gaussian_filter_3d_f32(x: Sequence[float], shape: Sequence[int], sigma: Sequence[float], order: Sequence[int] | None = None, truncate: float = 4.0, edge: str | int = "reflect", cval: float = 0.0) -> list[float]: ...
+
+@dataclass(frozen=True)
+class Peak:
+    index: int
+    position: float
+    height: float
+    fit_height: float
+    prominence: float
+    left_base: int
+    right_base: int
+    width: float
+    left_x: float
+    right_x: float
+
+def baseline_asls_work_len(n: int) -> int: ...
+def baseline_asls_work_len_f32(n: int) -> int: ...
+def find_peaks_work_len(n: int) -> int: ...
+def find_peaks_work_len_f32(n: int) -> int: ...
+def baseline_two_ranges(x: Sequence[float], y: Sequence[float], left: Sequence[float], right: Sequence[float]) -> tuple[list[float], list[float]]: ...
+def baseline_two_ranges_f32(x: Sequence[float], y: Sequence[float], left: Sequence[float], right: Sequence[float]) -> tuple[list[float], list[float]]: ...
+def baseline_polynomial(x: Sequence[float], y: Sequence[float], degree: int, clips: int = 0) -> tuple[list[float], list[float]]: ...
+def baseline_polynomial_f32(x: Sequence[float], y: Sequence[float], degree: int, clips: int = 0) -> tuple[list[float], list[float]]: ...
+def baseline_asls(y: Sequence[float], lam: float, p: float, max_iter: int = 20, tol: float = 1e-6) -> tuple[list[float], list[float], int]: ...
+def baseline_asls_f32(y: Sequence[float], lam: float, p: float, max_iter: int = 20, tol: float = 1e-6) -> tuple[list[float], list[float], int]: ...
+def baseline_blank(y: Sequence[float], blank: Sequence[float], scale: float = 1.0) -> tuple[list[float], list[float]]: ...
+def baseline_blank_f32(y: Sequence[float], blank: Sequence[float], scale: float = 1.0) -> tuple[list[float], list[float]]: ...
+def baseline_blank_u(y: Sequence[float], blank: Sequence[float], scale: float, std_y: Sequence[float], std_blank: Sequence[float]) -> tuple[list[float], list[float], list[float]]: ...
+def baseline_blank_u_f32(y: Sequence[float], blank: Sequence[float], scale: float, std_y: Sequence[float], std_blank: Sequence[float]) -> tuple[list[float], list[float], list[float]]: ...
+def find_peaks(x: Sequence[float], y: Sequence[float], min_height: float | None = None, min_prominence: float | None = None, min_distance: float | None = None, min_width: float | None = None, width_fraction: float = 0.5) -> list[Peak]: ...
+def find_peaks_f32(x: Sequence[float], y: Sequence[float], min_height: float | None = None, min_prominence: float | None = None, min_distance: float | None = None, min_width: float | None = None, width_fraction: float = 0.5) -> list[Peak]: ...
+def peak_area(x: Sequence[float], y: Sequence[float], lo: float, hi: float) -> float: ...
+def peak_area_f32(x: Sequence[float], y: Sequence[float], lo: float, hi: float) -> float: ...
+def peak_area_baseline(x: Sequence[float], y: Sequence[float], lo: float, hi: float) -> float: ...
+def peak_area_baseline_f32(x: Sequence[float], y: Sequence[float], lo: float, hi: float) -> float: ...
+def peak_area_u(x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float) -> tuple[float, float]: ...
+def peak_area_u_f32(x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float) -> tuple[float, float]: ...
+def peak_area_baseline_u(x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float) -> tuple[float, float]: ...
+def peak_area_baseline_u_f32(x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float) -> tuple[float, float]: ...
+def peak_resolution(a: Peak, b: Peak) -> float: ...
+def peak_resolution_f32(a: Peak, b: Peak) -> float: ...
+def peak_resolution_u(a: Peak, b: Peak, std_position: Sequence[float], std_width: Sequence[float]) -> tuple[float, float]: ...
+def peak_resolution_u_f32(a: Peak, b: Peak, std_position: Sequence[float], std_width: Sequence[float]) -> tuple[float, float]: ...
+def noise_std(y: Sequence[float]) -> float: ...
+def noise_std_f32(y: Sequence[float]) -> float: ...
+def peak_snr(peak: Peak, noise: float) -> float: ...
+def peak_snr_f32(peak: Peak, noise: float) -> float: ...
+def peak_snr_u(peak: Peak, noise: float, std_prominence: float, std_noise: float) -> tuple[float, float]: ...
+def peak_snr_u_f32(peak: Peak, noise: float, std_prominence: float, std_noise: float) -> tuple[float, float]: ...

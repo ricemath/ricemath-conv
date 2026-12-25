@@ -187,10 +187,13 @@ macro_rules! abi {
     (output, $real:ty) => { *mut $real };
     (scratch, $real:ty) => { *mut RmConvComplex<$real> };
     (real, $real:ty) => { $real };
+    (peaks, $real:ty) => { *mut RmConvPeak<$real> };
+    (peak_in, $real:ty) => { *const RmConvPeak<$real> };
     (value, $real:ty) => { *mut $real };
     ($kind:ident, $real:ty) => { abi!($kind) };
     (integers) => { *const i64 };
     (words) => { *mut u64 };
+    (indices) => { *mut usize };
     (work64) => { *mut f64 };
     (signed_words) => { *mut i64 };
     (lens) => { *const usize };
@@ -206,6 +209,15 @@ macro_rules! null {
         $value.is_null()
     };
     ($value:ident, words) => {
+        $value.is_null()
+    };
+    ($value:ident, indices) => {
+        $value.is_null()
+    };
+    ($value:ident, peaks) => {
+        $value.is_null()
+    };
+    ($value:ident, peak_in) => {
         $value.is_null()
     };
     ($value:ident, work64) => {
@@ -325,6 +337,31 @@ static VERSION: [u8; ricemath_conv::VERSION.len() + 1] = version_bytes();
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_conv_version() -> *const c_char {
     VERSION.as_ptr().cast()
+}
+/// One peak for C: indices are `size_t`, the other fields have the unit of the axis or the curve.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct RmConvPeak<T> {
+    /// Index of the peak sample.
+    pub index: usize,
+    /// Position refined with a parabola.
+    pub position: T,
+    /// The sample value at the index.
+    pub height: T,
+    /// The parabola value at its vertex.
+    pub fit_height: T,
+    /// Height above the higher of the two lowest values on each side.
+    pub prominence: T,
+    /// Index of the lowest sample on the left.
+    pub left_base: usize,
+    /// Index of the lowest sample on the right.
+    pub right_base: usize,
+    /// Width at the chosen fraction of the prominence.
+    pub width: T,
+    /// Axis value of the left crossing.
+    pub left_x: T,
+    /// Axis value of the right crossing.
+    pub right_x: T,
 }
 /// C complex storage; scratch contents are unspecified, including field order during use.
 #[repr(C)]
@@ -579,6 +616,163 @@ export!("Core `gaussian_filter_1d`; edge 0..3 is reflect, nearest, constant, per
 export!("Core `gaussian_filter_1d_u`; independent standard uncertainties in sample units.", rm_conv_gaussian_filter_1d_u, rm_conv_gaussian_filter_1d_u_f32, (x: input, nx: usize, sigma: real, order: usize, truncate: real, edge: mode, cval: real, std_dev: input, nstd_dev: usize, kernel: output, nkernel: usize, out: output, nout: usize, out_std: output, nout_std: usize, written: out), params, written, ricemath_conv::smoothing::gaussian_filter_1d_u, (read!(x, nx), &gauss([sigma], [order], truncate), edge_of(edge, params)?, cval, read!(std_dev, nstd_dev), write!(kernel, nkernel), write!(out, nout), write!(out_std, nout_std)));
 export!("Core `gaussian_filter_2d`; `shape` has two `size_t` values; `sigma` two reals; `order` two `size_t` values.", rm_conv_gaussian_filter_2d, rm_conv_gaussian_filter_2d_f32, (x: input, nx: usize, shape: lens, sigma: input, order: lens, truncate: real, edge: mode, cval: real, kernel: output, nkernel: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::smoothing::gaussian_filter_2d, (read!(x, nx), axes::<usize, 2>(read!(shape, TWO), params)?, &gauss(axes::<_, 2>(read!(sigma, TWO), params)?, axes::<usize, 2>(read!(order, TWO), params)?, truncate), edge_of(edge, params)?, cval, write!(kernel, nkernel), write!(work, nwork), write!(out, nout)));
 export!("Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values.", rm_conv_gaussian_filter_3d, rm_conv_gaussian_filter_3d_f32, (x: input, nx: usize, shape: lens, sigma: input, order: lens, truncate: real, edge: mode, cval: real, kernel: output, nkernel: usize, work: output, nwork: usize, out: output, nout: usize, written: out), params, written, ricemath_conv::smoothing::gaussian_filter_3d, (read!(x, nx), axes::<usize, 3>(read!(shape, THREE), params)?, &gauss(axes::<_, 3>(read!(sigma, THREE), params)?, axes::<usize, 3>(read!(order, THREE), params)?, truncate), edge_of(edge, params)?, cval, write!(kernel, nkernel), write!(work, nwork), write!(out, nout)));
+
+const FIVE: usize = 5;
+const MAX_PEAKS: usize = 512;
+fn core_peak<T: ricemath_conv::Float>(p: &RmConvPeak<T>) -> ricemath_conv::peaks::Peak<T> {
+    ricemath_conv::peaks::Peak {
+        index: p.index,
+        position: p.position,
+        height: p.height,
+        fit_height: p.fit_height,
+        prominence: p.prominence,
+        left_base: p.left_base,
+        right_base: p.right_base,
+        width: p.width,
+        left_x: p.left_x,
+        right_x: p.right_x,
+    }
+}
+unsafe fn peak_of<T: ricemath_conv::Float>(
+    p: *const RmConvPeak<T>,
+) -> ricemath_conv::peaks::Peak<T> {
+    // SAFETY: the caller checked non-null and guarantees an initialized peak.
+    core_peak(unsafe { &*p })
+}
+fn c_peak<T: ricemath_conv::Float>(p: &ricemath_conv::peaks::Peak<T>) -> RmConvPeak<T> {
+    RmConvPeak {
+        index: p.index,
+        position: p.position,
+        height: p.height,
+        fit_height: p.fit_height,
+        prominence: p.prominence,
+        left_base: p.left_base,
+        right_base: p.right_base,
+        width: p.width,
+        left_x: p.left_x,
+        right_x: p.right_x,
+    }
+}
+fn optional<T: ricemath_conv::Float>(v: T) -> Option<T> {
+    if v.is_finite() { Some(v) } else { None }
+}
+fn find_peaks_c<T: ricemath_conv::Float>(
+    x: &[T],
+    y: &[T],
+    limits: &[T],
+    peaks: &mut [RmConvPeak<T>],
+    work: &mut [usize],
+    params: &[&[&str]],
+) -> Result<usize, Fault> {
+    let [
+        min_height,
+        min_prominence,
+        min_distance,
+        min_width,
+        width_fraction,
+    ] = <[T; FIVE]>::try_from(limits)
+        .map_err(|_| invalid("limits", "needs five values", params))?;
+    let spec = ricemath_conv::peaks::PeakLimits {
+        min_height: optional(min_height),
+        min_prominence: optional(min_prominence),
+        min_distance: optional(min_distance),
+        min_width: optional(min_width),
+        width_fraction,
+    };
+    let mut local = [ricemath_conv::peaks::Peak::<T>::default(); MAX_PEAKS];
+    let room = local
+        .get_mut(..peaks.len())
+        .ok_or_else(|| invalid("npeaks", "at most 512", params))?;
+    let n = ricemath_conv::peaks::find_peaks(x, y, &spec, room, work)
+        .map_err(|e| fault_of(&e, params))?;
+    for (dest, src) in peaks.iter_mut().zip(room.iter()).take(n) {
+        *dest = c_peak(src);
+    }
+    Ok(n)
+}
+export!("Core `baseline_asls_work_len` length helper, in `double` words.", rm_conv_baseline_asls_work_len, rm_conv_baseline_asls_work_len_f32, (n: usize, out: out), params, out, ricemath_conv::baseline::baseline_asls_work_len, (n));
+export!("Core `baseline_two_ranges`; `left` and `right` are [low, high] pairs; returns the sample count.", rm_conv_baseline_two_ranges, rm_conv_baseline_two_ranges_f32, (x: input, nx: usize, y: input, ny: usize, left: input, right: input, baseline: output, nbaseline: usize, corrected: output, ncorrected: usize, written: out), params, written, ricemath_conv::baseline::baseline_two_ranges, (read!(x, nx), read!(y, ny), axes::<_, 2>(read!(left, TWO), params)?, axes::<_, 2>(read!(right, TWO), params)?, write!(baseline, nbaseline), write!(corrected, ncorrected)));
+export!("Core `baseline_polynomial`; degree 0 to 8; `clips` rounds of clipping; returns the sample count.", rm_conv_baseline_polynomial, rm_conv_baseline_polynomial_f32, (x: input, nx: usize, y: input, ny: usize, degree: usize, clips: usize, baseline: output, nbaseline: usize, corrected: output, ncorrected: usize, written: out), params, written, ricemath_conv::baseline::baseline_polynomial, (read!(x, nx), read!(y, ny), degree, clips, write!(baseline, nbaseline), write!(corrected, ncorrected)));
+export!("Core `baseline_asls`; the work buffer holds `double` values; returns the number of solves.", rm_conv_baseline_asls, rm_conv_baseline_asls_f32, (y: input, ny: usize, lambda: real, p: real, max_iter: usize, tol: real, baseline: output, nbaseline: usize, corrected: output, ncorrected: usize, work: work64, nwork: usize, written: out), params, written, ricemath_conv::baseline::baseline_asls, (read!(y, ny), lambda, p, max_iter, tol, write!(baseline, nbaseline), write!(corrected, ncorrected), write!(work, nwork)));
+export!("Core `baseline_blank`; baseline = scale * blank; returns the sample count.", rm_conv_baseline_blank, rm_conv_baseline_blank_f32, (y: input, ny: usize, blank: input, nblank: usize, scale: real, baseline: output, nbaseline: usize, corrected: output, ncorrected: usize, written: out), params, written, ricemath_conv::baseline::baseline_blank, (read!(y, ny), read!(blank, nblank), scale, write!(baseline, nbaseline), write!(corrected, ncorrected)));
+export!("Core `baseline_blank_u`; independent standard uncertainties in sample units.", rm_conv_baseline_blank_u, rm_conv_baseline_blank_u_f32, (y: input, ny: usize, blank: input, nblank: usize, scale: real, std_y: input, nstd_y: usize, std_blank: input, nstd_blank: usize, baseline: output, nbaseline: usize, corrected: output, ncorrected: usize, out_std: output, nout_std: usize, written: out), params, written, ricemath_conv::baseline::baseline_blank_u, (read!(y, ny), read!(blank, nblank), scale, read!(std_y, nstd_y), read!(std_blank, nstd_blank), write!(baseline, nbaseline), write!(corrected, ncorrected), write!(out_std, nout_std)));
+export!("Core `find_peaks_work_len` length helper, in `size_t` words.", rm_conv_find_peaks_work_len, rm_conv_find_peaks_work_len_f32, (n: usize, out: out), params, out, ricemath_conv::peaks::find_peaks_work_len, (n));
+export!("Core `find_peaks`; `limits` holds `min_height`, `min_prominence`, `min_distance`, `min_width` and `width_fraction`, a value that is not finite means no limit; at most 512 peaks; returns the peak count.", rm_conv_find_peaks, rm_conv_find_peaks_f32, (x: input, nx: usize, y: input, ny: usize, limits: input, peaks: peaks, npeaks: usize, work: indices, nwork: usize, written: out), |params, x, nx, y, ny, limits, peaks, npeaks, work, nwork, written| {
+    let n = find_peaks_c(read!(x, nx), read!(y, ny), read!(limits, FIVE), write!(peaks, npeaks), write!(work, nwork), params)?;
+    // SAFETY: run checked written and the caller provides writable storage.
+    unsafe { put(written, n); }
+    Ok(())
+});
+export!("Core `peak_area`; area of the curve between `lo` and `hi`.", rm_conv_peak_area, rm_conv_peak_area_f32, (x: input, nx: usize, y: input, ny: usize, lo: real, hi: real, value: value), |params, x, nx, y, ny, lo, hi, value| {
+    let v = ricemath_conv::peaks::peak_area(read!(x, nx), read!(y, ny), lo, hi).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked value and the caller provides writable storage.
+    unsafe { put(value, v); }
+    Ok(())
+});
+export!("Core `peak_area_baseline`; area above the chord between the curve values at `lo` and `hi`.", rm_conv_peak_area_baseline, rm_conv_peak_area_baseline_f32, (x: input, nx: usize, y: input, ny: usize, lo: real, hi: real, value: value), |params, x, nx, y, ny, lo, hi, value| {
+    let v = ricemath_conv::peaks::peak_area_baseline(read!(x, nx), read!(y, ny), lo, hi).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked value and the caller provides writable storage.
+    unsafe { put(value, v); }
+    Ok(())
+});
+export!("Core `peak_area_u`; independent standard uncertainties of `y`.", rm_conv_peak_area_u, rm_conv_peak_area_u_f32, (x: input, nx: usize, y: input, ny: usize, std_y: input, nstd_y: usize, lo: real, hi: real, value: value, out_std: value), |params, x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std| {
+    let (v, s) = ricemath_conv::peaks::peak_area_u(read!(x, nx), read!(y, ny), read!(std_y, nstd_y), lo, hi).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked both pointers and the caller provides writable storage.
+    unsafe { put(value, v) };
+    // SAFETY: run checked out_std and the caller provides writable storage.
+    unsafe { put(out_std, s) };
+    Ok(())
+});
+export!("Core `peak_area_baseline_u`; independent standard uncertainties of `y`.", rm_conv_peak_area_baseline_u, rm_conv_peak_area_baseline_u_f32, (x: input, nx: usize, y: input, ny: usize, std_y: input, nstd_y: usize, lo: real, hi: real, value: value, out_std: value), |params, x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std| {
+    let (v, s) = ricemath_conv::peaks::peak_area_baseline_u(read!(x, nx), read!(y, ny), read!(std_y, nstd_y), lo, hi).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked both pointers and the caller provides writable storage.
+    unsafe { put(value, v) };
+    // SAFETY: run checked out_std and the caller provides writable storage.
+    unsafe { put(out_std, s) };
+    Ok(())
+});
+export!("Core `peak_resolution` of two peaks.", rm_conv_peak_resolution, rm_conv_peak_resolution_f32, (a: peak_in, b: peak_in, value: value), |params, a, b, value| {
+    // SAFETY: run checked non-null; the caller guarantees initialized peaks.
+    let (pa, pb) = (unsafe { peak_of(a) }, unsafe { peak_of(b) });
+    let v = ricemath_conv::peaks::peak_resolution(&pa, &pb).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked value and the caller provides writable storage.
+    unsafe { put(value, v); }
+    Ok(())
+});
+export!("Core `peak_resolution_u`; `std_position` and `std_width` hold two values each.", rm_conv_peak_resolution_u, rm_conv_peak_resolution_u_f32, (a: peak_in, b: peak_in, std_position: input, std_width: input, value: value, out_std: value), |params, a, b, std_position, std_width, value, out_std| {
+    // SAFETY: run checked non-null; the caller guarantees initialized peaks.
+    let (pa, pb) = (unsafe { peak_of(a) }, unsafe { peak_of(b) });
+    let (v, s) = ricemath_conv::peaks::peak_resolution_u(&pa, &pb, axes::<_, 2>(read!(std_position, TWO), params)?, axes::<_, 2>(read!(std_width, TWO), params)?).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked both pointers and the caller provides writable storage.
+    unsafe { put(value, v) };
+    // SAFETY: run checked out_std and the caller provides writable storage.
+    unsafe { put(out_std, s) };
+    Ok(())
+});
+export!("Core `noise_std` of a curve without a peak.", rm_conv_noise_std, rm_conv_noise_std_f32, (y: input, ny: usize, value: value), |params, y, ny, value| {
+    let v = ricemath_conv::peaks::noise_std(read!(y, ny)).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked value and the caller provides writable storage.
+    unsafe { put(value, v); }
+    Ok(())
+});
+export!("Core `peak_snr`; prominence divided by `noise`.", rm_conv_peak_snr, rm_conv_peak_snr_f32, (peak: peak_in, noise: real, value: value), |params, peak, noise, value| {
+    // SAFETY: run checked non-null; the caller guarantees an initialized peak.
+    let p = unsafe { peak_of(peak) };
+    let v = ricemath_conv::peaks::peak_snr(&p, noise).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked value and the caller provides writable storage.
+    unsafe { put(value, v); }
+    Ok(())
+});
+export!("Core `peak_snr_u`; independent standard uncertainties of the prominence and the noise.", rm_conv_peak_snr_u, rm_conv_peak_snr_u_f32, (peak: peak_in, noise: real, std_prominence: real, std_noise: real, value: value, out_std: value), |params, peak, noise, std_prominence, std_noise, value, out_std| {
+    // SAFETY: run checked non-null; the caller guarantees an initialized peak.
+    let p = unsafe { peak_of(peak) };
+    let (v, s) = ricemath_conv::peaks::peak_snr_u(&p, noise, std_prominence, std_noise).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: run checked both pointers and the caller provides writable storage.
+    unsafe { put(value, v) };
+    // SAFETY: run checked out_std and the caller provides writable storage.
+    unsafe { put(out_std, s) };
+    Ok(())
+});
 
 fn integer_workspace(nx: usize, nk: usize) -> Result<usize, Error> {
     let work = ricemath_conv::exact::exact_scratch_len(nx, nk)?;

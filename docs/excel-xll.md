@@ -273,3 +273,7 @@ For example, put 2 in A1, 3 in B1, 0.5 in C1 and 0 in D1.
 `=CONV.CONVOLVE_U(A1,B1,C1,D1,0)` returns 6 in its first row and 1.5 in
 its second row: the value with its standard uncertainty.
 
+
+Not in this language: baseline_asls_work_len, baseline_two_ranges, baseline_polynomial, baseline_asls, baseline_blank, baseline_blank_u, find_peaks_work_len, find_peaks, peak_area, peak_area_baseline, peak_area_u, peak_area_baseline_u, peak_resolution, peak_resolution_u, noise_std, peak_snr, peak_snr_u
+
+Reason: the Excel add-in does not wrap the baseline and peak functions yet, because a peak record does not fit in a worksheet cell; use the C library or Python for them.

@@ -28,7 +28,7 @@ public final class Replay {
         if (f32 && Set.of("fft_len", "fft_scratch_len", "oa_block_len", "oa_scratch_len",
                 "stream_scratch_len", "wiener_scratch_len", "output_len", "choose_method", "method_cost", "u_work_len", "u3_work_len", "output_len_3d",
                 "upfirdn_len", "resample_poly_len", "kaiser_filter_len", "savgol_coeffs_work_len",
-                "savgol_filter_work_len").contains(name))
+                "savgol_filter_work_len", "baseline_asls_work_len", "find_peaks_work_len").contains(name))
             javaName += "F32";
         for (Method m : Conv.class.getDeclaredMethods()) {
             if (!m.getName().equals(javaName)) continue;
@@ -119,6 +119,59 @@ public final class Replay {
             for (int i = 0; i < expected.length; i++) if (Double.isFinite(expected[i])) dx = Math.hypot(dx, actual[i] - x[i]);
             require(dx <= b + divergence, "route X norm bound");
         }
+    }
+    private static String[][] dataRows(String file, String function) throws Exception {
+        return Files.readAllLines(Path.of("tests/data/" + file)).stream()
+            .filter(l -> !l.startsWith("#")).map(l -> l.split("\t", -1))
+            .filter(c -> c[0].equals(function)).toArray(String[][]::new);
+    }
+    private static double[] cells(String s) { return s.isEmpty() ? new double[0] : values(s); }
+    private static double param(String[] r, int i) { return number(r[2 + i]); }
+    /** Given the reference rows, when the Java methods run, then they match within the Rust tolerance (1e-12). */
+    private static void baselinePeaks() throws Exception {
+        int rows = 0;
+        for (String[] r : dataRows("baseline.tsv", "baseline_two_ranges")) {
+            double[] x = cells(r[6]), y = cells(r[7]), want = cells(r[8]);
+            double[] b = new double[x.length], c = new double[x.length];
+            long n = Conv.baselineTwoRanges(x, y, new double[]{param(r, 0), param(r, 1)},
+                new double[]{param(r, 2), param(r, 3)}, b, c);
+            require(n == x.length, "baseline count");
+            for (int i = 0; i < want.length; i++) require(Math.abs(b[i] - want[i]) <= 1e-12, "two ranges " + r[1]);
+            rows++;
+        }
+        for (String[] r : dataRows("peaks.tsv", "find_peaks")) {
+            if (r[1].equals("gauss")) continue;
+            double[] x = cells(r[6]), y = cells(r[7]), want = cells(r[8]);
+            double[] limits = new double[5];
+            Arrays.fill(limits, Double.NaN);
+            limits[0] = param(r, 3); limits[1] = param(r, 1); limits[2] = param(r, 2); limits[4] = param(r, 0);
+            for (int i = 0; i < 5; i++) if (!Double.isFinite(limits[i])) limits[i] = Double.NaN;
+            Peak[] peaks = new Peak[x.length];
+            long n = Conv.findPeaks(x, y, limits, peaks, new long[8 * x.length + 8]);
+            require(n * 10 == want.length, "peak count " + r[1]);
+            for (int i = 0; i < n; i++)
+                require(peaks[i].index() == (long) want[i * 10] && Math.abs(peaks[i].height() - want[i * 10 + 2]) <= 1e-12, "peak " + r[1]);
+            if (n > 0) {
+                require(Conv.peakSnr(peaks[0], 2.0) > 0, "snr");
+                require(Double.isFinite(Conv.peakArea(x, y, x[0], x[x.length - 1])), "area");
+            }
+            rows++;
+        }
+        require(rows > 0, "no baseline or peak rows");
+        double[] ax = {0, 1, 2, 3};
+        try {
+            Conv.baselinePolynomial(ax, ax, 9, 0, new double[4], new double[4]);
+            throw new AssertionError("degree 9 accepted");
+        } catch (ConvException e) {
+            require(e.getMessage() != null && e.getMessage().contains("degree"), "bad degree: " + e.getMessage());
+        }
+        double[] ex = {0, 1, 2, 3, 4, 5, 6, 7, 8}, ey = {1, 1, 1, 5, 9, 5, 1, 1, 1};
+        Peak[] found = new Peak[8];
+        long count = Conv.findPeaks(ex, ey, new double[]{3, Double.NaN, Double.NaN, Double.NaN, 0.5}, found,
+            new long[(int) Conv.findPeaksWorkLen(9)]);
+        String shown = count + " " + found[0].index() + " " + found[0].height() + "\n" + Conv.peakAreaBaseline(ex, ey, 2, 6);
+        require(Files.readString(Path.of("java/README.md")).contains("```text\n" + shown + "\n```"), "README example output");
+        System.out.println("Java baseline and peaks: " + rows + " rows");
     }
     private static void replay(boolean f32) throws Exception {
         int rows = 0;
@@ -288,6 +341,6 @@ public final class Replay {
      * @throws Exception on failure
      */
     public static void main(String[] args) throws Exception {
-        coverage(); replay(false); replay(true); exact(); threadsAndErrors(); expanded();
+        coverage(); baselinePeaks(); replay(false); replay(true); exact(); threadsAndErrors(); expanded();
     }
 }

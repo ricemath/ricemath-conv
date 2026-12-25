@@ -2629,16 +2629,79 @@ public final class Conv {
     /** Pointer-only array of the shared call helper: no length argument follows it. */
     private record Ptr(Object array) {}
 
-    /** Calls one resampling or smoothing export; returns the written count or helper result. */
+    /** Calls one export; returns the written count or helper result. */
     private static long call(String symbol, Object... args) {
+        long[] slots = run(symbol, true, args);
+        return slots[slots.length - 1];
+    }
+
+    /** Result slot of the shared run helper: one 8-byte word that the export fills. */
+    private record Res() {}
+
+    /** Peak array of the shared run helper; ten doubles per peak, in the order of the C struct. */
+    private record Peaks(double[] fields, boolean f32, boolean out) {}
+
+    private static long peakStride(boolean f32) {
+        return f32 ? 56 : 80;
+    }
+
+    private static void putPeak(MemorySegment m, long at, double[] f, int i, boolean f32) {
+        int o = i * 10;
+        m.set(ValueLayout.JAVA_LONG, at, (long) f[o]);
+        m.set(ValueLayout.JAVA_LONG, at + (f32 ? 24 : 40), (long) f[o + 5]);
+        m.set(ValueLayout.JAVA_LONG, at + (f32 ? 32 : 48), (long) f[o + 6]);
+        int[] reals = {1, 2, 3, 4, 7, 8, 9};
+        long[] offsets = f32 ? new long[]{8, 12, 16, 20, 40, 44, 48} : new long[]{8, 16, 24, 32, 56, 64, 72};
+        for (int k = 0; k < reals.length; k++) {
+            if (f32) m.set(ValueLayout.JAVA_FLOAT, at + offsets[k], (float) f[o + reals[k]]);
+            else m.set(ValueLayout.JAVA_DOUBLE, at + offsets[k], f[o + reals[k]]);
+        }
+    }
+
+    private static void getPeak(MemorySegment m, long at, double[] f, int i, boolean f32) {
+        int o = i * 10;
+        f[o] = m.get(ValueLayout.JAVA_LONG, at);
+        f[o + 5] = m.get(ValueLayout.JAVA_LONG, at + (f32 ? 24 : 40));
+        f[o + 6] = m.get(ValueLayout.JAVA_LONG, at + (f32 ? 32 : 48));
+        int[] reals = {1, 2, 3, 4, 7, 8, 9};
+        long[] offsets = f32 ? new long[]{8, 12, 16, 20, 40, 44, 48} : new long[]{8, 16, 24, 32, 56, 64, 72};
+        for (int k = 0; k < reals.length; k++)
+            f[o + reals[k]] = f32 ? m.get(ValueLayout.JAVA_FLOAT, at + offsets[k])
+                : m.get(ValueLayout.JAVA_DOUBLE, at + offsets[k]);
+    }
+
+    /** Runs one export and returns the raw words of its result slots; a written count slot comes last when asked. */
+    private static long[] run(String symbol, boolean written, Object... args) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment detail = arena.allocate(208, 8);
-            MemorySegment result = arena.allocate(8, 8);
             StringBuilder signature = new StringBuilder();
             java.util.List<Object> values = new java.util.ArrayList<>();
             java.util.List<MemorySegment> segments = new java.util.ArrayList<>();
             java.util.List<Object> targets = new java.util.ArrayList<>();
+            java.util.List<MemorySegment> slots = new java.util.ArrayList<>();
             for (Object arg : args) {
+                if (arg instanceof Res) {
+                    MemorySegment slot = arena.allocate(8, 8);
+                    slots.add(slot);
+                    values.add(slot);
+                    signature.append('p');
+                    continue;
+                }
+                if (arg instanceof Peaks pk) {
+                    int n = pk.fields().length / 10;
+                    long stride = peakStride(pk.f32());
+                    MemorySegment memory = arena.allocate(Math.max(8, n * stride), 8);
+                    for (int i = 0; i < n; i++) putPeak(memory, i * stride, pk.fields(), i, pk.f32());
+                    values.add(memory);
+                    signature.append('p');
+                    if (pk.out()) {
+                        values.add((long) n);
+                        signature.append('l');
+                        segments.add(memory);
+                        targets.add(pk);
+                    }
+                    continue;
+                }
                 Object array = arg instanceof Out o ? o.array() : arg instanceof Ptr p ? p.array() : arg;
                 if (array instanceof double[] || array instanceof float[] || array instanceof long[]) {
                     MemorySegment memory = Native.array(arena, array);
@@ -2658,12 +2721,25 @@ public final class Conv {
                         : arg instanceof Float ? 'f' : 'd');
                 }
             }
-            values.add(result);
+            if (written) {
+                MemorySegment slot = arena.allocate(8, 8);
+                slots.add(slot);
+                values.add(slot);
+                signature.append('p');
+            }
             values.add(detail);
-            signature.append("pp");
+            signature.append('p');
             Native.check((int) Native.invoke(symbol, signature.toString(), 'i', values.toArray()), detail);
-            for (int i = 0; i < targets.size(); i++) Native.copy(segments.get(i), targets.get(i));
-            return result.get(ValueLayout.JAVA_LONG, 0);
+            for (int i = 0; i < targets.size(); i++) {
+                if (targets.get(i) instanceof Peaks pk) {
+                    long stride = peakStride(pk.f32());
+                    for (int k = 0; k < pk.fields().length / 10; k++)
+                        getPeak(segments.get(i), k * stride, pk.fields(), k, pk.f32());
+                } else Native.copy(segments.get(i), targets.get(i));
+            }
+            long[] words = new long[slots.size()];
+            for (int i = 0; i < words.length; i++) words[i] = slots.get(i).get(ValueLayout.JAVA_LONG, 0);
+            return words;
         }
     }
 
@@ -3230,4 +3306,415 @@ public final class Conv {
         if (shape.length != 3 || sigma.length != 3 || order.length != 3) throw new IllegalArgumentException("shape, sigma and order need three values");
         return call("rm_conv_gaussian_filter_3d_f32", x, new Ptr(shape), new Ptr(sigma), new Ptr(order), truncate, edge, cval, new Out(kernel), new Out(work), new Out(out));
     }
+
+    // BEGIN baseline and peaks (made by tools/gen_java_baseline_peaks.py)
+    /** Calls {@code rm_conv_baseline_asls_work_len}: work length.
+     * @param n curve length in samples
+     * @return work length in double values
+     */
+    public static long baselineAslsWorkLen(long n) {
+        return call("rm_conv_baseline_asls_work_len", n);
+    }
+
+    /** Calls {@code rm_conv_find_peaks_work_len}: work length.
+     * @param n curve length in samples
+     * @return work length in size_t words
+     */
+    public static long findPeaksWorkLen(long n) {
+        return call("rm_conv_find_peaks_work_len", n);
+    }
+
+    /** Calls {@code rm_conv_baseline_two_ranges}: baseline from two x ranges.
+     * @param x x values
+     * @param y y values
+     * @param left low and high of the left range
+     * @param right low and high of the right range
+     * @param baseline caller buffer for the baseline
+     * @param corrected caller buffer for y minus baseline
+     * @return sample count
+     */
+    public static long baselineTwoRanges(double[] x, double[] y, double[] left, double[] right, double[] baseline, double[] corrected) {
+        return call("rm_conv_baseline_two_ranges", x, y, new Ptr(left), new Ptr(right), new Out(baseline), new Out(corrected));
+    }
+
+    /** Calls {@code rm_conv_baseline_polynomial}: polynomial baseline with clipping.
+     * @param x x values
+     * @param y y values
+     * @param degree polynomial degree, 0 to 8
+     * @param clips rounds of clipping
+     * @param baseline caller buffer for the baseline
+     * @param corrected caller buffer for y minus baseline
+     * @return sample count
+     */
+    public static long baselinePolynomial(double[] x, double[] y, long degree, long clips, double[] baseline, double[] corrected) {
+        return call("rm_conv_baseline_polynomial", x, y, degree, clips, new Out(baseline), new Out(corrected));
+    }
+
+    /** Calls {@code rm_conv_baseline_asls}: asymmetric least squares baseline.
+     * @param y y values
+     * @param lambda smoothness weight
+     * @param p asymmetry weight
+     * @param maxIter largest number of solves
+     * @param tol stop tolerance
+     * @param baseline caller buffer for the baseline
+     * @param corrected caller buffer for y minus baseline
+     * @param work work buffer
+     * @return number of solves
+     */
+    public static long baselineAsls(double[] y, double lambda, double p, long maxIter, double tol, double[] baseline, double[] corrected, double[] work) {
+        return call("rm_conv_baseline_asls", y, lambda, p, maxIter, tol, new Out(baseline), new Out(corrected), new Out(work));
+    }
+
+    /** Calls {@code rm_conv_baseline_blank}: baseline = scale * blank.
+     * @param y y values
+     * @param blank blank curve
+     * @param scale blank scale
+     * @param baseline caller buffer for the baseline
+     * @param corrected caller buffer for y minus baseline
+     * @return sample count
+     */
+    public static long baselineBlank(double[] y, double[] blank, double scale, double[] baseline, double[] corrected) {
+        return call("rm_conv_baseline_blank", y, blank, scale, new Out(baseline), new Out(corrected));
+    }
+
+    /** Calls {@code rm_conv_baseline_blank_u}: blank baseline with standard uncertainties.
+     * @param y y values
+     * @param blank blank curve
+     * @param scale blank scale
+     * @param stdY standard uncertainties of y
+     * @param stdBlank standard uncertainties of the blank
+     * @param baseline caller buffer for the baseline
+     * @param corrected caller buffer for y minus baseline
+     * @param outStd caller buffer for the standard uncertainty of the corrected curve
+     * @return sample count
+     */
+    public static long baselineBlankU(double[] y, double[] blank, double scale, double[] stdY, double[] stdBlank, double[] baseline, double[] corrected, double[] outStd) {
+        return call("rm_conv_baseline_blank_u", y, blank, scale, stdY, stdBlank, new Out(baseline), new Out(corrected), new Out(outStd));
+    }
+
+    /** Calls {@code rm_conv_find_peaks}: find peaks and measure them.
+     * @param x x values
+     * @param y y values
+     * @param limits min height, min prominence, min distance, min width and width fraction; NaN means no limit
+     * @param peaks caller buffer for the peaks
+     * @param work work buffer
+     * @return peak count
+     */
+    public static long findPeaks(double[] x, double[] y, double[] limits, Peak[] peaks, long[] work) {
+        double[] fields = new double[peaks.length * 10];
+        for (int i = 0; i < peaks.length; i++)
+            if (peaks[i] != null) System.arraycopy(peaks[i].fields(), 0, fields, i * 10, 10);
+        long n = call("rm_conv_find_peaks", x, y, new Ptr(limits), new Peaks(fields, false, true), new Out(work));
+        for (int i = 0; i < n; i++) peaks[i] = Peak.of(fields, i);
+        return n;
+    }
+
+    /** Calls {@code rm_conv_peak_area}: area of the curve between lo and hi.
+     * @param x x values
+     * @param y y values
+     * @param lo low end of the range in x units
+     * @param hi high end of the range in x units
+     * @return area
+     */
+    public static double peakArea(double[] x, double[] y, double lo, double hi) {
+        long[] r = run("rm_conv_peak_area", false, x, y, lo, hi, new Res());
+        return Double.longBitsToDouble(r[0]);
+    }
+
+    /** Calls {@code rm_conv_peak_area_baseline}: area above the chord between the curve values at lo and hi.
+     * @param x x values
+     * @param y y values
+     * @param lo low end of the range in x units
+     * @param hi high end of the range in x units
+     * @return area
+     */
+    public static double peakAreaBaseline(double[] x, double[] y, double lo, double hi) {
+        long[] r = run("rm_conv_peak_area_baseline", false, x, y, lo, hi, new Res());
+        return Double.longBitsToDouble(r[0]);
+    }
+
+    /** Calls {@code rm_conv_peak_area_u}: area with standard uncertainty.
+     * @param x x values
+     * @param y y values
+     * @param stdY standard uncertainties of y
+     * @param lo low end of the range in x units
+     * @param hi high end of the range in x units
+     * @return value and standard uncertainty
+     */
+    public static double[] peakAreaU(double[] x, double[] y, double[] stdY, double lo, double hi) {
+        long[] r = run("rm_conv_peak_area_u", false, x, y, stdY, lo, hi, new Res(), new Res());
+        return new double[]{Double.longBitsToDouble(r[0]), Double.longBitsToDouble(r[1])};
+    }
+
+    /** Calls {@code rm_conv_peak_area_baseline_u}: baseline area with standard uncertainty.
+     * @param x x values
+     * @param y y values
+     * @param stdY standard uncertainties of y
+     * @param lo low end of the range in x units
+     * @param hi high end of the range in x units
+     * @return value and standard uncertainty
+     */
+    public static double[] peakAreaBaselineU(double[] x, double[] y, double[] stdY, double lo, double hi) {
+        long[] r = run("rm_conv_peak_area_baseline_u", false, x, y, stdY, lo, hi, new Res(), new Res());
+        return new double[]{Double.longBitsToDouble(r[0]), Double.longBitsToDouble(r[1])};
+    }
+
+    /** Calls {@code rm_conv_peak_resolution}: resolution of two peaks.
+     * @param a first peak
+     * @param b second peak
+     * @return resolution
+     */
+    public static double peakResolution(Peak a, Peak b) {
+        long[] r = run("rm_conv_peak_resolution", false, new Peaks(a.fields(), false, false), new Peaks(b.fields(), false, false), new Res());
+        return Double.longBitsToDouble(r[0]);
+    }
+
+    /** Calls {@code rm_conv_peak_resolution_u}: resolution with standard uncertainty.
+     * @param a first peak
+     * @param b second peak
+     * @param stdPosition two position uncertainties
+     * @param stdWidth two width uncertainties
+     * @return value and standard uncertainty
+     */
+    public static double[] peakResolutionU(Peak a, Peak b, double[] stdPosition, double[] stdWidth) {
+        long[] r = run("rm_conv_peak_resolution_u", false, new Peaks(a.fields(), false, false), new Peaks(b.fields(), false, false), new Ptr(stdPosition), new Ptr(stdWidth), new Res(), new Res());
+        return new double[]{Double.longBitsToDouble(r[0]), Double.longBitsToDouble(r[1])};
+    }
+
+    /** Calls {@code rm_conv_noise_std}: noise of a curve without a peak.
+     * @param y y values
+     * @return noise standard deviation
+     */
+    public static double noiseStd(double[] y) {
+        long[] r = run("rm_conv_noise_std", false, y, new Res());
+        return Double.longBitsToDouble(r[0]);
+    }
+
+    /** Calls {@code rm_conv_peak_snr}: signal to noise ratio of a peak.
+     * @param peak the peak
+     * @param noise noise standard deviation
+     * @return ratio
+     */
+    public static double peakSnr(Peak peak, double noise) {
+        long[] r = run("rm_conv_peak_snr", false, new Peaks(peak.fields(), false, false), noise, new Res());
+        return Double.longBitsToDouble(r[0]);
+    }
+
+    /** Calls {@code rm_conv_peak_snr_u}: ratio with standard uncertainty.
+     * @param peak the peak
+     * @param noise noise standard deviation
+     * @param stdProminence standard uncertainty of the prominence
+     * @param stdNoise standard uncertainty of the noise
+     * @return value and standard uncertainty
+     */
+    public static double[] peakSnrU(Peak peak, double noise, double stdProminence, double stdNoise) {
+        long[] r = run("rm_conv_peak_snr_u", false, new Peaks(peak.fields(), false, false), noise, stdProminence, stdNoise, new Res(), new Res());
+        return new double[]{Double.longBitsToDouble(r[0]), Double.longBitsToDouble(r[1])};
+    }
+
+    /** Calls {@code rm_conv_baseline_asls_work_len_f32}: work length.
+     * @param n curve length in samples
+     * @return work length in double values
+     */
+    public static long baselineAslsWorkLenF32(long n) {
+        return call("rm_conv_baseline_asls_work_len_f32", n);
+    }
+
+    /** Calls {@code rm_conv_find_peaks_work_len_f32}: work length.
+     * @param n curve length in samples
+     * @return work length in size_t words
+     */
+    public static long findPeaksWorkLenF32(long n) {
+        return call("rm_conv_find_peaks_work_len_f32", n);
+    }
+
+    /** Calls {@code rm_conv_baseline_two_ranges_f32}: baseline from two x ranges.
+     * @param x x values
+     * @param y y values
+     * @param left low and high of the left range
+     * @param right low and high of the right range
+     * @param baseline caller buffer for the baseline
+     * @param corrected caller buffer for y minus baseline
+     * @return sample count
+     */
+    public static long baselineTwoRanges(float[] x, float[] y, float[] left, float[] right, float[] baseline, float[] corrected) {
+        return call("rm_conv_baseline_two_ranges_f32", x, y, new Ptr(left), new Ptr(right), new Out(baseline), new Out(corrected));
+    }
+
+    /** Calls {@code rm_conv_baseline_polynomial_f32}: polynomial baseline with clipping.
+     * @param x x values
+     * @param y y values
+     * @param degree polynomial degree, 0 to 8
+     * @param clips rounds of clipping
+     * @param baseline caller buffer for the baseline
+     * @param corrected caller buffer for y minus baseline
+     * @return sample count
+     */
+    public static long baselinePolynomial(float[] x, float[] y, long degree, long clips, float[] baseline, float[] corrected) {
+        return call("rm_conv_baseline_polynomial_f32", x, y, degree, clips, new Out(baseline), new Out(corrected));
+    }
+
+    /** Calls {@code rm_conv_baseline_asls_f32}: asymmetric least squares baseline.
+     * @param y y values
+     * @param lambda smoothness weight
+     * @param p asymmetry weight
+     * @param maxIter largest number of solves
+     * @param tol stop tolerance
+     * @param baseline caller buffer for the baseline
+     * @param corrected caller buffer for y minus baseline
+     * @param work work buffer
+     * @return number of solves
+     */
+    public static long baselineAsls(float[] y, float lambda, float p, long maxIter, float tol, float[] baseline, float[] corrected, double[] work) {
+        return call("rm_conv_baseline_asls_f32", y, lambda, p, maxIter, tol, new Out(baseline), new Out(corrected), new Out(work));
+    }
+
+    /** Calls {@code rm_conv_baseline_blank_f32}: baseline = scale * blank.
+     * @param y y values
+     * @param blank blank curve
+     * @param scale blank scale
+     * @param baseline caller buffer for the baseline
+     * @param corrected caller buffer for y minus baseline
+     * @return sample count
+     */
+    public static long baselineBlank(float[] y, float[] blank, float scale, float[] baseline, float[] corrected) {
+        return call("rm_conv_baseline_blank_f32", y, blank, scale, new Out(baseline), new Out(corrected));
+    }
+
+    /** Calls {@code rm_conv_baseline_blank_u_f32}: blank baseline with standard uncertainties.
+     * @param y y values
+     * @param blank blank curve
+     * @param scale blank scale
+     * @param stdY standard uncertainties of y
+     * @param stdBlank standard uncertainties of the blank
+     * @param baseline caller buffer for the baseline
+     * @param corrected caller buffer for y minus baseline
+     * @param outStd caller buffer for the standard uncertainty of the corrected curve
+     * @return sample count
+     */
+    public static long baselineBlankU(float[] y, float[] blank, float scale, float[] stdY, float[] stdBlank, float[] baseline, float[] corrected, float[] outStd) {
+        return call("rm_conv_baseline_blank_u_f32", y, blank, scale, stdY, stdBlank, new Out(baseline), new Out(corrected), new Out(outStd));
+    }
+
+    /** Calls {@code rm_conv_find_peaks_f32}: find peaks and measure them.
+     * @param x x values
+     * @param y y values
+     * @param limits min height, min prominence, min distance, min width and width fraction; NaN means no limit
+     * @param peaks caller buffer for the peaks
+     * @param work work buffer
+     * @return peak count
+     */
+    public static long findPeaks(float[] x, float[] y, float[] limits, PeakF32[] peaks, long[] work) {
+        double[] fields = new double[peaks.length * 10];
+        for (int i = 0; i < peaks.length; i++)
+            if (peaks[i] != null) System.arraycopy(peaks[i].fields(), 0, fields, i * 10, 10);
+        long n = call("rm_conv_find_peaks_f32", x, y, new Ptr(limits), new Peaks(fields, true, true), new Out(work));
+        for (int i = 0; i < n; i++) peaks[i] = PeakF32.of(fields, i);
+        return n;
+    }
+
+    /** Calls {@code rm_conv_peak_area_f32}: area of the curve between lo and hi.
+     * @param x x values
+     * @param y y values
+     * @param lo low end of the range in x units
+     * @param hi high end of the range in x units
+     * @return area
+     */
+    public static float peakArea(float[] x, float[] y, float lo, float hi) {
+        long[] r = run("rm_conv_peak_area_f32", false, x, y, lo, hi, new Res());
+        return Float.intBitsToFloat((int) r[0]);
+    }
+
+    /** Calls {@code rm_conv_peak_area_baseline_f32}: area above the chord between the curve values at lo and hi.
+     * @param x x values
+     * @param y y values
+     * @param lo low end of the range in x units
+     * @param hi high end of the range in x units
+     * @return area
+     */
+    public static float peakAreaBaseline(float[] x, float[] y, float lo, float hi) {
+        long[] r = run("rm_conv_peak_area_baseline_f32", false, x, y, lo, hi, new Res());
+        return Float.intBitsToFloat((int) r[0]);
+    }
+
+    /** Calls {@code rm_conv_peak_area_u_f32}: area with standard uncertainty.
+     * @param x x values
+     * @param y y values
+     * @param stdY standard uncertainties of y
+     * @param lo low end of the range in x units
+     * @param hi high end of the range in x units
+     * @return value and standard uncertainty
+     */
+    public static float[] peakAreaU(float[] x, float[] y, float[] stdY, float lo, float hi) {
+        long[] r = run("rm_conv_peak_area_u_f32", false, x, y, stdY, lo, hi, new Res(), new Res());
+        return new float[]{Float.intBitsToFloat((int) r[0]), Float.intBitsToFloat((int) r[1])};
+    }
+
+    /** Calls {@code rm_conv_peak_area_baseline_u_f32}: baseline area with standard uncertainty.
+     * @param x x values
+     * @param y y values
+     * @param stdY standard uncertainties of y
+     * @param lo low end of the range in x units
+     * @param hi high end of the range in x units
+     * @return value and standard uncertainty
+     */
+    public static float[] peakAreaBaselineU(float[] x, float[] y, float[] stdY, float lo, float hi) {
+        long[] r = run("rm_conv_peak_area_baseline_u_f32", false, x, y, stdY, lo, hi, new Res(), new Res());
+        return new float[]{Float.intBitsToFloat((int) r[0]), Float.intBitsToFloat((int) r[1])};
+    }
+
+    /** Calls {@code rm_conv_peak_resolution_f32}: resolution of two peaks.
+     * @param a first peak
+     * @param b second peak
+     * @return resolution
+     */
+    public static float peakResolution(PeakF32 a, PeakF32 b) {
+        long[] r = run("rm_conv_peak_resolution_f32", false, new Peaks(a.fields(), true, false), new Peaks(b.fields(), true, false), new Res());
+        return Float.intBitsToFloat((int) r[0]);
+    }
+
+    /** Calls {@code rm_conv_peak_resolution_u_f32}: resolution with standard uncertainty.
+     * @param a first peak
+     * @param b second peak
+     * @param stdPosition two position uncertainties
+     * @param stdWidth two width uncertainties
+     * @return value and standard uncertainty
+     */
+    public static float[] peakResolutionU(PeakF32 a, PeakF32 b, float[] stdPosition, float[] stdWidth) {
+        long[] r = run("rm_conv_peak_resolution_u_f32", false, new Peaks(a.fields(), true, false), new Peaks(b.fields(), true, false), new Ptr(stdPosition), new Ptr(stdWidth), new Res(), new Res());
+        return new float[]{Float.intBitsToFloat((int) r[0]), Float.intBitsToFloat((int) r[1])};
+    }
+
+    /** Calls {@code rm_conv_noise_std_f32}: noise of a curve without a peak.
+     * @param y y values
+     * @return noise standard deviation
+     */
+    public static float noiseStd(float[] y) {
+        long[] r = run("rm_conv_noise_std_f32", false, y, new Res());
+        return Float.intBitsToFloat((int) r[0]);
+    }
+
+    /** Calls {@code rm_conv_peak_snr_f32}: signal to noise ratio of a peak.
+     * @param peak the peak
+     * @param noise noise standard deviation
+     * @return ratio
+     */
+    public static float peakSnr(PeakF32 peak, float noise) {
+        long[] r = run("rm_conv_peak_snr_f32", false, new Peaks(peak.fields(), true, false), noise, new Res());
+        return Float.intBitsToFloat((int) r[0]);
+    }
+
+    /** Calls {@code rm_conv_peak_snr_u_f32}: ratio with standard uncertainty.
+     * @param peak the peak
+     * @param noise noise standard deviation
+     * @param stdProminence standard uncertainty of the prominence
+     * @param stdNoise standard uncertainty of the noise
+     * @return value and standard uncertainty
+     */
+    public static float[] peakSnrU(PeakF32 peak, float noise, float stdProminence, float stdNoise) {
+        long[] r = run("rm_conv_peak_snr_u_f32", false, new Peaks(peak.fields(), true, false), noise, stdProminence, stdNoise, new Res(), new Res());
+        return new float[]{Float.intBitsToFloat((int) r[0]), Float.intBitsToFloat((int) r[1])};
+    }
+
+    // END baseline and peaks
 }

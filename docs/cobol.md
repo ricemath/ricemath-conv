@@ -153,3 +153,9 @@ test program also runs correlations and prints 2 with standard uncertainty 0.25.
 `cobol/src/float_args.c` with the C library: it adapts COBOL's promoted
 by-value floating arguments to the C f32 scalar parameters. Sample arrays
 remain f32 arrays. The copybook paragraphs select those adapters automatically.
+
+## Not yet in COBOL
+
+Not in this language: baseline_asls_work_len, baseline_two_ranges, baseline_polynomial, baseline_asls, baseline_blank, baseline_blank_u, find_peaks_work_len, find_peaks, peak_area, peak_area_baseline, peak_area_u, peak_area_baseline_u, peak_resolution, peak_resolution_u, noise_std, peak_snr, peak_snr_u
+
+Reason: the COBOL binding does not wrap the baseline and peak functions yet, because a peak record is a C structure that the COBOL call layer does not map; use the C library or Python for them.

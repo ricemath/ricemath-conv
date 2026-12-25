@@ -3,7 +3,7 @@
 Module `ricemath_conv::peaks` (`src/peaks.rs`, spec `spec/peaks.yaml`, tests `tests/peaks.rs`,
 reference values `tests/data/peaks.tsv` from `tools/oracle/gen_peaks.py`). Real samples only (`f32`,
 `f64`), no allocation (the caller gives `peaks` and `work`), errors as `Error::InvalidInput { name, .. }`
-or `Error::NoValue`. Also in Go (`go/peaks.go`), Ada (`ricemath_conv-peaks`), WebAssembly and JavaScript (`wasm/src/peaks.rs`) and the Excel add-in; not in `capi/` or other languages yet. Units: `x` unit for positions, widths and
+or `Error::NoValue`. Also in Go (`go/peaks.go`), Ada (`ricemath_conv-peaks`), WebAssembly and JavaScript (`wasm/src/peaks.rs`) and the Excel add-in; also in the C library (`capi/`) C# (`csharp/`), Java (`java/`) and Python (`python/`); Perl, MATLAB and Octave, R, Fortran, COBOL and the XLL do not have them yet. Units: `x` unit for positions, widths and
 distances; `y` unit for heights and prominences; areas in `x` unit times `y` unit; resolution and
 signal-to-noise ratio have no unit. The definitions are in the module doc of `src/peaks.rs` and in
 `docs/pages/functions.md`.

@@ -31,6 +31,7 @@ internal static partial class Program
             ("f32 replay", () => Replay32(root)),
             ("exact replay", () => ExactReplay(root)),
             ("page example", () => PageExample(root)),
+            ("baseline and peaks replay", () => BaselinePeaks(root)),
             ("errors", Errors),
             ("four threads", FourThreads),
             ("loader message", LoaderMessage),
@@ -227,6 +228,62 @@ internal static partial class Program
 
         Require(rows > 1000, "too few exact rows");
         Console.WriteLine($"C# exact replay: {rows} rows");
+    }
+
+    private static string[][] DataRows(string root, string file, string function)
+    {
+        return File.ReadAllLines(Path.Combine(root, "tests", "data", file))
+            .Where(line => !line.StartsWith('#'))
+            .Select(line => line.Split('\t'))
+            .Where(cols => cols[0] == function)
+            .ToArray();
+    }
+
+    private static double[] BaselineValues(string text)
+    {
+        return text.Length == 0
+            ? Array.Empty<double>()
+            : text.Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+    }
+
+    private static double Param(string[] row, int i)
+    {
+        return double.Parse(row[2 + i], System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static void BaselinePeaks(string root)
+    {
+        foreach (string[] r in DataRows(root, "baseline.tsv", "baseline_two_ranges"))
+        {
+            double[] x = BaselineValues(r[6]), y = BaselineValues(r[7]), want = BaselineValues(r[8]);
+            double[] b = new double[x.Length], c = new double[x.Length];
+            long n = Conv.BaselineTwoRanges(x, y, new[] { Param(r, 0), Param(r, 1) }, new[] { Param(r, 2), Param(r, 3) }, b, c);
+            Require(n == x.Length, "baseline count");
+            for (int i = 0; i < want.Length; i++)
+            {
+                Require(Math.Abs(b[i] - want[i]) <= 1e-12, "two ranges " + r[1]);
+            }
+        }
+
+        foreach (string[] r in DataRows(root, "peaks.tsv", "find_peaks").Where(row => row[1] != "gauss"))
+        {
+            double[] x = BaselineValues(r[6]), y = BaselineValues(r[7]), want = BaselineValues(r[8]);
+            double Opt(int i) => double.IsFinite(Param(r, i)) ? Param(r, i) : double.NaN;
+            double[] limits = { Opt(3), Opt(1), Opt(2), double.NaN, Param(r, 0) };
+            Peak[] peaks = new Peak[x.Length];
+            nuint[] work = new nuint[8 * x.Length + 8];
+            long n = Conv.FindPeaks(x, y, limits, peaks, work);
+            Require(n * 10 == want.Length, "peak count " + r[1]);
+            for (int i = 0; i < n; i++)
+            {
+                Require((double)peaks[i].Index == want[i * 10] && Math.Abs(peaks[i].Height - want[i * 10 + 2]) <= 1e-12, "peak " + r[1]);
+            }
+        }
+
+        double[] ax = { 0, 1, 2, 3 };
+        double[] bad = new double[4];
+        ConvException e = Assert<ConvException>(() => Conv.BaselinePolynomial(ax, ax, 9, 0, bad, new double[4]));
+        Require(e.Kind == ErrorKind.InvalidInput && e.Field == "degree", "bad degree: " + e.Message);
     }
 
     private static void Errors()
