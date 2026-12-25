@@ -573,8 +573,8 @@ def resample_adapter(name: str) -> tuple[str, str, int]:
 MEASURE = {
     "peak_area": ("V:x V:y D:lo D:hi", "x, nx, y, ny, lo, hi", False),
     "peak_area_baseline": ("V:x V:y D:lo D:hi", "x, nx, y, ny, lo, hi", False),
-    "peak_area_u": ("V:x V:y V:std_y D:lo D:hi", "x, nx, y, ny, std_y, nstd_y, lo, hi", True),
-    "peak_area_baseline_u": ("V:x V:y V:std_y D:lo D:hi",
+    "peak_area_u": ("V:x V:y D:lo D:hi V:std_y", "x, nx, y, ny, std_y, nstd_y, lo, hi", True),
+    "peak_area_baseline_u": ("V:x V:y D:lo D:hi V:std_y",
                              "x, nx, y, ny, std_y, nstd_y, lo, hi", True),
     "peak_resolution": ("P:first P:second", "&first, &second", False),
     "peak_resolution_u": ("P:first P:second V:std_position V:std_width",

@@ -1,6 +1,6 @@
-function [result, err] = peak_area_u(x, y, std_y, lo, hi)
+function [result, err] = peak_area_u(x, y, lo, hi, std_y)
 % PEAK_AREA_U Call the C peak_area_u function.
-%   result = ricemath.conv.peak_area_u(x, y, std_y, lo, hi)
+%   result = ricemath.conv.peak_area_u(x, y, lo, hi, std_y)
 %   Inputs: real vectors and real scalars; a peak is a vector of 10 values:
 %   index, position, height, fit_height, prominence, left_base, right_base,
 %   width, left_x, right_x (the indices count from 0).
@@ -10,5 +10,5 @@ function [result, err] = peak_area_u(x, y, std_y, lo, hi)
 %   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.
 % Copyright (c) 2026 Kevin J. Rice
 
-    [result, err] = ricemath_conv_call(nargout, 'peak_area_u', {x, y, std_y, lo, hi});
+    [result, err] = ricemath_conv_call(nargout, 'peak_area_u', {x, y, lo, hi, std_y});
 end
