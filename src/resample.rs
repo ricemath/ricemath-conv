@@ -1,8 +1,9 @@
 //! Resampling: `upfirdn`, polyphase resampling by a ratio of two integers and Fourier resampling
 //! of a periodic signal.
 //!
-//! The specification is in `spec/resample.yaml` and the tests are in `tests/resample.rs`. The equations come from the definitions below; no paper and no other
-//! library were read (`read: none`, `locator: missing`).
+//! The specification is in `spec/resample.yaml` and the tests are in `tests/resample.rs`. The
+//! equations come from the definitions below; no paper and no other library were read (`read:
+//! none`, `locator: missing`).
 //!
 //! # Definitions
 //!

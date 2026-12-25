@@ -45,6 +45,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "user text: no task names, plan rows or private file names on the pages a user reads"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "workflow actions are pinned by full commit hash"
 shopt -s nullglob
 for workflow in .github/workflows/*.yml; do

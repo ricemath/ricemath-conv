@@ -1,8 +1,8 @@
 //! Peaks of a measured curve: find them and measure position, height, prominence, width and area.
 //!
-//! The specification is in `spec/peaks.yaml` and the tests are in `tests/peaks.rs`. The equations come from the definitions below; no paper
-//! and no other library were read (`read: none`, `locator: missing`). Fitting of peak shapes is
-//! not part of this module.
+//! The specification is in `spec/peaks.yaml` and the tests are in `tests/peaks.rs`. The equations
+//! come from the definitions below; no paper and no other library were read (`read: none`,
+//! `locator: missing`). Fitting of peak shapes is not part of this module.
 //!
 //! # Definitions
 //!

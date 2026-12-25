@@ -1,8 +1,9 @@
 //! Baseline correction of a measured curve: estimate the slowly changing background under the
 //! peaks and subtract it.
 //!
-//! The specification is in `spec/baseline.yaml` and the tests are in `tests/baseline.rs`. The equations come from the definitions below; no paper and no other
-//! library were read (`read: none`, `locator: missing`).
+//! The specification is in `spec/baseline.yaml` and the tests are in `tests/baseline.rs`. The
+//! equations come from the definitions below; no paper and no other library were read (`read:
+//! none`, `locator: missing`).
 //!
 //! **A baseline choice changes the peak area.** Two baselines under the same peak give two
 //! different areas after the subtraction. Report the method and every tuning value with the area,

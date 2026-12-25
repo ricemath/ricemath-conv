@@ -1,8 +1,9 @@
 //! Smoothing: Savitzky-Golay coefficients and filter, and Gaussian filters in 1, 2 and 3
 //! dimensions.
 //!
-//! The specification is in `spec/smoothing.yaml` and the tests are in `tests/smoothing.rs`. The equations come from the definitions below; no paper and no other
-//! library were read (`read: none`, `locator: missing`).
+//! The specification is in `spec/smoothing.yaml` and the tests are in `tests/smoothing.rs`. The
+//! equations come from the definitions below; no paper and no other library were read (`read:
+//! none`, `locator: missing`).
 //!
 //! # Definitions
 //!
