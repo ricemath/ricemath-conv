@@ -191,7 +191,7 @@ def describe(work: dict, ref: dict) -> str:
     """One line of a reference, for rustdoc and the page."""
     year = f" ({work['year']})" if "year" in work else ""
     return (
-        f"{short_author(work)}{year}, {work['title']}; role: {ref.get('role', 'see-also')}; "
+        f"`{short_author(work)}`{year}, {work['title']}; role: {ref.get('role', 'see-also')}; "
         f"locator: {ref.get('locator', 'missing')}; {READ_WORDS[ref.get('read', 'none')]}."
     )
 
@@ -203,9 +203,10 @@ def doc_block(name: str, key: str | None, works: dict, funcs: dict, gaps: dict) 
     if entry.get("kind") == "same-as":
         lines.append(f"/// Same method as `{entry['of']}`.")
     elif entry:
-        lines.append(f"/// Kind: {entry['kind']}. Method notes: `{entry["method"]}`.")
+        lines.append(f"/// Kind: {entry['kind']}. Method notes: `{entry['method']}`.")
         lines += [f"/// - {describe(works[r['work']], r)}" for r in entry.get("refs", [])]
     if name in gaps:
+        lines.append("///")
         lines.append(f"/// Sources are incomplete: {gaps[name]}.")
     return lines
 

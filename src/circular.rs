@@ -90,7 +90,7 @@ fn run<S: Sample>(x: &[S], k: &[S], out: &mut [S], correlate: bool) -> Result<us
 /// # References
 ///
 /// Kind: definition. Method notes: `docs/methods/circular.md#circular_convolve`.
-/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn circular_convolve<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<usize, Error> {
     run(x, k, out, false)
 }
@@ -128,7 +128,7 @@ pub fn circular_convolve<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<u
 /// # References
 ///
 /// Kind: definition. Method notes: `docs/methods/circular.md#circular_correlate`.
-/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn circular_correlate<S: Sample>(x: &[S], k: &[S], out: &mut [S]) -> Result<usize, Error> {
     run(x, k, out, true)
 }
@@ -194,7 +194,7 @@ fn run_2d<S: Sample>(
 /// # References
 ///
 /// Kind: definition. Method notes: `docs/methods/circular.md#circular_convolve_2d`.
-/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn circular_convolve_2d<S: Sample>(
     x: &[S],
     rows: usize,
@@ -225,7 +225,7 @@ pub fn circular_convolve_2d<S: Sample>(
 /// # References
 ///
 /// Kind: definition. Method notes: `docs/methods/circular.md#circular_correlate_2d`.
-/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
 pub fn circular_correlate_2d<S: Sample>(
     x: &[S],
     rows: usize,

@@ -378,6 +378,7 @@ fn thin<T: Float>(x: &[T], y: &[T], cand: &[usize], flag: &mut [usize], dist: T)
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/peaks.md#find_peaks`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn find_peaks<T: Float>(
     x: &[T],
@@ -599,6 +600,7 @@ fn area_std<T: Float>(x: &[T], std_y: &[T], lo: T, hi: T, baseline: bool) -> T {
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/peaks.md#peak_area_u`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn peak_area_u<T: Float>(x: &[T], y: &[T], std_y: &[T], lo: T, hi: T) -> Result<(T, T), Error> {
     let n = check_area(x, y, lo, hi)?;
@@ -629,6 +631,7 @@ pub fn peak_area_u<T: Float>(x: &[T], y: &[T], std_y: &[T], lo: T, hi: T) -> Res
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/peaks.md#peak_area_baseline_u`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn peak_area_baseline_u<T: Float>(
     x: &[T],
@@ -710,6 +713,7 @@ pub fn peak_resolution<T: Float>(a: &Peak<T>, b: &Peak<T>) -> Result<T, Error> {
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/peaks.md#peak_resolution_u`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn peak_resolution_u<T: Float>(
     a: &Peak<T>,
@@ -824,6 +828,7 @@ pub fn peak_snr<T: Float>(peak: &Peak<T>, noise: T) -> Result<T, Error> {
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/peaks.md#peak_snr_u`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn peak_snr_u<T: Float>(
     peak: &Peak<T>,

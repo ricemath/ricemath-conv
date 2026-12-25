@@ -228,6 +228,7 @@ fn garner(c: &mut [u64], primes: &[u64], invs: &[u64]) -> i128 {
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/exact.md#convolve_exact`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn convolve_exact(
     x: &[i64],

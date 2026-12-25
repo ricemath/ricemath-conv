@@ -116,6 +116,7 @@ fn finish<T: Float>(y: &[T], baseline: &mut [T], corrected: &mut [T]) {
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/baseline.md#baseline_two_ranges`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn baseline_two_ranges<T: Float>(
     x: &[T],
@@ -301,6 +302,7 @@ fn solve_normal(g: &mut [f64], m: usize, n_points: usize) -> Result<[f64; M], Er
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/baseline.md#baseline_polynomial`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn baseline_polynomial<T: Float>(
     x: &[T],
@@ -463,6 +465,7 @@ fn asls_solve(n: usize, b: &mut Bands<'_>) -> Result<(), Error> {
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/baseline.md#baseline_asls`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn baseline_asls<T: Float>(
     y: &[T],

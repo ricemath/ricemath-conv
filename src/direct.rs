@@ -142,8 +142,8 @@ fn run<S: Sample>(
 /// # References
 ///
 /// Kind: definition. Method notes: `docs/methods/direct.md#convolve`.
-/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
-/// - SciPy developers, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
+/// - `SciPy developers`, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
 pub fn convolve<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S]) -> Result<usize, Error> {
     run(x, k, mode, out, false)
 }
@@ -180,8 +180,8 @@ pub fn convolve<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S]) -> Resul
 /// # References
 ///
 /// Kind: definition. Method notes: `docs/methods/direct.md#correlate`.
-/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
-/// - SciPy developers, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
+/// - `SciPy developers`, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
 pub fn correlate<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S]) -> Result<usize, Error> {
     run(x, k, mode, out, true)
 }

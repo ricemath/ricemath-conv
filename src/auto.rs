@@ -88,10 +88,11 @@ fn checked_method<S: Sample>(
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/auto.md#convolve_auto`.
-/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
-/// - Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
-/// - Higham, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
-/// - SciPy developers, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+/// - `Cooley and Tukey` (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+/// - `Higham`, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+/// - `SciPy developers`, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn convolve_auto<S: Sample>(
     x: &[S],
@@ -142,10 +143,11 @@ pub fn convolve_auto<S: Sample>(
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/auto.md#correlate_auto`.
-/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
-/// - Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
-/// - Higham, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
-/// - SciPy developers, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+/// - `Cooley and Tukey` (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+/// - `Higham`, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+/// - `SciPy developers`, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn correlate_auto<S: Sample>(
     x: &[S],
@@ -228,6 +230,7 @@ fn check_batch(
 /// # References
 ///
 /// Same method as `convolve_auto`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn convolve_batch<S: Sample>(
     mut x: &[S],
@@ -273,6 +276,7 @@ pub fn convolve_batch<S: Sample>(
 /// # References
 ///
 /// Same method as `correlate_auto`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn correlate_batch<S: Sample>(
     mut x: &[S],
@@ -376,6 +380,7 @@ fn axis_run<S: Sample>(
 /// # References
 ///
 /// Same method as `convolve_auto`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn convolve_axis<S: Sample>(
     x: &[S],
@@ -411,6 +416,7 @@ pub fn convolve_axis<S: Sample>(
 /// # References
 ///
 /// Same method as `correlate_auto`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn correlate_axis<S: Sample>(
     x: &[S],

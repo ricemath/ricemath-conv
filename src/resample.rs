@@ -261,6 +261,7 @@ fn upfirdn_var<T: Float>(
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/resample.md#upfirdn_u`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn upfirdn_u<T: Float>(
     x: &[T],
@@ -382,6 +383,7 @@ fn bessel_i0(v: f64) -> f64 {
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/resample.md#kaiser_lowpass`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn kaiser_lowpass<T: Float>(
     up: usize,
@@ -473,6 +475,7 @@ fn poly_check<T: Float>(
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/resample.md#resample_poly`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_poly<T: Float>(
     x: &[T],
@@ -511,6 +514,7 @@ pub fn resample_poly<T: Float>(
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/resample.md#resample_poly_u`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_poly_u<T: Float>(
     x: &[T],
@@ -558,6 +562,7 @@ pub fn resample_poly_u<T: Float>(
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/resample.md#resample_poly_kaiser`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_poly_kaiser<T: Float>(
     x: &[T],
@@ -637,6 +642,7 @@ fn fourier_check<T: Float>(x: &[T], out_len: usize) -> Result<(), Error> {
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/resample.md#resample_fourier`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_fourier<T: Float>(x: &[T], out: &mut [T]) -> Result<usize, Error> {
     fourier_check(x, out.len())?;
@@ -676,6 +682,7 @@ pub fn resample_fourier<T: Float>(x: &[T], out: &mut [T]) -> Result<usize, Error
 /// # References
 ///
 /// Kind: algorithm. Method notes: `docs/methods/resample.md#resample_fourier_u`.
+///
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_fourier_u<T: Float>(
     x: &[T],

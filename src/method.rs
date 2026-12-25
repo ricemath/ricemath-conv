@@ -81,7 +81,7 @@ use crate::mode::{Method, fft_len, oa_block_len};
 /// # References
 ///
 /// Kind: definition. Method notes: `docs/methods/method.md#method_cost`.
-/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: see-also; locator: missing; no source text was read.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: see-also; locator: missing; no source text was read.
 pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Result<usize, Error> {
     if nx == 0 {
         return Err(invalid("nx", "must not be 0"));
