@@ -135,7 +135,7 @@ await test("Given page formulas, when replayed, then every printed result agrees
   setEngine(await load(await readFile(path)));
   const document = await readFile(documentUrl, "utf8");
   const pairs = [...document.matchAll(/```excel\n([^`]+)```\n\nPrinted:\n\n```text\n([^`]+)```/gu)];
-  assert.equal(pairs.length, 54, "52 functions and two quick start formulas");
+  assert.equal(pairs.length, 93, "91 functions and two quick start formulas");
   for (const pair of pairs) {
     assert.equal(`${replayFormula(pair[1] ?? "")}\n`, pair[2], pair[1]);
   }

@@ -86,7 +86,7 @@ func lcurveChoose[T Float, S Sample[T, S]](y, k []S, scratch []Complex[T]) (T, e
 // then parabolic refinement. Scratch needs WienerScratchLen(len(y)).
 // Errors: power-of-two y, nonempty k no longer than y, scratch, no positive
 // interior corner (y: zero/nonfinite norms or kernel), then short out.
-func TikhonovLcurve[T Float, S Sample[T, S]](y, k []S, out []S, scratch []Complex[T]) (T, error) {
+func TikhonovLcurve[T Float, S Sample[T, S]](y, k, out []S, scratch []Complex[T]) (T, error) {
 	lambda, err := lcurveChoose(y, k, scratch)
 	if err != nil {
 		return 0, err

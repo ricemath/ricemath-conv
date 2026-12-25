@@ -1,6 +1,6 @@
 # CONV, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-conv/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-conv/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-conv/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-conv/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-conv/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-conv/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-conv/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-conv/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-conv/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-conv/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-conv/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-conv/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps a program work with a list of measurements.
 It can smooth sudden changes in the list.
@@ -154,6 +154,45 @@ call order; their ranges and units apply to every listed call.
 | `CONV.U3_WORK_LEN` | `shape`: Three signal dimensions in samples.; `k_shape`: Three kernel dimensions in samples.; `mode`: Unitless code: 0 full, 1 same, 2 valid.. | [`u3_work_len`](#u3_work_len) |
 | `CONV.U_WORK_LEN` | `nx`: Signal length in samples, integer 1..4294967295.; `nk`: Kernel length in samples, integer 1..4294967295.; `mode`: Unitless code: 0 full, 1 same, 2 valid.. | [`u_work_len`](#u_work_len) |
 | `CONV.EXACT_SCRATCH_LEN` | `nx`: Signal length in samples, integer 1..4294967295.; `nk`: Kernel length in samples, integer 1..4294967295.. | [`exact_scratch_len`](#exact_scratch_len) |
+| `CONV.UPFIRDN_LEN` | `nx`: signal length; at least 1.; `nh`: filter length; at least 1.; `up`: up-sampling factor; whole number, at least 1.; `down`: down-sampling factor; whole number, at least 1. | [`upfirdn_len`](#upfirdn_len) |
+| `CONV.UPFIRDN` | `x`: signal samples; at least one sample.; `h`: filter taps; odd length for the resampling filters; at least one tap.; `up`: up-sampling factor; whole number, at least 1.; `down`: down-sampling factor; whole number, at least 1. | [`upfirdn`](#upfirdn) |
+| `CONV.UPFIRDN_U` | `x`: signal samples; at least one sample.; `h`: filter taps; odd length for the resampling filters; at least one tap.; `std_dev`: standard uncertainty of each sample; same length as `x`; finite, not negative.; `up`: up-sampling factor; whole number, at least 1.; `down`: down-sampling factor; whole number, at least 1. | [`upfirdn_u`](#upfirdn_u) |
+| `CONV.RESAMPLE_POLY_LEN` | `nx`: signal length; at least 1.; `up`: up-sampling factor; whole number, at least 1.; `down`: down-sampling factor; whole number, at least 1. | [`resample_poly_len`](#resample_poly_len) |
+| `CONV.KAISER_FILTER_LEN` | `up`: up-sampling factor; whole number, at least 1.; `down`: down-sampling factor; whole number, at least 1.; `halfWidth`: half width of the filter, in input samples at the lower rate; whole number, at least 1. | [`kaiser_filter_len`](#kaiser_filter_len) |
+| `CONV.KAISER_LOWPASS` | `up`: up-sampling factor; whole number, at least 1.; `down`: down-sampling factor; whole number, at least 1.; `halfWidth`: half width of the filter; whole number, at least 1.; `beta`: window shape; 0 to 100. | [`kaiser_lowpass`](#kaiser_lowpass) |
+| `CONV.RESAMPLE_POLY` | `x`: signal samples; at least one sample.; `h`: filter taps; odd length for the resampling filters; at least one tap.; `up`: up-sampling factor; whole number, at least 1.; `down`: down-sampling factor; whole number, at least 1. | [`resample_poly`](#resample_poly) |
+| `CONV.RESAMPLE_POLY_U` | `x`: signal samples; at least one sample.; `h`: filter taps; odd length for the resampling filters; at least one tap.; `std_dev`: standard uncertainty of each sample; same length as `x`; finite, not negative.; `up`: up-sampling factor; whole number, at least 1.; `down`: down-sampling factor; whole number, at least 1. | [`resample_poly_u`](#resample_poly_u) |
+| `CONV.RESAMPLE_POLY_KAISER` | `x`: signal samples; at least one sample.; `up`: up-sampling factor; whole number, at least 1.; `down`: down-sampling factor; whole number, at least 1.; `halfWidth`: half width of the filter; whole number, at least 1.; `beta`: window shape; 0 to 100. | [`resample_poly_kaiser`](#resample_poly_kaiser) |
+| `CONV.RESAMPLE_FOURIER` | `x`: signal samples; at least one sample.; `m`: output length; at least 1. | [`resample_fourier`](#resample_fourier) |
+| `CONV.RESAMPLE_FOURIER_U` | `x`: signal samples; at least one sample.; `std_dev`: standard uncertainty of each sample; same length as `x`; finite, not negative.; `m`: output length; at least 1. | [`resample_fourier_u`](#resample_fourier_u) |
+| `CONV.SAVGOL_COEFFS_WORK_LEN` | `window`: window length; odd, at least 1.; `degree`: polynomial degree; less than `window`. | [`savgol_coeffs_work_len`](#savgol_coeffs_work_len) |
+| `CONV.SAVGOL_FILTER_WORK_LEN` | `window`: window length; odd, at least 1.; `degree`: polynomial degree; less than `window`. | [`savgol_filter_work_len`](#savgol_filter_work_len) |
+| `CONV.SAVGOL_COEFFS` | `window`: window length; odd, at least 1.; `degree`: polynomial degree; less than `window`.; `deriv`: derivative order; at most `degree`.; `delta`: spacing of the samples; finite, above 0. | [`savgol_coeffs`](#savgol_coeffs) |
+| `CONV.SAVGOL_FILTER` | `x`: signal samples; at least one sample.; `window`: window length; odd, at least 1.; `degree`: polynomial degree; less than `window`.; `deriv`: derivative order; at most `degree`.; `delta`: spacing of the samples; finite, above 0.; `edge`: How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).; `cval`: value read past the ends when `edge` is `2`; finite. | [`savgol_filter`](#savgol_filter) |
+| `CONV.SAVGOL_FILTER_U` | `x`: signal samples; at least one sample.; `std_dev`: standard uncertainty of each sample; same length as `x`; finite, not negative.; `window`: window length; odd, at least 1.; `degree`: polynomial degree; less than `window`.; `deriv`: derivative order; at most `degree`.; `delta`: spacing of the samples; finite, above 0.; `edge`: How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).; `cval`: value read past the ends when `edge` is `2`; finite. | [`savgol_filter_u`](#savgol_filter_u) |
+| `CONV.GAUSSIAN_KERNEL_LEN` | `sigma`: standard deviation of the Gaussian; finite, above 0.; `truncate`: cut-off in standard deviations; finite, above 0. | [`gaussian_kernel_len`](#gaussian_kernel_len) |
+| `CONV.GAUSSIAN_KERNEL` | `sigma`: standard deviation of the Gaussian; finite, above 0.; `order`: derivative order; `0`, `1` or `2`.; `truncate`: cut-off in standard deviations; finite, above 0. | [`gaussian_kernel`](#gaussian_kernel) |
+| `CONV.GAUSSIAN_FILTER_1D` | `x`: signal samples; at least one sample.; `sigma`: standard deviation of the Gaussian; finite, above 0.; `order`: derivative order; `0`, `1` or `2`.; `truncate`: cut-off in standard deviations; finite, above 0.; `edge`: How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).; `cval`: value read past the ends when `edge` is `2`; finite. | [`gaussian_filter_1d`](#gaussian_filter_1d) |
+| `CONV.GAUSSIAN_FILTER_1D_U` | `x`: signal samples; at least one sample.; `std_dev`: standard uncertainty of each sample; same length as `x`; finite, not negative.; `sigma`: standard deviation of the Gaussian; finite, above 0.; `order`: derivative order; `0`, `1` or `2`.; `truncate`: cut-off in standard deviations; finite, above 0.; `edge`: How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).; `cval`: value read past the ends when `edge` is `2`; finite. | [`gaussian_filter_1d_u`](#gaussian_filter_1d_u) |
+| `CONV.GAUSSIAN_FILTER_2D` | `x`: grid values, row by row; `rows * cols` values.; `rows`: number of rows; at least 1.; `cols`: number of columns; at least 1.; `sigma0`: sigma along rows; finite, above 0.; `sigma1`: sigma along columns; finite, above 0.; `order0`: derivative order along rows; `0`, `1` or `2`.; `order1`: derivative order along columns; `0`, `1` or `2`.; `truncate`: cut-off in standard deviations; finite, above 0.; `edge`: How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).; `cval`: value read past the ends when `edge` is `2`; finite. | [`gaussian_filter_2d`](#gaussian_filter_2d) |
+| `CONV.GAUSSIAN_FILTER_3D` | `x`: block values, last axis fastest; `d0 * d1 * d2` values.; `d0`: size of the first axis; at least 1.; `d1`: size of the second axis; at least 1.; `d2`: size of the third axis; at least 1.; `sigma0`: sigma along axis 0; finite, above 0.; `sigma1`: sigma along axis 1; finite, above 0.; `sigma2`: sigma along axis 2; finite, above 0.; `order0`: derivative order, axis 0; `0`, `1` or `2`.; `order1`: derivative order, axis 1; `0`, `1` or `2`.; `order2`: derivative order, axis 2; `0`, `1` or `2`.; `truncate`: cut-off in standard deviations; finite, above 0.; `edge`: How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).; `cval`: value read past the ends when `edge` is `2`; finite. | [`gaussian_filter_3d`](#gaussian_filter_3d) |
+| `CONV.BASELINE_TWO_RANGES` | `x`: Axis values; finite; at least 2 points inside the two ranges.; `y`: Curve values; same length as `x`; finite.; `left`: Left range as two cells: low, high; ends included.; `right`: Right range as two cells: low, high; ends included. | [`baseline_two_ranges`](#baseline_two_ranges) |
+| `CONV.BASELINE_POLYNOMIAL` | `x`: Axis values; finite; at least two different values.; `y`: Curve values; same length as `x`; finite.; `degree`: Polynomial degree; whole number, 0 to 8, less than the number of points.; `clips`: Number of clipping rounds; whole number, 0 or more. | [`baseline_polynomial`](#baseline_polynomial) |
+| `CONV.BASELINE_ASLS_WORK_LEN` | `n`: Number of points; whole number. | [`baseline_asls_work_len`](#baseline_asls_work_len) |
+| `CONV.BASELINE_ASLS` | `y`: Curve values; at least 3; finite.; `lambda`: Smoothness; finite, above 0; larger is stiffer.; `p`: Weight of points above the baseline; between 0 and 1, ends not included.; `max_iter`: Largest number of solves; whole number, at least 1.; `tol`: Stop value relative to the largest absolute `y`; finite, not negative. | [`baseline_asls`](#baseline_asls) |
+| `CONV.BASELINE_BLANK` | `y`: Curve values; finite.; `blank`: Blank curve; same length as `y`; finite.; `scale`: Scale factor; finite. | [`baseline_blank`](#baseline_blank) |
+| `CONV.BASELINE_BLANK_U` | `y`: Curve values; finite.; `blank`: Blank curve; same length as `y`; finite.; `scale`: Scale factor; finite.; `std_y`: Standard uncertainty of `y`; one cell or one for each sample; not negative.; `std_blank`: Standard uncertainty of `blank`; one cell or one for each sample; not negative. | [`baseline_blank_u`](#baseline_blank_u) |
+| `CONV.FIND_PEAKS_WORK_LEN` | `n`: Number of points; whole number. | [`find_peaks_work_len`](#find_peaks_work_len) |
+| `CONV.FIND_PEAKS` | `x`: Axis values; finite; strictly increasing.; `y`: Curve values; same length as `x`; finite.; `min_height`: Lowest height to keep; leave empty or give text for no limit.; `min_prominence`: Lowest prominence to keep; not negative; empty or text for no limit.; `min_distance`: Smallest distance between kept peaks; not negative; empty or text for no limit.; `min_width`: Smallest width to keep; not negative; empty or text for no limit.; `width_fraction`: Fraction of the prominence below the top where the width is taken; above 0, at most 1; 0.5 is the half height. | [`find_peaks`](#find_peaks) |
+| `CONV.PEAK_AREA` | `x`: Axis values; finite; strictly increasing.; `y`: Curve values; same length as `x`; finite.; `lo`: Start of the area; at least the first `x`, below `hi`.; `hi`: End of the area; at most the last `x`. | [`peak_area`](#peak_area) |
+| `CONV.PEAK_AREA_BASELINE` | `x`: Axis values; finite; strictly increasing.; `y`: Curve values; same length as `x`; finite.; `lo`: Start of the area; at least the first `x`, below `hi`.; `hi`: End of the area; at most the last `x`. | [`peak_area_baseline`](#peak_area_baseline) |
+| `CONV.PEAK_AREA_U` | `x`: Axis values; finite; strictly increasing.; `y`: Curve values; same length as `x`; finite.; `std_dev`: Standard uncertainty of `y`; one cell or one for each sample; not negative.; `lo`: Start of the area.; `hi`: End of the area. | [`peak_area_u`](#peak_area_u) |
+| `CONV.PEAK_AREA_BASELINE_U` | `x`: Axis values; finite; strictly increasing.; `y`: Curve values; same length as `x`; finite.; `std_dev`: Standard uncertainty of `y`; one cell or one for each sample; not negative.; `lo`: Start of the area.; `hi`: End of the area. | [`peak_area_baseline_u`](#peak_area_baseline_u) |
+| `CONV.PEAK_RESOLUTION` | `position_a`: Position of peak a.; `width_a`: Width of peak a; above 0.; `position_b`: Position of peak b.; `width_b`: Width of peak b; above 0. | [`peak_resolution`](#peak_resolution) |
+| `CONV.PEAK_RESOLUTION_U` | `position_a`: Position of peak a.; `width_a`: Width of peak a; above 0.; `position_b`: Position of peak b.; `width_b`: Width of peak b; above 0.; `std_position`: Standard uncertainty of the two positions as two cells; not negative.; `std_width`: Standard uncertainty of the two widths as two cells; not negative. | [`peak_resolution_u`](#peak_resolution_u) |
+| `CONV.NOISE_STD` | `y`: Curve values; at least 2; finite. | [`noise_std`](#noise_std) |
+| `CONV.PEAK_SNR` | `prominence`: Prominence of the peak.; `noise`: Noise value; finite, above 0. | [`peak_snr`](#peak_snr) |
+| `CONV.PEAK_SNR_U` | `prominence`: Prominence of the peak.; `noise`: Noise value; finite, above 0.; `std_prominence`: Standard uncertainty of the prominence; not negative.; `std_noise`: Standard uncertainty of the noise; not negative. | [`peak_snr_u`](#peak_snr_u) |
 
 Finite positive regularization parameters are required for Wiener and Tikhonov.
 Wiener and GCV observations have power-of-two length. Richardson-Lucy requires
@@ -1917,6 +1956,1308 @@ Printed:
 
 ```text
 0
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `upfirdn_len`
+
+**In plain words:** Tells you how many samples `upfirdn` writes.
+
+**Call:** `=CONV.UPFIRDN_LEN(nx,nh,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | numeric cell or constant | samples | signal length | at least 1 |
+| `nh` | numeric cell or constant | samples | filter length | at least 1 |
+| `up` | numeric cell or constant | none | up-sampling factor | whole number, at least 1 |
+| `down` | numeric cell or constant | none | down-sampling factor | whole number, at least 1 |
+
+**Result:** One number, a count, unitless.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.UPFIRDN_LEN(3,3,2,3)
+```
+
+Printed:
+
+```text
+3
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `upfirdn`
+
+**In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
+**Call:** `=CONV.UPFIRDN(x,h,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `h` | range of numbers | weight unit | filter taps; odd length for the resampling filters | at least one tap |
+| `up` | numeric cell or constant | none | up-sampling factor | whole number, at least 1 |
+| `down` | numeric cell or constant | none | down-sampling factor | whole number, at least 1 |
+
+**Result:** A column of samples: the filtered, resampled samples.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.UPFIRDN({1,2,3},{1,1},2,1)
+```
+
+Printed:
+
+```text
+1, 1, 2, 2, 3, 3
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `upfirdn_u`
+
+**In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
+**Call:** `=CONV.UPFIRDN_U(x,h,std_dev,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `h` | range of numbers | weight unit | filter taps; odd length for the resampling filters | at least one tap |
+| `std_dev` | range of numbers | signal unit | standard uncertainty of each sample | same length as `x`; finite, not negative |
+| `up` | numeric cell or constant | none | up-sampling factor | whole number, at least 1 |
+| `down` | numeric cell or constant | none | down-sampling factor | whole number, at least 1 |
+
+**Result:** Two columns: the values, and the standard uncertainty of each value.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.UPFIRDN_U({1,2,3},{1,1},{0.1,0.1,0.1},2,1)
+```
+
+Printed:
+
+```text
+1, 0.1, 1, 0.1, 2, 0.1, 2, 0.1, 3, 0.1, 3, 0.1
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `resample_poly_len`
+
+**In plain words:** Tells you how many samples the polyphase resampler writes.
+
+**Call:** `=CONV.RESAMPLE_POLY_LEN(nx,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `nx` | numeric cell or constant | samples | signal length | at least 1 |
+| `up` | numeric cell or constant | none | up-sampling factor | whole number, at least 1 |
+| `down` | numeric cell or constant | none | down-sampling factor | whole number, at least 1 |
+
+**Result:** One number, a count, unitless.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.RESAMPLE_POLY_LEN(10,3,2)
+```
+
+Printed:
+
+```text
+15
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `kaiser_filter_len`
+
+**In plain words:** Tells you how many taps the designed low-pass filter has.
+
+**Call:** `=CONV.KAISER_FILTER_LEN(up,down,halfWidth)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `up` | numeric cell or constant | none | up-sampling factor | whole number, at least 1 |
+| `down` | numeric cell or constant | none | down-sampling factor | whole number, at least 1 |
+| `halfWidth` | numeric cell or constant | none | half width of the filter, in input samples at the lower rate | whole number, at least 1 |
+
+**Result:** One number, a count, unitless.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.KAISER_FILTER_LEN(3,2,10)
+```
+
+Printed:
+
+```text
+61
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `kaiser_lowpass`
+
+**In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
+**Call:** `=CONV.KAISER_LOWPASS(up,down,halfWidth,beta)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `up` | numeric cell or constant | none | up-sampling factor | whole number, at least 1 |
+| `down` | numeric cell or constant | none | down-sampling factor | whole number, at least 1 |
+| `halfWidth` | numeric cell or constant | none | half width of the filter | whole number, at least 1 |
+| `beta` | numeric cell or constant | none | window shape | 0 to 100 |
+
+**Result:** A column of samples: the filter taps.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.KAISER_LOWPASS(3,2,2,8)
+```
+
+Printed:
+
+```text
+0, -0.00631513868283, -0.0314279586559, 0, 0.269797760158, 0.74486504422, 1, 0.74486504422, 0.269797760158, 0, -0.0314279586559, -0.00631513868283, 0
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `resample_poly`
+
+**In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
+**Call:** `=CONV.RESAMPLE_POLY(x,h,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `h` | range of numbers | weight unit | filter taps; odd length for the resampling filters | at least one tap |
+| `up` | numeric cell or constant | none | up-sampling factor | whole number, at least 1 |
+| `down` | numeric cell or constant | none | down-sampling factor | whole number, at least 1 |
+
+**Result:** A column of samples: the resampled signal.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.RESAMPLE_POLY({1,2,3,4,5,6},{1},2,1)
+```
+
+Printed:
+
+```text
+1, 0, 2, 0, 3, 0, 4, 0, 5, 0, 6, 0
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `resample_poly_u`
+
+**In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
+**Call:** `=CONV.RESAMPLE_POLY_U(x,h,std_dev,up,down)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `h` | range of numbers | weight unit | filter taps; odd length for the resampling filters | at least one tap |
+| `std_dev` | range of numbers | signal unit | standard uncertainty of each sample | same length as `x`; finite, not negative |
+| `up` | numeric cell or constant | none | up-sampling factor | whole number, at least 1 |
+| `down` | numeric cell or constant | none | down-sampling factor | whole number, at least 1 |
+
+**Result:** Two columns: the values, and the standard uncertainty of each value.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.RESAMPLE_POLY_U({1,2,3,4},{1},{0.1,0.1,0.1,0.1},2,1)
+```
+
+Printed:
+
+```text
+1, 0.1, 0, 0, 2, 0.1, 0, 0, 3, 0.1, 0, 0, 4, 0.1, 0, 0
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `resample_poly_kaiser`
+
+**In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
+**Call:** `=CONV.RESAMPLE_POLY_KAISER(x,up,down,halfWidth,beta)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `up` | numeric cell or constant | none | up-sampling factor | whole number, at least 1 |
+| `down` | numeric cell or constant | none | down-sampling factor | whole number, at least 1 |
+| `halfWidth` | numeric cell or constant | none | half width of the filter | whole number, at least 1 |
+| `beta` | numeric cell or constant | none | window shape | 0 to 100 |
+
+**Result:** A column of samples: the resampled signal.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.RESAMPLE_POLY_KAISER({1,2,3,4,5,6,7,8},3,2,4,8)
+```
+
+Printed:
+
+```text
+1, 1.68070201041, 2.33058466131, 3, 3.66737793026, 4.33411561762, 5, 5.69616944131, 6.20314575169, 7, 8.62382251192, 5.66181051796
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `resample_fourier`
+
+**In plain words:** Resamples a periodic signal to a new length.
+
+**Call:** `=CONV.RESAMPLE_FOURIER(x,m)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `m` | numeric cell or constant | samples | output length | at least 1 |
+
+**Result:** A column of samples: `m` samples.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.RESAMPLE_FOURIER({1,0,-1,0},8)
+```
+
+Printed:
+
+```text
+1, 0.707106781187, 1.38777878078e-16, -0.707106781187, -1, -0.707106781187, -1.38777878078e-16, 0.707106781187
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `resample_fourier_u`
+
+**In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
+**Call:** `=CONV.RESAMPLE_FOURIER_U(x,std_dev,m)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `std_dev` | range of numbers | signal unit | standard uncertainty of each sample | same length as `x`; finite, not negative |
+| `m` | numeric cell or constant | samples | output length | at least 1 |
+
+**Result:** Two columns: the values, and the standard uncertainty of each value.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.RESAMPLE_FOURIER_U({1,0,-1,0},{0.1,0.1,0.1,0.1},8)
+```
+
+Printed:
+
+```text
+1, 0.1, 0.707106781187, 0.0866025403784, 1.38777878078e-16, 0.1, -0.707106781187, 0.0866025403784, -1, 0.1, -0.707106781187, 0.0866025403784, -1.38777878078e-16, 0.1, 0.707106781187, 0.0866025403784
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `savgol_coeffs_work_len`
+
+**In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
+
+**Call:** `=CONV.SAVGOL_COEFFS_WORK_LEN(window,degree)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window` | numeric cell or constant | samples | window length | odd, at least 1 |
+| `degree` | numeric cell or constant | none | polynomial degree | less than `window` |
+
+**Result:** One number, a count, unitless.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.SAVGOL_COEFFS_WORK_LEN(5,2)
+```
+
+Printed:
+
+```text
+23
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `savgol_filter_work_len`
+
+**In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
+
+**Call:** `=CONV.SAVGOL_FILTER_WORK_LEN(window,degree)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window` | numeric cell or constant | samples | window length | odd, at least 1 |
+| `degree` | numeric cell or constant | none | polynomial degree | less than `window` |
+
+**Result:** One number, a count, unitless.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.SAVGOL_FILTER_WORK_LEN(5,2)
+```
+
+Printed:
+
+```text
+28
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `savgol_coeffs`
+
+**In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
+**Call:** `=CONV.SAVGOL_COEFFS(window,degree,deriv,delta)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `window` | numeric cell or constant | samples | window length | odd, at least 1 |
+| `degree` | numeric cell or constant | none | polynomial degree | less than `window` |
+| `deriv` | numeric cell or constant | none | derivative order | at most `degree` |
+| `delta` | numeric cell or constant | sample spacing | spacing of the samples | finite, above 0 |
+
+**Result:** A column of samples: `window` weights; the weight at index `t` is for offset `t - floor(window / 2)`.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.SAVGOL_COEFFS(5,2,0,1)
+```
+
+Printed:
+
+```text
+-0.0857142857143, 0.342857142857, 0.485714285714, 0.342857142857, -0.0857142857143
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `savgol_filter`
+
+**In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
+**Call:** `=CONV.SAVGOL_FILTER(x,window,degree,deriv,delta,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `window` | numeric cell or constant | samples | window length | odd, at least 1 |
+| `degree` | numeric cell or constant | none | polynomial degree | less than `window` |
+| `deriv` | numeric cell or constant | none | derivative order | at most `degree` |
+| `delta` | numeric cell or constant | sample spacing | spacing of the samples | finite, above 0 |
+| `edge` | numeric cell or constant | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+| `cval` | numeric cell or constant | signal unit | value read past the ends when `edge` is `2` | finite |
+
+**Result:** A column of samples: samples of the same length as `x`.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.SAVGOL_FILTER({1,2,4,8,16,32,64},5,2,0,1,0,0)
+```
+
+Printed:
+
+```text
+1, 1.91428571429, 3.91428571429, 7.82857142857, 15.6571428571, 36.8, 59.8857142857
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `savgol_filter_u`
+
+**In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
+**Call:** `=CONV.SAVGOL_FILTER_U(x,std_dev,window,degree,deriv,delta,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `std_dev` | range of numbers | signal unit | standard uncertainty of each sample | same length as `x`; finite, not negative |
+| `window` | numeric cell or constant | samples | window length | odd, at least 1 |
+| `degree` | numeric cell or constant | none | polynomial degree | less than `window` |
+| `deriv` | numeric cell or constant | none | derivative order | at most `degree` |
+| `delta` | numeric cell or constant | sample spacing | spacing of the samples | finite, above 0 |
+| `edge` | numeric cell or constant | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+| `cval` | numeric cell or constant | signal unit | value read past the ends when `edge` is `2` | finite |
+
+**Result:** Two columns: the values, and the standard uncertainty of each value.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.SAVGOL_FILTER_U({1,2,4,8,16,32,64},{0.1,0.1,0.1,0.1,0.1,0.1,0.1},5,2,0,1,0,0)
+```
+
+Printed:
+
+```text
+1, 0.0871779788708, 1.91428571429, 0.0653405521487, 3.91428571429, 0.0696932052437, 7.82857142857, 0.0696932052437, 15.6571428571, 0.0696932052437, 36.8, 0.0653405521487, 59.8857142857, 0.0871779788708
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `gaussian_kernel_len`
+
+**In plain words:** Tells you how many taps a Gaussian kernel has.
+
+**Call:** `=CONV.GAUSSIAN_KERNEL_LEN(sigma,truncate)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma` | numeric cell or constant | samples | standard deviation of the Gaussian | finite, above 0 |
+| `truncate` | numeric cell or constant | none | cut-off in standard deviations | finite, above 0 |
+
+**Result:** One number, a count, unitless.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.GAUSSIAN_KERNEL_LEN(1,4)
+```
+
+Printed:
+
+```text
+9
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `gaussian_kernel`
+
+**In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
+**Call:** `=CONV.GAUSSIAN_KERNEL(sigma,order,truncate)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma` | numeric cell or constant | samples | standard deviation of the Gaussian | finite, above 0 |
+| `order` | numeric cell or constant | none | derivative order | `0`, `1` or `2` |
+| `truncate` | numeric cell or constant | none | cut-off in standard deviations | finite, above 0 |
+
+**Result:** A column of samples: the weights; they sum to 1 for order 0.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.GAUSSIAN_KERNEL(1,0,2)
+```
+
+Printed:
+
+```text
+0.0544886845496, 0.244201342003, 0.402619946894, 0.244201342003, 0.0544886845496
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `gaussian_filter_1d`
+
+**In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
+**Call:** `=CONV.GAUSSIAN_FILTER_1D(x,sigma,order,truncate,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `sigma` | numeric cell or constant | samples | standard deviation of the Gaussian | finite, above 0 |
+| `order` | numeric cell or constant | none | derivative order | `0`, `1` or `2` |
+| `truncate` | numeric cell or constant | none | cut-off in standard deviations | finite, above 0 |
+| `edge` | numeric cell or constant | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+| `cval` | numeric cell or constant | signal unit | value read past the ends when `edge` is `2` | finite |
+
+**Result:** A column of samples: samples of the same length as `x`.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.GAUSSIAN_FILTER_1D({0,0,1,0,0},1,0,2,0,0)
+```
+
+Printed:
+
+```text
+0.0544886845496, 0.244201342003, 0.402619946894, 0.244201342003, 0.0544886845496
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `gaussian_filter_1d_u`
+
+**In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
+**Call:** `=CONV.GAUSSIAN_FILTER_1D_U(x,std_dev,sigma,order,truncate,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | signal samples | at least one sample |
+| `std_dev` | range of numbers | signal unit | standard uncertainty of each sample | same length as `x`; finite, not negative |
+| `sigma` | numeric cell or constant | samples | standard deviation of the Gaussian | finite, above 0 |
+| `order` | numeric cell or constant | none | derivative order | `0`, `1` or `2` |
+| `truncate` | numeric cell or constant | none | cut-off in standard deviations | finite, above 0 |
+| `edge` | numeric cell or constant | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+| `cval` | numeric cell or constant | signal unit | value read past the ends when `edge` is `2` | finite |
+
+**Result:** Two columns: the values, and the standard uncertainty of each value.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.GAUSSIAN_FILTER_1D_U({0,0,1,0,0},{0.1,0.1,0.1,0.1,0.1},1,0,2,0,0)
+```
+
+Printed:
+
+```text
+0.0544886845496, 0.0714536583022, 0.244201342003, 0.0560287306459, 0.402619946894, 0.0536012542761, 0.244201342003, 0.0560287306459, 0.0544886845496, 0.0714536583022
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `gaussian_filter_2d`
+
+**In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
+**Call:** `=CONV.GAUSSIAN_FILTER_2D(x,rows,cols,sigma0,sigma1,order0,order1,truncate,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | grid values, row by row | `rows * cols` values |
+| `rows` | numeric cell or constant | none | number of rows | at least 1 |
+| `cols` | numeric cell or constant | none | number of columns | at least 1 |
+| `sigma0` | numeric cell or constant | samples | sigma along rows | finite, above 0 |
+| `sigma1` | numeric cell or constant | samples | sigma along columns | finite, above 0 |
+| `order0` | numeric cell or constant | none | derivative order along rows | `0`, `1` or `2` |
+| `order1` | numeric cell or constant | none | derivative order along columns | `0`, `1` or `2` |
+| `truncate` | numeric cell or constant | none | cut-off in standard deviations | finite, above 0 |
+| `edge` | numeric cell or constant | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+| `cval` | numeric cell or constant | signal unit | value read past the ends when `edge` is `2` | finite |
+
+**Result:** A column of samples: `rows * cols` values, row by row.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.GAUSSIAN_FILTER_2D({0,0,0,0,1,0,0,0,0},3,3,1,1,0,0,2,0,0)
+```
+
+Printed:
+
+```text
+0.0892157319622, 0.120258562629, 0.0892157319622, 0.120258562629, 0.162102821637, 0.120258562629, 0.0892157319622, 0.120258562629, 0.0892157319622
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `gaussian_filter_3d`
+
+**In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
+**Call:** `=CONV.GAUSSIAN_FILTER_3D(x,d0,d1,d2,sigma0,sigma1,sigma2,order0,order1,order2,truncate,edge,cval)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | range of numbers | signal unit | block values, last axis fastest | `d0 * d1 * d2` values |
+| `d0` | numeric cell or constant | none | size of the first axis | at least 1 |
+| `d1` | numeric cell or constant | none | size of the second axis | at least 1 |
+| `d2` | numeric cell or constant | none | size of the third axis | at least 1 |
+| `sigma0` | numeric cell or constant | samples | sigma along axis 0 | finite, above 0 |
+| `sigma1` | numeric cell or constant | samples | sigma along axis 1 | finite, above 0 |
+| `sigma2` | numeric cell or constant | samples | sigma along axis 2 | finite, above 0 |
+| `order0` | numeric cell or constant | none | derivative order, axis 0 | `0`, `1` or `2` |
+| `order1` | numeric cell or constant | none | derivative order, axis 1 | `0`, `1` or `2` |
+| `order2` | numeric cell or constant | none | derivative order, axis 2 | `0`, `1` or `2` |
+| `truncate` | numeric cell or constant | none | cut-off in standard deviations | finite, above 0 |
+| `edge` | numeric cell or constant | none | How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic | `0` to `3` (`4` polynomial for `savgolFilter`) |
+| `cval` | numeric cell or constant | signal unit | value read past the ends when `edge` is `2` | finite |
+
+**Result:** A column of samples: `d0 * d1 * d2` values.
+
+**Errors:** `#NUM!`: An input breaks the limits above, or a required length exceeds the supported limit. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.GAUSSIAN_FILTER_3D({0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},3,3,3,1,1,1,0,0,0,2,0,0)
+```
+
+Printed:
+
+```text
+0.00192042323708, 0.0105271630691, 0.0227968548645, 0.0105271630691, 0.0577066347377, 0.124965270149, 0.0227968548645, 0.124965270149, 0.270615654758, 0.000886815690087, 0.00486124787575, 0.0105271630691, 0.00486124787575, 0.0266478493487, 0.0577066347377, 0.0105271630691, 0.0577066347377, 0.124965270149, 0.000161777816784, 0.000886815690087, 0.00192042323708, 0.000886815690087, 0.00486124787575, 0.0105271630691, 0.00192042323708, 0.0105271630691, 0.0227968548645
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_two_ranges`
+
+**In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+**Call:** `=CONV.BASELINE_TWO_RANGES(x,y,left,right)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; at least 2 points inside the two ranges. | Axis values; finite; at least 2 points inside the two ranges. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `left` | numeric range or array constant | x unit | Left range as two cells: low, high; ends included. | Left range as two cells: low, high; ends included. |
+| `right` | numeric range or array constant | x unit | Right range as two cells: low, high; ends included. | Right range as two cells: low, high; ends included. |
+
+**Result:** Two columns: baseline, corrected curve.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_TWO_RANGES({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},{0,2},{6,8})
+```
+
+Printed:
+
+```text
+1.67988505747, -0.679885057471, 1.60574712644, -0.405747126437, 1.5316091954, 1.4683908046, 1.45747126437, 3.54252873563, 1.38333333333, 1.61666666667, 1.3091954023, -0.109195402299, 1.23505747126, -0.235057471264, 1.16091954023, -0.0609195402299, 1.0867816092, -0.0867816091954
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_polynomial`
+
+**In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+**Call:** `=CONV.BASELINE_POLYNOMIAL(x,y,degree,clips)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; at least two different values. | Axis values; finite; at least two different values. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `degree` | numeric cell or constant | none | Polynomial degree; whole number, 0 to 8, less than the number of points. | Polynomial degree; whole number, 0 to 8, less than the number of points. |
+| `clips` | numeric cell or constant | none | Number of clipping rounds; whole number, 0 or more. | Number of clipping rounds; whole number, 0 or more. |
+
+**Result:** Two columns: baseline, corrected curve.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_POLYNOMIAL({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},1,3)
+```
+
+Printed:
+
+```text
+1.19408964335, -0.194089643347, 1.17920967936, 0.0207903206447, 1.16432971536, 1.83567028464, 1.14944975137, 3.85055024863, 1.13456978738, 1.86543021262, 1.11968982339, 0.0803101766118, 1.1048098594, -0.104809859396, 1.0899298954, 0.0100701045953, 1.07504993141, -0.0750499314129
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_asls_work_len`
+
+**In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+**Call:** `=CONV.BASELINE_ASLS_WORK_LEN(n)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | numeric cell or constant | none | Number of points; whole number. | Number of points; whole number. |
+
+**Result:** One number.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_ASLS_WORK_LEN(9)
+```
+
+Printed:
+
+```text
+54
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_asls`
+
+**In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+**Call:** `=CONV.BASELINE_ASLS(y,lambda,p,max_iter,tol)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | y unit | Curve values; at least 3; finite. | Curve values; at least 3; finite. |
+| `lambda` | numeric cell or constant | none | Smoothness; finite, above 0; larger is stiffer. | Smoothness; finite, above 0; larger is stiffer. |
+| `p` | numeric cell or constant | none | Weight of points above the baseline; between 0 and 1, ends not included. | Weight of points above the baseline; between 0 and 1, ends not included. |
+| `max_iter` | numeric cell or constant | none | Largest number of solves; whole number, at least 1. | Largest number of solves; whole number, at least 1. |
+| `tol` | numeric cell or constant | none | Stop value relative to the largest absolute `y`; finite, not negative. | Stop value relative to the largest absolute `y`; finite, not negative. |
+
+**Result:** Two columns: baseline, corrected curve. An error when the weights do not settle.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_ASLS({1,1.2,3,5,3,1.2,1,1.1,1},100,0.01,50,0.000001)
+```
+
+Printed:
+
+```text
+1.04565058399, -0.0456505839909, 1.04415608602, 0.15584391398, 1.04220964727, 1.95779035273, 1.03937491134, 3.96062508866, 1.03541130089, 1.96458869911, 1.03047430107, 0.16952569893, 1.0249158559, -0.0249158558989, 1.01910486197, 0.0808951380272, 1.01316354891, -0.0131635489125
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_blank`
+
+**In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+**Call:** `=CONV.BASELINE_BLANK(y,blank,scale)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | y unit | Curve values; finite. | Curve values; finite. |
+| `blank` | numeric range or array constant | y unit | Blank curve; same length as `y`; finite. | Blank curve; same length as `y`; finite. |
+| `scale` | numeric cell or constant | none | Scale factor; finite. | Scale factor; finite. |
+
+**Result:** Two columns: baseline, corrected curve.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_BLANK({5,6,7},{1,1,1},2)
+```
+
+Printed:
+
+```text
+2, 3, 2, 4, 2, 5
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `baseline_blank_u`
+
+**In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+**Call:** `=CONV.BASELINE_BLANK_U(y,blank,scale,std_y,std_blank)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | y unit | Curve values; finite. | Curve values; finite. |
+| `blank` | numeric range or array constant | y unit | Blank curve; same length as `y`; finite. | Blank curve; same length as `y`; finite. |
+| `scale` | numeric cell or constant | none | Scale factor; finite. | Scale factor; finite. |
+| `std_y` | numeric range or array constant | y unit | Standard uncertainty of `y`; one cell or one for each sample; not negative. | Standard uncertainty of `y`; one cell or one for each sample; not negative. |
+| `std_blank` | numeric range or array constant | y unit | Standard uncertainty of `blank`; one cell or one for each sample; not negative. | Standard uncertainty of `blank`; one cell or one for each sample; not negative. |
+
+**Result:** Three columns: baseline, corrected curve, standard uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.BASELINE_BLANK_U({5,6,7},{1,1,1},2,{0.1},{0.05})
+```
+
+Printed:
+
+```text
+2, 3, 0.141421356237, 2, 4, 0.141421356237, 2, 5, 0.141421356237
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `find_peaks_work_len`
+
+**In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+**Call:** `=CONV.FIND_PEAKS_WORK_LEN(n)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | numeric cell or constant | none | Number of points; whole number. | Number of points; whole number. |
+
+**Result:** One number.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.FIND_PEAKS_WORK_LEN(9)
+```
+
+Printed:
+
+```text
+18
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `find_peaks`
+
+**In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+**Call:** `=CONV.FIND_PEAKS(x,y,min_height,min_prominence,min_distance,min_width,width_fraction)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; strictly increasing. | Axis values; finite; strictly increasing. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `min_height` | numeric cell or constant | y unit | Lowest height to keep; leave empty or give text for no limit. | Lowest height to keep; leave empty or give text for no limit. |
+| `min_prominence` | numeric cell or constant | y unit | Lowest prominence to keep; not negative; empty or text for no limit. | Lowest prominence to keep; not negative; empty or text for no limit. |
+| `min_distance` | numeric cell or constant | x unit | Smallest distance between kept peaks; not negative; empty or text for no limit. | Smallest distance between kept peaks; not negative; empty or text for no limit. |
+| `min_width` | numeric cell or constant | x unit | Smallest width to keep; not negative; empty or text for no limit. | Smallest width to keep; not negative; empty or text for no limit. |
+| `width_fraction` | numeric cell or constant | none | Fraction of the prominence below the top where the width is taken; above 0, at most 1; 0.5 is the half height. | Fraction of the prominence below the top where the width is taken; above 0, at most 1; 0.5 is the half height. |
+
+**Result:** One row for each peak: index, position, height, fit height, prominence, left base, right base, width, left x, right x.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.FIND_PEAKS({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},"none",1,"none","none",0.5)
+```
+
+Printed:
+
+```text
+3, 3, 5, 5, 4, 0, 6, 2, 2, 4
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_area`
+
+**In plain words:** Gives the area under the curve between two axis values.
+
+**Call:** `=CONV.PEAK_AREA(x,y,lo,hi)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; strictly increasing. | Axis values; finite; strictly increasing. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `lo` | numeric cell or constant | x unit | Start of the area; at least the first `x`, below `hi`. | Start of the area; at least the first `x`, below `hi`. |
+| `hi` | numeric cell or constant | x unit | End of the area; at most the last `x`. | End of the area; at most the last `x`. |
+
+**Result:** One number: area in x unit times y unit.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_AREA({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},0,8)
+```
+
+Printed:
+
+```text
+16.5
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_area_baseline`
+
+**In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+**Call:** `=CONV.PEAK_AREA_BASELINE(x,y,lo,hi)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; strictly increasing. | Axis values; finite; strictly increasing. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `lo` | numeric cell or constant | x unit | Start of the area; at least the first `x`, below `hi`. | Start of the area; at least the first `x`, below `hi`. |
+| `hi` | numeric cell or constant | x unit | End of the area; at most the last `x`. | End of the area; at most the last `x`. |
+
+**Result:** One number: area in x unit times y unit.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_AREA_BASELINE({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},0,8)
+```
+
+Printed:
+
+```text
+8.5
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_area_u`
+
+**In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+**Call:** `=CONV.PEAK_AREA_U(x,y,std_dev,lo,hi)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; strictly increasing. | Axis values; finite; strictly increasing. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `std_dev` | numeric range or array constant | y unit | Standard uncertainty of `y`; one cell or one for each sample; not negative. | Standard uncertainty of `y`; one cell or one for each sample; not negative. |
+| `lo` | numeric cell or constant | x unit | Start of the area. | Start of the area. |
+| `hi` | numeric cell or constant | x unit | End of the area. | End of the area. |
+
+**Result:** One row, two columns: area, standard uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_AREA_U({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},{0.1},0,8)
+```
+
+Printed:
+
+```text
+16.5, 0.273861278753
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_area_baseline_u`
+
+**In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+**Call:** `=CONV.PEAK_AREA_BASELINE_U(x,y,std_dev,lo,hi)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric range or array constant | x unit | Axis values; finite; strictly increasing. | Axis values; finite; strictly increasing. |
+| `y` | numeric range or array constant | y unit | Curve values; same length as `x`; finite. | Curve values; same length as `x`; finite. |
+| `std_dev` | numeric range or array constant | y unit | Standard uncertainty of `y`; one cell or one for each sample; not negative. | Standard uncertainty of `y`; one cell or one for each sample; not negative. |
+| `lo` | numeric cell or constant | x unit | Start of the area. | Start of the area. |
+| `hi` | numeric cell or constant | x unit | End of the area. | End of the area. |
+
+**Result:** One row, two columns: area, standard uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_AREA_BASELINE_U({0,1,2,3,4,5,6,7,8},{1,1.2,3,5,3,1.2,1,1.1,1},{0.1},0,8)
+```
+
+Printed:
+
+```text
+8.5, 0.561248608016
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_resolution`
+
+**In plain words:** Tells how well two neighbour peaks are separated.
+
+**Call:** `=CONV.PEAK_RESOLUTION(position_a,width_a,position_b,width_b)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `position_a` | numeric cell or constant | x unit | Position of peak a. | Position of peak a. |
+| `width_a` | numeric cell or constant | x unit | Width of peak a; above 0. | Width of peak a; above 0. |
+| `position_b` | numeric cell or constant | x unit | Position of peak b. | Position of peak b. |
+| `width_b` | numeric cell or constant | x unit | Width of peak b; above 0. | Width of peak b; above 0. |
+
+**Result:** One number without unit.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_RESOLUTION(3,1,5,1)
+```
+
+Printed:
+
+```text
+2
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_resolution_u`
+
+**In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+**Call:** `=CONV.PEAK_RESOLUTION_U(position_a,width_a,position_b,width_b,std_position,std_width)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `position_a` | numeric cell or constant | x unit | Position of peak a. | Position of peak a. |
+| `width_a` | numeric cell or constant | x unit | Width of peak a; above 0. | Width of peak a; above 0. |
+| `position_b` | numeric cell or constant | x unit | Position of peak b. | Position of peak b. |
+| `width_b` | numeric cell or constant | x unit | Width of peak b; above 0. | Width of peak b; above 0. |
+| `std_position` | numeric range or array constant | x unit | Standard uncertainty of the two positions as two cells; not negative. | Standard uncertainty of the two positions as two cells; not negative. |
+| `std_width` | numeric range or array constant | x unit | Standard uncertainty of the two widths as two cells; not negative. | Standard uncertainty of the two widths as two cells; not negative. |
+
+**Result:** One row, two columns: resolution, standard uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_RESOLUTION_U(3,1,5,1,{0.1,0.1},{0.05,0.05})
+```
+
+Printed:
+
+```text
+2, 0.158113883008
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `noise_std`
+
+**In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+**Call:** `=CONV.NOISE_STD(y)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | numeric range or array constant | y unit | Curve values; at least 2; finite. | Curve values; at least 2; finite. |
+
+**Result:** One number in the unit of `y`.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.NOISE_STD({1,1.1,0.9,1.05,0.95,1})
+```
+
+Printed:
+
+```text
+0.0707106781187
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_snr`
+
+**In plain words:** Gives the signal-to-noise ratio of a peak.
+
+**Call:** `=CONV.PEAK_SNR(prominence,noise)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `prominence` | numeric cell or constant | y unit | Prominence of the peak. | Prominence of the peak. |
+| `noise` | numeric cell or constant | y unit | Noise value; finite, above 0. | Noise value; finite, above 0. |
+
+**Result:** One number without unit.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_SNR(4,0.5)
+```
+
+Printed:
+
+```text
+8
+```
+
+**Method:** It calls the same Rust function as the other language packages, through the wasm module.
+
+### `peak_snr_u`
+
+**In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+**Call:** `=CONV.PEAK_SNR_U(prominence,noise,std_prominence,std_noise)`. A sample range can be `A1:A4`. Replace each name with a cell, range, or numeric constant of the type below.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `prominence` | numeric cell or constant | y unit | Prominence of the peak. | Prominence of the peak. |
+| `noise` | numeric cell or constant | y unit | Noise value; finite, above 0. | Noise value; finite, above 0. |
+| `std_prominence` | numeric cell or constant | y unit | Standard uncertainty of the prominence; not negative. | Standard uncertainty of the prominence; not negative. |
+| `std_noise` | numeric cell or constant | y unit | Standard uncertainty of the noise; not negative. | Standard uncertainty of the noise; not negative. |
+
+**Result:** One row, two columns: ratio, standard uncertainty.
+
+**Errors:** `#NUM!`: An input breaks the limits above. Correct the input that breaks the limits. `#VALUE!` in the Office add-in means a wrong numeric type or a wrapper failure; supply numbers only.
+
+**Example:**
+
+```excel
+=CONV.PEAK_SNR_U(4,0.5,0.2,0.05)
+```
+
+Printed:
+
+```text
+8, 0.894427191
 ```
 
 **Method:** It calls the same Rust function as the other language packages, through the wasm module.

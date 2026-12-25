@@ -1633,6 +1633,1461 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "UPFIRDN_LEN",
+      "name": "UPFIRDN_LEN",
+      "description": "Tells you how many samples `upfirdn` gives.",
+      "parameters": [
+        {
+          "name": "nx",
+          "description": "Signal length; at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nh",
+          "description": "Filter length; at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "up",
+          "description": "Up-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "down",
+          "description": "Down-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UPFIRDN",
+      "name": "UPFIRDN",
+      "description": "Up-samples, filters and down-samples a signal in one pass.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "Filter taps; odd length for the resampling filters; at least one tap.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "up",
+          "description": "Up-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "down",
+          "description": "Down-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UPFIRDN_U",
+      "name": "UPFIRDN_U",
+      "description": "Does `upfirdn` and also gives the uncertainty of each output.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "Filter taps; odd length for the resampling filters; at least one tap.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Standard uncertainty of each sample; same length as `x`; finite, not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "up",
+          "description": "Up-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "down",
+          "description": "Down-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESAMPLE_POLY_LEN",
+      "name": "RESAMPLE_POLY_LEN",
+      "description": "Tells you how many samples `resamplePoly` gives.",
+      "parameters": [
+        {
+          "name": "nx",
+          "description": "Signal length; at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "up",
+          "description": "Up-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "down",
+          "description": "Down-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAISER_FILTER_LEN",
+      "name": "KAISER_FILTER_LEN",
+      "description": "Tells you how many taps `kaiserLowpass` gives.",
+      "parameters": [
+        {
+          "name": "up",
+          "description": "Up-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "down",
+          "description": "Down-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "halfWidth",
+          "description": "Half width of the filter, in input samples at the lower rate; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAISER_LOWPASS",
+      "name": "KAISER_LOWPASS",
+      "description": "Designs a low-pass filter with a Kaiser window for resampling.",
+      "parameters": [
+        {
+          "name": "up",
+          "description": "Up-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "down",
+          "description": "Down-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "halfWidth",
+          "description": "Half width of the filter; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Window shape; 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESAMPLE_POLY",
+      "name": "RESAMPLE_POLY",
+      "description": "Changes the sample rate by the ratio `up / down` with your filter.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "Filter taps; odd length for the resampling filters; at least one tap.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "up",
+          "description": "Up-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "down",
+          "description": "Down-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESAMPLE_POLY_U",
+      "name": "RESAMPLE_POLY_U",
+      "description": "Does `resamplePoly` and also gives the uncertainty of each output.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "h",
+          "description": "Filter taps; odd length for the resampling filters; at least one tap.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Standard uncertainty of each sample; same length as `x`; finite, not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "up",
+          "description": "Up-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "down",
+          "description": "Down-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESAMPLE_POLY_KAISER",
+      "name": "RESAMPLE_POLY_KAISER",
+      "description": "Changes the sample rate by `up / down` with a Kaiser filter that it designs.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "up",
+          "description": "Up-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "down",
+          "description": "Down-sampling factor; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "halfWidth",
+          "description": "Half width of the filter; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Window shape; 0 to 100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESAMPLE_FOURIER",
+      "name": "RESAMPLE_FOURIER",
+      "description": "Changes a signal to `m` samples by cutting or padding its spectrum.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Output length; at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESAMPLE_FOURIER_U",
+      "name": "RESAMPLE_FOURIER_U",
+      "description": "Does `resampleFourier` and also gives the uncertainty of each output.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Standard uncertainty of each sample; same length as `x`; finite, not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Output length; at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SAVGOL_COEFFS_WORK_LEN",
+      "name": "SAVGOL_COEFFS_WORK_LEN",
+      "description": "Tells you the work length for `savgolCoeffs`.",
+      "parameters": [
+        {
+          "name": "window",
+          "description": "Window length; odd, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree",
+          "description": "Polynomial degree; less than `window`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SAVGOL_FILTER_WORK_LEN",
+      "name": "SAVGOL_FILTER_WORK_LEN",
+      "description": "Tells you the work length for `savgolFilter`.",
+      "parameters": [
+        {
+          "name": "window",
+          "description": "Window length; odd, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree",
+          "description": "Polynomial degree; less than `window`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SAVGOL_COEFFS",
+      "name": "SAVGOL_COEFFS",
+      "description": "Gives the Savitzky-Golay weights for smoothing or for a derivative.",
+      "parameters": [
+        {
+          "name": "window",
+          "description": "Window length; odd, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree",
+          "description": "Polynomial degree; less than `window`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "deriv",
+          "description": "Derivative order; at most `degree`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Spacing of the samples; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SAVGOL_FILTER",
+      "name": "SAVGOL_FILTER",
+      "description": "Smooths a signal, or takes its derivative, with a Savitzky-Golay filter.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "window",
+          "description": "Window length; odd, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree",
+          "description": "Polynomial degree; less than `window`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "deriv",
+          "description": "Derivative order; at most `degree`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Spacing of the samples; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cval",
+          "description": "Value read past the ends when `edge` is `2`; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SAVGOL_FILTER_U",
+      "name": "SAVGOL_FILTER_U",
+      "description": "Does `savgolFilter` and also gives the uncertainty of each output.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Standard uncertainty of each sample; same length as `x`; finite, not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "window",
+          "description": "Window length; odd, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree",
+          "description": "Polynomial degree; less than `window`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "deriv",
+          "description": "Derivative order; at most `degree`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Spacing of the samples; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cval",
+          "description": "Value read past the ends when `edge` is `2`; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSSIAN_KERNEL_LEN",
+      "name": "GAUSSIAN_KERNEL_LEN",
+      "description": "Tells you how many taps `gaussianKernel` gives.",
+      "parameters": [
+        {
+          "name": "sigma",
+          "description": "Standard deviation of the Gaussian; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "truncate",
+          "description": "Cut-off in standard deviations; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAUSSIAN_KERNEL",
+      "name": "GAUSSIAN_KERNEL",
+      "description": "Gives the weights of a Gaussian filter or of its first or second derivative.",
+      "parameters": [
+        {
+          "name": "sigma",
+          "description": "Standard deviation of the Gaussian; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Derivative order; `0`, `1` or `2`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "truncate",
+          "description": "Cut-off in standard deviations; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSSIAN_FILTER_1D",
+      "name": "GAUSSIAN_FILTER_1D",
+      "description": "Smooths a signal with a Gaussian filter.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Standard deviation of the Gaussian; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Derivative order; `0`, `1` or `2`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "truncate",
+          "description": "Cut-off in standard deviations; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cval",
+          "description": "Value read past the ends when `edge` is `2`; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSSIAN_FILTER_1D_U",
+      "name": "GAUSSIAN_FILTER_1D_U",
+      "description": "Does `gaussianFilter1d` and also gives the uncertainty of each output.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Signal samples; at least one sample.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Standard uncertainty of each sample; same length as `x`; finite, not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sigma",
+          "description": "Standard deviation of the Gaussian; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Derivative order; `0`, `1` or `2`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "truncate",
+          "description": "Cut-off in standard deviations; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cval",
+          "description": "Value read past the ends when `edge` is `2`; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSSIAN_FILTER_2D",
+      "name": "GAUSSIAN_FILTER_2D",
+      "description": "Smooths a grid with a Gaussian filter along each axis.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Grid values, row by row; `rows * cols` values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rows",
+          "description": "Number of rows; at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cols",
+          "description": "Number of columns; at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma0",
+          "description": "Sigma along rows; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma1",
+          "description": "Sigma along columns; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order0",
+          "description": "Derivative order along rows; `0`, `1` or `2`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order1",
+          "description": "Derivative order along columns; `0`, `1` or `2`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "truncate",
+          "description": "Cut-off in standard deviations; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cval",
+          "description": "Value read past the ends when `edge` is `2`; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GAUSSIAN_FILTER_3D",
+      "name": "GAUSSIAN_FILTER_3D",
+      "description": "Smooths a block with a Gaussian filter along each axis.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Block values, last axis fastest; `d0 * d1 * d2` values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "d0",
+          "description": "Size of the first axis; at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1",
+          "description": "Size of the second axis; at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Size of the third axis; at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma0",
+          "description": "Sigma along axis 0; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma1",
+          "description": "Sigma along axis 1; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma2",
+          "description": "Sigma along axis 2; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order0",
+          "description": "Derivative order, axis 0; `0`, `1` or `2`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order1",
+          "description": "Derivative order, axis 1; `0`, `1` or `2`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order2",
+          "description": "Derivative order, axis 2; `0`, `1` or `2`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "truncate",
+          "description": "Cut-off in standard deviations; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edge",
+          "description": "How to read past the ends: `0` reflect, `1` nearest, `2` constant, `3` periodic; `0` to `3` (`4` polynomial for `savgolFilter`).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cval",
+          "description": "Value read past the ends when `edge` is `2`; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASELINE_TWO_RANGES",
+      "name": "BASELINE_TWO_RANGES",
+      "description": "Subtracts the straight line fitted through two stretches that hold no peak.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; at least 2 points inside the two ranges.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "left",
+          "description": "Left range as two cells: low, high; ends included.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "right",
+          "description": "Right range as two cells: low, high; ends included.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASELINE_POLYNOMIAL",
+      "name": "BASELINE_POLYNOMIAL",
+      "description": "Subtracts a low-degree polynomial fitted with clipping of the peaks.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; at least two different values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "degree",
+          "description": "Polynomial degree; whole number, 0 to 8, less than the number of points.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "clips",
+          "description": "Number of clipping rounds; whole number, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASELINE_ASLS_WORK_LEN",
+      "name": "BASELINE_ASLS_WORK_LEN",
+      "description": "Tells you the work length that `baseline_asls` needs.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of points; whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BASELINE_ASLS",
+      "name": "BASELINE_ASLS",
+      "description": "Subtracts a smooth baseline fitted with asymmetric penalized least squares.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Curve values; at least 3; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lambda",
+          "description": "Smoothness; finite, above 0; larger is stiffer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Weight of points above the baseline; between 0 and 1, ends not included.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_iter",
+          "description": "Largest number of solves; whole number, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tol",
+          "description": "Stop value relative to the largest absolute `y`; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASELINE_BLANK",
+      "name": "BASELINE_BLANK",
+      "description": "Subtracts a measured blank curve times a scale factor.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Curve values; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "blank",
+          "description": "Blank curve; same length as `y`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scale",
+          "description": "Scale factor; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BASELINE_BLANK_U",
+      "name": "BASELINE_BLANK_U",
+      "description": "Does `baseline_blank` and also gives the uncertainty of each corrected value.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Curve values; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "blank",
+          "description": "Blank curve; same length as `y`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scale",
+          "description": "Scale factor; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_y",
+          "description": "Standard uncertainty of `y`; one cell or one for each sample; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_blank",
+          "description": "Standard uncertainty of `blank`; one cell or one for each sample; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FIND_PEAKS_WORK_LEN",
+      "name": "FIND_PEAKS_WORK_LEN",
+      "description": "Tells you the work length that `find_peaks` needs.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Number of points; whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FIND_PEAKS",
+      "name": "FIND_PEAKS",
+      "description": "Finds the peaks of a curve and gives the position, height, width and more of each.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "min_height",
+          "description": "Lowest height to keep; leave empty or give text for no limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_prominence",
+          "description": "Lowest prominence to keep; not negative; empty or text for no limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_distance",
+          "description": "Smallest distance between kept peaks; not negative; empty or text for no limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_width",
+          "description": "Smallest width to keep; not negative; empty or text for no limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_fraction",
+          "description": "Fraction of the prominence below the top where the width is taken; above 0, at most 1; 0.5 is the half height.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PEAK_AREA",
+      "name": "PEAK_AREA",
+      "description": "Gives the area under the curve from `lo` to `hi`.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lo",
+          "description": "Start of the area; at least the first `x`, below `hi`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "End of the area; at most the last `x`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_AREA_BASELINE",
+      "name": "PEAK_AREA_BASELINE",
+      "description": "Gives the area from `lo` to `hi` above the chord between the curve values at both ends.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lo",
+          "description": "Start of the area; at least the first `x`, below `hi`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "End of the area; at most the last `x`.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_AREA_U",
+      "name": "PEAK_AREA_U",
+      "description": "Does `peak_area` and also gives the standard uncertainty.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Standard uncertainty of `y`; one cell or one for each sample; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lo",
+          "description": "Start of the area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "End of the area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PEAK_AREA_BASELINE_U",
+      "name": "PEAK_AREA_BASELINE_U",
+      "description": "Does `peak_area_baseline` and also gives the standard uncertainty.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Axis values; finite; strictly increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Curve values; same length as `x`; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_dev",
+          "description": "Standard uncertainty of `y`; one cell or one for each sample; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lo",
+          "description": "Start of the area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "End of the area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PEAK_RESOLUTION",
+      "name": "PEAK_RESOLUTION",
+      "description": "Gives the resolution of two peaks from their positions and widths.",
+      "parameters": [
+        {
+          "name": "position_a",
+          "description": "Position of peak a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_a",
+          "description": "Width of peak a; above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "position_b",
+          "description": "Position of peak b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_b",
+          "description": "Width of peak b; above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_RESOLUTION_U",
+      "name": "PEAK_RESOLUTION_U",
+      "description": "Does `peak_resolution` and also gives the standard uncertainty.",
+      "parameters": [
+        {
+          "name": "position_a",
+          "description": "Position of peak a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_a",
+          "description": "Width of peak a; above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "position_b",
+          "description": "Position of peak b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_b",
+          "description": "Width of peak b; above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_position",
+          "description": "Standard uncertainty of the two positions as two cells; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "std_width",
+          "description": "Standard uncertainty of the two widths as two cells; not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOISE_STD",
+      "name": "NOISE_STD",
+      "description": "Gives the standard deviation of a stretch of curve that holds no peak.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Curve values; at least 2; finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_SNR",
+      "name": "PEAK_SNR",
+      "description": "Gives the signal-to-noise ratio of a peak: prominence divided by noise.",
+      "parameters": [
+        {
+          "name": "prominence",
+          "description": "Prominence of the peak.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "noise",
+          "description": "Noise value; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_SNR_U",
+      "name": "PEAK_SNR_U",
+      "description": "Does `peak_snr` and also gives the standard uncertainty.",
+      "parameters": [
+        {
+          "name": "prominence",
+          "description": "Prominence of the peak.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "noise",
+          "description": "Noise value; finite, above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_prominence",
+          "description": "Standard uncertainty of the prominence; not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_noise",
+          "description": "Standard uncertainty of the noise; not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

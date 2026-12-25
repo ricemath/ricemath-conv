@@ -1,0 +1,36 @@
+name: smoothing
+module: smoothing
+status: implemented
+row: CONV-SMOOTHING-FILTERS-RS
+functions: [savgol_coeffs_work_len, savgol_filter_work_len, savgol_coeffs, savgol_filter, savgol_filter_u, gaussian_kernel_len, gaussian_kernel, gaussian_filter_1d, gaussian_filter_1d_u, gaussian_filter_2d, gaussian_filter_3d]
+signatures: |
+  pub fn savgol_coeffs_work_len(window: usize, degree: usize) -> Result<usize, Error>
+  pub fn savgol_filter_work_len(window: usize, degree: usize) -> Result<usize, Error>
+  pub fn savgol_coeffs<T: Float>(window: usize, degree: usize, deriv: usize, delta: T, coeffs: &mut [T], work: &mut [f64]) -> Result<usize, Error>
+  pub fn savgol_filter<T: Float>(x: &[T], spec: &SavgolSpec<T>, edge: Edge, cval: T, out: &mut [T], work: &mut [f64]) -> Result<usize, Error>
+  pub fn savgol_filter_u<T: Float>(x: &[T], spec: &SavgolSpec<T>, edge: Edge, cval: T, std_dev: &[T], out: &mut [T], out_std: &mut [T], work: &mut [f64]) -> Result<usize, Error>
+  pub fn gaussian_kernel_len<T: Float>(sigma: T, truncate: T) -> Result<usize, Error>
+  pub fn gaussian_kernel<T: Float>(sigma: T, order: usize, truncate: T, kernel: &mut [T]) -> Result<usize, Error>
+  pub fn gaussian_filter_1d<T: Float>(x: &[T], sigma: T, order: usize, truncate: T, edge: Edge, cval: T, kernel: &mut [T], out: &mut [T]) -> Result<usize, Error>
+  pub fn gaussian_filter_1d_u<T: Float>(x: &[T], spec: &GaussianSpec<T, 1>, edge: Edge, cval: T, std_dev: &[T], kernel: &mut [T], out: &mut [T], out_std: &mut [T]) -> Result<usize, Error>
+  pub fn gaussian_filter_2d<T: Float>(x: &[T], shape: [usize; 2], spec: &GaussianSpec<T, 2>, edge: Edge, cval: T, kernel: &mut [T], work: &mut [T], out: &mut [T]) -> Result<usize, Error>
+  pub fn gaussian_filter_3d<T: Float>(x: &[T], shape: [usize; 3], spec: &GaussianSpec<T, 3>, edge: Edge, cval: T, kernel: &mut [T], work: &mut [T], out: &mut [T]) -> Result<usize, Error>
+summary: "Savitzky-Golay weights and filter and Gaussian filters in 1, 2 and 3 dimensions, with edge modes, real samples"
+fixture: ../data/smoothing.tsv savgol_coeffs
+formula: "Savitzky-Golay: least-squares polynomial of degree p over the window offsets j = -m..m through the orthogonal polynomials P_0 = 1, P_1 = t, P_(k+1) = t P_k - b_k P_(k-1), b_k = N_k/N_(k-1), N_k = sum_j P_k(j)^2; weight c_j = (1/delta^d) sum_k P_k(j) P_k^(d)(q0)/N_k, q0 = 0 (centre) or the offset of an end sample. Gaussian: g(i) = exp(-i^2/(2 s^2)), r = ceil(truncate s), kernel g/S, -(i/s^2) g/S, (i^2/s^4 - 1/s^2) g/S, S = sum g; y[n] = sum_i k(i) x[n-i]; 2-D and 3-D by one pass along each axis. Variance: sum over distinct source samples of (sum of weights times std_dev)^2."
+range_note: "window odd and at least 1; degree less than window; deriv at most degree; delta, sigma, truncate finite and positive; order 0, 1 or 2; Edge::Polynomial only for Savitzky-Golay and needs x.len() >= window; shape entries at least 1; std_dev length 1 or x.len(), finite, not negative; out, out_std, coeffs, kernel and work slices at least the stated length. A kernel above 10 million taps or an overflow of a length gives NoValue."
+citations:
+  - source: "Savitzky-Golay least-squares smoothing, discrete orthogonal polynomials and the sampled Gaussian filter, derived from the definitions; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Savitzky-Golay weights: exact Fraction least squares (normal equations), tolerance 1e-13; Gaussian kernels and filters in 1, 2 and 3 dimensions: mpmath at 60 digits, tolerance 1e-13 to 1e-14; variances by exact effective weights. One invalid input for each limited argument."
+    test: tests/smoothing.rs
+  - route: X
+    what: "The 2-D and 3-D filters equal the direct sum with the product kernel written in the test; the uncertainties equal the root of the sum of squared impulse responses computed with the plain filter."
+    test: tests/smoothing.rs
+  - route: P
+    what: "A polynomial of the fit degree and its derivatives come back within 1e-9 (also at the ends with the polynomial edge); order 0 weights add up to 1, Savitzky-Golay weights to 1 or 0; a ramp gives slope 1 and a constant gives 0 for the Gaussian derivatives; f32 follows f64."
+    test: tests/smoothing.rs
+types: [f32, f64]

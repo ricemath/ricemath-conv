@@ -198,6 +198,12 @@ calls; a measured cost model per platform (plan milestone M3, R3-2); the Python 
 scipy-compatible names (M4); the HEP examples (Landau and Gauss fit PDF, TPC Wiener toy) and an
 audio example (M5); C ABI, WASM, other languages; the platform matrix.
 
+Done since the seed (Rust only, no longer later work): resampling (`resample`, row
+CONV-RESAMPLING-RS) and smoothing filters (`smoothing`, row CONV-SMOOTHING-FILTERS-RS: Savitzky-Golay
+and Gaussian filters in 1, 2 and 3 dimensions) and baseline correction (`baseline`, row
+CONV-BASELINE-CORRECTION-RS: two ranges, polynomial with clipping, penalized least squares, blank) and peak finding with areas (`peaks`, row
+CONV-PEAK-FINDING-AND-AREAS-RS: peaks, widths, trapezoid areas, resolution, signal-to-noise ratio).
+
 ## Not measured or not done in the seed
 
 - No book or paper was read: every citation is `read: none` with locator `missing`.

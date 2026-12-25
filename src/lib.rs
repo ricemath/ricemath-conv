@@ -57,6 +57,7 @@ pub mod complex;
 pub mod mode;
 
 pub mod auto;
+pub mod baseline;
 pub mod circular;
 pub mod direct;
 pub mod exact;
@@ -64,6 +65,9 @@ pub mod fftconv;
 pub mod lcurve;
 pub mod method;
 pub mod overlap_add;
+pub mod peaks;
+pub mod resample;
+pub mod smoothing;
 pub mod stream;
 pub mod uncertainty;
 pub mod volume;

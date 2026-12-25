@@ -15,14 +15,14 @@ func filterVariance[T Float](k, sd []Real[T], n int, lambda func(int) T, outStd,
 		return 0, err
 	}
 	load[T](b, k, false)
-	if err = fft(b, w, false); err != nil {
+	if err := fft(b, w, false); err != nil {
 		return 0, err
 	}
 	for i, q := range b {
 		d := T(q.Re*q.Re) + T(q.Im*q.Im) + lambda(i)
 		a[i] = NewComplex(q.Re/d, -q.Im/d)
 	}
-	if err = fft(a, w, true); err != nil {
+	if err := fft(a, w, true); err != nil {
 		return 0, err
 	}
 	inv := fromF64[T](1 / indexF64(n))
@@ -32,7 +32,7 @@ func filterVariance[T Float](k, sd []Real[T], n int, lambda func(int) T, outStd,
 		s2[i].Value = T(s * s)
 		h2[i].Value = T(h * h)
 	}
-	if _, err = CircularConvolve[T](s2, h2, outStd); err != nil {
+	if _, err := CircularConvolve[T](s2, h2, outStd); err != nil {
 		return 0, err
 	}
 	for i := range n {

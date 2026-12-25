@@ -1,0 +1,177 @@
+name: NuGet package
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-conv-capi
+  LIB_CAPI_FILE: ricemath_conv_capi
+  CARGO_BUILD_JOBS: '2'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: so
+            rid: linux-x64
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: so
+            rid: linux-arm64
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            shared: dylib
+            rid: osx-x64
+          - target: aarch64-apple-darwin
+            os: macos-15
+            shared: dylib
+            rid: osx-arm64
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            shared: dll
+            rid: win-x64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "$TARGET"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
+      - name: Stage the native file as runtimes/RID/native/FILE
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then prefix=""; else prefix="lib"; fi
+          file="${prefix}${LIB_CAPI_FILE}.${{ matrix.shared }}"
+          mkdir -p "stage/runtimes/${{ matrix.rid }}/native"
+          cp "target/$TARGET/release/$file" "stage/runtimes/${{ matrix.rid }}/native/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.rid }}
+          path: stage/runtimes
+          if-no-files-found: error
+
+  package:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: target/nuget-native/runtimes
+      - name: Pack one package with every platform
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
+            test -d "target/nuget-native/runtimes/$rid/native"
+          done
+          dotnet pack csharp/src/RiceMath.Conv.csproj -c Release -warnaserror \
+            -p:Version="$version" -p:NativeStage="$PWD/target/nuget-native" -o target/nuget
+          test -s "target/nuget/RiceMath.Conv.$version.nupkg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-package
+          path: target/nuget/*.nupkg
+          if-no-files-found: error
+
+  replay:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-package
+          path: target/nuget
+      - name: Run the C# replay from the package, with no library variable and no other package source
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          unset RICEMATH_CONV_LIB
+          project=csharp/package-replay/RiceMath.Conv.PackageReplay.csproj
+          dotnet restore "$project" --source "$PWD/target/nuget" --packages target/nuget-check/packages -p:ConvPackageVersion="$version"
+          dotnet build "$project" --no-restore -warnaserror -p:ConvPackageVersion="$version"
+          dotnet run --no-build --project "$project"
+
+  publish:
+    needs: replay
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-24.04
+    environment: nuget
+    permissions:
+      contents: read
+    env:
+      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Stop with a clear message when the secret is not set
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::secret NUGET_API_KEY is not set in the environment nuget; nothing is published" >&2
+            exit 1
+          fi
+      - name: Tag equals v and the version of Cargo.toml
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          test "$GITHUB_REF_NAME" = "v$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Do nothing when this version is already on NuGet
+        run: |
+          code=$(python3 -c "import urllib.request,urllib.error
+          u='https://api.nuget.org/v3-flatcontainer/ricemath.conv/$VERSION/ricemath.conv.nuspec'
+          try:
+              print(urllib.request.urlopen(u).status)
+          except urllib.error.HTTPError as e:
+              print(e.code)")
+          if [ "$code" = 200 ]; then
+            echo "Version $VERSION is already on NuGet; nothing to do."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          elif [ "$code" != 404 ]; then
+            echo "::error::NuGet answered $code" >&2
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.SKIP != '1'
+        with:
+          name: nuget-package
+          path: target/nuget
+      - name: Push the package
+        if: env.SKIP != '1'
+        run: |
+          dotnet nuget push "target/nuget/RiceMath.Conv.$VERSION.nupkg" \
+            --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

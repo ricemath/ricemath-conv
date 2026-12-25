@@ -36,3 +36,20 @@ The timing test is opt-in so normal correctness tests do not depend on system lo
 For example, convolving `[1, 2, 3]` with `[1, 1]` in `Full` mode gives
 `[1, 3, 5, 3]`. The `direct_filtering_example` test checks this result and the
 corresponding correlation result.
+
+# FFT twiddle layout timings
+
+The FFT stores its twiddle factors in bit-reversed slot order. The values are the same as
+before and the table keeps `n / 2` values, so the scratch length does not change. Every output
+bit is equal to the previous code.
+
+Method: `cargo test --release --offline --locked -p ricemath-conv --lib benchmark_65536_points -- --ignored --nocapture`.
+Input is a fixed `f64` signal of 65,536 complex values. The old and new transforms run in the
+same executable, 12 rounds each, and the reported time is the best of the rounds after the
+first two. The line printed is the ratio old / new. The test asserts nothing.
+
+| Points | Before: natural order | After: bit-reversed slots | Ratio before / after |
+|---:|---:|---:|---:|
+| 65,536 | 2723.1 µs | 3512.8 µs | 0.775 |
+
+Three runs of the same program gave ratios of 0.695, 0.775 and 0.800 (the latest run used a loop with each block as the outer loop and the table read in bit-reversed slot order). All runs are slower than the previous code, so this layout does not meet the goal of a 1.15 times speedup at 65,536 points. The earlier layout (inner loop over the stage index) ran at ratio 0.467 and was replaced. The packed-twiddle goal is open.

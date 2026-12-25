@@ -1,5 +1,6 @@
 # Release notes
 
+- Added user pages for Fortran and COBOL (`fortran/README.md`, `cobol/README.md`) with examples and function lists.
 - Added complete C header bindings for Perl, R, Fortran and COBOL, optional
   standard uncertainties in Perl and R, native coverage and uncertainty tests.
 
@@ -10,6 +11,17 @@ These packages have no registry release listed here.
 Go is not released: `go get` does not work yet.
 
 ## Unreleased
+
+- C archives: added Windows on ARM64 and the x86-64-v3 and x86-64-v4 level archives (Linux and Windows), built without fused multiply-add and replayed against the baseline results; the normal archives stay baseline.
+- Go: added resampling (`Upfirdn`, `ResamplePoly`, `ResamplePolyKaiser`, `ResampleFourier` and their helpers), Savitzky-Golay smoothing and Gaussian filters.
+- Ada: added the generic packages `Ricemath_Conv.Resample` and `Ricemath_Conv.Smoothing` with the same functions.
+- New `peaks` module (Rust, Go, Ada, JavaScript and Excel): `find_peaks` (position, height, prominence, bases, width), trapezoid areas with and without a local baseline, resolution, noise and signal-to-noise ratio, and `_u` forms; no change to present results.
+
+- New `baseline` module (Rust, Go, Ada, JavaScript and Excel): baseline by two ranges, clipped polynomial, penalized least squares with asymmetric weights, and blank subtraction with a `_u` form; no change to present functions.
+
+- New `smoothing` module (Rust only): Savitzky-Golay weights and filter (edge modes reflect, nearest, constant, periodic and polynomial fit), Gaussian filters in 1, 2 and 3 dimensions with derivative orders 0 to 2, and `_u` forms for the 1-D filters; no change to present functions.
+
+- New `resample` module (Rust only): `upfirdn`, polyphase `resample_poly` with a Kaiser low-pass filter, `resample_fourier`, and `_u` forms; no change to present functions.
 
 - Direct convolution and correlation compute 16 outputs together for finite inputs, preserving scalar result bits. Automatic method estimates and scratch lengths stay the same.
 
@@ -55,3 +67,5 @@ Go is not released: `go get` does not work yet.
 - Use length helpers to reserve output and temporary work space. All main functions are available at the crate root.
 - Use `f32`, `f64`, or complex samples. The library allocates no memory and supports `no_std` without the default `std` feature.
 - Check `Error::InvalidInput` for an invalid argument or `Error::NoValue` for a length that is too large.
+
+- The FFT stores its twiddle factors in bit-reversed slot order; output bits are unchanged.

@@ -13,11 +13,12 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
-        ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
+        ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
-        ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
+        ("Fortran", "fortran/README.md"),
+        ("COBOL", "cobol/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
-        ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
+        ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
@@ -33,6 +34,23 @@ FOOTER = (
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
 LABELS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
+
+
+# Rust-only for now (row CONV-RESAMPLING-RS): the language rows that follow add each function to
+# their pages and remove its name from this list.
+PENDING_PORTS = [
+    "upfirdn_len", "upfirdn", "upfirdn_u", "resample_poly_len", "kaiser_filter_len",
+    "kaiser_lowpass", "resample_poly", "resample_poly_u", "resample_poly_kaiser",
+    "resample_fourier", "resample_fourier_u",
+    "savgol_coeffs_work_len", "savgol_filter_work_len", "savgol_coeffs", "savgol_filter",
+    "savgol_filter_u", "gaussian_kernel_len", "gaussian_kernel", "gaussian_filter_1d",
+    "gaussian_filter_1d_u", "gaussian_filter_2d", "gaussian_filter_3d",
+    "baseline_two_ranges", "baseline_polynomial", "baseline_asls_work_len", "baseline_asls",
+    "baseline_blank", "baseline_blank_u",
+    "find_peaks_work_len", "find_peaks", "peak_area", "peak_area_baseline", "peak_area_u",
+    "peak_area_baseline_u", "peak_resolution", "peak_resolution_u", "noise_std", "peak_snr",
+    "peak_snr_u",
+]
 
 
 def public_names(root: Path) -> set[str]:
@@ -108,7 +126,10 @@ def check_functions(text: str, canonical: dict[str, list[tuple[str, str]]]) -> l
         if name
     }
     actual = sections(text)
+    pending = {normalize(name) for name in PENDING_PORTS}
     for name, entries in canonical.items():
+        if name in pending and name not in actual:
+            continue
         prefix = "new" + name if name + "new" not in canonical else name
         aliases = (name, prefix, "new" + name[:-3] if name.endswith("new") else name)
         matches = [entry for alias in set(aliases) for entry in actual.get(alias, [])]
@@ -143,7 +164,8 @@ def check(root: Path) -> list[str]:
     paths = [
         root / name
         for name in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-                     "r/README.md", "java/README.md")
+                     "r/README.md", "java/README.md", "csharp/README.md",
+                     "fortran/README.md", "cobol/README.md")
     ]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in paths:

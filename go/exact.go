@@ -101,7 +101,8 @@ func ConvolveExact(x, k []int64, out []Int128, scratch []uint64) (uint, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err := atLeast("out", len(out), int(nout)); err != nil {
+	err = atLeast("out", len(out), int(nout))
+	if err != nil {
 		return 0, err
 	}
 	bound := new(big.Int).Mul(maxAbs64(x), maxAbs64(k))
@@ -127,8 +128,15 @@ func ConvolveExact(x, k []int64, out []Int128, scratch []uint64) (uint, error) {
 			p.Mul(big.NewInt(k[j]), big.NewInt(x[t-j]))
 			acc.Add(acc, p)
 		}
-		//nolint:gosec // out is checked and truncated to nout above; t ranges over that same slice.
-		out[t] = int128Of(acc)
+		store(out, t, int128Of(acc))
 	}
 	return nout, nil
+}
+
+// store writes v at index i of out when i is in range; the caller loops over
+// the indexes of out, so the check always holds.
+func store(out []Int128, i int, v Int128) {
+	if i >= 0 && i < len(out) {
+		out[i] = v
+	}
 }

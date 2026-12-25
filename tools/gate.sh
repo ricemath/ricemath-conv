@@ -25,7 +25,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove \
+for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc gnat gnatcheck gnatformat gnatprove \
   go gofumpt goimports golangci-lint gprbuild gprls \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
@@ -57,6 +57,10 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 shopt -u nullglob
+
+step "workflow files are valid YAML with a jobs mapping (PyYAML check)"
+python3 -I tools/check_workflow_yaml.py --self-test
+python3 -I tools/check_workflow_yaml.py .github/workflows
 
 step "npm workflow: publish only on tag npm-v*, a manual run is a dry run (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
@@ -350,6 +354,59 @@ maven_yml=.github/workflows/maven.yml
 grep -q "tags: \['v\*'\]" "$maven_yml"
 grep -q 'environment: maven-central' "$maven_yml"
 if grep -E '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+ricemath/' "$maven_yml"; then fail "maven.yml uses a ricemath workflow"; fi
+
+step "C#: restore without a package source, build with warnings as errors, format check, console tests"
+require_tool dotnet
+dotnet restore csharp/tests/RiceMath.Conv.Tests.csproj --configfile csharp/NuGet.config
+dotnet build csharp/tests/RiceMath.Conv.Tests.csproj --no-restore -warnaserror -nologo
+dotnet format csharp/tests/RiceMath.Conv.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so" \
+  dotnet run --no-build --project csharp/tests/RiceMath.Conv.Tests.csproj
+step "C#: NuGet package for this platform, replay from the local package folder with no library variable"
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+case "$(uname -m)" in aarch64) cs_rid=linux-arm64 ;; *) cs_rid=linux-x64 ;; esac
+rm -rf target/nuget target/nuget-native target/nuget-check
+mkdir -p "target/nuget-native/runtimes/$cs_rid/native" target/nuget target/nuget-check
+cp target/release/libricemath_conv_capi.so "target/nuget-native/runtimes/$cs_rid/native/"
+dotnet pack csharp/src/RiceMath.Conv.csproj -c Release -nologo -warnaserror \
+  -p:Version="$cs_version" -p:NativeStage="$PWD/target/nuget-native" -o target/nuget
+python3 -I - "$cs_version" "$cs_rid" <<'PY_NUPKG'
+import sys, zipfile
+import xml.etree.ElementTree as ET
+version, rid = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(f'target/nuget/RiceMath.Conv.{version}.nupkg') as z:
+    names = z.namelist()
+    nuspec = next(n for n in names if n.endswith('.nuspec'))
+    root = ET.fromstring(z.read(nuspec))
+    ns = {'n': root.tag.split('}')[0].strip('{')}
+    meta = root.find('n:metadata', ns)
+    def text(tag):
+        node = meta.find('n:' + tag, ns)
+        return node.text if node is not None else None
+    assert text('id') == 'RiceMath.Conv', 'package id'
+    assert text('version') == version, 'package version differs from Cargo.toml'
+    assert text('license') == 'MIT OR Apache-2.0', 'licence expression'
+    assert text('readme') == 'README.md', 'readme'
+    assert (text('projectUrl') or '').rstrip('/') == 'https://ricemath.com', 'project url'
+    assert text('description'), 'description'
+    repo = meta.find('n:repository', ns)
+    assert repo is not None and repo.get('url'), 'repository url'
+    assert meta.find('n:dependencies/n:group/n:dependency', ns) is None, 'package has a dependency'
+    assert 'README.md' in names, 'readme file'
+    assert any(n.endswith('RiceMath.Conv.xml') for n in names), 'XML documentation'
+    assert any(n.startswith(f'runtimes/{rid}/native/') for n in names), 'native library'
+PY_NUPKG
+env -u RICEMATH_CONV_LIB dotnet restore csharp/package-replay/RiceMath.Conv.PackageReplay.csproj \
+  --source "$PWD/target/nuget" --packages target/nuget-check/packages -p:ConvPackageVersion="$cs_version"
+env -u RICEMATH_CONV_LIB dotnet build csharp/package-replay/RiceMath.Conv.PackageReplay.csproj --no-restore -warnaserror -nologo \
+  -p:ConvPackageVersion="$cs_version"
+env -u RICEMATH_CONV_LIB dotnet run --no-build --project csharp/package-replay/RiceMath.Conv.PackageReplay.csproj
+nuget_yml=.github/workflows/nuget.yml
+grep -q "tags: \['v\*'\]" "$nuget_yml"
+grep -q 'environment: nuget' "$nuget_yml"
+if grep -E '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+ricemath/' "$nuget_yml"; then fail "nuget.yml uses a ricemath workflow"; fi
+
+if git ls-files csharp | grep -E '(^|/)(obj|bin)/'; then fail "a file of an obj or bin folder is tracked under csharp/"; fi
 
 step "C library: header names equal the exported symbols"
 python3 -I - <<'PY_C_SYMBOLS'

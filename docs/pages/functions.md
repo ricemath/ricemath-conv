@@ -1,6 +1,8 @@
 # ricemath-conv
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-conv/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-conv/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-conv/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-conv/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-conv/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-conv/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-conv/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-conv/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-conv/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-conv/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-conv/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-conv/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-conv/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-conv/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-conv/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-conv/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-conv/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-conv/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/under-construction.md#vb)
+
+The [Fortran](https://github.com/ricemath/ricemath-conv/blob/main/fortran/README.md) and [COBOL](https://github.com/ricemath/ricemath-conv/blob/main/cobol/README.md) pages are new. Each has a complete example with its real output, the units, and the way to read an error. Each page names the functions that its language cannot offer, with the reason.
 
 ## In plain words
 
@@ -1721,6 +1723,876 @@ The `_u` functions take `std_dev` (one standard uncertainty for each sample of t
 **It fails when:** An input of the plain function is not valid, or `std_dev` or `std_dev_k` is negative, not finite or of the wrong length (the error names it).
 
 **Method:** The score is not linear: it uses the first derivative, so the number is approximate.
+
+## Change the sampling rate
+
+These functions use real samples (`f32`, `f64`) and allocate nothing. Use `resample_poly_kaiser` for a long signal and a ratio of two integers, `upfirdn` when you have your own filter and want the full result, and `resample_fourier` for a periodic signal. The edge region of the polyphase functions is `ceil(D / down)` samples at each end, `D` being the filter delay.
+
+### upfirdn_len
+
+**In plain words:** Tells you how many samples `upfirdn` writes.
+
+**More detail:** The count is `ceil(((nx - 1) up + nh) / down)`. It is the length of the full convolution of the zero-stuffed signal, kept one in `down`. See [upsampling](https://en.wikipedia.org/wiki/Upsampling) for the idea.
+
+**How it fits:** Call it before [upfirdn](#upfirdn). [resample_poly_len](#resample_poly_len) gives the length when the filter delay is removed.
+
+**Inputs:**
+
+- `nx`, `nh`: lengths of the signal and of the filter, at least 1.
+- `up`, `down`: integer factors, at least 1.
+
+**Result:** Returns the number of output samples.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:** `upfirdn_len(4, 3, 2, 3)` is `3`. The `upfirdn_equals_the_long_way` test checks lengths against the generator.
+
+### upfirdn
+
+**In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
+
+**More detail:** The result is the full convolution of the zero-stuffed signal with the filter, taken at positions `0, down, 2 down, ...`. The filter delay stays in the output. It is the plain form of [sample-rate conversion](https://en.wikipedia.org/wiki/Sample-rate_conversion). Use it when you need the transient too; use `resample_poly` when sample 0 must stay at time 0.
+
+**How it fits:** Size `out` with [upfirdn_len](#upfirdn_len). [resample_poly](#resample_poly) removes the delay.
+
+**Inputs:**
+
+- `x`: signal, not empty (any unit).
+- `h`: filter taps, not empty.
+- `up`, `down`: integers, at least 1.
+- `out`: at least `upfirdn_len(..)` elements.
+
+**Result:** Writes `y[n] = sum_i x[i] h[n down - i up]` and returns the length. Valid for `f32` and `f64`; no allocation.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Each output is one ordered sum over the taps that overlap a sample of `x`, so zeros are never multiplied. Tests equal the zeros, full convolution and selection of exact arithmetic bit for bit.
+
+**Example:** `upfirdn(&[1.0, 2.0], &[1.0, 1.0], 2, 1, &mut out)` writes `[1, 1, 2, 2]`. The `upfirdn` doc example checks it.
+
+### upfirdn_u
+
+**In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
+
+**More detail:** The map is linear, so for independent errors the variance of an output is the exact sum `sum (h s_i)^2`. See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). The filter has no uncertainty. Zero `std_dev` gives zero.
+
+**How it fits:** The values are those of [upfirdn](#upfirdn). [resample_poly_u](#resample_poly_u) is the polyphase form.
+
+**Inputs:**
+
+- `x`, `h`, `up`, `down`, `out`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output slice, at least the result length.
+
+**Result:** Returns the output length; `out_std[n]` is the standard uncertainty of `out[n]`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `std_dev` has a wrong length or a value that is negative or not finite (`std_dev`); `out_std` is too short.
+
+**Method:** Exact first-order rule for a linear map; zero `std_dev` gives zero.
+
+**Example:** `upfirdn_u(&[1.0, 2.0], &[1.0, 1.0], 2, 1, &[0.5], ..)` gives `0.5` for every output.
+
+### resample_poly_len
+
+**In plain words:** Tells you how many samples the polyphase resampler writes.
+
+**More detail:** The count is `ceil(nx up / down)`. It does not depend on the filter. See [sample-rate conversion](https://en.wikipedia.org/wiki/Sample-rate_conversion).
+
+**How it fits:** Call it before [resample_poly](#resample_poly) or [resample_poly_kaiser](#resample_poly_kaiser). [upfirdn_len](#upfirdn_len) is the length with the delay kept.
+
+**Inputs:**
+
+- `nx`: signal length, at least 1.
+- `up`, `down`: integers, at least 1.
+
+**Result:** Returns the number of output samples.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:** `resample_poly_len(10, 3, 2)` is `15`. The doc example checks it.
+
+### kaiser_filter_len
+
+**In plain words:** Tells you how many taps the designed low-pass filter has.
+
+**More detail:** The ratio is first divided by its greatest common divisor, `m` is the larger of the two, and the length is `2 half_width m + 1`. The odd length gives a whole-sample delay. See the [Kaiser window](https://en.wikipedia.org/wiki/Kaiser_window).
+
+**How it fits:** Call it before [kaiser_lowpass](#kaiser_lowpass) or [resample_poly_kaiser](#resample_poly_kaiser).
+
+**Inputs:**
+
+- `up`, `down`: integers, at least 1.
+- `half_width`: filter half width in samples of the slower rate, at least 1.
+
+**Result:** Returns `2 half_width m + 1`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `half_width` is 0.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:** `kaiser_filter_len(4, 6, 5)` is `31`. The doc example checks it.
+
+### kaiser_lowpass
+
+**In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
+
+**More detail:** It is a windowed sinc with cut-off `1 / (2 m)` of the up-sampled rate and a [Kaiser window](https://en.wikipedia.org/wiki/Kaiser_window) of shape `beta`; the Bessel function is summed from its power series, so no fitted constant is used. A larger `beta` gives more stop-band attenuation and a wider transition. The filter is symmetric and has the pass-band gain `up`.
+
+**How it fits:** Size `h` with [kaiser_filter_len](#kaiser_filter_len). [resample_poly](#resample_poly) takes the result.
+
+**Inputs:**
+
+- `up`, `down`, `half_width`: as for `kaiser_filter_len`.
+- `beta`: window shape, finite, `0` to `100` (no unit).
+- `h`: at least `kaiser_filter_len(..)` elements.
+
+**Result:** Writes the taps and returns the length. The centre tap is at `(L - 1) / 2`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `beta` is NaN, negative or above 100 (`beta`); `h` is too short.
+
+**Method:** `h[j] = (up / m) sinc((j - D) / m) I0(beta sqrt(1 - ((j - D) / D)^2)) / I0(beta)`. Taps at nonzero multiples of `m` from the centre are exactly 0. Tests compare with mpmath within 1e-14. A filter design has no `_u` form.
+
+**Example:** `kaiser_lowpass(1, 1, 2, 5.0, &mut h)` writes a unit impulse `[0, 0, 1, 0, 0]`.
+
+### resample_poly
+
+**In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
+
+**More detail:** The ratio is divided by its greatest common divisor, the signal is zero-stuffed, filtered, and the filter delay `(nh - 1) / 2` is removed. The ends see the zero padding: the first and last `ceil(D / down)` samples are the edge region. Use it for a long signal that does not repeat; see [sample-rate conversion](https://en.wikipedia.org/wiki/Sample-rate_conversion).
+
+**How it fits:** [resample_poly_kaiser](#resample_poly_kaiser) designs the filter for you. [upfirdn](#upfirdn) keeps the delay.
+
+**Inputs:**
+
+- `x`: signal, not empty.
+- `up`, `down`: integers, at least 1.
+- `h`: odd number of taps, pass-band gain `up`, for the reduced ratio.
+- `out`: at least `resample_poly_len(..)` elements.
+
+**Result:** Writes `y[n] = sum_i x[i] h[n down + D - i up]` and returns `ceil(nx up / down)`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `h` is empty or has an even length.
+
+**Method:** One ordered sum per output over the taps that overlap `x`. A sine well below both Nyquist limits keeps amplitude and phase inside the edge region (tested within 1e-3 with `beta = 8`, `half_width = 10`).
+
+**Example:** `resample_poly(&[1.0, 2.0, 3.0], 2, 2, &[1.0], &mut out)` copies the signal. The doc example checks it.
+
+### resample_poly_u
+
+**In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
+
+**More detail:** The map is linear, so the variance is the exact sum of squares, as in [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). The filter has no uncertainty.
+
+**How it fits:** The values are those of [resample_poly](#resample_poly). [resample_fourier_u](#resample_fourier_u) is the Fourier form.
+
+**Inputs:**
+
+- `x`, `up`, `down`, `h`, `out`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output slice, at least the result length.
+
+**Result:** Returns the output length with `out_std`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `std_dev` is not valid (`std_dev`); `out_std` is too short.
+
+**Method:** Exact first-order rule for a linear map.
+
+**Example:** `resample_poly_u(&[1.0, 2.0, 3.0], 1, 1, &[1.0], &[0.25], ..)` gives `0.25` for every output.
+
+### resample_poly_kaiser
+
+**In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
+
+**More detail:** It designs the filter with [kaiser_lowpass](#kaiser_lowpass) in the caller's work slice and then resamples. Choose `half_width` for the sharpness of the transition and `beta` for the stop-band attenuation. See [sample-rate conversion](https://en.wikipedia.org/wiki/Sample-rate_conversion).
+
+**How it fits:** [resample_poly](#resample_poly) takes a filter you give. [resample_fourier](#resample_fourier) suits periodic signals.
+
+**Inputs:**
+
+- `x`, `up`, `down`, `out`: as for `resample_poly`.
+- `half_width`, `beta`: filter design.
+- `filter`: work memory, at least `kaiser_filter_len(..)` elements.
+
+**Result:** Returns `ceil(nx up / down)`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `half_width` is 0 or `beta` is outside `0..=100`.
+
+**Method:** Design, then polyphase filtering; tests agree with mpmath within 1e-13 of `sum |x| sum |h|`.
+
+**Example:** A signal of zeros gives zeros; see the doc example of `resample_poly_kaiser`.
+
+### resample_fourier
+
+**In plain words:** Resamples a periodic signal to a new length.
+
+**More detail:** The bins of the [Fourier series](https://en.wikipedia.org/wiki/Fourier_series) below the Nyquist limit of the shorter length are kept, and the trigonometric polynomial is evaluated at `t n / m`. Amplitudes are kept and sample 0 does not move. Use it when the signal repeats; a jump at the ends rings everywhere.
+
+**How it fits:** [resample_poly_kaiser](#resample_poly_kaiser) suits signals that do not repeat. [resample_fourier_u](#resample_fourier_u) adds uncertainties.
+
+**Inputs:**
+
+- `x`: one period, not empty.
+- `out`: the new period, not empty; its length is the new length.
+
+**Result:** Returns `out.len()`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Sums in `f64` with an exact integer reduction of the angles; cost `n m` operations, any length, no work memory. For an even `n` and `m > n` the Nyquist bin is split in two; for an even `m < n` the bins at `m / 2` are added, so up and back gives the input.
+
+**Example:** `resample_fourier(&[2.0, 2.0, 2.0], &mut out)` with a 5-element `out` gives `2.0` everywhere (to 1e-14).
+
+### resample_fourier_u
+
+**In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
+
+**More detail:** The map is linear, so the variance is the exact sum `sum (K s_j / n)^2`; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). The errors of two samples are independent.
+
+**How it fits:** The values are those of [resample_fourier](#resample_fourier).
+
+**Inputs:**
+
+- `x`, `out`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample of `x`, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output slice, at least the result length.
+
+**Result:** Returns `out.len()` with `out_std`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `h`, `up`, `down`, `out`, ...). A length that does not fit in `usize` gives `NoValue`. `std_dev` is not valid (`std_dev`); `out_std` is too short.
+
+**Method:** Exact first-order rule for a linear map.
+
+**Example:** With `std_dev = [0.0]` every `out_std` is `0.0` (doc example).
+
+## Smooth a signal
+
+These functions are in `ricemath_conv::smoothing`, use real samples (`f32`, `f64`) and allocate nothing. Start with the plain call, `savgol_filter` to keep peaks or `gaussian_filter_1d` for a plain blur, and add options after it: the edge mode `Edge` (`Reflect`, `Nearest`, `Constant` with `cval`, `Periodic`, and for Savitzky-Golay also `Polynomial`), the derivative order, and the `_u` forms. The work memory comes from the caller; each length helper gives its size.
+
+### savgol_coeffs_work_len
+
+**In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
+
+**More detail:** The count is `window + 6 (degree + 1)`. It holds the weights and the tables of the orthogonal polynomials of the [Savitzky-Golay filter](https://en.wikipedia.org/wiki/Savitzky%E2%80%93Golay_filter).
+
+**How it fits:** Call it before [savgol_coeffs](#savgol_coeffs). [savgol_filter_work_len](#savgol_filter_work_len) gives the size for the filter.
+
+**Inputs:**
+
+- `window`: odd, at least 1.
+- `degree`: less than `window`.
+
+**Result:** Returns the number of `f64` values.
+
+**It fails when:** `window` is even or 0, or `degree` is not less than `window` (the error names it). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:** `savgol_coeffs_work_len(5, 2)` is `23`. The doc example checks it.
+
+### savgol_filter_work_len
+
+**In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
+
+**More detail:** The count is `2 window + 6 (degree + 1)`: the centre weights, the weights of an end sample and the tables. See the [Savitzky-Golay filter](https://en.wikipedia.org/wiki/Savitzky%E2%80%93Golay_filter).
+
+**How it fits:** Call it before [savgol_filter](#savgol_filter) or [savgol_filter_u](#savgol_filter_u).
+
+**Inputs:**
+
+- `window`: odd, at least 1.
+- `degree`: less than `window`.
+
+**Result:** Returns the number of `f64` values.
+
+**It fails when:** `window` is even or 0, or `degree` is not less than `window` (the error names it). A length that does not fit in `usize` gives `NoValue`.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:** `savgol_filter_work_len(5, 2)` is `28`. The doc example checks it.
+
+### savgol_coeffs
+
+**In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
+
+**More detail:** The weights come from the least-squares polynomial through the window, written with discrete orthogonal polynomials; see the [Savitzky-Golay filter](https://en.wikipedia.org/wiki/Savitzky%E2%80%93Golay_filter). Exact rational weights agree within 1e-13. Output `n` is `sum_t coeffs[t] x[n + t - window / 2]`.
+
+**How it fits:** [savgol_filter](#savgol_filter) applies the weights with edge handling. [savgol_coeffs_work_len](#savgol_coeffs_work_len) sizes `work`.
+
+**Inputs:**
+
+- `window`: odd, at least 1 (samples).
+- `degree`: polynomial degree, less than `window`.
+- `deriv`: derivative order, at most `degree`.
+- `delta`: distance between samples, finite and positive; the weights then give the derivative per unit.
+- `coeffs`: output, at least `window` long.
+- `work`: at least `savgol_coeffs_work_len(window, degree)` values.
+
+**Result:** Returns `window`.
+
+**It fails when:** An argument is not valid: the error names it (`window`, `degree`, `deriv`, `delta`, `coeffs`, `work`).
+
+**Method:** Orthogonal polynomials by a three-term recurrence; no matrix is solved.
+
+**Example:** Window 5, degree 2, `deriv` 0 gives a centre weight of `17/35` (doc example).
+
+### savgol_filter
+
+**In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
+
+**More detail:** Each output is the value (or derivative) of the least-squares polynomial through the window; see the [Savitzky-Golay filter](https://en.wikipedia.org/wiki/Savitzky%E2%80%93Golay_filter). A polynomial of the fit degree comes back unchanged, and its derivative is exact up to rounding. With `Edge::Polynomial` the ends use the polynomial fitted to the first or last window.
+
+**How it fits:** [gaussian_filter_1d](#gaussian_filter_1d) smooths without a peak model. [savgol_filter_u](#savgol_filter_u) adds the uncertainty. [savgol_filter_work_len](#savgol_filter_work_len) sizes `work`.
+
+**Inputs:**
+
+- `x`: samples, not empty.
+- `spec`: `SavgolSpec { window, degree, deriv, delta }` (see `savgol_coeffs`).
+- `edge`: `Reflect`, `Nearest`, `Constant`, `Periodic` or `Polynomial` (needs `x.len() >= window`).
+- `cval`: the value for `Constant`.
+- `out`: at least `x.len()` long.
+- `work`: at least `savgol_filter_work_len(window, degree)` `f64` values.
+
+**Result:** Returns `x.len()`. The unit is the unit of `x` per unit of the axis to the power `deriv`.
+
+**It fails when:** An argument is not valid: the error names it (`window`, `degree`, `deriv`, `delta`, `x`, `out`, `work`).
+
+**Method:** Weights as in `savgol_coeffs`, summed in `f64`; the ends with `Polynomial` use weights for the offset of each end sample.
+
+**Example:** A straight line `1, 2, ..., 7` with `deriv` 1 gives `1.0` everywhere (doc example).
+
+### savgol_filter_u
+
+**In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
+
+**More detail:** The filter is linear, so the variance is exact for independent errors; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A sample that an edge mode uses twice counts with the sum of its weights.
+
+**How it fits:** The values are those of [savgol_filter](#savgol_filter).
+
+**Inputs:**
+
+- `x`, `spec`, `edge`, `cval`, `out`, `work`: as for the function without `_u`.
+- `std_dev`: standard uncertainty of each sample, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `x.len()` long.
+
+**Result:** Returns `x.len()` with `out_std`.
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `out_std` is not valid (the error names it).
+
+**Method:** Exact first-order rule for a linear map; `cval` has no error.
+
+**Example:** For `std_dev = [0.1]` every `out_std` is below `0.1` with a degree 2 smoothing window (doc example).
+
+### gaussian_kernel_len
+
+**In plain words:** Tells you how many taps a Gaussian kernel has.
+
+**More detail:** The radius is `ceil(truncate sigma)` samples and the length is `2 radius + 1`. See the [Gaussian filter](https://en.wikipedia.org/wiki/Gaussian_filter).
+
+**How it fits:** Call it before [gaussian_kernel](#gaussian_kernel) or [gaussian_filter_1d](#gaussian_filter_1d). For 2-D and 3-D use the largest value of the axes.
+
+**Inputs:**
+
+- `sigma`: standard deviation in samples, finite and positive.
+- `truncate`: radius in standard deviations, finite and positive.
+
+**Result:** Returns the number of taps.
+
+**It fails when:** `sigma` or `truncate` is not valid (the error names it). A length above 10 million gives `NoValue`.
+
+**Method:** One rounding up and integer arithmetic.
+
+**Example:** `gaussian_kernel_len(2.0, 4.0)` is `17`. The doc example checks it.
+
+### gaussian_kernel
+
+**In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
+
+**More detail:** The taps are the [Gaussian function](https://en.wikipedia.org/wiki/Gaussian_function) or its derivative at the whole offsets, divided by the sum of the plain Gaussian. The order 0 taps add up to 1; the sums of orders 1 and 2 are near 0 and not corrected. The output is `y[n] = sum_t kernel[t] x[n - i]` with `i = t - radius`.
+
+**How it fits:** [gaussian_filter_1d](#gaussian_filter_1d) applies the kernel with edge handling.
+
+**Inputs:**
+
+- `sigma`: standard deviation in samples; `truncate`: radius in standard deviations.
+- `order`: 0, 1 or 2.
+- `kernel`: at least `gaussian_kernel_len(sigma, truncate)` long.
+
+**Result:** Returns the number of taps.
+
+**It fails when:** An argument is not valid: the error names it (`sigma`, `truncate`, `order`, `kernel`).
+
+**Method:** `exp` through `libm`, sums in `f64`; tests agree with mpmath within 1e-14.
+
+**Example:** `gaussian_kernel(1.0, 0, 1.5, &mut k)` fills 5 taps that add up to 1 (doc example).
+
+### gaussian_filter_1d
+
+**In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
+
+**More detail:** The output is the sum of the kernel taps times the signal, with the signal extended by the edge mode; see the [Gaussian filter](https://en.wikipedia.org/wiki/Gaussian_filter). It does not ring and does not move peaks. A ramp inside the signal gives a slope near 1 for order 1 (the error is the truncation of the kernel).
+
+**How it fits:** [savgol_filter](#savgol_filter) keeps peak height better. [gaussian_filter_2d](#gaussian_filter_2d) and [gaussian_filter_3d](#gaussian_filter_3d) do images and volumes. [gaussian_filter_1d_u](#gaussian_filter_1d_u) adds uncertainty.
+
+**Inputs:**
+
+- `x`: samples, not empty.
+- `sigma`, `order`, `truncate`: as for `gaussian_kernel`.
+- `edge`, `cval`: `Reflect`, `Nearest`, `Constant` (with `cval`) or `Periodic`; `Polynomial` is not allowed.
+- `kernel`: work memory, at least `gaussian_kernel_len(sigma, truncate)` long.
+- `out`: at least `x.len()` long.
+
+**Result:** Returns `x.len()`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `out`).
+
+**Method:** Direct sum in the type of the samples; tests agree with mpmath within 1e-13.
+
+**Example:** A single peak of area 4 keeps an area near 4 after blurring (doc example).
+
+### gaussian_filter_1d_u
+
+**In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
+
+**More detail:** The filter is linear, so the variance is exact for independent errors; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). A sample that an edge mode uses twice counts with the sum of its weights.
+
+**How it fits:** The values are those of [gaussian_filter_1d](#gaussian_filter_1d). The 2-D and 3-D filters have no `_u` form: see `docs/expansion/smoothing-filters-rs.md`.
+
+**Inputs:**
+
+- `x`, `edge`, `cval`, `kernel`, `out`: as for the function without `_u`.
+- `spec`: `GaussianSpec { sigma: [s], order: [o], truncate }`.
+- `std_dev`: standard uncertainty of each sample, in the unit of `x`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `x.len()` long.
+
+**Result:** Returns `x.len()` with `out_std`.
+
+**It fails when:** An input of the plain function is not valid, or `std_dev` or `out_std` is not valid (the error names it).
+
+**Method:** Exact first-order rule for a linear map; `cval` has no error.
+
+**Example:** For `std_dev = [0.1]` every `out_std` is below `0.1` (doc example).
+
+### gaussian_filter_2d
+
+**In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
+
+**More detail:** The filter runs along the columns and then along the rows. This equals the direct sum with the product of the two kernels; see [Gaussian blur](https://en.wikipedia.org/wiki/Gaussian_blur). Each axis has its own `sigma` and `order`.
+
+**How it fits:** [gaussian_filter_1d](#gaussian_filter_1d) does one axis; [gaussian_filter_3d](#gaussian_filter_3d) does a volume.
+
+**Inputs:**
+
+- `x`: row-major image, at least `rows cols` samples; `shape`: `[rows, cols]`, each at least 1.
+- `spec`: `GaussianSpec { sigma: [s0, s1], order: [o0, o1], truncate }`.
+- `edge`, `cval`: as for `gaussian_filter_1d`; with `Constant` use `cval = 0` when the result must equal the direct 2-D sum.
+- `kernel`: at least the larger `gaussian_kernel_len` of the axes.
+- `work`, `out`: at least `rows cols` long.
+
+**Result:** Returns `rows cols`.
+
+**It fails when:** An argument is not valid: the error names it (`shape`, `x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `work`, `out`).
+
+**Method:** One pass along each axis; tests agree with the direct 2-D sum and with mpmath.
+
+**Example:** An image of ones stays ones with `Edge::Nearest` (doc example).
+
+### gaussian_filter_3d
+
+**In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
+
+**More detail:** The filter runs along the last axis, then the middle one, then the first. This equals the direct sum with the product of the three kernels; see [Gaussian blur](https://en.wikipedia.org/wiki/Gaussian_blur). Each axis has its own `sigma` and `order`.
+
+**How it fits:** [gaussian_filter_2d](#gaussian_filter_2d) does an image.
+
+**Inputs:**
+
+- `x`: row-major volume, element `(p, r, c)` at `(p rows + r) cols + c`; `shape`: `[planes, rows, cols]`, each at least 1.
+- `spec`: `GaussianSpec { sigma: [s0, s1, s2], order: [o0, o1, o2], truncate }`.
+- `edge`, `cval`, `kernel`: as for `gaussian_filter_2d`.
+- `work`, `out`: at least `planes rows cols` long.
+
+**Result:** Returns `planes rows cols`.
+
+**It fails when:** An argument is not valid: the error names it (`shape`, `x`, `sigma`, `order`, `truncate`, `edge`, `kernel`, `work`, `out`).
+
+**Method:** One pass along each axis; tests agree with the direct 3-D sum and with mpmath.
+
+**Example:** A volume of twos stays twos with `Edge::Reflect` (doc example).
+
+## Remove a baseline
+
+These functions are in `ricemath_conv::baseline`, use real samples (`f32`, `f64`) and allocate nothing. Each gives the baseline and the corrected curve (`corrected = y - baseline`). You give every tuning value. **A baseline choice changes the peak area:** report the method and its values with the area, and compare areas only when the baseline was the same. Start with the plain call, `baseline_two_ranges` or `baseline_blank`, and add options after it.
+
+### baseline_two_ranges
+
+**In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+**More detail:** The line is the least-squares line through the points of both ranges; see [linear least squares](https://en.wikipedia.org/wiki/Linear_least_squares). A curve that is a straight line is corrected to zero, up to rounding.
+
+**How it fits:** [baseline_polynomial](#baseline_polynomial) bends the baseline. [baseline_blank](#baseline_blank) uses a measured curve.
+
+**Inputs:**
+
+- `x`, `y`: axis and curve, same length, not empty, finite.
+- `left`, `right`: `[low, high]` ranges of `x`, ends included, `low <= high`. Together they need at least 2 points with two different `x`.
+- `baseline`, `corrected`: outputs, at least `x.len()` long.
+
+**Result:** Returns `x.len()`. The unit of both outputs is the unit of `y`.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `y`, `left`, `right`, `baseline`, `corrected`).
+
+**Method:** Normal equations of a line, `s = Sxy / Sxx`.
+
+**Example:** `y = 1 + x` with a peak at `x = 2` and ranges `[0, 1]` and `[3, 5]` gives `corrected[2] = 6` (doc example).
+
+### baseline_polynomial
+
+**In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+**More detail:** The fit uses the Chebyshev basis of a [polynomial](https://en.wikipedia.org/wiki/Chebyshev_polynomials). After each fit the curve is clipped to the fit, so peaks pull less; the fit and the clip repeat `clips` times. A polynomial background of the same degree with no peak is returned up to rounding.
+
+**How it fits:** [baseline_asls](#baseline_asls) suits a curved background of unknown shape.
+
+**Inputs:**
+
+- `x`, `y`: axis and curve, same length, not empty, finite.
+- `degree`: 0 to 8 and less than `x.len()`.
+- `clips`: number of clip rounds, 0 for a plain fit.
+- `baseline`, `corrected`: outputs, at least `x.len()` long.
+
+**Result:** Returns `x.len()`. The unit of both outputs is the unit of `y`.
+
+**It fails when:** An argument is not valid (`x`, `y`, `degree`, `baseline`, `corrected`), or the fit has no value (`NoValue`).
+
+**Method:** Normal equations in `f64`, solved in place.
+
+**Example:** `y = 1 + 2 x + 0.5 x^2` with `degree = 2` and `clips = 3` gives a corrected curve of zero (tested).
+
+### baseline_asls_work_len
+
+**In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+**More detail:** The count is `6 n`. It holds the five-diagonal matrix, the weights and the solution; see [band matrix](https://en.wikipedia.org/wiki/Band_matrix).
+
+**How it fits:** Call it before [baseline_asls](#baseline_asls).
+
+**Inputs:**
+
+- `n`: number of points.
+
+**Result:** Returns the number of `f64` values.
+
+**It fails when:** `6 n` does not fit in `usize` (`NoValue`).
+
+**Method:** Integer arithmetic with an overflow check.
+
+**Example:** `baseline_asls_work_len(10)` is `60` (doc example).
+
+### baseline_asls
+
+**In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+**More detail:** Minimizes the weighted squared distance to the curve plus `lambda` times the squared second differences of the baseline. Points above the baseline get the weight `p`, the others `1 - p`; the solve repeats until the baseline stops changing. See [Whittaker smoother](https://en.wikipedia.org/wiki/Whittaker%E2%80%93Henderson_smoothing).
+
+**How it fits:** [baseline_polynomial](#baseline_polynomial) has a fixed shape. [baseline_asls_work_len](#baseline_asls_work_len) sizes `work`.
+
+**Inputs:**
+
+- `y`: curve, at least 3 points, finite.
+- `lambda`: smoothness, positive; larger gives a straighter baseline.
+- `p`: asymmetry, between 0 and 1 (not included); small values let peaks pull the baseline less.
+- `max_iter`: most solves, at least 1.
+- `tol`: stop when the largest change of the baseline is at most `tol` times the largest `|y|`; not negative.
+- `baseline`, `corrected`: outputs, at least `y.len()` long.
+- `work`: at least `baseline_asls_work_len(y.len())` `f64` values.
+
+**Result:** Returns the number of solves done. The unit of both outputs is the unit of `y`.
+
+**It fails when:** An argument is not valid (`y`, `lambda`, `p`, `max_iter`, `tol`, `baseline`, `corrected`, `work`). If the loop does not converge in `max_iter` solves, or the matrix is not positive definite, the call gives `NoValue`; after a missing convergence the last iterate is still in the outputs.
+
+**Method:** `L D L^T` factorization of the symmetric five-diagonal matrix in `work`; tests agree with a dense mpmath solve.
+
+**Example:** A straight line `2 + 0.1 i` with `lambda = 1e3` and `p = 0.01` gives a corrected curve of zero (doc example).
+
+### baseline_blank
+
+**In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+**More detail:** The baseline is `scale * blank`. See [background subtraction](https://en.wikipedia.org/wiki/Background_subtraction).
+
+**How it fits:** [baseline_blank_u](#baseline_blank_u) adds the uncertainty.
+
+**Inputs:**
+
+- `y`, `blank`: curves of the same length, not empty, finite, same unit.
+- `scale`: finite, no unit (for example the ratio of the measuring times).
+- `baseline`, `corrected`: outputs, at least `y.len()` long.
+
+**Result:** Returns `y.len()`.
+
+**It fails when:** An argument is not valid (`y`, `blank`, `scale`, `baseline`, `corrected`).
+
+**Method:** One multiplication and one subtraction for each point.
+
+**Example:** `y = [5, 7, 6]`, `blank = [1, 2, 1]`, `scale = 2` gives `[3, 3, 4]` (doc example).
+
+### baseline_blank_u
+
+**In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+**More detail:** For independent errors `out_std = sqrt(std_y^2 + scale^2 std_blank^2)`. The map is linear, so the first-order rule is exact; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** The values are those of [baseline_blank](#baseline_blank).
+
+**Inputs:**
+
+- `y`, `blank`, `scale`, `baseline`, `corrected`: as for the function without `_u`.
+- `std_y`, `std_blank`: standard uncertainties in the unit of `y`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `y.len()` long.
+
+**Result:** Returns `y.len()` with `out_std`.
+
+**It fails when:** An input of the plain function is not valid, or `std_y`, `std_blank` or `out_std` is not valid (the error names it).
+
+**Method:** Exact first-order rule; `scale` has no error.
+
+**Example:** `std_y = 0`, `std_blank = 1`, `scale = 3` gives `out_std = 3` everywhere (doc example).
+
+## Find peaks and measure them
+
+These functions are in `ricemath_conv::peaks`, use real samples (`f32`, `f64`) and allocate nothing. The curve `y` is given at the strictly increasing axis `x` (even or uneven steps); between samples it is the straight line through the neighbours. A peak is a sample (or a flat top, taken as one peak) with a lower sample on each side; the first and the last sample are never peaks. `find_peaks` writes `Peak` values: `index`, `position` (parabola through three samples), `height`, `fit_height`, `prominence`, `left_base`, `right_base`, `width` at the chosen fraction of the prominence, `left_x` and `right_x`. `PeakLimits` holds the smallest height, prominence, width and distance; `PeakLimits::default()` sets no limit and the half height. Start with `find_peaks` and `peak_area`, and add options after them. Remove the background first with the functions of the baseline section: the baseline you choose changes the area.
+
+### find_peaks_work_len
+
+**In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+**More detail:** The count is `2 n`: one place for each candidate and one for its state. A curve of `n` samples has at most `n / 2` peaks, so the space is enough; see [peak detection](https://en.wikipedia.org/wiki/Peak_detection).
+
+**How it fits:** Call it before [find_peaks](#find_peaks).
+
+**Inputs:**
+
+- `n`: number of samples.
+
+**Result:** Returns `2 n`.
+
+**It fails when:** `2 n` does not fit in `usize` (`NoValue`).
+
+**Method:** Integer arithmetic with an overflow check.
+
+**Example:** `find_peaks_work_len(10)` is `20` (doc example).
+
+### find_peaks
+
+**In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+**More detail:** The prominence is the height above the higher of the two lowest values reached before a higher sample; see [topographic prominence](https://en.wikipedia.org/wiki/Topographic_prominence). The width is measured at the level `height - fraction * prominence`, found by linear interpolation; the fraction `0.5` gives the full width at half height of a peak on a flat baseline. The position is the vertex of the parabola through three samples. A peak that is below a limit is dropped; of two peaks nearer than the smallest distance the lower is dropped.
+
+**How it fits:** [peak_area](#peak_area) measures the area between `left_x` and `right_x` or between the bases. [peak_resolution](#peak_resolution) and [peak_snr](#peak_snr) take the found peaks.
+
+**Inputs:**
+
+- `x`, `y`: axis (strictly increasing) and curve, same length, not empty, finite. A curve with NaN is an error.
+- `limits`: smallest height (any finite value), smallest prominence, distance and width (finite, not negative), and the width fraction in `(0, 1]`.
+- `peaks`: output, at least as long as the number of peaks found.
+- `work`: at least `find_peaks_work_len(x.len())` values.
+
+**Result:** Returns the number of peaks, written in the order of the index. A flat curve gives 0. The `x` unit is the unit of the axis and the `y` unit the unit of the curve.
+
+**It fails when:** An argument is not valid: the error names it (`x`, `y`, `min_height`, `min_prominence`, `min_distance`, `min_width`, `width_fraction`, `work`, `peaks`). Nothing is written then.
+
+**Method:** Local maxima, then the prominence search on each side (time `O(n m)` for `m` peaks), then the filters.
+
+**Example:** The curve `0, 1, 3, 1, 0` on `x = 0..4` gives one peak at index 2 with height 3, prominence 3 and width 1.5 (doc example).
+
+### peak_area
+
+**In plain words:** Gives the area under the curve between two axis values.
+
+**More detail:** The trapezoid rule on the straight-line curve between samples; the curve is cut at `lo` and `hi` by interpolation, so they need not be samples. The unit is the unit of `y` times the unit of `x`; see [trapezoidal rule](https://en.wikipedia.org/wiki/Trapezoidal_rule).
+
+**How it fits:** [peak_area_baseline](#peak_area_baseline) removes a straight baseline under the peak. [peak_area_u](#peak_area_u) adds the uncertainty.
+
+**Inputs:**
+
+- `x`, `y`: axis and curve as for `find_peaks`.
+- `lo`, `hi`: limits, finite, `x[0] <= lo < hi <= last x`.
+
+**Result:** Returns the area.
+
+**It fails when:** An argument is not valid (`x`, `y`, `lo`, `hi`).
+
+**Method:** Sum over the segments of `(t - s) (y(s) + y(t)) / 2`.
+
+**Example:** The curve `0, 2, 0` on `x = 0, 1, 2` has the area 2 (doc example).
+
+### peak_area_baseline
+
+**In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+**More detail:** The line goes through the curve values at `lo` and `hi`; its area `(hi - lo) (y(lo) + y(hi)) / 2` is subtracted. Without this line a sloping background adds to the area. See [numerical integration](https://en.wikipedia.org/wiki/Numerical_integration).
+
+**How it fits:** The same as [peak_area](#peak_area) with a local baseline. For a curved background use the baseline section first.
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`: as for `peak_area`.
+
+**Result:** Returns the area above the line.
+
+**It fails when:** As for `peak_area`.
+
+**Method:** The area of `peak_area` minus the area of the line.
+
+**Example:** The curve `1, 3, 1` on `x = 0, 1, 2` has the area 2 above the line (doc example).
+
+### peak_area_u
+
+**In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+**More detail:** The area is linear in `y`, so for independent errors the first-order rule is exact: `std = sqrt(sum (w_k std_k)^2)` with the weights `w_k` of the samples; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty). The axis has no error.
+
+**How it fits:** The area is that of [peak_area](#peak_area).
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`: as for `peak_area`.
+- `std_y`: standard uncertainties in the unit of `y`: one value or one for each sample, finite and not negative.
+
+**Result:** Returns `(area, std)`.
+
+**It fails when:** An input of `peak_area` is not valid, or `std_y` is (the error names it).
+
+**Method:** Weights of the trapezoid rule, including the cut at the limits.
+
+**Example:** `std_y = 1` for `0, 2, 0` gives a standard deviation of `sqrt(1.5)` (doc example).
+
+### peak_area_baseline_u
+
+**In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+**More detail:** As for `peak_area_u`. The two curve values that set the line are included in the rule. See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** The area is that of [peak_area_baseline](#peak_area_baseline).
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`, `std_y`: as for `peak_area_u`.
+
+**Result:** Returns `(area, std)`.
+
+**It fails when:** As for `peak_area_u`.
+
+**Method:** Weights of the trapezoid rule minus the weights of the line.
+
+**Example:** `std_y = 1` for `1, 3, 1` gives a standard deviation of `sqrt(1.5)` (doc example).
+
+### peak_resolution
+
+**In plain words:** Tells how well two neighbour peaks are separated.
+
+**More detail:** `R = |x_b - x_a| / ((w_a + w_b) / 2)`: the distance of the positions in units of the mean width. Measure both widths at the same fraction. `R = 1` means one mean width apart; see [resolution in chromatography](https://en.wikipedia.org/wiki/Resolution_(chromatography)).
+
+**How it fits:** Take `a` and `b` from [find_peaks](#find_peaks). [peak_resolution_u](#peak_resolution_u) adds the uncertainty.
+
+**Inputs:**
+
+- `a`, `b`: peaks with a finite position and a width above 0.
+
+**Result:** Returns `R`, without unit.
+
+**It fails when:** `a` or `b` has no valid width or position.
+
+**Method:** One division.
+
+**Example:** Positions 0 and 4 with widths 2 and 2 give `R = 2` (doc example).
+
+### peak_resolution_u
+
+**In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+**More detail:** For independent errors, `R = 2 d / W` with `d` the distance and `W` the sum of the widths. Each position changes `R` by `2 / W`, each width by `R / W`; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** The value is that of [peak_resolution](#peak_resolution).
+
+**Inputs:**
+
+- `a`, `b`: as for `peak_resolution`.
+- `std_position`, `std_width`: standard uncertainties of the two positions and of the two widths, finite and not negative.
+
+**Result:** Returns `(R, std)`.
+
+**It fails when:** An input of `peak_resolution` is not valid, or `std_position` or `std_width` is.
+
+**Method:** First-order rule.
+
+**Example:** All uncertainties 0 give `std = 0` (doc example).
+
+### noise_std
+
+**In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+**More detail:** The standard deviation with the divisor `n - 1`, in the unit of `y`; see [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation). A drift in the stretch makes the value too large, so correct the baseline first.
+
+**How it fits:** Use the result as `noise` in [peak_snr](#peak_snr).
+
+**Inputs:**
+
+- `y`: at least 2 finite samples.
+
+**Result:** Returns the standard deviation.
+
+**It fails when:** `y` has fewer than 2 samples or is not finite.
+
+**Method:** Two passes: the mean, then the sum of squares.
+
+**Example:** `noise_std(&[1, 3])` is the square root of 2 (doc example).
+
+### peak_snr
+
+**In plain words:** Gives the signal-to-noise ratio of a peak.
+
+**More detail:** `S/N = prominence / noise`, without unit. The noise is the standard deviation of a stretch with no peak; see [signal-to-noise ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio).
+
+**How it fits:** Take the peak from [find_peaks](#find_peaks) and the noise from [noise_std](#noise_std). [peak_snr_u](#peak_snr_u) adds the uncertainty.
+
+**Inputs:**
+
+- `peak`: a found peak.
+- `noise`: standard deviation in the unit of `y`, finite and above 0.
+
+**Result:** Returns the ratio.
+
+**It fails when:** `noise` is not valid.
+
+**Method:** One division.
+
+**Example:** Prominence 10 and noise 2 give 5 (doc example).
+
+### peak_snr_u
+
+**In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+**More detail:** For independent errors, `std^2 = (std_p / noise)^2 + (S/N std_n / noise)^2`. The map is a quotient, so the rule is first order; see [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+
+**How it fits:** The value is that of [peak_snr](#peak_snr).
+
+**Inputs:**
+
+- `peak`, `noise`: as for `peak_snr`.
+- `std_prominence`, `std_noise`: standard uncertainties, finite and not negative.
+
+**Result:** Returns `(S/N, std)`.
+
+**It fails when:** An input of `peak_snr` is not valid, or `std_prominence` or `std_noise` is.
+
+**Method:** First-order rule.
+
+**Example:** Prominence 10, noise 2, `std_prominence = 1`, `std_noise = 0` give `(5, 0.5)` (doc example).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

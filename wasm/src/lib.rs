@@ -15,7 +15,7 @@ pub const RM_CONV_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
 
 /// Function names; the index is the function number (the order of the C export lines).
-pub const FUNCTION_NAMES: [&CStr; 52] = [
+pub const FUNCTION_NAMES: [&CStr; 91] = [
     c"fft_len",
     c"fft_scratch_len",
     c"oa_block_len",
@@ -68,9 +68,50 @@ pub const FUNCTION_NAMES: [&CStr; 52] = [
     c"output_len_3d",
     c"u_work_len",
     c"u3_work_len",
+    c"upfirdn_len",
+    c"upfirdn",
+    c"upfirdn_u",
+    c"resample_poly_len",
+    c"kaiser_filter_len",
+    c"kaiser_lowpass",
+    c"resample_poly",
+    c"resample_poly_u",
+    c"resample_poly_kaiser",
+    c"resample_fourier",
+    c"resample_fourier_u",
+    c"savgol_coeffs_work_len",
+    c"savgol_filter_work_len",
+    c"savgol_coeffs",
+    c"savgol_filter",
+    c"savgol_filter_u",
+    c"gaussian_kernel_len",
+    c"gaussian_kernel",
+    c"gaussian_filter_1d",
+    c"gaussian_filter_1d_u",
+    c"gaussian_filter_2d",
+    c"gaussian_filter_3d",
+    c"baseline_two_ranges",
+    c"baseline_polynomial",
+    c"baseline_asls_work_len",
+    c"baseline_asls",
+    c"baseline_blank",
+    c"baseline_blank_u",
+    c"find_peaks_work_len",
+    c"find_peaks",
+    c"peak_area",
+    c"peak_area_baseline",
+    c"peak_area_u",
+    c"peak_area_baseline_u",
+    c"peak_resolution",
+    c"peak_resolution_u",
+    c"noise_std",
+    c"peak_snr",
+    c"peak_snr_u",
 ];
 
 mod extra;
+mod peaks;
+mod smooth;
 
 /// A float type the calls run on: `f32` or `f64`.
 pub trait Num: Float + Sample<Real = Self> {}
@@ -443,6 +484,8 @@ pub fn call<T: Num>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(
         25 | 26 => stream::<T>(function, r, out),
         27..=30 => wiener::<T>(function, r, out),
         31..=51 => extra::dispatch::<T>(function, r, out),
+        52..=73 => smooth::dispatch::<T>(function, r, out),
+        74..=90 => peaks::dispatch::<T>(function, r, out),
         _ => bad("unknown function"),
     };
     let res = res.and_then(|()| r.done());
@@ -789,9 +832,9 @@ mod tests {
     }
     #[test]
     fn function_names_count() {
-        // 52 numbered calls; no core function lacks one.
-        assert_eq!(FUNCTION_NAMES.len(), 52);
-        assert_eq!(rm_conv_wasm_function_count(), 52);
-        assert_eq!(rm_conv_wasm_function_name(52), 0);
+        // 91 numbered calls; no core function lacks one.
+        assert_eq!(FUNCTION_NAMES.len(), 91);
+        assert_eq!(rm_conv_wasm_function_count(), 91);
+        assert_eq!(rm_conv_wasm_function_name(91), 0);
     }
 }

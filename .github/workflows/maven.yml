@@ -151,11 +151,11 @@ jobs:
       - name: Do nothing when this version is already on Maven Central
         run: |
           code=$(python3 -c "import urllib.request,urllib.error,sys
-u='https://repo1.maven.org/maven2/com/ricemath/ricemath-conv/$VERSION/ricemath-conv-$VERSION.pom'
-try:
-    print(urllib.request.urlopen(u).status)
-except urllib.error.HTTPError as e:
-    print(e.code)")
+          u='https://repo1.maven.org/maven2/com/ricemath/ricemath-conv/$VERSION/ricemath-conv-$VERSION.pom'
+          try:
+              print(urllib.request.urlopen(u).status)
+          except urllib.error.HTTPError as e:
+              print(e.code)")
           if [ "$code" = 200 ]; then
             echo "Version $VERSION is already on Maven Central; nothing to do."
             echo "SKIP=1" >> "$GITHUB_ENV"
