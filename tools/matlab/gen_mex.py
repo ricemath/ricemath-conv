@@ -379,17 +379,19 @@ for _dim in (2, 3):
         "x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nx, out, nx",
         "values:out:nx")
 RESAMPLE = set(LENGTHS) | set(RESAMPLE_BODY)
-LEN_NOTES = {"S": "nonnegative integer", "D": "real scalar"}
 
 
 def resample_inputs(name: str) -> list[tuple[str, str]]:
     """Return (kind, argument) pairs for a resampling or smoothing function."""
     if name in LENGTHS:
         header = (ROOT / "capi/include/ricemath_conv.h").read_text()
-        text = re.search(rf"int32_t rm_conv_{name}\(([^;]+)\);", header)[1]
+        found = re.search(rf"int32_t rm_conv_{name}\(([^;]+)\);", header)
+        if found is None:
+            raise ValueError(f"no prototype for {name}")
+        text = found[1]
         args = [p.rsplit(" ", 1)[1] for p in text.split(", ")][:len(LENGTHS[name])]
         return list(zip(LENGTHS[name], args, strict=False))
-    return [tuple(item.split(":")) for item in RESAMPLE_BODY[name][0].split()]
+    return [(kind, arg) for kind, arg in (i.split(":") for i in RESAMPLE_BODY[name][0].split())]
 
 
 INPUT_LINES = {
