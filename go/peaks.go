@@ -226,8 +226,12 @@ func FindPeaks[T Float](x, y []T, limits *PeakLimits[T], peaks []Peak[T], work [
 		v    *T
 		name string
 		nn   bool
-	}{{limits.MinHeight, "min_height", false}, {limits.MinProminence, "min_prominence", true},
-		{limits.MinDistance, "min_distance", true}, {limits.MinWidth, "min_width", true}} {
+	}{
+		{limits.MinHeight, "min_height", false},
+		{limits.MinProminence, "min_prominence", true},
+		{limits.MinDistance, "min_distance", true},
+		{limits.MinWidth, "min_width", true},
+	} {
 		if err := pkCheckLimit(c.v, c.name, c.nn); err != nil {
 			return 0, err
 		}

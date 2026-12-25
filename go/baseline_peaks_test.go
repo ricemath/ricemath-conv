@@ -141,8 +141,10 @@ func bpFind(x, y []float64, lim PeakLimits[float64]) ([]Peak[float64], error) {
 func TestPeaksReference(t *testing.T) {
 	for _, c := range rsRows(t, "peaks.tsv", "find_peaks") {
 		x, y, want := rsList(c[6]), rsList(c[7]), rsList(c[8])
-		lim := PeakLimits[float64]{WidthFraction: bpParam(c, 0), MinProminence: bpOptional(bpParam(c, 1)),
-			MinDistance: bpOptional(bpParam(c, 2)), MinHeight: bpOptional(bpParam(c, 3))}
+		lim := PeakLimits[float64]{
+			WidthFraction: bpParam(c, 0), MinProminence: bpOptional(bpParam(c, 1)),
+			MinDistance: bpOptional(bpParam(c, 2)), MinHeight: bpOptional(bpParam(c, 3)),
+		}
 		got, err := bpFind(x, y, lim)
 		if err != nil {
 			t.Fatal(c[1], err)
