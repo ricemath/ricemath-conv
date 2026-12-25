@@ -89,7 +89,8 @@ function peak_row(name, f, x, y, want, p)
             got = ricemath.conv.peak_area_baseline(x, y, p(1), p(2), p(3));
             close([got.value, got.std_dev], want, 1e-12, name);
         case 'peak_resolution'
-            close(ricemath.conv.peak_resolution(peak(p(1), p(2)), peak(p(3), p(4))), want, 1e-12, name);
+            got = ricemath.conv.peak_resolution(peak(p(1), p(2)), peak(p(3), p(4)));
+            close(got, want, 1e-12, name);
         case 'peak_resolution_u'
             got = ricemath.conv.peak_resolution(peak(p(1), p(2)), peak(p(3), p(4)), x, y);
             close([got.value, got.std_dev], want, 1e-12, name);
@@ -116,7 +117,8 @@ end
 function close(got, want, tolerance, name)
     % Absolute comparison with a stated tolerance.
     assert(numel(got) == numel(want), [name ' length differs']);
-    assert(all(abs(got(:) - want(:)) <= tolerance * max(1, max(abs(want(:))))), [name ' value differs']);
+    limit = tolerance * max(1, max(abs(want(:))));
+    assert(all(abs(got(:) - want(:)) <= limit), [name ' value differs']);
 end
 
 function value = num(text)
