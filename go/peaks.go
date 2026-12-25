@@ -77,11 +77,11 @@ func FindPeaksWorkLen(n uint) (uint, error) {
 
 func pkPlateau[T Float](y []T, m int) (first, last int) {
 	h := y[m]
-	first := m
+	first = m
 	for first > 0 && y[first-1] == h {
 		first--
 	}
-	last := m
+	last = m
 	for last+1 < len(y) && y[last+1] == h {
 		last++
 	}
@@ -423,7 +423,7 @@ func PeakAreaBaselineU[T Float](x, y, stdY []T, lo, hi T) (area, std T, err erro
 	if err := pkCheckStd(stdY, n); err != nil {
 		return 0, 0, err
 	}
-	area := pkAreaValue(x, y, lo, hi) - pkBaselineValue(x, y, lo, hi)
+	area = pkAreaValue(x, y, lo, hi) - pkBaselineValue(x, y, lo, hi)
 	return area, pkAreaStd(x, stdY, lo, hi, true), nil
 }
 
