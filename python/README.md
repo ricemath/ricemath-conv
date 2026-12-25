@@ -3094,11 +3094,11 @@ How the package finds the library is in the [Python document](https://github.com
 The package gives the results of the Rust core. It does not change them. The
 [validation report](https://github.com/ricemath/ricemath-conv/blob/main/docs/validation-report.json) lists what was compared:
 
-- 3,395 test rows, 261 of them rows where the call must fail with the right error.
-- 1,436 comparisons with SciPy and NumPy, two well-known Python packages for signal work.
+- The test rows of each function that has reference rows, and the rows where the call must fail with the right error.
+- The comparisons with SciPy and NumPy, two well-known Python packages for signal work.
 - Reference values come from high-precision sums (50 digits for direct sums, 60 digits for Wiener sums).
 
-The largest error is 4.05 units. One unit is the machine epsilon (the smallest relative step
+The report gives the largest error of each function in units. One unit is the machine epsilon (the smallest relative step
 of the number type) times the size of the values. This is a count of units, not a percentage.
 
 

@@ -2786,9 +2786,9 @@ For `no_std`, set `default-features = false` on the dependency. Floating-point m
 
 ## Accuracy
 
-[The validation report](https://github.com/ricemath/ricemath-conv/blob/main/docs/validation-report.json) records 3,395 test rows, including 261 rows that expect an error and 1,436 comparisons with SciPy and NumPy results; 1,991 rows check exact lengths and cost and choice results.
+[The validation report](https://github.com/ricemath/ricemath-conv/blob/main/docs/validation-report.json) has one entry for each function and number type that has reference rows: the test rows, the rows that expect an error, the comparisons with SciPy and NumPy results, and the largest error. A function that is checked only by a property, and a helper without reference rows, is not in the report; `tests/validation_report_coverage.rs` lists each of them with its reason.
 Each result was compared with a reference calculation: direct sums at 50 digits (mpmath), or Wiener DFT sums at 60 digits, and a cross-check with exact rational sums or the Wiener normal equation.
-The largest error of each function is in the table below, in units of `eps * scale`, where `eps` is the rounding step of the number type. It is not a relative-error percentage.
+The largest error of each function is in the report, in units of `eps * scale`, where `eps` is the rounding step of the number type. It is not a relative-error percentage.
 `exact` means that the result is an integer and equals the reference.
 Direct sums use a bound for each output (`sum |k| |x|`); FFT methods use a norm bound (about `eps log2(L) ||x|| ||k||`).
 Agreement covers these test cases. The cost model is not a speed measurement.
