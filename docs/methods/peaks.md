@@ -102,13 +102,13 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **What it calculates.** Standard deviation of a noise segment.
 
-**Equation.** The standard deviation of the samples in y.
+**Equation.** The sample standard deviation sqrt(sum (y_i - mean)^2 / (n - 1)).
 
-**Steps in the code.** Mean, then the sum of squared differences.
+**Steps in the code.** Mean, then the sum of squared differences, divide by n - 1, square root.
 
-**Range and errors.** y not empty and finite.
+**Range and errors.** `InvalidInput` naming `y` when it has fewer than 2 samples or a non-finite sample.
 
-**Source or derivation.** Definition of the sample standard deviation (see the rustdoc for the divisor).
+**Source or derivation.** Definition of the sample standard deviation.
 
 ## peak_snr
 

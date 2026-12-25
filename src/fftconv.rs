@@ -139,6 +139,15 @@ fn run<S: Sample>(
 ///     assert!((y - e).abs() < 1e-14);
 /// }
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: docs/methods/fftconv.md#fftconvolve.
+/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+/// - Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+/// - Higham, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+/// - SciPy developers, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn fftconvolve<S: Sample>(
     x: &[S],
     k: &[S],
@@ -175,6 +184,15 @@ pub fn fftconvolve<S: Sample>(
 /// fftcorrelate(&[1.0, 2.0, 3.0], &[1.0, 1.0], Mode::Valid, &mut out, &mut scratch).unwrap();
 /// assert!((out[0] - 3.0).abs() < 1e-6 && (out[1] - 5.0).abs() < 1e-6);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: docs/methods/fftconv.md#fftcorrelate.
+/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+/// - Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+/// - Higham, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+/// - SciPy developers, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn fftcorrelate<S: Sample>(
     x: &[S],
     k: &[S],

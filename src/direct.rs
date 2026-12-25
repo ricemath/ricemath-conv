@@ -138,6 +138,12 @@ fn run<S: Sample>(
 /// assert_eq!(convolve(&[1.0, 2.0, 3.0], &[0.0, 1.0, 0.5], Mode::Full, &mut out), Ok(5));
 /// assert_eq!(out, [0.0, 1.0, 2.5, 4.0, 1.5]);
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: docs/methods/direct.md#convolve.
+/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
+/// - SciPy developers, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
 pub fn convolve<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S]) -> Result<usize, Error> {
     run(x, k, mode, out, false)
 }
@@ -170,6 +176,12 @@ pub fn convolve<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S]) -> Resul
 /// assert_eq!(correlate(&[1.0, 2.0, 3.0], &[1.0, 1.0], Mode::Valid, &mut out), Ok(2));
 /// assert_eq!(out, [3.0, 5.0]);
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: docs/methods/direct.md#correlate.
+/// - Oppenheim and Schafer, Discrete-Time Signal Processing; role: definition; locator: missing; no source text was read.
+/// - SciPy developers, scipy.signal.convolve, documented output modes full, same and valid; role: see-also; locator: missing; no source text was read.
 pub fn correlate<S: Sample>(x: &[S], k: &[S], mode: Mode, out: &mut [S]) -> Result<usize, Error> {
     run(x, k, mode, out, true)
 }

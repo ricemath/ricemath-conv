@@ -10,7 +10,7 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **Steps in the code.** Checked integer arithmetic; an overflow gives `Error::NoValue`.
 
-**Range and errors.** `Error::InvalidInput` for a zero length argument; `NoValue` on overflow.
+**Range and errors.** `InvalidInput` for a zero length (`nx` or `nk`), and for mode valid with nk > nx (output_len); `NoValue` on overflow. `wiener_scratch_len` needs `ny` a power of two (`InvalidInput` naming `ny`); `stream_scratch_len` needs `block` not 0.
 
 **Source or derivation.** Definition from the window rule. Textbook definition; the sources named in the register were not read (`read: none`), so the text here is the derivation from the stated definition.
 
@@ -22,7 +22,7 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **Steps in the code.** Checked integer arithmetic; an overflow gives `Error::NoValue`.
 
-**Range and errors.** `Error::InvalidInput` for a zero length argument; `NoValue` on overflow.
+**Range and errors.** `InvalidInput` for a zero length (`nx` or `nk`), and for mode valid with nk > nx (output_len); `NoValue` on overflow. `wiener_scratch_len` needs `ny` a power of two (`InvalidInput` naming `ny`); `stream_scratch_len` needs `block` not 0.
 
 **Source or derivation.** Definition: the smallest power of two that holds the full linear result. Textbook definition; the sources named in the register were not read (`read: none`), so the text here is the derivation from the stated definition.
 
@@ -30,23 +30,23 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **What it calculates.** The scratch length in complex elements of the FFT method.
 
-**Equation.** Scratch of the method for length L = fft_len: 2 L + L / 2 (two spectra and the twiddles).
+**Equation.** Scratch 2 L + L / 2 complex elements for L = fft_len(nx, nk).
 
 **Steps in the code.** Checked integer arithmetic; an overflow gives `Error::NoValue`.
 
-**Range and errors.** `Error::InvalidInput` for a zero length argument; `NoValue` on overflow.
+**Range and errors.** `InvalidInput` for a zero length (`nx` or `nk`), and for mode valid with nk > nx (output_len); `NoValue` on overflow. `wiener_scratch_len` needs `ny` a power of two (`InvalidInput` naming `ny`); `stream_scratch_len` needs `block` not 0.
 
-**Source or derivation.** Definition of this crate's buffer layout (the code decides).
+**Source or derivation.** Definition of this crate's buffer layout.
 
 ## oa_block_len
 
 **What it calculates.** The FFT length N of overlap-add.
 
-**Equation.** N = min(L, next power of two >= 8 nk), L = fft_len(nx, nk).
+**Equation.** N = min(L, next power of two >= 8 nk), L = fft_len(nx, nk); N = L when 8 nk overflows.
 
 **Steps in the code.** Checked integer arithmetic; an overflow gives `Error::NoValue`.
 
-**Range and errors.** `Error::InvalidInput` for a zero length argument; `NoValue` on overflow.
+**Range and errors.** `InvalidInput` for a zero length (`nx` or `nk`), and for mode valid with nk > nx (output_len); `NoValue` on overflow. `wiener_scratch_len` needs `ny` a power of two (`InvalidInput` naming `ny`); `stream_scratch_len` needs `block` not 0.
 
 **Source or derivation.** Definition: a stated block-size rule of this crate.
 
@@ -58,7 +58,7 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **Steps in the code.** Checked integer arithmetic; an overflow gives `Error::NoValue`.
 
-**Range and errors.** `Error::InvalidInput` for a zero length argument; `NoValue` on overflow.
+**Range and errors.** `InvalidInput` for a zero length (`nx` or `nk`), and for mode valid with nk > nx (output_len); `NoValue` on overflow. `wiener_scratch_len` needs `ny` a power of two (`InvalidInput` naming `ny`); `stream_scratch_len` needs `block` not 0.
 
 **Source or derivation.** Definition of this crate's buffer layout.
 
@@ -70,7 +70,7 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **Steps in the code.** Checked integer arithmetic; an overflow gives `Error::NoValue`.
 
-**Range and errors.** `Error::InvalidInput` for a zero length argument; `NoValue` on overflow.
+**Range and errors.** `InvalidInput` for a zero length (`nx` or `nk`), and for mode valid with nk > nx (output_len); `NoValue` on overflow. `wiener_scratch_len` needs `ny` a power of two (`InvalidInput` naming `ny`); `stream_scratch_len` needs `block` not 0.
 
 **Source or derivation.** Definition of this crate's buffer layout.
 
@@ -78,10 +78,10 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **What it calculates.** The scratch length of the Wiener filter for a signal of length ny.
 
-**Equation.** Scratch 2 n + n / 2 for the FFT length n of the signal (a power of two).
+**Equation.** Scratch 2 n + n / 2 for n = ny.
 
 **Steps in the code.** Checked integer arithmetic; an overflow gives `Error::NoValue`.
 
-**Range and errors.** `Error::InvalidInput` for a zero length argument; `NoValue` on overflow.
+**Range and errors.** `InvalidInput` for a zero length (`nx` or `nk`), and for mode valid with nk > nx (output_len); `NoValue` on overflow. `wiener_scratch_len` needs `ny` a power of two (`InvalidInput` naming `ny`); `stream_scratch_len` needs `block` not 0.
 
 **Source or derivation.** Definition of this crate's buffer layout.

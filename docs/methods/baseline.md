@@ -30,7 +30,7 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **What it calculates.** The work length of `baseline_asls` for n points.
 
-**Equation.** A fixed multiple of n set by the banded solver layout.
+**Equation.** 6 n.
 
 **Steps in the code.** Checked arithmetic.
 

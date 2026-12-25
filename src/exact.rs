@@ -47,6 +47,10 @@ fn uses_direct(nx: usize, nk: usize) -> bool {
 /// # Errors
 /// `nx` or `nk` zero (name `x` or `k`); [`Error::NoValue`] when a length does not fit, or the
 /// transform length passes `2^23`.
+///
+/// # References
+///
+/// Kind: definition. Method notes: docs/methods/exact.md#exact_scratch_len.
 pub fn exact_scratch_len(nx: usize, nk: usize) -> Result<usize, Error> {
     not_empty("x", nx)?;
     not_empty("k", nk)?;
@@ -220,6 +224,11 @@ fn garner(c: &mut [u64], primes: &[u64], invs: &[u64]) -> i128 {
 /// assert_eq!(convolve_exact(&[1, 2, 3], &[4, -5], &mut out, &mut []), Ok(4));
 /// assert_eq!(out, [4, 3, 2, -15]);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: docs/methods/exact.md#convolve_exact.
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn convolve_exact(
     x: &[i64],
     k: &[i64],

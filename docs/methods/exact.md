@@ -6,11 +6,11 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **What it calculates.** The scratch length that `convolve_exact` needs.
 
-**Equation.** A fixed rule of the number of transform words for the length of the longer padded transform, and zero for the direct path.
+**Equation.** 0 when min(nx, nk) is at most the direct limit of the module (direct path); otherwise 2 L + 5 nout, with nout = nx + nk - 1 and L = next power of two >= nout.
 
 **Steps in the code.** Checked arithmetic.
 
-**Range and errors.** `NoValue` on overflow; `InvalidInput` for an empty length.
+**Range and errors.** `InvalidInput` naming `x` or `k` when empty; `NoValue` on overflow or when log2 L exceeds the module limit.
 
 **Source or derivation.** Definition of this crate's buffer layout.
 

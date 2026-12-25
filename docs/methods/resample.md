@@ -42,7 +42,7 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **What it calculates.** Output length of `resample_poly`.
 
-**Equation.** ceil(nx up / down) after dividing up and down by their gcd.
+**Equation.** ceil(nx up / down).
 
 **Steps in the code.** Checked arithmetic.
 
@@ -54,7 +54,7 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **What it calculates.** Length of the Kaiser filter for a ratio.
 
-**Equation.** 2 half_width max(up, down) + 1 (the filter length of the design).
+**Equation.** 2 half_width max(u, d) + 1, where u and d are up and down divided by their gcd.
 
 **Steps in the code.** Checked arithmetic.
 
@@ -68,7 +68,7 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **Equation.** h[j] = (up/m) sinc((j - D)/m) I0(beta sqrt(1 - ((j - D)/D)^2)) / I0(beta), m = max(up, down), D = (nh - 1)/2.
 
-**Steps in the code.** Evaluate the formula per tap; I0 by series.
+**Steps in the code.** Evaluate the formula per tap; I0 is a power series that stops when a term is below 1e-18 of the sum or after 1000 terms.
 
 **Range and errors.** beta finite in 0..=100.
 

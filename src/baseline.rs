@@ -112,6 +112,11 @@ fn finish<T: Float>(y: &[T], baseline: &mut [T], corrected: &mut [T]) {
 /// baseline_two_ranges(&x, &y, [0.0, 1.0], [3.0, 5.0], &mut b, &mut c).unwrap();
 /// assert!((c[2] - 6.0).abs() < 1e-12 && c[0].abs() < 1e-12);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: docs/methods/baseline.md#baseline_two_ranges.
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn baseline_two_ranges<T: Float>(
     x: &[T],
     y: &[T],
@@ -292,6 +297,11 @@ fn solve_normal(g: &mut [f64], m: usize, n_points: usize) -> Result<[f64; M], Er
 /// baseline_polynomial(&x, &y, 2, 0, &mut b, &mut c).unwrap();
 /// assert!(c.iter().all(|v| v.abs() < 1e-12));
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: docs/methods/baseline.md#baseline_polynomial.
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn baseline_polynomial<T: Float>(
     x: &[T],
     y: &[T],
@@ -344,6 +354,10 @@ pub fn baseline_polynomial<T: Float>(
 /// ```
 /// assert_eq!(ricemath_conv::baseline::baseline_asls_work_len(10), Ok(60));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: docs/methods/baseline.md#baseline_asls_work_len.
 pub fn baseline_asls_work_len(n: usize) -> Result<usize, Error> {
     n.checked_mul(6).ok_or_else(too_large)
 }
@@ -445,6 +459,11 @@ fn asls_solve(n: usize, b: &mut Bands<'_>) -> Result<(), Error> {
 /// let it = baseline_asls(&y, 1e3, 0.01, 50, 1e-9, &mut b, &mut c, &mut w).unwrap();
 /// assert!(it >= 1 && c.iter().all(|v| v.abs() < 1e-6));
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: docs/methods/baseline.md#baseline_asls.
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn baseline_asls<T: Float>(
     y: &[T],
     lambda: T,
@@ -559,6 +578,10 @@ fn check_blank<T: Float>(
 /// baseline_blank(&y, &blank, 2.0, &mut b, &mut c).unwrap();
 /// assert_eq!(c, [3.0, 3.0, 4.0]);
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: docs/methods/baseline.md#baseline_blank.
 pub fn baseline_blank<T: Float>(
     y: &[T],
     blank: &[T],
@@ -598,6 +621,10 @@ pub fn baseline_blank<T: Float>(
 /// baseline_blank_u(&y, &blank, 3.0, &[0.0], &[1.0], &mut b, &mut c, &mut s).unwrap();
 /// assert_eq!(s, [3.0, 3.0]);
 /// ```
+///
+/// # References
+///
+/// Kind: derived. Method notes: docs/methods/baseline.md#baseline_blank_u.
 pub fn baseline_blank_u<T: Float>(
     y: &[T],
     blank: &[T],
