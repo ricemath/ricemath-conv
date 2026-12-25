@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const header = readFileSync('capi/include/ricemath_conv.h', 'utf8');
 const allNames = [...header.matchAll(/\b(rm_conv_\w+)\(/g)].map(m => m[1]);
-const pages = { Fortran: 'docs/fortran.md', COBOL: 'docs/cobol.md', MATLAB: 'docs/matlab.md', XLL: 'docs/excel-xll.md' };
+const pages = { Fortran: 'docs/fortran.md', COBOL: 'docs/cobol.md', MATLAB: 'docs/matlab.md', Ada: 'docs/ada.md', XLL: 'docs/excel-xll.md' };
 /** Names that a page lists on a "Not in this language:" line, each with a reason on the page. */
 function namedOnPage(language) {
   const out = new Set();
@@ -45,3 +45,16 @@ for (const [language, path, pattern] of [
     }
   });
 }
+/** Ada: each header function is a subprogram of the packages in ada/src, or the page names it. */
+test('Given the C header, when Ada coverage runs, then every function has a subprogram', () => {
+  const source = readdirSync('ada/src').filter(f => f.endsWith('.ads')).map(f => readFileSync(`ada/src/${f}`, 'utf8')).join('\n');
+  const found = new Set([...source.matchAll(/^\s*(?:function|procedure)\s+(\w+)/gim)].map(m => m[1].toLowerCase()));
+  const names = [...header.matchAll(/^int32_t rm_conv_(\w+)\(/gm)].map(m => m[1]).filter(n => !n.endsWith('_f32') && n !== 'error_kind');
+  const listed = namedOnPage('Ada');
+  const missing = names.filter(n => !found.has(n) && !found.has(`${n}_u`) && !listed.has(`rm_conv_${n}`));
+  assert.deepEqual(missing, [], `Ada: missing ${missing.join(', ')}`);
+  for (const probe of ['convolve_axis', 'correlate_axis']) {
+    const without = new Set(found); without.delete(probe);
+    assert.ok(names.some(n => n === probe && !without.has(n) && !listed.has(`rm_conv_${n}`)), 'a missing function is detected');
+  }
+});

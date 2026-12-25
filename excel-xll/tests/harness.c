@@ -85,6 +85,20 @@ static const char *const types[] = {
 #define RS_GAUSSIAN_FILTER_1D_U "QQBBBBBQ$"
 #define RS_GAUSSIAN_FILTER_2D "QQQQBBB$"
 #define RS_GAUSSIAN_FILTER_3D "QQQQBBB$"
+#define PK_LEN "QB$"
+#define PK_TWO_RANGES "QQQQQ$"
+#define PK_POLY "QQQBB$"
+#define PK_ASLS "QQBBBB$"
+#define PK_BLANK "QQQB$"
+#define PK_BLANK_U "QQQBQQ$"
+#define PK_FIND "QQQQ$"
+#define PK_AREA "QQQBB$"
+#define PK_AREA_U "QQQQBB$"
+#define PK_RES "QQQ$"
+#define PK_RES_U "QQQQQ$"
+#define PK_NOISE "QQ$"
+#define PK_SNR "QQB$"
+#define PK_SNR_U "QQBBB$"
 #define UDF(fn, id, shape, help) shape,
 #include "udf_list.h"
 #undef UDF
@@ -147,6 +161,7 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
 #include "replay.inc"
 #include "docs.inc"
 #include "resample.inc"
+#include "peaks.inc"
 #define CHECK_LEN2(fn) static void check_##fn(HMODULE module) { \
     typedef XLOPER12 *(WINAPI *Call)(double, double); \
     FARPROC udf_address = GetProcAddress(module, "xll_" #fn); Call call = NULL; \
@@ -235,6 +250,20 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
 #define CHECK_RS_GAUSSIAN_FILTER_1D_U(fn) static void check_##fn(HMODULE module) { (void)module; }
 #define CHECK_RS_GAUSSIAN_FILTER_2D(fn) static void check_##fn(HMODULE module) { (void)module; }
 #define CHECK_RS_GAUSSIAN_FILTER_3D(fn) static void check_##fn(HMODULE module) { (void)module; }
+#define CHECK_PK_LEN(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_TWO_RANGES(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_POLY(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_ASLS(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_BLANK(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_BLANK_U(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_FIND(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_AREA(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_AREA_U(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_RES(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_RES_U(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_NOISE(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_SNR(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
+#define CHECK_PK_SNR_U(fn) static void check_##fn(HMODULE module) { check_peaks(module, #fn); }
 #define UDF(fn, id, shape, help) CHECK_##shape(fn)
 #include "udf_list.h"
 #undef UDF

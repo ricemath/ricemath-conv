@@ -158,8 +158,6 @@ end program
 
 This prints the value 1 with standard uncertainty 0.125.
 
-## Not yet in Fortran
+## Baseline and peaks
 
-Not in this language: baseline_asls_work_len, baseline_two_ranges, baseline_polynomial, baseline_asls, baseline_blank, baseline_blank_u, find_peaks_work_len, find_peaks, peak_area, peak_area_baseline, peak_area_u, peak_area_baseline_u, peak_resolution, peak_resolution_u, noise_std, peak_snr, peak_snr_u
-
-Reason: the Fortran binding does not wrap the baseline and peak functions yet, because a peak record is a C structure that the Fortran call layer does not map; use the C library or Python for them.
+The Fortran module `ricemath_conv_c` also declares the baseline, peak and noise functions of the C library: `rm_conv_baseline_two_ranges`, `rm_conv_baseline_polynomial`, `rm_conv_baseline_asls`, `rm_conv_baseline_blank`, `rm_conv_baseline_blank_u`, `rm_conv_find_peaks`, `rm_conv_peak_area`, `rm_conv_peak_area_baseline`, `rm_conv_peak_area_u`, `rm_conv_peak_area_baseline_u`, `rm_conv_peak_resolution`, `rm_conv_peak_resolution_u`, `rm_conv_noise_std`, `rm_conv_peak_snr` and `rm_conv_peak_snr_u`, with the length helpers `rm_conv_baseline_asls_work_len` and `rm_conv_find_peaks_work_len`. A peak is the type `rm_peak`. The full list with the arguments is in `fortran/README.md`.

@@ -12,7 +12,7 @@ function [result, err] = upfirdn(x, h, up, down, varargin)
 % Copyright (c) 2026 Kevin J. Rice
 
     if ~isempty(varargin)
-        if numel(varargin) > 1
+        if numel(varargin) ~= 1
             error('ricemath:conv:invalid_input', 'Too many uncertainty arguments');
         end
         [result, err] = ricemath_conv_call(nargout, 'upfirdn_u', {x, h, up, down, varargin{1}});

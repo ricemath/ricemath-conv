@@ -132,6 +132,8 @@ This table gives the Ada name of each function of the Rust crate:
 | `circular_correlate_2d` | `Circular_Correlate_2d` |
 | `convolve_batch` | `Convolve_Batch` |
 | `correlate_batch` | `Correlate_Batch` |
+| `convolve_axis` | `Convolve_Axis` |
+| `correlate_axis` | `Correlate_Axis` |
 | `OverlapSave::new` | `Overlap_Save.Start` |
 | `OverlapSave::process` | `Overlap_Save.Process` |
 | `OverlapSave::flush` | `Overlap_Save.Flush` |
@@ -190,7 +192,7 @@ This table gives the Ada name of each function of the Rust crate:
 | `wiener_deconvolve_nsr_u` | `Wiener_Deconvolve_Nsr_U` |
 | `tikhonov_gcv_u` | `Tikhonov_Gcv_U` |
 
-Not in this language: OverlapSave::new, DirectFir::new, overlap_save, direct_fir, Complex::new, Complex::conj, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::is_finite, Complex::abs, Complex::norm_sqr, Sample::modulus, convolve_axis, correlate_axis
+Not in this language: OverlapSave::new, DirectFir::new, overlap_save, direct_fir, Complex::new, Complex::conj, Complex::scale, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::is_finite, Complex::abs, Complex::norm_sqr, Sample::modulus
 
 ### Convolve
 
@@ -621,6 +623,76 @@ The declaration is in `Ricemath_Conv.Auto` (a generic package; instantiate it wi
 **Example:** See the quick start program.
 
 **Method:** It applies automatic correlation separately to each record or lane.
+
+### Convolve_Axis
+
+**In plain words:** Filters each row or column of a grid separately. Use it when you want to work in only one direction.
+
+**Call:**
+
+```ada
+procedure Convolve_Axis (X : RT.Real_Array; Rows : Natural; Cols : Natural; Axis : Natural; K : RT.Real_Array; M : Mode; Output : in out RT.Real_Array; Scratch : in out RT.Complex_Array; Lane : in out RT.Real_Array; Result : out Modes.Size_Result);
+```
+
+The declaration is in `Ricemath_Conv.Auto` (a generic package; instantiate it with an instance of `Ricemath_Conv.Real_Types`). A form for `RT.Complex_Array` is also there.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `X` | `RT.Real_Array` | sample units | The grid, row by row. | mode in |
+| `Rows` | `Natural` | samples | The number of rows. | at least 1; `Rows` times `Cols` equals the length of `X` |
+| `Cols` | `Natural` | samples | The number of columns. | at least 1 |
+| `Axis` | `Natural` | none | 0 works on each column, 1 works on each row. | 0 or 1 |
+| `K` | `RT.Real_Array` | sample units | The kernel (weights). | mode in |
+| `M` | `Mode` | none | The output window. | mode in |
+| `Output` | `RT.Real_Array` | see Meaning | Space for the result; written by the call. | mode in out; not shorter than the result |
+| `Scratch` | `RT.Complex_Array` | see Meaning | Work space that the caller supplies. | mode in out; not shorter than the length that the helper function gives |
+| `Lane` | `RT.Real_Array` | sample units | Work space for the columns (axis 0). | mode in out; at least `Rows` plus the output length of one column; not read for axis 1 |
+| `Result` | `Modes.Size_Result` | see Meaning | The outcome: Ok, Value and Failure. | mode out |
+
+**Result:** Writes the result of each lane and returns the total sample count.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: `x` or `k` is empty, the shape is wrong (the error names `shape`), `Axis` is above 1, the kernel is longer than the axis in `Valid`, or `Output`, `Scratch` or `Lane` is too short. The fix: change the argument that the error names (see `## Errors`).
+
+**Example:** See the quick start program.
+
+**Method:** It applies automatic convolution to each lane of the chosen axis.
+
+### Correlate_Axis
+
+**In plain words:** Finds pattern matches in each row or column of a grid separately. Use it when you want to work in only one direction.
+
+**Call:**
+
+```ada
+procedure Correlate_Axis (X : RT.Real_Array; Rows : Natural; Cols : Natural; Axis : Natural; K : RT.Real_Array; M : Mode; Output : in out RT.Real_Array; Scratch : in out RT.Complex_Array; Lane : in out RT.Real_Array; Result : out Modes.Size_Result);
+```
+
+The declaration is in `Ricemath_Conv.Auto` (a generic package; instantiate it with an instance of `Ricemath_Conv.Real_Types`). A form for `RT.Complex_Array` is also there.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `X` | `RT.Real_Array` | sample units | The grid, row by row. | mode in |
+| `Rows` | `Natural` | samples | The number of rows. | at least 1; `Rows` times `Cols` equals the length of `X` |
+| `Cols` | `Natural` | samples | The number of columns. | at least 1 |
+| `Axis` | `Natural` | none | 0 works on each column, 1 works on each row. | 0 or 1 |
+| `K` | `RT.Real_Array` | sample units | The kernel (weights). | mode in |
+| `M` | `Mode` | none | The output window. | mode in |
+| `Output` | `RT.Real_Array` | see Meaning | Space for the result; written by the call. | mode in out; not shorter than the result |
+| `Scratch` | `RT.Complex_Array` | see Meaning | Work space that the caller supplies. | mode in out; not shorter than the length that the helper function gives |
+| `Lane` | `RT.Real_Array` | sample units | Work space for the columns (axis 0). | mode in out; at least `Rows` plus the output length of one column; not read for axis 1 |
+| `Result` | `Modes.Size_Result` | see Meaning | The outcome: Ok, Value and Failure. | mode out |
+
+**Result:** Writes the result of each lane and returns the total sample count.
+
+**Errors:** The call does not raise an exception. A failed check sets `Ok` to `False` in the result and puts an `Error` in `Failure`. The cause: `x` or `k` is empty, the shape is wrong (the error names `shape`), `Axis` is above 1, the kernel is longer than the axis in `Valid`, or `Output`, `Scratch` or `Lane` is too short. The fix: change the argument that the error names (see `## Errors`).
+
+**Example:** See the quick start program.
+
+**Method:** It applies automatic correlation to each lane of the chosen axis.
 
 ### Overlap_Save.Start
 
@@ -3338,7 +3410,7 @@ The tests hold each result inside the tolerance of its reference row.
 
 ## Release notes
 
-Version 0.1.2: the first Ada release, with every public function of the crate except `convolve_axis` and `correlate_axis`.
+Version 0.1.2: the first Ada release, with every public function of the crate. `Convolve_Axis` and `Correlate_Axis` came after it.
 Use `Convolve_Batch` and `Correlate_Batch` for lanes of equal or different length.
 
 ## Help

@@ -154,6 +154,23 @@ invalid input mode: must be 0, 1 or 2
 | [`gaussian_filter_1d_u`](#gaussian_filter_1d_u) | Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output. |
 | [`gaussian_filter_2d`](#gaussian_filter_2d) | Blurs an image with a Gaussian, or takes a smoothed derivative along one axis. |
 | [`gaussian_filter_3d`](#gaussian_filter_3d) | Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis. |
+| [`baseline_asls_work_len`](#baseline_asls_work_len) | Tells you how many `f64` work values `baseline_asls` needs for a curve of `n` samples. |
+| [`baseline_two_ranges`](#baseline_two_ranges) | Fits a straight line through two quiet parts of a curve and subtracts it. |
+| [`baseline_polynomial`](#baseline_polynomial) | Fits a polynomial to a curve, with clipping rounds that ignore peaks, and subtracts it. |
+| [`baseline_asls`](#baseline_asls) | Finds a smooth baseline under peaks with asymmetric least squares, and subtracts it. |
+| [`baseline_blank`](#baseline_blank) | Subtracts a scaled blank measurement from a curve. |
+| [`baseline_blank_u`](#baseline_blank_u) | Does the same as `baseline_blank` and also gives the uncertainty of each output. |
+| [`find_peaks_work_len`](#find_peaks_work_len) | Tells you how many work values `find_peaks` needs for a curve of `n` samples. |
+| [`find_peaks`](#find_peaks) | Finds the peaks of a curve and measures each one. |
+| [`peak_area`](#peak_area) | Gives the area of a curve between two positions. |
+| [`peak_area_baseline`](#peak_area_baseline) | Gives the area of a curve above the straight line between its values at two positions. |
+| [`peak_area_u`](#peak_area_u) | Does the same as `peak_area` and also gives the uncertainty of the area. |
+| [`peak_area_baseline_u`](#peak_area_baseline_u) | Does the same as `peak_area_baseline` and also gives the uncertainty of the area. |
+| [`peak_resolution`](#peak_resolution) | Tells how well two peaks are apart from each other. |
+| [`peak_resolution_u`](#peak_resolution_u) | Does the same as `peak_resolution` and also gives the uncertainty of the number. |
+| [`noise_std`](#noise_std) | Gives the standard deviation of a curve that has no peak. |
+| [`peak_snr`](#peak_snr) | Gives the prominence of a peak divided by the noise. |
+| [`peak_snr_u`](#peak_snr_u) | Does the same as `peak_snr` and also gives the uncertainty of the ratio. |
 
 ### `choose_method`
 
@@ -1909,6 +1926,535 @@ Printed:
 
 <!-- /resampling-and-smoothing -->
 
+### baseline_asls_work_len
+
+- **In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+- **Call:** `ricemath.conv.baseline_asls_work_len(n)`
+
+  Two-output form: `[result, err] = ricemath.conv.baseline_asls_work_len(n)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | whole number | samples | number of samples. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A whole number.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+fprintf('%d\n', ricemath.conv.baseline_asls_work_len(3));
+```
+
+Printed:
+
+```text
+18
+```
+
+### baseline_two_ranges
+
+- **In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+- **Call:** `ricemath.conv.baseline_two_ranges(x, y, left, right)`
+
+  Two-output form: `[result, err] = ricemath.conv.baseline_two_ranges(x, y, left, right)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | x unit | positions. | see the C header `capi/include/ricemath_conv.h`. |
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+| `left` | real vector of 2 | x unit | low and high x of the first quiet part. | see the C header `capi/include/ricemath_conv.h`. |
+| `right` | real vector of 2 | x unit | low and high x of the second quiet part. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with the fields `baseline` and `corrected`.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = (0:5)';
+y = 2 * x + 1;
+r = ricemath.conv.baseline_two_ranges(x, y, [0 1], [4 5]);
+fprintf('%.3f\n', max(abs(r.corrected)));
+```
+
+Printed:
+
+```text
+0.000
+```
+
+### baseline_polynomial
+
+- **In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+- **Call:** `ricemath.conv.baseline_polynomial(x, y, degree, clips)`
+
+  Two-output form: `[result, err] = ricemath.conv.baseline_polynomial(x, y, degree, clips)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | x unit | positions. | see the C header `capi/include/ricemath_conv.h`. |
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+| `degree` | whole number | none | polynomial degree, 0 to 8. | see the C header `capi/include/ricemath_conv.h`. |
+| `clips` | whole number | none | rounds of clipping. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with the fields `baseline` and `corrected`.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = (0:9)';
+y = 1 + 2 * x;
+r = ricemath.conv.baseline_polynomial(x, y, 1, 0);
+fprintf('%.3f\n', max(abs(r.corrected)));
+```
+
+Printed:
+
+```text
+0.000
+```
+
+### baseline_asls
+
+- **In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+- **Call:** `ricemath.conv.baseline_asls(y, lambda, p, max_iter, tol)`
+
+  Two-output form: `[result, err] = ricemath.conv.baseline_asls(y, lambda, p, max_iter, tol)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+| `lambda` | real scalar | none | smoothness. | see the C header `capi/include/ricemath_conv.h`. |
+| `p` | real scalar | none | asymmetry weight, between 0 and 1. | see the C header `capi/include/ricemath_conv.h`. |
+| `max_iter` | whole number | none | largest number of solves. | see the C header `capi/include/ricemath_conv.h`. |
+| `tol` | real scalar | none | stop limit. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with the fields `baseline` and `corrected`.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+r = ricemath.conv.baseline_asls(3 * ones(10, 1), 100, 0.01, 50, 1e-6);
+fprintf('%.3f\n', mean(r.baseline));
+```
+
+Printed:
+
+```text
+3.000
+```
+
+### baseline_blank
+
+- **In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+- **Call:** `ricemath.conv.baseline_blank(y, blank, scale)`
+
+  Two-output form: `[result, err] = ricemath.conv.baseline_blank(y, blank, scale)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+| `blank` | real vector | y unit | blank values, as many as `y`. | see the C header `capi/include/ricemath_conv.h`. |
+| `scale` | real scalar | none | factor for the blank. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with the fields `baseline` and `corrected`.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+r = ricemath.conv.baseline_blank([3; 4; 5], [1; 2; 3], 2);
+fprintf('%g\n', r.corrected(1));
+```
+
+Printed:
+
+```text
+1
+```
+
+### baseline_blank_u
+
+- **In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+- **Call:** `ricemath.conv.baseline_blank_u(y, blank, scale, std_y, std_blank)`
+
+  Two-output form: `[result, err] = ricemath.conv.baseline_blank_u(y, blank, scale, std_y, std_blank)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+| `blank` | real vector | y unit | blank values. | see the C header `capi/include/ricemath_conv.h`. |
+| `scale` | real scalar | none | factor for the blank. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_y` | real scalar or vector | y unit | standard uncertainty of `y`. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_blank` | real scalar or vector | y unit | standard uncertainty of `blank`. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with the fields `baseline`, `corrected` and `std_dev`.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+r = ricemath.conv.baseline_blank_u([3; 4; 5], [1; 2; 3], 2, 0.1, 0.2);
+fprintf('%.4f\n', r.std_dev(1));
+```
+
+Printed:
+
+```text
+0.4123
+```
+
+### find_peaks_work_len
+
+- **In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+- **Call:** `ricemath.conv.find_peaks_work_len(n)`
+
+  Two-output form: `[result, err] = ricemath.conv.find_peaks_work_len(n)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | whole number | samples | number of samples. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A whole number.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+fprintf('%d\n', ricemath.conv.find_peaks_work_len(9));
+```
+
+Printed:
+
+```text
+18
+```
+
+### find_peaks
+
+- **In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+- **Call:** `ricemath.conv.find_peaks(x, y, limits)`
+
+  Two-output form: `[result, err] = ricemath.conv.find_peaks(x, y, limits)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | x unit | positions. | see the C header `capi/include/ricemath_conv.h`. |
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+| `limits` | real vector of 5 | mixed | min_height, min_prominence, min_distance, min_width and width_fraction; NaN means no limit. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A matrix with one row for each peak and 10 columns: index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = (0:8)';
+y = [0; 1; 2; 3; 4; 3; 2; 1; 0];
+p = ricemath.conv.find_peaks(x, y, [NaN NaN NaN NaN 0.5]);
+fprintf('%d %g\n', p(1, 1), p(1, 2));
+```
+
+Printed:
+
+```text
+4 4
+```
+
+### peak_area
+
+- **In plain words:** Gives the area under the curve between two axis values.
+
+- **Call:** `ricemath.conv.peak_area(x, y, lo, hi)`
+
+  Two-output form: `[result, err] = ricemath.conv.peak_area(x, y, lo, hi)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | x unit | positions. | see the C header `capi/include/ricemath_conv.h`. |
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+| `lo` | real scalar | x unit | start. | see the C header `capi/include/ricemath_conv.h`. |
+| `hi` | real scalar | x unit | end. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A real number.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = (0:8)';
+y = [0; 1; 2; 3; 4; 3; 2; 1; 0];
+fprintf('%g\n', ricemath.conv.peak_area(x, y, 0, 8));
+```
+
+Printed:
+
+```text
+16
+```
+
+### peak_area_baseline
+
+- **In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+- **Call:** `ricemath.conv.peak_area_baseline(x, y, lo, hi)`
+
+  Two-output form: `[result, err] = ricemath.conv.peak_area_baseline(x, y, lo, hi)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | x unit | positions. | see the C header `capi/include/ricemath_conv.h`. |
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+| `lo` | real scalar | x unit | start. | see the C header `capi/include/ricemath_conv.h`. |
+| `hi` | real scalar | x unit | end. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A real number.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = (0:8)';
+y = [0; 1; 2; 3; 4; 3; 2; 1; 0];
+fprintf('%g\n', ricemath.conv.peak_area_baseline(x, y, 0, 8));
+```
+
+Printed:
+
+```text
+16
+```
+
+### peak_area_u
+
+- **In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+- **Call:** `ricemath.conv.peak_area_u(x, y, lo, hi, std_y)`
+
+  Two-output form: `[result, err] = ricemath.conv.peak_area_u(x, y, lo, hi, std_y)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | x unit | positions. | see the C header `capi/include/ricemath_conv.h`. |
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+| `lo` | real scalar | x unit | start. | see the C header `capi/include/ricemath_conv.h`. |
+| `hi` | real scalar | x unit | end. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_y` | real scalar or vector | y unit | standard uncertainty of `y`. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with the fields `value` and `std_dev`.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = (0:8)';
+y = [0; 1; 2; 3; 4; 3; 2; 1; 0];
+r = ricemath.conv.peak_area_u(x, y, 0, 8, 0.1);
+fprintf('%g %.4f\n', r.value, r.std_dev);
+```
+
+Printed:
+
+```text
+16 0.2739
+```
+
+### peak_area_baseline_u
+
+- **In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+- **Call:** `ricemath.conv.peak_area_baseline_u(x, y, lo, hi, std_y)`
+
+  Two-output form: `[result, err] = ricemath.conv.peak_area_baseline_u(x, y, lo, hi, std_y)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real vector | x unit | positions. | see the C header `capi/include/ricemath_conv.h`. |
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+| `lo` | real scalar | x unit | start. | see the C header `capi/include/ricemath_conv.h`. |
+| `hi` | real scalar | x unit | end. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_y` | real scalar or vector | y unit | standard uncertainty of `y`. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with the fields `value` and `std_dev`.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+x = (0:8)';
+y = [0; 1; 2; 3; 4; 3; 2; 1; 0];
+r = ricemath.conv.peak_area_baseline_u(x, y, 0, 8, 0.1);
+fprintf('%g %.4f\n', r.value, r.std_dev);
+```
+
+Printed:
+
+```text
+16 0.5612
+```
+
+### peak_resolution
+
+- **In plain words:** Tells how well two neighbour peaks are separated.
+
+- **Call:** `ricemath.conv.peak_resolution(first, second)`
+
+  Two-output form: `[result, err] = ricemath.conv.peak_resolution(first, second)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `first` | real vector of 10 | mixed | a peak, as one row of `find_peaks`. | see the C header `capi/include/ricemath_conv.h`. |
+| `second` | real vector of 10 | mixed | a peak, as one row of `find_peaks`. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A real number, with no unit.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+a = [0; 1; 0; 0; 0; 0; 0; 2; 0; 0];
+b = [0; 7; 0; 0; 0; 0; 0; 4; 0; 0];
+fprintf('%g\n', ricemath.conv.peak_resolution(a, b));
+```
+
+Printed:
+
+```text
+2
+```
+
+### peak_resolution_u
+
+- **In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+- **Call:** `ricemath.conv.peak_resolution_u(first, second, std_position, std_width)`
+
+  Two-output form: `[result, err] = ricemath.conv.peak_resolution_u(first, second, std_position, std_width)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `first` | real vector of 10 | mixed | a peak. | see the C header `capi/include/ricemath_conv.h`. |
+| `second` | real vector of 10 | mixed | a peak. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_position` | real vector of 2 | x unit | standard uncertainty of the two positions. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_width` | real vector of 2 | x unit | standard uncertainty of the two widths. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with the fields `value` and `std_dev`.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+a = [0; 1; 0; 0; 0; 0; 0; 2; 0; 0];
+b = [0; 7; 0; 0; 0; 0; 0; 4; 0; 0];
+r = ricemath.conv.peak_resolution_u(a, b, [0.1 0.2], [0.2 0.1]);
+fprintf('%g %.4f\n', r.value, r.std_dev);
+```
+
+Printed:
+
+```text
+2 0.1054
+```
+
+### noise_std
+
+- **In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+- **Call:** `ricemath.conv.noise_std(y)`
+
+  Two-output form: `[result, err] = ricemath.conv.noise_std(y)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | real vector | y unit | values. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A real number.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+fprintf('%.4f\n', ricemath.conv.noise_std([0.75; 2.25; 1; 0.25; 1.75; 0.5; 1.25]));
+```
+
+Printed:
+
+```text
+0.7050
+```
+
+### peak_snr
+
+- **In plain words:** Gives the signal-to-noise ratio of a peak.
+
+- **Call:** `ricemath.conv.peak_snr(peak, noise)`
+
+  Two-output form: `[result, err] = ricemath.conv.peak_snr(peak, noise)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `peak` | real vector of 10 | mixed | a peak. | see the C header `capi/include/ricemath_conv.h`. |
+| `noise` | real scalar | y unit | noise value, above 0. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A real number, with no unit.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+p = [0; 0; 0; 0; 9; 0; 0; 0; 0; 0];
+fprintf('%g\n', ricemath.conv.peak_snr(p, 3));
+```
+
+Printed:
+
+```text
+3
+```
+
+### peak_snr_u
+
+- **In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+- **Call:** `ricemath.conv.peak_snr_u(peak, noise, std_prominence, std_noise)`
+
+  Two-output form: `[result, err] = ricemath.conv.peak_snr_u(peak, noise, std_prominence, std_noise)`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `peak` | real vector of 10 | mixed | a peak. | see the C header `capi/include/ricemath_conv.h`. |
+| `noise` | real scalar | y unit | noise value, above 0. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_prominence` | real scalar | y unit | standard uncertainty of the prominence. | see the C header `capi/include/ricemath_conv.h`. |
+| `std_noise` | real scalar | y unit | standard uncertainty of the noise. | see the C header `capi/include/ricemath_conv.h`. |
+
+- **Result:** A struct with the fields `value` and `std_dev`.
+- **Errors:** An argument that is not valid (for example a length is 0, the lengths of two vectors differ, or a peak does not have 10 values) raises `ricemath:conv:invalid_input`; a length that is too large raises `ricemath:conv:no_value`. Correct the argument named in `err.field`.
+- **Example:**
+
+```matlab
+p = [0; 0; 0; 0; 9; 0; 0; 0; 0; 0];
+r = ricemath.conv.peak_snr_u(p, 3, 0.6, 0.3);
+fprintf('%g %.4f\n', r.value, r.std_dev);
+```
+
+Printed:
+
+```text
+3 0.3606
+```
+
 ## Errors
 
 Each function has two forms:
@@ -1989,9 +2535,6 @@ Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, c
 
 Reason: this language page does not wrap the exact-integer, three-dimensional and L-curve functions yet; they exist in the Rust library only.
 
-Also not in this language: baseline_asls_work_len, baseline_two_ranges, baseline_polynomial, baseline_asls, baseline_blank, baseline_blank_u, find_peaks_work_len, find_peaks, peak_area, peak_area_baseline, peak_area_u, peak_area_baseline_u, peak_resolution, peak_resolution_u, noise_std, peak_snr, peak_snr_u
-
-Reason: the MATLAB and Octave wrapper does not pass the peak record or the work buffer of these functions yet; use the C library, Python or R for them.
 
 
 ## Uncertainties, volumes and exact integers

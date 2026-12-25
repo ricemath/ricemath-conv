@@ -12,7 +12,7 @@ function [result, err] = gaussian_filter_1d(x, sigma, order, truncate, edge, cva
 % Copyright (c) 2026 Kevin J. Rice
 
     if ~isempty(varargin)
-        if numel(varargin) > 1
+        if numel(varargin) ~= 1
             error('ricemath:conv:invalid_input', 'Too many uncertainty arguments');
         end
         [result, err] = ricemath_conv_call(nargout, 'gaussian_filter_1d_u', {x, sigma, order, truncate, edge, cval, varargin{1}});
