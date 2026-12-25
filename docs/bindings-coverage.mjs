@@ -31,7 +31,7 @@ for (const [language, path, pattern] of [
     const found = language === 'Perl'
       ? new Set(execFileSync('perl', ['-Iperl/lib', '-MMath::RiceMath::Conv', '-e', 'print join "\\n", @Math::RiceMath::Conv::EXPORT_OK'], { encoding: 'utf8' }).trim().split('\n'))
       : new Set([...source.matchAll(pattern)].map(m => double ? `rm_conv_${m[1]}` : m[1]));
-    const required = language === 'Perl' || language === 'R' ? names.filter(n => !/^rm_conv_(baseline_|find_peaks|peak_|noise_std)/.test(n)) : names.filter(n => !namedOnPage(language).has(n));
+    const required = language === 'Perl' || language === 'R' ? names.filter(n => !/^rm_conv_(baseline_|find_peaks|peak_|noise_std)/.test(n)) : names.filter(n => !namedOnPage(language).has(n.replace(/_f32$/, '')));
     for (const name of new Set(required)) {
       const key = language === 'Perl' ? name.replace(/^rm_conv_/, '') : name;
       assert.ok(found.has(key), `${language}: missing ${name}`);
