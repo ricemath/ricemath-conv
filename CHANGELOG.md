@@ -1,5 +1,6 @@
 # Release notes
 
+- Added the optional feature `simd`: AVX2 and NEON kernels for direct `convolve` and `correlate` of real `f64` and `f32` samples, with the same result bits. It is off by default; without it the crate still forbids unsafe code.
 - Added a Python source package that needs no built C library, and wheels for free-threaded Python 3.14t (`wheels.yml` jobs `sdist` and `freethreaded`, artifacts `extra-*`).
 - Added user pages for Fortran and COBOL (`fortran/README.md`, `cobol/README.md`) with examples and function lists.
 - Added complete C header bindings for Perl, R, Fortran and COBOL, optional
