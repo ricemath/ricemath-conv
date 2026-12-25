@@ -2813,7 +2813,7 @@ SciPy, NumPy and mpmath were run as packages to make reference values.
 The licence is **MIT OR Apache-2.0**, as `Cargo.toml` declares: [LICENSE-MIT](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE).
 
 <!-- bibliography:start -->
-Sources: 35 of 103 public functions have a complete source and method entry; 68 are in the gap list. See the [bibliography](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/bibliography.md).
+Sources: 68 of 103 public functions have a complete source and method entry; 35 are in the gap list. See the [bibliography](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u

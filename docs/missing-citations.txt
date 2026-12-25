@@ -1,45 +1,23 @@
-DirectFir::flush	next part
-DirectFir::new	next part
-DirectFir::process	next part
-OverlapSave::flush	next part
-OverlapSave::new	next part
-OverlapSave::process	next part
+OverlapSave::flush	no source text was read and no full derivation is written yet
+OverlapSave::new	no source text was read and no full derivation is written yet
+OverlapSave::process	no source text was read and no full derivation is written yet
 baseline_asls	no source text was read and no full derivation is written yet
 baseline_polynomial	no source text was read and no full derivation is written yet
 baseline_two_ranges	no source text was read and no full derivation is written yet
-circular_convolve_3d	next part
-circular_convolve_u	next part
-circular_correlate_u	next part
-convolve_3d	next part
-convolve_3d_u	next part
 convolve_auto	no source text was read and no full derivation is written yet
 convolve_axis	no source text was read and no full derivation is written yet
 convolve_batch	no source text was read and no full derivation is written yet
 convolve_exact	no source text was read and no full derivation is written yet
-convolve_u	next part
 correlate_auto	no source text was read and no full derivation is written yet
 correlate_axis	no source text was read and no full derivation is written yet
 correlate_batch	no source text was read and no full derivation is written yet
-correlate_u	next part
-direct_fir	next part
 fftconvolve	no source text was read and no full derivation is written yet
-fftconvolve_u	next part
 fftcorrelate	no source text was read and no full derivation is written yet
-fftcorrelate_u	next part
 find_peaks	no source text was read and no full derivation is written yet
-gaussian_filter_1d	next part
-gaussian_filter_1d_u	next part
-gaussian_filter_2d	next part
-gaussian_filter_3d	next part
-gaussian_kernel	next part
-gaussian_kernel_len	next part
 kaiser_lowpass	no source text was read and no full derivation is written yet
 oaconvolve	no source text was read and no full derivation is written yet
-oaconvolve_u	next part
 oacorrelate	no source text was read and no full derivation is written yet
-oacorrelate_u	next part
-output_len_3d	next part
-overlap_save	next part
+overlap_save	no source text was read and no full derivation is written yet
 peak_area_baseline_u	no source text was read and no full derivation is written yet
 peak_area_u	no source text was read and no full derivation is written yet
 peak_resolution_u	no source text was read and no full derivation is written yet
@@ -49,20 +27,9 @@ resample_fourier_u	no source text was read and no full derivation is written yet
 resample_poly	no source text was read and no full derivation is written yet
 resample_poly_kaiser	no source text was read and no full derivation is written yet
 resample_poly_u	no source text was read and no full derivation is written yet
-richardson_lucy	next part
-savgol_coeffs	next part
-savgol_coeffs_work_len	next part
-savgol_filter	next part
-savgol_filter_u	next part
-savgol_filter_work_len	next part
-tikhonov_gcv	next part
-tikhonov_gcv_u	next part
+richardson_lucy	no source text was read and no full derivation is written yet
+tikhonov_gcv	no source text was read and no full derivation is written yet
+tikhonov_gcv_u	no source text was read and no full derivation is written yet
 tikhonov_lcurve	no source text was read and no full derivation is written yet
 tikhonov_lcurve_u	no source text was read and no full derivation is written yet
-u3_work_len	next part
-u_work_len	next part
 upfirdn_u	no source text was read and no full derivation is written yet
-wiener_deconvolve	next part
-wiener_deconvolve_nsr	next part
-wiener_deconvolve_nsr_u	next part
-wiener_deconvolve_u	next part

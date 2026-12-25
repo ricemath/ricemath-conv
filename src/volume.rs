@@ -112,6 +112,10 @@ fn source(t: usize, j: usize, n: usize, wrap: bool) -> Option<usize> {
 /// assert_eq!(circular_convolve_3d(&[1.0, 2.0], [1, 1, 2], &[0.0, 1.0], [1, 1, 2], &mut out), Ok(2));
 /// assert_eq!(out, [2.0, 1.0]);
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/volume.md#circular_convolve_3d`.
 pub fn circular_convolve_3d<S: Sample>(
     x: &[S],
     shape: [usize; 3],
@@ -158,6 +162,10 @@ fn out_shape(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<[usiz
 ///
 /// # Errors
 /// The errors of [`output_len`] on each axis; [`Error::NoValue`] for a length overflow.
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/volume.md#output_len_3d`.
 pub fn output_len_3d(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<usize, Error> {
     let [a, b, c] = out_shape(shape, k_shape, mode)?;
     a.checked_mul(b)
@@ -186,6 +194,10 @@ pub fn output_len_3d(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Resu
 /// assert_eq!(convolve_3d(&[1.0, 2.0], [1, 1, 2], &[1.0, 1.0], [1, 1, 2], Mode::Full, &mut out), Ok(3));
 /// assert_eq!(out, [1.0, 3.0, 2.0]);
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/volume.md#convolve_3d`.
 pub fn convolve_3d<S: Sample>(
     x: &[S],
     shape: [usize; 3],
@@ -227,6 +239,10 @@ pub fn convolve_3d<S: Sample>(
 ///
 /// # Errors
 /// The errors of [`output_len_3d`].
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/volume.md#u3_work_len`.
 pub fn u3_work_len(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<usize, Error> {
     let nx = shape.iter().product::<usize>();
     let nk = k_shape.iter().product::<usize>();
@@ -298,6 +314,9 @@ pub(crate) fn clamp_sqrt<S: Sample<Real = S> + Float>(v: S) -> S {
     clippy::too_many_arguments,
     reason = "stays: the public _u signature is fixed by the library rule (x, shape, k, shape, std devs, mode, out, std out, work); a change would break the public API"
 )]
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/volume.md#convolve_3d_u`.
 pub fn convolve_3d_u<S: Sample<Real = S> + Float>(
     x: &[S],
     shape: [usize; 3],
