@@ -125,12 +125,13 @@ public final class Replay {
             .filter(l -> !l.startsWith("#")).map(l -> l.split("\t", -1))
             .filter(c -> c[0].equals(function)).toArray(String[][]::new);
     }
+    private static double[] cells(String s) { return s.isEmpty() ? new double[0] : values(s); }
     private static double param(String[] r, int i) { return number(r[2 + i]); }
     /** Given the reference rows, when the Java methods run, then they match within the Rust tolerance (1e-12). */
     private static void baselinePeaks() throws Exception {
         int rows = 0;
         for (String[] r : dataRows("baseline.tsv", "baseline_two_ranges")) {
-            double[] x = values(r[6]), y = values(r[7]), want = values(r[8]);
+            double[] x = cells(r[6]), y = cells(r[7]), want = cells(r[8]);
             double[] b = new double[x.length], c = new double[x.length];
             long n = Conv.baselineTwoRanges(x, y, new double[]{param(r, 0), param(r, 1)},
                 new double[]{param(r, 2), param(r, 3)}, b, c);
@@ -140,7 +141,7 @@ public final class Replay {
         }
         for (String[] r : dataRows("peaks.tsv", "find_peaks")) {
             if (r[1].equals("gauss")) continue;
-            double[] x = values(r[6]), y = values(r[7]), want = values(r[8]);
+            double[] x = cells(r[6]), y = cells(r[7]), want = cells(r[8]);
             double[] limits = new double[5];
             Arrays.fill(limits, Double.NaN);
             limits[0] = param(r, 3); limits[1] = param(r, 1); limits[2] = param(r, 2); limits[4] = param(r, 0);
