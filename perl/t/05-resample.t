@@ -54,7 +54,7 @@ my $res  = table('resample.tsv');
 my $smo  = table('smoothing.tsv');
 my %edge = ( reflect => 0, nearest => 1, constant => 2, periodic => 3 );
 
-subtest 'Given resample.tsv, when the length helpers run, then they equal the reference' => sub {
+sub replay_1 {
     for my $c ( @{ $res->{upfirdn_len} } ) {
         my ( $nx, $nh ) = list( $c->[4] );
         is upfirdn_len( $nx, $nh, $c->[2], $c->[3] ), 0 + $c->[7], $c->[1];
@@ -65,7 +65,8 @@ subtest 'Given resample.tsv, when the length helpers run, then they equal the re
     for my $c ( @{ $res->{kaiser_filter_len} } ) {
         is kaiser_filter_len( $c->[2], $c->[3], $c->[4] ), 0 + $c->[7], $c->[1];
     }
-};
+    return 1;
+}
 
 subtest 'Given resample.tsv, when upfirdn and resample_poly run, then they equal the reference' =>
     sub {
@@ -195,7 +196,7 @@ subtest 'Given smoothing.tsv, when Savitzky-Golay functions run, then they equal
     }
     };
 
-subtest 'Given smoothing.tsv, when Gaussian functions run, then they equal the reference' => sub {
+sub replay_2 {
     for my $c ( @{ $smo->{gaussian_kernel} } ) {
         my @e = list( $c->[9] );
         my @k = (0) x @e;
@@ -249,7 +250,8 @@ subtest 'Given smoothing.tsv, when Gaussian functions run, then they equal the r
         $seen++;
     }
     is $seen, 6, 'six 2-D and 3-D rows';
-};
+    return 1;
+}
 
 subtest
     'Given invalid input, when a resampling or smoothing function runs, then it throws InvalidInput'
@@ -267,5 +269,10 @@ subtest
         qr/2\ values/x, 'shape with one value';
     like dies { upfirdn_len( 1, 1, 1 ) }, qr/takes\ 4\ arguments/x, 'wrong argument count';
     };
+
+subtest 'Given resample.tsv, when the length helpers run, then they equal the reference' =>
+    \&replay_1;
+subtest 'Given smoothing.tsv, when Gaussian functions run, then they equal the reference' =>
+    \&replay_2;
 
 done_testing;

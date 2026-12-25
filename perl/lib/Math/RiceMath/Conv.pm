@@ -252,7 +252,8 @@ sub _rs_types {
 }
 
 sub _rs_buffer {
-    my ( $kind, $name, $value, $type, $dims, $keep ) = @_;
+    my ( $kind, $name, $value, $context ) = @_;
+    my ( $type, $dims, $keep ) = @{$context}{qw(type dims keep)};
     croak "$name must be an array reference" if ref $value ne 'ARRAY';
     my ( $fmt, $size ) = @{ $SIZE{$type} };
     ( $fmt, $size ) = ( 'd', 8 ) if $kind eq 'work';
@@ -283,7 +284,8 @@ sub _make_resample {
         for my $i ( 0 .. $#{$tokens} ) {
             my ( $kind, $arg ) = split /:/x, $tokens->[$i];
             if ( $kind =~ /\A(?:s|i|d)\z/x ) { push @call, $_[$i]; next; }
-            push @call, _rs_buffer( $kind, $arg, $_[$i], $type, $dims, \%keep );
+            push @call,
+                _rs_buffer( $kind, $arg, $_[$i], { type => $type, dims => $dims, keep => \%keep } );
             push @copy, [ $kind, $arg, $_[$i] ]
                 if $kind eq 'out' || $arg =~ /\A(?:filter|kernel)\z/x;
         }
