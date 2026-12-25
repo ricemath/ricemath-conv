@@ -22,7 +22,7 @@ static double *rs_list(const char *text, size_t *n) {
 }
 static XLOPER12 rs_cells(struct RsRow *row, const double *values, size_t n) {
     XLOPER12 *cells = calloc(n + 1, sizeof *cells);
-    for (size_t i = 0; cells != NULL && i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
+    for (size_t i = 0; cells != NULL && values != NULL && i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
     if (row->count < RS_HELD) { row->held[row->count++] = cells; }
     return range(cells, n);
 }
@@ -214,7 +214,7 @@ static int rs_replay_file(HMODULE module, const char *path, int smoothing, size_
 }
 /* Given invalid input, when a UDF runs, then it returns #NUM! and not a number. */
 static int rs_invalid(HMODULE module) {
-    int failed = 0; double one[] = {1, 2}; struct RsRow r = {0}; XLOPER12 x = rs_cells(&r, one, 2); XLOPER12 h = rs_cells(&r, one, 1);
+    int failed = 0; const double one[] = {1, 2}; struct RsRow r = {0}; XLOPER12 x = rs_cells(&r, one, 2); XLOPER12 h = rs_cells(&r, one, 1);
     RsPoly poly = NULL; rs_load(module, "resample_poly", (void *)&poly, sizeof poly);
     Rs4 len = NULL; rs_load(module, "upfirdn_len", (void *)&len, sizeof len);
     Rs2 kernel = NULL; rs_load(module, "gaussian_kernel_len", (void *)&kernel, sizeof kernel);
@@ -249,7 +249,7 @@ static int rs_print(const XLOPER12 *value, const char *name, char *line, size_t 
     return 1;
 }
 static int rs_example(HMODULE module, char lines[5][256]) {
-    struct RsRow r = {0}; double xs[] = {1, 2}; double hs[] = {1, 1};
+    struct RsRow r = {0}; const double xs[] = {1, 2}; const double hs[] = {1, 1};
     XLOPER12 x = rs_cells(&r, xs, 2); XLOPER12 h = rs_cells(&r, hs, 2);
     RsXhh fir = NULL; rs_load(module, "upfirdn", (void *)&fir, sizeof fir);
     Rs3 poly_len = NULL; rs_load(module, "resample_poly_len", (void *)&poly_len, sizeof poly_len);
