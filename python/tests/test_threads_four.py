@@ -36,7 +36,7 @@ def test_four_threads_equal_one_thread_bits() -> None:
 def test_import_keeps_the_gil_off() -> None:
     """Given sys._is_gil_enabled is False before the import, it is still False after it."""
     done = subprocess.run(
-        [sys.executable, "-X", "gil=0", "-c", GIL_CHECK] if hasattr(sys, "_is_gil_enabled") else [sys.executable, "-c", GIL_CHECK],
+        [sys.executable, "-c", GIL_CHECK],
         check=False,
         capture_output=True,
         text=True,
