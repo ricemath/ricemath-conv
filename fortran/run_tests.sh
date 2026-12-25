@@ -9,3 +9,5 @@ export FPM_LDFLAGS="-Wl,--whole-archive $root/target/release/libricemath_conv_ca
 export RICEMATH_CONV_FIXTURES="$root/tests/fixtures"
 cd "$root/fortran"
 nice -n 10 fpm test
+# The documented example prints the text in examples/resample.out.
+nice -n 10 fpm run --example resample | diff - examples/resample.out

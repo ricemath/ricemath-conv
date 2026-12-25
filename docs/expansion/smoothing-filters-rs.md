@@ -73,4 +73,4 @@ pub fn gaussian_filter_3d<T: Float>(x: &[T], shape: [usize; 3], spec: &GaussianS
 - `PLAN.md`: the "Later" list has no item named smoothing, so no item was removed; a line was added
   to the done list instead.
 
-- Languages with these functions now: Go (`go/smoothing.go`; `GaussianSpec` holds slices, one value for each axis), Ada (`ada/src/ricemath_conv-smoothing.ads`; `Delta` is `Spacing`, `Constant` is `Constant_Edge`, reserved words). WebAssembly and Excel: not yet.
+- Languages with these functions now: Go (`go/smoothing.go`; `GaussianSpec` holds slices, one value for each axis), Ada (`ada/src/ricemath_conv-smoothing.ads`; `Delta` is `Spacing`, `Constant` is `Constant_Edge`, reserved words). Fortran and COBOL (C ABI: `fortran/src/ricemath_conv_c.f90`, `cobol/copy/RMCONV-CALLS.cpy`; made by `tools/gen_resample_lang.py`). MATLAB, Octave, WebAssembly and Excel (also the XLL): not yet.
