@@ -1,8 +1,7 @@
 //! Resampling: `upfirdn`, polyphase resampling by a ratio of two integers and Fourier resampling
 //! of a periodic signal.
 //!
-//! Status: implemented. Row `CONV-RESAMPLING-RS` provides this module, `tests/resample.rs` and
-//! `spec/resample.yaml`. The equations come from the definitions below; no paper and no other
+//! The specification is in `spec/resample.yaml` and the tests are in `tests/resample.rs`. The equations come from the definitions below; no paper and no other
 //! library were read (`read: none`, `locator: missing`).
 //!
 //! # Definitions

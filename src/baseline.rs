@@ -1,8 +1,7 @@
 //! Baseline correction of a measured curve: estimate the slowly changing background under the
 //! peaks and subtract it.
 //!
-//! Status: implemented. Row `CONV-BASELINE-CORRECTION-RS` provides this module, `tests/baseline.rs`
-//! and `spec/baseline.yaml`. The equations come from the definitions below; no paper and no other
+//! The specification is in `spec/baseline.yaml` and the tests are in `tests/baseline.rs`. The equations come from the definitions below; no paper and no other
 //! library were read (`read: none`, `locator: missing`).
 //!
 //! **A baseline choice changes the peak area.** Two baselines under the same peak give two
