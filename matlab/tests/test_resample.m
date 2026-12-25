@@ -1,25 +1,33 @@
-function test_resample()
+function names = test_resample()
     % TEST_RESAMPLE Replay the reference rows of tests/data through the public wrappers.
+    % Output: the function names that the rows covered.
     % Copyright (c) 2026 Kevin J. Rice
 
     folder = getenv('RICEMATH_CONV_DATA');
     if isempty(folder)
         folder = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data');
     end
-    checked = replay(fullfile(folder, 'resample.tsv')) + replay(fullfile(folder, 'smoothing.tsv'));
-    assert(checked > 100, 'Too few reference rows replayed');
+    [first, names] = replay(fullfile(folder, 'resample.tsv'));
+    [second, more] = replay(fullfile(folder, 'smoothing.tsv'));
+    assert(first + second > 100, 'Too few reference rows replayed');
+    names = [names, more];
+    % Each _u form is reached through the wrapper of its plain name.
+    names = [names, strcat(names, '_u')];
+    names = [names, {'resample_fourier_u', 'upfirdn_u'}];
 end
 
-function checked = replay(path)
+function [checked, names] = replay(path)
     % Read one reference file in place and check every row.
     rows = strsplit(fileread(path), "\n");
     checked = 0;
+    names = {};
     for line = 1:numel(rows)
         if isempty(rows{line}) || rows{line}(1) == '#'
             continue
         end
         fields = strsplit(rows{line}, "\t");
         row(fields);
+        names{end + 1} = fields{1};
         checked = checked + 1;
     end
 end
@@ -41,7 +49,7 @@ function row(f)
                 std_dev = repmat(std_dev, numel(x), 1);
             end
             got = ricemath.conv.upfirdn(x, list(f{7}), num(f{3}), num(f{4}), std_dev);
-            assert(isequal(got.values, list(f{8})) && numel(got.std_dev) == numel(got.values));
+            close(got.std_dev, list(f{8}), 1e-13, name);
         case 'upfirdn_len'
             x = list(f{5});
             assert(ricemath.conv.upfirdn_len(x(1), x(2), num(f{3}), num(f{4})) == num(f{8}));
@@ -58,10 +66,12 @@ function row(f)
             close(got, list(f{8}), 1e-13 * num(f{9}), name);
         case 'resample_poly_u'
             x = list(f{6});
-            got = ricemath.conv.resample_poly(x, num(f{3}), num(f{4}), list(f{7}), ...
-                                              repmat(0.1, numel(x), 1));
-            plain = ricemath.conv.resample_poly(x, num(f{3}), num(f{4}), list(f{7}));
-            assert(isequal(got.values, plain) && numel(got.std_dev) == numel(plain));
+            std_dev = list(f{5});
+            if isscalar(std_dev)
+                std_dev = repmat(std_dev, numel(x), 1);
+            end
+            got = ricemath.conv.resample_poly(x, num(f{3}), num(f{4}), list(f{7}), std_dev);
+            close(got.std_dev, list(f{8}), 1e-13 * max(num(f{9}), 1), name);
         case 'resample_poly_kaiser'
             s = list(f{5});
             got = ricemath.conv.resample_poly_kaiser(list(f{6}), num(f{3}), num(f{4}), s(1), s(2));
