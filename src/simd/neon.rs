@@ -145,8 +145,10 @@ fn stage_kernel_f64(d: &mut [Complex<f64>], w: &[Complex<f64>], half: usize, inv
             let av: float64x2_t = unsafe { vld1q_f64(ap) };
             // SAFETY: `b` is one complex value; the load reads both parts.
             let bv: float64x2_t = unsafe { vld1q_f64(bp) };
-            // SAFETY: both arrays hold 2 `u64`; the loads read all of them.
-            let (m_lo, m_hi) = unsafe { (vld1q_u64(neg_lo.as_ptr()), vld1q_u64(neg_hi.as_ptr())) };
+            // SAFETY: `neg_lo` holds a full vector of 64-bit values; the load reads all of them.
+            let m_lo = unsafe { vld1q_u64(neg_lo.as_ptr()) };
+            // SAFETY: `neg_hi` holds a full vector of 64-bit values; the load reads all of them.
+            let m_hi = unsafe { vld1q_u64(neg_hi.as_ptr()) };
             let tv = vreinterpretq_f64_u64(veorq_u64(vreinterpretq_u64_f64(tv), m_hi));
             let x = vmulq_f64(vdupq_laneq_f64::<0>(bv), tv);
             let y = vmulq_f64(vdupq_laneq_f64::<1>(bv), vextq_f64::<1>(tv, tv));
@@ -191,8 +193,10 @@ fn stage_kernel_f32(d: &mut [Complex<f32>], w: &[Complex<f32>], half: usize, inv
             let av: float32x4_t = unsafe { vld1q_f32(ap) };
             // SAFETY: `b` holds 2 complex values; the load reads all of them.
             let bv: float32x4_t = unsafe { vld1q_f32(bp) };
-            // SAFETY: both arrays hold 4 `u32`; the loads read all of them.
-            let (m_lo, m_hi) = unsafe { (vld1q_u32(neg_lo.as_ptr()), vld1q_u32(neg_hi.as_ptr())) };
+            // SAFETY: `neg_lo` holds a full vector of 32-bit values; the load reads all of them.
+            let m_lo = unsafe { vld1q_u32(neg_lo.as_ptr()) };
+            // SAFETY: `neg_hi` holds a full vector of 32-bit values; the load reads all of them.
+            let m_hi = unsafe { vld1q_u32(neg_hi.as_ptr()) };
             let tv = vreinterpretq_f32_u32(veorq_u32(vreinterpretq_u32_f32(tv), m_hi));
             let x = vmulq_f32(vtrn1q_f32(bv, bv), tv);
             let y = vmulq_f32(vtrn2q_f32(bv, bv), vrev64q_f32(tv));

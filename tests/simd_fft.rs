@@ -10,8 +10,10 @@ use std::time::Instant;
 #[test]
 #[ignore = "timing benchmark, run by hand"]
 fn benchmark_fftconvolve_100000_by_256() {
-    let x: Vec<f64> = (0..100_000).map(|i| (i % 97) as f64 / 97.0 - 0.5).collect();
-    let k: Vec<f64> = (0..256).map(|i| (i % 13) as f64 / 13.0 - 0.5).collect();
+    let x: Vec<f64> = (0..100_000)
+        .map(|i| f64::from(i % 97) / 97.0 - 0.5)
+        .collect();
+    let k: Vec<f64> = (0..256).map(|i| f64::from(i % 13) / 13.0 - 0.5).collect();
     let len = fft_scratch_len(x.len(), k.len()).unwrap();
     let mut scratch = vec![Complex::<f64>::ZERO; len];
     let mut out = vec![0.0; x.len() + k.len() - 1];
