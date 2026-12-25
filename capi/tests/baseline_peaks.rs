@@ -143,7 +143,7 @@ fn asls_matches_core() {
     for r in rows(BASELINE, "baseline_asls") {
         let y = list(r[7]);
         let m = y.len();
-        let (lambda, p, tol, it) = (param(&r, 0), param(&r, 1), param(&r, 2), count(&r, 3));
+        let (lambda, p, tol, it) = (param(&r, 0), param(&r, 1), param(&r, 3), count(&r, 2));
         let mut wl = 0;
         let mut d = RmConvErrorDetail::default();
         // SAFETY: the out pointers are live.
