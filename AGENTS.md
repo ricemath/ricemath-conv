@@ -66,8 +66,7 @@ fixture layout, rows).
 10. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method
     section in `docs/methods/<module>.md` (form in `docs/bibliography/README.md`).
     `python3 -I tools/bibliography.py --check` (in the gate) fails without them. The checker is
-    tested by `tests/bibliography/test_bibliography.py`; this is the one Python test file of the
-    repository and it tests that checker only.
+    tested by the Rust test `tests/bibliography.rs`, which runs it on small samples.
 
 ## 4. Citation rule
 

@@ -169,11 +169,9 @@ def check_data(root: Path) -> list[str]:
         if key is None and name not in gaps:
             errors.append(f"{name}: no entry; add it to functions.toml or write it in the gap list")
         elif key and not is_complete(key, funcs, heads) and name not in gaps:
-            errors.append(f"{name}: not complete; write `{name}<TAB>reason` in missing-citations.txt")
+            errors.append(f"{name}: not complete; write `{name}<TAB>reason` in the gap list")
     for key, entry in funcs.items():
-        covered = [n for n in public if n == key or n.startswith(key[:-1])] if key.endswith("*") else (
-            [key] if key in public else []
-        )
+        covered = [n for n in public if n == key or (key.endswith("*") and n.startswith(key[:-1]))]
         if not covered:
             errors.append(f"{key}: no such public function in src/; remove the entry")
         errors += check_refs(key, entry, works) + check_entry(root, key, entry, funcs, heads)
@@ -199,7 +197,7 @@ def describe(work: dict, ref: dict) -> str:
 
 
 def doc_block(name: str, key: str | None, works: dict, funcs: dict, gaps: dict) -> list[str]:
-    """The `# References` lines of one function."""
+    """Return the `# References` lines of one function."""
     lines = [SOURCES_LINE, "///"]
     entry = funcs.get(key or "", {})
     if entry.get("kind") == "same-as":
@@ -243,14 +241,16 @@ def place(out: list[str], block: list[str] | None, indent: str) -> list[str]:
                 docs.pop()
             break
     if block:
-        docs = [*docs, f"{indent}///", *(indent + x for x in block)] if docs else [
-            indent + x for x in block
-        ]
+        docs = (
+            [*docs, f"{indent}///", *(indent + x for x in block)]
+            if docs
+            else [indent + x for x in block]
+        )
     return [*out[:start], *docs, *out[pos:]]
 
 
 def bib_text(works: dict) -> str:
-    """The BibTeX file."""
+    """Return the BibTeX file."""
     parts = []
     for key, work in works.items():
         fields = {"author": " and ".join(work["authors"]), "title": work["title"]}
@@ -266,29 +266,36 @@ def bib_text(works: dict) -> str:
 
 
 def page_text(works: dict, funcs: dict) -> str:
-    """The bibliography page."""
+    """Return the bibliography page."""
     users: dict[str, list[str]] = {}
     rank: dict[str, int] = {}
     for fkey, entry in funcs.items():
         for ref in entry.get("refs", []):
             users.setdefault(ref["work"], []).append(fkey)
             rank[ref["work"]] = max(rank.get(ref["work"], 0), READ_RANK[ref["read"]])
-    out = ["# Sources of the functions", "", "Each work, the functions that use it, and whether",
-           "its text was read. A work with no read text is a gap, not a proof.", ""]
+    out = [
+        "# Sources of the functions",
+        "",
+        "Each work, the functions that use it, and whether",
+        "its text was read. A work with no read text is a gap, not a proof.",
+        "",
+    ]
     for key, work in works.items():
-        state = next(w for r, w in zip(READ_RANK.values(), READ_WORDS.values()) if r == rank.get(key, 0))
-        out += [f"## {key}", "", f"{short_author(work)}, {work['title']}. Checked: {work['checked']}.",
-                "", f"Read state: {state}.", "",
-                "Used by: " + (", ".join(f"`{x}`" for x in users.get(key, [])) or "no function yet"), ""]
+        state = READ_WORDS[next(w for w, r in READ_RANK.items() if r == rank.get(key, 0))]
+        used = ", ".join(f"`{x}`" for x in users.get(key, [])) or "no function yet"
+        head = f"{short_author(work)}, {work['title']}. Checked: {work['checked']}."
+        out += [f"## {key}", "", head, "", f"Read state: {state}.", "", f"Used by: {used}", ""]
     return "\n".join(out)
 
 
 def readme_line(public: dict, funcs: dict, gaps: dict, heads: dict) -> str:
-    """The counts line of README.md."""
+    """Return the counts line of README.md."""
     done = [n for n in public if (k := find_entry(funcs, n)) and is_complete(k, funcs, heads)]
-    return (f"{BEGIN}\nSources: {len(done)} of {len(public)} public functions have a complete "
-            f"source and method entry; {len(gaps)} are in the gap list. See the "
-            f"[bibliography](docs/pages/bibliography.md).\n{END}")
+    return (
+        f"{BEGIN}\nSources: {len(done)} of {len(public)} public functions have a complete "
+        f"source and method entry; {len(gaps)} are in the gap list. See the "
+        f"[bibliography](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/bibliography.md).\n{END}"
+    )
 
 
 def expected(root: Path) -> dict[Path, str]:
@@ -333,7 +340,8 @@ def main() -> int:
         if args.write:
             path.write_text(text)
         elif not path.exists() or path.read_text() != text:
-            print(f"{path.relative_to(root)}: differs; run tools/bibliography.py --write", file=sys.stderr)
+            name = path.relative_to(root)
+            print(f"{name}: differs; run tools/bibliography.py --write", file=sys.stderr)
             errors.append(str(path))
     if args.check and not errors:
         print("bibliography ok")
