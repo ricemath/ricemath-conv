@@ -57,7 +57,7 @@ def _to_c(peak: Peak, single: bool) -> Any:
 
 
 def _from_c(item: Any) -> Peak:
-    return Peak(*(getattr(item, name) for name, _ in item._fields_))  # noqa: SLF001
+    return Peak(*(getattr(item, name) for name in Peak._fields))
 
 
 def _name(base: str, single: bool) -> str:

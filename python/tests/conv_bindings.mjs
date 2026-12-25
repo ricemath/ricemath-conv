@@ -329,3 +329,42 @@ for single in (False,True):
         assert result is not None
 `,
 );
+
+scenario(
+  "python_baseline_peaks: Given the reference files, when the Python functions run, then they match within 1e-12 and a bad degree raises",
+  String.raw`
+def cells(text):
+    return [float(v) for v in text.split(',')] if text else []
+def rows(file, name):
+    for line in (ROOT/'tests/data'/file).read_text().splitlines():
+        cols = line.split('\t')
+        if not line.startswith('#') and cols[0] == name:
+            yield cols
+count = 0
+for r in rows('baseline.tsv', 'baseline_two_ranges'):
+    x, y, want = cells(r[6]), cells(r[7]), cells(r[8])
+    p = [float(v) for v in r[2:6]]
+    baseline, corrected = rc.baseline_two_ranges(x, y, p[:2], p[2:])
+    assert len(baseline) == len(x)
+    assert all(abs(a - b) <= 1e-12 for a, b in zip(baseline, want))
+    count += 1
+for r in rows('peaks.tsv', 'find_peaks'):
+    if r[1] == 'gauss':
+        continue
+    x, y, want = cells(r[6]), cells(r[7]), cells(r[8])
+    p = [float(v) for v in r[2:6]]
+    lim = lambda v: v if math.isfinite(v) else None
+    peaks = rc.find_peaks(x, y, min_height=lim(p[3]), min_prominence=lim(p[1]), min_distance=lim(p[2]), width_fraction=p[0])
+    assert len(peaks) * 10 == len(want), r[1]
+    for i, peak in enumerate(peaks):
+        assert peak.index == want[i * 10] and abs(peak.height - want[i * 10 + 2]) <= 1e-12
+    count += 1
+assert count > 0
+try:
+    rc.baseline_polynomial([0., 1, 2, 3], [0., 1, 2, 3], 9)
+except rc.InvalidInputError as e:
+    assert 'degree' in str(e)
+else:
+    raise AssertionError('degree 9 accepted')
+`,
+);
