@@ -5,8 +5,8 @@ fixture layout, rows).
 
 ## 1. Sources (provenance)
 
-1. Read only the sources in `PROVENANCE.md`. To add a source: check its licence, then add a row to
-   `PROVENANCE.md` first.
+1. Use only the sources in `PROVENANCE.md`. To add a source: check its licence, then add a row to
+   `PROVENANCE.md` first. No standard is a source (see item 7).
 2. The crate holds the mathematics of discrete convolution, correlation, the radix-2 FFT and Wiener
    deconvolution only. Numbers in tests and docs are test numbers.
 3. Do not read, download, run or copy the code of another convolution or FFT library (scipy.signal,
@@ -17,6 +17,11 @@ fixture layout, rows).
    ricemath crate without the owner's approval. Tests may call `libm`.
 6. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
+7. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+8. Write "the formula is published in ...". Do not write that a paper makes a work public domain.
+9. A function whose only named source is a paid standard stays in `docs/missing-citations.txt` with the
+   reason "only a paid standard; closed by the owner's decision of 2026-12-25", with a comment of the
+   same words beside its code. Do not extend it.
 
 ## 2. Fixture rule
 
@@ -58,6 +63,11 @@ fixture layout, rows).
 8. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
    float methods of `std`. Test files in `tests/` may use `std`.
 9. This repository has no Python tests. Prove each criterion of a row with Rust tests.
+10. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method
+    section in `docs/methods/<module>.md` (form in `docs/bibliography/README.md`).
+    `python3 -I tools/bibliography.py --check` (in the gate) fails without them. The checker is
+    tested by `tests/bibliography/test_bibliography.py`; this is the one Python test file of the
+    repository and it tests that checker only.
 
 ## 4. Citation rule
 
