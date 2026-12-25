@@ -91,6 +91,7 @@ Floating-point functions have a `_f32` form for `float32` buffers. Exact integer
 - Filter a stream: [`overlap_save`](#overlap_save), [`direct_fir`](#direct_fir)
 - Estimate a signal before filtering: [`wiener_deconvolve`](#wiener_deconvolve), [`wiener_deconvolve_nsr`](#wiener_deconvolve_nsr), [`tikhonov_gcv`](#tikhonov_gcv), [`richardson_lucy`](#richardson_lucy)
 - Resample and smooth: [`upfirdn_len`](#upfirdn_len), [`upfirdn`](#upfirdn), [`upfirdn_u`](#upfirdn_u), [`resample_poly_len`](#resample_poly_len), [`kaiser_filter_len`](#kaiser_filter_len), [`kaiser_lowpass`](#kaiser_lowpass), [`resample_poly`](#resample_poly), [`resample_poly_u`](#resample_poly_u), [`resample_poly_kaiser`](#resample_poly_kaiser), [`resample_fourier`](#resample_fourier), [`resample_fourier_u`](#resample_fourier_u), [`savgol_coeffs_work_len`](#savgol_coeffs_work_len), [`savgol_filter_work_len`](#savgol_filter_work_len), [`savgol_coeffs`](#savgol_coeffs), [`savgol_filter`](#savgol_filter), [`savgol_filter_u`](#savgol_filter_u), [`gaussian_kernel_len`](#gaussian_kernel_len), [`gaussian_kernel`](#gaussian_kernel), [`gaussian_filter_1d`](#gaussian_filter_1d), [`gaussian_filter_1d_u`](#gaussian_filter_1d_u), [`gaussian_filter_2d`](#gaussian_filter_2d), [`gaussian_filter_3d`](#gaussian_filter_3d)
+- Baseline and peaks: [`baseline_asls_work_len`](#baseline_asls_work_len), [`find_peaks_work_len`](#find_peaks_work_len), [`baseline_two_ranges`](#baseline_two_ranges), [`baseline_polynomial`](#baseline_polynomial), [`baseline_asls`](#baseline_asls), [`baseline_blank`](#baseline_blank), [`baseline_blank_u`](#baseline_blank_u), [`find_peaks`](#find_peaks), [`peak_area`](#peak_area), [`peak_area_baseline`](#peak_area_baseline), [`peak_area_u`](#peak_area_u), [`peak_area_baseline_u`](#peak_area_baseline_u), [`peak_resolution`](#peak_resolution), [`peak_resolution_u`](#peak_resolution_u), [`noise_std`](#noise_std), [`peak_snr`](#peak_snr), [`peak_snr_u`](#peak_snr_u)
 - Choose a method and reserve space: [`method_cost`](#method_cost), [`choose_method`](#choose_method), [`output_len`](#output_len), [`fft_len`](#fft_len), [`fft_scratch_len`](#fft_scratch_len), [`oa_block_len`](#oa_block_len), [`oa_scratch_len`](#oa_scratch_len), [`stream_scratch_len`](#stream_scratch_len), [`wiener_scratch_len`](#wiener_scratch_len)
 
 Words to know: a *signal* is your list of measurements. A *kernel* is the list of weights.
@@ -1560,6 +1561,342 @@ Output:
 [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
 ```
 - **Method:** It filters each axis in turn with a 1-D Gaussian.
+
+### `baseline_asls_work_len`
+- **In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+- **Call:** `baseline_asls_work_len(n: int) -> "int"` `float32` form: `baseline_asls_work_len_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `n` (int, samples): the number of samples.
+- **Result:** `int`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+print(rc.baseline_asls_work_len(100))
+```
+Output:
+```text
+600
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `find_peaks_work_len`
+- **In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+- **Call:** `find_peaks_work_len(n: int) -> "int"` `float32` form: `find_peaks_work_len_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `n` (int, samples): the number of samples.
+- **Result:** `int`. The number of work values.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+print(rc.find_peaks_work_len(100))
+```
+Output:
+```text
+200
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `baseline_two_ranges`
+- **In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+- **Call:** `baseline_two_ranges(x: Sequence[float], y: Sequence[float], left: Sequence[float], right: Sequence[float]) -> "tuple[list[float], list[float]]"` `float32` form: `baseline_two_ranges_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `x` and `y` (Sequence[float]): samples of the same length; `left` and `right` (Sequence[float]): `low` and `high` of a range in the unit of `x`.
+- **Result:** `tuple`: the baseline and the corrected curve (`y` minus baseline), in the unit of `y`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+x = [0.0, 1, 2, 3, 4, 5]
+y = [1.0, 2, 3, 9, 5, 6]
+base, corr = rc.baseline_two_ranges(x, y, [0, 2], [4, 5])
+print(corr[3], corr[0])
+```
+Output:
+```text
+5.0 0.0
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `baseline_polynomial`
+- **In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+- **Call:** `baseline_polynomial(x: Sequence[float], y: Sequence[float], degree: int, clips: int = 0) -> "tuple[list[float], list[float]]"` `float32` form: `baseline_polynomial_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `x` and `y` (Sequence[float]): samples; `degree` (int): 0 to 8; `clips` (int, optional, default 0): rounds of clipping.
+- **Result:** `tuple`: the baseline and the corrected curve, in the unit of `y`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+x = [0.0, 1, 2, 3, 4, 5]
+y = [1.0, 3, 5, 7, 9, 11]
+base, corr = rc.baseline_polynomial(x, y, 1)
+print([round(v, 6) for v in corr])
+```
+Output:
+```text
+[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `baseline_asls`
+- **In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+- **Call:** `baseline_asls(y: Sequence[float], lam: float, p: float, max_iter: int = 20, tol: float = 1e-6) -> "tuple[list[float], list[float], int]"` `float32` form: `baseline_asls_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `y` (Sequence[float]): samples; `lam` (float): smoothness; `p` (float): weight above the baseline, in (0, 1); `max_iter` (int, optional); `tol` (float, optional).
+- **Result:** `tuple`: the baseline, the corrected curve and the number of solves. `NoValueError` when it does not converge.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+y = [1.0, 1, 1, 1, 6, 1, 1, 1, 1]
+base, corr, solves = rc.baseline_asls(y, 100.0, 0.01, 50, 1e-6)
+print(corr[4] > 3.0)
+```
+Output:
+```text
+True
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `baseline_blank`
+- **In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+- **Call:** `baseline_blank(y: Sequence[float], blank: Sequence[float], scale: float = 1.0) -> "tuple[list[float], list[float]]"` `float32` form: `baseline_blank_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `y` and `blank` (Sequence[float]): samples of the same length; `scale` (float, optional, default 1.0).
+- **Result:** `tuple`: the baseline (`scale` times `blank`) and the corrected curve.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+base, corr = rc.baseline_blank([3.0, 4, 5, 6], [1.0, 1, 2, 2], 2.0)
+print(corr)
+```
+Output:
+```text
+[1.0, 2.0, 1.0, 2.0]
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `baseline_blank_u`
+- **In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+- **Call:** `baseline_blank_u(y: Sequence[float], blank: Sequence[float], scale: float, std_y: Sequence[float], std_blank: Sequence[float]) -> "tuple[list[float], list[float], list[float]]"` `float32` form: `baseline_blank_u_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** As `baseline_blank`, with `std_y` and `std_blank`, the standard uncertainties.
+- **Result:** `tuple`: the baseline, the corrected curve and the standard uncertainty of each corrected value.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+base, corr, sd = rc.baseline_blank_u([3.0, 4], [1.0, 1], 2.0, [0.3, 0.3], [0.1, 0.1])
+print(corr[0], round(sd[0], 4))
+```
+Output:
+```text
+1.0 0.3606
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `find_peaks`
+- **In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+- **Call:** `find_peaks(x: Sequence[float], y: Sequence[float], min_height: float | None = None, min_prominence: float | None = None, min_distance: float | None = None, min_width: float | None = None, width_fraction: float = 0.5) -> "list[Peak]"` `float32` form: `find_peaks_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `x` and `y` (Sequence[float]): samples; `min_height`, `min_prominence`, `min_distance`, `min_width` (float or None, optional): limits; `width_fraction` (float, default 0.5): 0 to 1.
+- **Result:** `list[Peak]`: each `Peak` holds `index`, `position`, `height`, `fit_height`, `prominence`, `left_base`, `right_base`, `width`, `left_x` and `right_x`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+x = [float(i) for i in range(17)]
+y = [0.0, 1, 2, 3, 4, 3, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1, 0]
+a, b = rc.find_peaks(x, y)
+print(len(rc.find_peaks(x, y)), a.index, a.height, a.width)
+```
+Output:
+```text
+2 4 4.0 4.0
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `peak_area`
+- **In plain words:** Gives the area under the curve between two axis values.
+
+- **Call:** `peak_area(x: Sequence[float], y: Sequence[float], lo: float, hi: float) -> "float"` `float32` form: `peak_area_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `x` and `y` (Sequence[float]): samples; `lo` and `hi` (float): limits in the unit of `x`.
+- **Result:** `float`. The area, in the unit of `x` times the unit of `y`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+print(rc.peak_area([0.0, 1, 2, 3, 4, 5, 6, 7, 8], [0.0, 1, 2, 3, 4, 3, 2, 1, 0], 0.0, 8.0))
+```
+Output:
+```text
+16.0
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `peak_area_baseline`
+- **In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+- **Call:** `peak_area_baseline(x: Sequence[float], y: Sequence[float], lo: float, hi: float) -> "float"` `float32` form: `peak_area_baseline_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `x` and `y` (Sequence[float]): samples; `lo` and `hi` (float): limits in the unit of `x`.
+- **Result:** `float`. The area above the chord.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+print(rc.peak_area_baseline([0.0, 1, 2, 3, 4, 5, 6, 7, 8], [1.0, 2, 3, 4, 5, 4, 3, 2, 1], 0.0, 8.0))
+```
+Output:
+```text
+16.0
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `peak_area_u`
+- **In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+- **Call:** `peak_area_u(x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float) -> "tuple[float, float]"` `float32` form: `peak_area_u_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** As `peak_area`, with `std_y`, the standard uncertainty of each `y`.
+- **Result:** `tuple`: the area and its standard uncertainty.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+area, sd = rc.peak_area_u([0.0, 1, 2], [1.0, 1, 1], [0.1, 0.1, 0.1], 0.0, 2.0)
+print(area, round(sd, 4))
+```
+Output:
+```text
+2.0 0.1225
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `peak_area_baseline_u`
+- **In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+- **Call:** `peak_area_baseline_u(x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float) -> "tuple[float, float]"` `float32` form: `peak_area_baseline_u_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** As `peak_area_baseline`, with `std_y`.
+- **Result:** `tuple`: the area and its standard uncertainty.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+area, sd = rc.peak_area_baseline_u([0.0, 1, 2], [0.0, 2, 0], [0.1, 0.1, 0.1], 0.0, 2.0)
+print(area, sd > 0)
+```
+Output:
+```text
+2.0 True
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `peak_resolution`
+- **In plain words:** Tells how well two neighbour peaks are separated.
+
+- **Call:** `peak_resolution(a: Peak, b: Peak) -> "float"` `float32` form: `peak_resolution_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `a` and `b` (Peak): peaks from `find_peaks`.
+- **Result:** `float`. The resolution; it has no unit.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+x = [float(i) for i in range(17)]
+y = [0.0, 1, 2, 3, 4, 3, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1, 0]
+a, b = rc.find_peaks(x, y)
+print(rc.peak_resolution(a, b))
+```
+Output:
+```text
+2.0
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `peak_resolution_u`
+- **In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+- **Call:** `peak_resolution_u(a: Peak, b: Peak, std_position: Sequence[float], std_width: Sequence[float]) -> "tuple[float, float]"` `float32` form: `peak_resolution_u_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** As `peak_resolution`, with `std_position` and `std_width`, two values each.
+- **Result:** `tuple`: the resolution and its standard uncertainty.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+x = [float(i) for i in range(17)]
+y = [0.0, 1, 2, 3, 4, 3, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1, 0]
+a, b = rc.find_peaks(x, y)
+r, sd = rc.peak_resolution_u(a, b, [0.1, 0.1], [0.2, 0.2])
+print(r, sd > 0)
+```
+Output:
+```text
+2.0 True
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `noise_std`
+- **In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+- **Call:** `noise_std(y: Sequence[float]) -> "float"` `float32` form: `noise_std_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `y` (Sequence[float]): samples of a curve with no peak.
+- **Result:** `float`. The noise, in the unit of `y`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+print(rc.noise_std([1.0, 2, 1, 2, 1, 2]) > 0)
+```
+Output:
+```text
+True
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `peak_snr`
+- **In plain words:** Gives the signal-to-noise ratio of a peak.
+
+- **Call:** `peak_snr(peak: Peak, noise: float) -> "float"` `float32` form: `peak_snr_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** `peak` (Peak) and `noise` (float, more than 0).
+- **Result:** `float`. The prominence divided by `noise`.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+x = [float(i) for i in range(17)]
+y = [0.0, 1, 2, 3, 4, 3, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1, 0]
+a, b = rc.find_peaks(x, y)
+print(rc.peak_snr(a, 0.5))
+```
+Output:
+```text
+8.0
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
+### `peak_snr_u`
+- **In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+- **Call:** `peak_snr_u(peak: Peak, noise: float, std_prominence: float, std_noise: float) -> "tuple[float, float]"` `float32` form: `peak_snr_u_f32` (same arguments, `array.array("f")` buffers)
+- **Inputs:** As `peak_snr`, with `std_prominence` and `std_noise`.
+- **Result:** `tuple`: the ratio and its standard uncertainty.
+- **Errors:** `InvalidInputError` (a `ValueError`): an argument is out of range or the lengths differ; fix the argument `error.name` names. `NoValueError` (an `ArithmeticError`): the result does not exist; use other inputs.
+- **Example:**
+```python
+import pyrmathconv as rc
+x = [float(i) for i in range(17)]
+y = [0.0, 1, 2, 3, 4, 3, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1, 0]
+a, b = rc.find_peaks(x, y)
+snr, sd = rc.peak_snr_u(a, 0.5, 0.1, 0.05)
+print(snr, sd > 0)
+```
+Output:
+```text
+8.0 True
+```
+- **Method:** The same Rust code as the C library, called through the C interface.
+
 
 ### `method_cost`
 
