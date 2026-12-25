@@ -1,5 +1,7 @@
 package conv
 
+import "math"
+
 // MaxDegree is the largest polynomial degree of BaselinePolynomial.
 const MaxDegree = 8
 
@@ -118,10 +120,11 @@ func baselineNormalEquations[T Float](x, y, clip []T, degree int, lo, hi float64
 		}
 		chebValues(t, degree, &tk)
 		for k := 0; k < m; k++ {
+			row := g[k*chebStride : (k+1)*chebStride]
 			for l := 0; l < m; l++ {
-				g[k*chebStride+l] += float64(tk[k] * tk[l])
+				row[l] += float64(tk[k] * tk[l])
 			}
-			g[k*chebStride+m] += float64(tk[k] * v)
+			row[m] += float64(tk[k] * v)
 		}
 	}
 	return g
@@ -200,7 +203,7 @@ func BaselinePolynomial[T Float](x, y []T, degree, clips uint, baseline, correct
 			chebValues((2.0*float64(xv)-lo-hi)/(hi-lo), d, &tk)
 			s := 0.0
 			for k := 0; k <= d; k++ {
-				s += float64(coef[k]*tk[k])
+				s += float64(coef[k] * tk[k])
 			}
 			baseline[i] = T(s)
 		}
@@ -286,41 +289,49 @@ func baselineAslsSolve(n int, b *baselineBands) error {
 	return nil
 }
 
+func checkBaselineAsls[T Float](y []T, lambda, p T, maxIter uint, tol T, baseline, corrected []T, work []float64) error {
+	n := len(y)
+	if n < 3 {
+		return invalid("y", "needs at least 3 points")
+	}
+	if err := allFiniteIn(y, "y"); err != nil {
+		return err
+	}
+	if !isFinite(lambda) || lambda <= 0 {
+		return invalid("lambda", "must be finite and positive")
+	}
+	if math.IsNaN(float64(p)) || p <= 0 || p >= 1 {
+		return invalid("p", "must be between 0 and 1, ends not included")
+	}
+	if maxIter == 0 {
+		return invalid("max_iter", "must be at least 1")
+	}
+	if !isFinite(tol) || tol < 0 {
+		return invalid("tol", "must be finite and not negative")
+	}
+	if err := atLeast("baseline", len(baseline), n); err != nil {
+		return err
+	}
+	if err := atLeast("corrected", len(corrected), n); err != nil {
+		return err
+	}
+	need, err := BaselineAslsWorkLen(uint(n))
+	if err != nil {
+		return err
+	}
+	if err := atLeast("work", len(work), int(need)); err != nil {
+		return err
+	}
+	return nil
+}
+
 // BaselineAsls fits a penalized least-squares baseline with asymmetric weights (lambda is the
 // smoothness, p in (0, 1) the weight above the baseline). It returns the number of solves done.
 // When the loop does not converge in maxIter solves it returns a NoValueError and leaves the last
 // iterate in baseline and corrected. work holds at least BaselineAslsWorkLen(len(y)) values.
 func BaselineAsls[T Float](y []T, lambda, p T, maxIter uint, tol T, baseline, corrected []T, work []float64) (uint, error) {
 	n := len(y)
-	if n < 3 {
-		return 0, invalid("y", "needs at least 3 points")
-	}
-	if err := allFiniteIn(y, "y"); err != nil {
-		return 0, err
-	}
-	if !isFinite(lambda) || lambda <= 0 {
-		return 0, invalid("lambda", "must be finite and positive")
-	}
-	if math.IsNaN(float64(p)) || p <= 0 || p >= 1 {
-		return 0, invalid("p", "must be between 0 and 1, ends not included")
-	}
-	if maxIter == 0 {
-		return 0, invalid("max_iter", "must be at least 1")
-	}
-	if !isFinite(tol) || tol < 0 {
-		return 0, invalid("tol", "must be finite and not negative")
-	}
-	if err := atLeast("baseline", len(baseline), n); err != nil {
-		return 0, err
-	}
-	if err := atLeast("corrected", len(corrected), n); err != nil {
-		return 0, err
-	}
-	need, err := BaselineAslsWorkLen(uint(n))
-	if err != nil {
-		return 0, err
-	}
-	if err := atLeast("work", len(work), int(need)); err != nil {
+	if err := checkBaselineAsls(y, lambda, p, maxIter, tol, baseline, corrected, work); err != nil {
 		return 0, err
 	}
 	pw := float64(p)

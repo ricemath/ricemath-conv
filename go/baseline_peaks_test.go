@@ -1,6 +1,7 @@
 package conv
 
 import (
+	"errors"
 	"math"
 	"strconv"
 	"testing"
@@ -8,9 +9,9 @@ import (
 
 func bpParam(c []string, i int) float64 { return must(strconv.ParseFloat(c[2+i], 64)) }
 
-func bpNear(t *testing.T, got, want, tol float64, what string) {
+func bpNear(t *testing.T, got, want float64, what string) {
 	t.Helper()
-	if math.Abs(got-want) > tol*(1+math.Abs(want)) {
+	if math.Abs(got-want) > 1e-12*(1+math.Abs(want)) {
 		t.Fatalf("%s: %v, want %v", what, got, want)
 	}
 }
@@ -139,6 +140,12 @@ func bpFind(x, y []float64, lim PeakLimits[float64]) ([]Peak[float64], error) {
 // Given the reference rows of peaks.tsv, when the peak functions run, then they agree with the
 // tolerances of the Rust test.
 func TestPeaksReference(t *testing.T) {
+	checkFindPeaksRows(t)
+	checkAreaRows(t)
+}
+
+func checkFindPeaksRows(t *testing.T) {
+	t.Helper()
 	for _, c := range rsRows(t, "peaks.tsv", "find_peaks") {
 		x, y, want := rsList(c[6]), rsList(c[7]), rsList(c[8])
 		lim := PeakLimits[float64]{
@@ -169,10 +176,14 @@ func TestPeaksReference(t *testing.T) {
 			}
 			vals := []float64{p.Position, p.Height, p.FitHeight, p.Prominence, p.Width, p.LeftX, p.RightX}
 			for k, e := range []float64{w[1], w[2], w[3], w[4], w[7], w[8], w[9]} {
-				bpNear(t, vals[k], e, 1e-12, c[1])
+				bpNear(t, vals[k], e, c[1])
 			}
 		}
 	}
+}
+
+func checkAreaRows(t *testing.T) {
+	t.Helper()
 	for _, c := range rsRows(t, "peaks.tsv", "find_peaks_work_len") {
 		if got := must(FindPeaksWorkLen(uint(bpParam(c, 0)))); float64(got) != rsList(c[8])[0] {
 			t.Fatal(c[1], got)
@@ -185,7 +196,7 @@ func TestPeaksReference(t *testing.T) {
 			if name == "peak_area_baseline" {
 				f = PeakAreaBaseline[float64]
 			}
-			bpNear(t, must(f(x, y, bpParam(c, 0), bpParam(c, 1))), want, 1e-12, c[1])
+			bpNear(t, must(f(x, y, bpParam(c, 0), bpParam(c, 1))), want, c[1])
 		}
 	}
 	for _, name := range []string{"peak_area_u", "peak_area_baseline_u"} {
@@ -199,13 +210,13 @@ func TestPeaksReference(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			bpNear(t, a, want[0], 1e-12, c[1])
-			bpNear(t, s, want[1], 1e-12, c[1])
+			bpNear(t, a, want[0], c[1])
+			bpNear(t, s, want[1], c[1])
 		}
 	}
 	for _, c := range rsRows(t, "peaks.tsv", "peak_resolution") {
 		a, b := Peak[float64]{Position: bpParam(c, 0), Width: bpParam(c, 1)}, Peak[float64]{Position: bpParam(c, 2), Width: bpParam(c, 3)}
-		bpNear(t, must(PeakResolution(&a, &b)), rsList(c[8])[0], 1e-12, c[1])
+		bpNear(t, must(PeakResolution(&a, &b)), rsList(c[8])[0], c[1])
 	}
 	for _, c := range rsRows(t, "peaks.tsv", "peak_resolution_u") {
 		a, b := Peak[float64]{Position: bpParam(c, 0), Width: bpParam(c, 1)}, Peak[float64]{Position: bpParam(c, 2), Width: bpParam(c, 3)}
@@ -214,15 +225,15 @@ func TestPeaksReference(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		bpNear(t, v, rsList(c[8])[0], 1e-12, c[1])
-		bpNear(t, s, rsList(c[8])[1], 1e-12, c[1])
+		bpNear(t, v, rsList(c[8])[0], c[1])
+		bpNear(t, s, rsList(c[8])[1], c[1])
 	}
 	for _, c := range rsRows(t, "peaks.tsv", "noise_std") {
-		bpNear(t, must(NoiseStd(rsList(c[7]))), rsList(c[8])[0], 1e-12, c[1])
+		bpNear(t, must(NoiseStd(rsList(c[7]))), rsList(c[8])[0], c[1])
 	}
 	for _, c := range rsRows(t, "peaks.tsv", "peak_snr") {
 		p := Peak[float64]{Prominence: bpParam(c, 0)}
-		bpNear(t, must(PeakSnr(&p, bpParam(c, 1))), rsList(c[8])[0], 1e-12, c[1])
+		bpNear(t, must(PeakSnr(&p, bpParam(c, 1))), rsList(c[8])[0], c[1])
 	}
 	for _, c := range rsRows(t, "peaks.tsv", "peak_snr_u") {
 		p := Peak[float64]{Prominence: bpParam(c, 0)}
@@ -230,8 +241,8 @@ func TestPeaksReference(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		bpNear(t, v, rsList(c[8])[0], 1e-12, c[1])
-		bpNear(t, s, rsList(c[8])[1], 1e-12, c[1])
+		bpNear(t, v, rsList(c[8])[0], c[1])
+		bpNear(t, s, rsList(c[8])[1], c[1])
 	}
 }
 

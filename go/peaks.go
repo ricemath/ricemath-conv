@@ -1,5 +1,7 @@
 package conv
 
+import "math"
+
 // Peak describes one peak found by FindPeaks. Positions, widths and distances have the unit of x;
 // heights and prominences have the unit of y.
 type Peak[T Float] struct {
@@ -389,13 +391,13 @@ func pkAreaStd[T Float](x, stdY []T, lo, hi T, baseline bool) T {
 		wk, _ := pkSegmentWeights(x, k, lo, hi)
 		w := left + wk
 		if baseline {
-			w -= T(half*(point(k, jl, al)+point(k, jh, ah)))
+			w -= T(half * (point(k, jl, al) + point(k, jh, ah)))
 		}
 		s := stdY[0]
 		if k < len(stdY) {
 			s = stdY[k]
 		}
-		variance += T(T(w*s)*T(w*s))
+		variance += T(T(w*s) * T(w*s))
 	}
 	return sqrt(variance)
 }
@@ -481,7 +483,7 @@ func NoiseStd[T Float](y []T) (T, error) {
 	mean := sum / n
 	var ss T
 	for _, v := range y {
-		ss += T((v-mean)*(v-mean))
+		ss += T((v - mean) * (v - mean))
 	}
 	return sqrt(ss / (n - 1)), nil
 }
