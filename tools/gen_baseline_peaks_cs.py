@@ -103,8 +103,10 @@ def build(items: list[tuple[str, bool, list[tuple[str, str]]]]) -> tuple[str, st
             nxt = params[i + 1] if i + 1 < len(params) else ("", "")
             if t == "size_t*" and n in ("written", "out"):
                 rets.append(("long", "written", "&o_written", "nuint o_written = 0;"))
-            elif t == f"{real}*" and n in ("value", "out_std") or (t == "double*" and n in ("value", "out_std")):
+                call.append("&o_written")
+            elif t == f"{real}*" and n in ("value", "out_std") and nxt[0] != "size_t":
                 rets.append((real, n, f"&o_{n}", f"{real} o_{n} = 0;"))
+                call.append(f"&o_{n}")
             elif t.startswith("const ") and nxt[0] == "size_t" and nxt[1] == "n" + n:
                 elem = peak if "Peak" in t else real
                 sig.append(f"ReadOnlySpan<{elem}> {camel(n)}")
@@ -114,8 +116,7 @@ def build(items: list[tuple[str, bool, list[tuple[str, str]]]]) -> tuple[str, st
                 i += 1
             elif t.startswith("const ") and "Peak" in t:
                 sig.append(f"{peak} {camel(n)}")
-                fixed_lines.append(f"fixed ({peak}* f_{n} = &{camel(n)})")
-                call.append(f"f_{n}")
+                call.append(f"&{camel(n)}")
             elif t.startswith("const ") and n in FIXED:
                 sig.append(f"ReadOnlySpan<{real}> {camel(n)}")
                 pre.append(f'if ({camel(n)}.Length != {FIXED[n]}) throw new ArgumentException("{n} needs {FIXED[n]} values.", nameof({camel(n)}));')
@@ -139,8 +140,7 @@ def build(items: list[tuple[str, bool, list[tuple[str, str]]]]) -> tuple[str, st
             ret = rets[0][0]
         elif len(rets) == 2:
             ret = f"({real} Value, {real} StdDev)"
-        tail = [f"&o_{r[1]}" if r[1] != "written" else "&o_written" for r in rets]
-        call_all = ", ".join([*call, *tail, "&detail"])
+        call_all = ", ".join([*call, "&detail"])
         met.append(f"\n    /// <summary>Calls {name}; see docs/c-api.md.</summary>")
         met.append(f"    public static {ret} {method}{suffix if method.endswith('Len') else ''}({', '.join(sig)})")
         met.append("    {")

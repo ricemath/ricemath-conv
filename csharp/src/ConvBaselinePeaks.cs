@@ -182,11 +182,10 @@ public static unsafe partial class Conv
     }
 
     /// <summary>Calls rm_conv_baseline_blank_u; see docs/c-api.md.</summary>
-    public static (double Value, double StdDev) BaselineBlankU(ReadOnlySpan<double> y, ReadOnlySpan<double> blank, double scale, ReadOnlySpan<double> stdY, ReadOnlySpan<double> stdBlank, Span<double> baseline, Span<double> corrected, long noutStd)
+    public static long BaselineBlankU(ReadOnlySpan<double> y, ReadOnlySpan<double> blank, double scale, ReadOnlySpan<double> stdY, ReadOnlySpan<double> stdBlank, Span<double> baseline, Span<double> corrected, Span<double> outStd)
     {
         byte* dummy = stackalloc byte[16];
         NativeDetail detail = default; int code;
-        double o_out_std = 0;
         nuint o_written = 0;
         fixed (double* f_y = y)
         fixed (double* f_blank = blank)
@@ -194,17 +193,16 @@ public static unsafe partial class Conv
         fixed (double* f_std_blank = stdBlank)
         fixed (double* f_baseline = baseline)
         fixed (double* f_corrected = corrected)
-        code = Native.NBaselineBlankU(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_std_y, dummy), (nuint)stdY.Length, P(f_std_blank, dummy), (nuint)stdBlank.Length, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, ToSize(noutStd), &o_out_std, &o_written, &detail);
-        Finish(code, in detail, 0);
-        return (o_value, o_out_std);
+        fixed (double* f_out_std = outStd)
+        code = Native.NBaselineBlankU(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_std_y, dummy), (nuint)stdY.Length, P(f_std_blank, dummy), (nuint)stdBlank.Length, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, P(f_out_std, dummy), (nuint)outStd.Length, &o_written, &detail);
+        return Finish(code, in detail, o_written);
     }
 
     /// <summary>Calls rm_conv_baseline_blank_u_f32; see docs/c-api.md.</summary>
-    public static (float Value, float StdDev) BaselineBlankU(ReadOnlySpan<float> y, ReadOnlySpan<float> blank, float scale, ReadOnlySpan<float> stdY, ReadOnlySpan<float> stdBlank, Span<float> baseline, Span<float> corrected, long noutStd)
+    public static long BaselineBlankU(ReadOnlySpan<float> y, ReadOnlySpan<float> blank, float scale, ReadOnlySpan<float> stdY, ReadOnlySpan<float> stdBlank, Span<float> baseline, Span<float> corrected, Span<float> outStd)
     {
         byte* dummy = stackalloc byte[16];
         NativeDetail detail = default; int code;
-        float o_out_std = 0;
         nuint o_written = 0;
         fixed (float* f_y = y)
         fixed (float* f_blank = blank)
@@ -212,9 +210,9 @@ public static unsafe partial class Conv
         fixed (float* f_std_blank = stdBlank)
         fixed (float* f_baseline = baseline)
         fixed (float* f_corrected = corrected)
-        code = Native.NBaselineBlankUF32(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_std_y, dummy), (nuint)stdY.Length, P(f_std_blank, dummy), (nuint)stdBlank.Length, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, ToSize(noutStd), &o_out_std, &o_written, &detail);
-        Finish(code, in detail, 0);
-        return (o_value, o_out_std);
+        fixed (float* f_out_std = outStd)
+        code = Native.NBaselineBlankUF32(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_std_y, dummy), (nuint)stdY.Length, P(f_std_blank, dummy), (nuint)stdBlank.Length, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, P(f_out_std, dummy), (nuint)outStd.Length, &o_written, &detail);
+        return Finish(code, in detail, o_written);
     }
 
     /// <summary>Calls rm_conv_find_peaks_work_len; see docs/c-api.md.</summary>
@@ -387,9 +385,7 @@ public static unsafe partial class Conv
         byte* dummy = stackalloc byte[16];
         NativeDetail detail = default; int code;
         double o_value = 0;
-        fixed (Peak* f_a = &a)
-        fixed (Peak* f_b = &b)
-        code = Native.NPeakResolution(f_a, f_b, &o_value, &detail);
+        code = Native.NPeakResolution(&a, &b, &o_value, &detail);
         Finish(code, in detail, 0);
         return o_value;
     }
@@ -400,9 +396,7 @@ public static unsafe partial class Conv
         byte* dummy = stackalloc byte[16];
         NativeDetail detail = default; int code;
         float o_value = 0;
-        fixed (PeakF32* f_a = &a)
-        fixed (PeakF32* f_b = &b)
-        code = Native.NPeakResolutionF32(f_a, f_b, &o_value, &detail);
+        code = Native.NPeakResolutionF32(&a, &b, &o_value, &detail);
         Finish(code, in detail, 0);
         return o_value;
     }
@@ -416,11 +410,9 @@ public static unsafe partial class Conv
         double o_out_std = 0;
         if (stdPosition.Length != 2) throw new ArgumentException("std_position needs 2 values.", nameof(stdPosition));
         if (stdWidth.Length != 2) throw new ArgumentException("std_width needs 2 values.", nameof(stdWidth));
-        fixed (Peak* f_a = &a)
-        fixed (Peak* f_b = &b)
         fixed (double* f_std_position = stdPosition)
         fixed (double* f_std_width = stdWidth)
-        code = Native.NPeakResolutionU(f_a, f_b, f_std_position, f_std_width, &o_value, &o_out_std, &detail);
+        code = Native.NPeakResolutionU(&a, &b, f_std_position, f_std_width, &o_value, &o_out_std, &detail);
         Finish(code, in detail, 0);
         return (o_value, o_out_std);
     }
@@ -434,11 +426,9 @@ public static unsafe partial class Conv
         float o_out_std = 0;
         if (stdPosition.Length != 2) throw new ArgumentException("std_position needs 2 values.", nameof(stdPosition));
         if (stdWidth.Length != 2) throw new ArgumentException("std_width needs 2 values.", nameof(stdWidth));
-        fixed (PeakF32* f_a = &a)
-        fixed (PeakF32* f_b = &b)
         fixed (float* f_std_position = stdPosition)
         fixed (float* f_std_width = stdWidth)
-        code = Native.NPeakResolutionUF32(f_a, f_b, f_std_position, f_std_width, &o_value, &o_out_std, &detail);
+        code = Native.NPeakResolutionUF32(&a, &b, f_std_position, f_std_width, &o_value, &o_out_std, &detail);
         Finish(code, in detail, 0);
         return (o_value, o_out_std);
     }
@@ -473,8 +463,7 @@ public static unsafe partial class Conv
         byte* dummy = stackalloc byte[16];
         NativeDetail detail = default; int code;
         double o_value = 0;
-        fixed (Peak* f_peak = &peak)
-        code = Native.NPeakSnr(f_peak, noise, &o_value, &detail);
+        code = Native.NPeakSnr(&peak, noise, &o_value, &detail);
         Finish(code, in detail, 0);
         return o_value;
     }
@@ -485,8 +474,7 @@ public static unsafe partial class Conv
         byte* dummy = stackalloc byte[16];
         NativeDetail detail = default; int code;
         float o_value = 0;
-        fixed (PeakF32* f_peak = &peak)
-        code = Native.NPeakSnrF32(f_peak, noise, &o_value, &detail);
+        code = Native.NPeakSnrF32(&peak, noise, &o_value, &detail);
         Finish(code, in detail, 0);
         return o_value;
     }
@@ -498,8 +486,7 @@ public static unsafe partial class Conv
         NativeDetail detail = default; int code;
         double o_value = 0;
         double o_out_std = 0;
-        fixed (Peak* f_peak = &peak)
-        code = Native.NPeakSnrU(f_peak, noise, stdProminence, stdNoise, &o_value, &o_out_std, &detail);
+        code = Native.NPeakSnrU(&peak, noise, stdProminence, stdNoise, &o_value, &o_out_std, &detail);
         Finish(code, in detail, 0);
         return (o_value, o_out_std);
     }
@@ -511,8 +498,7 @@ public static unsafe partial class Conv
         NativeDetail detail = default; int code;
         float o_value = 0;
         float o_out_std = 0;
-        fixed (PeakF32* f_peak = &peak)
-        code = Native.NPeakSnrUF32(f_peak, noise, stdProminence, stdNoise, &o_value, &o_out_std, &detail);
+        code = Native.NPeakSnrUF32(&peak, noise, stdProminence, stdNoise, &o_value, &o_out_std, &detail);
         Finish(code, in detail, 0);
         return (o_value, o_out_std);
     }
