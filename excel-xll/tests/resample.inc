@@ -81,48 +81,48 @@ static XLOPER12 rs_wide(const struct RsCase *k) {
     XLOPER12 value = rs_cells(k->r, wide, k->nx); free(wide); return value;
 }
 static int rs_upfirdn(struct RsCase *k) {
-    RsXhh call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    RsXhh call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_close(call(&k->x, &k->h, k->up, k->down), k->f[7], 0, 0);
 }
 static int rs_upfirdn_u(struct RsCase *k) {
-    RsXhhU call = NULL; rs_load(k->module, k->name, &call, sizeof call); XLOPER12 std = rs_wide(k);
+    RsXhhU call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call); XLOPER12 std = rs_wide(k);
     return call != NULL && rs_close(call(&k->x, &k->h, k->up, k->down, &std), k->f[7], 1e-13, 1);
 }
 static int rs_upfirdn_len(struct RsCase *k) {
-    Rs4 call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    Rs4 call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return k->ns == 2 && call != NULL && rs_number(call(k->sv[0], k->sv[1], k->up, k->down), rs_num(k->f[7]));
 }
 static int rs_poly_len(struct RsCase *k) {
-    Rs3 call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    Rs3 call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_number(call(rs_num(k->f[4]), k->up, k->down), rs_num(k->f[7]));
 }
 static int rs_kaiser_len(struct RsCase *k) {
-    Rs3 call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    Rs3 call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_number(call(k->up, k->down, rs_num(k->f[4])), rs_num(k->f[7]));
 }
 static int rs_kaiser_lowpass(struct RsCase *k) {
-    Rs4 call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    Rs4 call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return k->ns == 2 && call != NULL && rs_close(call(k->up, k->down, k->sv[0], k->sv[1]), k->f[7], k->tol, 0);
 }
 static int rs_poly(struct RsCase *k) {
-    RsPoly call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    RsPoly call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_close(call(&k->x, k->up, k->down, &k->h), k->f[7], 1e-13 * k->scale, 0);
 }
 static int rs_poly_u(struct RsCase *k) {
-    RsPolyU call = NULL; rs_load(k->module, k->name, &call, sizeof call); XLOPER12 std = rs_wide(k);
+    RsPolyU call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call); XLOPER12 std = rs_wide(k);
     return call != NULL && rs_close(call(&k->x, k->up, k->down, &k->h, &std), k->f[7], k->tol, 1);
 }
 static int rs_poly_kaiser(struct RsCase *k) {
-    RsPolyK call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    RsPolyK call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return k->ns == 2 && call != NULL
         && rs_close(call(&k->x, k->up, k->down, k->sv[0], k->sv[1]), k->f[7], 1e-13 * k->scale, 0);
 }
 static int rs_fourier(struct RsCase *k) {
-    RsFourier call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    RsFourier call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_close(call(&k->x, (double)rs_count(k->f[7])), k->f[7], k->tol, 0);
 }
 static int rs_fourier_u(struct RsCase *k) {
-    RsFourierU call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    RsFourierU call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     const XLOPER12 *got = call == NULL ? NULL : call(&k->x, k->up, &k->s);
     return got != NULL && got->xltype == xltypeMulti && got->val.array.rows == 2 && (double)got->val.array.columns == k->up;
 }
@@ -144,41 +144,41 @@ static int rs_row_resample(HMODULE module, struct RsRow *r, const char *name) {
     int ok = rs_run_table(&k, table, sizeof table / sizeof table[0]); free(k.sv); return ok;
 }
 static int rs_len_work(struct RsCase *k) {
-    Rs2 call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    Rs2 call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_number(call(k->a, k->b), rs_num(k->f[9]));
 }
 static int rs_coeffs(struct RsCase *k) {
-    Rs4 call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    Rs4 call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_close(call(k->a, k->b, k->c, k->d), k->f[9], 1e-13, 0);
 }
 static int rs_savgol(struct RsCase *k) {
-    Sg call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    Sg call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_close(call(&k->x, k->a, k->b, k->c, k->d, k->e, 0), k->f[9], 1e-12, 0);
 }
 static int rs_savgol_u(struct RsCase *k) {
-    SgU call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    SgU call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_close(call(&k->x, k->a, k->b, k->c, k->d, k->e, 0, &k->aux), k->f[9], 1e-12, 1);
 }
 static int rs_kernel_len(struct RsCase *k) {
-    Rs2 call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    Rs2 call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_number(call(k->a, k->c), rs_num(k->f[9]));
 }
 static int rs_kernel(struct RsCase *k) {
-    Rs3 call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    Rs3 call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_close(call(k->a, k->b, k->c), k->f[9], 1e-13, 0);
 }
 static int rs_gauss1(struct RsCase *k) {
-    G1 call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    G1 call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_close(call(&k->x, k->a, k->b, k->c, k->e, 0), k->f[9], 1e-13, 0);
 }
 static int rs_gauss1_u(struct RsCase *k) {
-    G1U call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    G1U call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     return call != NULL && rs_close(call(&k->x, k->a, k->b, k->c, k->e, 0, &k->aux), k->f[9], 1e-13, 1);
 }
 static int rs_gaussn(struct RsCase *k) {
     char *parts[4] = {NULL, NULL, NULL, NULL}; char *context = NULL; size_t n = 0;
     for (char *part = strtok_s(k->f[8], "|", &context); part != NULL && n < 4; part = strtok_s(NULL, "|", &context)) { parts[n++] = part; }
-    Gn call = NULL; rs_load(k->module, k->name, &call, sizeof call);
+    Gn call = NULL; rs_load(k->module, k->name, (void *)&call, sizeof call);
     if (n != 4 || call == NULL) { return 0; }
     XLOPER12 shape = rs_text(k->r, parts[0]); XLOPER12 sigma = rs_text(k->r, parts[1]); XLOPER12 order = rs_text(k->r, parts[2]);
     return rs_close(call(&k->x, &shape, &sigma, &order, rs_num(parts[3]), k->e, 0), k->f[9], 1e-13, 0);
@@ -215,9 +215,9 @@ static int rs_replay_file(HMODULE module, const char *path, int smoothing, size_
 /* Given invalid input, when a UDF runs, then it returns #NUM! and not a number. */
 static int rs_invalid(HMODULE module) {
     int failed = 0; double one[] = {1, 2}; struct RsRow r = {0}; XLOPER12 x = rs_cells(&r, one, 2); XLOPER12 h = rs_cells(&r, one, 1);
-    RsPoly poly = NULL; rs_load(module, "resample_poly", &poly, sizeof poly);
-    Rs4 len = NULL; rs_load(module, "upfirdn_len", &len, sizeof len);
-    Rs2 kernel = NULL; rs_load(module, "gaussian_kernel_len", &kernel, sizeof kernel);
+    RsPoly poly = NULL; rs_load(module, "resample_poly", (void *)&poly, sizeof poly);
+    Rs4 len = NULL; rs_load(module, "upfirdn_len", (void *)&len, sizeof len);
+    Rs2 kernel = NULL; rs_load(module, "gaussian_kernel_len", (void *)&kernel, sizeof kernel);
     const XLOPER12 *a = poly == NULL ? NULL : poly(&x, 0, 1, &h);
     failed += a == NULL || a->xltype != xltypeErr || a->val.err != xlerrNum;
     const XLOPER12 *b = len == NULL ? NULL : len(2, 1, 1, 0);
@@ -251,11 +251,11 @@ static int rs_print(const XLOPER12 *value, const char *name, char *line, size_t 
 static int rs_example(HMODULE module, char lines[5][256]) {
     struct RsRow r = {0}; double xs[] = {1, 2}; double hs[] = {1, 1};
     XLOPER12 x = rs_cells(&r, xs, 2); XLOPER12 h = rs_cells(&r, hs, 2);
-    RsXhh fir = NULL; rs_load(module, "upfirdn", &fir, sizeof fir);
-    Rs3 poly_len = NULL; rs_load(module, "resample_poly_len", &poly_len, sizeof poly_len);
-    Rs2 kernel_len = NULL; rs_load(module, "gaussian_kernel_len", &kernel_len, sizeof kernel_len);
-    Rs4 coeffs = NULL; rs_load(module, "savgol_coeffs", &coeffs, sizeof coeffs);
-    RsPoly poly = NULL; rs_load(module, "resample_poly", &poly, sizeof poly);
+    RsXhh fir = NULL; rs_load(module, "upfirdn", (void *)&fir, sizeof fir);
+    Rs3 poly_len = NULL; rs_load(module, "resample_poly_len", (void *)&poly_len, sizeof poly_len);
+    Rs2 kernel_len = NULL; rs_load(module, "gaussian_kernel_len", (void *)&kernel_len, sizeof kernel_len);
+    Rs4 coeffs = NULL; rs_load(module, "savgol_coeffs", (void *)&coeffs, sizeof coeffs);
+    RsPoly poly = NULL; rs_load(module, "resample_poly", (void *)&poly, sizeof poly);
     int ok = fir != NULL && poly_len != NULL && kernel_len != NULL && coeffs != NULL && poly != NULL;
     ok = ok && rs_print(fir(&x, &h, 2, 1), "upfirdn", lines[0], 256) && rs_print(poly_len(10, 3, 2), "resample_poly_len", lines[1], 256)
         && rs_print(kernel_len(1, 4), "gaussian_kernel_len", lines[2], 256) && rs_print(coeffs(5, 2, 0, 1), "savgol_coeffs", lines[3], 256)
