@@ -56,12 +56,13 @@ contains
 
   function count_list(text) result(n)
     character(len=*), intent(in) :: text
-    integer :: n
-    if (text(1:1) == "-" .and. len_trim(text) == 1) then
-      n = 0
-    else
-      n = 1 + count([(text(i:i) == ",", i=1, len_trim(text))])
-    end if
+    integer :: n, i
+    n = 0
+    if (text(1:1) == "-" .and. len_trim(text) == 1) return
+    n = 1
+    do i = 1, len_trim(text)
+      if (text(i:i) == ",") n = n + 1
+    end do
   end function count_list
 
   function list(text) result(v)

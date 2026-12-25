@@ -2904,7 +2904,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nh
       integer(c_size_t), value :: up
       integer(c_size_t), value :: down
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -2929,7 +2929,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nh
       integer(c_size_t), value :: up
       integer(c_size_t), value :: down
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -2960,7 +2960,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: down
       real(c_double) :: std_dev(*)
       integer(c_size_t), value :: nstd_dev
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       real(c_double) :: out_std(*)
       integer(c_size_t), value :: nout_std
@@ -2993,7 +2993,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: down
       real(c_float) :: std_dev(*)
       integer(c_size_t), value :: nstd_dev
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       real(c_float) :: out_std(*)
       integer(c_size_t), value :: nout_std
@@ -3062,7 +3062,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: down
       real(c_double) :: h(*)
       integer(c_size_t), value :: nh
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -3087,7 +3087,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: down
       real(c_float) :: h(*)
       integer(c_size_t), value :: nh
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -3118,7 +3118,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nh
       real(c_double) :: std_dev(*)
       integer(c_size_t), value :: nstd_dev
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       real(c_double) :: out_std(*)
       integer(c_size_t), value :: nout_std
@@ -3151,7 +3151,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nh
       real(c_float) :: std_dev(*)
       integer(c_size_t), value :: nstd_dev
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       real(c_float) :: out_std(*)
       integer(c_size_t), value :: nout_std
@@ -3180,7 +3180,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: down
       integer(c_size_t), value :: half_width
       real(c_double), value :: beta
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       real(c_double) :: filter(*)
       integer(c_size_t), value :: nfilter
@@ -3209,7 +3209,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: down
       integer(c_size_t), value :: half_width
       real(c_float), value :: beta
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       real(c_float) :: filter(*)
       integer(c_size_t), value :: nfilter
@@ -3228,7 +3228,7 @@ module ricemath_conv_c
       import
       real(c_double) :: x(*)
       integer(c_size_t), value :: nx
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -3245,7 +3245,7 @@ module ricemath_conv_c
       import
       real(c_float) :: x(*)
       integer(c_size_t), value :: nx
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -3268,7 +3268,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nx
       real(c_double) :: std_dev(*)
       integer(c_size_t), value :: nstd_dev
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       real(c_double) :: out_std(*)
       integer(c_size_t), value :: nout_std
@@ -3293,7 +3293,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nx
       real(c_float) :: std_dev(*)
       integer(c_size_t), value :: nstd_dev
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       real(c_float) :: out_std(*)
       integer(c_size_t), value :: nout_std
@@ -3454,7 +3454,7 @@ module ricemath_conv_c
       real(c_double), value :: delta
       integer(c_int32_t), value :: edge
       real(c_double), value :: cval
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       real(c_double) :: work(*)
       integer(c_size_t), value :: nwork
@@ -3487,7 +3487,7 @@ module ricemath_conv_c
       real(c_float), value :: delta
       integer(c_int32_t), value :: edge
       real(c_float), value :: cval
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       real(c_double) :: work(*)
       integer(c_size_t), value :: nwork
@@ -3526,7 +3526,7 @@ module ricemath_conv_c
       real(c_double), value :: cval
       real(c_double) :: std_dev(*)
       integer(c_size_t), value :: nstd_dev
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       real(c_double) :: out_std(*)
       integer(c_size_t), value :: nout_std
@@ -3567,7 +3567,7 @@ module ricemath_conv_c
       real(c_float), value :: cval
       real(c_float) :: std_dev(*)
       integer(c_size_t), value :: nstd_dev
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       real(c_float) :: out_std(*)
       integer(c_size_t), value :: nout_std
@@ -3640,7 +3640,7 @@ module ricemath_conv_c
       real(c_double), value :: cval
       real(c_double) :: kernel(*)
       integer(c_size_t), value :: nkernel
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -3671,7 +3671,7 @@ module ricemath_conv_c
       real(c_float), value :: cval
       real(c_float) :: kernel(*)
       integer(c_size_t), value :: nkernel
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -3708,7 +3708,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nstd_dev
       real(c_double) :: kernel(*)
       integer(c_size_t), value :: nkernel
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       real(c_double) :: out_std(*)
       integer(c_size_t), value :: nout_std
@@ -3747,7 +3747,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nstd_dev
       real(c_float) :: kernel(*)
       integer(c_size_t), value :: nkernel
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       real(c_float) :: out_std(*)
       integer(c_size_t), value :: nout_std
@@ -3786,7 +3786,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nkernel
       real(c_double) :: work(*)
       integer(c_size_t), value :: nwork
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -3823,7 +3823,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nkernel
       real(c_float) :: work(*)
       integer(c_size_t), value :: nwork
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -3860,7 +3860,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nkernel
       real(c_double) :: work(*)
       integer(c_size_t), value :: nwork
-      real(c_double) :: out
+      real(c_double) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail
@@ -3897,7 +3897,7 @@ module ricemath_conv_c
       integer(c_size_t), value :: nkernel
       real(c_float) :: work(*)
       integer(c_size_t), value :: nwork
-      real(c_float) :: out
+      real(c_float) :: out(*)
       integer(c_size_t), value :: nout
       integer(c_size_t) :: written
       type(rm_detail) :: detail

@@ -35,7 +35,7 @@ def ftype(ctype, name, ptr):
             "int32_t": "integer(c_int32_t)", "detail_t": "type(rm_detail)"}[ctype]
     if ctype == "detail_t":
         return f"{base} :: detail"
-    if ptr and name in SCALARS:
+    if ptr and ctype == "size_t" and name in SCALARS:
         return f"{base} :: {name}"
     if ptr:
         return f"{base} :: {name}(*)"
