@@ -5,6 +5,8 @@
 //! the same bits as the code without the feature. A kernel returns `false` when it does not
 //! run (no vector unit, or a window that is too short); the caller then uses the scalar loop.
 
+use crate::complex::Complex;
+
 #[cfg(target_arch = "x86_64")]
 #[expect(
     unsafe_code,
@@ -56,6 +58,43 @@ pub(crate) fn block16_f32(sums: &mut [f32; 16], w: &[f32], k: &[f32], rev: bool)
     )))]
     {
         let _ = (sums, w, k, rev);
+        false
+    }
+}
+
+/// Runs one FFT stage (blocks of `m` values) for `f64`. Returns false when the kernel does not
+/// run (no vector unit, or a block that is too short); the caller then uses the scalar loop.
+pub(crate) fn stage_f64(
+    d: &mut [Complex<f64>],
+    w: &[Complex<f64>],
+    m: usize,
+    inv: bool,
+) -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        x86::stage_f64(d, w, m, inv)
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        let _ = (d, w, m, inv);
+        false
+    }
+}
+
+/// As [`stage_f64`], for `f32`.
+pub(crate) fn stage_f32(
+    d: &mut [Complex<f32>],
+    w: &[Complex<f32>],
+    m: usize,
+    inv: bool,
+) -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        x86::stage_f32(d, w, m, inv)
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        let _ = (d, w, m, inv);
         false
     }
 }

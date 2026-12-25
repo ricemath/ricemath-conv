@@ -46,7 +46,7 @@ fn reverse_low_bits(p: usize, bits: u32) -> usize {
 
 /// The slot after `r` for the next index: adds one at the top of the `lg` reversed bits, with carry
 /// downward. For `r = reverse_low_bits(j, lg)` the result is `reverse_low_bits(j + 1, lg)`.
-fn next_reversed(r: usize, lg: u32) -> usize {
+pub(crate) fn next_reversed(r: usize, lg: u32) -> usize {
     if lg == 0 {
         return r;
     }
@@ -91,6 +91,10 @@ pub(crate) fn fft<T: Float>(
     let mut m = 2;
     while m <= n {
         let half = m / 2;
+        if T::stage(data, w, m, inverse) {
+            m *= 2;
+            continue;
+        }
         let lg = half.trailing_zeros();
         for block in data.chunks_exact_mut(m) {
             let (lo, hi) = block.split_at_mut(half);

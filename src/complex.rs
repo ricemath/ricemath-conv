@@ -10,6 +10,7 @@ use crate::float::Float;
 
 /// A complex number `re + i im` of `f32` or `f64` parts.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[repr(C)]
 pub struct Complex<T> {
     /// The real part.
     pub re: T,
