@@ -10,10 +10,30 @@ use core::ops::{Add, Mul, Neg, Sub};
 use crate::complex::Complex;
 use crate::float::Float;
 
-mod private {
-    pub trait Sealed {}
-    impl Sealed for f32 {}
-    impl Sealed for f64 {}
+pub(crate) mod private {
+    pub trait Sealed: Sized {
+        /// Hook for the vector kernels of the direct sums: computes the 16 sums of a block
+        /// into `sums` and returns true, or returns false and leaves the scalar loop to the
+        /// caller. The default does nothing.
+        #[inline]
+        fn block16(_sums: &mut [Self; 16], _w: &[Self], _k: &[Self], _rev: bool) -> bool {
+            false
+        }
+    }
+    impl Sealed for f32 {
+        #[cfg(feature = "simd")]
+        #[inline]
+        fn block16(sums: &mut [Self; 16], w: &[Self], k: &[Self], rev: bool) -> bool {
+            crate::simd::block16_f32(sums, w, k, rev)
+        }
+    }
+    impl Sealed for f64 {
+        #[cfg(feature = "simd")]
+        #[inline]
+        fn block16(sums: &mut [Self; 16], w: &[Self], k: &[Self], rev: bool) -> bool {
+            crate::simd::block16_f64(sums, w, k, rev)
+        }
+    }
     impl Sealed for crate::complex::Complex<f32> {}
     impl Sealed for crate::complex::Complex<f64> {}
 }

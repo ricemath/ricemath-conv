@@ -45,13 +45,16 @@
 //!     assert!((a - b).abs() < 1e-14);
 //! }
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
 mod fft;
 mod float;
 mod sample;
+#[cfg(feature = "simd")]
+mod simd;
 
 pub mod complex;
 pub mod mode;
