@@ -420,7 +420,7 @@ func BaselineBlank[T Float](y, blank []T, scale T, baseline, corrected []T) (uin
 // BaselineBlankU is BaselineBlank with the standard uncertainty of the corrected curve:
 // outStd[i] = sqrt(stdY[i]^2 + scale^2 stdBlank[i]^2). stdY and stdBlank hold one value or one
 // value for each sample.
-func BaselineBlankU[T Float](y, blank []T, scale T, stdY, stdBlank []T, baseline, corrected, outStd []T) (uint, error) {
+func BaselineBlankU[T Float](y, blank []T, scale T, stdY, stdBlank, baseline, corrected, outStd []T) (uint, error) {
 	n, err := checkBaselineBlank(y, blank, scale, baseline, corrected)
 	if err != nil {
 		return 0, err
