@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const header = readFileSync('capi/include/ricemath_conv.h', 'utf8');
-// Resampling and smoothing: only Perl and R wait for their own row (CONV-RESAMPLING-AND-SMOOTHING-PERL-AND-R).
+// Perl and R have no resampling or smoothing binding on this base (their row merged a packet only).
 const later = /^rm_conv_(upfirdn|resample_|kaiser_|savgol_|gaussian_)/;
 const allNames = [...header.matchAll(/\b(rm_conv_\w+)\(/g)].map(m => m[1]);
 for (const [language, path, pattern] of [
