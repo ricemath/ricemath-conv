@@ -74,11 +74,12 @@ class Param:
 def functions() -> list[tuple[str, list[Param]]]:
     """Return each resampling or smoothing function with its parameters."""
     text = (ROOT / "capi/include/ricemath_conv.h").read_text()
-    found = []
-    for match in re.finditer(r"int32_t (rm_conv_\w+)\(([^)]*)\);", text):
-        if LATER.match(match.group(1)):
-            found.append((match.group(1), [Param(p.strip()) for p in match.group(2).split(",")]))
-    return found
+    matches = re.finditer(r"int32_t (rm_conv_\w+)\(([^)]*)\);", text)
+    return [
+        (m.group(1), [Param(p.strip()) for p in m.group(2).split(",")])
+        for m in matches
+        if LATER.match(m.group(1))
+    ]
 
 
 def fortran_decl(param: Param) -> str:
@@ -130,7 +131,8 @@ def cobol(funcs: list[tuple[str, list[Param]]]) -> str:
     for name, params in funcs:
         wrap = needs_wrapper(name, params)
         cname = name[: -len("_f32")] + "_f32_cob" if wrap else name
-        out.append(f'       {name.replace("_", "-")}.\n           CALL STATIC "{cname}" USING\n')
+        label = name.replace("_", "-")
+        out.append(f'       {label}.\n           CALL STATIC "{cname}" USING\n')
         out.extend(
             f"               BY VALUE {cob_var(p, narrow=name.endswith('_f32'))}\n" for p in params
         )
