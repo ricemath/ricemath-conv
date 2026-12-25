@@ -24,6 +24,8 @@ extern "C" {
 #define RM_CONV_DETAIL_EXPECTED_VALUE 8u /* The expected floating value is set. */
 #define RM_CONV_DETAIL_FOUND_VALUE 16u /* The found floating value is set. */
 typedef struct RmConvErrorDetail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } RmConvErrorDetail;
+typedef struct RmConvPeak { size_t index; double position; double height; double fit_height; double prominence; size_t left_base; size_t right_base; double width; double left_x; double right_x; } RmConvPeak;
+typedef struct RmConvPeak_f32 { size_t index; float position; float height; float fit_height; float prominence; size_t left_base; size_t right_base; float width; float left_x; float right_x; } RmConvPeak_f32;
 typedef struct RmConvComplex { double re; double im; } RmConvComplex;
 typedef struct RmConvComplex_f32 { float re; float im; } RmConvComplex_f32;
 /* Core `fft_len` length helper. */
@@ -314,6 +316,74 @@ int32_t rm_conv_gaussian_filter_2d_f32(const float *x, size_t nx, const size_t *
 int32_t rm_conv_gaussian_filter_3d(const double *x, size_t nx, const size_t *shape, const double *sigma, const size_t *order, double truncate, int32_t edge, double cval, double *kernel, size_t nkernel, double *work, size_t nwork, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
 /* Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values. */
 int32_t rm_conv_gaussian_filter_3d_f32(const float *x, size_t nx, const size_t *shape, const float *sigma, const size_t *order, float truncate, int32_t edge, float cval, float *kernel, size_t nkernel, float *work, size_t nwork, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
+/* Core `baseline_asls_work_len` length helper, in `double` words. */
+int32_t rm_conv_baseline_asls_work_len(size_t n, size_t *out, RmConvErrorDetail *detail);
+/* Core `baseline_asls_work_len` length helper, in `double` words. */
+int32_t rm_conv_baseline_asls_work_len_f32(size_t n, size_t *out, RmConvErrorDetail *detail);
+/* Core `baseline_two_ranges`; `left` and `right` are [low, high] pairs; returns the sample count. */
+int32_t rm_conv_baseline_two_ranges(const double *x, size_t nx, const double *y, size_t ny, const double *left, const double *right, double *baseline, size_t nbaseline, double *corrected, size_t ncorrected, size_t *written, RmConvErrorDetail *detail);
+/* Core `baseline_two_ranges`; `left` and `right` are [low, high] pairs; returns the sample count. */
+int32_t rm_conv_baseline_two_ranges_f32(const float *x, size_t nx, const float *y, size_t ny, const float *left, const float *right, float *baseline, size_t nbaseline, float *corrected, size_t ncorrected, size_t *written, RmConvErrorDetail *detail);
+/* Core `baseline_polynomial`; degree 0 to 8; `clips` rounds of clipping; returns the sample count. */
+int32_t rm_conv_baseline_polynomial(const double *x, size_t nx, const double *y, size_t ny, size_t degree, size_t clips, double *baseline, size_t nbaseline, double *corrected, size_t ncorrected, size_t *written, RmConvErrorDetail *detail);
+/* Core `baseline_polynomial`; degree 0 to 8; `clips` rounds of clipping; returns the sample count. */
+int32_t rm_conv_baseline_polynomial_f32(const float *x, size_t nx, const float *y, size_t ny, size_t degree, size_t clips, float *baseline, size_t nbaseline, float *corrected, size_t ncorrected, size_t *written, RmConvErrorDetail *detail);
+/* Core `baseline_asls`; the work buffer holds `double` values; returns the number of solves. */
+int32_t rm_conv_baseline_asls(const double *y, size_t ny, double lambda, double p, size_t max_iter, double tol, double *baseline, size_t nbaseline, double *corrected, size_t ncorrected, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+/* Core `baseline_asls`; the work buffer holds `double` values; returns the number of solves. */
+int32_t rm_conv_baseline_asls_f32(const float *y, size_t ny, float lambda, float p, size_t max_iter, float tol, float *baseline, size_t nbaseline, float *corrected, size_t ncorrected, double *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+/* Core `baseline_blank`; baseline = scale * blank; returns the sample count. */
+int32_t rm_conv_baseline_blank(const double *y, size_t ny, const double *blank, size_t nblank, double scale, double *baseline, size_t nbaseline, double *corrected, size_t ncorrected, size_t *written, RmConvErrorDetail *detail);
+/* Core `baseline_blank`; baseline = scale * blank; returns the sample count. */
+int32_t rm_conv_baseline_blank_f32(const float *y, size_t ny, const float *blank, size_t nblank, float scale, float *baseline, size_t nbaseline, float *corrected, size_t ncorrected, size_t *written, RmConvErrorDetail *detail);
+/* Core `baseline_blank_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_baseline_blank_u(const double *y, size_t ny, const double *blank, size_t nblank, double scale, const double *std_y, size_t nstd_y, const double *std_blank, size_t nstd_blank, double *baseline, size_t nbaseline, double *corrected, size_t ncorrected, double *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+/* Core `baseline_blank_u`; independent standard uncertainties in sample units. */
+int32_t rm_conv_baseline_blank_u_f32(const float *y, size_t ny, const float *blank, size_t nblank, float scale, const float *std_y, size_t nstd_y, const float *std_blank, size_t nstd_blank, float *baseline, size_t nbaseline, float *corrected, size_t ncorrected, float *out_std, size_t nout_std, size_t *written, RmConvErrorDetail *detail);
+/* Core `find_peaks_work_len` length helper, in `size_t` words. */
+int32_t rm_conv_find_peaks_work_len(size_t n, size_t *out, RmConvErrorDetail *detail);
+/* Core `find_peaks_work_len` length helper, in `size_t` words. */
+int32_t rm_conv_find_peaks_work_len_f32(size_t n, size_t *out, RmConvErrorDetail *detail);
+/* Core `find_peaks`; `limits` holds min_height, min_prominence, min_distance, min_width and width_fraction, a value that is not finite means no limit; at most 512 peaks; returns the peak count. */
+int32_t rm_conv_find_peaks(const double *x, size_t nx, const double *y, size_t ny, const double *limits, RmConvPeak *peaks, size_t npeaks, size_t *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+/* Core `find_peaks`; `limits` holds min_height, min_prominence, min_distance, min_width and width_fraction, a value that is not finite means no limit; at most 512 peaks; returns the peak count. */
+int32_t rm_conv_find_peaks_f32(const float *x, size_t nx, const float *y, size_t ny, const float *limits, RmConvPeak_f32 *peaks, size_t npeaks, size_t *work, size_t nwork, size_t *written, RmConvErrorDetail *detail);
+/* Core `peak_area`; area of the curve between `lo` and `hi`. */
+int32_t rm_conv_peak_area(const double *x, size_t nx, const double *y, size_t ny, double lo, double hi, double *value, RmConvErrorDetail *detail);
+/* Core `peak_area`; area of the curve between `lo` and `hi`. */
+int32_t rm_conv_peak_area_f32(const float *x, size_t nx, const float *y, size_t ny, float lo, float hi, float *value, RmConvErrorDetail *detail);
+/* Core `peak_area_baseline`; area above the chord between the curve values at `lo` and `hi`. */
+int32_t rm_conv_peak_area_baseline(const double *x, size_t nx, const double *y, size_t ny, double lo, double hi, double *value, RmConvErrorDetail *detail);
+/* Core `peak_area_baseline`; area above the chord between the curve values at `lo` and `hi`. */
+int32_t rm_conv_peak_area_baseline_f32(const float *x, size_t nx, const float *y, size_t ny, float lo, float hi, float *value, RmConvErrorDetail *detail);
+/* Core `peak_area_u`; independent standard uncertainties of `y`. */
+int32_t rm_conv_peak_area_u(const double *x, size_t nx, const double *y, size_t ny, const double *std_y, size_t nstd_y, double lo, double hi, double *value, double *out_std, RmConvErrorDetail *detail);
+/* Core `peak_area_u`; independent standard uncertainties of `y`. */
+int32_t rm_conv_peak_area_u_f32(const float *x, size_t nx, const float *y, size_t ny, const float *std_y, size_t nstd_y, float lo, float hi, float *value, float *out_std, RmConvErrorDetail *detail);
+/* Core `peak_area_baseline_u`; independent standard uncertainties of `y`. */
+int32_t rm_conv_peak_area_baseline_u(const double *x, size_t nx, const double *y, size_t ny, const double *std_y, size_t nstd_y, double lo, double hi, double *value, double *out_std, RmConvErrorDetail *detail);
+/* Core `peak_area_baseline_u`; independent standard uncertainties of `y`. */
+int32_t rm_conv_peak_area_baseline_u_f32(const float *x, size_t nx, const float *y, size_t ny, const float *std_y, size_t nstd_y, float lo, float hi, float *value, float *out_std, RmConvErrorDetail *detail);
+/* Core `peak_resolution` of two peaks. */
+int32_t rm_conv_peak_resolution(const RmConvPeak *a, const RmConvPeak *b, double *value, RmConvErrorDetail *detail);
+/* Core `peak_resolution` of two peaks. */
+int32_t rm_conv_peak_resolution_f32(const RmConvPeak_f32 *a, const RmConvPeak_f32 *b, float *value, RmConvErrorDetail *detail);
+/* Core `peak_resolution_u`; `std_position` and `std_width` hold two values each. */
+int32_t rm_conv_peak_resolution_u(const RmConvPeak *a, const RmConvPeak *b, const double *std_position, const double *std_width, double *value, double *out_std, RmConvErrorDetail *detail);
+/* Core `peak_resolution_u`; `std_position` and `std_width` hold two values each. */
+int32_t rm_conv_peak_resolution_u_f32(const RmConvPeak_f32 *a, const RmConvPeak_f32 *b, const float *std_position, const float *std_width, float *value, float *out_std, RmConvErrorDetail *detail);
+/* Core `noise_std` of a curve without a peak. */
+int32_t rm_conv_noise_std(const double *y, size_t ny, double *value, RmConvErrorDetail *detail);
+/* Core `noise_std` of a curve without a peak. */
+int32_t rm_conv_noise_std_f32(const float *y, size_t ny, float *value, RmConvErrorDetail *detail);
+/* Core `peak_snr`; prominence divided by `noise`. */
+int32_t rm_conv_peak_snr(const RmConvPeak *peak, double noise, double *value, RmConvErrorDetail *detail);
+/* Core `peak_snr`; prominence divided by `noise`. */
+int32_t rm_conv_peak_snr_f32(const RmConvPeak_f32 *peak, float noise, float *value, RmConvErrorDetail *detail);
+/* Core `peak_snr_u`; independent standard uncertainties of the prominence and the noise. */
+int32_t rm_conv_peak_snr_u(const RmConvPeak *peak, double noise, double std_prominence, double std_noise, double *value, double *out_std, RmConvErrorDetail *detail);
+/* Core `peak_snr_u`; independent standard uncertainties of the prominence and the noise. */
+int32_t rm_conv_peak_snr_u_f32(const RmConvPeak_f32 *peak, float noise, float std_prominence, float std_noise, float *value, float *out_std, RmConvErrorDetail *detail);
 /* Workspace in `uint64_t` words, including aligned result staging for `convolve_exact`. */
 int32_t rm_conv_exact_scratch_len(size_t nx, size_t nk, size_t *out, RmConvErrorDetail *detail);
 /* Exact i64 convolution; result = `out_hi * 2^64 + out_lo`. No floating conversion. */

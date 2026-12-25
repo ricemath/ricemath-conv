@@ -45,12 +45,12 @@ def scalar(rust: str, item: str, real: str) -> str:
     return fail(item, f"unknown type {rust}")
 
 
-def pointer_type(rust: str, item: str, real: str, cplx: str) -> str:
+def pointer_type(rust: str, item: str, real: str, cplx: str, peak: str = "") -> str:
     """Map an abi arm type to C text that ends in a space or a star."""
     const = rust.startswith("*const ")
     pointer = const or rust.startswith("*mut ")
     base = rust.removeprefix("*const ").removeprefix("*mut ")
-    mapped = {"$real": real, "RmConvComplex<$real>": cplx}.get(base) or scalar(base, item, real)
+    mapped = {"$real": real, "RmConvComplex<$real>": cplx, "RmConvPeak<$real>": peak}.get(base) or scalar(base, item, real)
     if not pointer:
         return mapped + " "
     return ("const " if const else "") + mapped + " *"
@@ -150,11 +150,11 @@ def read_declarations(lines: list[str], arms: dict[str, str]) -> list[tuple[str,
         if "*/" in head[1]:
             fail(head[2], "comment text contains a comment end")
         widths = (
-            (head[2], "double", "RmConvComplex"),
-            (head[3], "float", "RmConvComplex_f32"),
+            (head[2], "double", "RmConvComplex", "RmConvPeak"),
+            (head[3], "float", "RmConvComplex_f32", "RmConvPeak_f32"),
         )
-        for name, real, cplx in widths[:1] if head[3] == "none" else widths:
-            ctypes = {k: pointer_type(v, k, "{R}", cplx) for k, v in arms.items()}
+        for name, real, cplx, peak in widths[:1] if head[3] == "none" else widths:
+            ctypes = {k: pointer_type(v, k, "{R}", cplx, peak) for k, v in arms.items()}
             out.append((name, f"/* {head[1]} */\n" + declare(name, chunk, ctypes, real)))
     out.extend(read_fixed(lines))
     return out
