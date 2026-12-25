@@ -2278,7 +2278,8 @@ console.log(m.f64.baselineAslsWorkLen(9));
 
 ### `baselineAsls`
 
-- **In plain words:** Finds a smooth baseline under a curve with asymmetric least squares, then subtracts it.
+**In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
 - **Call:** `m.f64.baselineAsls(y, lambda, p, maxIter, tol)`. TypeScript: `baselineAsls(y: Samples, lambda: number, p: number, maxIter: number, tol: number): BaselineResult & { iterations: number }`
 - **Inputs:** `y` has at least 3 finite samples. `lambda` is the smoothness, finite and above 0. `p` is the weight of points above the baseline, between 0 and 1, ends not included. `maxIter` is at least 1. `tol` is finite and not negative.
 - **Result:** `{ baseline, corrected, iterations }`; `iterations` is the number of passes used.
@@ -2299,7 +2300,8 @@ console.log(JSON.stringify(Array.from(r.baseline, (v) => Math.round(v * 1e6) / 1
 
 ### `baselineBlank`
 
-- **In plain words:** Subtracts a scaled blank (empty) measurement from a curve.
+**In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
 - **Call:** `m.f64.baselineBlank(y, blank, scale)`. TypeScript: `baselineBlank(y: Samples, blank: Samples, scale: number): BaselineResult`
 - **Inputs:** `y` and `blank` are finite lists of the same length, not empty. `scale` is a finite factor without a unit.
 - **Result:** `{ baseline, corrected }`; `baseline` is `scale` times `blank`.
@@ -2319,7 +2321,8 @@ console.log(JSON.stringify(r.baseline), JSON.stringify(r.corrected));
 
 ### `baselineBlankU`
 
-- **In plain words:** Does the same as `baselineBlank` and also gives the uncertainty of each corrected value.
+**In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
 - **Call:** `m.f64.baselineBlankU(y, blank, scale, sdY, sdBlank)`. TypeScript: `baselineBlankU(y: Samples, blank: Samples, scale: number, sdY: Samples | number, sdBlank: Samples | number): BaselineResult & { stdDev: number[] }`
 - **Inputs:** The inputs of `baselineBlank`, plus `sdY` and `sdBlank`: finite, not negative standard deviations in the unit of `y`, one value for all samples or one per sample.
 - **Result:** `{ baseline, corrected, stdDev }`. The values match `baselineBlank` bit for bit.
@@ -2339,7 +2342,8 @@ console.log(JSON.stringify(r.corrected), JSON.stringify(Array.from(r.stdDev, (v)
 
 ### `findPeaksWorkLen`
 
-- **In plain words:** Tells you how many work values `findPeaks` uses for a curve of `n` samples.
+**In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
 - **Call:** `m.f64.findPeaksWorkLen(n)`. TypeScript: `findPeaksWorkLen(n: number): number`
 - **Inputs:** `n` is the number of samples, a whole number of 0 or more.
 - **Result:** `number`. Two values for each sample.
@@ -2358,7 +2362,8 @@ console.log(m.f64.findPeaksWorkLen(9));
 
 ### `findPeaks`
 
-- **In plain words:** Finds the peaks of a curve and gives the position, height, width and prominence of each.
+**In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
 - **Call:** `m.f64.findPeaks(x, y)` or `m.f64.findPeaks(x, y, limits)`. TypeScript: `findPeaks(x: Samples, y: Samples, limits?: PeakLimits): Peak[]`
 - **Inputs:** `x` and `y` are finite lists of equal length, at least 3 samples, with `x` rising. The plain call needs nothing else. `limits` is optional: `minHeight` (unit of `y`), `minProminence` (unit of `y`, not negative), `minDistance` (unit of `x`, not negative), `minWidth` (unit of `x`, not negative) and `widthFraction` (above 0, up to 1; the default is one half).
 - **Result:** A list of peaks in the order of `x`. Each peak has `index`, `position`, `height`, `fitHeight`, `prominence`, `leftBase`, `rightBase`, `width`, `leftX` and `rightX`. Positions and widths are in the unit of `x`, heights in the unit of `y`.
@@ -2380,7 +2385,8 @@ console.log(peaks.length, peaks[0].position, peaks[0].height, peaks[0].prominenc
 
 ### `peakArea`
 
-- **In plain words:** Gives the area under a curve between two x values, by the trapezoid rule.
+**In plain words:** Gives the area under the curve between two axis values.
+
 - **Call:** `m.f64.peakArea(x, y, lo, hi)`. TypeScript: `peakArea(x: Samples, y: Samples, lo: number, hi: number): number`
 - **Inputs:** `x` and `y` as in `findPeaks`. `lo` and `hi` are in the unit of `x`, with `x[0] <= lo < hi <= x[last]`.
 - **Result:** `number`, in the unit of `x` times the unit of `y`.
@@ -2401,7 +2407,8 @@ console.log(m.f64.peakArea(x, y, 0, 8));
 
 ### `peakAreaBaseline`
 
-- **In plain words:** Gives the area between the curve and the straight line (chord) between the curve values at `lo` and `hi`.
+**In plain words:** Gives the area of a peak above the straight line between its two limits.
+
 - **Call:** `m.f64.peakAreaBaseline(x, y, lo, hi)`. TypeScript: `peakAreaBaseline(x: Samples, y: Samples, lo: number, hi: number): number`
 - **Inputs:** The same as `peakArea`.
 - **Result:** `number`, in the unit of `x` times the unit of `y`.
@@ -2422,7 +2429,8 @@ console.log(m.f64.peakAreaBaseline(x, y, 0, 8));
 
 ### `peakAreaU`
 
-- **In plain words:** Does the same as `peakArea` and also gives the uncertainty of the area.
+**In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
 - **Call:** `m.f64.peakAreaU(x, y, sd, lo, hi)`. TypeScript: `peakAreaU(x: Samples, y: Samples, sd: Samples | number, lo: number, hi: number): ScalarWithStdDev`
 - **Inputs:** The inputs of `peakArea`, plus `sd`: a finite, not negative standard deviation in the unit of `y`, one value for all samples or one per sample.
 - **Result:** `{ value, stdDev }`. `value` matches `peakArea` bit for bit.
@@ -2444,7 +2452,8 @@ console.log(r.value, Math.round(r.stdDev * 1e6) / 1e6);
 
 ### `peakAreaBaselineU`
 
-- **In plain words:** Does the same as `peakAreaBaseline` and also gives the uncertainty of the area.
+**In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
 - **Call:** `m.f64.peakAreaBaselineU(x, y, sd, lo, hi)`. TypeScript: `peakAreaBaselineU(x: Samples, y: Samples, sd: Samples | number, lo: number, hi: number): ScalarWithStdDev`
 - **Inputs:** The same as `peakAreaU`.
 - **Result:** `{ value, stdDev }`. `value` matches `peakAreaBaseline` bit for bit.
@@ -2466,7 +2475,8 @@ console.log(r.value, Math.round(r.stdDev * 1e6) / 1e6);
 
 ### `peakResolution`
 
-- **In plain words:** Tells how well two peaks are separated: the distance of their centres divided by their mean width.
+**In plain words:** Tells how well two neighbour peaks are separated.
+
 - **Call:** `m.f64.peakResolution(a, b)`. TypeScript: `peakResolution(a: PeakShape, b: PeakShape): number`
 - **Inputs:** `a` and `b` are peaks with `position` and `width`, both in the unit of `x`, finite; the widths are above 0.
 - **Result:** `number` without a unit.
@@ -2485,7 +2495,8 @@ console.log(m.f64.peakResolution({ position: 3, width: 1 }, { position: 5, width
 
 ### `peakResolutionU`
 
-- **In plain words:** Does the same as `peakResolution` and also gives the uncertainty of the result.
+**In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
 - **Call:** `m.f64.peakResolutionU(a, b, stdPosition, stdWidth)`. TypeScript: `peakResolutionU(a: PeakShape, b: PeakShape, stdPosition: Samples, stdWidth: Samples): ScalarWithStdDev`
 - **Inputs:** The inputs of `peakResolution`, plus `stdPosition` and `stdWidth`: lists of two finite, not negative standard deviations (peak `a`, then peak `b`) in the unit of `x`.
 - **Result:** `{ value, stdDev }`. `value` matches `peakResolution` bit for bit.
@@ -2505,7 +2516,8 @@ console.log(r.value, Math.round(r.stdDev * 1e6) / 1e6);
 
 ### `noiseStd`
 
-- **In plain words:** Estimates the noise of a curve as the standard deviation of its samples.
+**In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
 - **Call:** `m.f64.noiseStd(y)`. TypeScript: `noiseStd(y: Samples): number`
 - **Inputs:** `y` is a finite list of at least 2 samples, taken where the curve has no peak.
 - **Result:** `number`, in the unit of `y`.
@@ -2524,7 +2536,8 @@ console.log(Math.round(m.f64.noiseStd([1, 1.1, 0.9, 1.05, 0.95, 1]) * 1e6) / 1e6
 
 ### `peakSnr`
 
-- **In plain words:** Gives the signal-to-noise ratio of a peak: its prominence divided by the noise.
+**In plain words:** Gives the signal-to-noise ratio of a peak.
+
 - **Call:** `m.f64.peakSnr(peak, noise)`. TypeScript: `peakSnr(peak: PeakShape, noise: number): number`
 - **Inputs:** `peak` has `prominence` in the unit of `y`, finite. `noise` is finite and above 0, in the unit of `y`.
 - **Result:** `number` without a unit.
