@@ -339,7 +339,10 @@ fn a_missing_function_and_a_name_in_both_places_fail() {
     let docs = vec!["alpha".to_string(), "beta".to_string()];
     let report = vec!["alpha".to_string()];
     assert_eq!(problems(&docs, &report, &[]).len(), 1);
-    assert!(problems(&docs, &report, &[("beta", "property only")]).is_empty());
+    assert_eq!(
+        problems(&docs, &report, &[("beta", "property only")]).len(),
+        0
+    );
     let both = problems(&docs, &report, &[("alpha", "x"), ("beta", "y")]);
     assert_eq!(both.len(), 1);
     assert!(both.iter().all(|p| p.contains("alpha")));
