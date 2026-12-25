@@ -8,9 +8,9 @@ function names = test_resample()
         folder = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data');
     end
     [first, names] = replay(fullfile(folder, 'resample.tsv'));
-    [later, more] = replay(fullfile(folder, 'smoothing.tsv'));
+    [later, extra] = replay(fullfile(folder, 'smoothing.tsv'));
     assert(first + later > 100, 'Too few reference rows replayed');
-    names = [names, more];
+    names = [names, extra];
     % Each _u form is reached through the wrapper of its plain name.
     names = [names, strcat(names, '_u')];
     names = [names, {'resample_fourier_u', 'upfirdn_u'}];
