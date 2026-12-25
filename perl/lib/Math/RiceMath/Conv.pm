@@ -189,6 +189,130 @@ for my $row (@TABLE) {
     }
 }
 
+# Resampling and smoothing. Tokens: kind:name. s size_t, i int32, d real, in/out real list, work
+# double list, shape size_t list of fixed length, fix real list of fixed length.
+my @RESAMPLE = (
+
+    # BEGIN GENERATED RESAMPLE TABLE
+    [ 'upfirdn_len',            [qw(s:nx s:nh s:up s:down)] ],
+    [ 'resample_poly_len',      [qw(s:nx s:up s:down)] ],
+    [ 'kaiser_filter_len',      [qw(s:up s:down s:half_width)] ],
+    [ 'upfirdn',                [qw(in:x in:h s:up s:down out:out)] ],
+    [ 'upfirdn_u',              [qw(in:x in:h s:up s:down in:std_dev out:out out:out_std)] ],
+    [ 'kaiser_lowpass',         [qw(s:up s:down s:half_width d:beta out:h)] ],
+    [ 'resample_poly',          [qw(in:x s:up s:down in:h out:out)] ],
+    [ 'resample_poly_u',        [qw(in:x s:up s:down in:h in:std_dev out:out out:out_std)] ],
+    [ 'resample_poly_kaiser',   [qw(in:x s:up s:down s:half_width d:beta out:out out:filter)] ],
+    [ 'resample_fourier',       [qw(in:x out:out)] ],
+    [ 'resample_fourier_u',     [qw(in:x in:std_dev out:out out:out_std)] ],
+    [ 'savgol_coeffs_work_len', [qw(s:window s:degree)] ],
+    [ 'savgol_filter_work_len', [qw(s:window s:degree)] ],
+    [ 'gaussian_kernel_len',    [qw(d:sigma d:truncate)] ],
+    [ 'savgol_coeffs',          [qw(s:window s:degree s:deriv d:delta out:coeffs work:work)] ],
+    [   'savgol_filter',
+        [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval out:out work:work)]
+    ],
+    [   'savgol_filter_u',
+        [   qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval in:std_dev out:out out:out_std work:work)
+        ]
+    ],
+    [ 'gaussian_kernel', [qw(d:sigma s:order d:truncate out:kernel)] ],
+    [   'gaussian_filter_1d', [qw(in:x d:sigma s:order d:truncate i:edge d:cval out:kernel out:out)]
+    ],
+    [   'gaussian_filter_1d_u',
+        [   qw(in:x d:sigma s:order d:truncate i:edge d:cval in:std_dev out:kernel out:out out:out_std)
+        ]
+    ],
+    [   'gaussian_filter_2d',
+        [   qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)
+        ]
+    ],
+    [   'gaussian_filter_3d',
+        [   qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)
+        ]
+    ],
+
+    # END GENERATED RESAMPLE TABLE
+);
+my %TRIM = map { $_ => 1 } qw(out out_std coeffs h);
+
+sub _rs_types {
+    my ( $tokens, $real ) = @_;
+    my %by = (
+        s     => ['size_t'],
+        i     => ['sint32'],
+        d     => [$real],
+        in    => [ 'opaque', 'size_t' ],
+        out   => [ 'opaque', 'size_t' ],
+        work  => [ 'opaque', 'size_t' ],
+        shape => ['opaque'],
+        fix   => ['opaque'],
+    );
+    return map { @{ $by{ ( split /:/x, $_ )[0] } } } @{$tokens};
+}
+
+sub _rs_buffer {
+    my ( $kind, $name, $value, $context ) = @_;
+    my ( $type, $dims, $keep ) = @{$context}{qw(type dims keep)};
+    croak "$name must be an array reference" if ref $value ne 'ARRAY';
+    my ( $fmt, $size ) = @{ $SIZE{$type} };
+    ( $fmt, $size ) = ( 'd', 8 ) if $kind eq 'work';
+    ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $kind eq 'shape';
+    my $count = scalar @{$value};
+    croak "$name must contain $dims values" if $kind =~ /\A(?:shape|fix)\z/x && $count != $dims;
+    $keep->{$name} = (
+        $kind =~ /\A(?:in|shape|fix)\z/x
+        ? pack( "${fmt}*", @{$value} )
+        : "\0" x ( $count * $size )
+    ) . ( "\0" x 16 );
+    require FFI::Platypus::Buffer;
+    my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $keep->{$name} );
+    return $kind =~ /\A(?:shape|fix)\z/x ? ($pointer) : ( $pointer, $count );
+}
+
+sub _make_resample {
+    my ( $name, $tokens, $type ) = @_;
+    my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
+    my $real   = $type eq 'f32'    ? 'float' : 'double';
+    my $dims   = $name =~ /_3d\z/x ? 3       : 2;
+    my @types  = ( _rs_types( $tokens, $real ), 'size_t*', 'detail_t' );
+    my $call;
+    return sub {
+        croak "$name takes " . scalar @{$tokens} . ' arguments' if @_ != @{$tokens};
+        $call //= Math::RiceMath::Conv::FFI::function( $c_name, \@types );
+        my ( %keep, @call, @copy );
+        for my $i ( 0 .. $#{$tokens} ) {
+            my ( $kind, $arg ) = split /:/x, $tokens->[$i];
+            if ( $kind =~ /\A(?:s|i|d)\z/x ) { push @call, $_[$i]; next; }
+            push @call,
+                _rs_buffer( $kind, $arg, $_[$i], { type => $type, dims => $dims, keep => \%keep } );
+            push @copy, [ $kind, $arg, $_[$i] ]
+                if $kind eq 'out' || $arg =~ /\A(?:filter|kernel)\z/x;
+        }
+        my $detail = Math::RiceMath::Conv::FFI::Detail->new;
+        my $written;
+        my $code = $call->call( @call, \$written, $detail );
+        _throw( $detail, $code ) if $code != 0;
+        for my $row (@copy) {
+            my ( undef, $arg, $list ) = @{$row};
+            my $count
+                = $TRIM{$arg} || ( $arg eq 'kernel' && $name =~ /\Agaussian_kernel/x )
+                ? $written
+                : scalar @{$list};
+            @{$list} = unpack "$SIZE{$type}[0]$count", $keep{$arg};
+        }
+        return $written;
+    };
+}
+for my $row (@RESAMPLE) {
+    my ( $name, $tokens ) = @{$row};
+    for my $type (qw(f64 f32)) {
+        my $public = $name . ( $type eq 'f32' ? '_f32' : q{} );
+        *{ qualify_to_ref( $public, __PACKAGE__ ) } = _make_resample( $name, $tokens, $type );
+        push @EXPORT_OK, $public;
+    }
+}
+
 sub error_kind {
     my ($code) = @_;
     return Math::RiceMath::Conv::FFI::function( 'rm_conv_error_kind', ['sint32'] )->call($code);
@@ -308,6 +432,10 @@ Nothing is exported by default. Select names from C<@Math::RiceMath::Conv::EXPOR
 
 Call forms use Perl argument order. Domains and examples follow.
 
+=item upfirdn_len($nx, $nh, $up, $down), upfirdn(\@x, \@h, $up, $down, \@out), upfirdn_u(\@x, \@h, $up, $down, \@std_dev, \@out, \@out_std), resample_poly_len($nx, $up, $down), kaiser_filter_len($up, $down, $half_width), kaiser_lowpass($up, $down, $half_width, $beta, \@h), resample_poly(\@x, $up, $down, \@h, \@out), resample_poly_u(\@x, $up, $down, \@h, \@std_dev, \@out, \@out_std), resample_poly_kaiser(\@x, $up, $down, $half_width, $beta, \@out, \@filter), resample_fourier(\@x, \@out), resample_fourier_u(\@x, \@std_dev, \@out, \@out_std), savgol_coeffs_work_len($window, $degree), savgol_filter_work_len($window, $degree), savgol_coeffs($window, $degree, $deriv, $delta, \@coeffs, \@work), savgol_filter(\@x, $window, $degree, $deriv, $delta, $edge, $cval, \@out, \@work), savgol_filter_u(\@x, $window, $degree, $deriv, $delta, $edge, $cval, \@std_dev, \@out, \@out_std, \@work), gaussian_kernel_len($sigma, $truncate), gaussian_kernel($sigma, $order, $truncate, \@kernel), gaussian_filter_1d(\@x, $sigma, $order, $truncate, $edge, $cval, \@kernel, \@out), gaussian_filter_1d_u(\@x, $sigma, $order, $truncate, $edge, $cval, \@std_dev, \@kernel, \@out, \@out_std), gaussian_filter_2d(\@x, \@shape, \@sigma, \@order, $truncate, $edge, $cval, \@kernel, \@work, \@out), gaussian_filter_3d(\@x, \@shape, \@sigma, \@order, $truncate, $edge, $cval, \@kernel, \@work, \@out)
+
+The resampling and smoothing group. Each name has an C<_f32> twin. The rules follow the list of functions.
+
 =item fft_len(), fft_len(), fft_scratch_len(), fft_scratch_len(), oa_block_len(), oa_block_len(), oa_scratch_len(), oa_scratch_len(), stream_scratch_len(), stream_scratch_len(), wiener_scratch_len(), wiener_scratch_len(), circular_convolve(), circular_convolve(), circular_correlate(), circular_correlate(), circular_convolve_2d(), circular_convolve_2d(), circular_correlate_2d(), circular_correlate_2d(), convolve(), convolve(), correlate(), correlate(), fftconvolve(), fftconvolve(), fftcorrelate(), fftcorrelate(), output_len(), output_len(), method_cost(), method_cost(), choose_method(), choose_method(), oaconvolve(), oaconvolve(), oacorrelate(), oacorrelate(), convolve_auto(), convolve_auto(), correlate_auto(), correlate_auto(), convolve_batch(), convolve_batch(), correlate_batch(), correlate_batch(), convolve_axis(), convolve_axis(), correlate_axis(), correlate_axis(), overlap_save(), overlap_save(), direct_fir(), direct_fir(), wiener_deconvolve(), wiener_deconvolve(), wiener_deconvolve_nsr(), wiener_deconvolve_nsr(), tikhonov_gcv(), tikhonov_gcv(), richardson_lucy(), richardson_lucy(), u_work_len(), u_work_len(), convolve_u(), convolve_u(), correlate_u(), correlate_u(), fftconvolve_u(), fftconvolve_u(), fftcorrelate_u(), fftcorrelate_u(), oaconvolve_u(), oaconvolve_u(), oacorrelate_u(), oacorrelate_u(), circular_convolve_u(), circular_convolve_u(), circular_correlate_u(), circular_correlate_u(), wiener_deconvolve_u(), wiener_deconvolve_u(), wiener_deconvolve_nsr_u(), wiener_deconvolve_nsr_u(), tikhonov_lcurve_u(), tikhonov_lcurve_u(), tikhonov_lcurve(), tikhonov_lcurve(), tikhonov_gcv_u(), tikhonov_gcv_u(), output_len_3d(), output_len_3d(), u3_work_len(), u3_work_len(), circular_convolve_3d(), circular_convolve_3d(), convolve_3d(), convolve_3d(), convolve_3d_u(), convolve_3d_u(), exact_scratch_len(), convolve_exact(), error_kind(), error_kind_name(), version()
 
 The C header lists all argument orders.
@@ -321,6 +449,8 @@ List arguments are array references. Lengths and counts are native unsigned C<si
 Each function below throws C<Math::RiceMath::Conv::Error::InvalidInput> for a violated domain or a short buffer. A required length beyond C<size_t> throws C<Math::RiceMath::Conv::Error::NoValue>. These rules apply to the C<_f32> variants too. See L</ERRORS> for loader errors, other C failures and Perl argument errors. Each C<_f32> section inherits the named base function's domains and errors. The base examples use the imports they name. Examples use the arrays below unless a section gives its own setup. Import each function used in an example with C<use Math::RiceMath::Conv qw(...)>. Each C<_f32> example uses its base function's setup and return type. The suffix changes samples and real parameters to C<float>; integer answers stay integers.
 
     my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x Math::RiceMath::Conv::fft_scratch_len(3, 3);
+
+C<upfirdn_len>, C<upfirdn>, C<upfirdn_u>, C<resample_poly_len>, C<kaiser_filter_len>, C<kaiser_lowpass>, C<resample_poly>, C<resample_poly_u>, C<resample_poly_kaiser>, C<resample_fourier>, C<resample_fourier_u>, C<savgol_coeffs_work_len>, C<savgol_filter_work_len>, C<savgol_coeffs>, C<savgol_filter>, C<savgol_filter_u>, C<gaussian_kernel_len>, C<gaussian_kernel>, C<gaussian_filter_1d>, C<gaussian_filter_1d_u>, C<gaussian_filter_2d> and C<gaussian_filter_3d>, each with an C<_f32> twin. List arguments are array references in the order of the C header with the length arguments left out. The C<_u> forms take the standard uncertainties as a list and fill C<out_std>. Output lists of C<out>, C<out_std>, C<h>, C<coeffs> and the Gaussian kernel function are replaced with the written samples. The functions return the written count or the length. Edge rules are C<0> reflect, C<1> nearest, C<2> constant, C<3> periodic and, for C<savgol_filter>, C<4> polynomial. Each function below that starts the resampling and smoothing group follows these rules. The page F<docs/perl.md> lists each argument.
 
 =head2 convolve
 
@@ -741,6 +871,182 @@ C ABI operation with inputs C<code>. List arguments are array references; counts
 =head2 version
 
 C ABI operation with inputs C<>. List arguments are array references; counts are inferred from their buffers. Samples and standard uncertainties share sample units. Shape entries and lengths are dimensionless integers. Returns the written count, or the scalar helper result. L-curve calls return lambda and write the solution to C<out>; GCV uncertainty returns C<[score, score_std]>. Standard uncertainties assume independent sample errors.
+
+=head2 upfirdn_len
+
+Tells you how many samples upfirdn writes. Call: C<upfirdn_len($nx, $nh, $up, $down)>. Returns the number of samples `upfirdn` writes. It applies the closed-form length of the zero-stuffed convolution.
+
+=head2 upfirdn_len_f32
+
+The C<float> twin of C<upfirdn_len>. It takes the same arguments.
+
+=head2 upfirdn
+
+Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own. Call: C<upfirdn(\@x, \@h, $up, $down, \@out)>. Returns the number of samples written to `out`. Each output is one ordered sum over the taps that overlap a sample of `x`.
+
+=head2 upfirdn_f32
+
+The C<float> twin of C<upfirdn>. It takes the same arguments.
+
+=head2 upfirdn_u
+
+Does the same as upfirdn and also gives the uncertainty of each output. Call: C<upfirdn_u(\@x, \@h, $up, $down, \@std_dev, \@out, \@out_std)>. Returns the written count. `out_std` receives the standard uncertainty of each output. Independent errors add in quadrature with the squared taps as weights.
+
+=head2 upfirdn_u_f32
+
+The C<float> twin of C<upfirdn_u>. It takes the same arguments.
+
+=head2 resample_poly_len
+
+Tells you how many samples the polyphase resampler writes. Call: C<resample_poly_len($nx, $up, $down)>. Returns the number of samples `resample_poly` writes. The length is `ceil(nx * up / down)` after the ratio is reduced.
+
+=head2 resample_poly_len_f32
+
+The C<float> twin of C<resample_poly_len>. It takes the same arguments.
+
+=head2 kaiser_filter_len
+
+Tells you how many taps the designed low-pass filter has. Call: C<kaiser_filter_len($up, $down, $half_width)>. Returns the number of taps. The length is `2 * half_width * max(up, down) + 1` after the ratio is reduced.
+
+=head2 kaiser_filter_len_f32
+
+The C<float> twin of C<kaiser_filter_len>. It takes the same arguments.
+
+=head2 kaiser_lowpass
+
+Designs the low-pass filter that resample_poly_kaiser uses. Call: C<kaiser_lowpass($up, $down, $half_width, $beta, \@h)>. Returns the number of taps written to `h`. The taps are a windowed sinc with a Kaiser window.
+
+=head2 kaiser_lowpass_f32
+
+The C<float> twin of C<kaiser_lowpass>. It takes the same arguments.
+
+=head2 resample_poly
+
+Changes the sample rate by up / down with a filter of your own and keeps sample 0 at time 0. Call: C<resample_poly(\@x, $up, $down, \@h, \@out)>. Returns the number of samples written to `out`. It sums only the taps that meet a sample of `x`, after it removes the filter delay.
+
+=head2 resample_poly_f32
+
+The C<float> twin of C<resample_poly>. It takes the same arguments.
+
+=head2 resample_poly_u
+
+Does the same as resample_poly and also gives the uncertainty of each output. Call: C<resample_poly_u(\@x, $up, $down, \@h, \@std_dev, \@out, \@out_std)>. Returns the written count. `out_std` receives the standard uncertainty of each output. Independent errors add in quadrature with the squared taps as weights.
+
+=head2 resample_poly_u_f32
+
+The C<float> twin of C<resample_poly_u>. It takes the same arguments.
+
+=head2 resample_poly_kaiser
+
+Changes the sample rate by up / down with a Kaiser low-pass filter that the library designs. This is the plain call. Call: C<resample_poly_kaiser(\@x, $up, $down, $half_width, $beta, \@out, \@filter)>. Returns the number of samples written to `out`. `filter` receives the designed taps. It designs the filter with `kaiser_lowpass` and calls `resample_poly`.
+
+=head2 resample_poly_kaiser_f32
+
+The C<float> twin of C<resample_poly_kaiser>. It takes the same arguments.
+
+=head2 resample_fourier
+
+Resamples a periodic signal to a new length. Call: C<resample_fourier(\@x, \@out)>. Returns the number of samples written to `out`. It sums the Fourier terms of the signal at the new sample times.
+
+=head2 resample_fourier_f32
+
+The C<float> twin of C<resample_fourier>. It takes the same arguments.
+
+=head2 resample_fourier_u
+
+Does the same as resample_fourier and also gives the uncertainty of each output. Call: C<resample_fourier_u(\@x, \@std_dev, \@out, \@out_std)>. Returns the written count. `out_std` receives the standard uncertainty of each output. Independent errors add in quadrature with the squared terms as weights.
+
+=head2 resample_fourier_u_f32
+
+The C<float> twin of C<resample_fourier_u>. It takes the same arguments.
+
+=head2 savgol_coeffs_work_len
+
+Tells you how many f64 work values savgol_coeffs needs. Call: C<savgol_coeffs_work_len($window, $degree)>. Returns the number of `double` work values. It is the size of the least-squares system.
+
+=head2 savgol_coeffs_work_len_f32
+
+The C<float> twin of C<savgol_coeffs_work_len>. It takes the same arguments.
+
+=head2 savgol_filter_work_len
+
+Tells you how many f64 work values savgol_filter and savgol_filter_u need. Call: C<savgol_filter_work_len($window, $degree)>. Returns the number of `double` work values. It is the size of the weights plus the edge fits.
+
+=head2 savgol_filter_work_len_f32
+
+The C<float> twin of C<savgol_filter_work_len>. It takes the same arguments.
+
+=head2 savgol_coeffs
+
+Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative. Call: C<savgol_coeffs($window, $degree, $deriv, $delta, \@coeffs, \@work)>. Returns the number of weights written. It solves the least-squares problem in `double` arithmetic.
+
+=head2 savgol_coeffs_f32
+
+The C<float> twin of C<savgol_coeffs>. It takes the same arguments.
+
+=head2 savgol_filter
+
+Smooths a signal, or takes its derivative, and keeps the height and width of peaks. Call: C<savgol_filter(\@x, $window, $degree, $deriv, $delta, $edge, $cval, \@out, \@work)>. Returns the number of samples written to `out`. It sums the window weights in `double` arithmetic.
+
+=head2 savgol_filter_f32
+
+The C<float> twin of C<savgol_filter>. It takes the same arguments.
+
+=head2 savgol_filter_u
+
+Does the same as savgol_filter and also gives the uncertainty of each output. Call: C<savgol_filter_u(\@x, $window, $degree, $deriv, $delta, $edge, $cval, \@std_dev, \@out, \@out_std, \@work)>. Returns the written count. `out_std` receives the standard uncertainty of each output. Independent errors add in quadrature with the squared weights.
+
+=head2 savgol_filter_u_f32
+
+The C<float> twin of C<savgol_filter_u>. It takes the same arguments.
+
+=head2 gaussian_kernel_len
+
+Tells you how many taps a Gaussian kernel has. Call: C<gaussian_kernel_len($sigma, $truncate)>. Returns the number of taps. The length is `2 * floor(truncate * sigma + 0.5) + 1`.
+
+=head2 gaussian_kernel_len_f32
+
+The C<float> twin of C<gaussian_kernel_len>. It takes the same arguments.
+
+=head2 gaussian_kernel
+
+Gives the sampled Gaussian kernel or its first or second derivative. Call: C<gaussian_kernel($sigma, $order, $truncate, \@kernel)>. Returns the number of taps written. The taps sample the Gaussian and are scaled to sum to 1 for order 0.
+
+=head2 gaussian_kernel_f32
+
+The C<float> twin of C<gaussian_kernel>. It takes the same arguments.
+
+=head2 gaussian_filter_1d
+
+Blurs a signal with a Gaussian, or takes its smoothed derivative. Call: C<gaussian_filter_1d(\@x, $sigma, $order, $truncate, $edge, $cval, \@kernel, \@out)>. Returns the number of samples written to `out`. It convolves with the sampled kernel and the chosen edge rule.
+
+=head2 gaussian_filter_1d_f32
+
+The C<float> twin of C<gaussian_filter_1d>. It takes the same arguments.
+
+=head2 gaussian_filter_1d_u
+
+Does the same as gaussian_filter_1d and also gives the uncertainty of each output. Call: C<gaussian_filter_1d_u(\@x, $sigma, $order, $truncate, $edge, $cval, \@std_dev, \@kernel, \@out, \@out_std)>. Returns the written count. `out_std` receives the standard uncertainty of each output. Independent errors add in quadrature with the squared taps.
+
+=head2 gaussian_filter_1d_u_f32
+
+The C<float> twin of C<gaussian_filter_1d_u>. It takes the same arguments.
+
+=head2 gaussian_filter_2d
+
+Blurs an image with a Gaussian, or takes a smoothed derivative along one axis. Call: C<gaussian_filter_2d(\@x, \@shape, \@sigma, \@order, $truncate, $edge, $cval, \@kernel, \@work, \@out)>. Returns the number of samples written to `out`. It filters along each axis in turn with the same kernel rule.
+
+=head2 gaussian_filter_2d_f32
+
+The C<float> twin of C<gaussian_filter_2d>. It takes the same arguments.
+
+=head2 gaussian_filter_3d
+
+Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis. Call: C<gaussian_filter_3d(\@x, \@shape, \@sigma, \@order, $truncate, $edge, $cval, \@kernel, \@work, \@out)>. Returns the number of samples written to `out`. It filters along each axis in turn with the same kernel rule.
+
+=head2 gaussian_filter_3d_f32
+
+The C<float> twin of C<gaussian_filter_3d>. It takes the same arguments.
 
 =head1 ERRORS
 

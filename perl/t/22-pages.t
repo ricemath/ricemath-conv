@@ -60,7 +60,7 @@ my ($helpers) = $doc =~ $HELPERS_RE;
 
 subtest 'Given the page, when read, then every function has an example' => sub {
     ok defined $helpers, 'helper block found';
-    is scalar @examples, 31, 'one example for each function';
+    is scalar @examples, 53, 'one example for each function';
 };
 
 subtest 'Given the examples, when run, then each output equals the page' => sub {
