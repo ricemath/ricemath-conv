@@ -42,7 +42,7 @@ func pkCheckCurve[T Float](x, y []T) (int, error) {
 		return 0, err
 	}
 	for i := 1; i < len(x); i++ {
-		if !(x[i-1] < x[i]) {
+		if math.IsNaN(float64(x[i-1])) || math.IsNaN(float64(x[i])) || x[i-1] >= x[i] {
 			return 0, invalid("x", "must be strictly increasing")
 		}
 	}
@@ -237,7 +237,7 @@ func FindPeaks[T Float](x, y []T, limits *PeakLimits[T], peaks []Peak[T], work [
 		}
 	}
 	f := limits.WidthFraction
-	if !(f > 0 && f <= 1) {
+	if math.IsNaN(float64(f)) || f <= 0 || f > 1 {
 		return 0, invalid("width_fraction", "must be in (0, 1]")
 	}
 	need, err := FindPeaksWorkLen(uint(n))
@@ -389,13 +389,13 @@ func pkAreaStd[T Float](x, stdY []T, lo, hi T, baseline bool) T {
 		wk, _ := pkSegmentWeights(x, k, lo, hi)
 		w := left + wk
 		if baseline {
-			w = w - T(half*(point(k, jl, al)+point(k, jh, ah)))
+			w -= T(half*(point(k, jl, al)+point(k, jh, ah)))
 		}
 		s := stdY[0]
 		if k < len(stdY) {
 			s = stdY[k]
 		}
-		variance = variance + T(T(w*s)*T(w*s))
+		variance += T(T(w*s)*T(w*s))
 	}
 	return sqrt(variance)
 }
@@ -476,12 +476,12 @@ func NoiseStd[T Float](y []T) (T, error) {
 	n := fromF64[T](indexF64(len(y)))
 	var sum T
 	for _, v := range y {
-		sum = sum + v
+		sum += v
 	}
 	mean := sum / n
 	var ss T
 	for _, v := range y {
-		ss = ss + T((v-mean)*(v-mean))
+		ss += T((v-mean)*(v-mean))
 	}
 	return sqrt(ss / (n - 1)), nil
 }
@@ -507,7 +507,7 @@ func PeakSnrU[T Float](peak *Peak[T], noise, stdProminence, stdNoise T) (T, T, e
 		return 0, 0, err
 	}
 	for k, s := range [2]T{stdProminence, stdNoise} {
-		if !(isFinite(s) && s >= 0) {
+		if !isFinite(s) || s < 0 {
 			return 0, 0, invalid([2]string{"std_prominence", "std_noise"}[k], "must be finite and not negative")
 		}
 	}

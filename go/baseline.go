@@ -54,7 +54,7 @@ func BaselineTwoRanges[T Float](x, y []T, left, right [2]T, baseline, corrected 
 		return 0, err
 	}
 	for k, r := range [2][2]T{left, right} {
-		if !(isFinite(r[0]) && isFinite(r[1]) && r[0] <= r[1]) {
+		if !isFinite(r[0]) || !isFinite(r[1]) || r[0] > r[1] {
 			return 0, invalid([2]string{"left", "right"}[k], "must be finite with low <= high")
 		}
 	}
@@ -200,7 +200,7 @@ func BaselinePolynomial[T Float](x, y []T, degree, clips uint, baseline, correct
 			chebValues((2.0*float64(xv)-lo-hi)/(hi-lo), d, &tk)
 			s := 0.0
 			for k := 0; k <= d; k++ {
-				s = s + float64(coef[k]*tk[k])
+				s += float64(coef[k]*tk[k])
 			}
 			baseline[i] = T(s)
 		}
@@ -298,16 +298,16 @@ func BaselineAsls[T Float](y []T, lambda, p T, maxIter uint, tol T, baseline, co
 	if err := allFiniteIn(y, "y"); err != nil {
 		return 0, err
 	}
-	if !(isFinite(lambda) && lambda > 0) {
+	if !isFinite(lambda) || lambda <= 0 {
 		return 0, invalid("lambda", "must be finite and positive")
 	}
-	if !(p > 0 && p < 1) {
+	if math.IsNaN(float64(p)) || p <= 0 || p >= 1 {
 		return 0, invalid("p", "must be between 0 and 1, ends not included")
 	}
 	if maxIter == 0 {
 		return 0, invalid("max_iter", "must be at least 1")
 	}
-	if !(isFinite(tol) && tol >= 0) {
+	if !isFinite(tol) || tol < 0 {
 		return 0, invalid("tol", "must be finite and not negative")
 	}
 	if err := atLeast("baseline", len(baseline), n); err != nil {

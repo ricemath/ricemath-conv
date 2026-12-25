@@ -101,8 +101,8 @@ func TestBaselineAslsNoConvergence(t *testing.T) {
 }
 
 func hasNoValue(err error) bool {
-	_, ok := err.(*NoValueError)
-	return ok
+	var nv *NoValueError
+	return errors.As(err, &nv)
 }
 
 // Given one invalid value for each limited argument, when called, then the error names it.
