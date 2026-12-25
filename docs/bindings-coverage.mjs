@@ -17,7 +17,7 @@ for (const [language, path, pattern] of [
 ]) {
   test(`Given the C header, when ${language} coverage runs, then every function has a binding`, () => {
     const double = language === 'MATLAB' || language === 'XLL'; // one entry holds both precisions, or doubles only
-    const base = double ? [...header.matchAll(/^int32_t (rm_conv_\w+)\(/gm)].map(m => m[1]).filter(n => !n.endsWith('_f32') && n !== 'rm_conv_error_kind') : allNames;
+    const base = !double ? allNames : [...header.matchAll(/^int32_t (rm_conv_\w+)\(/gm)].map(m => m[1]).filter(n => !n.endsWith('_f32') && n !== 'rm_conv_error_kind');
     const names = language === 'Perl' || language === 'R' ? base.filter(n => !later.test(n)) : base;
     const source = readFileSync(path, 'utf8').replace(/_f32_cob/g, '_f32');
     const found = language === 'Perl'
