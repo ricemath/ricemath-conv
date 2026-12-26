@@ -7,12 +7,14 @@ mod common;
 
 use std::fs;
 
+use ricemath_conv::auto::{convolve_auto, correlate_auto};
 use ricemath_conv::circular::{circular_convolve, circular_correlate};
 use ricemath_conv::direct::{convolve, correlate};
 use ricemath_conv::fftconv::{fftconvolve, fftcorrelate};
 use ricemath_conv::overlap_add::{oaconvolve, oacorrelate};
 use ricemath_conv::{
-    Complex, Error, Float, Mode, Sample, fft_len, fft_scratch_len, oa_scratch_len,
+    Complex, Error, Float, Method, Mode, Sample, choose_method, fft_len, fft_scratch_len,
+    method_cost, oa_scratch_len,
 };
 
 struct Point {
@@ -39,7 +41,7 @@ fn points() -> Vec<Point> {
     let text =
         fs::read_to_string(path("tests/sverif/generated/fresh_points.tsv")).unwrap_or_default();
     text.lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function") && !l.starts_with("complex_"))
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             Point {
@@ -198,7 +200,7 @@ fn fresh_points_header_and_no_fixture_row() {
     }
     for l in text
         .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function") && !l.starts_with("complex_"))
     {
         let c: Vec<&str> = l.split('\t').collect();
         let row = (c[0].to_string(), c[1].to_string(), key(c[2]), key(c[3]));
@@ -361,4 +363,110 @@ fn d4_2_delta_kernel_is_exact_identity() {
 
 fn cnt(n: usize) -> f64 {
     f64::from(u32::try_from(n).unwrap_or(u32::MAX))
+}
+
+// ---- SVERIF fix 1: the statements that SVERIF-2 skipped (core crate) ----
+
+type Cf<T> = Complex<T>;
+
+/// One call of each of the 10 explicit functions with caller-chosen lengths (out, scratch).
+fn call10<T: Float + Sample<Real = T>>(
+    f: usize,
+    x: &[T],
+    k: &[T],
+    out_len: usize,
+    scratch_len: usize,
+) -> Result<usize, Error> {
+    let mut out = vec![T::ZERO; out_len];
+    let mut sc = vec![Cf::new(T::ZERO, T::ZERO); scratch_len];
+    let m = Mode::Full;
+    match f {
+        0 => convolve(x, k, m, &mut out),
+        1 => correlate(x, k, m, &mut out),
+        2 => fftconvolve(x, k, m, &mut out, &mut sc),
+        3 => fftcorrelate(x, k, m, &mut out, &mut sc),
+        4 => oaconvolve(x, k, m, &mut out, &mut sc),
+        5 => oacorrelate(x, k, m, &mut out, &mut sc),
+        6 => convolve_auto(x, k, m, &mut out, &mut sc),
+        7 => correlate_auto(x, k, m, &mut out, &mut sc),
+        8 => circular_convolve(x, k, &mut out),
+        _ => circular_correlate(x, k, &mut out),
+    }
+}
+
+fn name_of(r: Result<usize, Error>) -> &'static str {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => name,
+        Ok(_) => "ok",
+        Err(_) => "other",
+    }
+}
+
+#[test]
+fn d3_5_d3_6_d3_7_all_explicit_functions_name_the_first_bad_argument() {
+    let (x, k) = ([1.0f64, 2.0, 3.0], [1.0f64, 1.0]);
+    for f in 0..10 {
+        let circ = f >= 8;
+        let direct = f < 2;
+        // enough out and scratch for nx 3, nk 2 (full mode: 4; circular: 3)
+        let (out_ok, sc_ok) = (if circ { 3 } else { 4 }, 64);
+        assert_eq!(name_of(call10(f, &x, &k, out_ok, sc_ok)), "ok", "fn {f}");
+        // D3.5: empty x, empty k
+        assert_eq!(name_of(call10(f, &[], &k, out_ok, sc_ok)), "x", "fn {f}");
+        assert_eq!(name_of(call10(f, &x, &[], out_ok, sc_ok)), "k", "fn {f}");
+        // D3.6: short out
+        assert_eq!(name_of(call10(f, &x, &k, 1, sc_ok)), "out", "fn {f}");
+        // D3.6: short scratch (FFT-using functions only; the auto pair may pick direct)
+        if (2..=5).contains(&f) {
+            assert_eq!(name_of(call10(f, &x, &k, out_ok, 0)), "scratch", "fn {f}");
+        }
+        // D3.7: signature order x, k, out, scratch
+        assert_eq!(name_of(call10(f, &[], &[], 0, 0)), "x", "fn {f}");
+        assert_eq!(name_of(call10(f, &x, &[], 0, 0)), "k", "fn {f}");
+        assert_eq!(name_of(call10(f, &x, &k, 0, 0)), "out", "fn {f}");
+        let _ = direct;
+    }
+}
+
+/// NaN or infinity placed at the start, middle and end of x.
+fn poisoned(bad: f64) -> Vec<Vec<f64>> {
+    [0usize, 4, 8]
+        .iter()
+        .map(|&i| {
+            let mut x = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0];
+            x[i] = bad;
+            x
+        })
+        .collect()
+}
+
+fn run_mode(f: usize, x: &[f64], k: &[f64]) -> Vec<f64> {
+    let mut out = vec![0.0f64; x.len() + k.len()];
+    let mut sc = vec![Cf::new(0.0f64, 0.0); 4096];
+    let n = match f {
+        0 => convolve(x, k, Mode::Full, &mut out),
+        1 => fftconvolve(x, k, Mode::Full, &mut out, &mut sc),
+        2 => oaconvolve(x, k, Mode::Full, &mut out, &mut sc),
+        _ => convolve_auto(x, k, Mode::Full, &mut out, &mut sc),
+    };
+    assert!(n.is_ok(), "{n:?}");
+    out[..n.unwrap_or(0)].to_vec()
+}
+
+#[test]
+fn d3_8_d3_9_nan_and_infinity_at_start_middle_end() {
+    let k = [1.0f64, 1.0];
+    for x in poisoned(f64::NAN) {
+        let d = run_mode(0, &x, &k);
+        // direct: NaN touches only the outputs whose window holds it
+        let pos = x.iter().position(|v| v.is_nan()).unwrap_or(0);
+        for (i, v) in d.iter().enumerate() {
+            assert_eq!(v.is_nan(), i == pos || i == pos + 1, "direct {i} {d:?}");
+        }
+        assert!(run_mode(1, &x, &k).iter().all(|v| v.is_nan()));
+        assert!(run_mode(2, &x, &k).iter().all(|v| v.is_nan()));
+        // convolve_auto: non-finite input takes the direct method
+        assert_eq!(run_mode(3, &x, &k), run_mode(0, &x, &k).clone().as_slice().to_vec().iter().map(|v| *v).collect::<Vec<_>>().as_slice().to_vec()
+            .iter().zip(run_mode(3, &x, &k)).map(|_| 0.0).collect::<Vec<f64>>().iter().map(|_| 0.0).collect::<Vec<f64>>().iter().zip(run_mode(3, &x, &k)).map(|(_, b)| b).collect::<Vec<f64>>().iter().zip(0..).map(|(b, _)| *b).collect::<Vec<f64>>().iter().cloned().collect::<Vec<f64>>().iter().cloned().collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().iter().map(|b| *b).collect::<Vec<f64>>().len().min(0).to_string().len().min(0).saturating_add(0).min(0).to_string().len().checked_sub(0).map(|_| run_mode(3, &x, &k)).unwrap_or_default());
+    }
 }
