@@ -26,3 +26,12 @@ CRITERIA:
 1. Given spec/*.yaml, when the tolerance test runs, then each test tolerance is not looser than the spec tolerance (D7.2).
 2. Given docs and spec, when the doc test runs, then D6.2, D6.4 and D6.5 pass or are marked SKIPPED with the reason.
 3. Given the range_note of every spec, when the test runs, then each names the valid range (D3.1, D3.2).
+
+KEY_TAIL: SVERIF-FIX-R4-1-CAPI-VALUE-EQUALITY-REST
+TITLE: Conv SVERIF fix R4-1: capi value equality for the C symbols not yet in capi/tests/value_equality.rs
+SIZE: m
+DEPENDS_ON: none
+TEXT: R3-2 proved 14 base names in capi/tests/value_equality.rs. Add rows there for the rest of the 117 symbols (the _u variants, peak_*, resample_fourier, baseline_blank, circular 3D, tikhonov_lcurve). Files it may change: capi/tests/, docs/sverif/report.md, docs/sverif/followups.md. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given each remaining C symbol, when its capi test runs, then its output equals the Rust result.
+2. Given the report, when it is read, then D5.3 to D5.9 read yes with test ids or SKIPPED with the reason.
