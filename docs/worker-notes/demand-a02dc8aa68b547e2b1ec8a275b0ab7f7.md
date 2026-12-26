@@ -1,0 +1,3 @@
+- start: fix ci.yml on-block, update test assertion in gate-prerequisites.mjs, CHANGELOG line; run focused tests
+- edited assertion in gate-prerequisites.mjs line ~423; running its node test
+- done: node test 90/90 pass; committing
