@@ -125,7 +125,6 @@ tests/sverif.rs: 13 tests, all pass in under 1 second; fresh points in tests/sve
 
 B: all checked functions are correct in their range; many statements lack a check (F1).
 
-SVERIF: B 2026-12-26 a159fcc544078ea2e19e6759e13070b132deed2f
 
 ### F1-2: binding replay coverage and extra families (CONV-SVERIF-FIX-2)
 
@@ -139,3 +138,18 @@ Method: a function counts as covered when its name occurs in a test file of the 
 - **Error variants:** `Error` has `InvalidInput` and `NoValue` (src/error.rs:16,23). The C API also has null_pointer, panic and unknown_error (capi/src/lib.rs, rm_conv_error_kind_name). NoValue occurs in no file of python/tests/ (0 files); in capi/tests 2 files, in go 22 files, in python/pyo3/tests 1 file. The C codes null_pointer, panic and unknown_error were not searched in the tests.
 
 Fresh-point tests added in this row (tests/sverif.rs, rows in tests/sverif/generated/fresh_families.tsv, made by `draw_families` in tools/sverif/fresh_points.py, mpmath 60 digits): `exact` (D2.14), `convolve_u`, `correlate_u` (D2.13), `peak_area`, `peak_area_u` (D2.12). Not done: resample, smoothing, baseline, volume, circular_2d, batch, axis, direct_fir, and the other `_u` variants. No test of this row is ignored; no function was found wrong.
+
+## Recheck 1 (CONV-SVERIF-4-RECHECK-1)
+
+Base: 9cdb023a28b5f0dee16e19a823aa31c0ec516381, with both fix rows merged (conflicts of tests/sverif.rs resolved by keeping both sides).
+
+- `cargo test --offline --test sverif` -> `test result: ok. 28 passed; 0 failed; 0 ignored`. No test is ignored, so no `#[ignore]` was left to remove; no statement was found wrong.
+- mpmath imports with `python3 -I -c 'import mpmath'`; the oracle modules ran again for the fresh rows (tests/sverif/generated/fresh_points.tsv, fresh_families.tsv).
+- Closed with evidence (tests above): F1 for D2.3, D2.4, D3.5 to D3.9, D3.16, D3.17, D4.1, D4.3, D4.4, D4.6, D4.9, D4.13, D2.10, D2.14 and the complex fresh points (complex_fresh_points_match_the_oracle_f64/_f32). Table rows for these read `yes`.
+- F1 still open (grade B): the rows still marked SKIPPED in the table have no test: D1.1 to D1.11, D1.13 to D1.16, D2.8, D2.9, D2.11, D3.1, D3.10, D3.12, D3.13, D3.18, D4.5, D4.8, D4.10 to D4.12, D6.2, D6.4 to D6.6, D7.1, D7.2, D7.4 to D7.6, and the parts of D2.12 and D2.13 for resample, smoothing, baseline, volume, circular_2d, batch, axis, direct_fir and the other `_u` functions.
+- F1-2 still open (grade B; Go `direct_fir` is grade C, form difference noted above): D5.1 to D5.10 not proved for the 117 C symbols and the Python names listed above. No ignored test exists for these: no code was found wrong, the checks are missing.
+- Not checkable in this run: `cargo public-api` is not installed (SKIPPED).
+
+Grade: B (open: F1, F1-2; nothing found wrong). Follow-ups: docs/sverif/followups.md.
+
+SVERIF: B 2026-12-26 9cdb023a28b5f0dee16e19a823aa31c0ec516381
