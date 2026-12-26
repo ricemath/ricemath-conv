@@ -391,8 +391,8 @@ fn nums(field: &str) -> Vec<f64> {
 }
 
 fn families(name: &str) -> Vec<Fam> {
-    let text = fs::read_to_string(path("tests/sverif/generated/fresh_families.tsv"))
-        .unwrap_or_default();
+    let text =
+        fs::read_to_string(path("tests/sverif/generated/fresh_families.tsv")).unwrap_or_default();
     text.lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
         .map(|l| {
@@ -412,7 +412,7 @@ fn families(name: &str) -> Vec<Fam> {
 }
 
 #[test]
-fn d2_12_exact_matches_the_integer_oracle() {
+fn d2_14_exact_matches_the_integer_oracle() {
     let rows = families("exact");
     assert!(rows.len() >= 5, "too few exact rows");
     for f in &rows {
@@ -424,7 +424,13 @@ fn d2_12_exact_matches_the_integer_oracle() {
             vec![0_u64; ricemath_conv::exact::exact_scratch_len(x.len(), k.len()).unwrap_or(0)];
         let n = ricemath_conv::exact::convolve_exact(&x, &k, &mut out, &mut scratch);
         assert_eq!(n, Ok(want.len()));
-        assert_eq!(&out[..want.len()], &want[..], "nx {} nk {}", x.len(), k.len());
+        assert_eq!(
+            &out[..want.len()],
+            &want[..],
+            "nx {} nk {}",
+            x.len(),
+            k.len()
+        );
     }
 }
 
@@ -446,8 +452,12 @@ fn u_check<T: Float + Sample<Real = T>>() {
             let n = x.len() + k.len() - 1;
             let mut out = vec![T::from_f64(0.0); n + 1];
             let mut std = vec![T::from_f64(0.0); n + 1];
-            let mut work = vec![T::from_f64(0.0); u_work_len(x.len(), k.len(), Mode::Full).unwrap_or(0)];
-            let sd = StdDevs { std_dev: &sx, std_dev_k: &sk };
+            let mut work =
+                vec![T::from_f64(0.0); u_work_len(x.len(), k.len(), Mode::Full).unwrap_or(0)];
+            let sd = StdDevs {
+                std_dev: &sx,
+                std_dev_k: &sk,
+            };
             let got = if name == "convolve_u" {
                 convolve_u(&x, &k, sd, Mode::Full, &mut out, &mut std, &mut work)
             } else {
@@ -471,17 +481,17 @@ fn u_check<T: Float + Sample<Real = T>>() {
 }
 
 #[test]
-fn d2_14_u_variants_equal_first_order_propagation_f64() {
+fn d2_13_u_variants_equal_first_order_propagation_f64() {
     u_check::<f64>();
 }
 
 #[test]
-fn d2_14_u_variants_equal_first_order_propagation_f32() {
+fn d2_13_u_variants_equal_first_order_propagation_f32() {
     u_check::<f32>();
 }
 
 #[test]
-fn d2_13_peak_area_and_peak_area_u_match_the_trapezoid_oracle() {
+fn d2_12_peak_area_and_peak_area_u_match_the_trapezoid_oracle() {
     use ricemath_conv::peaks::{peak_area, peak_area_u};
     for (name, count) in [("peak_area", 3), ("peak_area_u", 3)] {
         let rows = families(name);
@@ -498,7 +508,11 @@ fn d2_13_peak_area_and_peak_area_u_match_the_trapezoid_oracle() {
             } else {
                 let (a, s) = peak_area_u(&xs, &ys, &f.sx, lo, hi).unwrap_or((f64::NAN, f64::NAN));
                 assert!((a - want).abs() <= tol, "area {a} vs {want}");
-                assert!((s - f.os[0]).abs() <= 1e-13 * (f.os[0] + 1.0), "std {s} vs {}", f.os[0]);
+                assert!(
+                    (s - f.os[0]).abs() <= 1e-13 * (f.os[0] + 1.0),
+                    "std {s} vs {}",
+                    f.os[0]
+                );
             }
         }
     }
