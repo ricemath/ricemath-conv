@@ -67,28 +67,28 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 | D4.12 | yes | tests/sverif.rs d4_12_peak_area_of_a_constant_and_resolution_symmetry (3 constants, 3 intervals; 2 peak pairs, both orders equal) |
 | D4.13 | yes | tests/sverif.rs d4_13_conjugation_symmetry_for_complex_input (exact equality) |
 | D4.14 | yes | tests/sverif.rs d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic (two calls, same value); convolve_auto bits in d3_8_nan_at_start_middle_end |
-| D5.1 | SKIPPED | not checked in this run (F1) |
-| D5.2 | SKIPPED | not checked in this run (F1) |
-| D5.3 | SKIPPED | not checked in this run (F1) |
-| D5.4 | SKIPPED | not checked in this run (F1) |
-| D5.5 | SKIPPED | not checked in this run (F1) |
-| D5.6 | SKIPPED | not checked in this run (F1) |
-| D5.7 | SKIPPED | not checked in this run (F1) |
-| D5.8 | SKIPPED | not checked in this run (F1) |
-| D5.9 | SKIPPED | not checked in this run (F1) |
-| D5.10 | SKIPPED | not checked in this run (F1) |
+| D5.1 | yes | `cargo test --offline --test sverif -- d5_ d7_ d6_` -> `test result: ok. 8 passed; 0 failed` (d5_1_header_declares_183_symbols_and_six_error_kinds_and_each_is_defined_in_capi, d5_1_every_f64_symbol_has_an_f32_twin_or_is_type_free): name level only, 183 header symbols each in capi/src/lib.rs |
+| D5.2 | yes | `cargo test --offline --test sverif -- d5_ d7_ d6_` -> `test result: ok. 8 passed; 0 failed` (d5_2_capi_maps_each_error_variant_to_its_code): source level; values of the NULL and bad-length calls are in capi/tests |
+| D5.3 | SKIPPED | value equality of the 117 C symbols and the Python names of F1-2 to the Rust result is not proved: the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the symbols; needs a capi/tests row and a built binding, not run here |
+| D5.4 | SKIPPED | value equality of the 117 C symbols and the Python names of F1-2 to the Rust result is not proved: the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the symbols; needs a capi/tests row and a built binding, not run here |
+| D5.5 | SKIPPED | value equality of the 117 C symbols and the Python names of F1-2 to the Rust result is not proved: the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the symbols; needs a capi/tests row and a built binding, not run here |
+| D5.6 | SKIPPED | value equality of the 117 C symbols and the Python names of F1-2 to the Rust result is not proved: the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the symbols; needs a capi/tests row and a built binding, not run here |
+| D5.7 | SKIPPED | value equality of the 117 C symbols and the Python names of F1-2 to the Rust result is not proved: the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the symbols; needs a capi/tests row and a built binding, not run here |
+| D5.8 | SKIPPED | value equality of the 117 C symbols and the Python names of F1-2 to the Rust result is not proved: the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the symbols; needs a capi/tests row and a built binding, not run here |
+| D5.9 | SKIPPED | value equality of the 117 C symbols and the Python names of F1-2 to the Rust result is not proved: the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the symbols; needs a capi/tests row and a built binding, not run here |
+| D5.10 | yes | `cargo test --offline --test sverif -- d5_ d7_ d6_` -> `test result: ok. 8 passed; 0 failed` (d5_10_plan_md_line_about_later_bindings_is_a_doc_finding_not_a_code_finding): doc finding only |
 | D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --no-deps` -> Finished, no error |
-| D6.2 | SKIPPED | not checked in this run (F1) |
+| D6.2 | SKIPPED | needs a script over docs or spec; no such script exists in the repository and it was not written in this row (tests only), so no command output |
 | D6.3 | yes | `cargo test --offline --doc` -> 81 passed; 0 failed |
-| D6.4 | SKIPPED | not checked in this run (F1) |
-| D6.5 | SKIPPED | not checked in this run (F1) |
-| D6.6 | SKIPPED | not checked in this run (F1) |
-| D7.1 | SKIPPED | not checked in this run (F1) |
-| D7.2 | SKIPPED | not checked in this run (F1) |
+| D6.4 | SKIPPED | needs a script over docs or spec; no such script exists in the repository and it was not written in this row (tests only), so no command output |
+| D6.5 | SKIPPED | needs a script over docs or spec; no such script exists in the repository and it was not written in this row (tests only), so no command output |
+| D6.6 | yes | `cargo test --offline --test sverif -- d6_6 d7_6` -> `test d6_6_docs_state_the_non_finite_rules ... ok` (README.md and docs/methods/fftconv.md) |
+| D7.1 | SKIPPED | partly: `sha256sum tests/fixtures/{values,values_f32,exact}.tsv` -> each hash equals its line in tests/fixtures/MANIFEST (test d7_1_fixture_files_match_the_manifest_hashes lists the files); regenerating with tools/oracle/gen_fixtures.py into a temporary folder and diffing was not run (needs mpmath and time) |
+| D7.2 | SKIPPED | needs a comparison of every test tolerance with the spec tolerance field; no script, not run |
 | D7.3 | yes | `grep -rn 'allow(' src tests capi wasm` -> only a string in tests/lint_standard.rs:20; every `#[ignore` has a reason |
-| D7.4 | SKIPPED | not checked in this run (F1) |
-| D7.5 | SKIPPED | not checked in this run (F1) |
-| D7.6 | SKIPPED | not checked in this run (F1) |
+| D7.4 | SKIPPED | needs a read of the test list per family; not done |
+| D7.5 | yes | `cargo test --offline --test replay_guard` -> `test result: ok. 9 passed; 0 failed` (should_panic tests reject a scaled fixture value); d7_5_replay_guard_test_file_has_rejecting_tests |
+| D7.6 | yes | same command -> `test d7_6_every_test_file_named_in_a_spec_validation_field_exists ... ok` |
 
 ## Fix 1 (F1, core crate)
 
@@ -153,3 +153,8 @@ Base: 9cdb023a28b5f0dee16e19a823aa31c0ec516381, with both fix rows merged (confl
 Grade: B (open: F1, F1-2; nothing found wrong). Follow-ups: docs/sverif/followups.md.
 
 SVERIF: B 2026-12-26 9cdb023a28b5f0dee16e19a823aa31c0ec516381
+
+
+## Fix R2-3 (CONV-SVERIF-FIX-R2-3-BINDING-REPLAY-GAPS)
+
+Tests added to tests/sverif.rs: d5_1 (2), d5_2, d5_10, d7_1, d7_5. D5.3 to D5.9 stay SKIPPED (reason in the rows): the value equality of the C symbols and Python names to the Rust result needs capi/tests rows. D6.2, D6.4, D6.5, D7.1 (regeneration), D7.2 and D7.4 stay SKIPPED with the reason in each row. No code was found wrong.
