@@ -498,7 +498,7 @@ pub fn baseline_asls<T: Float>(
     at_least("corrected", corrected.len(), n)?;
     let need = baseline_asls_work_len(n)?;
     at_least("work", work.len(), need)?;
-    // Cut the work slice to the needed length: a longer slice would make the last part `zp` longer than n.
+    // Cut the work slice to the needed length, so that the last part `zp` has length n.
     let (work, _) = work.split_at_mut(need);
     let pw = p.to_f64();
     let limit = tol.to_f64() * y.iter().fold(0.0_f64, |m, v| m.max(fabs(v.to_f64())));
