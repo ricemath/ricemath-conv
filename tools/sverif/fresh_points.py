@@ -29,7 +29,9 @@ def parse() -> argparse.Namespace:
     """Read the command line."""
     p = argparse.ArgumentParser()
     p.add_argument("--upstream-src", default=None)
-    p.add_argument("--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv"))
+    p.add_argument(
+        "--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv")
+    )
     return p.parse_args()
 
 
@@ -125,14 +127,27 @@ def flat(v: list) -> list:
 def draw_complex(rnd: random.Random) -> list:
     """Complex rows for the six functions; function name is prefixed with complex_."""
     lens = [(1, 1), (2, 3), (5, 5), (7, 4), (31, 9), (32, 33), (64, 3)]
-    fns = ["convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate"]
+    fns = [
+        "convolve",
+        "correlate",
+        "fftconvolve",
+        "fftcorrelate",
+        "oaconvolve",
+        "oacorrelate",
+    ]
     out = []
     for fn in fns:
         for mode in ("full", "same", "valid"):
             picks = [p for p in lens if mode != "valid" or p[1] <= p[0]]
             for nx, nk in rnd.sample(picks, 3):
-                x = [(exact32(rnd.uniform(-1, 1)), exact32(rnd.uniform(-1, 1))) for _ in range(nx)]
-                k = [(exact32(rnd.uniform(-1, 1)), exact32(rnd.uniform(-1, 1))) for _ in range(nk)]
+                x = [
+                    (exact32(rnd.uniform(-1, 1)), exact32(rnd.uniform(-1, 1)))
+                    for _ in range(nx)
+                ]
+                k = [
+                    (exact32(rnd.uniform(-1, 1)), exact32(rnd.uniform(-1, 1)))
+                    for _ in range(nk)
+                ]
                 o = oracle_complex(fn, mode, x, k, mpmath)
                 out.append((f"complex_{fn}", mode, flat(x), flat(k), o, None))
     return out
@@ -145,7 +160,9 @@ def wiener_oracle(y: list, k: list, snr: float, mp: types.ModuleType) -> list:
 
     def dft(v: list, sign: int) -> list:
         return [
-            sum(mp.mpf(v[t]) * mp.expjpi(sign * mp.mpf(2) * f * t / n) for t in range(n))
+            sum(
+                mp.mpf(v[t]) * mp.expjpi(sign * mp.mpf(2) * f * t / n) for t in range(n)
+            )
             for f in range(n)
         ]
 
@@ -162,10 +179,25 @@ def wiener_oracle(y: list, k: list, snr: float, mp: types.ModuleType) -> list:
 def draw_wiener(rnd: random.Random) -> list:
     """Rows wiener_deconvolve: the mode column holds snr; x is y; o is the oracle."""
     out = []
-    for n, nk, snr in ((1, 1, 4.0), (2, 2, 0.5), (8, 3, 100.0), (16, 5, 1000.0), (32, 32, 8.0)):
+    for n, nk, snr in (
+        (1, 1, 4.0),
+        (2, 2, 0.5),
+        (8, 3, 100.0),
+        (16, 5, 1000.0),
+        (32, 32, 8.0),
+    ):
         y = [exact32(rnd.uniform(-1, 1)) for _ in range(n)]
         k = [exact32(rnd.uniform(-1, 1)) for _ in range(nk)]
-        out.append(("wiener_deconvolve", repr(snr), y, k, wiener_oracle(y, k, snr, mpmath), None))
+        out.append(
+            (
+                "wiener_deconvolve",
+                repr(snr),
+                y,
+                k,
+                wiener_oracle(y, k, snr, mpmath),
+                None,
+            )
+        )
     return out
 
 
@@ -240,7 +272,14 @@ def draw_rows(rnd: random.Random) -> list:
         (128, 129),
         (257, 33),
     ]
-    fns = ["convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate"]
+    fns = [
+        "convolve",
+        "correlate",
+        "fftconvolve",
+        "fftcorrelate",
+        "oaconvolve",
+        "oacorrelate",
+    ]
     rows = []
     for fn in fns:
         for mode in ("full", "same", "valid"):
@@ -248,7 +287,9 @@ def draw_rows(rnd: random.Random) -> list:
             for nx, nk in rnd.sample(picks, min(5, len(picks))):
                 rows.append((fn, mode, nx, nk))
     for n, nk in ((1, 1), (6, 6), (7, 3), (16, 16), (17, 5), (33, 33)):
-        rows.extend((("circular_convolve", "-", n, nk), ("circular_correlate", "-", n, nk)))
+        rows.extend(
+            (("circular_convolve", "-", n, nk), ("circular_correlate", "-", n, nk))
+        )
     return rows
 
 
@@ -277,7 +318,9 @@ def draw(np: object, sig: object) -> list:
 def write(path: str, out: list, up_ver: str) -> None:
     """Write the tsv file."""
     date = dt.datetime.now(tz=dt.UTC).date().isoformat()
-    head = f"# generator: tools/sverif/fresh_points.py {date} mpmath {mpmath.__version__}"
+    head = (
+        f"# generator: tools/sverif/fresh_points.py {date} mpmath {mpmath.__version__}"
+    )
     cols = (
         "# columns: function, mode, x, k (exact in f32 and f64), "
         "o (oracle, 17 significant digits), u (scipy or numpy.fft value, or -)\n"
@@ -287,7 +330,9 @@ def write(path: str, out: list, up_ver: str) -> None:
         f.write(cols)
         f.write("function\tmode\tx\tk\to\tu\n")
         for fn, mode, x, k, o, u in out:
-            ov = ",".join(str(mpmath.nstr(v, 17, min_fixed=-1000, max_fixed=1000)) for v in o)
+            ov = ",".join(
+                str(mpmath.nstr(v, 17, min_fixed=-1000, max_fixed=1000)) for v in o
+            )
             uv = "-" if u is None else ",".join(repr(float(v)) for v in u)
             xs = ",".join(fmt(v) for v in x)
             ks = ",".join(fmt(v) for v in k)
@@ -346,7 +391,10 @@ def _peak_rows(rnd: random.Random, n: int) -> list:
         w[i + 1] += h
     area = sum(w[i] * y[i] for i in range(n))
     sd = mp.sqrt(sum((w[i] * sy[i]) ** 2 for i in range(n)))
-    return [("peak_area", xs, y, [], [], [area], []), ("peak_area_u", xs, y, sy, [], [area], [sd])]
+    return [
+        ("peak_area", xs, y, [], [], [area], []),
+        ("peak_area_u", xs, y, sy, [], [area], [sd]),
+    ]
 
 
 def draw_families() -> list:
@@ -358,7 +406,9 @@ def draw_families() -> list:
     rnd = importlib.import_module("random").Random(20261227)
     rows = _exact_rows(rnd)
     for fn in ("convolve_u", "correlate_u"):
-        rows.extend(_conv_u_row(rnd, fn, nx, nk) for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6)))
+        rows.extend(
+            _conv_u_row(rnd, fn, nx, nk) for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6))
+        )
     for n in (3, 6, 11):
         rows.extend(_peak_rows(rnd, n))
     return rows
