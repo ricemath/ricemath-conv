@@ -133,7 +133,7 @@ def draw_rows(rnd):
             picks = [p for p in lens if mode != "valid" or p[1] <= p[0]]
             for nx, nk in rnd.sample(picks, min(5, len(picks))):
                 rows.append((fn, mode, nx, nk))
-    for n, nk in [(1, 1), (6, 6), (7, 3), (16, 16), (17, 5), (33, 33)]:
+    for n, nk in ((1, 1), (6, 6), (7, 3), (16, 16), (17, 5), (33, 33)):
         rows.append(("circular_convolve", "-", n, nk))
         rows.append(("circular_correlate", "-", n, nk))
     return rows
