@@ -283,7 +283,7 @@ def draw_families() -> list:
     Columns: function, x, k, sx, sk, o, os. `o` is the oracle value at 60 digits and `os` the
     propagated standard deviation of docs/methods/uncertainty.md.
     """
-    rnd = random.Random(20261227)
+    rnd = importlib.import_module("random").Random(20261227)
     rows = _exact_rows(rnd)
     for fn in ("convolve_u", "correlate_u"):
         rows.extend(_conv_u_row(rnd, fn, nx, nk) for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6)))
@@ -294,18 +294,27 @@ def draw_families() -> list:
 
 def write_families(path: str, rows: list) -> None:
     """Write the family rows."""
+
     def cell(v: list) -> str:
         if not v:
             return "-"
         return ",".join(
-            str(mpmath.nstr(a, 17, min_fixed=-1000, max_fixed=1000)) if not isinstance(a, int)
+            str(mpmath.nstr(a, 17, min_fixed=-1000, max_fixed=1000))
+            if not isinstance(a, int)
             else str(a)
             for a in v
         )
 
     with Path(path).open("w") as f:
-        f.write("# generator: tools/sverif/fresh_points.py (draw_families), mpmath " + mpmath.__version__ + "\n")
-        f.write("# columns: function, x, k (peak_*: x grid, y), sx, sk, o (oracle), os (first-order std)\n")
+        f.write(
+            "# generator: tools/sverif/fresh_points.py (draw_families), mpmath "
+            + mpmath.__version__
+            + "\n"
+        )
+        f.write(
+            "# columns: function, x, k (peak_*: x grid, y), sx, sk, o (oracle),"
+            " os (first-order std)\n"
+        )
         f.write("function\tx\tk\tsx\tsk\to\tos\n")
         f.writelines("\t".join([r[0], *(cell(c) for c in r[1:])]) + "\n" for r in rows)
     print(f"wrote {len(rows)} family rows")
