@@ -864,6 +864,181 @@ fn d2_13_u_variants_equal_first_order_propagation_f32() {
     u_check::<f32>();
 }
 
+/// One real `_u` call of the FFT, overlap-add and circular families on fresh rows (full mode).
+fn u_family_check<T: Float + Sample<Real = T>>(name: &str) {
+    use ricemath_conv::uncertainty::{
+        StdDevs, circular_convolve_u, circular_correlate_u, fftconvolve_u, fftcorrelate_u,
+        oaconvolve_u, oacorrelate_u, u_work_len,
+    };
+    let eps = T::EPSILON.to_f64();
+    let rows = families(name);
+    assert!(rows.len() >= 4, "too few {name} rows");
+    let z = T::from_f64(0.0);
+    let cv = |v: &[String]| -> Vec<T> {
+        v.iter()
+            .map(|a| T::from_f64(a.parse::<f64>().unwrap_or(f64::NAN)))
+            .collect()
+    };
+    for f in &rows {
+        let (x, k) = (cv(&f.x), cv(&f.k));
+        let sx: Vec<T> = f.sx.iter().map(|&v| T::from_f64(v)).collect();
+        let sk: Vec<T> = f.sk.iter().map(|&v| T::from_f64(v)).collect();
+        let circ = name.starts_with("circular");
+        let n = if circ { x.len() } else { x.len() + k.len() - 1 };
+        let mut out = vec![z; n + 1];
+        let mut std = vec![z; n + 1];
+        let wl = if circ {
+            3 * x.len() + 2 * k.len()
+        } else {
+            u_work_len(x.len(), k.len(), Mode::Full).unwrap_or(0)
+        };
+        let mut work = vec![z; wl];
+        let sc_len = fft_scratch_len(x.len(), k.len())
+            .unwrap_or(0)
+            .max(oa_scratch_len(x.len(), k.len()).unwrap_or(0));
+        let mut sc = vec![Cf::new(z, z); sc_len];
+        let sd = StdDevs {
+            std_dev: &sx,
+            std_dev_k: &sk,
+        };
+        let m = Mode::Full;
+        let got = match name {
+            "fftconvolve_u" => fftconvolve_u(&x, &k, sd, m, &mut out, &mut std, &mut work, &mut sc),
+            "fftcorrelate_u" => {
+                fftcorrelate_u(&x, &k, sd, m, &mut out, &mut std, &mut work, &mut sc)
+            }
+            "oaconvolve_u" => oaconvolve_u(&x, &k, sd, m, &mut out, &mut std, &mut work, &mut sc),
+            "oacorrelate_u" => oacorrelate_u(&x, &k, sd, m, &mut out, &mut std, &mut work, &mut sc),
+            "circular_convolve_u" => circular_convolve_u(&x, &k, sd, &mut out, &mut std, &mut work),
+            _ => circular_correlate_u(&x, &k, sd, &mut out, &mut std, &mut work),
+        };
+        assert_eq!(got, Ok(n), "{name}");
+        let scale: f64 = f.os.iter().fold(0.0, |a, b| a.max(*b));
+        let vscale: f64 =
+            f.o.iter()
+                .map(|v| v.parse::<f64>().unwrap_or(f64::NAN).abs())
+                .fold(0.0, f64::max);
+        // FFT rounding is relative to the norm of the whole output, not of each element.
+        let bound = 256.0 * eps * (vscale + scale) + 1e-30;
+        for i in 0..n {
+            let want: f64 = f.o[i].parse().unwrap_or(f64::NAN);
+            assert!((out[i].to_f64() - want).abs() <= bound, "{name} value {i}");
+            assert!(
+                (std[i].to_f64() - f.os[i]).abs() <= bound,
+                "{name} std {i}: {} vs first-order {}",
+                std[i].to_f64(),
+                f.os[i]
+            );
+        }
+    }
+}
+
+#[test]
+fn d2_13_fft_oa_and_circular_u_variants_equal_first_order_propagation_f64() {
+    for name in [
+        "fftconvolve_u",
+        "fftcorrelate_u",
+        "oaconvolve_u",
+        "oacorrelate_u",
+        "circular_convolve_u",
+        "circular_correlate_u",
+    ] {
+        u_family_check::<f64>(name);
+    }
+}
+
+#[test]
+fn d2_13_fft_oa_and_circular_u_variants_equal_first_order_propagation_f32() {
+    for name in [
+        "fftconvolve_u",
+        "fftcorrelate_u",
+        "oaconvolve_u",
+        "oacorrelate_u",
+        "circular_convolve_u",
+        "circular_correlate_u",
+    ] {
+        u_family_check::<f32>(name);
+    }
+}
+
+/// Fresh-point checks of `circular_convolve_2d`, `direct_fir` and `baseline_blank_u` (D2.12, D2.13).
+fn more_families_check<T: Float + Sample<Real = T>>() {
+    use ricemath_conv::baseline::baseline_blank_u;
+    use ricemath_conv::circular::circular_convolve_2d;
+    use ricemath_conv::stream::direct_fir;
+    let eps = T::EPSILON.to_f64();
+    let z = T::from_f64(0.0);
+    let cv = |v: &[String]| -> Vec<T> {
+        v.iter()
+            .map(|a| T::from_f64(a.parse::<f64>().unwrap_or(f64::NAN)))
+            .collect()
+    };
+    let sv = |v: &[f64]| -> Vec<T> { v.iter().map(|&a| T::from_f64(a)).collect() };
+    let big = |o: &[String]| -> f64 {
+        o.iter()
+            .map(|v| v.parse::<f64>().unwrap_or(0.0).abs())
+            .fold(0.0, f64::max)
+    };
+    let close = |got: T, want: &str, scale: f64, what: &str| {
+        let w: f64 = want.parse().unwrap_or(f64::NAN);
+        assert!(
+            (got.to_f64() - w).abs() <= 64.0 * eps * (scale + 1.0),
+            "{what}: {} vs {w}",
+            got.to_f64()
+        );
+    };
+    let rows = families("circular_convolve_2d");
+    assert!(rows.len() >= 4, "too few circular_2d rows");
+    for f in &rows {
+        let (x, k) = (cv(&f.x), cv(&f.k));
+        let dim = |v: f64| -> usize { format!("{v:.0}").parse().unwrap_or(0) };
+        let (r, kr) = (dim(f.sx[0]), dim(f.sx[1]));
+        let mut out = vec![z; x.len()];
+        assert_eq!(circular_convolve_2d(&x, r, &k, kr, &mut out), Ok(x.len()));
+        for (i, w) in f.o.iter().enumerate() {
+            close(out[i], w, big(&f.o), "circular_2d");
+        }
+    }
+    let rows = families("direct_fir");
+    assert!(rows.len() >= 4, "too few direct_fir rows");
+    for f in &rows {
+        let (x, k) = (cv(&f.x), cv(&f.k));
+        let n = x.len() + k.len() - 1;
+        let mut out = vec![z; n];
+        let mut hist = vec![z; k.len() - 1];
+        assert_eq!(direct_fir(&x, &k, &mut out, &mut hist), Ok(n));
+        for (i, w) in f.o.iter().enumerate() {
+            close(out[i], w, big(&f.o), "direct_fir");
+        }
+    }
+    let rows = families("baseline_blank_u");
+    assert!(rows.len() >= 4, "too few baseline_blank_u rows");
+    for f in &rows {
+        let n = f.x.len();
+        let y = cv(&f.x);
+        let kk = cv(&f.k);
+        let (blank, scale) = (&kk[..n], kk[n]);
+        let (sy, sb) = (sv(&f.sx), sv(&f.sk));
+        let (mut b, mut c, mut s) = (vec![z; n], vec![z; n], vec![z; n]);
+        let got = baseline_blank_u(&y, blank, scale, &sy, &sb, &mut b, &mut c, &mut s);
+        assert_eq!(got, Ok(n));
+        for i in 0..n {
+            close(c[i], &f.o[i], big(&f.o), "blank value");
+            close(s[i], &format!("{}", f.os[i]), f.os[i], "blank std");
+        }
+    }
+}
+
+#[test]
+fn d2_13_circular_2d_direct_fir_and_baseline_blank_u_match_oracle_f64() {
+    more_families_check::<f64>();
+}
+
+#[test]
+fn d2_13_circular_2d_direct_fir_and_baseline_blank_u_match_oracle_f32() {
+    more_families_check::<f32>();
+}
+
 #[test]
 fn d2_12_peak_area_and_peak_area_u_match_the_trapezoid_oracle() {
     use ricemath_conv::peaks::{peak_area, peak_area_u};

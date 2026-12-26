@@ -26,6 +26,9 @@ CRITERIA:
 1. Given a C symbol or Python name of the report list, when its check runs, then the result equals the Rust result and the report marks it yes.
 2. Given D6 and D7 statements, when the report is read, then each has a command and its output or SKIPPED with the reason.
 
+- Fresh points still missing (D2.12, D2.13): resample, smoothing, baseline (except baseline_blank_u, now checked), volume, batch, axis, and the `_u` functions savgol_filter_u, gaussian_filter_1d_u, convolve_3d_u, tikhonov_lcurve_u, wiener_*_u, tikhonov_gcv_u, upfirdn_u, resample_*_u, peak_*_u other than peak_area_u. Each needs its own oracle in draw_families.
+- Done in R2-2 (second run): circular_convolve_2d, direct_fir and baseline_blank_u have fresh rows in draw_families and tests d2_13_circular_2d_direct_fir_and_baseline_blank_u_match_oracle_f64/_f32.
+
 KEY_TAIL: SVERIF-FIX-R2-4-D1-11-D1-13-D1-15-D3-1-REST
 TITLE: Conv SVERIF fix R2-4: finish D1.11, D1.13, D1.15 and D3.1
 SIZE: m

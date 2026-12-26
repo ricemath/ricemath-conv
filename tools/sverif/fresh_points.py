@@ -361,8 +361,9 @@ def _conv_u_row(rnd: random.Random, fn: str, nx: int, nk: int) -> tuple:
     k = [exact32(rnd.uniform(-1, 1)) for _ in range(nk)]
     sx = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(nx)]
     sk = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(nk)]
-    kk = k if fn == "convolve_u" else list(reversed(k))
-    ks = sk if fn == "convolve_u" else list(reversed(sk))
+    conv = "convolve" in fn
+    kk = k if conv else list(reversed(k))
+    ks = sk if conv else list(reversed(sk))
     val = [mp.mpf(0)] * (nx + nk - 1)
     var = [mp.mpf(0)] * (nx + nk - 1)
     for i in range(nx):
@@ -372,6 +373,27 @@ def _conv_u_row(rnd: random.Random, fn: str, nx: int, nk: int) -> tuple:
                 (mp.mpf(sx[i]) * kk[j]) ** 2
                 + (mp.mpf(x[i]) * ks[j]) ** 2
                 + (mp.mpf(sx[i]) * ks[j]) ** 2
+            )
+    return (fn, x, k, sx, sk, val, [mp.sqrt(v) for v in var])
+
+
+def _circ_u_row(rnd: random.Random, fn: str, n: int, nk: int) -> tuple:
+    """One circular_convolve_u or circular_correlate_u row (kernel no longer than the signal)."""
+    mp = mpmath
+    x = [exact32(rnd.uniform(-2, 2)) for _ in range(n)]
+    k = [exact32(rnd.uniform(-1, 1)) for _ in range(nk)]
+    sx = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(n)]
+    sk = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(nk)]
+    val = [mp.mpf(0)] * n
+    var = [mp.mpf(0)] * n
+    for m in range(n):
+        for j in range(nk):
+            i = (m - j) % n if fn == "circular_convolve_u" else (m + j) % n
+            val[m] += mp.mpf(x[i]) * k[j]
+            var[m] += (
+                (mp.mpf(sx[i]) * k[j]) ** 2
+                + (mp.mpf(x[i]) * sk[j]) ** 2
+                + (mp.mpf(sx[i]) * sk[j]) ** 2
             )
     return (fn, x, k, sx, sk, val, [mp.sqrt(v) for v in var])
 
@@ -397,6 +419,46 @@ def _peak_rows(rnd: random.Random, n: int) -> list:
     ]
 
 
+def _circ2d_row(rnd: random.Random, rows: int, cols: int, kr: int, kc: int) -> tuple:
+    """One circular_convolve_2d row; sx holds [rows, k_rows], k is the row-major kernel."""
+    mp = mpmath
+    x = [exact32(rnd.uniform(-2, 2)) for _ in range(rows * cols)]
+    k = [exact32(rnd.uniform(-1, 1)) for _ in range(kr * kc)]
+    val = [mp.mpf(0)] * (rows * cols)
+    for r in range(rows):
+        for c in range(cols):
+            for i in range(kr):
+                for j in range(kc):
+                    src = ((r - i) % rows) * cols + (c - j) % cols
+                    val[r * cols + c] += mp.mpf(x[src]) * k[i * kc + j]
+    return ("circular_convolve_2d", x, k, [rows, kr], [], val, [])
+
+
+def _fir_row(rnd: random.Random, nx: int, nk: int) -> tuple:
+    """One direct_fir row: the full linear convolution at 60 digits."""
+    mp = mpmath
+    x = [exact32(rnd.uniform(-2, 2)) for _ in range(nx)]
+    k = [exact32(rnd.uniform(-1, 1)) for _ in range(nk)]
+    val = [mp.mpf(0)] * (nx + nk - 1)
+    for i in range(nx):
+        for j in range(nk):
+            val[i + j] += mp.mpf(x[i]) * k[j]
+    return ("direct_fir", x, k, [], [], val, [])
+
+
+def _blank_row(rnd: random.Random, n: int) -> tuple:
+    """One baseline_blank_u row; the last entry of k is the scale, k[:n] the blank."""
+    mp = mpmath
+    y = [exact32(rnd.uniform(-2, 2)) for _ in range(n)]
+    blank = [exact32(rnd.uniform(-1, 1)) for _ in range(n)]
+    scale = exact32(rnd.uniform(0.5, 2))
+    sy = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(n)]
+    sb = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(n)]
+    val = [mp.mpf(y[i]) - mp.mpf(scale) * blank[i] for i in range(n)]
+    sd = [mp.sqrt(mp.mpf(sy[i]) ** 2 + (mp.mpf(scale) * sb[i]) ** 2) for i in range(n)]
+    return ("baseline_blank_u", y, [*blank, scale], sy, sb, val, sd)
+
+
 def draw_families() -> list:
     """Rows for exact, convolve_u, correlate_u, peak_area and peak_area_u (full range).
 
@@ -409,8 +471,23 @@ def draw_families() -> list:
         rows.extend(
             _conv_u_row(rnd, fn, nx, nk) for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6))
         )
+    for fn in ("fftconvolve_u", "fftcorrelate_u", "oaconvolve_u", "oacorrelate_u"):
+        rows.extend(
+            _conv_u_row(rnd, fn, nx, nk)
+            for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6), (40, 9))
+        )
+    for fn in ("circular_convolve_u", "circular_correlate_u"):
+        rows.extend(
+            _circ_u_row(rnd, fn, n, nk) for n, nk in ((4, 2), (7, 7), (8, 3), (13, 5))
+        )
     for n in (3, 6, 11):
         rows.extend(_peak_rows(rnd, n))
+    rows.extend(
+        _circ2d_row(rnd, *d)
+        for d in ((2, 3, 1, 2), (3, 4, 2, 2), (4, 4, 3, 3), (5, 2, 2, 1))
+    )
+    rows.extend(_fir_row(rnd, nx, nk) for nx, nk in ((1, 1), (5, 3), (12, 4), (30, 9)))
+    rows.extend(_blank_row(rnd, n) for n in (1, 4, 9, 16))
     return rows
 
 
