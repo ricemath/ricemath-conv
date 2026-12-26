@@ -14,6 +14,7 @@ import argparse
 import contextlib
 import datetime as dt
 import importlib
+import itertools
 import random
 import sys
 import types
@@ -102,8 +103,8 @@ def oracle(fn: str, mode: str, x: list, k: list, mp: types.ModuleType) -> list:
 
 def oracle_complex(fn: str, mode: str, x: list, k: list, mp: types.ModuleType) -> list:
     """Exact complex output at 60 digits; x and k are lists of (re, im); result is re, im pairs."""
-    cx = [mp.mpc(a, b) for a, b in x]
-    ck = [mp.mpc(a, b) for a, b in k]
+    cx = list(itertools.starmap(mp.mpc, x))
+    ck = list(itertools.starmap(mp.mpc, k))
     kk = ck if fn.endswith("convolve") else [v.conjugate() for v in reversed(ck)]
     full = [mp.mpc(0)] * (len(cx) + len(kk) - 1)
     for i, a in enumerate(cx):
@@ -118,7 +119,7 @@ def oracle_complex(fn: str, mode: str, x: list, k: list, mp: types.ModuleType) -
 
 def flat(v: list) -> list:
     """Interleave (re, im) pairs."""
-    return [c for pair in v for c in pair]
+    return list(itertools.chain.from_iterable(v))
 
 
 def draw_complex(rnd: random.Random) -> list:
