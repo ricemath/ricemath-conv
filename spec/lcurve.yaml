@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: lcurve
+module: lcurve
+status: implemented
+row: CONV-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+functions: [tikhonov_lcurve, tikhonov_lcurve_u]
+signatures: |
+  pub fn tikhonov_lcurve<S: Sample>(y: &[S], k: &[S], out: &mut [S], scratch: &mut [Complex<S::Real>]) -> Result<S::Real, Error>
+  pub fn tikhonov_lcurve_u<S: Sample<Real = S> + Float>(y: &[S], k: &[S], std_dev: &[S], out: &mut [S], out_std: &mut [S], work: &mut [S], scratch: &mut [Complex<S>]) -> Result<S, Error>
+summary: "Tikhonov deconvolution with the strength lambda at the corner (largest curvature) of the L-curve (ln rho, ln eta), and its output uncertainty for that fixed strength"
+fixture: none
+formula: "X = conj(K) Y / (|K|^2 + lambda); rho^2 = sum |Y|^2 (lambda / (|K|^2 + lambda))^2; eta^2 = sum |Y|^2 |K|^2 / (|K|^2 + lambda)^2; lambda at the largest curvature of (ln rho, ln eta) by t = ln lambda on a grid, refined by a parabola"
+range_note: "y a power of two in length as for wiener_deconvolve; k not empty; no corner is an error named y; no fixture file: the reference is a naive DFT and the closed-form curvature written in the test"
+citations:
+  - source: "L-curve choice of the regularization strength (Hansen, textbook on discrete inverse problems); written from the formula; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "no fixture rows: a naive DFT and a closed-form curvature written in the test file"
+    test: tests/lcurve.rs
+  - route: X
+    what: "no independent library route is used"
+    test: tests/lcurve.rs
+  - route: P
+    what: "the chosen strength agrees with the corner of the closed-form curvature; a curve with no corner is an error; the uncertainty forms are checked"
+    test: tests/lcurve.rs
+types: [f32, f64, complex32, complex64]

@@ -1,9 +1,9 @@
 //! Smoothing: Savitzky-Golay coefficients and filter, and Gaussian filters in 1, 2 and 3
 //! dimensions.
 //!
-//! Status: implemented. Row `CONV-SMOOTHING-FILTERS-RS` provides this module, `tests/smoothing.rs`
-//! and `spec/smoothing.yaml`. The equations come from the definitions below; no paper and no other
-//! library were read (`read: none`, `locator: missing`).
+//! The specification is in `spec/smoothing.yaml` and the tests are in `tests/smoothing.rs`. The
+//! equations come from the definitions below; no paper and no other library were read (`read:
+//! none`, `locator: missing`).
 //!
 //! # Definitions
 //!
@@ -238,6 +238,10 @@ fn sg_weights(
 /// use ricemath_conv::smoothing::savgol_coeffs_work_len;
 /// assert_eq!(savgol_coeffs_work_len(5, 2), Ok(23));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/smoothing.md#savgol_coeffs_work_len`.
 pub fn savgol_coeffs_work_len(window: usize, degree: usize) -> Result<usize, Error> {
     check_sg(window, degree, 0)?;
     degree
@@ -263,6 +267,10 @@ pub fn savgol_coeffs_work_len(window: usize, degree: usize) -> Result<usize, Err
 /// use ricemath_conv::smoothing::savgol_filter_work_len;
 /// assert_eq!(savgol_filter_work_len(5, 2), Ok(28));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/smoothing.md#savgol_filter_work_len`.
 pub fn savgol_filter_work_len(window: usize, degree: usize) -> Result<usize, Error> {
     savgol_coeffs_work_len(window, degree)?
         .checked_add(window)
@@ -294,6 +302,10 @@ pub fn savgol_filter_work_len(window: usize, degree: usize) -> Result<usize, Err
 /// savgol_coeffs(5, 2, 0, 1.0, &mut c, &mut work).unwrap();
 /// assert!((c[2] - 17.0 / 35.0).abs() < 1e-14);
 /// ```
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/smoothing.md#savgol_coeffs`.
 pub fn savgol_coeffs<T: Float>(
     window: usize,
     degree: usize,
@@ -459,6 +471,10 @@ fn sg_core<T: Float>(
 /// savgol_filter(&x, &spec, Edge::Polynomial, 0.0, &mut out, &mut work).unwrap();
 /// assert!(out.iter().all(|v| (v - 1.0).abs() < 1e-13));
 /// ```
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/smoothing.md#savgol_filter`.
 pub fn savgol_filter<T: Float>(
     x: &[T],
     spec: &SavgolSpec<T>,
@@ -494,6 +510,10 @@ pub fn savgol_filter<T: Float>(
 /// savgol_filter_u(&x, &spec, Edge::Nearest, 0.0, &[0.1], &mut out, &mut sd, &mut work).unwrap();
 /// assert!(sd.iter().all(|s| *s > 0.0 && *s < 0.1));
 /// ```
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/smoothing.md#savgol_filter_u`.
 pub fn savgol_filter_u<T: Float>(
     x: &[T],
     spec: &SavgolSpec<T>,
@@ -569,6 +589,10 @@ fn radius<T: Float>(sigma: T, truncate: T) -> Result<usize, Error> {
 /// use ricemath_conv::smoothing::gaussian_kernel_len;
 /// assert_eq!(gaussian_kernel_len(2.0_f64, 4.0), Ok(17));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/smoothing.md#gaussian_kernel_len`.
 pub fn gaussian_kernel_len<T: Float>(sigma: T, truncate: T) -> Result<usize, Error> {
     Ok(2 * radius(sigma, truncate)? + 1)
 }
@@ -594,6 +618,10 @@ pub fn gaussian_kernel_len<T: Float>(sigma: T, truncate: T) -> Result<usize, Err
 /// assert_eq!(gaussian_kernel(1.0, 0, 1.5, &mut k), Ok(5));
 /// assert!((k.iter().sum::<f64>() - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/smoothing.md#gaussian_kernel`.
 pub fn gaussian_kernel<T: Float>(
     sigma: T,
     order: usize,
@@ -698,6 +726,10 @@ fn check_gauss_edge(edge: Edge) -> Result<(), Error> {
 /// gaussian_filter_1d(&x, 1.0, 0, 2.0, Edge::Constant, 0.0, &mut k[..5], &mut out).unwrap();
 /// assert!((out.iter().sum::<f64>() - 4.0).abs() < 0.2);
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/smoothing.md#gaussian_filter_1d`.
 pub fn gaussian_filter_1d<T: Float>(
     x: &[T],
     sigma: T,
@@ -750,6 +782,10 @@ pub fn gaussian_filter_1d<T: Float>(
 /// gaussian_filter_1d_u(&x, &spec, Edge::Reflect, 0.0, &[0.1], &mut k, &mut out, &mut sd).unwrap();
 /// assert!(sd.iter().all(|s| *s > 0.0 && *s < 0.1));
 /// ```
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/smoothing.md#gaussian_filter_1d_u`.
 pub fn gaussian_filter_1d_u<T: Float>(
     x: &[T],
     spec: &GaussianSpec<T, 1>,
@@ -838,6 +874,10 @@ fn check_shape(name: &'static str, shape: &[usize], x: usize) -> Result<usize, E
 /// gaussian_filter_2d(&x, [3, 4], &spec, Edge::Nearest, 0.0, &mut k, &mut work, &mut out).unwrap();
 /// assert!(out.iter().all(|v| (v - 1.0).abs() < 1e-14));
 /// ```
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/smoothing.md#gaussian_filter_2d`.
 pub fn gaussian_filter_2d<T: Float>(
     x: &[T],
     shape: [usize; 2],
@@ -888,6 +928,10 @@ pub fn gaussian_filter_2d<T: Float>(
 ///     .unwrap();
 /// assert!(out.iter().all(|v| (v - 2.0).abs() < 1e-14));
 /// ```
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/smoothing.md#gaussian_filter_3d`.
 pub fn gaussian_filter_3d<T: Float>(
     x: &[T],
     shape: [usize; 3],

@@ -98,6 +98,20 @@ static XLOPER12 *invoke_RS_GAUSSIAN_FILTER_1D(FARPROC address, struct Operands *
 static XLOPER12 *invoke_RS_GAUSSIAN_FILTER_1D_U(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
 static XLOPER12 *invoke_RS_GAUSSIAN_FILTER_2D(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
 static XLOPER12 *invoke_RS_GAUSSIAN_FILTER_3D(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_LEN(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_TWO_RANGES(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_POLY(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_ASLS(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_BLANK(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_BLANK_U(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_FIND(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_AREA(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_AREA_U(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_RES(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_RES_U(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_NOISE(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_SNR(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
+static XLOPER12 *invoke_PK_SNR_U(FARPROC address, struct Operands *o) { (void)address; (void)o; return NULL; }
 static XLOPER12 *invoke(HMODULE module, const char *name, struct Operands *o) {
     static const struct { const char *name; XLOPER12 *(*call)(FARPROC,struct Operands *); } calls[]={
 #define UDF(fn,id,shape,help) {#fn,invoke_##shape},

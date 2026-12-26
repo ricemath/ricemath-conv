@@ -312,6 +312,7 @@ def shape_adapter(name: str) -> str:
 LENGTHS = {
     "upfirdn_len": "SSSS", "resample_poly_len": "SSS", "kaiser_filter_len": "SSS",
     "savgol_coeffs_work_len": "SS", "savgol_filter_work_len": "SS", "gaussian_kernel_len": "DD",
+    "baseline_asls_work_len": "S", "find_peaks_work_len": "S",
 }
 _UX = "std_dev, nstd_dev, "
 RESAMPLE_BODY = {
@@ -372,12 +373,34 @@ RESAMPLE_BODY = {
                              + "kernel, nkernel, out, nx, out_std, nx",
                              "values:out:nx std_dev:out_std:nx"),
 }
+_BASE = "baseline:baseline:@ny corrected:corrected:@ny"
+RESAMPLE_BODY.update({
+    "baseline_two_ranges": ("V:x V:y V:left V:right", "need:left=2 need:right=2",
+                            "baseline:nx corrected:nx",
+                            "x, nx, y, ny, left, right, baseline, nx, corrected, nx",
+                            "baseline:baseline:@nx corrected:corrected:@nx"),
+    "baseline_polynomial": ("V:x V:y S:degree S:clips", "", "baseline:nx corrected:nx",
+                            "x, nx, y, ny, degree, clips, baseline, nx, corrected, nx",
+                            "baseline:baseline:@nx corrected:corrected:@nx"),
+    "baseline_asls": ("V:y D:lambda D:p S:max_iter D:tol", "len:baseline_asls_work_len(ny)=nwork",
+                      "baseline:ny corrected:ny work:nwork:double",
+                      "y, ny, lambda, p, max_iter, tol, baseline, ny, corrected, ny, work, nwork",
+                      _BASE),
+    "baseline_blank": ("V:y V:blank D:scale", "", "baseline:ny corrected:ny",
+                       "y, ny, blank, nblank, scale, baseline, ny, corrected, ny", _BASE),
+    "baseline_blank_u": ("V:y V:blank D:scale V:std_y V:std_blank", "",
+                         "baseline:ny corrected:ny out_std:ny",
+                         ("y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, "
+                          "baseline, ny, corrected, ny, out_std, ny"),
+                         _BASE + " std_dev:out_std:@ny"),
+})
 for _dim in (2, 3):
     RESAMPLE_BODY[f"gaussian_filter_{_dim}d"] = (
         "V:x I:shape V:sigma I:order D:truncate E:edge D:cval",
         f"dims:{_dim}", "kernel:nkernel work:nx out:nx",
         "x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nx, out, nx",
         "values:out:nx")
+UNCERTAIN = {"baseline_blank": 2}
 RESAMPLE = set(LENGTHS) | set(RESAMPLE_BODY)
 
 
@@ -434,6 +457,10 @@ def sizing_lines(sizing: str, suffix: str) -> list[str]:
                   "        size_t one = 0;",
                   f"        (void){kernel_len};",
                   "        if (one > nkernel) { nkernel = one; }", "    }"]
+    for var, size in re.findall(r"need:(\w+)=(\d+)", sizing):
+        lines += [f"    if (n{var} != {size}) {{",
+                  ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                   f'"{var} needs {size} values");'), "    }"]
     for call_text, var in re.findall(r"len:(\w+\([^)]*\))=(\w+)", sizing):
         query = call_text.replace("(", suffix + "(", 1)[:-1]
         lines += [f"    size_t {var} = 0;", f"    (void)rm_conv_{query}, &{var}, &detail);"]
@@ -452,7 +479,9 @@ def result_lines(name: str, results: str, real: str, suffix: str) -> list[str]:
     cls = "mxSINGLE_CLASS" if suffix else "mxDOUBLE_CLASS"
     for field in fields:
         count = "written"
-        if field[0] == "filter":
+        if len(field) > 2 and field[2].startswith("@"):
+            count = f"(code == 0 ? {field[2][1:]} : 0)"
+        elif field[0] == "filter":
             count = "(code == 0 ? nfilter : 0)"
         elif name.startswith("savgol_coeffs"):
             count = "(code == 0 ? window : 0)"
@@ -511,6 +540,8 @@ def resample_adapter(name: str) -> tuple[str, str, int]:
     note = re.search(rf"/\* Core `{name}`([^*]*)\*/", header)
     summary = note[1].strip(" ;.") if note else "length helper"
     optional = f"rm_conv_{name}_u(" in header
+    count_u = UNCERTAIN.get(name, 1)
+    extra = ", ".join(f"varargin{{{i + 1}}}" for i in range(count_u))
     sig = f"{arguments}, varargin" if optional else arguments
     text = (f"function [result, err] = {name}({sig})\n"
             f"% {name.upper()} Call the C {name} function.\n"
@@ -526,12 +557,158 @@ def resample_adapter(name: str) -> tuple[str, str, int]:
             + COPYRIGHT + "\n")
     if optional:
         text += ("    if ~isempty(varargin)\n"
-                 "        if numel(varargin) > 1\n"
+                 f"        if numel(varargin) ~= {count_u}\n"
                  "            error('ricemath:conv:invalid_input', "
                  "'Too many uncertainty arguments');\n"
                  "        end\n"
                  f"        [result, err] = ricemath_conv_call(nargout, '{name}_u', "
-                 f"{{{arguments}, varargin{{1}}}});\n        return;\n    end\n")
+                 f"{{{arguments}, {extra}}});\n        return;\n    end\n")
+    text += f"    [result, err] = ricemath_conv_call(nargout, '{name}', {{{arguments}}});\nend\n"
+    return body, text, len(inputs)
+
+
+# Peak and measure functions: name -> (inputs, C call text before the outputs, std output).
+# Input kind P is a peak: a vector of 10 values (index, position, height, fit_height,
+# prominence, left_base, right_base, width, left_x, right_x; the indices count from 0).
+MEASURE = {
+    "peak_area": ("V:x V:y D:lo D:hi", "x, nx, y, ny, lo, hi", False),
+    "peak_area_baseline": ("V:x V:y D:lo D:hi", "x, nx, y, ny, lo, hi", False),
+    "peak_area_u": ("V:x V:y D:lo D:hi V:std_y", "x, nx, y, ny, std_y, nstd_y, lo, hi", True),
+    "peak_area_baseline_u": ("V:x V:y D:lo D:hi V:std_y",
+                             "x, nx, y, ny, std_y, nstd_y, lo, hi", True),
+    "peak_resolution": ("P:first P:second", "&first, &second", False),
+    "peak_resolution_u": ("P:first P:second V:std_position V:std_width",
+                          "&first, &second, std_position, std_width", True),
+    "noise_std": ("V:y", "y, ny", False),
+    "peak_snr": ("P:peak D:noise", "&peak, noise", False),
+    "peak_snr_u": ("P:peak D:noise D:std_prominence D:std_noise",
+                   "&peak, noise, std_prominence, std_noise", True),
+    "find_peaks": ("V:x V:y V:limits", "", False),
+}
+UNCERTAIN.update({"peak_area": 1, "peak_area_baseline": 1, "peak_resolution": 2, "peak_snr": 2})
+PEAK_LINES = (
+    "    {real} *{arg}_raw = input(a[{i}], {single}, false);\n"
+    "    if (mxGetNumberOfElements(a[{i}]) != 10) {{\n"
+    '        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");\n'
+    "    }}\n"
+    "    {peak} {arg} = {{(size_t)checked({arg}_raw[0], true), {arg}_raw[1], {arg}_raw[2],\n"
+    "        {arg}_raw[3], {arg}_raw[4], (size_t)checked({arg}_raw[5], true),\n"
+    "        (size_t)checked({arg}_raw[6], true), {arg}_raw[7], {arg}_raw[8], {arg}_raw[9]}};\n"
+    "    mxFree({arg}_raw);")
+
+
+def measure_typed(name: str, suffix: str) -> str:
+    """Render one precision of a peak, area, noise or find_peaks adapter."""
+    real = "float" if suffix else "double"
+    inputs = [tuple(i.split(":")) for i in MEASURE[name][0].split()]
+    cast = f"({real})" if suffix else ""
+    lines, free = [], []
+    for i, (kind, arg) in enumerate(inputs):
+        if kind == "P":
+            lines.append(PEAK_LINES.format(real=real, arg=arg, i=i, peak="RmConvPeak" + suffix,
+                                           single="true" if suffix else "false"))
+            continue
+        templates = INPUT_LINES[kind]
+        lines += [t.format(real=real, arg=arg, i=i, single="true" if suffix else "false",
+                           cast=cast) for t in templates]
+        if kind == "V":
+            free.append(arg)
+            lines.append(f"    (void)n{arg};")
+    if name == "peak_resolution_u":
+        lines += ["    if (nstd_position != 2 || nstd_width != 2) {",
+                  ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                   '"Each uncertainty vector needs 2 values");'), "    }"]
+    lines.append("    RmConvErrorDetail detail = {0};")
+    release = "".join(f"    mxFree({arg});\n" for arg in free)
+    cls = "mxSINGLE_CLASS" if suffix else "mxDOUBLE_CLASS"
+    head = (f"static mxArray *vector_{name}{suffix}(const mxArray **a, "
+            "RmConvErrorDetail *failure) {\n")
+    fail = ("    if (code != 0) {\n        *failure = detail;\n"
+            + release.replace("    m", "        m")
+            + "        return mxCreateDoubleMatrix(0, 0, mxREAL);\n    }")
+    if name == "find_peaks":
+        lines += ["    if (nlimits != 5) {",
+                  ('        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", '
+                   '"limits needs 5 values");'),
+                  "    }", "    size_t nwork = 0;",
+                  f"    (void)rm_conv_find_peaks_work_len{suffix}(nx, &nwork, &detail);",
+                  f"    {real} *unused = NULL; (void)unused;",
+                  "    size_t *work = buffer(nwork, sizeof(size_t));",
+                  f"    RmConvPeak{suffix} *peaks = buffer(512, sizeof(RmConvPeak{suffix}));",
+                  "    size_t written = 0;",
+                  "    int32_t code = detail.code;",
+                  "    if (code == 0) {",
+                  (f"        code = rm_conv_find_peaks{suffix}(x, nx, y, ny, limits, peaks, 512, "
+                   "work, nwork, &written, &detail);"),
+                  "    }",
+                  "    mxFree(work);",
+                  *fail.replace(
+                      "        return", "        mxFree(peaks);\n        return"
+                  ).split("\n"),
+                  (f"    mxArray *result = mxCreateNumericMatrix("
+                   f"(mwSize)written, 10, {cls}, mxREAL);"),
+                  f"    {real} *out = mxGetData(result);"]
+        for k, part in enumerate(("index", "position", "height", "fit_height", "prominence",
+                                  "left_base", "right_base", "width", "left_x", "right_x")):
+            cast = f"({real})" if part in ("index", "left_base", "right_base") else ""
+            lines.append(f"    for (size_t i = 0; i < written; ++i) "
+                         f"{{ out[{k} * written + i] = {cast}peaks[i].{part}; }}")
+        lines += ["    mxFree(peaks);", release.rstrip("\n"), "    return result;"]
+        return head + "\n".join(lines) + "\n}\n"
+    std = MEASURE[name][2]
+    lines += [f"    {real} value = 0;", f"    {real} out_std = 0;", "    (void)out_std;",
+              f"    const int32_t code = rm_conv_{name}{suffix}({MEASURE[name][1]}, &value, "
+              + ("&out_std, " if std else "") + "&detail);", *fail.split("\n")]
+    lines.append(release.rstrip("\n"))
+    lines.extend((f"    mxArray *value_array = mxCreateNumericMatrix(1, 1, {cls}, mxREAL);",
+                  f"    *({real} *)mxGetData(value_array) = value;"))
+    if std:
+        lines += ['    const char *fields[] = {"value", "std_dev"};',
+                  "    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);",
+                  f"    mxArray *std_array = mxCreateNumericMatrix(1, 1, {cls}, mxREAL);",
+                  f"    *({real} *)mxGetData(std_array) = out_std;",
+                  '    mxSetField(result, 0, "value", value_array);',
+                  '    mxSetField(result, 0, "std_dev", std_array);', "    return result;"]
+    else:
+        lines.append("    return value_array;")
+    return head + "\n".join(lines) + "\n}\n"
+
+
+def measure_adapter(name: str) -> tuple[str, str, int]:
+    """Build both precisions, the dispatcher and the MATLAB wrapper of a measure function."""
+    inputs = [tuple(i.split(":")) for i in MEASURE[name][0].split()]
+    arguments = ", ".join(arg for _, arg in inputs)
+    body = measure_typed(name, "") + measure_typed(name, "_f32")
+    body += (f"static mxArray *vector_{name}_dispatch(const mxArray **a, bool single, "
+             "RmConvErrorDetail *failure) {\n"
+             f"    return single ? vector_{name}_f32(a, failure)\n"
+             f"                  : vector_{name}(a, failure);\n}}\n")
+    header = (ROOT / "capi/include/ricemath_conv.h").read_text()
+    optional = f"rm_conv_{name}_u(" in header
+    count_u = UNCERTAIN.get(name, 1)
+    extra = ", ".join(f"varargin{{{i + 1}}}" for i in range(count_u))
+    sig = f"{arguments}, varargin" if optional else arguments
+    note = re.search(rf"/\* Core `{name}`([^*]*)\*/", header)
+    summary = note[1].strip(" ;.") if note else "see the C header"
+    text = (f"function [result, err] = {name}({sig})\n"
+            f"% {name.upper()} Call the C {name} function.\n"
+            f"%   result = ricemath.conv.{name}({sig})\n"
+            "%   Inputs: real vectors and real scalars; a peak is a vector of 10 values:\n"
+            "%   index, position, height, fit_height, prominence, left_base, right_base,\n"
+            "%   width, left_x, right_x (the indices count from 0).\n"
+            "%   Output: a real value; find_peaks gives one row of 10 values for each peak;\n"
+            "%   the _u form gives a struct with value and std_dev.\n"
+            f"%   Note: {summary}.\n"
+            "%   Errors: ricemath:conv:<C kind>; invalid_input for invalid arguments.\n"
+            + COPYRIGHT + "\n")
+    if optional:
+        text += ("    if ~isempty(varargin)\n"
+                 f"        if numel(varargin) ~= {count_u}\n"
+                 "            error('ricemath:conv:invalid_input', "
+                 "'Wrong number of uncertainty arguments');\n"
+                 "        end\n"
+                 f"        [result, err] = ricemath_conv_call(nargout, '{name}_u', "
+                 f"{{{arguments}, {extra}}});\n        return;\n    end\n")
     text += f"    [result, err] = ricemath_conv_call(nargout, '{name}', {{{arguments}}});\nend\n"
     return body, text, len(inputs)
 
@@ -544,8 +721,15 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     for name, signature in re.findall(r"int32_t rm_conv_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
-        if name.startswith(("baseline_", "find_peaks", "peak_", "noise_std")):
-            skipped.append(name)  # struct and range buffers: no MATLAB adapter yet
+        if name in MEASURE:
+            adapter, wrapper, count = measure_adapter(name)
+            adapters.append(adapter)
+            files[f"+ricemath/+conv/{name}.m"] = wrapper
+            entries.append(f'    {{"{name}", {count}, NULL, vector_{name}_dispatch}},\n')
+            continue
+        prefixes = ("baseline_", "find_peaks", "peak_", "noise_std")
+        if name.startswith(prefixes) and name not in RESAMPLE:
+            skipped.append(name)  # no MATLAB adapter
             continue
         if name in RESAMPLE:
             adapter, wrapper, count = resample_adapter(name)

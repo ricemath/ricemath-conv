@@ -164,6 +164,21 @@ static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a); XLOPER12 *WINAPI xll_##fn(XLOPER12 *x, XLOPER12 *k, double a) { struct Work v = {0}; size_t n = 0; int32_t code = prepare(RL, &v, x,k,NULL,a,0,0); if (code == 0) { code = rm_conv_##fn(v.x, v.nx, v.k, v.nk, v.a, v.lane, v.nl, v.out, v.no, &n, NULL); } return samples(code, &v, n); }
 #include "extended.inc"
 #include "resample.inc"
+#include "peaks.inc"
+#define PK_LEN(fn)
+#define PK_TWO_RANGES(fn)
+#define PK_POLY(fn)
+#define PK_ASLS(fn)
+#define PK_BLANK(fn)
+#define PK_BLANK_U(fn)
+#define PK_FIND(fn)
+#define PK_AREA(fn)
+#define PK_AREA_U(fn)
+#define PK_RES(fn)
+#define PK_RES_U(fn)
+#define PK_NOISE(fn)
+#define PK_SNR(fn)
+#define PK_SNR_U(fn)
 #define RS_UPFIRDN_LEN(fn)
 #define RS_UPFIRDN(fn)
 #define RS_UPFIRDN_U(fn)
@@ -225,6 +240,20 @@ static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *
 #undef NSR
 #undef GCV
 #undef RL
+#undef PK_LEN
+#undef PK_TWO_RANGES
+#undef PK_POLY
+#undef PK_ASLS
+#undef PK_BLANK
+#undef PK_BLANK_U
+#undef PK_FIND
+#undef PK_AREA
+#undef PK_AREA_U
+#undef PK_RES
+#undef PK_RES_U
+#undef PK_NOISE
+#undef PK_SNR
+#undef PK_SNR_U
 #undef RS_UPFIRDN_LEN
 #undef RS_UPFIRDN
 #undef RS_UPFIRDN_U
@@ -384,6 +413,34 @@ static const struct Row rows[] = {
 #define ARGS_RS_GAUSSIAN_FILTER_2D "x,shape,sigma,order,truncate,edge,cval"
 #define RS_GAUSSIAN_FILTER_3D "QQQQBBB$"
 #define ARGS_RS_GAUSSIAN_FILTER_3D "x,shape,sigma,order,truncate,edge,cval"
+#define PK_LEN "QB$"
+#define ARGS_PK_LEN "n"
+#define PK_TWO_RANGES "QQQQQ$"
+#define ARGS_PK_TWO_RANGES "x,y,left,right"
+#define PK_POLY "QQQBB$"
+#define ARGS_PK_POLY "x,y,degree,clips"
+#define PK_ASLS "QQBBBB$"
+#define ARGS_PK_ASLS "y,lambda,weight,max_iter,tol"
+#define PK_BLANK "QQQB$"
+#define ARGS_PK_BLANK "y,blank,scale"
+#define PK_BLANK_U "QQQBQQ$"
+#define ARGS_PK_BLANK_U "y,blank,scale,std_y,std_blank"
+#define PK_FIND "QQQQ$"
+#define ARGS_PK_FIND "x,y,limits"
+#define PK_AREA "QQQBB$"
+#define ARGS_PK_AREA "x,y,lo,hi"
+#define PK_AREA_U "QQQQBB$"
+#define ARGS_PK_AREA_U "x,y,std_y,lo,hi"
+#define PK_RES "QQQ$"
+#define ARGS_PK_RES "peak_a,peak_b"
+#define PK_RES_U "QQQQQ$"
+#define ARGS_PK_RES_U "peak_a,peak_b,std_position,std_width"
+#define PK_NOISE "QQ$"
+#define ARGS_PK_NOISE "y"
+#define PK_SNR "QQB$"
+#define ARGS_PK_SNR "peak,noise"
+#define PK_SNR_U "QQBBB$"
+#define ARGS_PK_SNR_U "peak,noise,std_prominence,std_noise"
 #define UDF(fn, id, shape, help) {"xll_" #fn, shape, "CONV." #id, ARGS_##shape, help, sizeof(shape) - 3},
 #include "udf_list.h"
 #undef UDF

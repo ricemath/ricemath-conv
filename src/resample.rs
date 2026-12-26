@@ -1,9 +1,9 @@
 //! Resampling: `upfirdn`, polyphase resampling by a ratio of two integers and Fourier resampling
 //! of a periodic signal.
 //!
-//! Status: implemented. Row `CONV-RESAMPLING-RS` provides this module, `tests/resample.rs` and
-//! `spec/resample.yaml`. The equations come from the definitions below; no paper and no other
-//! library were read (`read: none`, `locator: missing`).
+//! The specification is in `spec/resample.yaml` and the tests are in `tests/resample.rs`. The
+//! equations come from the definitions below; no paper and no other library were read (`read:
+//! none`, `locator: missing`).
 //!
 //! # Definitions
 //!
@@ -111,6 +111,10 @@ const fn reduce(up: usize, down: usize) -> (usize, usize) {
 /// use ricemath_conv::resample::upfirdn_len;
 /// assert_eq!(upfirdn_len(4, 3, 2, 3), Ok(3));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/resample.md#upfirdn_len`.
 pub fn upfirdn_len(nx: usize, nh: usize, up: usize, down: usize) -> Result<usize, Error> {
     not_empty("x", nx)?;
     not_empty("h", nh)?;
@@ -178,6 +182,10 @@ fn upfirdn_core<T: Float>(
 /// assert_eq!(upfirdn(&[1.0, 2.0], &[1.0, 1.0], 2, 1, &mut out), Ok(4));
 /// assert_eq!(out, [1.0, 1.0, 2.0, 2.0]);
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/resample.md#upfirdn`.
 pub fn upfirdn<T: Float>(
     x: &[T],
     h: &[T],
@@ -249,6 +257,12 @@ fn upfirdn_var<T: Float>(
 /// upfirdn_u(&[1.0, 2.0], &[1.0, 1.0], 2, 1, &[0.5], &mut out, &mut sd).unwrap();
 /// assert_eq!(sd, [0.5, 0.5, 0.5, 0.5]);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/resample.md#upfirdn_u`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn upfirdn_u<T: Float>(
     x: &[T],
     h: &[T],
@@ -284,6 +298,10 @@ pub fn upfirdn_u<T: Float>(
 /// use ricemath_conv::resample::resample_poly_len;
 /// assert_eq!(resample_poly_len(10, 3, 2), Ok(15));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/resample.md#resample_poly_len`.
 pub fn resample_poly_len(nx: usize, up: usize, down: usize) -> Result<usize, Error> {
     not_empty("x", nx)?;
     check_rates(up, down)?;
@@ -306,6 +324,10 @@ pub fn resample_poly_len(nx: usize, up: usize, down: usize) -> Result<usize, Err
 /// use ricemath_conv::resample::kaiser_filter_len;
 /// assert_eq!(kaiser_filter_len(4, 6, 5), Ok(2 * 5 * 3 + 1));
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/resample.md#kaiser_filter_len`.
 pub fn kaiser_filter_len(up: usize, down: usize, half_width: usize) -> Result<usize, Error> {
     check_rates(up, down)?;
     if half_width == 0 {
@@ -357,6 +379,12 @@ fn bessel_i0(v: f64) -> f64 {
 /// assert_eq!(kaiser_lowpass(1, 1, 2, 5.0, &mut h), Ok(5));
 /// assert_eq!(h, [0.0, 0.0, 1.0, 0.0, 0.0]);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/resample.md#kaiser_lowpass`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn kaiser_lowpass<T: Float>(
     up: usize,
     down: usize,
@@ -443,6 +471,12 @@ fn poly_check<T: Float>(
 /// assert_eq!(resample_poly(&[1.0, 2.0, 3.0], 2, 2, &[1.0], &mut out), Ok(3));
 /// assert_eq!(out, [1.0, 2.0, 3.0]);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/resample.md#resample_poly`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_poly<T: Float>(
     x: &[T],
     up: usize,
@@ -476,6 +510,12 @@ pub fn resample_poly<T: Float>(
 /// resample_poly_u(&[1.0, 2.0, 3.0], 1, 1, &[1.0], &[0.25], &mut out, &mut sd).unwrap();
 /// assert_eq!(sd, [0.25; 3]);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/resample.md#resample_poly_u`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_poly_u<T: Float>(
     x: &[T],
     up: usize,
@@ -518,6 +558,12 @@ pub fn resample_poly_u<T: Float>(
 /// assert_eq!(resample_poly_kaiser(&x, 2, 1, 5, 6.0, &mut out, &mut filter), Ok(16));
 /// assert_eq!(out, [0.0; 16]);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/resample.md#resample_poly_kaiser`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_poly_kaiser<T: Float>(
     x: &[T],
     up: usize,
@@ -592,6 +638,12 @@ fn fourier_check<T: Float>(x: &[T], out_len: usize) -> Result<(), Error> {
 /// resample_fourier(&[2.0, 2.0, 2.0], &mut out).unwrap();
 /// assert!(out.iter().all(|v| (v - 2.0).abs() < 1e-14));
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/resample.md#resample_fourier`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_fourier<T: Float>(x: &[T], out: &mut [T]) -> Result<usize, Error> {
     fourier_check(x, out.len())?;
     let (n, m) = (x.len(), out.len());
@@ -626,6 +678,12 @@ pub fn resample_fourier<T: Float>(x: &[T], out: &mut [T]) -> Result<usize, Error
 /// resample_fourier_u(&[1.0, 2.0, 3.0, 4.0], &[0.0], &mut out, &mut sd).unwrap();
 /// assert_eq!(sd, [0.0; 4]);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/resample.md#resample_fourier_u`.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_fourier_u<T: Float>(
     x: &[T],
     std_dev: &[T],

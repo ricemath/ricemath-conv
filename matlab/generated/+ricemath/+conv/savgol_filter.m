@@ -12,7 +12,7 @@ function [result, err] = savgol_filter(x, window, degree, deriv, delta, edge, cv
 % Copyright (c) 2026 Kevin J. Rice
 
     if ~isempty(varargin)
-        if numel(varargin) > 1
+        if numel(varargin) ~= 1
             error('ricemath:conv:invalid_input', 'Too many uncertainty arguments');
         end
         [result, err] = ricemath_conv_call(nargout, 'savgol_filter_u', {x, window, degree, deriv, delta, edge, cval, varargin{1}});

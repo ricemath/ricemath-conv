@@ -1026,6 +1026,55 @@ status=1281
 
 <!-- /resampling-and-smoothing -->
 
+<!-- baseline-and-peaks -->
+
+## Baseline and peaks
+
+These functions remove a baseline from a curve, find peaks and measure them. Each one has the same name as in the C library, with a form for `real(c_double)` and a form with the ending `_f32` for `real(c_float)`. A peak is the type `rm_peak` (`rm_peak_f32` for single precision). Its parts are `index`, `position`, `height`, `fit_height`, `prominence`, `left_base`, `right_base`, `width`, `left_x` and `right_x`. The functions that end in `_u` also take a standard uncertainty for each input and give the standard uncertainty of the result in `out_std`. Each function returns a status: 0 is success, and any other value is an error kind (see How to read an error).
+
+| Function | What it does | Arguments |
+|---|---|---|
+| `rm_conv_baseline_asls_work_len` | Core `baseline_asls_work_len` length helper, in `double` words. | n, out, detail |
+| `rm_conv_baseline_asls_work_len_f32` | Core `baseline_asls_work_len` length helper, in `double` words. | n, out, detail |
+| `rm_conv_baseline_two_ranges` | Core `baseline_two_ranges`; `left` and `right` are [low, high] pairs; returns the sample count. | x, nx, y, ny, left, right, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_two_ranges_f32` | Core `baseline_two_ranges`; `left` and `right` are [low, high] pairs; returns the sample count. | x, nx, y, ny, left, right, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_polynomial` | Core `baseline_polynomial`; degree 0 to 8; `clips` rounds of clipping; returns the sample count. | x, nx, y, ny, degree, clips, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_polynomial_f32` | Core `baseline_polynomial`; degree 0 to 8; `clips` rounds of clipping; returns the sample count. | x, nx, y, ny, degree, clips, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_asls` | Core `baseline_asls`; the work buffer holds `double` values; returns the number of solves. | y, ny, lambda, p, max_iter, tol, baseline, nbaseline, corrected, ncorrected, work, nwork, written, detail |
+| `rm_conv_baseline_asls_f32` | Core `baseline_asls`; the work buffer holds `double` values; returns the number of solves. | y, ny, lambda, p, max_iter, tol, baseline, nbaseline, corrected, ncorrected, work, nwork, written, detail |
+| `rm_conv_baseline_blank` | Core `baseline_blank`; baseline = scale * blank; returns the sample count. | y, ny, blank, nblank, scale, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_blank_f32` | Core `baseline_blank`; baseline = scale * blank; returns the sample count. | y, ny, blank, nblank, scale, baseline, nbaseline, corrected, ncorrected, written, detail |
+| `rm_conv_baseline_blank_u` | Core `baseline_blank_u`; independent standard uncertainties in sample units. | y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, baseline, nbaseline, corrected, ncorrected, out_std, nout_std, written, detail |
+| `rm_conv_baseline_blank_u_f32` | Core `baseline_blank_u`; independent standard uncertainties in sample units. | y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, baseline, nbaseline, corrected, ncorrected, out_std, nout_std, written, detail |
+| `rm_conv_find_peaks_work_len` | Core `find_peaks_work_len` length helper, in `size_t` words. | n, out, detail |
+| `rm_conv_find_peaks_work_len_f32` | Core `find_peaks_work_len` length helper, in `size_t` words. | n, out, detail |
+| `rm_conv_find_peaks` | Core `find_peaks`; `limits` holds `min_height`, `min_prominence`, `min_distance`, `min_width` and `width_fraction`, a value that is not finite means no limit; at most 512 peaks; returns the peak count. | x, nx, y, ny, limits, peaks, npeaks, work, nwork, written, detail |
+| `rm_conv_find_peaks_f32` | Core `find_peaks`; `limits` holds `min_height`, `min_prominence`, `min_distance`, `min_width` and `width_fraction`, a value that is not finite means no limit; at most 512 peaks; returns the peak count. | x, nx, y, ny, limits, peaks, npeaks, work, nwork, written, detail |
+| `rm_conv_peak_area` | Core `peak_area`; area of the curve between `lo` and `hi`. | x, nx, y, ny, lo, hi, value, detail |
+| `rm_conv_peak_area_f32` | Core `peak_area`; area of the curve between `lo` and `hi`. | x, nx, y, ny, lo, hi, value, detail |
+| `rm_conv_peak_area_baseline` | Core `peak_area_baseline`; area above the chord between the curve values at `lo` and `hi`. | x, nx, y, ny, lo, hi, value, detail |
+| `rm_conv_peak_area_baseline_f32` | Core `peak_area_baseline`; area above the chord between the curve values at `lo` and `hi`. | x, nx, y, ny, lo, hi, value, detail |
+| `rm_conv_peak_area_u` | Core `peak_area_u`; independent standard uncertainties of `y`. | x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std, detail |
+| `rm_conv_peak_area_u_f32` | Core `peak_area_u`; independent standard uncertainties of `y`. | x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std, detail |
+| `rm_conv_peak_area_baseline_u` | Core `peak_area_baseline_u`; independent standard uncertainties of `y`. | x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std, detail |
+| `rm_conv_peak_area_baseline_u_f32` | Core `peak_area_baseline_u`; independent standard uncertainties of `y`. | x, nx, y, ny, std_y, nstd_y, lo, hi, value, out_std, detail |
+| `rm_conv_peak_resolution` | Core `peak_resolution` of two peaks. | a, b, value, detail |
+| `rm_conv_peak_resolution_f32` | Core `peak_resolution` of two peaks. | a, b, value, detail |
+| `rm_conv_peak_resolution_u` | Core `peak_resolution_u`; `std_position` and `std_width` hold two values each. | a, b, std_position, std_width, value, out_std, detail |
+| `rm_conv_peak_resolution_u_f32` | Core `peak_resolution_u`; `std_position` and `std_width` hold two values each. | a, b, std_position, std_width, value, out_std, detail |
+| `rm_conv_noise_std` | Core `noise_std` of a curve without a peak. | y, ny, value, detail |
+| `rm_conv_noise_std_f32` | Core `noise_std` of a curve without a peak. | y, ny, value, detail |
+| `rm_conv_peak_snr` | Core `peak_snr`; prominence divided by `noise`. | peak, noise, value, detail |
+| `rm_conv_peak_snr_f32` | Core `peak_snr`; prominence divided by `noise`. | peak, noise, value, detail |
+| `rm_conv_peak_snr_u` | Core `peak_snr_u`; independent standard uncertainties of the prominence and the noise. | peak, noise, std_prominence, std_noise, value, out_std, detail |
+| `rm_conv_peak_snr_u_f32` | Core `peak_snr_u`; independent standard uncertainties of the prominence and the noise. | peak, noise, std_prominence, std_noise, value, out_std, detail |
+
+In `find_peaks`, the array `limits` holds `min_height`, `min_prominence`, `min_distance`, `min_width` and `width_fraction` in this order; a value that is not a number means no limit. The work array `work` needs the length that `rm_conv_find_peaks_work_len` gives. The work array of `rm_conv_baseline_asls` needs the length that `rm_conv_baseline_asls_work_len` gives.
+
+The test `fortran/test/check_peaks.f90` replays `tests/data/baseline.tsv` and `tests/data/peaks.tsv` and checks one invalid input for each function. The bindings come from `tools/gen_baseline_peaks_fortran.py`.
+
+<!-- /baseline-and-peaks -->
+
 ## Not in this language
 
 A Fortran program has no use for these names: they are Rust types, methods, generic helpers or functions that the C header does not offer.

@@ -4097,6 +4097,1162 @@ static mxArray *vector_gaussian_filter_3d_dispatch(const mxArray **a, bool singl
     return single ? vector_gaussian_filter_3d_f32(a, failure)
                   : vector_gaussian_filter_3d(a, failure);
 }
+static mxArray *vector_baseline_asls_work_len(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t n = (size_t)scalar(a[0], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_baseline_asls_work_len(n, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_baseline_asls_work_len_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t n = (size_t)scalar(a[0], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_baseline_asls_work_len_f32(n, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_baseline_asls_work_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_baseline_asls_work_len_f32(a, failure)
+                  : vector_baseline_asls_work_len(a, failure);
+}
+static mxArray *vector_baseline_two_ranges(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    double *y = input(a[1], false, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    double *left = input(a[2], false, false);
+    const size_t nleft = mxGetNumberOfElements(a[2]);
+    double *right = input(a[3], false, false);
+    const size_t nright = mxGetNumberOfElements(a[3]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (nleft != 2) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "left needs 2 values");
+    }
+    if (nright != 2) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "right needs 2 values");
+    }
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        mxFree(left);
+        mxFree(right);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *baseline = buffer(nx, sizeof(double));
+    double *corrected = buffer(nx, sizeof(double));
+    const int32_t code = rm_conv_baseline_two_ranges(x, nx, y, ny, left, right, baseline, nx, corrected, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"baseline", "corrected"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_baseline = mxCreateNumericMatrix((mwSize)(code == 0 ? nx : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_baseline), baseline, (code == 0 ? nx : 0) * sizeof(double));
+    mxSetField(result, 0, "baseline", result_baseline);
+    mxArray *result_corrected = mxCreateNumericMatrix((mwSize)(code == 0 ? nx : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_corrected), corrected, (code == 0 ? nx : 0) * sizeof(double));
+    mxSetField(result, 0, "corrected", result_corrected);
+    mxFree(x);
+    mxFree(y);
+    mxFree(left);
+    mxFree(right);
+    mxFree(baseline);
+    mxFree(corrected);
+    return result;
+}
+static mxArray *vector_baseline_two_ranges_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    float *y = input(a[1], true, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    float *left = input(a[2], true, false);
+    const size_t nleft = mxGetNumberOfElements(a[2]);
+    float *right = input(a[3], true, false);
+    const size_t nright = mxGetNumberOfElements(a[3]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (nleft != 2) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "left needs 2 values");
+    }
+    if (nright != 2) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "right needs 2 values");
+    }
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        mxFree(left);
+        mxFree(right);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *baseline = buffer(nx, sizeof(float));
+    float *corrected = buffer(nx, sizeof(float));
+    const int32_t code = rm_conv_baseline_two_ranges_f32(x, nx, y, ny, left, right, baseline, nx, corrected, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"baseline", "corrected"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_baseline = mxCreateNumericMatrix((mwSize)(code == 0 ? nx : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_baseline), baseline, (code == 0 ? nx : 0) * sizeof(float));
+    mxSetField(result, 0, "baseline", result_baseline);
+    mxArray *result_corrected = mxCreateNumericMatrix((mwSize)(code == 0 ? nx : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_corrected), corrected, (code == 0 ? nx : 0) * sizeof(float));
+    mxSetField(result, 0, "corrected", result_corrected);
+    mxFree(x);
+    mxFree(y);
+    mxFree(left);
+    mxFree(right);
+    mxFree(baseline);
+    mxFree(corrected);
+    return result;
+}
+static mxArray *vector_baseline_two_ranges_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_baseline_two_ranges_f32(a, failure)
+                  : vector_baseline_two_ranges(a, failure);
+}
+static mxArray *vector_baseline_polynomial(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    double *y = input(a[1], false, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    const size_t degree = (size_t)scalar(a[2], true);
+    const size_t clips = (size_t)scalar(a[3], true);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *baseline = buffer(nx, sizeof(double));
+    double *corrected = buffer(nx, sizeof(double));
+    const int32_t code = rm_conv_baseline_polynomial(x, nx, y, ny, degree, clips, baseline, nx, corrected, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"baseline", "corrected"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_baseline = mxCreateNumericMatrix((mwSize)(code == 0 ? nx : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_baseline), baseline, (code == 0 ? nx : 0) * sizeof(double));
+    mxSetField(result, 0, "baseline", result_baseline);
+    mxArray *result_corrected = mxCreateNumericMatrix((mwSize)(code == 0 ? nx : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_corrected), corrected, (code == 0 ? nx : 0) * sizeof(double));
+    mxSetField(result, 0, "corrected", result_corrected);
+    mxFree(x);
+    mxFree(y);
+    mxFree(baseline);
+    mxFree(corrected);
+    return result;
+}
+static mxArray *vector_baseline_polynomial_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    float *y = input(a[1], true, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    const size_t degree = (size_t)scalar(a[2], true);
+    const size_t clips = (size_t)scalar(a[3], true);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *baseline = buffer(nx, sizeof(float));
+    float *corrected = buffer(nx, sizeof(float));
+    const int32_t code = rm_conv_baseline_polynomial_f32(x, nx, y, ny, degree, clips, baseline, nx, corrected, nx, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"baseline", "corrected"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_baseline = mxCreateNumericMatrix((mwSize)(code == 0 ? nx : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_baseline), baseline, (code == 0 ? nx : 0) * sizeof(float));
+    mxSetField(result, 0, "baseline", result_baseline);
+    mxArray *result_corrected = mxCreateNumericMatrix((mwSize)(code == 0 ? nx : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_corrected), corrected, (code == 0 ? nx : 0) * sizeof(float));
+    mxSetField(result, 0, "corrected", result_corrected);
+    mxFree(x);
+    mxFree(y);
+    mxFree(baseline);
+    mxFree(corrected);
+    return result;
+}
+static mxArray *vector_baseline_polynomial_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_baseline_polynomial_f32(a, failure)
+                  : vector_baseline_polynomial(a, failure);
+}
+static mxArray *vector_baseline_asls(const mxArray **a, RmConvErrorDetail *failure) {
+    double *y = input(a[0], false, false);
+    const size_t ny = mxGetNumberOfElements(a[0]);
+    const double lambda = real_scalar(a[1]);
+    const double p = real_scalar(a[2]);
+    const size_t max_iter = (size_t)scalar(a[3], true);
+    const double tol = real_scalar(a[4]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nwork = 0;
+    (void)rm_conv_baseline_asls_work_len(ny, &nwork, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *baseline = buffer(ny, sizeof(double));
+    double *corrected = buffer(ny, sizeof(double));
+    double *work = buffer(nwork, sizeof(double));
+    const int32_t code = rm_conv_baseline_asls(y, ny, lambda, p, max_iter, tol, baseline, ny, corrected, ny, work, nwork, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"baseline", "corrected"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_baseline = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_baseline), baseline, (code == 0 ? ny : 0) * sizeof(double));
+    mxSetField(result, 0, "baseline", result_baseline);
+    mxArray *result_corrected = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_corrected), corrected, (code == 0 ? ny : 0) * sizeof(double));
+    mxSetField(result, 0, "corrected", result_corrected);
+    mxFree(y);
+    mxFree(baseline);
+    mxFree(corrected);
+    mxFree(work);
+    return result;
+}
+static mxArray *vector_baseline_asls_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *y = input(a[0], true, false);
+    const size_t ny = mxGetNumberOfElements(a[0]);
+    const float lambda = (float)real_scalar(a[1]);
+    const float p = (float)real_scalar(a[2]);
+    const size_t max_iter = (size_t)scalar(a[3], true);
+    const float tol = (float)real_scalar(a[4]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    size_t nwork = 0;
+    (void)rm_conv_baseline_asls_work_len_f32(ny, &nwork, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *baseline = buffer(ny, sizeof(float));
+    float *corrected = buffer(ny, sizeof(float));
+    double *work = buffer(nwork, sizeof(double));
+    const int32_t code = rm_conv_baseline_asls_f32(y, ny, lambda, p, max_iter, tol, baseline, ny, corrected, ny, work, nwork, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"baseline", "corrected"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_baseline = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_baseline), baseline, (code == 0 ? ny : 0) * sizeof(float));
+    mxSetField(result, 0, "baseline", result_baseline);
+    mxArray *result_corrected = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_corrected), corrected, (code == 0 ? ny : 0) * sizeof(float));
+    mxSetField(result, 0, "corrected", result_corrected);
+    mxFree(y);
+    mxFree(baseline);
+    mxFree(corrected);
+    mxFree(work);
+    return result;
+}
+static mxArray *vector_baseline_asls_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_baseline_asls_f32(a, failure)
+                  : vector_baseline_asls(a, failure);
+}
+static mxArray *vector_baseline_blank(const mxArray **a, RmConvErrorDetail *failure) {
+    double *y = input(a[0], false, false);
+    const size_t ny = mxGetNumberOfElements(a[0]);
+    double *blank = input(a[1], false, false);
+    const size_t nblank = mxGetNumberOfElements(a[1]);
+    const double scale = real_scalar(a[2]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(y);
+        mxFree(blank);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *baseline = buffer(ny, sizeof(double));
+    double *corrected = buffer(ny, sizeof(double));
+    const int32_t code = rm_conv_baseline_blank(y, ny, blank, nblank, scale, baseline, ny, corrected, ny, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"baseline", "corrected"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_baseline = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_baseline), baseline, (code == 0 ? ny : 0) * sizeof(double));
+    mxSetField(result, 0, "baseline", result_baseline);
+    mxArray *result_corrected = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_corrected), corrected, (code == 0 ? ny : 0) * sizeof(double));
+    mxSetField(result, 0, "corrected", result_corrected);
+    mxFree(y);
+    mxFree(blank);
+    mxFree(baseline);
+    mxFree(corrected);
+    return result;
+}
+static mxArray *vector_baseline_blank_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *y = input(a[0], true, false);
+    const size_t ny = mxGetNumberOfElements(a[0]);
+    float *blank = input(a[1], true, false);
+    const size_t nblank = mxGetNumberOfElements(a[1]);
+    const float scale = (float)real_scalar(a[2]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(y);
+        mxFree(blank);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *baseline = buffer(ny, sizeof(float));
+    float *corrected = buffer(ny, sizeof(float));
+    const int32_t code = rm_conv_baseline_blank_f32(y, ny, blank, nblank, scale, baseline, ny, corrected, ny, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"baseline", "corrected"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *result_baseline = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_baseline), baseline, (code == 0 ? ny : 0) * sizeof(float));
+    mxSetField(result, 0, "baseline", result_baseline);
+    mxArray *result_corrected = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_corrected), corrected, (code == 0 ? ny : 0) * sizeof(float));
+    mxSetField(result, 0, "corrected", result_corrected);
+    mxFree(y);
+    mxFree(blank);
+    mxFree(baseline);
+    mxFree(corrected);
+    return result;
+}
+static mxArray *vector_baseline_blank_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_baseline_blank_f32(a, failure)
+                  : vector_baseline_blank(a, failure);
+}
+static mxArray *vector_baseline_blank_u(const mxArray **a, RmConvErrorDetail *failure) {
+    double *y = input(a[0], false, false);
+    const size_t ny = mxGetNumberOfElements(a[0]);
+    double *blank = input(a[1], false, false);
+    const size_t nblank = mxGetNumberOfElements(a[1]);
+    const double scale = real_scalar(a[2]);
+    double *std_y = input(a[3], false, false);
+    const size_t nstd_y = mxGetNumberOfElements(a[3]);
+    double *std_blank = input(a[4], false, false);
+    const size_t nstd_blank = mxGetNumberOfElements(a[4]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(y);
+        mxFree(blank);
+        mxFree(std_y);
+        mxFree(std_blank);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    double *baseline = buffer(ny, sizeof(double));
+    double *corrected = buffer(ny, sizeof(double));
+    double *out_std = buffer(ny, sizeof(double));
+    const int32_t code = rm_conv_baseline_blank_u(y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, baseline, ny, corrected, ny, out_std, ny, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"baseline", "corrected", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
+    mxArray *result_baseline = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_baseline), baseline, (code == 0 ? ny : 0) * sizeof(double));
+    mxSetField(result, 0, "baseline", result_baseline);
+    mxArray *result_corrected = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_corrected), corrected, (code == 0 ? ny : 0) * sizeof(double));
+    mxSetField(result, 0, "corrected", result_corrected);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxDOUBLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, (code == 0 ? ny : 0) * sizeof(double));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(y);
+    mxFree(blank);
+    mxFree(std_y);
+    mxFree(std_blank);
+    mxFree(baseline);
+    mxFree(corrected);
+    mxFree(out_std);
+    return result;
+}
+static mxArray *vector_baseline_blank_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *y = input(a[0], true, false);
+    const size_t ny = mxGetNumberOfElements(a[0]);
+    float *blank = input(a[1], true, false);
+    const size_t nblank = mxGetNumberOfElements(a[1]);
+    const float scale = (float)real_scalar(a[2]);
+    float *std_y = input(a[3], true, false);
+    const size_t nstd_y = mxGetNumberOfElements(a[3]);
+    float *std_blank = input(a[4], true, false);
+    const size_t nstd_blank = mxGetNumberOfElements(a[4]);
+    RmConvErrorDetail detail = {0};
+    size_t written = 0;
+    if (detail.code != 0) {
+        *failure = detail;
+        mxFree(y);
+        mxFree(blank);
+        mxFree(std_y);
+        mxFree(std_blank);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    float *baseline = buffer(ny, sizeof(float));
+    float *corrected = buffer(ny, sizeof(float));
+    float *out_std = buffer(ny, sizeof(float));
+    const int32_t code = rm_conv_baseline_blank_u_f32(y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, baseline, ny, corrected, ny, out_std, ny, &written, &detail);
+    if (code != 0) { *failure = detail; written = 0; }
+    const char *fields[] = {"baseline", "corrected", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
+    mxArray *result_baseline = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_baseline), baseline, (code == 0 ? ny : 0) * sizeof(float));
+    mxSetField(result, 0, "baseline", result_baseline);
+    mxArray *result_corrected = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_corrected), corrected, (code == 0 ? ny : 0) * sizeof(float));
+    mxSetField(result, 0, "corrected", result_corrected);
+    mxArray *result_std_dev = mxCreateNumericMatrix((mwSize)(code == 0 ? ny : 0), 1, mxSINGLE_CLASS, mxREAL);
+    memcpy(mxGetData(result_std_dev), out_std, (code == 0 ? ny : 0) * sizeof(float));
+    mxSetField(result, 0, "std_dev", result_std_dev);
+    mxFree(y);
+    mxFree(blank);
+    mxFree(std_y);
+    mxFree(std_blank);
+    mxFree(baseline);
+    mxFree(corrected);
+    mxFree(out_std);
+    return result;
+}
+static mxArray *vector_baseline_blank_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_baseline_blank_u_f32(a, failure)
+                  : vector_baseline_blank_u(a, failure);
+}
+static mxArray *vector_find_peaks_work_len(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t n = (size_t)scalar(a[0], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_find_peaks_work_len(n, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_find_peaks_work_len_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    const size_t n = (size_t)scalar(a[0], true);
+    RmConvErrorDetail detail = {0};
+    size_t value = 0;
+    (void)rm_conv_find_peaks_work_len_f32(n, &value, &detail);
+    if (detail.code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return mxCreateDoubleScalar((double)value);
+}
+static mxArray *vector_find_peaks_work_len_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_find_peaks_work_len_f32(a, failure)
+                  : vector_find_peaks_work_len(a, failure);
+}
+static mxArray *vector_find_peaks(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
+    double *y = input(a[1], false, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
+    double *limits = input(a[2], false, false);
+    const size_t nlimits = mxGetNumberOfElements(a[2]);
+    (void)nlimits;
+    RmConvErrorDetail detail = {0};
+    if (nlimits != 5) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "limits needs 5 values");
+    }
+    size_t nwork = 0;
+    (void)rm_conv_find_peaks_work_len(nx, &nwork, &detail);
+    double *unused = NULL; (void)unused;
+    size_t *work = buffer(nwork, sizeof(size_t));
+    RmConvPeak *peaks = buffer(512, sizeof(RmConvPeak));
+    size_t written = 0;
+    int32_t code = detail.code;
+    if (code == 0) {
+        code = rm_conv_find_peaks(x, nx, y, ny, limits, peaks, 512, work, nwork, &written, &detail);
+    }
+    mxFree(work);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        mxFree(limits);
+        mxFree(peaks);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 10, mxDOUBLE_CLASS, mxREAL);
+    double *out = mxGetData(result);
+    for (size_t i = 0; i < written; ++i) { out[0 * written + i] = (double)peaks[i].index; }
+    for (size_t i = 0; i < written; ++i) { out[1 * written + i] = peaks[i].position; }
+    for (size_t i = 0; i < written; ++i) { out[2 * written + i] = peaks[i].height; }
+    for (size_t i = 0; i < written; ++i) { out[3 * written + i] = peaks[i].fit_height; }
+    for (size_t i = 0; i < written; ++i) { out[4 * written + i] = peaks[i].prominence; }
+    for (size_t i = 0; i < written; ++i) { out[5 * written + i] = (double)peaks[i].left_base; }
+    for (size_t i = 0; i < written; ++i) { out[6 * written + i] = (double)peaks[i].right_base; }
+    for (size_t i = 0; i < written; ++i) { out[7 * written + i] = peaks[i].width; }
+    for (size_t i = 0; i < written; ++i) { out[8 * written + i] = peaks[i].left_x; }
+    for (size_t i = 0; i < written; ++i) { out[9 * written + i] = peaks[i].right_x; }
+    mxFree(peaks);
+    mxFree(x);
+    mxFree(y);
+    mxFree(limits);
+    return result;
+}
+static mxArray *vector_find_peaks_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
+    float *y = input(a[1], true, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
+    float *limits = input(a[2], true, false);
+    const size_t nlimits = mxGetNumberOfElements(a[2]);
+    (void)nlimits;
+    RmConvErrorDetail detail = {0};
+    if (nlimits != 5) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "limits needs 5 values");
+    }
+    size_t nwork = 0;
+    (void)rm_conv_find_peaks_work_len_f32(nx, &nwork, &detail);
+    float *unused = NULL; (void)unused;
+    size_t *work = buffer(nwork, sizeof(size_t));
+    RmConvPeak_f32 *peaks = buffer(512, sizeof(RmConvPeak_f32));
+    size_t written = 0;
+    int32_t code = detail.code;
+    if (code == 0) {
+        code = rm_conv_find_peaks_f32(x, nx, y, ny, limits, peaks, 512, work, nwork, &written, &detail);
+    }
+    mxFree(work);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        mxFree(limits);
+        mxFree(peaks);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateNumericMatrix((mwSize)written, 10, mxSINGLE_CLASS, mxREAL);
+    float *out = mxGetData(result);
+    for (size_t i = 0; i < written; ++i) { out[0 * written + i] = (float)peaks[i].index; }
+    for (size_t i = 0; i < written; ++i) { out[1 * written + i] = peaks[i].position; }
+    for (size_t i = 0; i < written; ++i) { out[2 * written + i] = peaks[i].height; }
+    for (size_t i = 0; i < written; ++i) { out[3 * written + i] = peaks[i].fit_height; }
+    for (size_t i = 0; i < written; ++i) { out[4 * written + i] = peaks[i].prominence; }
+    for (size_t i = 0; i < written; ++i) { out[5 * written + i] = (float)peaks[i].left_base; }
+    for (size_t i = 0; i < written; ++i) { out[6 * written + i] = (float)peaks[i].right_base; }
+    for (size_t i = 0; i < written; ++i) { out[7 * written + i] = peaks[i].width; }
+    for (size_t i = 0; i < written; ++i) { out[8 * written + i] = peaks[i].left_x; }
+    for (size_t i = 0; i < written; ++i) { out[9 * written + i] = peaks[i].right_x; }
+    mxFree(peaks);
+    mxFree(x);
+    mxFree(y);
+    mxFree(limits);
+    return result;
+}
+static mxArray *vector_find_peaks_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_find_peaks_f32(a, failure)
+                  : vector_find_peaks(a, failure);
+}
+static mxArray *vector_peak_area(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
+    double *y = input(a[1], false, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
+    const double lo = real_scalar(a[2]);
+    const double hi = real_scalar(a[3]);
+    RmConvErrorDetail detail = {0};
+    double value = 0;
+    double out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_area(x, nx, y, ny, lo, hi, &value, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(x);
+    mxFree(y);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(value_array) = value;
+    return value_array;
+}
+static mxArray *vector_peak_area_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
+    float *y = input(a[1], true, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
+    const float lo = (float)real_scalar(a[2]);
+    const float hi = (float)real_scalar(a[3]);
+    RmConvErrorDetail detail = {0};
+    float value = 0;
+    float out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_area_f32(x, nx, y, ny, lo, hi, &value, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(x);
+    mxFree(y);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(value_array) = value;
+    return value_array;
+}
+static mxArray *vector_peak_area_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_peak_area_f32(a, failure)
+                  : vector_peak_area(a, failure);
+}
+static mxArray *vector_peak_area_baseline(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
+    double *y = input(a[1], false, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
+    const double lo = real_scalar(a[2]);
+    const double hi = real_scalar(a[3]);
+    RmConvErrorDetail detail = {0};
+    double value = 0;
+    double out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_area_baseline(x, nx, y, ny, lo, hi, &value, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(x);
+    mxFree(y);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(value_array) = value;
+    return value_array;
+}
+static mxArray *vector_peak_area_baseline_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
+    float *y = input(a[1], true, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
+    const float lo = (float)real_scalar(a[2]);
+    const float hi = (float)real_scalar(a[3]);
+    RmConvErrorDetail detail = {0};
+    float value = 0;
+    float out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_area_baseline_f32(x, nx, y, ny, lo, hi, &value, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(x);
+    mxFree(y);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(value_array) = value;
+    return value_array;
+}
+static mxArray *vector_peak_area_baseline_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_peak_area_baseline_f32(a, failure)
+                  : vector_peak_area_baseline(a, failure);
+}
+static mxArray *vector_peak_area_u(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
+    double *y = input(a[1], false, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
+    const double lo = real_scalar(a[2]);
+    const double hi = real_scalar(a[3]);
+    double *std_y = input(a[4], false, false);
+    const size_t nstd_y = mxGetNumberOfElements(a[4]);
+    (void)nstd_y;
+    RmConvErrorDetail detail = {0};
+    double value = 0;
+    double out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_area_u(x, nx, y, ny, std_y, nstd_y, lo, hi, &value, &out_std, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        mxFree(std_y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(x);
+    mxFree(y);
+    mxFree(std_y);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(value_array) = value;
+    const char *fields[] = {"value", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *std_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(std_array) = out_std;
+    mxSetField(result, 0, "value", value_array);
+    mxSetField(result, 0, "std_dev", std_array);
+    return result;
+}
+static mxArray *vector_peak_area_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
+    float *y = input(a[1], true, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
+    const float lo = (float)real_scalar(a[2]);
+    const float hi = (float)real_scalar(a[3]);
+    float *std_y = input(a[4], true, false);
+    const size_t nstd_y = mxGetNumberOfElements(a[4]);
+    (void)nstd_y;
+    RmConvErrorDetail detail = {0};
+    float value = 0;
+    float out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_area_u_f32(x, nx, y, ny, std_y, nstd_y, lo, hi, &value, &out_std, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        mxFree(std_y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(x);
+    mxFree(y);
+    mxFree(std_y);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(value_array) = value;
+    const char *fields[] = {"value", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *std_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(std_array) = out_std;
+    mxSetField(result, 0, "value", value_array);
+    mxSetField(result, 0, "std_dev", std_array);
+    return result;
+}
+static mxArray *vector_peak_area_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_peak_area_u_f32(a, failure)
+                  : vector_peak_area_u(a, failure);
+}
+static mxArray *vector_peak_area_baseline_u(const mxArray **a, RmConvErrorDetail *failure) {
+    double *x = input(a[0], false, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
+    double *y = input(a[1], false, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
+    const double lo = real_scalar(a[2]);
+    const double hi = real_scalar(a[3]);
+    double *std_y = input(a[4], false, false);
+    const size_t nstd_y = mxGetNumberOfElements(a[4]);
+    (void)nstd_y;
+    RmConvErrorDetail detail = {0};
+    double value = 0;
+    double out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_area_baseline_u(x, nx, y, ny, std_y, nstd_y, lo, hi, &value, &out_std, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        mxFree(std_y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(x);
+    mxFree(y);
+    mxFree(std_y);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(value_array) = value;
+    const char *fields[] = {"value", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *std_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(std_array) = out_std;
+    mxSetField(result, 0, "value", value_array);
+    mxSetField(result, 0, "std_dev", std_array);
+    return result;
+}
+static mxArray *vector_peak_area_baseline_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *x = input(a[0], true, false);
+    const size_t nx = mxGetNumberOfElements(a[0]);
+    (void)nx;
+    float *y = input(a[1], true, false);
+    const size_t ny = mxGetNumberOfElements(a[1]);
+    (void)ny;
+    const float lo = (float)real_scalar(a[2]);
+    const float hi = (float)real_scalar(a[3]);
+    float *std_y = input(a[4], true, false);
+    const size_t nstd_y = mxGetNumberOfElements(a[4]);
+    (void)nstd_y;
+    RmConvErrorDetail detail = {0};
+    float value = 0;
+    float out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_area_baseline_u_f32(x, nx, y, ny, std_y, nstd_y, lo, hi, &value, &out_std, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(x);
+        mxFree(y);
+        mxFree(std_y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(x);
+    mxFree(y);
+    mxFree(std_y);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(value_array) = value;
+    const char *fields[] = {"value", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *std_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(std_array) = out_std;
+    mxSetField(result, 0, "value", value_array);
+    mxSetField(result, 0, "std_dev", std_array);
+    return result;
+}
+static mxArray *vector_peak_area_baseline_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_peak_area_baseline_u_f32(a, failure)
+                  : vector_peak_area_baseline_u(a, failure);
+}
+static mxArray *vector_peak_resolution(const mxArray **a, RmConvErrorDetail *failure) {
+    double *first_raw = input(a[0], false, false);
+    if (mxGetNumberOfElements(a[0]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak first = {(size_t)checked(first_raw[0], true), first_raw[1], first_raw[2],
+        first_raw[3], first_raw[4], (size_t)checked(first_raw[5], true),
+        (size_t)checked(first_raw[6], true), first_raw[7], first_raw[8], first_raw[9]};
+    mxFree(first_raw);
+    double *second_raw = input(a[1], false, false);
+    if (mxGetNumberOfElements(a[1]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak second = {(size_t)checked(second_raw[0], true), second_raw[1], second_raw[2],
+        second_raw[3], second_raw[4], (size_t)checked(second_raw[5], true),
+        (size_t)checked(second_raw[6], true), second_raw[7], second_raw[8], second_raw[9]};
+    mxFree(second_raw);
+    RmConvErrorDetail detail = {0};
+    double value = 0;
+    double out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_resolution(&first, &second, &value, &detail);
+    if (code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(value_array) = value;
+    return value_array;
+}
+static mxArray *vector_peak_resolution_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *first_raw = input(a[0], true, false);
+    if (mxGetNumberOfElements(a[0]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak_f32 first = {(size_t)checked(first_raw[0], true), first_raw[1], first_raw[2],
+        first_raw[3], first_raw[4], (size_t)checked(first_raw[5], true),
+        (size_t)checked(first_raw[6], true), first_raw[7], first_raw[8], first_raw[9]};
+    mxFree(first_raw);
+    float *second_raw = input(a[1], true, false);
+    if (mxGetNumberOfElements(a[1]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak_f32 second = {(size_t)checked(second_raw[0], true), second_raw[1], second_raw[2],
+        second_raw[3], second_raw[4], (size_t)checked(second_raw[5], true),
+        (size_t)checked(second_raw[6], true), second_raw[7], second_raw[8], second_raw[9]};
+    mxFree(second_raw);
+    RmConvErrorDetail detail = {0};
+    float value = 0;
+    float out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_resolution_f32(&first, &second, &value, &detail);
+    if (code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(value_array) = value;
+    return value_array;
+}
+static mxArray *vector_peak_resolution_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_peak_resolution_f32(a, failure)
+                  : vector_peak_resolution(a, failure);
+}
+static mxArray *vector_peak_resolution_u(const mxArray **a, RmConvErrorDetail *failure) {
+    double *first_raw = input(a[0], false, false);
+    if (mxGetNumberOfElements(a[0]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak first = {(size_t)checked(first_raw[0], true), first_raw[1], first_raw[2],
+        first_raw[3], first_raw[4], (size_t)checked(first_raw[5], true),
+        (size_t)checked(first_raw[6], true), first_raw[7], first_raw[8], first_raw[9]};
+    mxFree(first_raw);
+    double *second_raw = input(a[1], false, false);
+    if (mxGetNumberOfElements(a[1]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak second = {(size_t)checked(second_raw[0], true), second_raw[1], second_raw[2],
+        second_raw[3], second_raw[4], (size_t)checked(second_raw[5], true),
+        (size_t)checked(second_raw[6], true), second_raw[7], second_raw[8], second_raw[9]};
+    mxFree(second_raw);
+    double *std_position = input(a[2], false, false);
+    const size_t nstd_position = mxGetNumberOfElements(a[2]);
+    (void)nstd_position;
+    double *std_width = input(a[3], false, false);
+    const size_t nstd_width = mxGetNumberOfElements(a[3]);
+    (void)nstd_width;
+    if (nstd_position != 2 || nstd_width != 2) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Each uncertainty vector needs 2 values");
+    }
+    RmConvErrorDetail detail = {0};
+    double value = 0;
+    double out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_resolution_u(&first, &second, std_position, std_width, &value, &out_std, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(std_position);
+        mxFree(std_width);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(std_position);
+    mxFree(std_width);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(value_array) = value;
+    const char *fields[] = {"value", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *std_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(std_array) = out_std;
+    mxSetField(result, 0, "value", value_array);
+    mxSetField(result, 0, "std_dev", std_array);
+    return result;
+}
+static mxArray *vector_peak_resolution_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *first_raw = input(a[0], true, false);
+    if (mxGetNumberOfElements(a[0]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak_f32 first = {(size_t)checked(first_raw[0], true), first_raw[1], first_raw[2],
+        first_raw[3], first_raw[4], (size_t)checked(first_raw[5], true),
+        (size_t)checked(first_raw[6], true), first_raw[7], first_raw[8], first_raw[9]};
+    mxFree(first_raw);
+    float *second_raw = input(a[1], true, false);
+    if (mxGetNumberOfElements(a[1]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak_f32 second = {(size_t)checked(second_raw[0], true), second_raw[1], second_raw[2],
+        second_raw[3], second_raw[4], (size_t)checked(second_raw[5], true),
+        (size_t)checked(second_raw[6], true), second_raw[7], second_raw[8], second_raw[9]};
+    mxFree(second_raw);
+    float *std_position = input(a[2], true, false);
+    const size_t nstd_position = mxGetNumberOfElements(a[2]);
+    (void)nstd_position;
+    float *std_width = input(a[3], true, false);
+    const size_t nstd_width = mxGetNumberOfElements(a[3]);
+    (void)nstd_width;
+    if (nstd_position != 2 || nstd_width != 2) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "Each uncertainty vector needs 2 values");
+    }
+    RmConvErrorDetail detail = {0};
+    float value = 0;
+    float out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_resolution_u_f32(&first, &second, std_position, std_width, &value, &out_std, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(std_position);
+        mxFree(std_width);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(std_position);
+    mxFree(std_width);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(value_array) = value;
+    const char *fields[] = {"value", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *std_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(std_array) = out_std;
+    mxSetField(result, 0, "value", value_array);
+    mxSetField(result, 0, "std_dev", std_array);
+    return result;
+}
+static mxArray *vector_peak_resolution_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_peak_resolution_u_f32(a, failure)
+                  : vector_peak_resolution_u(a, failure);
+}
+static mxArray *vector_noise_std(const mxArray **a, RmConvErrorDetail *failure) {
+    double *y = input(a[0], false, false);
+    const size_t ny = mxGetNumberOfElements(a[0]);
+    (void)ny;
+    RmConvErrorDetail detail = {0};
+    double value = 0;
+    double out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_noise_std(y, ny, &value, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(y);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(value_array) = value;
+    return value_array;
+}
+static mxArray *vector_noise_std_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *y = input(a[0], true, false);
+    const size_t ny = mxGetNumberOfElements(a[0]);
+    (void)ny;
+    RmConvErrorDetail detail = {0};
+    float value = 0;
+    float out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_noise_std_f32(y, ny, &value, &detail);
+    if (code != 0) {
+        *failure = detail;
+        mxFree(y);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxFree(y);
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(value_array) = value;
+    return value_array;
+}
+static mxArray *vector_noise_std_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_noise_std_f32(a, failure)
+                  : vector_noise_std(a, failure);
+}
+static mxArray *vector_peak_snr(const mxArray **a, RmConvErrorDetail *failure) {
+    double *peak_raw = input(a[0], false, false);
+    if (mxGetNumberOfElements(a[0]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak peak = {(size_t)checked(peak_raw[0], true), peak_raw[1], peak_raw[2],
+        peak_raw[3], peak_raw[4], (size_t)checked(peak_raw[5], true),
+        (size_t)checked(peak_raw[6], true), peak_raw[7], peak_raw[8], peak_raw[9]};
+    mxFree(peak_raw);
+    const double noise = real_scalar(a[1]);
+    RmConvErrorDetail detail = {0};
+    double value = 0;
+    double out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_snr(&peak, noise, &value, &detail);
+    if (code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(value_array) = value;
+    return value_array;
+}
+static mxArray *vector_peak_snr_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *peak_raw = input(a[0], true, false);
+    if (mxGetNumberOfElements(a[0]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak_f32 peak = {(size_t)checked(peak_raw[0], true), peak_raw[1], peak_raw[2],
+        peak_raw[3], peak_raw[4], (size_t)checked(peak_raw[5], true),
+        (size_t)checked(peak_raw[6], true), peak_raw[7], peak_raw[8], peak_raw[9]};
+    mxFree(peak_raw);
+    const float noise = (float)real_scalar(a[1]);
+    RmConvErrorDetail detail = {0};
+    float value = 0;
+    float out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_snr_f32(&peak, noise, &value, &detail);
+    if (code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(value_array) = value;
+    return value_array;
+}
+static mxArray *vector_peak_snr_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_peak_snr_f32(a, failure)
+                  : vector_peak_snr(a, failure);
+}
+static mxArray *vector_peak_snr_u(const mxArray **a, RmConvErrorDetail *failure) {
+    double *peak_raw = input(a[0], false, false);
+    if (mxGetNumberOfElements(a[0]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak peak = {(size_t)checked(peak_raw[0], true), peak_raw[1], peak_raw[2],
+        peak_raw[3], peak_raw[4], (size_t)checked(peak_raw[5], true),
+        (size_t)checked(peak_raw[6], true), peak_raw[7], peak_raw[8], peak_raw[9]};
+    mxFree(peak_raw);
+    const double noise = real_scalar(a[1]);
+    const double std_prominence = real_scalar(a[2]);
+    const double std_noise = real_scalar(a[3]);
+    RmConvErrorDetail detail = {0};
+    double value = 0;
+    double out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_snr_u(&peak, noise, std_prominence, std_noise, &value, &out_std, &detail);
+    if (code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(value_array) = value;
+    const char *fields[] = {"value", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *std_array = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+    *(double *)mxGetData(std_array) = out_std;
+    mxSetField(result, 0, "value", value_array);
+    mxSetField(result, 0, "std_dev", std_array);
+    return result;
+}
+static mxArray *vector_peak_snr_u_f32(const mxArray **a, RmConvErrorDetail *failure) {
+    float *peak_raw = input(a[0], true, false);
+    if (mxGetNumberOfElements(a[0]) != 10) {
+        mexErrMsgIdAndTxt("ricemath:conv:invalid_input", "A peak has 10 values");
+    }
+    RmConvPeak_f32 peak = {(size_t)checked(peak_raw[0], true), peak_raw[1], peak_raw[2],
+        peak_raw[3], peak_raw[4], (size_t)checked(peak_raw[5], true),
+        (size_t)checked(peak_raw[6], true), peak_raw[7], peak_raw[8], peak_raw[9]};
+    mxFree(peak_raw);
+    const float noise = (float)real_scalar(a[1]);
+    const float std_prominence = (float)real_scalar(a[2]);
+    const float std_noise = (float)real_scalar(a[3]);
+    RmConvErrorDetail detail = {0};
+    float value = 0;
+    float out_std = 0;
+    (void)out_std;
+    const int32_t code = rm_conv_peak_snr_u_f32(&peak, noise, std_prominence, std_noise, &value, &out_std, &detail);
+    if (code != 0) {
+        *failure = detail;
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+
+    mxArray *value_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(value_array) = value;
+    const char *fields[] = {"value", "std_dev"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, fields);
+    mxArray *std_array = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+    *(float *)mxGetData(std_array) = out_std;
+    mxSetField(result, 0, "value", value_array);
+    mxSetField(result, 0, "std_dev", std_array);
+    return result;
+}
+static mxArray *vector_peak_snr_u_dispatch(const mxArray **a, bool single, RmConvErrorDetail *failure) {
+    return single ? vector_peak_snr_u_f32(a, failure)
+                  : vector_peak_snr_u(a, failure);
+}
 static int32_t call_exact_scratch_len(const double *a, bool single, double *out, RmConvErrorDetail *detail) {
     size_t value = 0;
     (void)single; int32_t code = rm_conv_exact_scratch_len((size_t)checked(a[0], true), (size_t)checked(a[1], true), &value, detail);
@@ -4222,6 +5378,23 @@ static const Entry entries[] = {
     {"gaussian_filter_1d_u", 7, NULL, vector_gaussian_filter_1d_u_dispatch},
     {"gaussian_filter_2d", 7, NULL, vector_gaussian_filter_2d_dispatch},
     {"gaussian_filter_3d", 7, NULL, vector_gaussian_filter_3d_dispatch},
+    {"baseline_asls_work_len", 1, NULL, vector_baseline_asls_work_len_dispatch},
+    {"baseline_two_ranges", 4, NULL, vector_baseline_two_ranges_dispatch},
+    {"baseline_polynomial", 4, NULL, vector_baseline_polynomial_dispatch},
+    {"baseline_asls", 5, NULL, vector_baseline_asls_dispatch},
+    {"baseline_blank", 3, NULL, vector_baseline_blank_dispatch},
+    {"baseline_blank_u", 5, NULL, vector_baseline_blank_u_dispatch},
+    {"find_peaks_work_len", 1, NULL, vector_find_peaks_work_len_dispatch},
+    {"find_peaks", 3, NULL, vector_find_peaks_dispatch},
+    {"peak_area", 4, NULL, vector_peak_area_dispatch},
+    {"peak_area_baseline", 4, NULL, vector_peak_area_baseline_dispatch},
+    {"peak_area_u", 5, NULL, vector_peak_area_u_dispatch},
+    {"peak_area_baseline_u", 5, NULL, vector_peak_area_baseline_u_dispatch},
+    {"peak_resolution", 2, NULL, vector_peak_resolution_dispatch},
+    {"peak_resolution_u", 4, NULL, vector_peak_resolution_u_dispatch},
+    {"noise_std", 1, NULL, vector_noise_std_dispatch},
+    {"peak_snr", 2, NULL, vector_peak_snr_dispatch},
+    {"peak_snr_u", 4, NULL, vector_peak_snr_u_dispatch},
     {"exact_scratch_len", 2, call_exact_scratch_len, NULL},
     {"convolve_exact", 2, NULL, vector_convolve_exact_dispatch},
 };

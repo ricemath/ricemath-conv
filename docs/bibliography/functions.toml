@@ -1,0 +1,434 @@
+["convolve"]
+kind = "definition"
+method = "docs/methods/direct.md#convolve"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }, { work = "scipy-signal-docs", locator = "missing", read = "none", role = "see-also" }]
+
+["correlate"]
+kind = "definition"
+method = "docs/methods/direct.md#correlate"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }, { work = "scipy-signal-docs", locator = "missing", read = "none", role = "see-also" }]
+
+["circular_convolve"]
+kind = "definition"
+method = "docs/methods/circular.md#circular_convolve"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["circular_correlate"]
+kind = "definition"
+method = "docs/methods/circular.md#circular_correlate"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["circular_convolve_2d"]
+kind = "definition"
+method = "docs/methods/circular.md#circular_convolve_2d"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["circular_correlate_2d"]
+kind = "definition"
+method = "docs/methods/circular.md#circular_correlate_2d"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["fftconvolve"]
+kind = "algorithm"
+method = "docs/methods/fftconv.md#fftconvolve"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "algorithm" }, { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" }, { work = "higham", locator = "missing", read = "none", role = "range" }, { work = "scipy-signal-docs", locator = "missing", read = "none", role = "see-also" }]
+
+["fftcorrelate"]
+kind = "algorithm"
+method = "docs/methods/fftconv.md#fftcorrelate"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "algorithm" }, { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" }, { work = "higham", locator = "missing", read = "none", role = "range" }, { work = "scipy-signal-docs", locator = "missing", read = "none", role = "see-also" }]
+
+["oaconvolve"]
+kind = "algorithm"
+method = "docs/methods/overlap_add.md#oaconvolve"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "algorithm" }, { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" }, { work = "higham", locator = "missing", read = "none", role = "range" }, { work = "scipy-signal-docs", locator = "missing", read = "none", role = "see-also" }]
+
+["oacorrelate"]
+kind = "algorithm"
+method = "docs/methods/overlap_add.md#oacorrelate"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "algorithm" }, { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" }, { work = "higham", locator = "missing", read = "none", role = "range" }, { work = "scipy-signal-docs", locator = "missing", read = "none", role = "see-also" }]
+
+["convolve_auto"]
+kind = "algorithm"
+method = "docs/methods/auto.md#convolve_auto"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "algorithm" }, { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" }, { work = "higham", locator = "missing", read = "none", role = "range" }, { work = "scipy-signal-docs", locator = "missing", read = "none", role = "see-also" }]
+note = "calls choose_method, then the direct, FFT or overlap-add function"
+
+["correlate_auto"]
+kind = "algorithm"
+method = "docs/methods/auto.md#correlate_auto"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "algorithm" }, { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" }, { work = "higham", locator = "missing", read = "none", role = "range" }, { work = "scipy-signal-docs", locator = "missing", read = "none", role = "see-also" }]
+note = "calls choose_method, then the direct, FFT or overlap-add function"
+
+["convolve_batch"]
+kind = "same-as"
+of = "convolve_auto"
+note = "bulk or axis form of the plain function"
+
+["correlate_batch"]
+kind = "same-as"
+of = "correlate_auto"
+note = "bulk or axis form of the plain function"
+
+["convolve_axis"]
+kind = "same-as"
+of = "convolve_auto"
+note = "bulk or axis form of the plain function"
+
+["correlate_axis"]
+kind = "same-as"
+of = "correlate_auto"
+note = "bulk or axis form of the plain function"
+
+["output_len"]
+kind = "definition"
+method = "docs/methods/mode.md#output_len"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["fft_len"]
+kind = "definition"
+method = "docs/methods/mode.md#fft_len"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["fft_scratch_len"]
+kind = "definition"
+method = "docs/methods/mode.md#fft_scratch_len"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["oa_block_len"]
+kind = "definition"
+method = "docs/methods/mode.md#oa_block_len"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["oa_scratch_len"]
+kind = "definition"
+method = "docs/methods/mode.md#oa_scratch_len"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["stream_scratch_len"]
+kind = "definition"
+method = "docs/methods/mode.md#stream_scratch_len"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["wiener_scratch_len"]
+kind = "definition"
+method = "docs/methods/mode.md#wiener_scratch_len"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "definition" }]
+
+["method_cost"]
+kind = "definition"
+method = "docs/methods/method.md#method_cost"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "see-also" }]
+note = "the weights are a stated model of this crate, not a measurement"
+
+["choose_method"]
+kind = "definition"
+method = "docs/methods/method.md#choose_method"
+
+["Complex::*"]
+kind = "definition"
+method = "docs/methods/complex.md#complex-accessors"
+
+["exact_scratch_len"]
+kind = "definition"
+method = "docs/methods/exact.md#exact_scratch_len"
+
+["convolve_exact"]
+kind = "algorithm"
+method = "docs/methods/exact.md#convolve_exact"
+note = "number-theoretic transform and Chinese remainder theorem; no source was named that was read"
+
+["baseline_two_ranges"]
+kind = "algorithm"
+method = "docs/methods/baseline.md#baseline_two_ranges"
+note = "derived from definitions in the spec; no full derivation written yet"
+
+["baseline_polynomial"]
+kind = "algorithm"
+method = "docs/methods/baseline.md#baseline_polynomial"
+note = "derived from definitions in the spec; no full derivation written yet"
+
+["baseline_asls"]
+kind = "algorithm"
+method = "docs/methods/baseline.md#baseline_asls"
+note = "derived from definitions in the spec; no full derivation written yet"
+
+["baseline_asls_work_len"]
+kind = "definition"
+method = "docs/methods/baseline.md#baseline_asls_work_len"
+
+["baseline_blank"]
+kind = "definition"
+method = "docs/methods/baseline.md#baseline_blank"
+
+["baseline_blank_u"]
+kind = "derived"
+method = "docs/methods/baseline.md#baseline_blank_u"
+
+["tikhonov_lcurve"]
+kind = "algorithm"
+method = "docs/methods/lcurve.md#tikhonov_lcurve"
+refs = [{ work = "hansen-lcurve", locator = "missing", read = "none", role = "algorithm" }]
+
+["tikhonov_lcurve_u"]
+kind = "algorithm"
+method = "docs/methods/lcurve.md#tikhonov_lcurve_u"
+refs = [{ work = "hansen-lcurve", locator = "missing", read = "none", role = "see-also" }]
+
+["find_peaks"]
+kind = "algorithm"
+method = "docs/methods/peaks.md#find_peaks"
+
+["peak_area_u"]
+kind = "algorithm"
+method = "docs/methods/peaks.md#peak_area_u"
+
+["peak_area_baseline_u"]
+kind = "algorithm"
+method = "docs/methods/peaks.md#peak_area_baseline_u"
+
+["peak_resolution_u"]
+kind = "algorithm"
+method = "docs/methods/peaks.md#peak_resolution_u"
+
+["peak_snr_u"]
+kind = "algorithm"
+method = "docs/methods/peaks.md#peak_snr_u"
+
+["find_peaks_work_len"]
+kind = "definition"
+method = "docs/methods/peaks.md#find_peaks_work_len"
+
+["peak_area"]
+kind = "definition"
+method = "docs/methods/peaks.md#peak_area"
+
+["peak_area_baseline"]
+kind = "definition"
+method = "docs/methods/peaks.md#peak_area_baseline"
+
+["peak_resolution"]
+kind = "definition"
+method = "docs/methods/peaks.md#peak_resolution"
+
+["noise_std"]
+kind = "definition"
+method = "docs/methods/peaks.md#noise_std"
+
+["peak_snr"]
+kind = "definition"
+method = "docs/methods/peaks.md#peak_snr"
+
+["upfirdn_len"]
+kind = "definition"
+method = "docs/methods/resample.md#upfirdn_len"
+
+["resample_poly_len"]
+kind = "definition"
+method = "docs/methods/resample.md#resample_poly_len"
+
+["kaiser_filter_len"]
+kind = "definition"
+method = "docs/methods/resample.md#kaiser_filter_len"
+
+["upfirdn"]
+kind = "definition"
+method = "docs/methods/resample.md#upfirdn"
+
+["upfirdn_u"]
+kind = "algorithm"
+method = "docs/methods/resample.md#upfirdn_u"
+
+["resample_poly"]
+kind = "algorithm"
+method = "docs/methods/resample.md#resample_poly"
+
+["resample_poly_u"]
+kind = "algorithm"
+method = "docs/methods/resample.md#resample_poly_u"
+
+["resample_poly_kaiser"]
+kind = "algorithm"
+method = "docs/methods/resample.md#resample_poly_kaiser"
+
+["kaiser_lowpass"]
+kind = "algorithm"
+method = "docs/methods/resample.md#kaiser_lowpass"
+
+["resample_fourier"]
+kind = "algorithm"
+method = "docs/methods/resample.md#resample_fourier"
+
+["resample_fourier_u"]
+kind = "algorithm"
+method = "docs/methods/resample.md#resample_fourier_u"
+
+["savgol_coeffs_work_len"]
+kind = "definition"
+method = "docs/methods/smoothing.md#savgol_coeffs_work_len"
+
+["savgol_filter_work_len"]
+kind = "definition"
+method = "docs/methods/smoothing.md#savgol_filter_work_len"
+
+["savgol_coeffs"]
+kind = "derived"
+method = "docs/methods/smoothing.md#savgol_coeffs"
+
+["savgol_filter"]
+kind = "derived"
+method = "docs/methods/smoothing.md#savgol_filter"
+
+["savgol_filter_u"]
+kind = "derived"
+method = "docs/methods/smoothing.md#savgol_filter_u"
+
+["gaussian_kernel_len"]
+kind = "definition"
+method = "docs/methods/smoothing.md#gaussian_kernel_len"
+
+["gaussian_kernel"]
+kind = "definition"
+method = "docs/methods/smoothing.md#gaussian_kernel"
+
+["gaussian_filter_1d"]
+kind = "definition"
+method = "docs/methods/smoothing.md#gaussian_filter_1d"
+
+["gaussian_filter_1d_u"]
+kind = "derived"
+method = "docs/methods/smoothing.md#gaussian_filter_1d_u"
+
+["gaussian_filter_2d"]
+kind = "derived"
+method = "docs/methods/smoothing.md#gaussian_filter_2d"
+
+["gaussian_filter_3d"]
+kind = "derived"
+method = "docs/methods/smoothing.md#gaussian_filter_3d"
+
+["OverlapSave::new"]
+kind = "algorithm"
+method = "docs/methods/stream.md#overlapsavenew"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "algorithm" }, { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" }, { work = "higham", locator = "missing", read = "none", role = "range" }]
+
+["OverlapSave::process"]
+kind = "algorithm"
+method = "docs/methods/stream.md#overlapsaveprocess"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "algorithm" }, { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" }, { work = "higham", locator = "missing", read = "none", role = "range" }]
+
+["OverlapSave::flush"]
+kind = "algorithm"
+method = "docs/methods/stream.md#overlapsaveflush"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "algorithm" }, { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" }, { work = "higham", locator = "missing", read = "none", role = "range" }]
+
+["overlap_save"]
+kind = "algorithm"
+method = "docs/methods/stream.md#overlap_save"
+refs = [{ work = "oppenheim", locator = "missing", read = "none", role = "algorithm" }, { work = "cooley1965", locator = "missing", read = "none", role = "algorithm" }, { work = "higham", locator = "missing", read = "none", role = "range" }]
+
+["DirectFir::new"]
+kind = "definition"
+method = "docs/methods/stream.md#directfirnew"
+
+["DirectFir::process"]
+kind = "definition"
+method = "docs/methods/stream.md#directfirprocess"
+
+["DirectFir::flush"]
+kind = "definition"
+method = "docs/methods/stream.md#directfirflush"
+
+["direct_fir"]
+kind = "definition"
+method = "docs/methods/stream.md#direct_fir"
+
+["u_work_len"]
+kind = "definition"
+method = "docs/methods/uncertainty.md#u_work_len"
+
+["convolve_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#convolve_u"
+
+["correlate_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#correlate_u"
+
+["fftconvolve_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#fftconvolve_u"
+
+["fftcorrelate_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#fftcorrelate_u"
+
+["oaconvolve_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#oaconvolve_u"
+
+["oacorrelate_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#oacorrelate_u"
+
+["circular_convolve_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#circular_convolve_u"
+
+["circular_correlate_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#circular_correlate_u"
+
+["wiener_deconvolve_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#wiener_deconvolve_u"
+
+["wiener_deconvolve_nsr_u"]
+kind = "derived"
+method = "docs/methods/uncertainty.md#wiener_deconvolve_nsr_u"
+
+["tikhonov_gcv_u"]
+kind = "algorithm"
+method = "docs/methods/uncertainty.md#tikhonov_gcv_u"
+refs = [{ work = "hansen-lcurve", locator = "missing", read = "none", role = "algorithm" }]
+note = "first-derivative approximation of the score uncertainty; the GCV score has no source that was read"
+
+["circular_convolve_3d"]
+kind = "definition"
+method = "docs/methods/volume.md#circular_convolve_3d"
+
+["output_len_3d"]
+kind = "definition"
+method = "docs/methods/volume.md#output_len_3d"
+
+["convolve_3d"]
+kind = "definition"
+method = "docs/methods/volume.md#convolve_3d"
+
+["u3_work_len"]
+kind = "definition"
+method = "docs/methods/volume.md#u3_work_len"
+
+["convolve_3d_u"]
+kind = "derived"
+method = "docs/methods/volume.md#convolve_3d_u"
+
+["wiener_deconvolve"]
+kind = "derived"
+method = "docs/methods/wiener.md#wiener_deconvolve"
+
+["wiener_deconvolve_nsr"]
+kind = "derived"
+method = "docs/methods/wiener.md#wiener_deconvolve_nsr"
+
+["tikhonov_gcv"]
+kind = "algorithm"
+method = "docs/methods/wiener.md#tikhonov_gcv"
+refs = [{ work = "hansen-lcurve", locator = "missing", read = "none", role = "algorithm" }]
+note = "GCV score of circular Tikhonov smoothing; no source for the score was read"
+
+["richardson_lucy"]
+kind = "published"
+method = "docs/methods/wiener.md#richardson_lucy"
+refs = [{ work = "richardson1972", locator = "missing", read = "none", role = "algorithm" }, { work = "lucy1974", locator = "missing", read = "none", role = "algorithm" }]
+note = "update rule written from the code; the two papers were not read"

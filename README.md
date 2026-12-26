@@ -9,7 +9,7 @@ It can also estimate the original measurements after a known effect has spread t
 For example, a program can smooth a room temperature record to make a daily trend easier to see.
 People who write measurement, sound, and control programs can use it.
 
-This crate calculates one-dimensional discrete convolution, correlation and Wiener deconvolution.
+This crate calculates discrete convolution, correlation, FFT filtering, smoothing, resampling, baseline correction, peak finding and deconvolution.
 It is for Rust users who process scientific and engineering signals.
 It uses direct sums, the Cooley–Tukey radix-2 FFT, overlap-add or streaming overlap-save.
 A deterministic cost model can choose the method for you.
@@ -56,7 +56,7 @@ For Go, run `go get ricemath.com/conv@latest`. The reference is at https://pkg.g
 
 ### Ada
 
-For Ada, run `alr with ricemath_conv`. The guide is [docs/ada.md](docs/ada.md).
+The Ada crate is not in the Alire index yet. Build it from a copy of this repository: see the steps in [docs/ada.md](docs/ada.md).
 
 ## Quick start
 
@@ -2786,9 +2786,9 @@ For `no_std`, set `default-features = false` on the dependency. Floating-point m
 
 ## Accuracy
 
-[The validation report](https://github.com/ricemath/ricemath-conv/blob/main/docs/validation-report.json) records 3,395 test rows, including 261 rows that expect an error and 1,436 comparisons with SciPy and NumPy results; 1,991 rows check exact lengths and cost and choice results.
+[The validation report](https://github.com/ricemath/ricemath-conv/blob/main/docs/validation-report.json) has one entry for each function and number type that has reference rows: the test rows, the rows that expect an error, the comparisons with SciPy and NumPy results, and the largest error. A function that is checked only by a property, and a helper without reference rows, is not in the report; `tests/validation_report_coverage.rs` lists each of them with its reason.
 Each result was compared with a reference calculation: direct sums at 50 digits (mpmath), or Wiener DFT sums at 60 digits, and a cross-check with exact rational sums or the Wiener normal equation.
-The largest error of each function is in the table below, in units of `eps * scale`, where `eps` is the rounding step of the number type. It is not a relative-error percentage.
+The largest error of each function is in the report, in units of `eps * scale`, where `eps` is the rounding step of the number type. It is not a relative-error percentage. For a function that the test compares with an absolute tolerance, the unit is that tolerance, so 1 is the limit.
 `exact` means that the result is an integer and equals the reference.
 Direct sums use a bound for each output (`sum |k| |x|`); FFT methods use a norm bound (about `eps log2(L) ||x|| ||k||`).
 Agreement covers these test cases. The cost model is not a speed measurement.
@@ -2811,6 +2811,10 @@ The authors recalled these methods and did not read the texts. No code of any co
 SciPy, NumPy and mpmath were run as packages to make reference values.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-conv/blob/main/PROVENANCE.md) lists each source, its licence and whether it was read. See also [NOTICE](https://github.com/ricemath/ricemath-conv/blob/main/NOTICE).
 The licence is **MIT OR Apache-2.0**, as `Cargo.toml` declares: [LICENSE-MIT](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) and [LICENSE-APACHE](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE).
+
+<!-- bibliography:start -->
+Sources: 68 of 103 public functions have a complete source and method entry; 35 are in the gap list. See the [bibliography](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/bibliography.md).
+<!-- bibliography:end -->
 
 Not in this language: convolve_exact, exact_scratch_len, circular_convolve_3d, convolve_3d, convolve_3d_u, output_len_3d, u3_work_len, tikhonov_lcurve, tikhonov_lcurve_u
 

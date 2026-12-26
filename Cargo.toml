@@ -3,10 +3,10 @@ name = "ricemath-conv"
 version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
-description = "1-D convolution, correlation and Wiener deconvolution in Rust: direct, radix-2 FFT, overlap-add and streaming overlap-save; f32, f64 and complex samples, no_std, caller buffers."
+description = "Convolution, correlation, FFT, streaming and 2-D and 3-D filters, exact integer convolution, smoothing, resampling, baseline correction, peak finding, and Wiener, Tikhonov and Richardson-Lucy deconvolution."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["convolution", "correlation", "fft", "deconvolution", "no-std"]
+keywords = ["convolution", "correlation", "fft", "deconvolution", "signal-processing"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-conv"
 # Files of the crates.io package. The `!` entries leave out tests and examples that check the

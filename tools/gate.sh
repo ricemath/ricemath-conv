@@ -10,6 +10,8 @@ cd "${BASH_SOURCE[0]%/*}/.."
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 # Include the system AUnit project without replacing caller project paths.
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
+# A missing program is an error in every test that needs it (tests/tool_present).
+export RICEMATH_REPO_TESTS=1
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -44,6 +46,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+
+step "user text: no task names, plan rows or private file names on the pages a user reads"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "workflow actions are pinned by full commit hash"
 shopt -s nullglob
@@ -171,6 +177,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "bibliography: every public function has its entry and method, or is in the gap list"
+python3 -I tools/bibliography.py --check
+
 step "user pages: shared words, public functions, and page checker self-test"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
@@ -236,7 +245,6 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
@@ -288,7 +296,23 @@ gnatformat --check -P ada/ricemath_conv.gpr
 gnatformat --check -P ada/tests/format_tests.gpr
 
 step "Ada: gnatcheck"
-gnatcheck -q -P ada/ricemath_conv.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+# Findings go to the object folder; remove an old file so that no earlier finding is printed.
+GNATCHECK_OUT="$ADA_OBJ/lib/gnatcheck.out"
+rm -f "$GNATCHECK_OUT"
+if ! gnatcheck_text=$(gnatcheck -q -P ada/ricemath_conv.gpr -rules -from="$PWD/ada/gnatcheck.rules" 2>&1); then
+  printf 'gate: gnatcheck reported a failure; findings are read from %s\n' "$GNATCHECK_OUT" >&2
+  findings=""
+  if [ -f "$GNATCHECK_OUT" ]; then
+    findings=$(grep -E '[^[:space:]]+:[0-9]+:[0-9]+' "$GNATCHECK_OUT" || true)
+  fi
+  if [ -n "$findings" ]; then
+    printf '%s\n' "$findings" >&2
+  else
+    printf 'gate: no finding with file, line and column in %s (missing or empty)\n' "$GNATCHECK_OUT" >&2
+    printf 'gate: gnatcheck output follows\n%s\n' "$gnatcheck_text" >&2
+  fi
+  fail "gnatcheck found rule violations (see the findings above)"
+fi
 
 step "Ada: gnatprove level 2 (silver) on the SPARK units"
 gnatprove -P ada/ricemath_conv.gpr --level=2 --report=all -j2 --warnings=error

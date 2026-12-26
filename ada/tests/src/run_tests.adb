@@ -15,6 +15,7 @@ with Part9_Tests;
 with Part10_Tests;
 with Part11_Tests;
 with Part12_Tests;
+with Part13_Tests;
 with GNAT.OS_Lib;
 
 procedure Run_Tests is
@@ -48,6 +49,8 @@ procedure Run_Tests is
         new Part11_Tests.Test_Case;
       Part_12 : constant AUnit.Test_Cases.Test_Case_Access :=
         new Part12_Tests.Test_Case;
+      Part_13 : constant AUnit.Test_Cases.Test_Case_Access :=
+        new Part13_Tests.Test_Case;
       Part_4  : constant AUnit.Test_Cases.Test_Case_Access :=
         new Part4_Tests.Test_Case;
    begin
@@ -63,6 +66,7 @@ procedure Run_Tests is
       Result.Add_Test (Part_10);
       Result.Add_Test (Part_11);
       Result.Add_Test (Part_12);
+      Result.Add_Test (Part_13);
       return Result;
    end Suite;
 

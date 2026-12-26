@@ -154,8 +154,8 @@ test program also runs correlations and prints 2 with standard uncertainty 0.25.
 by-value floating arguments to the C f32 scalar parameters. Sample arrays
 remain f32 arrays. The copybook paragraphs select those adapters automatically.
 
-## Not yet in COBOL
+## Baseline, peaks and noise
 
-Not in this language: baseline_asls_work_len, baseline_two_ranges, baseline_polynomial, baseline_asls, baseline_blank, baseline_blank_u, find_peaks_work_len, find_peaks, peak_area, peak_area_baseline, peak_area_u, peak_area_baseline_u, peak_resolution, peak_resolution_u, noise_std, peak_snr, peak_snr_u
-
-Reason: the COBOL binding does not wrap the baseline and peak functions yet, because a peak record is a C structure that the COBOL call layer does not map; use the C library or Python for them.
+The paragraphs of the baseline, peak and noise functions are in `RMCONV-CALLS.cpy`, with the argument slots in `RMCONV-ARGS.cpy`.
+A peak is a record of 10 fields in the order of `RmConvPeak`. The page `cobol/README.md` has the table of the paragraphs and the test `cobol/tests/replay-peaks.cob`.
+All functions of the C header are in COBOL: no function of this group is left out.

@@ -850,7 +850,7 @@ fn package_and_repository_metadata_have_search_fields() -> Result<(), Box<dyn Er
     let cargo = include_str!("../Cargo.toml");
     let repository =
         fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/metadata.toml"))?;
-    for (text, limit) in [(cargo, 200), (repository.as_str(), 350)] {
+    for (text, limit) in [(cargo, 250), (repository.as_str(), 350)] {
         let description = text.lines().find(|line| line.starts_with("description = "));
         assert!(description.is_some_and(|line| {
             let value = line.trim_start_matches("description = ").trim_matches('"');

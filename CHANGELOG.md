@@ -1,9 +1,11 @@
 # Release notes
 
 - The feature `simd` also has AVX2 and NEON butterflies in the private FFT (used by `fftconvolve`, overlap-add and the stream object), with the same result bits; 1.4 to 1.6 times as fast on AVX2.
+- The gate prints the file, line and column of each finding when the Ada gnatcheck step fails, and no finding of an earlier run.
 - Added the optional feature `simd`: AVX2 and NEON kernels for direct `convolve` and `correlate` of real `f64` and `f32` samples, with the same result bits. It is off by default; without it the crate still forbids unsafe code.
 - Added a Python source package that needs no built C library, and wheels for free-threaded Python 3.14t (`wheels.yml` jobs `sdist` and `freethreaded`, artifacts `extra-*`).
 - Added baseline correction and peak finding to the C library (`rm_conv_baseline_*`, `rm_conv_find_peaks`, `rm_conv_peak_*`, `rm_conv_noise_std`, in `double` and `float`) and to C# (`Conv.BaselineTwoRanges`, `Conv.FindPeaks`, `Conv.PeakArea` and the others), Java (`Conv.baselineTwoRanges`, `Conv.findPeaks`, `Conv.peakArea` and the others) and Python (`baseline_two_ranges`, `find_peaks`, `peak_area` and the others); no change to present results.
+- COBOL: added the baseline, peak and noise functions (`rm-conv-baseline-two-ranges`, `rm-conv-baseline-asls`, `rm-conv-baseline-blank`, `rm-conv-find-peaks`, `rm-conv-peak-area`, `rm-conv-peak-resolution`, `rm-conv-noise-std`, `rm-conv-peak-snr` and the others, in `double` and `float`, with the `-u` forms); the test `cobol/tests/replay-peaks.cob` replays `tests/data/baseline.tsv` and `tests/data/peaks.tsv`.
 - Added user pages for Fortran and COBOL (`fortran/README.md`, `cobol/README.md`) with examples and function lists.
 - Added complete C header bindings for Perl, R, Fortran and COBOL, optional
   standard uncertainties in Perl and R, native coverage and uncertainty tests.
@@ -16,6 +18,7 @@ Go is not released: `go get` does not work yet.
 
 ## Unreleased
 
+- Ada: added `convolve_axis` and `correlate_axis`. Fortran, MATLAB and the Excel add-in: added the baseline, peak, noise and peak-resolution functions (`baseline_asls`, `baseline_blank`, `baseline_polynomial`, `baseline_two_ranges`, `find_peaks`, `noise_std`, `peak_area`, `peak_area_baseline`, `peak_resolution`, `peak_snr`, with their `_u` forms and length helpers). A header coverage test now fails when a header function is missing from Ada.
 - Resampling and smoothing functions (`upfirdn`, `resample_poly`, `resample_fourier`, `savgol_filter`, `gaussian_filter_1d`, 2d and 3d, with their `_u` forms and length helpers) are now in the C library, C#, Java and Python (ctypes), for `double` and `float`.
 - C archives: added Windows on ARM64 and the x86-64-v3 and x86-64-v4 level archives (Linux and Windows), built without fused multiply-add and replayed against the baseline results; the normal archives stay baseline.
 - Perl and R: added the resampling and smoothing functions (`upfirdn`, `resample_poly`, `resample_poly_kaiser`, `resample_fourier`, `savgol_coeffs`, `savgol_filter`, `gaussian_kernel`, `gaussian_filter_1d`, 2d and 3d, with their `_u` forms and length helpers), for `double` and `float`.
