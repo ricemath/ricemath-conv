@@ -21,7 +21,10 @@ fn job(name: &str) -> &'static str {
 fn each_job_tests_the_unpacked_package() {
     for name in ["native", "musl", "emulated"] {
         let text = job(name);
-        assert!(text.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
+        assert!(
+            text.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
         assert!(text.contains("tar -xzf"), "{name}");
         assert!(text.contains("unpacked"), "{name}");
         assert!(text.contains("\"$LIB_CRATE\"-*"), "{name}");
@@ -31,7 +34,10 @@ fn each_job_tests_the_unpacked_package() {
 #[test]
 fn native_and_alpine_check_for_one_crate_file() {
     for name in ["native", "musl"] {
-        assert!(job(name).contains("expected exactly one .crate file"), "{name}");
+        assert!(
+            job(name).contains("expected exactly one .crate file"),
+            "{name}"
+        );
     }
 }
 
@@ -55,7 +61,10 @@ fn emulated_job_uses_cross_in_the_unpacked_folder() {
         assert!(CROSS.contains(&format!("[target.{target}]")), "{target}");
     }
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let table = CROSS.split(&format!("[target.{target}]")).nth(1).unwrap_or("");
+        let table = CROSS
+            .split(&format!("[target.{target}]"))
+            .nth(1)
+            .unwrap_or("");
         let table = table.split("[target.").next().unwrap_or("");
         assert!(table.contains("runner = \"native\""), "{target}");
     }
