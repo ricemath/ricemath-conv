@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import ctypes
 import dataclasses
-import inspect
 import math
 from typing import TYPE_CHECKING, Any, cast
 
 from pyrmathconv import _native
 from pyrmathconv._errors import check
+from pyrmathconv._packed import Args, packed, pair
 from pyrmathconv._signal import _array, _buf, _num, _o, _sample, _v, _z
 
 if TYPE_CHECKING:
@@ -152,16 +152,10 @@ def baseline_polynomial_impl(
     return list(b)[:count], list(c)[:count]
 
 
-def baseline_asls_impl(
-    y: Sequence[float],
-    lam: float,
-    p: float,
-    max_iter: int = 20,
-    tol: float = 1e-6,
-    *,
-    single: bool,
-) -> tuple[list[float], list[float], int]:
+@packed("y: Sequence[float], lam: float, p: float, max_iter: int = 20, tol: float = 1e-06")
+def baseline_asls_impl(a: Args, *, single: bool) -> tuple[list[float], list[float], int]:
     """Asymmetric least squares baseline; returns (baseline, corrected, number of solves)."""
+    y, lam, p, max_iter, tol = a.y, a.lam, a.p, a.max_iter, a.tol
     n = len(y)
     b, c = _buf(n, single=single), _buf(n, single=single)
     work_n = baseline_asls_work_len_impl(n, single=single)
@@ -207,16 +201,13 @@ def baseline_blank_impl(
     return list(b)[:count], list(c)[:count]
 
 
-def baseline_blank_u_impl(
-    y: Sequence[float],
-    blank: Sequence[float],
-    scale: float,
-    std_y: Sequence[float],
-    std_blank: Sequence[float],
-    *,
-    single: bool,
-) -> tuple[list[float], list[float], list[float]]:
+@packed(
+    "y: Sequence[float], blank: Sequence[float], scale: float, "
+    "std_y: Sequence[float], std_blank: Sequence[float]"
+)
+def baseline_blank_u_impl(a: Args, *, single: bool) -> tuple[list[float], list[float], list[float]]:
     """As `baseline_blank`, with the standard uncertainty of each corrected value."""
+    y, blank, scale, std_y, std_blank = a.y, a.blank, a.scale, a.std_y, a.std_blank
     n = len(y)
     b, c, s = _buf(n, single=single), _buf(n, single=single), _buf(n, single=single)
     count = _written(
@@ -236,18 +227,22 @@ def baseline_blank_u_impl(
     return list(b)[:count], list(c)[:count], list(s)[:count]
 
 
-def find_peaks_impl(
-    x: Sequence[float],
-    y: Sequence[float],
-    min_height: float | None = None,
-    min_prominence: float | None = None,
-    min_distance: float | None = None,
-    min_width: float | None = None,
-    width_fraction: float = 0.5,
-    *,
-    single: bool,
-) -> list[Any]:
+@packed(
+    "x: Sequence[float], y: Sequence[float], min_height: float | None = None, "
+    "min_prominence: float | None = None, min_distance: float | None = None, "
+    "min_width: float | None = None, width_fraction: float = 0.5"
+)
+def find_peaks_impl(a: Args, *, single: bool) -> list[Any]:
     """Find peaks; a limit of None means no limit. At most 512 peaks."""
+    x, y, min_height, min_prominence, min_distance, min_width, width_fraction = (
+        a.x,
+        a.y,
+        a.min_height,
+        a.min_prominence,
+        a.min_distance,
+        a.min_width,
+        a.width_fraction,
+    )
     limits = [
         math.nan if v is None else v
         for v in (min_height, min_prominence, min_distance, min_width, width_fraction)
@@ -271,42 +266,15 @@ def find_peaks_impl(
 
 
 def _area(
-    base: str,
-    x: Sequence[float],
-    y: Sequence[float],
-    lo: float,
-    hi: float,
-    *,
-    single: bool,
-) -> float:
+    base: str, curves: Sequence[Sequence[float]], lo: float, hi: float, *, single: bool
+) -> list[float]:
+    """Run an area function; the last curve of `curves` may be a standard uncertainty."""
     args = [
-        *_v(x, single=single),
-        *_v(y, single=single),
+        *(item for c in curves for item in _v(c, single=single)),
         _num(lo, single=single),
         _num(hi, single=single),
     ]
-    return _values(base, args, 1, single=single)[0]
-
-
-def _area_u(
-    base: str,
-    x: Sequence[float],
-    y: Sequence[float],
-    std_y: Sequence[float],
-    lo: float,
-    hi: float,
-    *,
-    single: bool,
-) -> tuple[float, float]:
-    a = [
-        *_v(x, single=single),
-        *_v(y, single=single),
-        *_v(std_y, single=single),
-        _num(lo, single=single),
-        _num(hi, single=single),
-    ]
-    v = _values(base, a, 2, single=single)
-    return v[0], v[1]
+    return _values(base, args, len(curves) - 1, single=single)
 
 
 def peak_area_impl(
@@ -318,7 +286,7 @@ def peak_area_impl(
     single: bool,
 ) -> float:
     """Area of the curve between `lo` and `hi`."""
-    return _area("peak_area", x, y, lo, hi, single=single)
+    return _area("peak_area", (x, y), lo, hi, single=single)[0]
 
 
 def peak_area_baseline_impl(
@@ -330,33 +298,25 @@ def peak_area_baseline_impl(
     single: bool,
 ) -> float:
     """Area above the chord between the curve values at `lo` and `hi`."""
-    return _area("peak_area_baseline", x, y, lo, hi, single=single)
+    return _area("peak_area_baseline", (x, y), lo, hi, single=single)[0]
 
 
-def peak_area_u_impl(
-    x: Sequence[float],
-    y: Sequence[float],
-    std_y: Sequence[float],
-    lo: float,
-    hi: float,
-    *,
-    single: bool,
-) -> tuple[float, float]:
+def _area_pair(name: str, a: Args, *, single: bool) -> tuple[float, float]:
+    """Area and its standard uncertainty for the C function `name`."""
+    v = _area(name, (a.x, a.y, a.std_y), a.lo, a.hi, single=single)
+    return v[0], v[1]
+
+
+@packed("x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float")
+def peak_area_u_impl(a: Args, *, single: bool) -> tuple[float, float]:
     """Area and its standard uncertainty."""
-    return _area_u("peak_area_u", x, y, std_y, lo, hi, single=single)
+    return _area_pair("peak_area_u", a, single=single)
 
 
-def peak_area_baseline_u_impl(
-    x: Sequence[float],
-    y: Sequence[float],
-    std_y: Sequence[float],
-    lo: float,
-    hi: float,
-    *,
-    single: bool,
-) -> tuple[float, float]:
+@packed("x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float")
+def peak_area_baseline_u_impl(a: Args, *, single: bool) -> tuple[float, float]:
     """Baseline area and its standard uncertainty."""
-    return _area_u("peak_area_baseline_u", x, y, std_y, lo, hi, single=single)
+    return _area_pair("peak_area_baseline_u", a, single=single)
 
 
 def peak_resolution_impl(a: object, b: object, *, single: bool) -> float:
@@ -435,24 +395,8 @@ _IMPLS = (
 )
 
 
-def _pair(impl: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
-    """Drop the `single` argument of an implementation and fix it."""
-    name = impl.__name__.removesuffix("_impl") + ("_f32" if single else "")
-
-    def call(*args: object, **named: object) -> object:
-        return impl(*args, single=single, **named)
-
-    sig = inspect.signature(impl)
-    call.__dict__["__signature__"] = sig.replace(
-        parameters=[v for k, v in sig.parameters.items() if k != "single"]
-    )
-    call.__name__ = name
-    call.__doc__ = impl.__doc__
-    return call
-
-
 BASELINE: dict[str, Callable[..., Any]] = {}
 for _impl in _IMPLS:
     for _single in (False, True):
-        _made = _pair(_impl, single=_single)
+        _made = pair(_impl, single=_single)
         BASELINE[_made.__name__] = _made
