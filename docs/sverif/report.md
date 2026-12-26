@@ -67,28 +67,28 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 | D4.12 | SKIPPED | not checked in this run (F1) |
 | D4.13 | yes | tests/sverif.rs d4_13_conjugation_symmetry_for_complex_input (exact equality) |
 | D4.14 | yes | tests/sverif.rs d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic (two calls, same value); convolve_auto bits in d3_8_nan_at_start_middle_end |
-| D5.1 | SKIPPED | not checked in this run (F1) |
-| D5.2 | SKIPPED | not checked in this run (F1) |
-| D5.3 | SKIPPED | not checked in this run (F1) |
-| D5.4 | SKIPPED | not checked in this run (F1) |
-| D5.5 | SKIPPED | not checked in this run (F1) |
-| D5.6 | SKIPPED | not checked in this run (F1) |
-| D5.7 | SKIPPED | not checked in this run (F1) |
-| D5.8 | SKIPPED | not checked in this run (F1) |
-| D5.9 | SKIPPED | not checked in this run (F1) |
-| D5.10 | SKIPPED | not checked in this run (F1) |
+| D5.1 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3): the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the C symbols; a replay needs a capi/tests row |
+| D5.2 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3): the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the C symbols; a replay needs a capi/tests row |
+| D5.3 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3): the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the C symbols; a replay needs a capi/tests row |
+| D5.4 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3): the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the C symbols; a replay needs a capi/tests row |
+| D5.5 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3): the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the C symbols; a replay needs a capi/tests row |
+| D5.6 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3): the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the C symbols; a replay needs a capi/tests row |
+| D5.7 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3): the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the C symbols; a replay needs a capi/tests row |
+| D5.8 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3): the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the C symbols; a replay needs a capi/tests row |
+| D5.9 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3): the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the C symbols; a replay needs a capi/tests row |
+| D5.10 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3): the capi crate is not a dependency of the root crate (AGENTS.md rule 5), so tests/sverif.rs cannot call the C symbols; a replay needs a capi/tests row |
 | D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --no-deps` -> Finished, no error |
-| D6.2 | SKIPPED | not checked in this run (F1) |
+| D6.2 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3: needs a script over docs or generators, not run in this 40-minute session) |
 | D6.3 | yes | `cargo test --offline --doc` -> 81 passed; 0 failed |
-| D6.4 | SKIPPED | not checked in this run (F1) |
-| D6.5 | SKIPPED | not checked in this run (F1) |
-| D6.6 | SKIPPED | not checked in this run (F1) |
-| D7.1 | SKIPPED | not checked in this run (F1) |
-| D7.2 | SKIPPED | not checked in this run (F1) |
+| D6.4 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3: needs a script over docs or generators, not run in this 40-minute session) |
+| D6.5 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3: needs a script over docs or generators, not run in this 40-minute session) |
+| D6.6 | yes | `cargo test --offline --test sverif -- d6_6 d7_6` -> `test d6_6_docs_state_the_non_finite_rules ... ok` (README.md and docs/methods/fftconv.md) |
+| D7.1 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3: needs a script over docs or generators, not run in this 40-minute session) |
+| D7.2 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3: needs a script over docs or generators, not run in this 40-minute session) |
 | D7.3 | yes | `grep -rn 'allow(' src tests capi wasm` -> only a string in tests/lint_standard.rs:20; every `#[ignore` has a reason |
-| D7.4 | SKIPPED | not checked in this run (F1) |
-| D7.5 | SKIPPED | not checked in this run (F1) |
-| D7.6 | SKIPPED | not checked in this run (F1) |
+| D7.4 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3: needs a script over docs or generators, not run in this 40-minute session) |
+| D7.5 | SKIPPED | not checked (CONV-SVERIF-FIX-R2-3: needs a script over docs or generators, not run in this 40-minute session) |
+| D7.6 | yes | same command -> `test d7_6_every_test_file_named_in_a_spec_validation_field_exists ... ok` |
 
 ## Fix 1 (F1, core crate)
 
