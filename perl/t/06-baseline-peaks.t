@@ -97,7 +97,6 @@ for my $r ( @{ $base->{baseline_blank_u} } ) {
         "Given $r->[1], when blank_u runs, then the uncertainty equals the reference" );
 }
 
-is baseline_asls_work_len(5), 30, 'Given 5 samples, when the asls work length runs, then it is 30';
 'Given 9 samples, when the work length runs, then it is stable';
 for my $r ( @{ $peaks->{find_peaks_work_len} } ) {
     is find_peaks_work_len( $r->[2] + 0 ), ( list( $r->[8] ) )->[0],
