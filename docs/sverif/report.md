@@ -4,22 +4,22 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 
 | id | result | evidence |
 |---|---|---|
-| D1.1 | SKIPPED | not checked in this run (F1) |
-| D1.2 | SKIPPED | not checked in this run (F1) |
-| D1.3 | SKIPPED | not checked in this run (F1) |
-| D1.4 | SKIPPED | not checked in this run (F1) |
-| D1.5 | SKIPPED | not checked in this run (F1) |
-| D1.6 | SKIPPED | not checked in this run (F1) |
-| D1.7 | SKIPPED | not checked in this run (F1) |
-| D1.8 | SKIPPED | not checked in this run (F1) |
-| D1.9 | SKIPPED | not checked in this run (F1) |
-| D1.10 | SKIPPED | not checked in this run (F1) |
-| D1.11 | SKIPPED | not checked in this run (F1) |
+| D1.1 | yes | tests/sverif.rs d1_1_length_helpers_and_types_are_exported_at_the_root (7 helpers by fn pointer and name in the `pub use mode` list of src/lib.rs; Mode, Method) |
+| D1.2 | yes | tests/sverif.rs d1_2_to_d1_9_d1_11_every_function_exists_for_the_four_sample_types (convolve, correlate called for f32, f64, Complex<f32>, Complex<f64>) |
+| D1.3 | yes | same test (fftconvolve, fftcorrelate with scratch, 4 types) |
+| D1.4 | yes | same test (circular_convolve, circular_correlate, 4 types) |
+| D1.5 | yes | same test (oaconvolve, oacorrelate, 4 types) |
+| D1.6 | yes | tests/sverif.rs d1_6_overlap_save_has_new_process_flush (new, process, flush run; `pub fn` names in src/stream.rs; overlap_save in the D1.2 probe) |
+| D1.7 | yes | same test as D1.2 (method_cost, choose_method called) |
+| D1.8 | yes | same test as D1.2 (wiener_deconvolve called for 4 types) |
+| D1.9 | yes | same test as D1.2 (convolve_auto, correlate_auto for 4 types) |
+| D1.10 | yes | tests/sverif.rs d1_10_d1_15_every_spec_function_is_a_pub_fn_of_its_module (22 spec files, 79 listed functions, each a `pub fn` in the module named by `module:`, every spec `status: implemented`) |
+| D1.11 | SKIPPED | partly checked (F1 round 2): tests/sverif.rs d1_2_to_d1_9_d1_11_every_function_exists_for_the_four_sample_types calls the core functions with f32 and f64; the float-only families (resample, smoothing, baseline, peaks, volume, `_u`) are called with f64 only in their tests, no compile probe for f32 of each |
 | D1.12 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` -> no code line; `grep -L 'status: implemented' spec/*.yaml` -> no file (22 spec files) |
-| D1.13 | SKIPPED | not checked in this run (F1) |
-| D1.14 | SKIPPED | not checked in this run (F1) |
-| D1.15 | SKIPPED | not checked in this run (F1) |
-| D1.16 | SKIPPED | not checked in this run (F1) |
+| D1.13 | SKIPPED | checked with grep of PLAN.md and spec/*.yaml (F1 round 2): correlation_lags, convolve2d and correlate2d appear in neither PLAN.md nor any spec, so the statement is not proved; `deconvolve` appears only as a word of the Wiener text. The other 9 names are in a spec or PLAN.md. Whether the pinned scipy `dir()` has more public names was not compared (no source of scipy is read here) |
+| D1.14 | yes | tests/sverif.rs d1_14_later_items_of_the_plan_have_spec_and_module (PLAN.md has D-1 and D-7; axis, exact, lcurve, richardson_lucy, wiener_nsr each have an implemented spec and a module) |
+| D1.15 | SKIPPED | partly checked (F1 round 2): tests/sverif.rs d1_10_d1_15_every_spec_function_is_a_pub_fn_of_its_module proves each listed function of the added families is a `pub fn` of its module; the signature text of the spec was not compared with the code |
+| D1.16 | yes | tests/sverif.rs d1_16_error_shape (both variants, Copy, Display text, core::error::Error bound, `#[non_exhaustive]` line before `pub enum Error`) |
 | D1.17 | yes | Cargo.toml:2-3 name ricemath-conv, version 0.1.2; src/lib.rs:101 `VERSION = env!("CARGO_PKG_VERSION")` |
 | D2.1 | yes | tests/sverif.rs fresh_points_match_the_oracle_f64 and _f32 (real samples, modes full/same/valid, route O) |
 | D2.2 | yes | same tests, route X column u (scipy 1.18.1 convolve) |
@@ -28,14 +28,14 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 | D2.5 | yes | same tests, route X column u (scipy fftconvolve) |
 | D2.6 | yes | same tests, rows circular_convolve and circular_correlate, oracle sums mod n |
 | D2.7 | yes | same tests, rows oaconvolve and oacorrelate (kernel length 1, kernel equal to or near the signal length), scipy oaconvolve |
-| D2.8 | SKIPPED | not checked in this run (F1) |
-| D2.9 | SKIPPED | not checked in this run (F1) |
+| D2.8 | yes | tests/sverif.rs d2_8_stream_equals_the_full_convolution_f64 and _f32 (fresh `convolve` full rows, block 1, 7, 64, bound 16 log2(L) eps sum|x| sum|k|; the object fed block by block equals overlap_save bit for bit) |
+| D2.9 | yes | tests/sverif.rs d2_9_wiener_matches_the_oracle_formula_f64 and _f32 (5 fresh rows `wiener_deconvolve` of tests/sverif/generated/fresh_points.tsv, route O DFT sums at 60 digits, spec norm bound with factor 16) |
 | D2.10 | yes | tests/sverif.rs d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic (closed forms for Direct and Fft, error names nx and nk) |
-| D2.11 | SKIPPED | not checked in this run (F1) |
+| D2.11 | yes | tests/sverif.rs d2_11_length_helpers_equal_their_closed_forms (406 size pairs, closed forms by a doubling loop; all 7 helpers) |
 | D2.12 | SKIPPED | partly checked (F1-2): peak_area, peak_area_u (trapezoid, oracle at 60 digits) in tests/sverif.rs d2_12_peak_area_and_peak_area_u_match_the_trapezoid_oracle; resample, smoothing, baseline, volume, circular_2d, batch, axis, direct_fir not yet |
 | D2.13 | SKIPPED | partly checked (F1-2): convolve_u and correlate_u, f32 and f64, std equals the propagation of docs/methods/uncertainty.md (tests/sverif.rs d2_13_u_variants_equal_first_order_propagation_f64/_f32), peak_area_u; the other `_u` functions not yet |
 | D2.14 | yes | tests/sverif.rs d2_14_exact_matches_the_integer_oracle (5 rows, Python integers, products near 1e18, sums above 2^64) |
-| D3.1 | SKIPPED | not checked in this run (F1) |
+| D3.1 | SKIPPED | partly checked (F1 round 2): range_note ends of mode (d2_11, d3_2), wiener and stream (d3_12, d3_18, d3_10), baseline, smoothing, resample (d3_12), peaks (d4_12), direct and FFT lengths (d2_4_d3_17); the range_note of the other specs was not read one by one, and the step inside and outside is not done for every end |
 | D3.2 | SKIPPED | partly checked (F1): tests/sverif.rs d3_2_valid_with_a_longer_kernel_names_k, convolve only |
 | D3.3 | yes | same tests: same-mode window start (nk-1)/2 and length nx in the oracle, all six functions, nk > nx included |
 | D3.4 | yes | same tests: full-mode output length equals the oracle length nx+nk-1 (assert_eq on length) |
@@ -44,27 +44,27 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 | D3.7 | yes | same test (x, k, out order for all 10) |
 | D3.8 | yes | tests/sverif.rs d3_8_nan_at_start_middle_end (convolve local, fftconvolve and oaconvolve all NaN, convolve_auto same bits as convolve) |
 | D3.9 | yes | tests/sverif.rs d3_9_infinity_at_start_middle_end (also choose_method with finite=false gives Direct) |
-| D3.10 | SKIPPED | not checked in this run (F1) |
+| D3.10 | yes | tests/sverif.rs d3_10_stream_and_wiener_do_not_check_non_finite_input (Ok returned, NaN spreads to every Wiener output; docs say "finite") |
 | D3.11 | yes | tests/sverif.rs d3_11_overflow_gives_infinity_f32_and_f64 |
-| D3.12 | SKIPPED | not checked in this run (F1) |
-| D3.13 | SKIPPED | not checked in this run (F1) |
+| D3.12 | yes | tests/sverif.rs d3_12_float_parameters_ends_and_out_of_domain_values (snr, sigma, truncate, delta, lambda of baseline_asls and tikhonov_gcv, p, tol, beta: 0, negative, NaN, infinity name the parameter; subnormal values are accepted, and a subnormal snr gives 0 as the formula limit) |
+| D3.13 | yes | tests/sverif.rs d3_13_f32_overflow_and_underflow_where_f64_is_fine (1e30 products: inf in f32, 1e60 in f64; 1e-30 products: 0 in f32, 1e-60 in f64; f32 sum of 1e-30 terms) |
 | D3.14 | yes | tests/sverif.rs d3_14_no_value_is_reachable |
 | D3.15 | yes | tests/sverif.rs d3_5_and_d3_15_empty_arguments_are_named |
 | D3.16 | yes | same test: nx 1..3000 by 2n+1 and 17 values of nk around 2^k, real and complex; result equals the first cheapest of method_cost; two calls equal |
 | D3.17 | yes | tests/sverif.rs d2_4_d3_17_fft_methods_at_sizes_1_2_3_and_around_powers_of_two |
-| D3.18 | SKIPPED | not checked in this run (F1) |
+| D3.18 | yes | tests/sverif.rs d3_18_stream_block_and_history_errors (block 0 names block; history of wrong length names history; 1<<40 names scratch; a block beyond usize is NoValue, as the Error docs say, not InvalidInput) |
 | D4.1 | yes | tests/sverif.rs d4_1_d4_3_d4_4_d4_6_properties_on_random_reals |
 | D4.2 | yes | tests/sverif.rs d4_2_delta_kernel_is_exact_identity |
 | D4.3 | yes | same test |
 | D4.4 | yes | same test |
-| D4.5 | SKIPPED | not checked in this run (F1) |
+| D4.5 | yes | tests/sverif.rs d4_5_circular_is_the_folded_linear_convolution (6 size pairs, folded linear convolution mod n, sum of output = product of sums) |
 | D4.6 | yes | same test |
 | D4.7 | yes | tests/sverif.rs d4_7_fft_len_is_a_power_of_two_and_monotone (nx 1..199) |
-| D4.8 | SKIPPED | not checked in this run (F1) |
+| D4.8 | yes | tests/sverif.rs d4_8_direct_fft_and_overlap_add_agree_pairwise (7 size pairs up to 500 x 100, three pairs) |
 | D4.9 | yes | tests/sverif.rs d4_9_wiener_round_trip_with_large_snr (n 8, 16, 64; snr 1e12; error < 1e-6) |
-| D4.10 | SKIPPED | not checked in this run (F1) |
-| D4.11 | SKIPPED | not checked in this run (F1) |
-| D4.12 | SKIPPED | not checked in this run (F1) |
+| D4.10 | yes | tests/sverif.rs d4_10_savgol_polynomial_and_gaussian_sum (cubic, window 7 degree 3, interior exact to 1e-11; Gaussian kernel sums to 1 and periodic filter keeps the sum, 3 sigmas) |
+| D4.11 | yes | tests/sverif.rs d4_11_resample_poly_identity_and_length (up=down=1 bit for bit; 6 rate pairs, length = ceil(nx up / down) = resample_poly_len) |
+| D4.12 | yes | tests/sverif.rs d4_12_peak_area_of_a_constant_and_resolution_symmetry (3 constants, 3 intervals; 2 peak pairs, both orders equal) |
 | D4.13 | yes | tests/sverif.rs d4_13_conjugation_symmetry_for_complex_input (exact equality) |
 | D4.14 | yes | tests/sverif.rs d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic (two calls, same value); convolve_auto bits in d3_8_nan_at_start_middle_end |
 | D5.1 | SKIPPED | not checked in this run (F1) |
@@ -92,7 +92,7 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 
 ## Fix 1 (F1, core crate)
 
-Tests added to tests/sverif.rs for the statements above; complex fresh points (rows `complex_*`, 54 rows, values as re,im pairs) from tools/sverif/fresh_points.py, tests complex_fresh_points_match_the_oracle_f64 and _f32. Statements D1.1 to D1.11, D2.8, D2.9, D2.11, D3.10, D3.12, D3.13, D3.18, D4.2 (done), D4.8 stay SKIPPED here: no test of this run covers them (not claimed). The scipy/mpmath versions of the regenerated file are in its first line (mpmath 1.3.0, scipy 1.16.3).
+Tests added to tests/sverif.rs for the statements above; complex fresh points (rows `complex_*`, 54 rows, values as re,im pairs) from tools/sverif/fresh_points.py, tests complex_fresh_points_match_the_oracle_f64 and _f32. Statements D1.1 to D1.10, D1.14, D1.16, D2.8, D2.9, D2.11, D3.10, D3.12, D3.13, D3.18, D4.5, D4.8, D4.10 to D4.12 were closed in round 2 of F1 (tests named in the table; wiener fresh rows `wiener_deconvolve` added to the same file). D1.13 and D3.1 stay SKIPPED with the reason in their rows. The scipy/mpmath versions of the regenerated file are in its first line (mpmath 1.3.0, scipy 1.16.3).
 
 ## Findings
 
@@ -146,7 +146,7 @@ Base: 9cdb023a28b5f0dee16e19a823aa31c0ec516381, with both fix rows merged (confl
 - `cargo test --offline --test sverif` -> `test result: ok. 28 passed; 0 failed; 0 ignored`. No test is ignored, so no `#[ignore]` was left to remove; no statement was found wrong.
 - mpmath imports with `python3 -I -c 'import mpmath'`; the oracle modules ran again for the fresh rows (tests/sverif/generated/fresh_points.tsv, fresh_families.tsv).
 - Closed with evidence (tests above): F1 for D2.3, D2.4, D3.5 to D3.9, D3.16, D3.17, D4.1, D4.3, D4.4, D4.6, D4.9, D4.13, D2.10, D2.14 and the complex fresh points (complex_fresh_points_match_the_oracle_f64/_f32). Table rows for these read `yes`.
-- F1 still open (grade B): the rows still marked SKIPPED in the table have no test: D1.1 to D1.11, D1.13 to D1.16, D2.8, D2.9, D2.11, D3.1, D3.10, D3.12, D3.13, D3.18, D4.5, D4.8, D4.10 to D4.12, D6.2, D6.4 to D6.6, D7.1, D7.2, D7.4 to D7.6, and the parts of D2.12 and D2.13 for resample, smoothing, baseline, volume, circular_2d, batch, axis, direct_fir and the other `_u` functions.
+- F1 round 2 closed D1.1 to D1.10, D1.14, D1.16, D2.8, D2.9, D2.11, D3.10, D3.12, D3.13, D3.18, D4.5, D4.8, D4.10 to D4.12 (`cargo test --offline --test sverif` -> 48 passed; 0 failed; 0 ignored). F1 still open (grade B): D1.11 and D1.15 (partly), D1.13 (3 names in neither PLAN.md nor spec), D3.1 (partly), D6.2, D6.4 to D6.6, D7.1, D7.2, D7.4 to D7.6, and the parts of D2.12 and D2.13 for resample, smoothing, baseline, volume, circular_2d, batch, axis, direct_fir and the other `_u` functions.
 - F1-2 still open (grade B; Go `direct_fir` is grade C, form difference noted above): D5.1 to D5.10 not proved for the 117 C symbols and the Python names listed above. No ignored test exists for these: no code was found wrong, the checks are missing.
 - Not checkable in this run: `cargo public-api` is not installed (SKIPPED).
 

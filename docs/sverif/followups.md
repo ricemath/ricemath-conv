@@ -25,3 +25,13 @@ TEXT: Finding F1-2 of docs/sverif/report.md (grade B). For the C API symbols and
 CRITERIA:
 1. Given a C symbol or Python name of the report list, when its check runs, then the result equals the Rust result and the report marks it yes.
 2. Given D6 and D7 statements, when the report is read, then each has a command and its output or SKIPPED with the reason.
+
+KEY_TAIL: SVERIF-FIX-R2-4-D1-11-D1-13-D1-15-D3-1-REST
+TITLE: Conv SVERIF fix R2-4: finish D1.11, D1.13, D1.15 and D3.1
+SIZE: m
+DEPENDS_ON: none
+TEXT: Left open by round 2 of F1 in docs/sverif/report.md. D1.11: compile probe for f32 of each float-only family. D1.13: add correlation_lags, convolve2d and correlate2d to the PLAN.md list "Later, not in 0.1" (owner decision) or give them a spec. D1.15: compare the signature text of each spec with the code. D3.1: read the range_note of each of the 22 specs and test each end with one step inside and outside. Files it may change: docs/sverif/report.md, docs/sverif/followups.md, tests/sverif.rs.
+CRITERIA:
+1. Given each float-only family, when the f32 probe compiles and runs, then D1.11 is yes.
+2. Given the 22 spec files, when the range_note ends are tested, then D3.1 is yes.
+
