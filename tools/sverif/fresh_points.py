@@ -227,7 +227,7 @@ def draw_families() -> list:
     """Rows for exact, convolve_u, correlate_u, peak_area and peak_area_u (full range).
 
     Columns: function, x, k, sx, sk, o, os. `o` is the oracle value at 60 digits and `os` the
-    first-order propagated standard deviation: sqrt(sum over terms of (k sx)^2 + (x sk)^2).
+    propagated standard deviation of docs/methods/uncertainty.md: sqrt(sum of (k sx)^2 + (x sk)^2 + (sx sk)^2).
     """
     rnd = random.Random(20261227)
     mp = mpmath
@@ -254,7 +254,11 @@ def draw_families() -> list:
             for i in range(nx):
                 for j in range(nk):
                     val[i + j] += mp.mpf(x[i]) * kk[j]
-                    var[i + j] += (mp.mpf(sx[i]) * kk[j]) ** 2 + (mp.mpf(x[i]) * ks[j]) ** 2
+                    var[i + j] += (
+                        (mp.mpf(sx[i]) * kk[j]) ** 2
+                        + (mp.mpf(x[i]) * ks[j]) ** 2
+                        + (mp.mpf(sx[i]) * ks[j]) ** 2
+                    )
             rows.append((fn, x, k, sx, sk, val, [mp.sqrt(v) for v in var]))
     for n in (3, 6, 11):
         xs = [0.0]
