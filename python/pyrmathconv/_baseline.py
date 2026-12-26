@@ -10,7 +10,7 @@ import ctypes
 import dataclasses
 import inspect
 import math
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from pyrmathconv import _native
 from pyrmathconv._errors import check
@@ -61,7 +61,7 @@ _STRUCTS = {False: _struct(single=False), True: _struct(single=True)}
 
 
 def _to_c(peak: object, *, single: bool) -> ctypes.Structure:
-    return _STRUCTS[single](*dataclasses.astuple(peak))
+    return _STRUCTS[single](*dataclasses.astuple(cast("Any", peak)))
 
 
 def _from_c(item: object) -> object:
@@ -147,6 +147,7 @@ def baseline_polynomial_impl(
     count = _written(
         "baseline_polynomial",
         [*_v(x, single=single), *_v(y, single=single), *_z(degree, clips), *_o(b, n), *_o(c, n)],
+        single=single,
     )
     return list(b)[:count], list(c)[:count]
 
@@ -167,7 +168,6 @@ def baseline_asls_impl(
     work = (ctypes.c_double * work_n)()
     solves = _written(
         "baseline_asls",
-        single,
         [
             *_v(y, single=single),
             _num(lam, single=single),
@@ -202,6 +202,7 @@ def baseline_blank_impl(
             *_o(b, n),
             *_o(c, n),
         ],
+        single=single,
     )
     return list(b)[:count], list(c)[:count]
 
@@ -220,7 +221,6 @@ def baseline_blank_u_impl(
     b, c, s = _buf(n, single=single), _buf(n, single=single), _buf(n, single=single)
     count = _written(
         "baseline_blank_u",
-        single,
         [
             *_v(y, single=single),
             *_v(blank, single=single),
