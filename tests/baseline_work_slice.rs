@@ -50,9 +50,10 @@ fn baseline_asls_f32_same_bits_for_any_work_length() {
         let mut work = vec![0.0_f64; len];
         let mut b = vec![0.0_f32; n];
         let mut c = vec![0.0_f32; n];
-        let done =
-            baseline_asls(&y, 100.0_f32, 0.01_f32, 100, 1e-5_f32, &mut b, &mut c, &mut work)
-                .unwrap();
+        let done = baseline_asls(
+            &y, 100.0_f32, 0.01_f32, 100, 1e-5_f32, &mut b, &mut c, &mut work,
+        )
+        .unwrap();
         let bits = (
             b.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
             c.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
