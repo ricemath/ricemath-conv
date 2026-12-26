@@ -158,3 +158,17 @@ SVERIF: B 2026-12-26 9cdb023a28b5f0dee16e19a823aa31c0ec516381
 ## Fix R2-3 (CONV-SVERIF-FIX-R2-3-BINDING-REPLAY-GAPS)
 
 Tests added to tests/sverif.rs: d5_1 (2), d5_2, d5_10, d7_1, d7_5. D5.3 to D5.9 stay SKIPPED (reason in the rows): the value equality of the C symbols and Python names to the Rust result needs capi/tests rows. D6.2, D6.4, D6.5, D7.1 (regeneration), D7.2 and D7.4 stay SKIPPED with the reason in each row. No code was found wrong.
+
+## Recheck 2 (CONV-SVERIF-4-RECHECK-2)
+
+Base: 79ebd4f358791d17ad5b04785eae86cad03efcb2, with CONV-SVERIF-FIX-R2-1 merged and the work of R2-2 and R2-3 present as far as it reached the branch.
+
+- `cargo test --offline --test sverif` -> `test result: ok. 60 passed; 0 failed; 0 ignored`. No test is ignored, so no `#[ignore]` was left to remove; no statement was found wrong.
+- `python3 -I -c 'import mpmath'` works; the oracle modules were usable. The statements still SKIPPED lack a test or a script, not a tool.
+- Closed (evidence: the tests above, and tests d5_1, d5_2, d5_10, d7_1, d7_5, d7_6, d6_6): D5.1, D5.2, D5.10, D7.5, D7.6 and the file-hash part of D7.1.
+- Still open (grade B, rows marked SKIPPED with the reason): D1.11, D1.13, D1.15, D2.12 and D2.13 (resample, smoothing, baseline, volume, circular_2d, batch, axis, direct_fir and the other `_u` functions; the R2-2 row was not merged), D3.1, D3.2, D5.3 to D5.9 (need capi/tests rows), D6.2, D6.4, D6.5, D7.1 (regeneration), D7.2, D7.4.
+- `cargo public-api` is not installed (SKIPPED).
+
+Grade: B (open: F1, F1-2; nothing found wrong). Follow-ups: docs/sverif/followups.md.
+
+SVERIF: B 2026-12-26 79ebd4f358791d17ad5b04785eae86cad03efcb2
