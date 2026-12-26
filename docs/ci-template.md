@@ -23,6 +23,10 @@ The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.s
 Change its package name and URL by hand.
 The replay step of `wheels.yml` runs the Python tests of this library (`python/tests/test_replay.py` and `python/tests/test_pyo3_wheel.py`).
 
+## Package test
+
+Each job of `release-ci.yml` runs `cargo package`, unpacks the one `.crate` file of `LIB_CRATE` and runs `cargo test --release` in the unpacked folder (`cross test` in the emulated job, with `.github/cross.toml`). Tests that read files outside the package are left out of `include` in `Cargo.toml`; `tools/gate.sh` runs them from the repository and runs the package test with no python3, node or git.
+
 ## Layers a library may lack
 
 - No C library: delete `c-release.yml` and the C steps of `release-ci.yml`.

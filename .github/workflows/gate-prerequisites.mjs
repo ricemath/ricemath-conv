@@ -315,8 +315,8 @@ function repositoryList() {
 function runPackage({ list = repositoryList(), cargoFails = false } = {}) {
   const start = gate.indexOf(packageMarker);
   assert.ok(start > 0, 'crates.io package step must exist');
-  const end = gate.indexOf('step "fixtures match', start);
-  assert.ok(end > start, 'crates.io package step must sit before the fixture step');
+  const end = gate.indexOf('step "crates.io package: unpack', start);
+  assert.ok(end > start, 'crates.io package step must sit before the unpack step');
   const dir = mkdtempSync(join(tmpdir(), 'gate-package-'));
   try {
     const bin = join(dir, 'bin');
