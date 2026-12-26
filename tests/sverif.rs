@@ -994,3 +994,39 @@ fn d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic() {
         Err(Error::InvalidInput { name: "nk", .. })
     ));
 }
+
+#[test]
+fn d7_6_every_test_file_named_in_a_spec_validation_field_exists() {
+    let mut checked = 0usize;
+    for entry in fs::read_dir("spec").expect("spec folder") {
+        let path = entry.expect("entry").path();
+        if path.extension().and_then(|e| e.to_str()) != Some("yaml") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).expect("spec text");
+        for line in text.lines() {
+            let t = line.trim();
+            if let Some(rest) = t.strip_prefix("test:") {
+                let name = rest.trim().trim_matches('"');
+                if name.starts_with("tests/") && name.ends_with(".rs") {
+                    assert!(
+                        std::path::Path::new(name).exists(),
+                        "{} names {} which does not exist",
+                        path.display(),
+                        name
+                    );
+                    checked += 1;
+                }
+            }
+        }
+    }
+    assert!(checked > 10, "only {checked} test names found");
+}
+
+#[test]
+fn d6_6_docs_state_the_non_finite_rules() {
+    let readme = fs::read_to_string("README.md").expect("README");
+    assert!(readme.contains("Overlap-save and Wiener do not reject non-finite samples"));
+    let fft = fs::read_to_string("docs/methods/fftconv.md").expect("fftconv doc");
+    assert!(fft.contains("NaN"));
+}
