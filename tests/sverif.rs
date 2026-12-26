@@ -1084,7 +1084,10 @@ fn d5_1_every_f64_symbol_has_an_f32_twin_or_is_type_free() {
     let mut pairs = 0usize;
     for name in names.iter().filter(|n| n.ends_with("_f32")) {
         let base = name.trim_end_matches("_f32");
-        assert!(names.iter().any(|n| n == base), "{name} has no f64 symbol {base}");
+        assert!(
+            names.iter().any(|n| n == base),
+            "{name} has no f64 symbol {base}"
+        );
         pairs += 1;
     }
     assert!(pairs > 80, "only {pairs} f32 twins found");
@@ -1100,8 +1103,14 @@ fn d5_2_capi_maps_each_error_variant_to_its_code() {
     ] {
         assert!(source.contains(line), "capi/src/lib.rs lacks `{line}`");
     }
-    assert!(source.contains("Error::InvalidInput"), "InvalidInput not mapped");
-    assert!(source.contains("catch_unwind"), "no panic guard at the boundary");
+    assert!(
+        source.contains("Error::InvalidInput"),
+        "InvalidInput not mapped"
+    );
+    assert!(
+        source.contains("catch_unwind"),
+        "no panic guard at the boundary"
+    );
 }
 
 #[test]
@@ -1134,5 +1143,10 @@ fn d7_1_fixture_files_match_the_manifest_hashes() {
 #[test]
 fn d7_5_replay_guard_test_file_has_rejecting_tests() {
     let guard = fs::read_to_string("tests/replay_guard.rs").expect("replay guard tests");
-    assert!(guard.matches("#[should_panic(expected = \"failed rows\")]").count() >= 2);
+    assert!(
+        guard
+            .matches("#[should_panic(expected = \"failed rows\")]")
+            .count()
+            >= 2
+    );
 }
