@@ -6,7 +6,16 @@ use ricemath_conv::baseline::{baseline_asls, baseline_asls_work_len};
 fn signal(n: usize) -> Vec<f64> {
     (0..n)
         .map(|i| {
-            let t = i as f64;
+            let t = f64::from(u32::try_from(i).unwrap());
+            0.01 * t + 2.0 * (0.3 * t).sin() + if i % 17 == 5 { 4.0 } else { 0.0 }
+        })
+        .collect()
+}
+
+fn signal_f32(n: usize) -> Vec<f32> {
+    (0..n)
+        .map(|i| {
+            let t = f32::from(u16::try_from(i).unwrap());
             0.01 * t + 2.0 * (0.3 * t).sin() + if i % 17 == 5 { 4.0 } else { 0.0 }
         })
         .collect()
@@ -42,7 +51,7 @@ fn baseline_asls_f64_same_bits_for_any_work_length() {
 fn baseline_asls_f32_same_bits_for_any_work_length() {
     // Given a f32 signal of 40 points and the three work lengths
     let n = 40;
-    let y: Vec<f32> = signal(n).iter().map(|v| *v as f32).collect();
+    let y: Vec<f32> = signal_f32(n);
     let need = baseline_asls_work_len(n).unwrap();
     let mut reference: Option<(Vec<u32>, Vec<u32>, usize)> = None;
     for len in [need, need + 1, 10 * need] {
