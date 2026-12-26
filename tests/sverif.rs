@@ -955,7 +955,7 @@ fn d2_13_fft_oa_and_circular_u_variants_equal_first_order_propagation_f32() {
 }
 
 /// Fresh-point checks of circular_convolve_2d, direct_fir and baseline_blank_u (D2.12, D2.13).
-fn more_families_check<T: Float>() {
+fn more_families_check<T: Float + Sample<Real = T>>() {
     use ricemath_conv::baseline::baseline_blank_u;
     use ricemath_conv::circular::circular_convolve_2d;
     use ricemath_conv::stream::direct_fir;
