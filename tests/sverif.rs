@@ -954,6 +954,83 @@ fn d2_13_fft_oa_and_circular_u_variants_equal_first_order_propagation_f32() {
     }
 }
 
+/// Fresh-point checks of circular_convolve_2d, direct_fir and baseline_blank_u (D2.12, D2.13).
+fn more_families_check<T: Float>() {
+    use ricemath_conv::baseline::baseline_blank_u;
+    use ricemath_conv::circular::circular_convolve_2d;
+    use ricemath_conv::stream::direct_fir;
+    let eps = T::EPSILON.to_f64();
+    let z = T::from_f64(0.0);
+    let cv = |v: &[String]| -> Vec<T> {
+        v.iter()
+            .map(|a| T::from_f64(a.parse::<f64>().unwrap_or(f64::NAN)))
+            .collect()
+    };
+    let sv = |v: &[f64]| -> Vec<T> { v.iter().map(|&a| T::from_f64(a)).collect() };
+    let big = |o: &[String]| -> f64 {
+        o.iter()
+            .map(|v| v.parse::<f64>().unwrap_or(0.0).abs())
+            .fold(0.0, f64::max)
+    };
+    let close = |got: T, want: &str, scale: f64, what: &str| {
+        let w: f64 = want.parse().unwrap_or(f64::NAN);
+        assert!(
+            (got.to_f64() - w).abs() <= 64.0 * eps * (scale + 1.0),
+            "{what}: {} vs {w}",
+            got.to_f64()
+        );
+    };
+    let rows = families("circular_convolve_2d");
+    assert!(rows.len() >= 4, "too few circular_2d rows");
+    for f in &rows {
+        let (x, k) = (cv(&f.x), cv(&f.k));
+        let (r, kr) = (f.sx[0] as usize, f.sx[1] as usize);
+        let mut out = vec![z; x.len()];
+        assert_eq!(circular_convolve_2d(&x, r, &k, kr, &mut out), Ok(x.len()));
+        for (i, w) in f.o.iter().enumerate() {
+            close(out[i], w, big(&f.o), "circular_2d");
+        }
+    }
+    let rows = families("direct_fir");
+    assert!(rows.len() >= 4, "too few direct_fir rows");
+    for f in &rows {
+        let (x, k) = (cv(&f.x), cv(&f.k));
+        let n = x.len() + k.len() - 1;
+        let mut out = vec![z; n];
+        let mut hist = vec![z; k.len() - 1];
+        assert_eq!(direct_fir(&x, &k, &mut out, &mut hist), Ok(n));
+        for (i, w) in f.o.iter().enumerate() {
+            close(out[i], w, big(&f.o), "direct_fir");
+        }
+    }
+    let rows = families("baseline_blank_u");
+    assert!(rows.len() >= 4, "too few baseline_blank_u rows");
+    for f in &rows {
+        let n = f.x.len();
+        let y = cv(&f.x);
+        let kk = cv(&f.k);
+        let (blank, scale) = (&kk[..n], kk[n]);
+        let (sy, sb) = (sv(&f.sx), sv(&f.sk));
+        let (mut b, mut c, mut s) = (vec![z; n], vec![z; n], vec![z; n]);
+        let got = baseline_blank_u(&y, blank, scale, &sy, &sb, &mut b, &mut c, &mut s);
+        assert_eq!(got, Ok(n));
+        for i in 0..n {
+            close(c[i], &f.o[i], big(&f.o), "blank value");
+            close(s[i], &format!("{}", f.os[i]), f.os[i], "blank std");
+        }
+    }
+}
+
+#[test]
+fn d2_13_circular_2d_direct_fir_and_baseline_blank_u_match_oracle_f64() {
+    more_families_check::<f64>();
+}
+
+#[test]
+fn d2_13_circular_2d_direct_fir_and_baseline_blank_u_match_oracle_f32() {
+    more_families_check::<f32>();
+}
+
 #[test]
 fn d2_12_peak_area_and_peak_area_u_match_the_trapezoid_oracle() {
     use ricemath_conv::peaks::{peak_area, peak_area_u};
