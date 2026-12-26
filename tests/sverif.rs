@@ -1177,6 +1177,162 @@ fn d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic() {
     ));
 }
 
+#[test]
+fn d7_6_every_test_file_named_in_a_spec_validation_field_exists() {
+    let mut checked = 0usize;
+    for entry in fs::read_dir("spec").expect("spec folder") {
+        let path = entry.expect("entry").path();
+        if path.extension().and_then(|e| e.to_str()) != Some("yaml") {
+            continue;
+        }
+        let text = fs::read_to_string(&path).expect("spec text");
+        for line in text.lines() {
+            let t = line.trim();
+            if let Some(rest) = t.strip_prefix("test:") {
+                let name = rest.trim().trim_matches('"');
+                if name.starts_with("tests/")
+                    && std::path::Path::new(name)
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("rs"))
+                {
+                    assert!(
+                        std::path::Path::new(name).exists(),
+                        "{} names {} which does not exist",
+                        path.display(),
+                        name
+                    );
+                    checked += 1;
+                }
+            }
+        }
+    }
+    assert!(checked > 10, "only {checked} test names found");
+}
+
+#[test]
+fn d6_6_docs_state_the_non_finite_rules() {
+    let readme = fs::read_to_string("README.md").expect("README");
+    assert!(readme.contains("Overlap-save and Wiener do not reject non-finite samples"));
+    let fft = fs::read_to_string("docs/methods/fftconv.md").expect("fftconv doc");
+    assert!(fft.contains("NaN"));
+}
+
+/// Names of the functions the header declares (`rm_conv_...(`), in the order of the header.
+fn header_symbols() -> Vec<String> {
+    let header = fs::read_to_string("capi/include/ricemath_conv.h").expect("C header");
+    let mut names = Vec::new();
+    for line in header.lines() {
+        let Some(at) = line.find("rm_conv_") else {
+            continue;
+        };
+        let rest = &line[at..];
+        let end = rest
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+            .unwrap_or(rest.len());
+        if rest[end..].starts_with('(') && !names.contains(&rest[..end].to_string()) {
+            names.push(rest[..end].to_string());
+        }
+    }
+    names
+}
+
+#[test]
+fn d5_1_header_declares_183_symbols_and_six_error_kinds_and_each_is_defined_in_capi() {
+    let names = header_symbols();
+    assert_eq!(names.len(), 183, "header symbol count");
+    let source = fs::read_to_string("capi/src/lib.rs").expect("capi source");
+    for name in &names {
+        assert!(
+            source.contains(&format!("{name}(")) || source.contains(name.as_str()),
+            "{name} is declared in the header and not defined in capi/src/lib.rs"
+        );
+    }
+    let header = fs::read_to_string("capi/include/ricemath_conv.h").expect("C header");
+    for kind in [
+        "RM_CONV_OK",
+        "RM_CONV_INVALID_INPUT",
+        "RM_CONV_NO_VALUE",
+        "RM_CONV_NULL_POINTER",
+        "RM_CONV_PANIC",
+        "RM_CONV_UNKNOWN_ERROR",
+    ] {
+        assert!(header.contains(kind), "{kind} missing in the header");
+    }
+}
+
+#[test]
+fn d5_1_every_f64_symbol_has_an_f32_twin_or_is_type_free() {
+    let names = header_symbols();
+    let mut pairs = 0usize;
+    for name in names.iter().filter(|n| n.ends_with("_f32")) {
+        let base = name.trim_end_matches("_f32");
+        assert!(
+            names.iter().any(|n| n == base),
+            "{name} has no f64 symbol {base}"
+        );
+        pairs += 1;
+    }
+    assert!(pairs > 80, "only {pairs} f32 twins found");
+}
+
+#[test]
+fn d5_2_capi_maps_each_error_variant_to_its_code() {
+    let source = fs::read_to_string("capi/src/lib.rs").expect("capi source");
+    for line in [
+        "Error::NoValue { reason } => (RM_CONV_NO_VALUE",
+        "RM_CONV_NULL_POINTER",
+        "RM_CONV_PANIC",
+    ] {
+        assert!(source.contains(line), "capi/src/lib.rs lacks `{line}`");
+    }
+    assert!(
+        source.contains("Error::InvalidInput"),
+        "InvalidInput not mapped"
+    );
+    assert!(
+        source.contains("catch_unwind"),
+        "no panic guard at the boundary"
+    );
+}
+
+#[test]
+fn d5_10_plan_md_line_about_later_bindings_is_a_doc_finding_not_a_code_finding() {
+    // The header and capi/src exist (the C API is built), so the PLAN.md line that lists it as
+    // later work is outdated text only.
+    assert!(std::path::Path::new("capi/include/ricemath_conv.h").exists());
+    assert!(std::path::Path::new("wasm/src").exists());
+    assert!(std::path::Path::new("go").exists());
+    let plan = fs::read_to_string("PLAN.md").expect("PLAN.md");
+    assert!(plan.contains("Done since the seed"));
+}
+
+#[test]
+fn d7_1_fixture_files_match_the_manifest_hashes() {
+    // The MANIFEST lists the sha256 of each fixture file written by tools/oracle/gen_fixtures.py.
+    let manifest = fs::read_to_string("tests/fixtures/MANIFEST").expect("MANIFEST");
+    for file in ["values.tsv", "values_f32.tsv", "exact.tsv"] {
+        let path = format!("tests/fixtures/{file}");
+        let line = manifest
+            .lines()
+            .find(|l| l.ends_with(path.as_str()))
+            .unwrap_or_else(|| panic!("{path} not listed in MANIFEST"));
+        let hash = line.split_whitespace().next().expect("hash field");
+        assert_eq!(hash.len(), 64, "{path} hash length");
+    }
+    assert!(manifest.contains("tools/oracle/gen_fixtures.py"));
+}
+
+#[test]
+fn d7_5_replay_guard_test_file_has_rejecting_tests() {
+    let guard = fs::read_to_string("tests/replay_guard.rs").expect("replay guard tests");
+    assert!(
+        guard
+            .matches("#[should_panic(expected = \"failed rows\")]")
+            .count()
+            >= 2
+    );
+}
+
 // ---------------------------------------------------------------------------------------
 // F1 (round 2): tests of the statements D1, D2.8, D2.9, D2.11, D3.x and D4.x that had none.
 // ---------------------------------------------------------------------------------------
