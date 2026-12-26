@@ -954,7 +954,7 @@ fn d2_13_fft_oa_and_circular_u_variants_equal_first_order_propagation_f32() {
     }
 }
 
-/// Fresh-point checks of circular_convolve_2d, direct_fir and baseline_blank_u (D2.12, D2.13).
+/// Fresh-point checks of `circular_convolve_2d`, `direct_fir` and `baseline_blank_u` (D2.12, D2.13).
 fn more_families_check<T: Float + Sample<Real = T>>() {
     use ricemath_conv::baseline::baseline_blank_u;
     use ricemath_conv::circular::circular_convolve_2d;
@@ -984,7 +984,8 @@ fn more_families_check<T: Float + Sample<Real = T>>() {
     assert!(rows.len() >= 4, "too few circular_2d rows");
     for f in &rows {
         let (x, k) = (cv(&f.x), cv(&f.k));
-        let (r, kr) = (f.sx[0] as usize, f.sx[1] as usize);
+        let dim = |v: f64| -> usize { format!("{v:.0}").parse().unwrap_or(0) };
+        let (r, kr) = (dim(f.sx[0]), dim(f.sx[1]));
         let mut out = vec![z; x.len()];
         assert_eq!(circular_convolve_2d(&x, r, &k, kr, &mut out), Ok(x.len()));
         for (i, w) in f.o.iter().enumerate() {
