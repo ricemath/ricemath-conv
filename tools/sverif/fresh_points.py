@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fresh oracle points for SVERIF-2 (route O: mpmath at 60 digits; route X: scipy).
 
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH] [--out FILE]
@@ -10,6 +9,7 @@ drawn from a fixed seed, are exact in f32 (so one row serves f32 and f64), and a
 by hand: every output comes from mpmath or the upstream package.
 """
 import argparse
+import contextlib
 import datetime
 import os
 import random
@@ -43,16 +43,14 @@ def fixture_keys():
     for name in ("values.tsv", "values_f32.tsv"):
         with open(os.path.join(ROOT, "tests/fixtures", name)) as f:
             for line in f:
-                if line.startswith("#") or line.startswith("function"):
+                if line.startswith(("#", "function")):
                     continue
                 c = line.rstrip("\n").split("\t")
                 if len(c) < 7 or c[2] != "r":
                     continue
-                try:
+                with contextlib.suppress(ValueError):
                     keys.add((c[0], c[3], tuple(float(a) for a in c[5].split(",") if a != "empty"),
                               tuple(float(a) for a in c[6].split(",") if a != "empty")))
-                except ValueError:
-                    pass
     return keys
 
 
@@ -86,23 +84,24 @@ def oracle(fn, mode, x, k, mp):
     return full[s:s + ln]
 
 
-def upstream(fn, mode, x, k, np, sig, nfft):
+def upstream(fn, mode, x, k, np, sig):
     if sig is None or fn.startswith("circular"):
         if sig is not None:
             a = np.fft.ifft(np.fft.fft(x) * (np.fft.fft(k, len(x)) if fn == "circular_convolve"
                                               else np.conj(np.fft.fft(k, len(x))))).real
             return list(a)
         return None
-    f = {"convolve": sig.convolve, "correlate": sig.correlate, "fftconvolve": sig.fftconvolve,
-         "oaconvolve": sig.oaconvolve}.get(fn.replace("fftcorrelate", "fftconvolve"))
+    table = {"convolve": sig.convolve, "correlate": sig.correlate, "fftconvolve": sig.fftconvolve,
+             "oaconvolve": sig.oaconvolve}
+    f = table.get(fn)
     xs, ks = np.array(x), np.array(k)
     try:
         if fn == "fftcorrelate":
             return list(sig.fftconvolve(xs, ks[::-1], mode=mode))
         if fn == "oacorrelate":
             return list(sig.oaconvolve(xs, ks[::-1], mode=mode))
-        return list(f(xs, ks, mode=mode))
-    except Exception:
+        return list(f(xs, ks, mode=mode)) if f else None
+    except (ValueError, TypeError):
         return None
 
 
@@ -111,7 +110,6 @@ def main():
     if a.upstream_src:
         sys.path.insert(0, a.upstream_src)
     import mpmath
-    mpmath.mp.dps = 60
     try:
         import numpy as np
         import scipy
@@ -120,8 +118,12 @@ def main():
     except ImportError:
         np = sig = None
         up_ver = "none"
-    rnd = random.Random(20261226)
-    fixed = fixture_keys()
+    with mpmath.workdps(60):
+        out = draw(np, sig, mpmath)
+    write(a.out, out, mpmath, up_ver)
+
+
+def draw_rows(rnd):
     lens = [(1, 1), (2, 3), (3, 2), (5, 5), (7, 4), (31, 9), (32, 32), (33, 17), (64, 3),
             (65, 64), (127, 31), (128, 129), (257, 33)]
     fns = ["convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate"]
@@ -134,6 +136,13 @@ def main():
     for n, nk in [(1, 1), (6, 6), (7, 3), (16, 16), (17, 5), (33, 33)]:
         rows.append(("circular_convolve", "-", n, nk))
         rows.append(("circular_correlate", "-", n, nk))
+    return rows
+
+
+def draw(np, sig, mpmath):
+    rnd = random.Random(20261226)
+    fixed = fixture_keys()
+    rows = draw_rows(rnd)
     out = []
     for fn, mode, nx, nk in rows:
         scale = 10 ** rnd.choice([-3, 0, 0, 2])
@@ -142,18 +151,22 @@ def main():
         if (fn, mode if mode != "-" else "-", tuple(x), tuple(k)) in fixed:
             continue
         o = oracle(fn, mode, x, k, mpmath)
-        u = upstream(fn, mode, x, k, np, sig, None)
+        u = upstream(fn, mode, x, k, np, sig)
         if u is not None and len(u) != len(o):
             u = None
         out.append((fn, mode, x, k, o, u))
+    return out
+
+
+def write(path, out, mpmath, up_ver):
     date = datetime.date.today().isoformat()
-    with open(a.out, "w") as f:
+    with open(path, "w") as f:
         f.write(f"# generator: tools/sverif/fresh_points.py {date} mpmath {mpmath.__version__} upstream {up_ver}\n")
         f.write("# columns: function, mode, x, k (exact in f32 and f64), o (oracle, 17 significant digits), "
                 "u (scipy or numpy.fft value, or -)\n")
         f.write("function\tmode\tx\tk\to\tu\n")
         for fn, mode, x, k, o, u in out:
-            ov = ",".join(mpmath.nstr(v, 17, min_fixed=-1000, max_fixed=1000) for v in o)
+            ov = ",".join(str(mpmath.nstr(v, 17, min_fixed=-1000, max_fixed=1000)) for v in o)
             uv = "-" if u is None else ",".join(repr(float(v)) for v in u)
             f.write(f"{fn}\t{mode}\t{','.join(fmt(v) for v in x)}\t{','.join(fmt(v) for v in k)}\t{ov}\t{uv}\n")
     print(f"wrote {len(out)} rows, upstream {up_ver}")
