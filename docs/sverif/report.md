@@ -172,3 +172,18 @@ Base: 79ebd4f358791d17ad5b04785eae86cad03efcb2, with CONV-SVERIF-FIX-R2-1 merged
 Grade: B (open: F1, F1-2; nothing found wrong). Follow-ups: docs/sverif/followups.md.
 
 SVERIF: B 2026-12-26 79ebd4f358791d17ad5b04785eae86cad03efcb2
+
+## Recheck 3 (CONV-SVERIF-4-RECHECK-3)
+
+Base: a1111809a7b7b65542c33955d1ff55f331dca032, with the heads of CONV-SVERIF-FIX-R3-1, R3-2 and R3-3 merged.
+
+- `cargo test --offline --test sverif` -> `test result: ok. 73 passed; 0 failed; 0 ignored`. No test is ignored, so no `#[ignore]` was left to remove. No statement was found wrong; no code was changed.
+- `cargo test --offline -p ricemath-conv-capi --test value_equality` -> `test result: ok. 7 passed; 0 failed; 0 ignored`.
+- `python3 -I -c 'import mpmath'` works; the oracle modules were usable. The statements still SKIPPED lack a test or a script, not a tool.
+- Closed (evidence: rows in the table): D3.1, D3.2, D6.4 and D7.2 (tests d3_1, d3_2, d6_4, d7_2 in tests/sverif.rs).
+- Still open (grade B, rows marked SKIPPED with the reason): D1.11, D1.13, D1.15, D2.12 and D2.13 (baseline, resample_fourier, gaussian 2d/3d, circular_3d, the last `_u` functions), D5.3 to D5.9 (7 base names of capi/tests/value_equality.rs proved; the rest of the C symbols and the Python names are not), D6.2, D6.5, D7.1 (regeneration), D7.4.
+- `cargo public-api` is not installed (SKIPPED).
+
+Grade: B (open: F1, F1-2; nothing found wrong). Follow-ups: docs/sverif/followups.md.
+
+SVERIF: B 2026-12-26 a1111809a7b7b65542c33955d1ff55f331dca032
