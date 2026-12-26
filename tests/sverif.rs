@@ -1591,11 +1591,18 @@ fn d3_18_stream_block_and_history_errors() {
             ..
         })
     ));
-    let big = ricemath_conv::OverlapSave::new(&k, usize::MAX, &mut sc, &mut hist);
+    // a block that fits usize but not the scratch: InvalidInput named scratch
+    let big = ricemath_conv::OverlapSave::new(&k, 1 << 40, &mut sc, &mut hist);
     assert!(matches!(
         big,
-        Err(Error::NoValue { .. } | Error::InvalidInput { .. })
+        Err(Error::InvalidInput {
+            name: "scratch",
+            ..
+        })
     ));
+    // a block beyond usize arithmetic: NoValue (the Error docs: a length that does not fit)
+    let huge = ricemath_conv::OverlapSave::new(&k, usize::MAX, &mut sc, &mut hist);
+    assert!(matches!(huge, Err(Error::NoValue { .. })));
     assert!(ricemath_conv::stream_scratch_len(2, usize::MAX).is_err());
     assert!(is_named(ricemath_conv::stream_scratch_len(2, 0), "block"));
 }
