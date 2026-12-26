@@ -1,5 +1,6 @@
 # Release notes
 
+- Fixed a panic in `baseline_asls` (`copy_from_slice`) when the work slice is longer than `baseline_asls_work_len(n)`: the slice is now cut to the needed length; the same bits are returned for any longer work slice.
 - Perl and R: added `baseline_asls`, `baseline_blank`, `baseline_polynomial`, `baseline_two_ranges`, `find_peaks`, `noise_std`, `peak_area`, `peak_area_baseline`, `peak_resolution` and `peak_snr`, with their length helpers, uncertainty and `f32` forms, pages and replay tests; the header coverage test now requires them.
 - The feature `simd` also has AVX2 and NEON butterflies in the private FFT (used by `fftconvolve`, overlap-add and the stream object), with the same result bits; 1.4 to 1.6 times as fast on AVX2.
 - The gate prints the file, line and column of each finding when the Ada gnatcheck step fails, and no finding of an earlier run.
