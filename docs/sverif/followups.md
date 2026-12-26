@@ -28,3 +28,13 @@ CRITERIA:
 
 - Fresh points still missing (D2.12, D2.13): resample, smoothing, baseline (except baseline_blank_u, now checked), volume, batch, axis, and the `_u` functions savgol_filter_u, gaussian_filter_1d_u, convolve_3d_u, tikhonov_lcurve_u, wiener_*_u, tikhonov_gcv_u, upfirdn_u, resample_*_u, peak_*_u other than peak_area_u. Each needs its own oracle in draw_families.
 - Done in R2-2 (second run): circular_convolve_2d, direct_fir and baseline_blank_u have fresh rows in draw_families and tests d2_13_circular_2d_direct_fir_and_baseline_blank_u_match_oracle_f64/_f32.
+
+KEY_TAIL: SVERIF-FIX-R2-4-D1-11-D1-13-D1-15-D3-1-REST
+TITLE: Conv SVERIF fix R2-4: finish D1.11, D1.13, D1.15 and D3.1
+SIZE: m
+DEPENDS_ON: none
+TEXT: Left open by round 2 of F1 in docs/sverif/report.md. D1.11: compile probe for f32 of each float-only family. D1.13: add correlation_lags, convolve2d and correlate2d to the PLAN.md list "Later, not in 0.1" (owner decision) or give them a spec. D1.15: compare the signature text of each spec with the code. D3.1: read the range_note of each of the 22 specs and test each end with one step inside and outside. Files it may change: docs/sverif/report.md, docs/sverif/followups.md, tests/sverif.rs.
+CRITERIA:
+1. Given each float-only family, when the f32 probe compiles and runs, then D1.11 is yes.
+2. Given the 22 spec files, when the range_note ends are tested, then D3.1 is yes.
+
