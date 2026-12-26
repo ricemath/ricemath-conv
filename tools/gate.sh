@@ -205,6 +205,10 @@ try:
     os.mkdir(unpacked)
     with tarfile.open(crates[0], "r:gz") as tar:
         tar.extractall(unpacked)
+    # The archive keeps old file times; a new time makes cargo rebuild the tests for this folder.
+    for base, names, files in os.walk(unpacked):
+        for name in files:
+            os.utime(os.path.join(base, name))
     folders = glob.glob(os.path.join(unpacked, CRATE + "-*"))
     if len(folders) != 1:
         fail("the package does not unpack to one folder")
