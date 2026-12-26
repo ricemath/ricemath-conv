@@ -138,6 +138,37 @@ def draw_complex(rnd: random.Random) -> list:
     return out
 
 
+def wiener_oracle(y: list, k: list, snr: float, mp: types.ModuleType) -> list:
+    """Wiener estimate by direct DFT sums at 60 digits: X = Y conj(K) / (|K|^2 + 1/snr)."""
+    n = len(y)
+    kp = [*k, *([0.0] * (n - len(k)))]
+
+    def dft(v: list, sign: int) -> list:
+        return [
+            sum(mp.mpf(v[t]) * mp.expjpi(sign * mp.mpf(2) * f * t / n) for t in range(n))
+            for f in range(n)
+        ]
+
+    yf, kf = dft(y, -1), dft(kp, -1)
+    lam = 1 / mp.mpf(snr)
+    xf = [yf[f] * mp.conj(kf[f]) / (abs(kf[f]) ** 2 + lam) for f in range(n)]
+    out = []
+    for t in range(n):
+        s = sum(xf[f] * mp.expjpi(mp.mpf(2) * f * t / n) for f in range(n)) / n
+        out.append(s.real)
+    return out
+
+
+def draw_wiener(rnd: random.Random) -> list:
+    """Rows wiener_deconvolve: the mode column holds snr; x is y; o is the oracle."""
+    out = []
+    for n, nk, snr in ((1, 1, 4.0), (2, 2, 0.5), (8, 3, 100.0), (16, 5, 1000.0), (32, 32, 8.0)):
+        y = [exact32(rnd.uniform(-1, 1)) for _ in range(n)]
+        k = [exact32(rnd.uniform(-1, 1)) for _ in range(nk)]
+        out.append(("wiener_deconvolve", repr(snr), y, k, wiener_oracle(y, k, snr, mpmath), None))
+    return out
+
+
 def upstream(fn: str, mode: str, x: list, k: list, libs: tuple) -> list | None:
     """Value of the upstream package, or None."""
     np, sig = libs
@@ -239,6 +270,7 @@ def draw(np: object, sig: object) -> list:
             u = None
         out.append((fn, mode, x, k, o, u))
     out.extend(draw_complex(importlib.import_module("random").Random(20261227)))
+    out.extend(draw_wiener(importlib.import_module("random").Random(20261228)))
     return out
 
 
