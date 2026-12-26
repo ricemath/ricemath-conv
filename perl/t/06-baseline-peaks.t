@@ -37,7 +37,8 @@ sub table {
 }
 
 sub list {
-    return [ map { $_ + 0 } split /,/x, $_[0] // q{} ];
+    my ($text) = @_;
+    return [ map { $_ + 0 } split /,/x, $text // q{} ];
 }
 
 sub near {
@@ -132,7 +133,10 @@ for my $name (qw(peak_area peak_area_baseline)) {
     }
 }
 
-sub peak { return [ 0, $_[0], 0, 0, 0, 0, 0, $_[1], 0, 0 ] }
+sub peak {
+    my ( $position, $width ) = @_;
+    return [ 0, $position, 0, 0, 0, 0, 0, $width, 0, 0 ];
+}
 for my $r ( @{ $peaks->{peak_resolution} } ) {
     my $got = peak_resolution( peak( @{$r}[ 2, 3 ] ), peak( @{$r}[ 4, 5 ] ) );
     near( [$got], list( $r->[8] ),

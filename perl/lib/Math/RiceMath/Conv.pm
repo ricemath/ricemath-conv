@@ -303,6 +303,27 @@ sub _rs_buffer {
     return $kind =~ /\A(?:shape|fix|peak)\z/x ? ($pointer) : ( $pointer, $count );
 }
 
+sub _rs_copy_back {
+    my ( $copy, $keep, $context ) = @_;
+    my ( $type, $name, $written ) = @{$context}{qw(type name written)};
+    for my $row ( @{$copy} ) {
+        my ( $kind, $arg, $list ) = @{$row};
+        if ( $kind eq 'peaks' ) {
+            my $stride = length pack $PEAK_PACK{$type}, (0) x 10;
+            @{$list}
+                = map { [ unpack $PEAK_PACK{$type}, substr $keep->{$arg}, $_ * $stride, $stride ] }
+                0 .. $written - 1;
+            next;
+        }
+        my $count
+            = $TRIM{$arg} || ( $arg eq 'kernel' && $name =~ /\Agaussian_kernel/x )
+            ? $written
+            : scalar @{$list};
+        @{$list} = unpack "$SIZE{$type}[0]$count", $keep->{$arg};
+    }
+    return 1;
+}
+
 sub _make_resample {
     my ( $name, $tokens, $type ) = @_;
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
@@ -336,21 +357,7 @@ sub _make_resample {
         my $written;
         my $code = $call->call( @call, ( $values ? () : \$written ), $detail );
         _throw( $detail, $code ) if $code != 0;
-        for my $row (@copy) {
-            my ( $kind, $arg, $list ) = @{$row};
-            if ( $kind eq 'peaks' ) {
-                my $stride = length pack $PEAK_PACK{$type}, (0) x 10;
-                @{$list} = map {
-                    [ unpack $PEAK_PACK{$type}, substr $keep{$arg}, $_ * $stride, $stride ]
-                } 0 .. $written - 1;
-                next;
-            }
-            my $count
-                = $TRIM{$arg} || ( $arg eq 'kernel' && $name =~ /\Agaussian_kernel/x )
-                ? $written
-                : scalar @{$list};
-            @{$list} = unpack "$SIZE{$type}[0]$count", $keep{$arg};
-        }
+        _rs_copy_back( \@copy, \%keep, { type => $type, name => $name, written => $written } );
         return $values > 1 ? [@results] : $values ? $results[0] : $written;
     };
 }

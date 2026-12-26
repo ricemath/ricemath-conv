@@ -40,7 +40,10 @@ my @expanded = qw(circular_convolve_3d circular_convolve_u circular_correlate_u
     u3_work_len u_work_len version wiener_deconvolve_nsr_u wiener_deconvolve_u
     upfirdn_len upfirdn upfirdn_u resample_poly_len kaiser_filter_len kaiser_lowpass resample_poly resample_poly_u
     resample_poly_kaiser resample_fourier resample_fourier_u savgol_coeffs_work_len savgol_filter_work_len savgol_coeffs savgol_filter savgol_filter_u
-    gaussian_kernel_len gaussian_kernel gaussian_filter_1d gaussian_filter_1d_u gaussian_filter_2d gaussian_filter_3d);
+    gaussian_kernel_len gaussian_kernel gaussian_filter_1d gaussian_filter_1d_u gaussian_filter_2d gaussian_filter_3d
+    baseline_asls_work_len baseline_two_ranges baseline_polynomial baseline_asls baseline_blank
+    baseline_blank_u find_peaks_work_len find_peaks peak_area peak_area_baseline peak_area_u
+    peak_area_baseline_u peak_resolution peak_resolution_u noise_std peak_snr peak_snr_u);
 is [ sort @names, @expanded ], [ sort keys %exports ],
     'Given public exports, then every function has a replay or expanded check';
 
