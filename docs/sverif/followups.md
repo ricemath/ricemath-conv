@@ -26,3 +26,13 @@ CRITERIA:
 1. Given spec/*.yaml, when the tolerance test runs, then each test tolerance is not looser than the spec tolerance (D7.2).
 2. Given docs and spec, when the doc test runs, then D6.2, D6.4 and D6.5 pass or are marked SKIPPED with the reason.
 3. Given the range_note of every spec, when the test runs, then each names the valid range (D3.1, D3.2).
+
+KEY_TAIL: SVERIF-FIX-R3-1B-REMAINING-FAMILIES
+TITLE: Conv SVERIF fix R3-1b: fresh points for baseline, resample_fourier, gaussian 2d/3d, circular_3d and the last _u functions
+SIZE: m
+DEPENDS_ON: SVERIF-FIX-R3-1-FAMILIES-AND-U-VARIANTS
+TEXT: R3-1 proved upfirdn, resample_poly, convolve_3d, convolve_batch, convolve_axis, gaussian_filter_1d, savgol_filter and their _u forms with fresh mpmath points. Still open for D2.12 and D2.13: baseline_polynomial, baseline_asls, baseline_two_ranges, resample_fourier, resample_fourier_u, resample_poly_kaiser, gaussian_filter_2d, gaussian_filter_3d, circular_convolve_3d, correlate_batch, correlate_axis, wiener and tikhonov _u, peak_area_baseline_u, peak_resolution_u, peak_snr_u. Extend draw_families in tools/sverif/fresh_points.py and tests/sverif.rs. Files it may change: docs/sverif/report.md, docs/sverif/followups.md, tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_families.tsv. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given fresh oracle points for the listed functions, when the tests run, then each output is within the spec tolerance.
+2. Given the listed _u functions, when the tests run, then std equals the first-order propagation of docs/methods/uncertainty.md.
+3. Given the report, when it is read, then D2.12 and D2.13 read yes with the test names.
