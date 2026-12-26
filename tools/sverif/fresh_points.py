@@ -460,7 +460,7 @@ def _blank_row(rnd: random.Random, n: int) -> tuple:
 
 
 def _fresh(rnd: random.Random, n: int, lo: float, hi: float) -> list:
-    """n values exact in f32."""
+    """Return n values exact in f32."""
     return [exact32(rnd.uniform(lo, hi)) for _ in range(n)]
 
 
@@ -490,9 +490,14 @@ def _upfirdn_row(rnd: random.Random, fn: str, nx: int, nh: int, ud: tuple) -> tu
     return (fn, x, h, [up, down], sd if u else [], val, std if u else [])
 
 
-def _nd_conv(x: list, xs: tuple, k: list, ks: tuple, sx: list, sk: list) -> tuple:
-    """Full 3-D convolution and first-order std at 60 digits (row-major)."""
+def _nd_conv(xa: tuple, ka: tuple) -> tuple:
+    """Full 3-D convolution and first-order std at 60 digits (row-major).
+
+    xa and ka are (values, shape, stds) of the signal and the kernel.
+    """
     mp = mpmath
+    x, xs, sx = xa
+    k, ks, sk = ka
     os_ = tuple(a + b - 1 for a, b in zip(xs, ks, strict=True))
     val = [mp.mpf(0)] * (os_[0] * os_[1] * os_[2])
     var = [mp.mpf(0)] * len(val)
@@ -511,16 +516,16 @@ def _nd_conv(x: list, xs: tuple, k: list, ks: tuple, sx: list, sk: list) -> tupl
 
 
 def _vol_rows(rnd: random.Random) -> list:
-    """convolve_3d and convolve_3d_u rows; sx holds shape (and std), sk the kernel shape (and std)."""
+    """convolve_3d and convolve_3d_u rows; sx holds shape (and std), sk kernel shape (and std)."""
     rows = []
     for xs, ks in (((2, 3, 2), (1, 2, 2)), ((3, 2, 4), (2, 2, 1)), ((1, 1, 5), (1, 1, 3))):
         x = _fresh(rnd, xs[0] * xs[1] * xs[2], -2, 2)
         k = _fresh(rnd, ks[0] * ks[1] * ks[2], -1, 1)
         sx = _fresh(rnd, len(x), 0.01, 0.5)
         sk = _fresh(rnd, len(k), 0.01, 0.5)
-        val, _ = _nd_conv(x, xs, k, ks, [0.0] * len(x), [0.0] * len(k))
+        val, _ = _nd_conv((x, xs, [0.0] * len(x)), (k, ks, [0.0] * len(k)))
         rows.append(("convolve_3d", x, k, list(xs), list(ks), val, []))
-        val, std = _nd_conv(x, xs, k, ks, sx, sk)
+        val, std = _nd_conv((x, xs, sx), (k, ks, sk))
         rows.append(("convolve_3d_u", x, k, [*xs, *sx], [*ks, *sk], val, std))
     return rows
 
@@ -541,7 +546,8 @@ def _batch_axis_rows(rnd: random.Random) -> list:
         k = _fresh(rnd, nk, -1, 1)
         xs = [_fresh(rnd, n, -2, 2) for n in lens]
         val = list(itertools.chain.from_iterable(conv(x, k) for x in xs))
-        rows.append(("convolve_batch", flat([xs[i] for i in range(len(xs))]), k, list(lens), [], val, []))
+        xflat = flat([xs[i] for i in range(len(xs))])
+        rows.append(("convolve_batch", xflat, k, list(lens), [], val, []))
     for r, c, ax, nk in ((3, 4, 0, 2), (3, 4, 1, 3), (5, 2, 0, 3), (2, 6, 1, 2)):
         x = _fresh(rnd, r * c, -2, 2)
         k = _fresh(rnd, nk, -1, 1)
@@ -577,7 +583,8 @@ def _gauss_rows(rnd: random.Random) -> list:
     mp = mpmath
     rows = []
     for fn in ("gaussian_filter_1d", "gaussian_filter_1d_u"):
-        for n, sigma, order, trunc in ((9, 1.0, 0, 2.0), (12, 1.5, 1, 3.0), (7, 0.5, 2, 4.0), (20, 2.0, 0, 3.0)):
+        cases = ((9, 1.0, 0, 2.0), (12, 1.5, 1, 3.0), (7, 0.5, 2, 4.0), (20, 2.0, 0, 3.0))
+        for n, sigma, order, trunc in cases:
             x = _fresh(rnd, n, -2, 2)
             sd = _fresh(rnd, n, 0.01, 0.5)
             r = int(mp.ceil(mp.mpf(trunc) * sigma))
