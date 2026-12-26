@@ -29,7 +29,9 @@ def parse() -> argparse.Namespace:
     """Read the command line."""
     p = argparse.ArgumentParser()
     p.add_argument("--upstream-src", default=None)
-    p.add_argument("--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv"))
+    p.add_argument(
+        "--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv")
+    )
     return p.parse_args()
 
 
@@ -125,14 +127,27 @@ def flat(v: list) -> list:
 def draw_complex(rnd: random.Random) -> list:
     """Complex rows for the six functions; function name is prefixed with complex_."""
     lens = [(1, 1), (2, 3), (5, 5), (7, 4), (31, 9), (32, 33), (64, 3)]
-    fns = ["convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate"]
+    fns = [
+        "convolve",
+        "correlate",
+        "fftconvolve",
+        "fftcorrelate",
+        "oaconvolve",
+        "oacorrelate",
+    ]
     out = []
     for fn in fns:
         for mode in ("full", "same", "valid"):
             picks = [p for p in lens if mode != "valid" or p[1] <= p[0]]
             for nx, nk in rnd.sample(picks, 3):
-                x = [(exact32(rnd.uniform(-1, 1)), exact32(rnd.uniform(-1, 1))) for _ in range(nx)]
-                k = [(exact32(rnd.uniform(-1, 1)), exact32(rnd.uniform(-1, 1))) for _ in range(nk)]
+                x = [
+                    (exact32(rnd.uniform(-1, 1)), exact32(rnd.uniform(-1, 1)))
+                    for _ in range(nx)
+                ]
+                k = [
+                    (exact32(rnd.uniform(-1, 1)), exact32(rnd.uniform(-1, 1)))
+                    for _ in range(nk)
+                ]
                 o = oracle_complex(fn, mode, x, k, mpmath)
                 out.append((f"complex_{fn}", mode, flat(x), flat(k), o, None))
     return out
@@ -209,7 +224,14 @@ def draw_rows(rnd: random.Random) -> list:
         (128, 129),
         (257, 33),
     ]
-    fns = ["convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate"]
+    fns = [
+        "convolve",
+        "correlate",
+        "fftconvolve",
+        "fftcorrelate",
+        "oaconvolve",
+        "oacorrelate",
+    ]
     rows = []
     for fn in fns:
         for mode in ("full", "same", "valid"):
@@ -217,7 +239,9 @@ def draw_rows(rnd: random.Random) -> list:
             for nx, nk in rnd.sample(picks, min(5, len(picks))):
                 rows.append((fn, mode, nx, nk))
     for n, nk in ((1, 1), (6, 6), (7, 3), (16, 16), (17, 5), (33, 33)):
-        rows.extend((("circular_convolve", "-", n, nk), ("circular_correlate", "-", n, nk)))
+        rows.extend(
+            (("circular_convolve", "-", n, nk), ("circular_correlate", "-", n, nk))
+        )
     return rows
 
 
@@ -245,7 +269,9 @@ def draw(np: object, sig: object) -> list:
 def write(path: str, out: list, up_ver: str) -> None:
     """Write the tsv file."""
     date = dt.datetime.now(tz=dt.UTC).date().isoformat()
-    head = f"# generator: tools/sverif/fresh_points.py {date} mpmath {mpmath.__version__}"
+    head = (
+        f"# generator: tools/sverif/fresh_points.py {date} mpmath {mpmath.__version__}"
+    )
     cols = (
         "# columns: function, mode, x, k (exact in f32 and f64), "
         "o (oracle, 17 significant digits), u (scipy or numpy.fft value, or -)\n"
@@ -255,7 +281,9 @@ def write(path: str, out: list, up_ver: str) -> None:
         f.write(cols)
         f.write("function\tmode\tx\tk\to\tu\n")
         for fn, mode, x, k, o, u in out:
-            ov = ",".join(str(mpmath.nstr(v, 17, min_fixed=-1000, max_fixed=1000)) for v in o)
+            ov = ",".join(
+                str(mpmath.nstr(v, 17, min_fixed=-1000, max_fixed=1000)) for v in o
+            )
             uv = "-" if u is None else ",".join(repr(float(v)) for v in u)
             xs = ",".join(fmt(v) for v in x)
             ks = ",".join(fmt(v) for v in k)
@@ -336,7 +364,50 @@ def _peak_rows(rnd: random.Random, n: int) -> list:
         w[i + 1] += h
     area = sum(w[i] * y[i] for i in range(n))
     sd = mp.sqrt(sum((w[i] * sy[i]) ** 2 for i in range(n)))
-    return [("peak_area", xs, y, [], [], [area], []), ("peak_area_u", xs, y, sy, [], [area], [sd])]
+    return [
+        ("peak_area", xs, y, [], [], [area], []),
+        ("peak_area_u", xs, y, sy, [], [area], [sd]),
+    ]
+
+
+def _circ2d_row(rnd: random.Random, rows: int, cols: int, kr: int, kc: int) -> tuple:
+    """One circular_convolve_2d row; sx holds [rows, k_rows], k is the row-major kernel."""
+    mp = mpmath
+    x = [exact32(rnd.uniform(-2, 2)) for _ in range(rows * cols)]
+    k = [exact32(rnd.uniform(-1, 1)) for _ in range(kr * kc)]
+    val = [mp.mpf(0)] * (rows * cols)
+    for r in range(rows):
+        for c in range(cols):
+            for i in range(kr):
+                for j in range(kc):
+                    src = ((r - i) % rows) * cols + (c - j) % cols
+                    val[r * cols + c] += mp.mpf(x[src]) * k[i * kc + j]
+    return ("circular_convolve_2d", x, k, [rows, kr], [], val, [])
+
+
+def _fir_row(rnd: random.Random, nx: int, nk: int) -> tuple:
+    """One direct_fir row: the full linear convolution at 60 digits."""
+    mp = mpmath
+    x = [exact32(rnd.uniform(-2, 2)) for _ in range(nx)]
+    k = [exact32(rnd.uniform(-1, 1)) for _ in range(nk)]
+    val = [mp.mpf(0)] * (nx + nk - 1)
+    for i in range(nx):
+        for j in range(nk):
+            val[i + j] += mp.mpf(x[i]) * k[j]
+    return ("direct_fir", x, k, [], [], val, [])
+
+
+def _blank_row(rnd: random.Random, n: int) -> tuple:
+    """One baseline_blank_u row; the last entry of k is the scale, k[:n] the blank."""
+    mp = mpmath
+    y = [exact32(rnd.uniform(-2, 2)) for _ in range(n)]
+    blank = [exact32(rnd.uniform(-1, 1)) for _ in range(n)]
+    scale = exact32(rnd.uniform(0.5, 2))
+    sy = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(n)]
+    sb = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(n)]
+    val = [mp.mpf(y[i]) - mp.mpf(scale) * blank[i] for i in range(n)]
+    sd = [mp.sqrt(mp.mpf(sy[i]) ** 2 + (mp.mpf(scale) * sb[i]) ** 2) for i in range(n)]
+    return ("baseline_blank_u", y, [*blank, scale], sy, sb, val, sd)
 
 
 def draw_families() -> list:
@@ -348,15 +419,26 @@ def draw_families() -> list:
     rnd = importlib.import_module("random").Random(20261227)
     rows = _exact_rows(rnd)
     for fn in ("convolve_u", "correlate_u"):
-        rows.extend(_conv_u_row(rnd, fn, nx, nk) for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6)))
+        rows.extend(
+            _conv_u_row(rnd, fn, nx, nk) for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6))
+        )
     for fn in ("fftconvolve_u", "fftcorrelate_u", "oaconvolve_u", "oacorrelate_u"):
         rows.extend(
-            _conv_u_row(rnd, fn, nx, nk) for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6), (40, 9))
+            _conv_u_row(rnd, fn, nx, nk)
+            for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6), (40, 9))
         )
     for fn in ("circular_convolve_u", "circular_correlate_u"):
-        rows.extend(_circ_u_row(rnd, fn, n, nk) for n, nk in ((4, 2), (7, 7), (8, 3), (13, 5)))
+        rows.extend(
+            _circ_u_row(rnd, fn, n, nk) for n, nk in ((4, 2), (7, 7), (8, 3), (13, 5))
+        )
     for n in (3, 6, 11):
         rows.extend(_peak_rows(rnd, n))
+    rows.extend(
+        _circ2d_row(rnd, *d)
+        for d in ((2, 3, 1, 2), (3, 4, 2, 2), (4, 4, 3, 3), (5, 2, 2, 1))
+    )
+    rows.extend(_fir_row(rnd, nx, nk) for nx, nk in ((1, 1), (5, 3), (12, 4), (30, 9)))
+    rows.extend(_blank_row(rnd, n) for n in (1, 4, 9, 16))
     return rows
 
 
