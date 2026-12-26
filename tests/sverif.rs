@@ -1189,7 +1189,7 @@ fn d7_6_every_test_file_named_in_a_spec_validation_field_exists() {
         for line in text.lines() {
             let t = line.trim();
             if let Some(rest) = t.strip_prefix("test:") {
-                let name = rest.trim().trim_matches('"');
+                let name = rest.trim().trim_matches('\u{22}');
                 if name.starts_with("tests/")
                     && std::path::Path::new(name)
                         .extension()
@@ -2280,7 +2280,7 @@ fn d6_4_every_spec_citation_has_source_locator_and_read() {
             let t = line.trim_start().trim_start_matches("- ");
             for key in ["source", "locator", "read"] {
                 if let Some(v) = t.strip_prefix(&format!("{key}:")) {
-                    cur.push((key.to_string(), v.trim().trim_matches('"').to_string()));
+                    cur.push((key.to_string(), v.trim().trim_matches('\u{22}').to_string()));
                 }
             }
         }
