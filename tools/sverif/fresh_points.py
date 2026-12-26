@@ -15,6 +15,7 @@ import datetime as dt
 import importlib
 import random
 import sys
+import types
 from pathlib import Path
 
 import mpmath
@@ -35,12 +36,12 @@ def exact32(v: float) -> float:
     if v == 0:
         return 0.0
     m, e = mpmath.frexp(mpmath.mpf(v))
-    return float(mpmath.ldexp(mpmath.mpf(round(float(m) * 4096)), int(e) - 12))
+    return float(mpmath.ldexp(mpmath.mpf(round(m * 4096)), int(e) - 12))
 
 
 def fmt(v: float) -> str:
     """Shortest round-trip text of a float."""
-    return repr(float(v))
+    return repr(v)
 
 
 def fixture_keys() -> set:
@@ -75,7 +76,7 @@ def window(nx: int, nk: int, mode: str) -> tuple:
     return nk - 1, nx - nk + 1
 
 
-def oracle(fn: str, mode: str, x: list, k: list, mp: object) -> list:
+def oracle(fn: str, mode: str, x: list, k: list, mp: types.ModuleType) -> list:
     """Exact output at 60 digits."""
     n = len(x)
     if fn.startswith("circular"):
@@ -89,7 +90,7 @@ def oracle(fn: str, mode: str, x: list, k: list, mp: object) -> list:
                     s += mp.mpf(x[(m + j) % n]) * mp.mpf(k[j])
             out.append(s)
         return out
-    kk = list(k) if fn.endswith("convolve") else list(reversed(k))
+    kk = k.copy() if fn.endswith("convolve") else list(reversed(k))
     full = [mp.mpf(0)] * (len(x) + len(kk) - 1)
     for i, a in enumerate(x):
         for j, b in enumerate(kk):
@@ -174,8 +175,7 @@ def draw_rows(rnd: random.Random) -> list:
             for nx, nk in rnd.sample(picks, min(5, len(picks))):
                 rows.append((fn, mode, nx, nk))
     for n, nk in ((1, 1), (6, 6), (7, 3), (16, 16), (17, 5), (33, 33)):
-        rows.append(("circular_convolve", "-", n, nk))
-        rows.append(("circular_correlate", "-", n, nk))
+        rows.extend((("circular_convolve", "-", n, nk), ("circular_correlate", "-", n, nk)))
     return rows
 
 
