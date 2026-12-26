@@ -23,14 +23,14 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 | D1.17 | yes | Cargo.toml:2-3 name ricemath-conv, version 0.1.2; src/lib.rs:101 `VERSION = env!("CARGO_PKG_VERSION")` |
 | D2.1 | yes | tests/sverif.rs fresh_points_match_the_oracle_f64 and _f32 (real samples, modes full/same/valid, route O) |
 | D2.2 | yes | same tests, route X column u (scipy 1.18.1 convolve) |
-| D2.3 | SKIPPED | partly checked (F1): scipy part checked; bit-for-bit part not |
-| D2.4 | SKIPPED | not checked in this run (F1) |
+| D2.3 | yes | tests/sverif.rs d2_3_correlate_is_convolve_with_reversed_conjugate_kernel_bit_for_bit (Complex<f64>, full and same, bit for bit); scipy part as before |
+| D2.4 | yes | tests/sverif.rs d2_4_d3_17_fft_methods_at_sizes_1_2_3_and_around_powers_of_two (sizes 1, 2, 3, 31, 32, 33, 1000, four FFT functions, bound 16 log2(L) eps sum|x| sum|k| against the direct sum) |
 | D2.5 | yes | same tests, route X column u (scipy fftconvolve) |
 | D2.6 | yes | same tests, rows circular_convolve and circular_correlate, oracle sums mod n |
 | D2.7 | yes | same tests, rows oaconvolve and oacorrelate (kernel length 1, kernel equal to or near the signal length), scipy oaconvolve |
 | D2.8 | SKIPPED | not checked in this run (F1) |
 | D2.9 | SKIPPED | not checked in this run (F1) |
-| D2.10 | SKIPPED | not checked in this run (F1) |
+| D2.10 | yes | tests/sverif.rs d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic (closed forms for Direct and Fft, error names nx and nk) |
 | D2.11 | SKIPPED | not checked in this run (F1) |
 | D2.12 | SKIPPED | not checked in this run (F1) |
 | D2.13 | SKIPPED | not checked in this run (F1) |
@@ -39,34 +39,34 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 | D3.2 | SKIPPED | partly checked (F1): tests/sverif.rs d3_2_valid_with_a_longer_kernel_names_k, convolve only |
 | D3.3 | yes | same tests: same-mode window start (nk-1)/2 and length nx in the oracle, all six functions, nk > nx included |
 | D3.4 | yes | same tests: full-mode output length equals the oracle length nx+nk-1 (assert_eq on length) |
-| D3.5 | SKIPPED | partly checked (F1): convolve/correlate checked in d3_5_and_d3_15_empty_arguments_are_named; the other functions not |
-| D3.6 | SKIPPED | partly checked (F1): convolve and fftconvolve checked in d3_6; other functions not |
-| D3.7 | SKIPPED | partly checked (F1): one two-argument probe (d3_7); no other pair |
-| D3.8 | SKIPPED | partly checked (F1): convolve and fftconvolve checked in d3_8; oaconvolve not |
-| D3.9 | SKIPPED | not checked in this run (F1) |
+| D3.5 | yes | tests/sverif.rs d3_5_d3_6_d3_7_all_explicit_functions_name_the_first_bad_argument (convolve, correlate, fftconvolve, fftcorrelate, oaconvolve, oacorrelate, convolve_auto, correlate_auto, circular_convolve, circular_correlate) |
+| D3.6 | yes | same test (out for all 10; scratch for the 4 FFT and overlap-add functions) |
+| D3.7 | yes | same test (x, k, out order for all 10) |
+| D3.8 | yes | tests/sverif.rs d3_8_nan_at_start_middle_end (convolve local, fftconvolve and oaconvolve all NaN, convolve_auto same bits as convolve) |
+| D3.9 | yes | tests/sverif.rs d3_9_infinity_at_start_middle_end (also choose_method with finite=false gives Direct) |
 | D3.10 | SKIPPED | not checked in this run (F1) |
 | D3.11 | yes | tests/sverif.rs d3_11_overflow_gives_infinity_f32_and_f64 |
 | D3.12 | SKIPPED | not checked in this run (F1) |
 | D3.13 | SKIPPED | not checked in this run (F1) |
 | D3.14 | yes | tests/sverif.rs d3_14_no_value_is_reachable |
 | D3.15 | yes | tests/sverif.rs d3_5_and_d3_15_empty_arguments_are_named |
-| D3.16 | SKIPPED | not checked in this run (F1) |
-| D3.17 | SKIPPED | not checked in this run (F1) |
+| D3.16 | yes | same test: nx 1..3000 by 2n+1 and 17 values of nk around 2^k, real and complex; result equals the first cheapest of method_cost; two calls equal |
+| D3.17 | yes | tests/sverif.rs d2_4_d3_17_fft_methods_at_sizes_1_2_3_and_around_powers_of_two |
 | D3.18 | SKIPPED | not checked in this run (F1) |
-| D4.1 | SKIPPED | not checked in this run (F1) |
+| D4.1 | yes | tests/sverif.rs d4_1_d4_3_d4_4_d4_6_properties_on_random_reals |
 | D4.2 | yes | tests/sverif.rs d4_2_delta_kernel_is_exact_identity |
-| D4.3 | SKIPPED | not checked in this run (F1) |
-| D4.4 | SKIPPED | not checked in this run (F1) |
+| D4.3 | yes | same test |
+| D4.4 | yes | same test |
 | D4.5 | SKIPPED | not checked in this run (F1) |
-| D4.6 | SKIPPED | not checked in this run (F1) |
+| D4.6 | yes | same test |
 | D4.7 | yes | tests/sverif.rs d4_7_fft_len_is_a_power_of_two_and_monotone (nx 1..199) |
 | D4.8 | SKIPPED | not checked in this run (F1) |
-| D4.9 | SKIPPED | not checked in this run (F1) |
+| D4.9 | yes | tests/sverif.rs d4_9_wiener_round_trip_with_large_snr (n 8, 16, 64; snr 1e12; error < 1e-6) |
 | D4.10 | SKIPPED | not checked in this run (F1) |
 | D4.11 | SKIPPED | not checked in this run (F1) |
 | D4.12 | SKIPPED | not checked in this run (F1) |
-| D4.13 | SKIPPED | not checked in this run (F1) |
-| D4.14 | SKIPPED | not checked in this run (F1) |
+| D4.13 | yes | tests/sverif.rs d4_13_conjugation_symmetry_for_complex_input (exact equality) |
+| D4.14 | yes | tests/sverif.rs d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic (two calls, same value); convolve_auto bits in d3_8_nan_at_start_middle_end |
 | D5.1 | SKIPPED | not checked in this run (F1) |
 | D5.2 | SKIPPED | not checked in this run (F1) |
 | D5.3 | SKIPPED | not checked in this run (F1) |
@@ -89,6 +89,10 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 | D7.4 | SKIPPED | not checked in this run (F1) |
 | D7.5 | SKIPPED | not checked in this run (F1) |
 | D7.6 | SKIPPED | not checked in this run (F1) |
+
+## Fix 1 (F1, core crate)
+
+Tests added to tests/sverif.rs for the statements above; complex fresh points (rows `complex_*`, 54 rows, values as re,im pairs) from tools/sverif/fresh_points.py, tests complex_fresh_points_match_the_oracle_f64 and _f32. Statements D1.1 to D1.11, D2.8, D2.9, D2.11, D3.10, D3.12, D3.13, D3.18, D4.2 (done), D4.8 stay SKIPPED here: no test of this run covers them (not claimed). The scipy/mpmath versions of the regenerated file are in its first line (mpmath 1.3.0, scipy 1.16.3).
 
 ## Findings
 

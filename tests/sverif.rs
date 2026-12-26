@@ -407,7 +407,6 @@ fn d3_5_d3_6_d3_7_all_explicit_functions_name_the_first_bad_argument() {
     let (x, k) = ([1.0f64, 2.0, 3.0], [1.0f64, 1.0]);
     for f in 0..10 {
         let circ = f >= 8;
-        let direct = f < 2;
         // enough out and scratch for nx 3, nk 2 (full mode: 4; circular: 3)
         let (out_ok, sc_ok) = (if circ { 3 } else { 4 }, 64);
         assert_eq!(name_of(call10(f, &x, &k, out_ok, sc_ok)), "ok", "fn {f}");
@@ -424,7 +423,6 @@ fn d3_5_d3_6_d3_7_all_explicit_functions_name_the_first_bad_argument() {
         assert_eq!(name_of(call10(f, &[], &[], 0, 0)), "x", "fn {f}");
         assert_eq!(name_of(call10(f, &x, &[], 0, 0)), "k", "fn {f}");
         assert_eq!(name_of(call10(f, &x, &k, 0, 0)), "out", "fn {f}");
-        let _ = direct;
     }
 }
 
@@ -480,7 +478,11 @@ fn d3_9_infinity_at_start_middle_end() {
         let pos = x.iter().position(|v| v.is_infinite()).unwrap_or(0);
         let d = run_mode(0, &x, &k);
         for (i, v) in d.iter().enumerate() {
-            assert_eq!(*v == f64::INFINITY, i == pos || i == pos + 1, "direct {i} {d:?}");
+            assert_eq!(
+                *v == f64::INFINITY,
+                i == pos || i == pos + 1,
+                "direct {i} {d:?}"
+            );
             assert!(*v == f64::INFINITY || v.is_finite());
         }
         assert!(run_mode(1, &x, &k).iter().all(|v| v.is_nan()));
@@ -515,7 +517,12 @@ fn cpoints() -> Vec<Point> {
 
 fn cplx<S: Sample>(v: &[f64]) -> Vec<S> {
     v.chunks(2)
-        .map(|c| S::from_complex(Complex::new(S::Real::from_f64(c[0]), S::Real::from_f64(c[1]))))
+        .map(|c| {
+            S::from_complex(Complex::new(
+                S::Real::from_f64(c[0]),
+                S::Real::from_f64(c[1]),
+            ))
+        })
         .collect()
 }
 
@@ -530,7 +537,9 @@ fn check_complex<S: Sample>() {
         let mut out = vec![S::ZERO; nx + nk];
         let mut sc = vec![
             Complex::new(S::Real::from_f64(0.0), S::Real::from_f64(0.0));
-            fft_scratch_len(nx, nk).unwrap_or(0).max(oa_scratch_len(nx, nk).unwrap_or(0))
+            fft_scratch_len(nx, nk)
+                .unwrap_or(0)
+                .max(oa_scratch_len(nx, nk).unwrap_or(0))
         ];
         let n = match p.function.as_str() {
             "convolve" => convolve(&x, &k, p.mode, &mut out),
@@ -557,15 +566,29 @@ fn check_complex<S: Sample>() {
             // elementwise: K (eps * sum|x| * sum|k| + tiny), K covers the complex product (x4)
             let terms = cnt(nk.min(nx)) + 2.0;
             let b = 4.0 * 2.0 * terms * (eps * sum_abs(&p.x) * sum_abs(&p.k) + tiny);
-            let e = got.iter().zip(&p.o).map(|(a, c)| (a - c).abs()).fold(0.0, f64::max);
+            let e = got
+                .iter()
+                .zip(&p.o)
+                .map(|(a, c)| (a - c).abs())
+                .fold(0.0, f64::max);
             (e, b)
         } else {
             let nfft = cnt(fft_len(nx, nk).unwrap_or(1));
             let b = 8.0 * (eps * nfft.log2().max(1.0) * l2(&p.x) * l2(&p.k) + tiny);
-            let e = got.iter().zip(&p.o).map(|(a, c)| (a - c) * (a - c)).sum::<f64>().sqrt();
+            let e = got
+                .iter()
+                .zip(&p.o)
+                .map(|(a, c)| (a - c) * (a - c))
+                .sum::<f64>()
+                .sqrt();
             (e, b)
         };
-        assert!(err <= bound, "{} {:?} nx {nx} nk {nk}: err {err} bound {bound}", p.function, p.mode);
+        assert!(
+            err <= bound,
+            "{} {:?} nx {nx} nk {nk}: err {err} bound {bound}",
+            p.function,
+            p.mode
+        );
     }
 }
 
@@ -602,31 +625,61 @@ fn conv(x: &[f64], k: &[f64]) -> Vec<f64> {
 
 /// Spec-style tolerance: a few eps times the sum of the absolute terms.
 fn close(a: &[f64], b: &[f64], scale: f64) -> bool {
-    a.len() == b.len() && a.iter().zip(b).all(|(p, q)| (p - q).abs() <= 64.0 * f64::EPSILON * scale)
+    a.len() == b.len()
+        && a.iter()
+            .zip(b)
+            .all(|(p, q)| (p - q).abs() <= 64.0 * f64::EPSILON * scale)
 }
 
 #[test]
 fn d4_1_d4_3_d4_4_d4_6_properties_on_random_reals() {
     let mut r = Rng(0x9E37_79B9_7F4A_7C15);
-    for (nx, nk, nh) in [(1, 1, 1), (2, 3, 4), (9, 5, 7), (31, 17, 3), (64, 33, 20), (100, 7, 50)] {
+    for (nx, nk, nh) in [
+        (1, 1, 1),
+        (2, 3, 4),
+        (9, 5, 7),
+        (31, 17, 3),
+        (64, 33, 20),
+        (100, 7, 50),
+    ] {
         let (x, k, h) = (r.vec(nx), r.vec(nk), r.vec(nh));
         let ax: f64 = x.iter().map(|v| v.abs()).sum();
         let ak: f64 = k.iter().map(|v| v.abs()).sum();
         let ah: f64 = h.iter().map(|v| v.abs()).sum();
         // D4.1 commutativity
-        assert!(close(&conv(&x, &k), &conv(&k, &x), ax * ak), "D4.1 {nx} {nk}");
+        assert!(
+            close(&conv(&x, &k), &conv(&k, &x), ax * ak),
+            "D4.1 {nx} {nk}"
+        );
         // D4.3 associativity
-        assert!(close(&conv(&conv(&x, &k), &h), &conv(&x, &conv(&k, &h)), ax * ak * ah), "D4.3");
+        assert!(
+            close(
+                &conv(&conv(&x, &k), &h),
+                &conv(&x, &conv(&k, &h)),
+                ax * ak * ah
+            ),
+            "D4.3"
+        );
         // D4.4 sum conservation
         let s: f64 = conv(&x, &k).iter().sum();
         let t = x.iter().sum::<f64>() * k.iter().sum::<f64>();
-        assert!((s - t).abs() <= 64.0 * f64::EPSILON * ax * ak, "D4.4 {s} {t}");
+        assert!(
+            (s - t).abs() <= 64.0 * f64::EPSILON * ax * ak,
+            "D4.4 {s} {t}"
+        );
         // D4.6 autocorrelation: lag 0 is sum x^2 and the largest modulus
         let mut out = vec![0.0f64; 2 * nx - 1];
         assert!(correlate(&x, &x, Mode::Full, &mut out).is_ok());
         let e: f64 = x.iter().map(|v| v * v).sum();
-        assert!((out[nx - 1] - e).abs() <= 64.0 * f64::EPSILON * e, "D4.6 lag 0");
-        assert!(out.iter().all(|v| v.abs() <= out[nx - 1] + 64.0 * f64::EPSILON * e), "D4.6 max");
+        assert!(
+            (out[nx - 1] - e).abs() <= 64.0 * f64::EPSILON * e,
+            "D4.6 lag 0"
+        );
+        assert!(
+            out.iter()
+                .all(|v| v.abs() <= out[nx - 1] + 64.0 * f64::EPSILON * e),
+            "D4.6 max"
+        );
     }
 }
 
@@ -644,8 +697,15 @@ fn d4_9_wiener_round_trip_with_large_snr() {
         assert!(circular_convolve(&x, &k, &mut y).is_ok());
         let mut out = vec![0.0f64; n];
         let mut sc = vec![Cf::new(0.0f64, 0.0); ricemath_conv::wiener_scratch_len(n).unwrap_or(0)];
-        assert_eq!(ricemath_conv::wiener_deconvolve(&y, &k, 1e12, &mut out, &mut sc), Ok(n));
-        let err = out.iter().zip(&x).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
+        assert_eq!(
+            ricemath_conv::wiener_deconvolve(&y, &k, 1e12, &mut out, &mut sc),
+            Ok(n)
+        );
+        let err = out
+            .iter()
+            .zip(&x)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f64::max);
         assert!(err < 1e-6, "n {n} err {err}");
     }
 }
@@ -682,7 +742,10 @@ fn d2_3_correlate_is_convolve_with_reversed_conjugate_kernel_bit_for_bit() {
         let zero = Cf::new(0.0f64, 0.0);
         for mode in [Mode::Full, Mode::Same] {
             let (mut a, mut b) = (vec![zero; nx + nk], vec![zero; nx + nk]);
-            assert_eq!(correlate(&x, &k, mode, &mut a), convolve(&x, &rk, mode, &mut b));
+            assert_eq!(
+                correlate(&x, &k, mode, &mut a),
+                convolve(&x, &rk, mode, &mut b)
+            );
             assert_eq!(a, b, "{mode:?} {nx} {nk}");
         }
     }
@@ -698,18 +761,38 @@ fn d2_4_d3_17_fft_methods_at_sizes_1_2_3_and_around_powers_of_two() {
         let ak: f64 = k.iter().map(|v| v.abs()).sum();
         let nfft = cnt(fft_len(n, k.len()).unwrap_or(1));
         let bound = 16.0 * nfft.log2().max(1.0) * f64::EPSILON * ax * ak;
-        let mut sc = vec![Cf::new(0.0f64, 0.0); fft_scratch_len(n, k.len()).unwrap_or(0)
-            .max(oa_scratch_len(n, k.len()).unwrap_or(0))];
+        let mut sc = vec![
+            Cf::new(0.0f64, 0.0);
+            fft_scratch_len(n, k.len())
+                .unwrap_or(0)
+                .max(oa_scratch_len(n, k.len()).unwrap_or(0))
+        ];
         for f in 0..4 {
             let mut out = vec![0.0f64; want.len()];
             let m = match f {
                 0 => fftconvolve(&x, &k, Mode::Full, &mut out, &mut sc),
                 1 => oaconvolve(&x, &k, Mode::Full, &mut out, &mut sc),
-                2 => fftcorrelate(&x, &k.iter().rev().copied().collect::<Vec<_>>(), Mode::Full, &mut out, &mut sc),
-                _ => oacorrelate(&x, &k.iter().rev().copied().collect::<Vec<_>>(), Mode::Full, &mut out, &mut sc),
+                2 => fftcorrelate(
+                    &x,
+                    &k.iter().rev().copied().collect::<Vec<_>>(),
+                    Mode::Full,
+                    &mut out,
+                    &mut sc,
+                ),
+                _ => oacorrelate(
+                    &x,
+                    &k.iter().rev().copied().collect::<Vec<_>>(),
+                    Mode::Full,
+                    &mut out,
+                    &mut sc,
+                ),
             };
             assert_eq!(m, Ok(want.len()));
-            let e = out.iter().zip(&want).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
+            let e = out
+                .iter()
+                .zip(&want)
+                .map(|(a, b)| (a - b).abs())
+                .fold(0.0, f64::max);
             assert!(e <= bound, "n {n} f {f}: {e} > {bound}");
         }
     }
@@ -720,7 +803,9 @@ fn d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic() {
     for complex in [false, true] {
         let mut nx = 1usize;
         while nx <= 3000 {
-            for nk in [1usize, 2, 3, 7, 8, 15, 16, 17, 31, 32, 33, 64, 100, 255, 256, 257, 1000] {
+            for nk in [
+                1usize, 2, 3, 7, 8, 15, 16, 17, 31, 32, 33, 64, 100, 255, 256, 257, 1000,
+            ] {
                 let got = choose_method(nx, nk, complex, true);
                 let mut best = (Method::Direct, method_cost(Method::Direct, nx, nk, complex));
                 for m in [Method::Fft, Method::OverlapAdd] {
@@ -745,6 +830,12 @@ fn d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic() {
         method_cost(Method::Fft, 100, 20, false),
         Ok(30 * (l / 2) * (l.trailing_zeros() as usize) + 6 * l)
     );
-    assert!(matches!(method_cost(Method::Direct, 0, 1, false), Err(Error::InvalidInput { name: "nx", .. })));
-    assert!(matches!(method_cost(Method::Direct, 1, 0, false), Err(Error::InvalidInput { name: "nk", .. })));
+    assert!(matches!(
+        method_cost(Method::Direct, 0, 1, false),
+        Err(Error::InvalidInput { name: "nx", .. })
+    ));
+    assert!(matches!(
+        method_cost(Method::Direct, 1, 0, false),
+        Err(Error::InvalidInput { name: "nk", .. })
+    ));
 }
