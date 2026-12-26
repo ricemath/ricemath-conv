@@ -14,6 +14,8 @@ peak_vector <- function(peak, name) {
 }
 
 # NA means no limit; the library reads a value that is not finite as no limit.
+`%or%` <- function(a, b) if (is.null(a)) b else a
+
 limit <- function(v, name) {
   if (length(v) == 1L && is.na(v)) return(NaN)
   number(v, name)
@@ -54,8 +56,8 @@ conv_baseline_blank <- function(y, blank, scale, single = FALSE, std_y = NULL, s
     return(list(baseline = r$baseline, corrected = r$corrected))
   }
   r <- native("baseline_blank_u", single, samples(y, "y"), samples(blank, "blank"),
-              number(scale, "scale"), spread(std_y %||% 0, n),
-              spread(std_blank %||% 0, length(blank)), double(n), double(n), double(n))
+              number(scale, "scale"), spread(std_y %or% 0, n),
+              spread(std_blank %or% 0, length(blank)), double(n), double(n), double(n))
   list(baseline = r$baseline, corrected = r$corrected, std_dev = r$out_std)
 }
 
@@ -99,8 +101,8 @@ conv_peak_resolution <- function(a, b, single = FALSE, std_position = NULL, std_
   if (is.null(std_position) && is.null(std_width)) {
     return(native("peak_resolution", single, a, b)$value)
   }
-  r <- native("peak_resolution_u", single, a, b, samples(std_position %||% c(0, 0), "std_position"),
-              samples(std_width %||% c(0, 0), "std_width"))
+  r <- native("peak_resolution_u", single, a, b, samples(std_position %or% c(0, 0), "std_position"),
+              samples(std_width %or% c(0, 0), "std_width"))
   list(value = r$value, std_dev = r$out_std)
 }
 
@@ -114,7 +116,7 @@ conv_peak_snr <- function(peak, noise, single = FALSE, std_prominence = NULL, st
   if (is.null(std_prominence) && is.null(std_noise)) {
     return(native("peak_snr", single, peak, noise)$value)
   }
-  r <- native("peak_snr_u", single, peak, noise, number(std_prominence %||% 0, "std_prominence"),
-              number(std_noise %||% 0, "std_noise"))
+  r <- native("peak_snr_u", single, peak, noise, number(std_prominence %or% 0, "std_prominence"),
+              number(std_noise %or% 0, "std_noise"))
   list(value = r$value, std_dev = r$out_std)
 }
