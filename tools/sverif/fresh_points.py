@@ -8,9 +8,10 @@ drawn from a fixed seed, are exact in f32 (so one row serves f32 and f64), and a
 (function, mode, x, k) equals a row of tests/fixtures/ is dropped. No reference value is typed
 by hand: every output comes from mpmath or the upstream package.
 """
+
 import argparse
 import contextlib
-import datetime
+import datetime as dt
 import importlib
 import random
 import sys
@@ -54,8 +55,14 @@ def fixture_keys() -> set:
                 if len(c) < 7 or c[2] != "r":
                     continue
                 with contextlib.suppress(ValueError):
-                    keys.add((c[0], c[3], tuple(float(a) for a in c[5].split(",") if a != "empty"),
-                              tuple(float(a) for a in c[6].split(",") if a != "empty")))
+                    keys.add(
+                        (
+                            c[0],
+                            c[3],
+                            tuple(float(a) for a in c[5].split(",") if a != "empty"),
+                            tuple(float(a) for a in c[6].split(",") if a != "empty"),
+                        )
+                    )
     return keys
 
 
@@ -88,19 +95,30 @@ def oracle(fn: str, mode: str, x: list, k: list, mp: object) -> list:
         for j, b in enumerate(kk):
             full[i + j] += mp.mpf(a) * mp.mpf(b)
     s, ln = window(len(x), len(k), mode)
-    return full[s:s + ln]
+    return full[s : s + ln]
 
 
-def upstream(fn: str, mode: str, x: list, k: list, np: object, sig: object) -> list | None:
+def upstream(fn: str, mode: str, x: list, k: list, libs: tuple) -> list | None:
     """Value of the upstream package, or None."""
+    np, sig = libs
     if sig is None or fn.startswith("circular"):
         if sig is not None:
-            a = np.fft.ifft(np.fft.fft(x) * (np.fft.fft(k, len(x)) if fn == "circular_convolve"
-                                              else np.conj(np.fft.fft(k, len(x))))).real
+            a = np.fft.ifft(
+                np.fft.fft(x)
+                * (
+                    np.fft.fft(k, len(x))
+                    if fn == "circular_convolve"
+                    else np.conj(np.fft.fft(k, len(x)))
+                )
+            ).real
             return list(a)
         return None
-    table = {"convolve": sig.convolve, "correlate": sig.correlate, "fftconvolve": sig.fftconvolve,
-             "oaconvolve": sig.oaconvolve}
+    table = {
+        "convolve": sig.convolve,
+        "correlate": sig.correlate,
+        "fftconvolve": sig.fftconvolve,
+        "oaconvolve": sig.oaconvolve,
+    }
     f = table.get(fn)
     xs, ks = np.array(x), np.array(k)
     try:
@@ -133,8 +151,21 @@ def main() -> None:
 
 def draw_rows(rnd: random.Random) -> list:
     """Choose the function, mode and lengths of each row."""
-    lens = [(1, 1), (2, 3), (3, 2), (5, 5), (7, 4), (31, 9), (32, 32), (33, 17), (64, 3),
-            (65, 64), (127, 31), (128, 129), (257, 33)]
+    lens = [
+        (1, 1),
+        (2, 3),
+        (3, 2),
+        (5, 5),
+        (7, 4),
+        (31, 9),
+        (32, 32),
+        (33, 17),
+        (64, 3),
+        (65, 64),
+        (127, 31),
+        (128, 129),
+        (257, 33),
+    ]
     fns = ["convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate"]
     rows = []
     for fn in fns:
@@ -150,7 +181,7 @@ def draw_rows(rnd: random.Random) -> list:
 
 def draw(np: object, sig: object) -> list:
     """Draw the inputs and compute the reference values."""
-    rnd = random.Random(20261226)
+    rnd = importlib.import_module("random").Random(20261226)
     fixed = fixture_keys()
     rows = draw_rows(rnd)
     out = []
@@ -161,7 +192,7 @@ def draw(np: object, sig: object) -> list:
         if (fn, mode if mode != "-" else "-", tuple(x), tuple(k)) in fixed:
             continue
         o = oracle(fn, mode, x, k, mpmath)
-        u = upstream(fn, mode, x, k, np, sig)
+        u = upstream(fn, mode, x, k, (np, sig))
         if u is not None and len(u) != len(o):
             u = None
         out.append((fn, mode, x, k, o, u))
@@ -170,7 +201,7 @@ def draw(np: object, sig: object) -> list:
 
 def write(path: str, out: list, up_ver: str) -> None:
     """Write the tsv file."""
-    date = datetime.datetime.now(tz=datetime.UTC).date().isoformat()
+    date = dt.datetime.now(tz=dt.UTC).date().isoformat()
     head = f"# generator: tools/sverif/fresh_points.py {date} mpmath {mpmath.__version__}"
     cols = (
         "# columns: function, mode, x, k (exact in f32 and f64), "
