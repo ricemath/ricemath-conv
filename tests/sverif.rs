@@ -2227,7 +2227,7 @@ fn d3_1_every_range_note_names_a_valid_range() {
 }
 
 /// D3.2: `valid` with a kernel longer than the signal: `InvalidInput` named `k` for every
-/// linear function, and the range_note of `spec/direct.yaml` says "no swap".
+/// linear function, and the `range_note` of `spec/direct.yaml` says "no swap".
 #[test]
 fn d3_2_valid_with_a_longer_kernel_names_k_for_every_linear_function() {
     let x = [1.0f64, 2.0];
@@ -2275,7 +2275,7 @@ fn d6_4_every_spec_citation_has_source_locator_and_read() {
                 continue;
             }
             if line.trim_start().starts_with("- source:") && !cur.is_empty() {
-                blocks.push(std::mem::take(&mut cur));
+                blocks.push(core::mem::take(&mut cur));
             }
             let t = line.trim_start().trim_start_matches("- ");
             for key in ["source", "locator", "read"] {
