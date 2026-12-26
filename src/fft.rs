@@ -307,8 +307,18 @@ mod packed_tests {
         -0.125,
     ];
 
+    /// The bits of one part; every NaN counts as the same value, because the sign and the payload
+    /// of a NaN are not defined by the processor family (only finite inputs have a bit promise).
+    fn part_bits(x: f64) -> u64 {
+        if x.is_nan() {
+            f64::NAN.to_bits()
+        } else {
+            x.to_bits()
+        }
+    }
+
     fn bits<T: Float>(z: Complex<T>) -> (u64, u64) {
-        (z.re.to_f64().to_bits(), z.im.to_f64().to_bits())
+        (part_bits(z.re.to_f64()), part_bits(z.im.to_f64()))
     }
 
     fn input<T: Float>(n: usize) -> Vec<Complex<T>> {
