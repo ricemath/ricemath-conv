@@ -857,6 +857,103 @@ fn d2_13_u_variants_equal_first_order_propagation_f32() {
     u_check::<f32>();
 }
 
+/// One real `_u` call of the FFT, overlap-add and circular families on fresh rows (full mode).
+fn u_family_check<T: Float + Sample<Real = T>>(name: &str) {
+    use ricemath_conv::uncertainty::{
+        StdDevs, circular_convolve_u, circular_correlate_u, fftconvolve_u, fftcorrelate_u,
+        oaconvolve_u, oacorrelate_u, u_work_len,
+    };
+    let eps = T::EPSILON.to_f64();
+    let rows = families(name);
+    assert!(rows.len() >= 4, "too few {name} rows");
+    let z = T::from_f64(0.0);
+    let cv = |v: &[String]| -> Vec<T> {
+        v.iter()
+            .map(|a| T::from_f64(a.parse::<f64>().unwrap_or(f64::NAN)))
+            .collect()
+    };
+    for f in &rows {
+        let (x, k) = (cv(&f.x), cv(&f.k));
+        let sx: Vec<T> = f.sx.iter().map(|&v| T::from_f64(v)).collect();
+        let sk: Vec<T> = f.sk.iter().map(|&v| T::from_f64(v)).collect();
+        let circ = name.starts_with("circular");
+        let n = if circ { x.len() } else { x.len() + k.len() - 1 };
+        let mut out = vec![z; n + 1];
+        let mut std = vec![z; n + 1];
+        let wl = if circ {
+            3 * x.len() + 2 * k.len()
+        } else {
+            u_work_len(x.len(), k.len(), Mode::Full).unwrap_or(0)
+        };
+        let mut work = vec![z; wl];
+        let sc_len = fft_scratch_len(x.len(), k.len())
+            .unwrap_or(0)
+            .max(oa_scratch_len(x.len(), k.len()).unwrap_or(0));
+        let mut sc = vec![Cf::new(z, z); sc_len];
+        let sd = StdDevs {
+            std_dev: &sx,
+            std_dev_k: &sk,
+        };
+        let m = Mode::Full;
+        let got = match name {
+            "fftconvolve_u" => fftconvolve_u(&x, &k, sd, m, &mut out, &mut std, &mut work, &mut sc),
+            "fftcorrelate_u" => {
+                fftcorrelate_u(&x, &k, sd, m, &mut out, &mut std, &mut work, &mut sc)
+            }
+            "oaconvolve_u" => oaconvolve_u(&x, &k, sd, m, &mut out, &mut std, &mut work, &mut sc),
+            "oacorrelate_u" => oacorrelate_u(&x, &k, sd, m, &mut out, &mut std, &mut work, &mut sc),
+            "circular_convolve_u" => circular_convolve_u(&x, &k, sd, &mut out, &mut std, &mut work),
+            _ => circular_correlate_u(&x, &k, sd, &mut out, &mut std, &mut work),
+        };
+        assert_eq!(got, Ok(n), "{name}");
+        let scale: f64 = f.os.iter().fold(0.0, |a, b| a.max(*b));
+        let vscale: f64 =
+            f.o.iter()
+                .map(|v| v.parse::<f64>().unwrap_or(f64::NAN).abs())
+                .fold(0.0, f64::max);
+        // FFT rounding is relative to the norm of the whole output, not of each element.
+        let bound = 256.0 * eps * (vscale + scale) + 1e-30;
+        for i in 0..n {
+            let want: f64 = f.o[i].parse().unwrap_or(f64::NAN);
+            assert!((out[i].to_f64() - want).abs() <= bound, "{name} value {i}");
+            assert!(
+                (std[i].to_f64() - f.os[i]).abs() <= bound,
+                "{name} std {i}: {} vs first-order {}",
+                std[i].to_f64(),
+                f.os[i]
+            );
+        }
+    }
+}
+
+#[test]
+fn d2_13_fft_oa_and_circular_u_variants_equal_first_order_propagation_f64() {
+    for name in [
+        "fftconvolve_u",
+        "fftcorrelate_u",
+        "oaconvolve_u",
+        "oacorrelate_u",
+        "circular_convolve_u",
+        "circular_correlate_u",
+    ] {
+        u_family_check::<f64>(name);
+    }
+}
+
+#[test]
+fn d2_13_fft_oa_and_circular_u_variants_equal_first_order_propagation_f32() {
+    for name in [
+        "fftconvolve_u",
+        "fftcorrelate_u",
+        "oaconvolve_u",
+        "oacorrelate_u",
+        "circular_convolve_u",
+        "circular_correlate_u",
+    ] {
+        u_family_check::<f32>(name);
+    }
+}
+
 #[test]
 fn d2_12_peak_area_and_peak_area_u_match_the_trapezoid_oracle() {
     use ricemath_conv::peaks::{peak_area, peak_area_u};

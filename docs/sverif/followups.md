@@ -25,3 +25,5 @@ TEXT: Finding F1-2 of docs/sverif/report.md (grade B). For the C API symbols and
 CRITERIA:
 1. Given a C symbol or Python name of the report list, when its check runs, then the result equals the Rust result and the report marks it yes.
 2. Given D6 and D7 statements, when the report is read, then each has a command and its output or SKIPPED with the reason.
+
+- Fresh points still missing (D2.12, D2.13): resample, smoothing, baseline, volume, circular_2d, batch, axis, direct_fir, and the `_u` functions savgol_filter_u, gaussian_filter_1d_u, baseline_blank_u, convolve_3d_u, tikhonov_lcurve_u, wiener_*_u, tikhonov_gcv_u, upfirdn_u, resample_*_u, peak_*_u other than peak_area_u. Each needs its own oracle in draw_families.
