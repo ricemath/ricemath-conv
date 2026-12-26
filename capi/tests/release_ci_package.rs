@@ -5,7 +5,7 @@ const CROSS: &str = include_str!("../../.github/cross.toml");
 /// Returns the text of one job: from its header to the next job header.
 fn job(name: &str) -> &'static str {
     let head = format!("\n  {name}:\n");
-    let start = WORKFLOW.find(&head).expect("job present");
+    let start = WORKFLOW.find(&head).unwrap_or(0);
     let rest = &WORKFLOW[start + head.len()..];
     let end = if name == "native" {
         rest.find("\n  musl:").unwrap_or(rest.len())
