@@ -37,3 +37,5 @@ CRITERIA:
 1. Given the oracle generators, when the fixtures are regenerated in a temporary folder, then each file equals the committed file.
 2. Given the test list, when the test runs, then each family of the spec has at least one test.
 3. Given the report, when it is read, then D7.1 and D7.4 read yes or SKIPPED with the reason.
+
+R3-3 result: D3.1, D3.2, D6.4 and D7.2 closed with tests in tests/sverif.rs. Still SKIPPED with the reason in the report: D1.13 (names in neither PLAN.md nor spec), D6.2 (prose rule), D6.5 (README.md lacks 39 and go/README.md lacks 55 names), D7.1 (regeneration), D7.4 (read of the test list per family).
