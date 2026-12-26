@@ -459,6 +459,174 @@ def _blank_row(rnd: random.Random, n: int) -> tuple:
     return ("baseline_blank_u", y, [*blank, scale], sy, sb, val, sd)
 
 
+def _fresh(rnd: random.Random, n: int, lo: float, hi: float) -> list:
+    """Return n values exact in f32."""
+    return [exact32(rnd.uniform(lo, hi)) for _ in range(n)]
+
+
+def _upfirdn_row(rnd: random.Random, fn: str, nx: int, nh: int, ud: tuple) -> tuple:
+    """upfirdn, upfirdn_u, resample_poly or resample_poly_u row; sx holds [up, down]."""
+    mp = mpmath
+    up, down = ud
+    x = _fresh(rnd, nx, -2, 2)
+    h = _fresh(rnd, nh, -1, 1)
+    sd = _fresh(rnd, nx, 0.01, 0.5)
+    poly = fn.startswith("resample_poly")
+    delay = (nh - 1) // 2 if poly else 0
+    full = (nx - 1) * up + nh
+    n = -(-nx * up // down) if poly else -(-full // down)
+    val, std = [], []
+    for m in range(n):
+        t = m * down + delay
+        acc, var = mp.mpf(0), mp.mpf(0)
+        for i in range(nx):
+            j = t - i * up
+            if 0 <= j < nh:
+                acc += mp.mpf(x[i]) * h[j]
+                var += (mp.mpf(sd[i]) * h[j]) ** 2
+        val.append(acc)
+        std.append(mp.sqrt(var))
+    u = fn.endswith("_u")
+    return (fn, x, h, [up, down], sd if u else [], val, std if u else [])
+
+
+def _nd_conv(xa: tuple, ka: tuple) -> tuple:
+    """Full 3-D convolution and first-order std at 60 digits (row-major).
+
+    xa and ka are (values, shape, stds) of the signal and the kernel.
+    """
+    mp = mpmath
+    x, xs, sx = xa
+    k, ks, sk = ka
+    os_ = tuple(a + b - 1 for a, b in zip(xs, ks, strict=True))
+    val = [mp.mpf(0)] * (os_[0] * os_[1] * os_[2])
+    var = [mp.mpf(0)] * len(val)
+    for ix in itertools.product(*(range(a) for a in xs)):
+        xi = (ix[0] * xs[1] + ix[1]) * xs[2] + ix[2]
+        for jx in itertools.product(*(range(a) for a in ks)):
+            ki = (jx[0] * ks[1] + jx[1]) * ks[2] + jx[2]
+            o = ((ix[0] + jx[0]) * os_[1] + ix[1] + jx[1]) * os_[2] + ix[2] + jx[2]
+            val[o] += mp.mpf(x[xi]) * k[ki]
+            var[o] += (
+                (mp.mpf(sx[xi]) * k[ki]) ** 2
+                + (mp.mpf(x[xi]) * sk[ki]) ** 2
+                + (mp.mpf(sx[xi]) * sk[ki]) ** 2
+            )
+    return val, [mp.sqrt(v) for v in var]
+
+
+def _vol_rows(rnd: random.Random) -> list:
+    """convolve_3d and convolve_3d_u rows; sx holds shape (and std), sk kernel shape (and std)."""
+    rows = []
+    for xs, ks in (((2, 3, 2), (1, 2, 2)), ((3, 2, 4), (2, 2, 1)), ((1, 1, 5), (1, 1, 3))):
+        x = _fresh(rnd, xs[0] * xs[1] * xs[2], -2, 2)
+        k = _fresh(rnd, ks[0] * ks[1] * ks[2], -1, 1)
+        sx = _fresh(rnd, len(x), 0.01, 0.5)
+        sk = _fresh(rnd, len(k), 0.01, 0.5)
+        val, _ = _nd_conv((x, xs, [0.0] * len(x)), (k, ks, [0.0] * len(k)))
+        rows.append(("convolve_3d", x, k, list(xs), list(ks), val, []))
+        val, std = _nd_conv((x, xs, sx), (k, ks, sk))
+        rows.append(("convolve_3d_u", x, k, [*xs, *sx], [*ks, *sk], val, std))
+    return rows
+
+
+def _batch_axis_rows(rnd: random.Random) -> list:
+    """convolve_batch (sx = lens) and convolve_axis (sx = [rows, cols, axis]) rows, full mode."""
+    mp = mpmath
+
+    def conv(x: list, k: list) -> list:
+        v = [mp.mpf(0)] * (len(x) + len(k) - 1)
+        for i, a in enumerate(x):
+            for j, b in enumerate(k):
+                v[i + j] += mp.mpf(a) * b
+        return v
+
+    rows = []
+    for lens, nk in (((5,), 2), ((3, 7, 1), 3), ((40, 6, 33), 4)):
+        k = _fresh(rnd, nk, -1, 1)
+        xs = [_fresh(rnd, n, -2, 2) for n in lens]
+        val = list(itertools.chain.from_iterable(conv(x, k) for x in xs))
+        xflat = flat([xs[i] for i in range(len(xs))])
+        rows.append(("convolve_batch", xflat, k, list(lens), [], val, []))
+    for r, c, ax, nk in ((3, 4, 0, 2), (3, 4, 1, 3), (5, 2, 0, 3), (2, 6, 1, 2)):
+        x = _fresh(rnd, r * c, -2, 2)
+        k = _fresh(rnd, nk, -1, 1)
+        if ax == 1:
+            lanes = [conv(x[i * c : (i + 1) * c], k) for i in range(r)]
+            val = list(itertools.chain.from_iterable(lanes))
+        else:
+            lanes = [conv(x[j::c], k) for j in range(c)]
+            val = [lanes[j][i] for i in range(len(lanes[0])) for j in range(c)]
+        rows.append(("convolve_axis", x, k, [r, c, ax], [], val, []))
+    return rows
+
+
+def _fir_zero_pad(x: list, taps: list, sd: list) -> tuple:
+    """y[n] = sum_t taps[t] x[n + t - r] with zeros outside; value and first-order std."""
+    mp = mpmath
+    r = len(taps) // 2
+    val, std = [], []
+    for n in range(len(x)):
+        acc, var = mp.mpf(0), mp.mpf(0)
+        for t, w in enumerate(taps):
+            i = n + t - r
+            if 0 <= i < len(x):
+                acc += w * mp.mpf(x[i])
+                var += (w * mp.mpf(sd[i])) ** 2
+        val.append(acc)
+        std.append(mp.sqrt(var))
+    return val, std
+
+
+def _gauss_rows(rnd: random.Random) -> list:
+    """gaussian_filter_1d and _u rows, zero padding; sx holds [sigma, order, truncate]."""
+    mp = mpmath
+    rows = []
+    for fn in ("gaussian_filter_1d", "gaussian_filter_1d_u"):
+        cases = ((9, 1.0, 0, 2.0), (12, 1.5, 1, 3.0), (7, 0.5, 2, 4.0), (20, 2.0, 0, 3.0))
+        for n, sigma, order, trunc in cases:
+            x = _fresh(rnd, n, -2, 2)
+            sd = _fresh(rnd, n, 0.01, 0.5)
+            r = int(mp.ceil(mp.mpf(trunc) * sigma))
+            s = mp.mpf(sigma)
+            g = [mp.exp(-mp.mpf(i * i) / (2 * s * s)) for i in range(-r, r + 1)]
+            total = sum(g)
+            taps = []
+            for idx, i in enumerate(range(-r, r + 1)):
+                m = {0: mp.mpf(1), 1: -i / (s * s), 2: i * i / s**4 - 1 / (s * s)}[order]
+                taps.append(m * g[idx] / total)
+            # y[n] = sum_t taps[t] x[n - (t - r)]: reverse the taps for the helper (x[n + t' - r]).
+            val, std = _fir_zero_pad(x, taps[::-1], sd)
+            u = fn.endswith("_u")
+            rows.append((fn, x, [], [sigma, order, trunc], sd if u else [], val, std if u else []))
+    return rows
+
+
+def _savgol_taps(window: int, degree: int) -> list:
+    """Savitzky-Golay smoothing taps (deriv 0): first row of the least-squares pseudo-inverse."""
+    mp = mpmath
+    m = window // 2
+    a = mp.matrix(window, degree + 1)
+    for row, j in enumerate(range(-m, m + 1)):
+        for q in range(degree + 1):
+            a[row, q] = mp.mpf(j) ** q
+    e = (a.T * a) ** -1 * a.T
+    return [e[0, row] for row in range(window)]
+
+
+def _savgol_rows(rnd: random.Random) -> list:
+    """savgol_filter and _u rows, zero padding; sx holds [window, degree]."""
+    rows = []
+    for fn in ("savgol_filter", "savgol_filter_u"):
+        for n, window, degree in ((9, 5, 2), (12, 7, 3), (6, 3, 1), (15, 9, 4)):
+            x = _fresh(rnd, n, -2, 2)
+            sd = _fresh(rnd, n, 0.01, 0.5)
+            val, std = _fir_zero_pad(x, _savgol_taps(window, degree), sd)
+            u = fn.endswith("_u")
+            rows.append((fn, x, [], [window, degree], sd if u else [], val, std if u else []))
+    return rows
+
+
 def draw_families() -> list:
     """Rows for exact, convolve_u, correlate_u, peak_area and peak_area_u (full range).
 
@@ -488,6 +656,20 @@ def draw_families() -> list:
     )
     rows.extend(_fir_row(rnd, nx, nk) for nx, nk in ((1, 1), (5, 3), (12, 4), (30, 9)))
     rows.extend(_blank_row(rnd, n) for n in (1, 4, 9, 16))
+    for fn in ("upfirdn", "upfirdn_u"):
+        rows.extend(
+            _upfirdn_row(rnd, fn, nx, nh, ud)
+            for nx, nh, ud in ((5, 3, (2, 1)), (8, 5, (1, 3)), (9, 6, (3, 2)), (12, 4, (2, 5)))
+        )
+    for fn in ("resample_poly", "resample_poly_u"):
+        rows.extend(
+            _upfirdn_row(rnd, fn, nx, nh, ud)
+            for nx, nh, ud in ((6, 5, (2, 1)), (10, 7, (1, 3)), (9, 9, (3, 2)), (13, 3, (2, 5)))
+        )
+    rows.extend(_vol_rows(rnd))
+    rows.extend(_batch_axis_rows(rnd))
+    rows.extend(_gauss_rows(rnd))
+    rows.extend(_savgol_rows(rnd))
     return rows
 
 
