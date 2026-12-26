@@ -1164,12 +1164,31 @@ fn d2_12_volume_convolve_3d_and_u_match_oracle_f32() {
     volume_check::<f32>();
 }
 
+/// Runs `savgol_filter` or `savgol_filter_u` with zero padding.
+fn savgol_run<T: Float + Sample<Real = T>>(
+    u: bool,
+    x: &[T],
+    spec: &ricemath_conv::smoothing::SavgolSpec<T>,
+    sd: &[T],
+    out: &mut [T],
+    std: &mut [T],
+) -> Result<usize, Error> {
+    use ricemath_conv::smoothing::{Edge, savgol_filter, savgol_filter_u, savgol_filter_work_len};
+    let z = T::from_f64(0.0);
+    let mut work = vec![0.0_f64; savgol_filter_work_len(spec.window, spec.degree).unwrap_or(0)];
+    if u {
+        savgol_filter_u(x, spec, Edge::Constant, z, sd, out, std, &mut work)
+    } else {
+        savgol_filter(x, spec, Edge::Constant, z, out, &mut work)
+    }
+}
+
 /// Fresh-point checks of the Gaussian and Savitzky-Golay filters and their `_u` forms (zero
 /// padding), D2.12 and D2.13.
 fn smoothing_check<T: Float + Sample<Real = T>>() {
     use ricemath_conv::smoothing::{
         Edge, GaussianSpec, SavgolSpec, gaussian_filter_1d, gaussian_filter_1d_u,
-        gaussian_kernel_len, savgol_filter, savgol_filter_u, savgol_filter_work_len,
+        gaussian_kernel_len,
     };
     let eps = T::EPSILON.to_f64();
     let z = T::from_f64(0.0);
@@ -1226,22 +1245,7 @@ fn smoothing_check<T: Float + Sample<Real = T>>() {
                     deriv: 0,
                     delta: T::from_f64(1.0),
                 };
-                let mut work =
-                    vec![0.0_f64; savgol_filter_work_len(spec.window, spec.degree).unwrap_or(0)];
-                if name.ends_with("_u") {
-                    savgol_filter_u(
-                        &x,
-                        &spec,
-                        Edge::Constant,
-                        z,
-                        &sd,
-                        &mut out,
-                        &mut std,
-                        &mut work,
-                    )
-                } else {
-                    savgol_filter(&x, &spec, Edge::Constant, z, &mut out, &mut work)
-                }
+                savgol_run(name.ends_with("_u"), &x, &spec, &sd, &mut out, &mut std)
             };
             assert_eq!(got, Ok(n), "{name}");
             let bound = 64.0 * eps * (max_abs(&f.o) + 1.0);
