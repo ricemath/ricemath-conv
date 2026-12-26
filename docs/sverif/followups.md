@@ -45,3 +45,5 @@ TEXT: R3-2 proved 14 base names in capi/tests/value_equality.rs. Add rows there 
 CRITERIA:
 1. Given each remaining C symbol, when its capi test runs, then its output equals the Rust result.
 2. Given the report, when it is read, then D5.3 to D5.9 read yes with test ids or SKIPPED with the reason.
+
+R3-3 result: D3.1, D3.2, D6.4 and D7.2 closed with tests in tests/sverif.rs. Still SKIPPED with the reason in the report: D1.13 (names in neither PLAN.md nor spec), D6.2 (prose rule), D6.5 (README.md lacks 39 and go/README.md lacks 55 names), D7.1 (regeneration), D7.4 (read of the test list per family).
