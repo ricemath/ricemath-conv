@@ -177,6 +177,23 @@ Each function has an `_f32` twin with the same arguments that works on `float`. 
 | [`gaussian_filter_1d_u`](#gaussian_filter_1d_u) | Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output. |
 | [`gaussian_filter_2d`](#gaussian_filter_2d) | Blurs an image with a Gaussian, or takes a smoothed derivative along one axis. |
 | [`gaussian_filter_3d`](#gaussian_filter_3d) | Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis. |
+| [`baseline_asls_work_len`](#baseline_asls_work_len) | Tells you how many `f64` work values `baseline_asls` needs. |
+| [`baseline_two_ranges`](#baseline_two_ranges) | Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it. |
+| [`baseline_polynomial`](#baseline_polynomial) | Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it. |
+| [`baseline_asls`](#baseline_asls) | Finds a smooth baseline that stays under the peaks, and subtracts it. |
+| [`baseline_blank`](#baseline_blank) | Subtracts a curve measured without the sample, times a scale factor. |
+| [`baseline_blank_u`](#baseline_blank_u) | Does the same as `baseline_blank` and also gives the uncertainty of each corrected value. |
+| [`find_peaks_work_len`](#find_peaks_work_len) | Tells you how many `usize` work values `find_peaks` needs. |
+| [`find_peaks`](#find_peaks) | Finds the peaks of a curve and measures position, height, prominence, bases and width. |
+| [`peak_area`](#peak_area) | Gives the area under the curve between two axis values. |
+| [`peak_area_baseline`](#peak_area_baseline) | Gives the area of a peak above the straight line between its two limits. |
+| [`peak_area_u`](#peak_area_u) | Does the same as `peak_area` and also gives the uncertainty of the area. |
+| [`peak_area_baseline_u`](#peak_area_baseline_u) | Does the same as `peak_area_baseline` and also gives the uncertainty of the area. |
+| [`peak_resolution`](#peak_resolution) | Tells how well two neighbour peaks are separated. |
+| [`peak_resolution_u`](#peak_resolution_u) | Does the same as `peak_resolution` and also gives the uncertainty of `R`. |
+| [`noise_std`](#noise_std) | Measures the noise of a stretch of the curve that holds no peak. |
+| [`peak_snr`](#peak_snr) | Gives the signal-to-noise ratio of a peak. |
+| [`peak_snr_u`](#peak_snr_u) | Does the same as `peak_snr` and also gives the uncertainty of the ratio. |
 
 Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite, convolve_u, correlate_u, fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u, u_work_len, wiener_deconvolve_u, wiener_deconvolve_nsr_u, tikhonov_gcv_u
 
@@ -2219,6 +2236,594 @@ Printed result:
 ```
 
 - **Method:** It filters along each axis in turn with the same kernel rule.
+
+## Baselines and peaks
+
+These functions bind the baseline, peak, noise and peak-area functions of the C library. A peak is a list of ten numbers: `index`, `position`, `height`, `fit_height`, `prominence`, `left_base`, `right_base`, `width`, `left_x`, `right_x`. `find_peaks` fills a list with the capacity you give it and leaves one such list for each peak found; `NaN` in `limits` means no limit.
+
+### `baseline_asls_work_len`
+
+- **In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+- **Call:** `baseline_asls_work_len($n)`
+
+- **Inputs:**
+
+- `n`: number of points.
+
+- **Result:** Returns the number of `f64` values. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** `6 n` does not fit in `usize` (`NoValue`). The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `baseline_asls_work_len_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+say baseline_asls_work_len(5);
+```
+
+Printed result:
+
+```text
+30
+```
+
+- **Method:** Integer arithmetic with an overflow check.
+
+### `baseline_two_ranges`
+
+- **In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+- **Call:** `baseline_two_ranges(\@x, \@y, \@left, \@right, \@baseline, \@corrected)`
+
+- **Inputs:**
+
+- `x`, `y`: axis and curve, same length, not empty, finite.
+- `left`, `right`: `[low, high]` ranges of `x`, ends included, `low <= high`. Together they need at least 2 points with two different `x`.
+- `baseline`, `corrected`: outputs, at least `x.len()` long.
+
+- **Result:** Returns `x.len()`. The unit of both outputs is the unit of `y`. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `y`, `left`, `right`, `baseline`, `corrected`). The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `baseline_two_ranges_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @x = (0, 1, 2, 3, 4, 5);
+my @y = (1, 2, 8, 4, 5, 6);
+my @b = (0) x 6;
+my @c = (0) x 6;
+baseline_two_ranges(\@x, \@y, [0, 1], [3, 5], \@b, \@c);
+say join q{ }, map { sprintf '%.4g', $_ } @c;
+```
+
+Printed result:
+
+```text
+0 0 5 0 0 0
+```
+
+- **Method:** Normal equations of a line, `s = Sxy / Sxx`.
+
+### `baseline_polynomial`
+
+- **In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+- **Call:** `baseline_polynomial(\@x, \@y, $degree, $clips, \@baseline, \@corrected)`
+
+- **Inputs:**
+
+- `x`, `y`: axis and curve, same length, not empty, finite.
+- `degree`: 0 to 8 and less than `x.len()`.
+- `clips`: number of clip rounds, 0 for a plain fit.
+- `baseline`, `corrected`: outputs, at least `x.len()` long.
+
+- **Result:** Returns `x.len()`. The unit of both outputs is the unit of `y`. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** An argument is not valid (`x`, `y`, `degree`, `baseline`, `corrected`), or the fit has no value (`NoValue`). The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `baseline_polynomial_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @x = (0, 1, 2, 3, 4, 5);
+my @y = (1, 2, 8, 4, 5, 6);
+my @b = (0) x 6;
+my @c = (0) x 6;
+baseline_polynomial(\@x, \@y, 1, 0, \@b, \@c);
+say join q{ }, map { sprintf '%.4g', $_ } @b;
+```
+
+Printed result:
+
+```text
+2.19 3.048 3.905 4.762 5.619 6.476
+```
+
+- **Method:** Normal equations in `f64`, solved in place.
+
+### `baseline_asls`
+
+- **In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+- **Call:** `baseline_asls(\@y, $lambda, $p, $max_iter, $tol, \@baseline, \@corrected, \@work)`
+
+- **Inputs:**
+
+- `y`: curve, at least 3 points, finite.
+- `lambda`: smoothness, positive; larger gives a straighter baseline.
+- `p`: asymmetry, between 0 and 1 (not included); small values let peaks pull the baseline less.
+- `max_iter`: most solves, at least 1.
+- `tol`: stop when the largest change of the baseline is at most `tol` times the largest `|y|`; not negative.
+- `baseline`, `corrected`: outputs, at least `y.len()` long.
+- `work`: at least `baseline_asls_work_len(y.len())` `f64` values.
+
+- **Result:** Returns the number of solves done. The unit of both outputs is the unit of `y`. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** An argument is not valid (`y`, `lambda`, `p`, `max_iter`, `tol`, `baseline`, `corrected`, `work`). If the loop does not converge in `max_iter` solves, or the matrix is not positive definite, the call gives `NoValue`; after a missing convergence the last iterate is still in the outputs. The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `baseline_asls_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @y = map { 2 + 0.1 * $_ } 0 .. 9;
+my @b = (0) x 10;
+my @c = (0) x 10;
+my @w = (0) x baseline_asls_work_len(10);
+my $solves = baseline_asls(\@y, 1e3, 0.01, 100, 1e-9, \@b, \@c, \@w);
+say join q{ }, map { sprintf '%.3f', abs $_ } @c;
+```
+
+Printed result:
+
+```text
+0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+```
+
+- **Method:** `L D L^T` factorization of the symmetric five-diagonal matrix in `work`; tests agree with a dense mpmath solve.
+
+### `baseline_blank`
+
+- **In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+- **Call:** `baseline_blank(\@y, \@blank, $scale, \@baseline, \@corrected)`
+
+- **Inputs:**
+
+- `y`, `blank`: curves of the same length, not empty, finite, same unit.
+- `scale`: finite, no unit (for example the ratio of the measuring times).
+- `baseline`, `corrected`: outputs, at least `y.len()` long.
+
+- **Result:** Returns `y.len()`. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** An argument is not valid (`y`, `blank`, `scale`, `baseline`, `corrected`). The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `baseline_blank_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @y = (3, 4, 5);
+my @blank = (1, 1, 1);
+my @b = (0) x 3;
+my @c = (0) x 3;
+baseline_blank(\@y, \@blank, 2, \@b, \@c);
+say "@c";
+```
+
+Printed result:
+
+```text
+1 2 3
+```
+
+- **Method:** One multiplication and one subtraction for each point.
+
+### `baseline_blank_u`
+
+- **In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+- **Call:** `baseline_blank_u(\@y, \@blank, $scale, \@std_y, \@std_blank, \@baseline, \@corrected, \@out_std)`
+
+- **Inputs:**
+
+- `y`, `blank`, `scale`, `baseline`, `corrected`: as for the function without `_u`.
+- `std_y`, `std_blank`: standard uncertainties in the unit of `y`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `y.len()` long.
+
+- **Result:** Returns `y.len()` with `out_std`. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** An input of the plain function is not valid, or `std_y`, `std_blank` or `out_std` is not valid (the error names it). The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `baseline_blank_u_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @y = (3, 4, 5);
+my @blank = (1, 1, 1);
+my @b = (0) x 3;
+my @c = (0) x 3;
+my @s = (0) x 3;
+baseline_blank_u(\@y, \@blank, 2, [0.3], [0.1], \@b, \@c, \@s);
+say join q{ }, map { sprintf '%.4g', $_ } @s;
+```
+
+Printed result:
+
+```text
+0.3606 0.3606 0.3606
+```
+
+- **Method:** Exact first-order rule; `scale` has no error.
+
+### `find_peaks_work_len`
+
+- **In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+- **Call:** `find_peaks_work_len($n)`
+
+- **Inputs:**
+
+- `n`: number of samples.
+
+- **Result:** Returns `2 n`. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** `2 n` does not fit in `usize` (`NoValue`). The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `find_peaks_work_len_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+say find_peaks_work_len(9);
+```
+
+Printed result:
+
+```text
+18
+```
+
+- **Method:** Integer arithmetic with an overflow check.
+
+### `find_peaks`
+
+- **In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+- **Call:** `find_peaks(\@x, \@y, \@limits, \@peaks, \@work)`
+
+- **Inputs:**
+
+- `x`, `y`: axis (strictly increasing) and curve, same length, not empty, finite. A curve with NaN is an error.
+- `limits`: smallest height (any finite value), smallest prominence, distance and width (finite, not negative), and the width fraction in `(0, 1]`.
+- `peaks`: output, at least as long as the number of peaks found.
+- `work`: at least `find_peaks_work_len(x.len())` values.
+
+- **Result:** Returns the number of peaks, written in the order of the index. A flat curve gives 0. The `x` unit is the unit of the axis and the `y` unit the unit of the curve. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** An argument is not valid: the error names it (`x`, `y`, `min_height`, `min_prominence`, `min_distance`, `min_width`, `width_fraction`, `work`, `peaks`). Nothing is written then. The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `find_peaks_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @y = (0, 1, 0, 2, 5, 2, 0, 1, 0);
+my @x = (0 .. 8);
+my @limits = ('nan' + 0, 'nan' + 0, 'nan' + 0, 'nan' + 0, 0.5);
+my @peaks = (undef) x 9;
+my @work = (0) x find_peaks_work_len(9);
+my $n = find_peaks(\@x, \@y, \@limits, \@peaks, \@work);
+say "$n peaks; index $peaks[0][0], height $peaks[0][2], prominence $peaks[0][4]";
+```
+
+Printed result:
+
+```text
+3 peaks; index 1, height 1, prominence 1
+```
+
+- **Method:** Local maxima, then the prominence search on each side (time `O(n m)` for `m` peaks), then the filters.
+
+### `peak_area`
+
+- **In plain words:** Gives the area under the curve between two axis values.
+
+- **Call:** `peak_area(\@x, \@y, $lo, $hi)`
+
+- **Inputs:**
+
+- `x`, `y`: axis and curve as for `find_peaks`.
+- `lo`, `hi`: limits, finite, `x[0] <= lo < hi <= last x`.
+
+- **Result:** Returns the area. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** An argument is not valid (`x`, `y`, `lo`, `hi`). The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `peak_area_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @x = (0, 1, 2, 3, 4);
+my @y = (0, 1, 2, 1, 0);
+say peak_area(\@x, \@y, 0, 4);
+```
+
+Printed result:
+
+```text
+4
+```
+
+- **Method:** Sum over the segments of `(t - s) (y(s) + y(t)) / 2`.
+
+### `peak_area_baseline`
+
+- **In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+- **Call:** `peak_area_baseline(\@x, \@y, $lo, $hi)`
+
+- **Inputs:**
+
+- `x`, `y`, `lo`, `hi`: as for `peak_area`.
+
+- **Result:** Returns the area above the line. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** As for `peak_area`. The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `peak_area_baseline_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @x = (0, 1, 2, 3, 4);
+my @y = (1, 2, 3, 2, 1);
+say peak_area_baseline(\@x, \@y, 0, 4);
+```
+
+Printed result:
+
+```text
+4
+```
+
+- **Method:** The area of `peak_area` minus the area of the line.
+
+### `peak_area_u`
+
+- **In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+- **Call:** `peak_area_u(\@x, \@y, \@std_y, $lo, $hi)`
+
+- **Inputs:**
+
+- `x`, `y`, `lo`, `hi`: as for `peak_area`.
+- `std_y`: standard uncertainties in the unit of `y`: one value or one for each sample, finite and not negative.
+
+- **Result:** Returns `(area, std)`. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** An input of `peak_area` is not valid, or `std_y` is (the error names it). The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `peak_area_u_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @x = (0, 1, 2, 3, 4);
+my @y = (0, 1, 2, 1, 0);
+my ( $area, $std ) = @{ peak_area_u( \@x, \@y, [ (0.1) x 5 ], 0, 4 ) };
+say sprintf '%.4g %.4g', $area, $std;
+```
+
+Printed result:
+
+```text
+4 0.1871
+```
+
+- **Method:** Weights of the trapezoid rule, including the cut at the limits.
+
+### `peak_area_baseline_u`
+
+- **In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+- **Call:** `peak_area_baseline_u(\@x, \@y, \@std_y, $lo, $hi)`
+
+- **Inputs:**
+
+- `x`, `y`, `lo`, `hi`, `std_y`: as for `peak_area_u`.
+
+- **Result:** Returns `(area, std)`. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** As for `peak_area_u`. The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `peak_area_baseline_u_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @x = (0, 1, 2, 3, 4);
+my @y = (1, 2, 3, 2, 1);
+my ( $area, $std ) = @{ peak_area_baseline_u( \@x, \@y, [ (0.1) x 5 ], 0, 4 ) };
+say sprintf '%.4g %.4g', $area, $std;
+```
+
+Printed result:
+
+```text
+4 0.2739
+```
+
+- **Method:** Weights of the trapezoid rule minus the weights of the line.
+
+### `peak_resolution`
+
+- **In plain words:** Tells how well two neighbour peaks are separated.
+
+- **Call:** `peak_resolution(\@a, \@b)`
+
+- **Inputs:**
+
+- `a`, `b`: peaks with a finite position and a width above 0.
+
+- **Result:** Returns `R`, without unit. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** `a` or `b` has no valid width or position. The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `peak_resolution_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @a = (0, 1, 0, 0, 0, 0, 0, 0.5, 0, 0);
+my @b = (0, 2, 0, 0, 0, 0, 0, 0.5, 0, 0);
+say peak_resolution(\@a, \@b);
+```
+
+Printed result:
+
+```text
+2
+```
+
+- **Method:** One division.
+
+### `peak_resolution_u`
+
+- **In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+- **Call:** `peak_resolution_u(\@a, \@b, \@std_position, \@std_width)`
+
+- **Inputs:**
+
+- `a`, `b`: as for `peak_resolution`.
+- `std_position`, `std_width`: standard uncertainties of the two positions and of the two widths, finite and not negative.
+
+- **Result:** Returns `(R, std)`. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** An input of `peak_resolution` is not valid, or `std_position` or `std_width` is. The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `peak_resolution_u_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @a = (0, 1, 0, 0, 0, 0, 0, 0.5, 0, 0);
+my @b = (0, 2, 0, 0, 0, 0, 0, 0.5, 0, 0);
+my ( $value, $std ) = @{ peak_resolution_u( \@a, \@b, [ 0.01, 0.01 ], [ 0.02, 0.02 ] ) };
+say sprintf '%.4g %.4g', $value, $std;
+```
+
+Printed result:
+
+```text
+2 0.06325
+```
+
+- **Method:** First-order rule.
+
+### `noise_std`
+
+- **In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+- **Call:** `noise_std(\@y)`
+
+- **Inputs:**
+
+- `y`: at least 2 finite samples.
+
+- **Result:** Returns the standard deviation. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** `y` has fewer than 2 samples or is not finite. The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `noise_std_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+say sprintf '%.4g', noise_std( [ 1, 2, 1, 2, 1, 2 ] );
+```
+
+Printed result:
+
+```text
+0.5477
+```
+
+- **Method:** Two passes: the mean, then the sum of squares.
+
+### `peak_snr`
+
+- **In plain words:** Gives the signal-to-noise ratio of a peak.
+
+- **Call:** `peak_snr(\@peak, $noise)`
+
+- **Inputs:**
+
+- `peak`: a found peak.
+- `noise`: standard deviation in the unit of `y`, finite and above 0.
+
+- **Result:** Returns the ratio. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** `noise` is not valid. The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `peak_snr_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @peak = (0, 0, 0, 0, 9, 0, 0, 0, 0, 0);
+say peak_snr(\@peak, 3);
+```
+
+Printed result:
+
+```text
+3
+```
+
+- **Method:** One division.
+
+### `peak_snr_u`
+
+- **In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+- **Call:** `peak_snr_u(\@peak, $noise, $std_prominence, $std_noise)`
+
+- **Inputs:**
+
+- `peak`, `noise`: as for `peak_snr`.
+- `std_prominence`, `std_noise`: standard uncertainties, finite and not negative.
+
+- **Result:** Returns `(S/N, std)`. Lists are array references in the order of the C header with the length arguments left out; a value that the call returns twice comes as `[value, std_dev]`.
+
+- **Errors:** An input of `peak_snr` is not valid, or `std_prominence` or `std_noise` is. The call throws `Math::RiceMath::Conv::Error::InvalidInput`; its method `field` names the argument and `reason` tells why.
+
+- **Single precision:** Call `peak_snr_u_f32` with the same arguments. It works on `float` values.
+
+- **Example:**
+
+```perl
+my @peak = (0, 0, 0, 0, 9, 0, 0, 0, 0, 0);
+my ( $value, $std ) = @{ peak_snr_u( \@peak, 3, 0.6, 0.3 ) };
+say sprintf '%.4g %.4g', $value, $std;
+```
+
+Printed result:
+
+```text
+3 0.3606
+```
+
+- **Method:** First-order rule.
+
 
 ## Errors
 

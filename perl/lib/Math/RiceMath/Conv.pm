@@ -1105,6 +1105,142 @@ Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis. C
 
 The C<float> twin of C<gaussian_filter_3d>. It takes the same arguments.
 
+=head2 baseline_asls_work_len
+
+Tells you how many `f64` work values `baseline_asls` needs. Call: C<baseline_asls_work_len($n)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_asls_work_len_f32
+
+The C<float> twin of C<baseline_asls_work_len>. It takes the same arguments.
+
+=head2 baseline_two_ranges
+
+Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it. Call: C<baseline_two_ranges(\@x, \@y, \@left, \@right, \@baseline, \@corrected)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_two_ranges_f32
+
+The C<float> twin of C<baseline_two_ranges>. It takes the same arguments.
+
+=head2 baseline_polynomial
+
+Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it. Call: C<baseline_polynomial(\@x, \@y, $degree, $clips, \@baseline, \@corrected)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_polynomial_f32
+
+The C<float> twin of C<baseline_polynomial>. It takes the same arguments.
+
+=head2 baseline_asls
+
+Finds a smooth baseline that stays under the peaks, and subtracts it. Call: C<baseline_asls(\@y, $lambda, $p, $max_iter, $tol, \@baseline, \@corrected, \@work)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_asls_f32
+
+The C<float> twin of C<baseline_asls>. It takes the same arguments.
+
+=head2 baseline_blank
+
+Subtracts a curve measured without the sample, times a scale factor. Call: C<baseline_blank(\@y, \@blank, $scale, \@baseline, \@corrected)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_blank_f32
+
+The C<float> twin of C<baseline_blank>. It takes the same arguments.
+
+=head2 baseline_blank_u
+
+Does the same as `baseline_blank` and also gives the uncertainty of each corrected value. Call: C<baseline_blank_u(\@y, \@blank, $scale, \@std_y, \@std_blank, \@baseline, \@corrected, \@out_std)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_blank_u_f32
+
+The C<float> twin of C<baseline_blank_u>. It takes the same arguments.
+
+=head2 find_peaks_work_len
+
+Tells you how many `usize` work values `find_peaks` needs. Call: C<find_peaks_work_len($n)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 find_peaks_work_len_f32
+
+The C<float> twin of C<find_peaks_work_len>. It takes the same arguments.
+
+=head2 find_peaks
+
+Finds the peaks of a curve and measures position, height, prominence, bases and width. Call: C<find_peaks(\@x, \@y, \@limits, \@peaks, \@work)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 find_peaks_f32
+
+The C<float> twin of C<find_peaks>. It takes the same arguments.
+
+=head2 peak_area
+
+Gives the area under the curve between two axis values. Call: C<peak_area(\@x, \@y, $lo, $hi)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_area_f32
+
+The C<float> twin of C<peak_area>. It takes the same arguments.
+
+=head2 peak_area_baseline
+
+Gives the area of a peak above the straight line between its two limits. Call: C<peak_area_baseline(\@x, \@y, $lo, $hi)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_area_baseline_f32
+
+The C<float> twin of C<peak_area_baseline>. It takes the same arguments.
+
+=head2 peak_area_u
+
+Does the same as `peak_area` and also gives the uncertainty of the area. Call: C<peak_area_u(\@x, \@y, \@std_y, $lo, $hi)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_area_u_f32
+
+The C<float> twin of C<peak_area_u>. It takes the same arguments.
+
+=head2 peak_area_baseline_u
+
+Does the same as `peak_area_baseline` and also gives the uncertainty of the area. Call: C<peak_area_baseline_u(\@x, \@y, \@std_y, $lo, $hi)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_area_baseline_u_f32
+
+The C<float> twin of C<peak_area_baseline_u>. It takes the same arguments.
+
+=head2 peak_resolution
+
+Tells how well two neighbour peaks are separated. Call: C<peak_resolution(\@a, \@b)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_resolution_f32
+
+The C<float> twin of C<peak_resolution>. It takes the same arguments.
+
+=head2 peak_resolution_u
+
+Does the same as `peak_resolution` and also gives the uncertainty of `R`. Call: C<peak_resolution_u(\@a, \@b, \@std_position, \@std_width)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_resolution_u_f32
+
+The C<float> twin of C<peak_resolution_u>. It takes the same arguments.
+
+=head2 noise_std
+
+Measures the noise of a stretch of the curve that holds no peak. Call: C<noise_std(\@y)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 noise_std_f32
+
+The C<float> twin of C<noise_std>. It takes the same arguments.
+
+=head2 peak_snr
+
+Gives the signal-to-noise ratio of a peak. Call: C<peak_snr(\@peak, $noise)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_snr_f32
+
+The C<float> twin of C<peak_snr>. It takes the same arguments.
+
+=head2 peak_snr_u
+
+Does the same as `peak_snr` and also gives the uncertainty of the ratio. Call: C<peak_snr_u(\@peak, $noise, $std_prominence, $std_noise)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_snr_u_f32
+
+The C<float> twin of C<peak_snr_u>. It takes the same arguments.
+
 =head1 ERRORS
 
 Catch an exception with C<eval>. Test C<ref $@> and C<< $@->isa('Math::RiceMath::Conv::Error') >>. Each class below inherits from L<Math::RiceMath::Conv::Error>:

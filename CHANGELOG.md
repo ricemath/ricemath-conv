@@ -1,5 +1,6 @@
 # Release notes
 
+- Perl and R: added `baseline_asls`, `baseline_blank`, `baseline_polynomial`, `baseline_two_ranges`, `find_peaks`, `noise_std`, `peak_area`, `peak_area_baseline`, `peak_resolution` and `peak_snr`, with their length helpers, uncertainty and `f32` forms, pages and replay tests; the header coverage test now requires them.
 - The feature `simd` also has AVX2 and NEON butterflies in the private FFT (used by `fftconvolve`, overlap-add and the stream object), with the same result bits; 1.4 to 1.6 times as fast on AVX2.
 - The gate prints the file, line and column of each finding when the Ada gnatcheck step fails, and no finding of an earlier run.
 - Added the optional feature `simd`: AVX2 and NEON kernels for direct `convolve` and `correlate` of real `f64` and `f32` samples, with the same result bits. It is off by default; without it the crate still forbids unsafe code.
