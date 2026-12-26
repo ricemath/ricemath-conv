@@ -1131,7 +1131,17 @@ fn volume_check<T: Float + Sample<Real = T>>() {
                     std_dev_k: &sk,
                 };
                 let mut work = vec![z; u3_work_len(sh, ksh, Mode::Full).unwrap_or(0)];
-                let got = convolve_3d_u(&x, sh, &k, ksh, sd, Mode::Full, &mut out, &mut std, &mut work);
+                let got = convolve_3d_u(
+                    &x,
+                    sh,
+                    &k,
+                    ksh,
+                    sd,
+                    Mode::Full,
+                    &mut out,
+                    &mut std,
+                    &mut work,
+                );
                 assert_eq!(got, Ok(n));
             }
             for i in 0..n {
@@ -1178,7 +1188,8 @@ fn smoothing_check<T: Float + Sample<Real = T>>() {
             let n = x.len();
             let (mut out, mut std) = (vec![z; n], vec![z; n]);
             let got = if name.starts_with("gaussian") {
-                let (sigma, order, trunc) = (T::from_f64(f.sx[0]), dim(f.sx[1]), T::from_f64(f.sx[2]));
+                let (sigma, order, trunc) =
+                    (T::from_f64(f.sx[0]), dim(f.sx[1]), T::from_f64(f.sx[2]));
                 let mut kernel = vec![z; gaussian_kernel_len(sigma, trunc).unwrap_or(0)];
                 if name.ends_with("_u") {
                     let spec = GaussianSpec {
@@ -1186,9 +1197,27 @@ fn smoothing_check<T: Float + Sample<Real = T>>() {
                         order: [order],
                         truncate: trunc,
                     };
-                    gaussian_filter_1d_u(&x, &spec, Edge::Constant, z, &sd, &mut kernel, &mut out, &mut std)
+                    gaussian_filter_1d_u(
+                        &x,
+                        &spec,
+                        Edge::Constant,
+                        z,
+                        &sd,
+                        &mut kernel,
+                        &mut out,
+                        &mut std,
+                    )
                 } else {
-                    gaussian_filter_1d(&x, sigma, order, trunc, Edge::Constant, z, &mut kernel, &mut out)
+                    gaussian_filter_1d(
+                        &x,
+                        sigma,
+                        order,
+                        trunc,
+                        Edge::Constant,
+                        z,
+                        &mut kernel,
+                        &mut out,
+                    )
                 }
             } else {
                 let spec = SavgolSpec {
@@ -1197,9 +1226,19 @@ fn smoothing_check<T: Float + Sample<Real = T>>() {
                     deriv: 0,
                     delta: T::from_f64(1.0),
                 };
-                let mut work = vec![0.0_f64; savgol_filter_work_len(spec.window, spec.degree).unwrap_or(0)];
+                let mut work =
+                    vec![0.0_f64; savgol_filter_work_len(spec.window, spec.degree).unwrap_or(0)];
                 if name.ends_with("_u") {
-                    savgol_filter_u(&x, &spec, Edge::Constant, z, &sd, &mut out, &mut std, &mut work)
+                    savgol_filter_u(
+                        &x,
+                        &spec,
+                        Edge::Constant,
+                        z,
+                        &sd,
+                        &mut out,
+                        &mut std,
+                        &mut work,
+                    )
                 } else {
                     savgol_filter(&x, &spec, Edge::Constant, z, &mut out, &mut work)
                 }
