@@ -16,6 +16,11 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/lint_standard.rs", "!/examples/validation_report.rs",
+    # Tests of the repository itself: they read files outside the package or start python3 or bash.
+    "!/tests/bibliography.rs", "!/tests/bibliography/**", "!/tests/docs_functions.rs",
+    "!/tests/docs_rustdoc.rs", "!/tests/package_descriptions.rs", "!/tests/pypi_publish_workflow.rs",
+    "!/tests/python_version.rs", "!/tests/sverif.rs", "!/tests/sverif/**",
+    "!/tests/validation_report_coverage.rs", "!/tests/tool_present/**",
 ]
 
 [lib]

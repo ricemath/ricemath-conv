@@ -171,6 +171,72 @@ if size > LIMIT:
 print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
 PY_PACKAGE
 
+step "crates.io package: unpack and run its tests with no python3, node or git"
+python3 -I - <<'PY_PKGTEST'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ROOT = os.getcwd()
+CRATE = "ricemath-conv"
+
+
+def fail(message):
+    raise SystemExit("package test: " + message)
+
+
+for old in glob.glob(os.path.join(ROOT, "target", "package", CRATE + "-*.crate")):
+    os.remove(old)
+result = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+                        capture_output=True, text=True, check=False)
+if result.returncode != 0:
+    fail("cargo package failed: " + result.stderr.strip())
+crates = glob.glob(os.path.join(ROOT, "target", "package", CRATE + "-*.crate"))
+if len(crates) != 1:
+    fail("expected exactly one .crate file, found " + str(len(crates)))
+work = tempfile.mkdtemp(prefix="package-test-")
+try:
+    unpacked = os.path.join(work, "unpacked")
+    os.mkdir(unpacked)
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(unpacked)
+    folders = glob.glob(os.path.join(unpacked, CRATE + "-*"))
+    if len(folders) != 1:
+        fail("the package does not unpack to one folder")
+    bindir = os.path.join(work, "bin")
+    os.mkdir(bindir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bindir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bindir, tool)
+        with open(path, "w") as handle:
+            handle.write("#!/bin/sh\necho 'package test: " + tool + " is not available' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    env = dict(os.environ)
+    env["PATH"] = bindir
+    env["CARGO_TARGET_DIR"] = os.path.join(ROOT, "target", "package-test")
+    env.setdefault("HOME", os.path.expanduser("~"))
+    run = subprocess.run(["cargo", "test", "--offline"], cwd=folders[0], env=env,
+                         capture_output=True, text=True, check=False)
+    if run.returncode != 0:
+        sys.stdout.write(run.stdout)
+        sys.stderr.write(run.stderr)
+        fail("cargo test failed in the unpacked package (exit " + str(run.returncode) + ")")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    print("package test: " + str(total) + " tests passed")
+    if total == 0:
+        fail("no test ran")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY_PKGTEST
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
