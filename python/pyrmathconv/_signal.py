@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import ctypes
-import inspect
 from typing import TYPE_CHECKING, Any
 
 from pyrmathconv import _native
 from pyrmathconv._errors import check
+from pyrmathconv._packed import Args, packed, pair
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -91,16 +91,12 @@ def upfirdn_impl(
     return list(out)[:written]
 
 
-def upfirdn_u_impl(
-    x: Sequence[float],
-    h: Sequence[float],
-    up: int,
-    down: int,
-    std_dev: float | Sequence[float],
-    *,
-    single: bool,
-) -> tuple[list[float], list[float]]:
+@packed(
+    "x: Sequence[float], h: Sequence[float], up: int, down: int, std_dev: float | Sequence[float]"
+)
+def upfirdn_u_impl(a: Args, *, single: bool) -> tuple[list[float], list[float]]:
     """As `upfirdn`, with the standard uncertainty of each output."""
+    x, h, up, down, std_dev = a.x, a.h, a.up, a.down, a.std_dev
     count = upfirdn_len_impl(len(x), len(h), up, down, single=single)
     out, out_std = _buf(count, single=single), _buf(count, single=single)
     written = _call(
@@ -160,16 +156,12 @@ def resample_poly_impl(
     return list(out)[:written]
 
 
-def resample_poly_u_impl(
-    x: Sequence[float],
-    up: int,
-    down: int,
-    h: Sequence[float],
-    std_dev: float | Sequence[float],
-    *,
-    single: bool,
-) -> tuple[list[float], list[float]]:
+@packed(
+    "x: Sequence[float], up: int, down: int, h: Sequence[float], std_dev: float | Sequence[float]"
+)
+def resample_poly_u_impl(a: Args, *, single: bool) -> tuple[list[float], list[float]]:
     """As `resample_poly`, with the standard uncertainty of each output."""
+    x, up, down, h, std_dev = a.x, a.up, a.down, a.h, a.std_dev
     count = resample_poly_len_impl(len(x), up, down, single=single)
     out, out_std = _buf(count, single=single), _buf(count, single=single)
     written = _call(
@@ -187,16 +179,10 @@ def resample_poly_u_impl(
     return list(out)[:written], list(out_std)[:written]
 
 
-def resample_poly_kaiser_impl(
-    x: Sequence[float],
-    up: int,
-    down: int,
-    half_width: int,
-    beta: float,
-    *,
-    single: bool,
-) -> tuple[list[float], list[float]]:
+@packed("x: Sequence[float], up: int, down: int, half_width: int, beta: float")
+def resample_poly_kaiser_impl(a: Args, *, single: bool) -> tuple[list[float], list[float]]:
     """Resample with a Kaiser filter; return the signal and the filter."""
+    x, up, down, half_width, beta = a.x, a.up, a.down, a.half_width, a.beta
     count = resample_poly_len_impl(len(x), up, down, single=single)
     flen = kaiser_filter_len_impl(up, down, half_width, single=single)
     out, filt = _buf(count, single=single), _buf(flen, single=single)
@@ -270,18 +256,21 @@ def savgol_coeffs_impl(
     return list(coeffs)[:written]
 
 
-def savgol_filter_impl(
-    x: Sequence[float],
-    window: int,
-    degree: int,
-    deriv: int = 0,
-    delta: float = 1.0,
-    edge: str | int = "reflect",
-    cval: float = 0.0,
-    *,
-    single: bool,
-) -> list[float]:
+@packed(
+    "x: Sequence[float], window: int, degree: int, deriv: int = 0, "
+    "delta: float = 1.0, edge: str | int = 'reflect', cval: float = 0.0"
+)
+def savgol_filter_impl(a: Args, *, single: bool) -> list[float]:
     """Smooth, or differentiate, a signal."""
+    x, window, degree, deriv, delta, edge, cval = (
+        a.x,
+        a.window,
+        a.degree,
+        a.deriv,
+        a.delta,
+        a.edge,
+        a.cval,
+    )
     nwork = savgol_filter_work_len_impl(window, degree, single=single)
     out, work = _buf(len(x), single=single), (ctypes.c_double * nwork)()
     written = _call(
@@ -300,19 +289,23 @@ def savgol_filter_impl(
     return list(out)[:written]
 
 
-def savgol_filter_u_impl(
-    x: Sequence[float],
-    window: int,
-    degree: int,
-    std_dev: float | Sequence[float],
-    deriv: int = 0,
-    delta: float = 1.0,
-    edge: str | int = "reflect",
-    cval: float = 0.0,
-    *,
-    single: bool,
-) -> tuple[list[float], list[float]]:
+@packed(
+    "x: Sequence[float], window: int, degree: int, std_dev: float | Sequence[float], "
+    "deriv: int = 0, delta: float = 1.0, edge: str | int = 'reflect', "
+    "cval: float = 0.0"
+)
+def savgol_filter_u_impl(a: Args, *, single: bool) -> tuple[list[float], list[float]]:
     """As `savgol_filter`, with the standard uncertainty of each output."""
+    x, window, degree, std_dev, deriv, delta, edge, cval = (
+        a.x,
+        a.window,
+        a.degree,
+        a.std_dev,
+        a.deriv,
+        a.delta,
+        a.edge,
+        a.cval,
+    )
     nwork = savgol_filter_work_len_impl(window, degree, single=single)
     out, out_std = _buf(len(x), single=single), _buf(len(x), single=single)
     work = (ctypes.c_double * nwork)()
@@ -363,17 +356,13 @@ def gaussian_kernel_impl(
     return list(kernel)[:written]
 
 
-def gaussian_filter_1d_impl(
-    x: Sequence[float],
-    sigma: float,
-    order: int = 0,
-    truncate: float = 4.0,
-    edge: str | int = "reflect",
-    cval: float = 0.0,
-    *,
-    single: bool,
-) -> list[float]:
+@packed(
+    "x: Sequence[float], sigma: float, order: int = 0, truncate: float = 4.0, "
+    "edge: str | int = 'reflect', cval: float = 0.0"
+)
+def gaussian_filter_1d_impl(a: Args, *, single: bool) -> list[float]:
     """Smooth a signal with a Gaussian."""
+    x, sigma, order, truncate, edge, cval = a.x, a.sigma, a.order, a.truncate, a.edge, a.cval
     klen = gaussian_kernel_len_impl(sigma, truncate, single=single)
     kernel, out = _buf(klen, single=single), _buf(len(x), single=single)
     written = _call(
@@ -393,18 +382,22 @@ def gaussian_filter_1d_impl(
     return list(out)[:written]
 
 
-def gaussian_filter_1d_u_impl(
-    x: Sequence[float],
-    sigma: float,
-    std_dev: float | Sequence[float],
-    order: int = 0,
-    truncate: float = 4.0,
-    edge: str | int = "reflect",
-    cval: float = 0.0,
-    *,
-    single: bool,
-) -> tuple[list[float], list[float]]:
+@packed(
+    "x: Sequence[float], sigma: float, std_dev: float | Sequence[float], "
+    "order: int = 0, truncate: float = 4.0, edge: str | int = 'reflect', "
+    "cval: float = 0.0"
+)
+def gaussian_filter_1d_u_impl(a: Args, *, single: bool) -> tuple[list[float], list[float]]:
     """As `gaussian_filter_1d`, with the standard uncertainty of each output."""
+    x, sigma, std_dev, order, truncate, edge, cval = (
+        a.x,
+        a.sigma,
+        a.std_dev,
+        a.order,
+        a.truncate,
+        a.edge,
+        a.cval,
+    )
     klen = gaussian_kernel_len_impl(sigma, truncate, single=single)
     kernel = _buf(klen, single=single)
     out, out_std = _buf(len(x), single=single), _buf(len(x), single=single)
@@ -427,19 +420,10 @@ def gaussian_filter_1d_u_impl(
     return list(out)[:written], list(out_std)[:written]
 
 
-def _gaussian_nd(
-    base: str,
-    x: Sequence[float],
-    shape: Sequence[int],
-    sigma: Sequence[float],
-    order: Sequence[int] | None,
-    truncate: float,
-    edge: str | int,
-    cval: float,
-    *,
-    single: bool,
-) -> list[float]:
+def _gaussian_nd(base: str, a: Args, *, single: bool) -> list[float]:
     """Separable Gaussian over 2 or 3 axes; the kernel is as long as the widest axis."""
+    x, shape, sigma, order = a.x, a.shape, a.sigma, a.order
+    truncate, edge, cval = a.truncate, a.edge, a.cval
     order = [0] * len(shape) if order is None else list(order)
     klen = max((gaussian_kernel_len_impl(s, truncate, single=single) for s in sigma), default=1)
     kernel, work = _buf(klen, single=single), _buf(len(x), single=single)
@@ -463,38 +447,24 @@ def _gaussian_nd(
     return list(out)[:written]
 
 
-def gaussian_filter_2d_impl(
-    x: Sequence[float],
-    shape: Sequence[int],
-    sigma: Sequence[float],
-    order: Sequence[int] | None = None,
-    truncate: float = 4.0,
-    edge: str | int = "reflect",
-    cval: float = 0.0,
-    *,
-    single: bool,
-) -> list[float]:
+@packed(
+    "x: Sequence[float], shape: Sequence[int], sigma: Sequence[float], "
+    "order: Sequence[int] | None = None, truncate: float = 4.0, "
+    "edge: str | int = 'reflect', cval: float = 0.0"
+)
+def gaussian_filter_2d_impl(a: Args, *, single: bool) -> list[float]:
     """Smooth a row-major 2-D array with a Gaussian."""
-    return _gaussian_nd(
-        "gaussian_filter_2d", x, shape, sigma, order, truncate, edge, cval, single=single
-    )
+    return _gaussian_nd("gaussian_filter_2d", a, single=single)
 
 
-def gaussian_filter_3d_impl(
-    x: Sequence[float],
-    shape: Sequence[int],
-    sigma: Sequence[float],
-    order: Sequence[int] | None = None,
-    truncate: float = 4.0,
-    edge: str | int = "reflect",
-    cval: float = 0.0,
-    *,
-    single: bool,
-) -> list[float]:
+@packed(
+    "x: Sequence[float], shape: Sequence[int], sigma: Sequence[float], "
+    "order: Sequence[int] | None = None, truncate: float = 4.0, "
+    "edge: str | int = 'reflect', cval: float = 0.0"
+)
+def gaussian_filter_3d_impl(a: Args, *, single: bool) -> list[float]:
     """Smooth a row-major 3-D array with a Gaussian."""
-    return _gaussian_nd(
-        "gaussian_filter_3d", x, shape, sigma, order, truncate, edge, cval, single=single
-    )
+    return _gaussian_nd("gaussian_filter_3d", a, single=single)
 
 
 _IMPLS = (
@@ -523,23 +493,8 @@ _IMPLS = (
 )
 
 
-def _pair(impl: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
-    """Drop the `single` argument of an implementation and fix it."""
-    name = impl.__name__.removesuffix("_impl") + ("_f32" if single else "")
-
-    def call(*args: object, **named: object) -> object:
-        return impl(*args, single=single, **named)
-
-    sig = inspect.signature(impl)
-    new_sig = sig.replace(parameters=[v for k, v in sig.parameters.items() if k != "single"])
-    call.__dict__["__signature__"] = new_sig
-    call.__name__ = name
-    call.__doc__ = impl.__doc__
-    return call
-
-
 SIGNAL: dict[str, Callable[..., Any]] = {}
 for _impl in _IMPLS:
     for _single in (False, True):
-        _made = _pair(_impl, single=_single)
+        _made = pair(_impl, single=_single)
         SIGNAL[_made.__name__] = _made
