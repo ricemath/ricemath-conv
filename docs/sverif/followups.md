@@ -36,3 +36,5 @@ CRITERIA:
 1. Given fresh oracle points for the listed functions, when the tests run, then each output is within the spec tolerance.
 2. Given the listed _u functions, when the tests run, then std equals the first-order propagation of docs/methods/uncertainty.md.
 3. Given the report, when it is read, then D2.12 and D2.13 read yes with the test names.
+
+R3-3 result: D3.1, D3.2, D6.4 and D7.2 closed with tests in tests/sverif.rs. Still SKIPPED with the reason in the report: D1.13 (names in neither PLAN.md nor spec), D6.2 (prose rule), D6.5 (README.md lacks 39 and go/README.md lacks 55 names), D7.1 (regeneration), D7.4 (read of the test list per family).
