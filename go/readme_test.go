@@ -150,8 +150,8 @@ func TestPerlPageMatchesGoReplay(t *testing.T) {
 		byName[e.name] = e.want
 	}
 	// Resampling and smoothing functions are not in the Go port yet: the Perl page
-	// shows them, and the Perl tests check their output.
-	later := regexp.MustCompile(`^(upfirdn|resample_|kaiser_|savgol_|gaussian_)`)
+	// shows them, and the Perl tests check their output. Baseline, peak and noise functions too.
+	later := regexp.MustCompile(`^(upfirdn|resample_|kaiser_|savgol_|gaussian_|baseline_|find_peaks|peak_|noise_std)`)
 	var shared []pageExample
 	for _, e := range perl {
 		if !later.MatchString(e.name) {

@@ -157,7 +157,7 @@ test_that("Given the page r/README.md, when its resampling and smoothing example
   text <- sub("\n## Release notes\n.*$", "", text)
   show <- function(v) cat(signif(v, 6), "\n")
   blocks <- regmatches(text, gregexpr("(?s)```r\n((?:(?!```).)*?)\n```\n\nPrinted result:\n\n```text\n(.*?)\n```", text, perl = TRUE))[[1]]
-  expect_equal(length(blocks), 22L)
+  expect_equal(length(blocks), 39L)
   for (block in blocks) {
     code <- sub("(?s)^```r\n(.*?)\n```\n\nPrinted result:.*$", "\\1", block, perl = TRUE)
     want <- sub("(?s)^.*Printed result:\n\n```text\n(.*?)\n```$", "\\1", block, perl = TRUE)

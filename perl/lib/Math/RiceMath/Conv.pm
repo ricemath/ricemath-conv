@@ -231,10 +231,37 @@ my @RESAMPLE = (
         [   qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)
         ]
     ],
+    [ 'baseline_asls_work_len', [qw(s:n)] ],
+    [ 'baseline_two_ranges',    [qw(in:x in:y fix:left fix:right out:baseline out:corrected)] ],
+    [ 'baseline_polynomial',    [qw(in:x in:y s:degree s:clips out:baseline out:corrected)] ],
+    [   'baseline_asls',
+        [qw(in:y d:lambda d:p s:max_iter d:tol out:baseline out:corrected work:work)]
+    ],
+    [ 'baseline_blank', [qw(in:y in:blank d:scale out:baseline out:corrected)] ],
+    [   'baseline_blank_u',
+        [qw(in:y in:blank d:scale in:std_y in:std_blank out:baseline out:corrected out:out_std)]
+    ],
+    [ 'find_peaks_work_len',  [qw(s:n)] ],
+    [ 'find_peaks',           [qw(in:x in:y fix:limits peaks:peaks swork:work)] ],
+    [ 'peak_area',            [qw(in:x in:y d:lo d:hi val:value)] ],
+    [ 'peak_area_baseline',   [qw(in:x in:y d:lo d:hi val:value)] ],
+    [ 'peak_area_u',          [qw(in:x in:y in:std_y d:lo d:hi val:value val:out_std)] ],
+    [ 'peak_area_baseline_u', [qw(in:x in:y in:std_y d:lo d:hi val:value val:out_std)] ],
+    [ 'peak_resolution',      [qw(peak:a peak:b val:value)] ],
+    [   'peak_resolution_u',
+        [qw(peak:a peak:b fix:std_position fix:std_width val:value val:out_std)]
+    ],
+    [ 'noise_std',  [qw(in:y val:value)] ],
+    [ 'peak_snr',   [qw(peak:peak d:noise val:value)] ],
+    [ 'peak_snr_u', [qw(peak:peak d:noise d:std_prominence d:std_noise val:value val:out_std)] ],
 
     # END GENERATED RESAMPLE TABLE
 );
 my %TRIM = map { $_ => 1 } qw(out out_std coeffs h);
+
+# A peak is a list of ten numbers: index, position, height, fit_height, prominence, left_base,
+# right_base, width, left_x, right_x. The C record has padding after the last f32 member.
+my %PEAK_PACK = ( f64 => 'JddddJJddd', f32 => 'JffffJJfffx4' );
 
 sub _rs_types {
     my ( $tokens, $real ) = @_;
@@ -245,6 +272,10 @@ sub _rs_types {
         in    => [ 'opaque', 'size_t' ],
         out   => [ 'opaque', 'size_t' ],
         work  => [ 'opaque', 'size_t' ],
+        swork => [ 'opaque', 'size_t' ],
+        peaks => [ 'opaque', 'size_t' ],
+        peak  => ['opaque'],
+        val   => ["$real*"],
         shape => ['opaque'],
         fix   => ['opaque'],
     );
@@ -257,51 +288,77 @@ sub _rs_buffer {
     croak "$name must be an array reference" if ref $value ne 'ARRAY';
     my ( $fmt, $size ) = @{ $SIZE{$type} };
     ( $fmt, $size ) = ( 'd', 8 ) if $kind eq 'work';
-    ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $kind eq 'shape';
+    ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $kind =~ /\A(?:shape|swork)\z/x;
     my $count = scalar @{$value};
     croak "$name must contain $dims values" if $kind =~ /\A(?:shape|fix)\z/x && $count != $dims;
-    $keep->{$name} = (
-        $kind =~ /\A(?:in|shape|fix)\z/x
-        ? pack( "${fmt}*", @{$value} )
-        : "\0" x ( $count * $size )
-    ) . ( "\0" x 16 );
+    croak "$name must contain 10 values"    if $kind eq 'peak'               && $count != 10;
+    my $raw
+        = $kind eq 'peak'                  ? pack( $PEAK_PACK{$type}, @{$value} )
+        : $kind =~ /\A(?:in|shape|fix)\z/x ? pack( "${fmt}*", @{$value} )
+        : $kind eq 'peaks'                 ? "\0" x ( $count * length pack $PEAK_PACK{$type} )
+        :                                    "\0" x ( $count * $size );
+    $keep->{$name} = $raw . ( "\0" x 16 );
     require FFI::Platypus::Buffer;
     my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $keep->{$name} );
-    return $kind =~ /\A(?:shape|fix)\z/x ? ($pointer) : ( $pointer, $count );
+    return $kind =~ /\A(?:shape|fix|peak)\z/x ? ($pointer) : ( $pointer, $count );
+}
+
+sub _rs_copy_back {
+    my ( $copy, $keep, $context ) = @_;
+    my ( $type, $name, $written ) = @{$context}{qw(type name written)};
+    for my $row ( @{$copy} ) {
+        my ( $kind, $arg, $list ) = @{$row};
+        if ( $kind eq 'peaks' ) {
+            my $stride = length pack $PEAK_PACK{$type}, (0) x 10;
+            @{$list}
+                = map { [ unpack $PEAK_PACK{$type}, substr $keep->{$arg}, $_ * $stride, $stride ] }
+                0 .. $written - 1;
+            next;
+        }
+        my $count
+            = $TRIM{$arg} || ( $arg eq 'kernel' && $name =~ /\Agaussian_kernel/x )
+            ? $written
+            : scalar @{$list};
+        @{$list} = unpack "$SIZE{$type}[0]$count", $keep->{$arg};
+    }
+    return 1;
 }
 
 sub _make_resample {
     my ( $name, $tokens, $type ) = @_;
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
     my $real   = $type eq 'f32'    ? 'float' : 'double';
-    my $dims   = $name =~ /_3d\z/x ? 3       : 2;
-    my @types  = ( _rs_types( $tokens, $real ), 'size_t*', 'detail_t' );
+    my $dims   = $name =~ /_3d\z/x ? 3 : $name eq 'find_peaks' ? 5 : 2;
+    my $values = grep {/\Aval:/x} @{$tokens};
+    my @types  = ( _rs_types( $tokens, $real ), ( $values ? () : 'size_t*' ), 'detail_t' );
+    my $given  = grep { !/\Aval:/x } @{$tokens};
     my $call;
     return sub {
-        croak "$name takes " . scalar @{$tokens} . ' arguments' if @_ != @{$tokens};
+        croak "$name takes $given arguments" if @_ != $given;
         $call //= Math::RiceMath::Conv::FFI::function( $c_name, \@types );
-        my ( %keep, @call, @copy );
-        for my $i ( 0 .. $#{$tokens} ) {
-            my ( $kind, $arg ) = split /:/x, $tokens->[$i];
-            if ( $kind =~ /\A(?:s|i|d)\z/x ) { push @call, $_[$i]; next; }
+        my ( %keep, @call, @copy, @results );
+        my $next = 0;
+        for my $token ( @{$tokens} ) {
+            my ( $kind, $arg ) = split /:/x, $token;
+            if ( $kind eq 'val' ) {
+                my $slot = scalar @results;
+                $results[$slot] = 0;
+                push @call, \$results[$slot];
+                next;
+            }
+            my $value = $_[ $next++ ];
+            if ( $kind =~ /\A(?:s|i|d)\z/x ) { push @call, $value; next; }
             push @call,
-                _rs_buffer( $kind, $arg, $_[$i], { type => $type, dims => $dims, keep => \%keep } );
-            push @copy, [ $kind, $arg, $_[$i] ]
-                if $kind eq 'out' || $arg =~ /\A(?:filter|kernel)\z/x;
+                _rs_buffer( $kind, $arg, $value, { type => $type, dims => $dims, keep => \%keep } );
+            push @copy, [ $kind, $arg, $value ]
+                if $kind =~ /\A(?:out|peaks)\z/x || $arg =~ /\A(?:filter|kernel)\z/x;
         }
         my $detail = Math::RiceMath::Conv::FFI::Detail->new;
         my $written;
-        my $code = $call->call( @call, \$written, $detail );
+        my $code = $call->call( @call, ( $values ? () : \$written ), $detail );
         _throw( $detail, $code ) if $code != 0;
-        for my $row (@copy) {
-            my ( undef, $arg, $list ) = @{$row};
-            my $count
-                = $TRIM{$arg} || ( $arg eq 'kernel' && $name =~ /\Agaussian_kernel/x )
-                ? $written
-                : scalar @{$list};
-            @{$list} = unpack "$SIZE{$type}[0]$count", $keep{$arg};
-        }
-        return $written;
+        _rs_copy_back( \@copy, \%keep, { type => $type, name => $name, written => $written } );
+        return $values > 1 ? [@results] : $values ? $results[0] : $written;
     };
 }
 for my $row (@RESAMPLE) {
@@ -432,7 +489,7 @@ Nothing is exported by default. Select names from C<@Math::RiceMath::Conv::EXPOR
 
 Call forms use Perl argument order. Domains and examples follow.
 
-=item upfirdn_len($nx, $nh, $up, $down), upfirdn(\@x, \@h, $up, $down, \@out), upfirdn_u(\@x, \@h, $up, $down, \@std_dev, \@out, \@out_std), resample_poly_len($nx, $up, $down), kaiser_filter_len($up, $down, $half_width), kaiser_lowpass($up, $down, $half_width, $beta, \@h), resample_poly(\@x, $up, $down, \@h, \@out), resample_poly_u(\@x, $up, $down, \@h, \@std_dev, \@out, \@out_std), resample_poly_kaiser(\@x, $up, $down, $half_width, $beta, \@out, \@filter), resample_fourier(\@x, \@out), resample_fourier_u(\@x, \@std_dev, \@out, \@out_std), savgol_coeffs_work_len($window, $degree), savgol_filter_work_len($window, $degree), savgol_coeffs($window, $degree, $deriv, $delta, \@coeffs, \@work), savgol_filter(\@x, $window, $degree, $deriv, $delta, $edge, $cval, \@out, \@work), savgol_filter_u(\@x, $window, $degree, $deriv, $delta, $edge, $cval, \@std_dev, \@out, \@out_std, \@work), gaussian_kernel_len($sigma, $truncate), gaussian_kernel($sigma, $order, $truncate, \@kernel), gaussian_filter_1d(\@x, $sigma, $order, $truncate, $edge, $cval, \@kernel, \@out), gaussian_filter_1d_u(\@x, $sigma, $order, $truncate, $edge, $cval, \@std_dev, \@kernel, \@out, \@out_std), gaussian_filter_2d(\@x, \@shape, \@sigma, \@order, $truncate, $edge, $cval, \@kernel, \@work, \@out), gaussian_filter_3d(\@x, \@shape, \@sigma, \@order, $truncate, $edge, $cval, \@kernel, \@work, \@out)
+=item upfirdn_len($nx, $nh, $up, $down), upfirdn(\@x, \@h, $up, $down, \@out), upfirdn_u(\@x, \@h, $up, $down, \@std_dev, \@out, \@out_std), resample_poly_len($nx, $up, $down), kaiser_filter_len($up, $down, $half_width), kaiser_lowpass($up, $down, $half_width, $beta, \@h), resample_poly(\@x, $up, $down, \@h, \@out), resample_poly_u(\@x, $up, $down, \@h, \@std_dev, \@out, \@out_std), resample_poly_kaiser(\@x, $up, $down, $half_width, $beta, \@out, \@filter), resample_fourier(\@x, \@out), resample_fourier_u(\@x, \@std_dev, \@out, \@out_std), savgol_coeffs_work_len($window, $degree), savgol_filter_work_len($window, $degree), savgol_coeffs($window, $degree, $deriv, $delta, \@coeffs, \@work), savgol_filter(\@x, $window, $degree, $deriv, $delta, $edge, $cval, \@out, \@work), savgol_filter_u(\@x, $window, $degree, $deriv, $delta, $edge, $cval, \@std_dev, \@out, \@out_std, \@work), gaussian_kernel_len($sigma, $truncate), gaussian_kernel($sigma, $order, $truncate, \@kernel), gaussian_filter_1d(\@x, $sigma, $order, $truncate, $edge, $cval, \@kernel, \@out), gaussian_filter_1d_u(\@x, $sigma, $order, $truncate, $edge, $cval, \@std_dev, \@kernel, \@out, \@out_std), gaussian_filter_2d(\@x, \@shape, \@sigma, \@order, $truncate, $edge, $cval, \@kernel, \@work, \@out), gaussian_filter_3d(\@x, \@shape, \@sigma, \@order, $truncate, $edge, $cval, \@kernel, \@work, \@out), baseline_asls_work_len($n), baseline_two_ranges(\@x, \@y, \@left, \@right, \@baseline, \@corrected), baseline_polynomial(\@x, \@y, $degree, $clips, \@baseline, \@corrected), baseline_asls(\@y, $lambda, $p, $max_iter, $tol, \@baseline, \@corrected, \@work), baseline_blank(\@y, \@blank, $scale, \@baseline, \@corrected), baseline_blank_u(\@y, \@blank, $scale, \@std_y, \@std_blank, \@baseline, \@corrected, \@out_std), find_peaks_work_len($n), find_peaks(\@x, \@y, \@limits, \@peaks, \@work), peak_area(\@x, \@y, $lo, $hi), peak_area_baseline(\@x, \@y, $lo, $hi), peak_area_u(\@x, \@y, \@std_y, $lo, $hi), peak_area_baseline_u(\@x, \@y, \@std_y, $lo, $hi), peak_resolution(\@a, \@b), peak_resolution_u(\@a, \@b, \@std_position, \@std_width), noise_std(\@y), peak_snr(\@peak, $noise), peak_snr_u(\@peak, $noise, $std_prominence, $std_noise)
 
 The resampling and smoothing group. Each name has an C<_f32> twin. The rules follow the list of functions.
 
@@ -450,7 +507,7 @@ Each function below throws C<Math::RiceMath::Conv::Error::InvalidInput> for a vi
 
     my @x = (1, 2, 3); my @k = (0, 1, 0.5); my @out = (0) x 5; my @scratch = (0) x Math::RiceMath::Conv::fft_scratch_len(3, 3);
 
-C<upfirdn_len>, C<upfirdn>, C<upfirdn_u>, C<resample_poly_len>, C<kaiser_filter_len>, C<kaiser_lowpass>, C<resample_poly>, C<resample_poly_u>, C<resample_poly_kaiser>, C<resample_fourier>, C<resample_fourier_u>, C<savgol_coeffs_work_len>, C<savgol_filter_work_len>, C<savgol_coeffs>, C<savgol_filter>, C<savgol_filter_u>, C<gaussian_kernel_len>, C<gaussian_kernel>, C<gaussian_filter_1d>, C<gaussian_filter_1d_u>, C<gaussian_filter_2d> and C<gaussian_filter_3d>, each with an C<_f32> twin. List arguments are array references in the order of the C header with the length arguments left out. The C<_u> forms take the standard uncertainties as a list and fill C<out_std>. Output lists of C<out>, C<out_std>, C<h>, C<coeffs> and the Gaussian kernel function are replaced with the written samples. The functions return the written count or the length. Edge rules are C<0> reflect, C<1> nearest, C<2> constant, C<3> periodic and, for C<savgol_filter>, C<4> polynomial. Each function below that starts the resampling and smoothing group follows these rules. The page F<docs/perl.md> lists each argument.
+C<upfirdn_len>, C<upfirdn>, C<upfirdn_u>, C<resample_poly_len>, C<kaiser_filter_len>, C<kaiser_lowpass>, C<resample_poly>, C<resample_poly_u>, C<resample_poly_kaiser>, C<resample_fourier>, C<resample_fourier_u>, C<savgol_coeffs_work_len>, C<savgol_filter_work_len>, C<savgol_coeffs>, C<savgol_filter>, C<savgol_filter_u>, C<gaussian_kernel_len>, C<gaussian_kernel>, C<gaussian_filter_1d>, C<gaussian_filter_1d_u>, C<gaussian_filter_2d>, C<gaussian_filter_3d>, C<baseline_asls_work_len>, C<baseline_two_ranges>, C<baseline_polynomial>, C<baseline_asls>, C<baseline_blank>, C<baseline_blank_u>, C<find_peaks_work_len>, C<find_peaks>, C<peak_area>, C<peak_area_baseline>, C<peak_area_u>, C<peak_area_baseline_u>, C<peak_resolution>, C<peak_resolution_u>, C<noise_std>, C<peak_snr>, C<peak_snr_u> each with an C<_f32> twin. List arguments are array references in the order of the C header with the length arguments left out. The C<_u> forms take the standard uncertainties as a list and fill C<out_std>. Output lists of C<out>, C<out_std>, C<h>, C<coeffs> and the Gaussian kernel function are replaced with the written samples. The functions return the written count or the length. Edge rules are C<0> reflect, C<1> nearest, C<2> constant, C<3> periodic and, for C<savgol_filter>, C<4> polynomial. Each function below that starts the resampling and smoothing group follows these rules. The page F<docs/perl.md> lists each argument.
 
 =head2 convolve
 
@@ -1047,6 +1104,142 @@ Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis. C
 =head2 gaussian_filter_3d_f32
 
 The C<float> twin of C<gaussian_filter_3d>. It takes the same arguments.
+
+=head2 baseline_asls_work_len
+
+Tells you how many `f64` work values `baseline_asls` needs. Call: C<baseline_asls_work_len($n)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_asls_work_len_f32
+
+The C<float> twin of C<baseline_asls_work_len>. It takes the same arguments.
+
+=head2 baseline_two_ranges
+
+Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it. Call: C<baseline_two_ranges(\@x, \@y, \@left, \@right, \@baseline, \@corrected)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_two_ranges_f32
+
+The C<float> twin of C<baseline_two_ranges>. It takes the same arguments.
+
+=head2 baseline_polynomial
+
+Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it. Call: C<baseline_polynomial(\@x, \@y, $degree, $clips, \@baseline, \@corrected)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_polynomial_f32
+
+The C<float> twin of C<baseline_polynomial>. It takes the same arguments.
+
+=head2 baseline_asls
+
+Finds a smooth baseline that stays under the peaks, and subtracts it. Call: C<baseline_asls(\@y, $lambda, $p, $max_iter, $tol, \@baseline, \@corrected, \@work)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_asls_f32
+
+The C<float> twin of C<baseline_asls>. It takes the same arguments.
+
+=head2 baseline_blank
+
+Subtracts a curve measured without the sample, times a scale factor. Call: C<baseline_blank(\@y, \@blank, $scale, \@baseline, \@corrected)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_blank_f32
+
+The C<float> twin of C<baseline_blank>. It takes the same arguments.
+
+=head2 baseline_blank_u
+
+Does the same as `baseline_blank` and also gives the uncertainty of each corrected value. Call: C<baseline_blank_u(\@y, \@blank, $scale, \@std_y, \@std_blank, \@baseline, \@corrected, \@out_std)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 baseline_blank_u_f32
+
+The C<float> twin of C<baseline_blank_u>. It takes the same arguments.
+
+=head2 find_peaks_work_len
+
+Tells you how many `usize` work values `find_peaks` needs. Call: C<find_peaks_work_len($n)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 find_peaks_work_len_f32
+
+The C<float> twin of C<find_peaks_work_len>. It takes the same arguments.
+
+=head2 find_peaks
+
+Finds the peaks of a curve and measures position, height, prominence, bases and width. Call: C<find_peaks(\@x, \@y, \@limits, \@peaks, \@work)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 find_peaks_f32
+
+The C<float> twin of C<find_peaks>. It takes the same arguments.
+
+=head2 peak_area
+
+Gives the area under the curve between two axis values. Call: C<peak_area(\@x, \@y, $lo, $hi)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_area_f32
+
+The C<float> twin of C<peak_area>. It takes the same arguments.
+
+=head2 peak_area_baseline
+
+Gives the area of a peak above the straight line between its two limits. Call: C<peak_area_baseline(\@x, \@y, $lo, $hi)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_area_baseline_f32
+
+The C<float> twin of C<peak_area_baseline>. It takes the same arguments.
+
+=head2 peak_area_u
+
+Does the same as `peak_area` and also gives the uncertainty of the area. Call: C<peak_area_u(\@x, \@y, \@std_y, $lo, $hi)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_area_u_f32
+
+The C<float> twin of C<peak_area_u>. It takes the same arguments.
+
+=head2 peak_area_baseline_u
+
+Does the same as `peak_area_baseline` and also gives the uncertainty of the area. Call: C<peak_area_baseline_u(\@x, \@y, \@std_y, $lo, $hi)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_area_baseline_u_f32
+
+The C<float> twin of C<peak_area_baseline_u>. It takes the same arguments.
+
+=head2 peak_resolution
+
+Tells how well two neighbour peaks are separated. Call: C<peak_resolution(\@a, \@b)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_resolution_f32
+
+The C<float> twin of C<peak_resolution>. It takes the same arguments.
+
+=head2 peak_resolution_u
+
+Does the same as `peak_resolution` and also gives the uncertainty of `R`. Call: C<peak_resolution_u(\@a, \@b, \@std_position, \@std_width)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_resolution_u_f32
+
+The C<float> twin of C<peak_resolution_u>. It takes the same arguments.
+
+=head2 noise_std
+
+Measures the noise of a stretch of the curve that holds no peak. Call: C<noise_std(\@y)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 noise_std_f32
+
+The C<float> twin of C<noise_std>. It takes the same arguments.
+
+=head2 peak_snr
+
+Gives the signal-to-noise ratio of a peak. Call: C<peak_snr(\@peak, $noise)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_snr_f32
+
+The C<float> twin of C<peak_snr>. It takes the same arguments.
+
+=head2 peak_snr_u
+
+Does the same as `peak_snr` and also gives the uncertainty of the ratio. Call: C<peak_snr_u(\@peak, $noise, $std_prominence, $std_noise)>. Lists are array references; a peak is a list of ten numbers (index, position, height, fit_height, prominence, left_base, right_base, width, left_x, right_x). Functions with C<_u> return C<[value, std_dev]>. Invalid input throws C<Math::RiceMath::Conv::Error::InvalidInput>.
+
+=head2 peak_snr_u_f32
+
+The C<float> twin of C<peak_snr_u>. It takes the same arguments.
 
 =head1 ERRORS
 

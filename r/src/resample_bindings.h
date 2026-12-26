@@ -56,6 +56,78 @@ static float *rs_out_f32(SEXP v, const char *name, size_t *n) {
   memset(p, 0, (*n + 1u) * sizeof(float));
   return p;
 }
+static size_t *rs_out_sz(SEXP v, const char *name, size_t *n) {
+  if (TYPEOF(v) != REALSXP) Rf_error("%s: use a numeric vector", name);
+  *n = (size_t)XLENGTH(v);
+  size_t *p = (size_t *)R_alloc(*n + 1u, sizeof(size_t));
+  memset(p, 0, (*n + 1u) * sizeof(size_t));
+  return p;
+}
+static SEXP rs_ret_sz(const size_t *p, size_t n) {
+  SEXP r = Rf_allocVector(REALSXP, (R_xlen_t)n);
+  for (size_t i = 0; i < n; ++i) REAL(r)[i] = (double)p[i];
+  return r;
+}
+/* A peak is ten numbers: index, position, height, fit_height, prominence, left_base,
+   right_base, width, left_x, right_x. */
+static RmConvPeak *rs_in_peak_f64(SEXP v, const char *name) {
+  if (TYPEOF(v) != REALSXP || XLENGTH(v) != 10) Rf_error("%s: use a numeric vector of 10", name);
+  const double *a = REAL(v);
+  for (int i = 0; i < 10; ++i)
+    if (!R_FINITE(a[i])) Rf_error("%s: use finite numbers", name);
+  RmConvPeak *p = (RmConvPeak *)R_alloc(1u, sizeof(RmConvPeak));
+  p->index = (size_t)a[0]; p->position = a[1]; p->height = a[2]; p->fit_height = a[3];
+  p->prominence = a[4]; p->left_base = (size_t)a[5]; p->right_base = (size_t)a[6];
+  p->width = a[7]; p->left_x = a[8]; p->right_x = a[9];
+  return p;
+}
+static RmConvPeak_f32 *rs_in_peak_f32(SEXP v, const char *name) {
+  if (TYPEOF(v) != REALSXP || XLENGTH(v) != 10) Rf_error("%s: use a numeric vector of 10", name);
+  const double *a = REAL(v);
+  for (int i = 0; i < 10; ++i)
+    if (!R_FINITE(a[i])) Rf_error("%s: use finite numbers", name);
+  RmConvPeak_f32 *p = (RmConvPeak_f32 *)R_alloc(1u, sizeof(RmConvPeak_f32));
+  p->index = (size_t)a[0]; p->position = (float)a[1]; p->height = (float)a[2];
+  p->fit_height = (float)a[3]; p->prominence = (float)a[4]; p->left_base = (size_t)a[5];
+  p->right_base = (size_t)a[6]; p->width = (float)a[7]; p->left_x = (float)a[8];
+  p->right_x = (float)a[9];
+  return p;
+}
+static RmConvPeak *rs_out_peaks_f64(SEXP v, const char *name, size_t *n) {
+  if (TYPEOF(v) != REALSXP) Rf_error("%s: use a numeric vector", name);
+  *n = (size_t)XLENGTH(v);
+  RmConvPeak *p = (RmConvPeak *)R_alloc(*n + 1u, sizeof(RmConvPeak));
+  memset(p, 0, (*n + 1u) * sizeof(RmConvPeak));
+  return p;
+}
+static RmConvPeak_f32 *rs_out_peaks_f32(SEXP v, const char *name, size_t *n) {
+  if (TYPEOF(v) != REALSXP) Rf_error("%s: use a numeric vector", name);
+  *n = (size_t)XLENGTH(v);
+  RmConvPeak_f32 *p = (RmConvPeak_f32 *)R_alloc(*n + 1u, sizeof(RmConvPeak_f32));
+  memset(p, 0, (*n + 1u) * sizeof(RmConvPeak_f32));
+  return p;
+}
+static SEXP rs_ret_peaks_f64(const RmConvPeak *p, size_t n) {
+  SEXP r = Rf_allocVector(REALSXP, (R_xlen_t)(10u * n));
+  for (size_t i = 0; i < n; ++i) {
+    double *o = REAL(r) + 10u * i;
+    o[0] = (double)p[i].index; o[1] = p[i].position; o[2] = p[i].height;
+    o[3] = p[i].fit_height; o[4] = p[i].prominence; o[5] = (double)p[i].left_base;
+    o[6] = (double)p[i].right_base; o[7] = p[i].width; o[8] = p[i].left_x; o[9] = p[i].right_x;
+  }
+  return r;
+}
+static SEXP rs_ret_peaks_f32(const RmConvPeak_f32 *p, size_t n) {
+  SEXP r = Rf_allocVector(REALSXP, (R_xlen_t)(10u * n));
+  for (size_t i = 0; i < n; ++i) {
+    double *o = REAL(r) + 10u * i;
+    o[0] = (double)p[i].index; o[1] = (double)p[i].position; o[2] = (double)p[i].height;
+    o[3] = (double)p[i].fit_height; o[4] = (double)p[i].prominence;
+    o[5] = (double)p[i].left_base; o[6] = (double)p[i].right_base; o[7] = (double)p[i].width;
+    o[8] = (double)p[i].left_x; o[9] = (double)p[i].right_x;
+  }
+  return r;
+}
 static SEXP rs_ret_f64(const double *p, size_t n) {
   SEXP r = Rf_allocVector(REALSXP, (R_xlen_t)n);
   for (size_t i = 0; i < n; ++i) REAL(r)[i] = p[i];
@@ -1039,6 +1111,696 @@ static SEXP rs_gaussian_filter_3d_f32(SEXP args) {
   UNPROTECT(1);
   return result;
 }
+static SEXP rs_baseline_asls_work_len(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t n = rs_size(VECTOR_ELT(args, 0), "n");
+  size_t out = 0;
+  int32_t status = rm_conv_baseline_asls_work_len(n, &out, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"out", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)out));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_asls_work_len_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t n = rs_size(VECTOR_ELT(args, 0), "n");
+  size_t out = 0;
+  int32_t status = rm_conv_baseline_asls_work_len_f32(n, &out, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"out", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)out));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_two_ranges(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const double *x = rs_in_f64(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 1), "y", &ny);
+  size_t z_left;
+  const double *left = rs_in_f64(VECTOR_ELT(args, 2), "left", &z_left);
+  if (z_left != 2u) Rf_error("left: use 2 values");
+  size_t z_right;
+  const double *right = rs_in_f64(VECTOR_ELT(args, 3), "right", &z_right);
+  if (z_right != 2u) Rf_error("right: use 2 values");
+  size_t nbaseline;
+  double *baseline = rs_out_f64(VECTOR_ELT(args, 4), "baseline", &nbaseline);
+  size_t ncorrected;
+  double *corrected = rs_out_f64(VECTOR_ELT(args, 5), "corrected", &ncorrected);
+  size_t written = 0;
+  int32_t status = rm_conv_baseline_two_ranges(x, nx, y, ny, left, right, baseline, nbaseline, corrected, ncorrected, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"baseline", "corrected", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_f64(baseline, nbaseline));
+  SET_VECTOR_ELT(result, 1, rs_ret_f64(corrected, ncorrected));
+  SET_VECTOR_ELT(result, 2, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_two_ranges_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const float *x = rs_in_f32(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 1), "y", &ny);
+  size_t z_left;
+  const float *left = rs_in_f32(VECTOR_ELT(args, 2), "left", &z_left);
+  if (z_left != 2u) Rf_error("left: use 2 values");
+  size_t z_right;
+  const float *right = rs_in_f32(VECTOR_ELT(args, 3), "right", &z_right);
+  if (z_right != 2u) Rf_error("right: use 2 values");
+  size_t nbaseline;
+  float *baseline = rs_out_f32(VECTOR_ELT(args, 4), "baseline", &nbaseline);
+  size_t ncorrected;
+  float *corrected = rs_out_f32(VECTOR_ELT(args, 5), "corrected", &ncorrected);
+  size_t written = 0;
+  int32_t status = rm_conv_baseline_two_ranges_f32(x, nx, y, ny, left, right, baseline, nbaseline, corrected, ncorrected, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"baseline", "corrected", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_f32(baseline, nbaseline));
+  SET_VECTOR_ELT(result, 1, rs_ret_f32(corrected, ncorrected));
+  SET_VECTOR_ELT(result, 2, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_polynomial(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const double *x = rs_in_f64(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 1), "y", &ny);
+  size_t degree = rs_size(VECTOR_ELT(args, 2), "degree");
+  size_t clips = rs_size(VECTOR_ELT(args, 3), "clips");
+  size_t nbaseline;
+  double *baseline = rs_out_f64(VECTOR_ELT(args, 4), "baseline", &nbaseline);
+  size_t ncorrected;
+  double *corrected = rs_out_f64(VECTOR_ELT(args, 5), "corrected", &ncorrected);
+  size_t written = 0;
+  int32_t status = rm_conv_baseline_polynomial(x, nx, y, ny, degree, clips, baseline, nbaseline, corrected, ncorrected, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"baseline", "corrected", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_f64(baseline, nbaseline));
+  SET_VECTOR_ELT(result, 1, rs_ret_f64(corrected, ncorrected));
+  SET_VECTOR_ELT(result, 2, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_polynomial_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const float *x = rs_in_f32(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 1), "y", &ny);
+  size_t degree = rs_size(VECTOR_ELT(args, 2), "degree");
+  size_t clips = rs_size(VECTOR_ELT(args, 3), "clips");
+  size_t nbaseline;
+  float *baseline = rs_out_f32(VECTOR_ELT(args, 4), "baseline", &nbaseline);
+  size_t ncorrected;
+  float *corrected = rs_out_f32(VECTOR_ELT(args, 5), "corrected", &ncorrected);
+  size_t written = 0;
+  int32_t status = rm_conv_baseline_polynomial_f32(x, nx, y, ny, degree, clips, baseline, nbaseline, corrected, ncorrected, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"baseline", "corrected", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_f32(baseline, nbaseline));
+  SET_VECTOR_ELT(result, 1, rs_ret_f32(corrected, ncorrected));
+  SET_VECTOR_ELT(result, 2, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_asls(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 0), "y", &ny);
+  double lambda = (double)rs_real(VECTOR_ELT(args, 1), "lambda");
+  double p = (double)rs_real(VECTOR_ELT(args, 2), "p");
+  size_t max_iter = rs_size(VECTOR_ELT(args, 3), "max_iter");
+  double tol = (double)rs_real(VECTOR_ELT(args, 4), "tol");
+  size_t nbaseline;
+  double *baseline = rs_out_f64(VECTOR_ELT(args, 5), "baseline", &nbaseline);
+  size_t ncorrected;
+  double *corrected = rs_out_f64(VECTOR_ELT(args, 6), "corrected", &ncorrected);
+  size_t nwork;
+  double *work = rs_out_f64(VECTOR_ELT(args, 7), "work", &nwork);
+  size_t written = 0;
+  int32_t status = rm_conv_baseline_asls(y, ny, lambda, p, max_iter, tol, baseline, nbaseline, corrected, ncorrected, work, nwork, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"baseline", "corrected", "work", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_f64(baseline, nbaseline));
+  SET_VECTOR_ELT(result, 1, rs_ret_f64(corrected, ncorrected));
+  SET_VECTOR_ELT(result, 2, rs_ret_f64(work, nwork));
+  SET_VECTOR_ELT(result, 3, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_asls_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 0), "y", &ny);
+  float lambda = (float)rs_real(VECTOR_ELT(args, 1), "lambda");
+  float p = (float)rs_real(VECTOR_ELT(args, 2), "p");
+  size_t max_iter = rs_size(VECTOR_ELT(args, 3), "max_iter");
+  float tol = (float)rs_real(VECTOR_ELT(args, 4), "tol");
+  size_t nbaseline;
+  float *baseline = rs_out_f32(VECTOR_ELT(args, 5), "baseline", &nbaseline);
+  size_t ncorrected;
+  float *corrected = rs_out_f32(VECTOR_ELT(args, 6), "corrected", &ncorrected);
+  size_t nwork;
+  double *work = rs_out_f64(VECTOR_ELT(args, 7), "work", &nwork);
+  size_t written = 0;
+  int32_t status = rm_conv_baseline_asls_f32(y, ny, lambda, p, max_iter, tol, baseline, nbaseline, corrected, ncorrected, work, nwork, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"baseline", "corrected", "work", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_f32(baseline, nbaseline));
+  SET_VECTOR_ELT(result, 1, rs_ret_f32(corrected, ncorrected));
+  SET_VECTOR_ELT(result, 2, rs_ret_f64(work, nwork));
+  SET_VECTOR_ELT(result, 3, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_blank(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 0), "y", &ny);
+  size_t nblank;
+  const double *blank = rs_in_f64(VECTOR_ELT(args, 1), "blank", &nblank);
+  double scale = (double)rs_real(VECTOR_ELT(args, 2), "scale");
+  size_t nbaseline;
+  double *baseline = rs_out_f64(VECTOR_ELT(args, 3), "baseline", &nbaseline);
+  size_t ncorrected;
+  double *corrected = rs_out_f64(VECTOR_ELT(args, 4), "corrected", &ncorrected);
+  size_t written = 0;
+  int32_t status = rm_conv_baseline_blank(y, ny, blank, nblank, scale, baseline, nbaseline, corrected, ncorrected, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"baseline", "corrected", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_f64(baseline, nbaseline));
+  SET_VECTOR_ELT(result, 1, rs_ret_f64(corrected, ncorrected));
+  SET_VECTOR_ELT(result, 2, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_blank_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 0), "y", &ny);
+  size_t nblank;
+  const float *blank = rs_in_f32(VECTOR_ELT(args, 1), "blank", &nblank);
+  float scale = (float)rs_real(VECTOR_ELT(args, 2), "scale");
+  size_t nbaseline;
+  float *baseline = rs_out_f32(VECTOR_ELT(args, 3), "baseline", &nbaseline);
+  size_t ncorrected;
+  float *corrected = rs_out_f32(VECTOR_ELT(args, 4), "corrected", &ncorrected);
+  size_t written = 0;
+  int32_t status = rm_conv_baseline_blank_f32(y, ny, blank, nblank, scale, baseline, nbaseline, corrected, ncorrected, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"baseline", "corrected", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_f32(baseline, nbaseline));
+  SET_VECTOR_ELT(result, 1, rs_ret_f32(corrected, ncorrected));
+  SET_VECTOR_ELT(result, 2, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_blank_u(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 0), "y", &ny);
+  size_t nblank;
+  const double *blank = rs_in_f64(VECTOR_ELT(args, 1), "blank", &nblank);
+  double scale = (double)rs_real(VECTOR_ELT(args, 2), "scale");
+  size_t nstd_y;
+  const double *std_y = rs_in_f64(VECTOR_ELT(args, 3), "std_y", &nstd_y);
+  size_t nstd_blank;
+  const double *std_blank = rs_in_f64(VECTOR_ELT(args, 4), "std_blank", &nstd_blank);
+  size_t nbaseline;
+  double *baseline = rs_out_f64(VECTOR_ELT(args, 5), "baseline", &nbaseline);
+  size_t ncorrected;
+  double *corrected = rs_out_f64(VECTOR_ELT(args, 6), "corrected", &ncorrected);
+  size_t nout_std;
+  double *out_std = rs_out_f64(VECTOR_ELT(args, 7), "out_std", &nout_std);
+  size_t written = 0;
+  int32_t status = rm_conv_baseline_blank_u(y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, baseline, nbaseline, corrected, ncorrected, out_std, nout_std, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"baseline", "corrected", "out_std", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_f64(baseline, nbaseline));
+  SET_VECTOR_ELT(result, 1, rs_ret_f64(corrected, ncorrected));
+  SET_VECTOR_ELT(result, 2, rs_ret_f64(out_std, nout_std));
+  SET_VECTOR_ELT(result, 3, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_baseline_blank_u_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 0), "y", &ny);
+  size_t nblank;
+  const float *blank = rs_in_f32(VECTOR_ELT(args, 1), "blank", &nblank);
+  float scale = (float)rs_real(VECTOR_ELT(args, 2), "scale");
+  size_t nstd_y;
+  const float *std_y = rs_in_f32(VECTOR_ELT(args, 3), "std_y", &nstd_y);
+  size_t nstd_blank;
+  const float *std_blank = rs_in_f32(VECTOR_ELT(args, 4), "std_blank", &nstd_blank);
+  size_t nbaseline;
+  float *baseline = rs_out_f32(VECTOR_ELT(args, 5), "baseline", &nbaseline);
+  size_t ncorrected;
+  float *corrected = rs_out_f32(VECTOR_ELT(args, 6), "corrected", &ncorrected);
+  size_t nout_std;
+  float *out_std = rs_out_f32(VECTOR_ELT(args, 7), "out_std", &nout_std);
+  size_t written = 0;
+  int32_t status = rm_conv_baseline_blank_u_f32(y, ny, blank, nblank, scale, std_y, nstd_y, std_blank, nstd_blank, baseline, nbaseline, corrected, ncorrected, out_std, nout_std, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"baseline", "corrected", "out_std", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_f32(baseline, nbaseline));
+  SET_VECTOR_ELT(result, 1, rs_ret_f32(corrected, ncorrected));
+  SET_VECTOR_ELT(result, 2, rs_ret_f32(out_std, nout_std));
+  SET_VECTOR_ELT(result, 3, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_find_peaks_work_len(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t n = rs_size(VECTOR_ELT(args, 0), "n");
+  size_t out = 0;
+  int32_t status = rm_conv_find_peaks_work_len(n, &out, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"out", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)out));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_find_peaks_work_len_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t n = rs_size(VECTOR_ELT(args, 0), "n");
+  size_t out = 0;
+  int32_t status = rm_conv_find_peaks_work_len_f32(n, &out, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"out", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)out));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_find_peaks(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const double *x = rs_in_f64(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 1), "y", &ny);
+  size_t z_limits;
+  const double *limits = rs_in_f64(VECTOR_ELT(args, 2), "limits", &z_limits);
+  if (z_limits != 5u) Rf_error("limits: use 5 values");
+  size_t npeaks;
+  RmConvPeak *peaks = rs_out_peaks_f64(VECTOR_ELT(args, 3), "peaks", &npeaks);
+  size_t nwork;
+  size_t *work = rs_out_sz(VECTOR_ELT(args, 4), "work", &nwork);
+  size_t written = 0;
+  int32_t status = rm_conv_find_peaks(x, nx, y, ny, limits, peaks, npeaks, work, nwork, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"peaks", "work", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_peaks_f64(peaks, written));
+  SET_VECTOR_ELT(result, 1, rs_ret_sz(work, nwork));
+  SET_VECTOR_ELT(result, 2, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_find_peaks_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const float *x = rs_in_f32(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 1), "y", &ny);
+  size_t z_limits;
+  const float *limits = rs_in_f32(VECTOR_ELT(args, 2), "limits", &z_limits);
+  if (z_limits != 5u) Rf_error("limits: use 5 values");
+  size_t npeaks;
+  RmConvPeak_f32 *peaks = rs_out_peaks_f32(VECTOR_ELT(args, 3), "peaks", &npeaks);
+  size_t nwork;
+  size_t *work = rs_out_sz(VECTOR_ELT(args, 4), "work", &nwork);
+  size_t written = 0;
+  int32_t status = rm_conv_find_peaks_f32(x, nx, y, ny, limits, peaks, npeaks, work, nwork, &written, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"peaks", "work", "written", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, rs_ret_peaks_f32(peaks, written));
+  SET_VECTOR_ELT(result, 1, rs_ret_sz(work, nwork));
+  SET_VECTOR_ELT(result, 2, Rf_ScalarReal((double)written));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_area(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const double *x = rs_in_f64(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 1), "y", &ny);
+  double lo = (double)rs_real(VECTOR_ELT(args, 2), "lo");
+  double hi = (double)rs_real(VECTOR_ELT(args, 3), "hi");
+  double value = 0;
+  int32_t status = rm_conv_peak_area(x, nx, y, ny, lo, hi, &value, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_area_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const float *x = rs_in_f32(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 1), "y", &ny);
+  float lo = (float)rs_real(VECTOR_ELT(args, 2), "lo");
+  float hi = (float)rs_real(VECTOR_ELT(args, 3), "hi");
+  float value = 0;
+  int32_t status = rm_conv_peak_area_f32(x, nx, y, ny, lo, hi, &value, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_area_baseline(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const double *x = rs_in_f64(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 1), "y", &ny);
+  double lo = (double)rs_real(VECTOR_ELT(args, 2), "lo");
+  double hi = (double)rs_real(VECTOR_ELT(args, 3), "hi");
+  double value = 0;
+  int32_t status = rm_conv_peak_area_baseline(x, nx, y, ny, lo, hi, &value, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_area_baseline_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const float *x = rs_in_f32(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 1), "y", &ny);
+  float lo = (float)rs_real(VECTOR_ELT(args, 2), "lo");
+  float hi = (float)rs_real(VECTOR_ELT(args, 3), "hi");
+  float value = 0;
+  int32_t status = rm_conv_peak_area_baseline_f32(x, nx, y, ny, lo, hi, &value, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_area_u(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const double *x = rs_in_f64(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 1), "y", &ny);
+  size_t nstd_y;
+  const double *std_y = rs_in_f64(VECTOR_ELT(args, 2), "std_y", &nstd_y);
+  double lo = (double)rs_real(VECTOR_ELT(args, 3), "lo");
+  double hi = (double)rs_real(VECTOR_ELT(args, 4), "hi");
+  double value = 0;
+  double out_std = 0;
+  int32_t status = rm_conv_peak_area_u(x, nx, y, ny, std_y, nstd_y, lo, hi, &value, &out_std, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", "out_std", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  SET_VECTOR_ELT(result, 1, Rf_ScalarReal((double)out_std));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_area_u_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const float *x = rs_in_f32(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 1), "y", &ny);
+  size_t nstd_y;
+  const float *std_y = rs_in_f32(VECTOR_ELT(args, 2), "std_y", &nstd_y);
+  float lo = (float)rs_real(VECTOR_ELT(args, 3), "lo");
+  float hi = (float)rs_real(VECTOR_ELT(args, 4), "hi");
+  float value = 0;
+  float out_std = 0;
+  int32_t status = rm_conv_peak_area_u_f32(x, nx, y, ny, std_y, nstd_y, lo, hi, &value, &out_std, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", "out_std", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  SET_VECTOR_ELT(result, 1, Rf_ScalarReal((double)out_std));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_area_baseline_u(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const double *x = rs_in_f64(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 1), "y", &ny);
+  size_t nstd_y;
+  const double *std_y = rs_in_f64(VECTOR_ELT(args, 2), "std_y", &nstd_y);
+  double lo = (double)rs_real(VECTOR_ELT(args, 3), "lo");
+  double hi = (double)rs_real(VECTOR_ELT(args, 4), "hi");
+  double value = 0;
+  double out_std = 0;
+  int32_t status = rm_conv_peak_area_baseline_u(x, nx, y, ny, std_y, nstd_y, lo, hi, &value, &out_std, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", "out_std", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  SET_VECTOR_ELT(result, 1, Rf_ScalarReal((double)out_std));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_area_baseline_u_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t nx;
+  const float *x = rs_in_f32(VECTOR_ELT(args, 0), "x", &nx);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 1), "y", &ny);
+  size_t nstd_y;
+  const float *std_y = rs_in_f32(VECTOR_ELT(args, 2), "std_y", &nstd_y);
+  float lo = (float)rs_real(VECTOR_ELT(args, 3), "lo");
+  float hi = (float)rs_real(VECTOR_ELT(args, 4), "hi");
+  float value = 0;
+  float out_std = 0;
+  int32_t status = rm_conv_peak_area_baseline_u_f32(x, nx, y, ny, std_y, nstd_y, lo, hi, &value, &out_std, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", "out_std", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  SET_VECTOR_ELT(result, 1, Rf_ScalarReal((double)out_std));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_resolution(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  RmConvPeak *a = rs_in_peak_f64(VECTOR_ELT(args, 0), "a");
+  RmConvPeak *b = rs_in_peak_f64(VECTOR_ELT(args, 1), "b");
+  double value = 0;
+  int32_t status = rm_conv_peak_resolution(a, b, &value, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_resolution_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  RmConvPeak_f32 *a = rs_in_peak_f32(VECTOR_ELT(args, 0), "a");
+  RmConvPeak_f32 *b = rs_in_peak_f32(VECTOR_ELT(args, 1), "b");
+  float value = 0;
+  int32_t status = rm_conv_peak_resolution_f32(a, b, &value, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_resolution_u(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  RmConvPeak *a = rs_in_peak_f64(VECTOR_ELT(args, 0), "a");
+  RmConvPeak *b = rs_in_peak_f64(VECTOR_ELT(args, 1), "b");
+  size_t z_std_position;
+  const double *std_position = rs_in_f64(VECTOR_ELT(args, 2), "std_position", &z_std_position);
+  if (z_std_position != 2u) Rf_error("std_position: use 2 values");
+  size_t z_std_width;
+  const double *std_width = rs_in_f64(VECTOR_ELT(args, 3), "std_width", &z_std_width);
+  if (z_std_width != 2u) Rf_error("std_width: use 2 values");
+  double value = 0;
+  double out_std = 0;
+  int32_t status = rm_conv_peak_resolution_u(a, b, std_position, std_width, &value, &out_std, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", "out_std", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  SET_VECTOR_ELT(result, 1, Rf_ScalarReal((double)out_std));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_resolution_u_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  RmConvPeak_f32 *a = rs_in_peak_f32(VECTOR_ELT(args, 0), "a");
+  RmConvPeak_f32 *b = rs_in_peak_f32(VECTOR_ELT(args, 1), "b");
+  size_t z_std_position;
+  const float *std_position = rs_in_f32(VECTOR_ELT(args, 2), "std_position", &z_std_position);
+  if (z_std_position != 2u) Rf_error("std_position: use 2 values");
+  size_t z_std_width;
+  const float *std_width = rs_in_f32(VECTOR_ELT(args, 3), "std_width", &z_std_width);
+  if (z_std_width != 2u) Rf_error("std_width: use 2 values");
+  float value = 0;
+  float out_std = 0;
+  int32_t status = rm_conv_peak_resolution_u_f32(a, b, std_position, std_width, &value, &out_std, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", "out_std", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  SET_VECTOR_ELT(result, 1, Rf_ScalarReal((double)out_std));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_noise_std(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t ny;
+  const double *y = rs_in_f64(VECTOR_ELT(args, 0), "y", &ny);
+  double value = 0;
+  int32_t status = rm_conv_noise_std(y, ny, &value, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_noise_std_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  size_t ny;
+  const float *y = rs_in_f32(VECTOR_ELT(args, 0), "y", &ny);
+  float value = 0;
+  int32_t status = rm_conv_noise_std_f32(y, ny, &value, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_snr(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  RmConvPeak *peak = rs_in_peak_f64(VECTOR_ELT(args, 0), "peak");
+  double noise = (double)rs_real(VECTOR_ELT(args, 1), "noise");
+  double value = 0;
+  int32_t status = rm_conv_peak_snr(peak, noise, &value, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_snr_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  RmConvPeak_f32 *peak = rs_in_peak_f32(VECTOR_ELT(args, 0), "peak");
+  float noise = (float)rs_real(VECTOR_ELT(args, 1), "noise");
+  float value = 0;
+  int32_t status = rm_conv_peak_snr_f32(peak, noise, &value, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_snr_u(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  RmConvPeak *peak = rs_in_peak_f64(VECTOR_ELT(args, 0), "peak");
+  double noise = (double)rs_real(VECTOR_ELT(args, 1), "noise");
+  double std_prominence = (double)rs_real(VECTOR_ELT(args, 2), "std_prominence");
+  double std_noise = (double)rs_real(VECTOR_ELT(args, 3), "std_noise");
+  double value = 0;
+  double out_std = 0;
+  int32_t status = rm_conv_peak_snr_u(peak, noise, std_prominence, std_noise, &value, &out_std, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", "out_std", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  SET_VECTOR_ELT(result, 1, Rf_ScalarReal((double)out_std));
+  UNPROTECT(1);
+  return result;
+}
+static SEXP rs_peak_snr_u_f32(SEXP args) {
+  RmConvErrorDetail d;
+  memset(&d, 0, sizeof d);
+  RmConvPeak_f32 *peak = rs_in_peak_f32(VECTOR_ELT(args, 0), "peak");
+  float noise = (float)rs_real(VECTOR_ELT(args, 1), "noise");
+  float std_prominence = (float)rs_real(VECTOR_ELT(args, 2), "std_prominence");
+  float std_noise = (float)rs_real(VECTOR_ELT(args, 3), "std_noise");
+  float value = 0;
+  float out_std = 0;
+  int32_t status = rm_conv_peak_snr_u_f32(peak, noise, std_prominence, std_noise, &value, &out_std, &d);
+  if (status != 0) return failure(status, &d);
+  const char *names[] = {"value", "out_std", ""};
+  SEXP result = PROTECT(Rf_mkNamed(VECSXP, names));
+  SET_VECTOR_ELT(result, 0, Rf_ScalarReal((double)value));
+  SET_VECTOR_ELT(result, 1, Rf_ScalarReal((double)out_std));
+  UNPROTECT(1);
+  return result;
+}
 static SEXP rmr_resample(SEXP op_, SEXP args) {
   switch (Rf_asInteger(op_)) {
   case 0: return rs_upfirdn_len(args);
@@ -1085,6 +1847,40 @@ static SEXP rmr_resample(SEXP op_, SEXP args) {
   case 41: return rs_gaussian_filter_2d_f32(args);
   case 42: return rs_gaussian_filter_3d(args);
   case 43: return rs_gaussian_filter_3d_f32(args);
+  case 44: return rs_baseline_asls_work_len(args);
+  case 45: return rs_baseline_asls_work_len_f32(args);
+  case 46: return rs_baseline_two_ranges(args);
+  case 47: return rs_baseline_two_ranges_f32(args);
+  case 48: return rs_baseline_polynomial(args);
+  case 49: return rs_baseline_polynomial_f32(args);
+  case 50: return rs_baseline_asls(args);
+  case 51: return rs_baseline_asls_f32(args);
+  case 52: return rs_baseline_blank(args);
+  case 53: return rs_baseline_blank_f32(args);
+  case 54: return rs_baseline_blank_u(args);
+  case 55: return rs_baseline_blank_u_f32(args);
+  case 56: return rs_find_peaks_work_len(args);
+  case 57: return rs_find_peaks_work_len_f32(args);
+  case 58: return rs_find_peaks(args);
+  case 59: return rs_find_peaks_f32(args);
+  case 60: return rs_peak_area(args);
+  case 61: return rs_peak_area_f32(args);
+  case 62: return rs_peak_area_baseline(args);
+  case 63: return rs_peak_area_baseline_f32(args);
+  case 64: return rs_peak_area_u(args);
+  case 65: return rs_peak_area_u_f32(args);
+  case 66: return rs_peak_area_baseline_u(args);
+  case 67: return rs_peak_area_baseline_u_f32(args);
+  case 68: return rs_peak_resolution(args);
+  case 69: return rs_peak_resolution_f32(args);
+  case 70: return rs_peak_resolution_u(args);
+  case 71: return rs_peak_resolution_u_f32(args);
+  case 72: return rs_noise_std(args);
+  case 73: return rs_noise_std_f32(args);
+  case 74: return rs_peak_snr(args);
+  case 75: return rs_peak_snr_f32(args);
+  case 76: return rs_peak_snr_u(args);
+  case 77: return rs_peak_snr_u_f32(args);
   default: Rf_error("unknown C operation");
   }
   return R_NilValue;

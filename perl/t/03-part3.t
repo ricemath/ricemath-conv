@@ -168,7 +168,7 @@ for my $suffix ( q{}, '_f32' ) {
 }
 subtest 'Given all exports, when reading POD, then each name is documented' => sub {
     my $text = do { local ( @ARGV, $/ ) = $INC{'Math/RiceMath/Conv.pm'}; <> };
-    is scalar @Math::RiceMath::Conv::EXPORT_OK, 149, 'all header functions';
+    is scalar @Math::RiceMath::Conv::EXPORT_OK, 183, 'all header functions';
     like $text, qr/^=item\s+.*\b\Q$_\E\(/mx, "POD for $_"
         for map {s/_f32\z//xr} @Math::RiceMath::Conv::EXPORT_OK;
 };

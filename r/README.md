@@ -971,6 +971,565 @@ Printed result:
 
 **Method:** It filters along each axis in turn with the same kernel rule.
 
+## Baselines and peaks
+
+These functions bind the baseline, peak, noise and peak-area functions of the C library. `conv_find_peaks` returns a matrix with one row for each peak and the columns `index`, `position`, `height`, `fit_height`, `prominence`, `left_base`, `right_base`, `width`, `left_x` and `right_x`; `NA` for a limit means no limit.
+
+### baseline_asls_work_len
+
+**In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
+
+**Call:** `conv_baseline_asls_work_len(n)`
+
+**Inputs:**
+
+- `n`: number of points.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns the number of `f64` values. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+cat(conv_baseline_asls_work_len(5), "\n")
+```
+
+Printed result:
+
+```text
+30 
+```
+
+**Method:** Integer arithmetic with an overflow check.
+
+### baseline_two_ranges
+
+**In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
+
+**Call:** `conv_baseline_two_ranges(x, y, left, right)`
+
+**Inputs:**
+
+- `x`, `y`: axis and curve, same length, not empty, finite.
+- `left`, `right`: `[low, high]` ranges of `x`, ends included, `low <= high`. Together they need at least 2 points with two different `x`.
+- `baseline`, `corrected`: outputs, at least `x.len()` long.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns `x.len()`. The unit of both outputs is the unit of `y`. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+x <- c(0, 1, 2, 3, 4, 5)
+y <- c(1, 2, 8, 4, 5, 6)
+r <- conv_baseline_two_ranges(x, y, c(0, 1), c(3, 5))
+cat(signif(r$corrected, 4), "\n")
+```
+
+Printed result:
+
+```text
+0 0 5 0 0 0 
+```
+
+**Method:** Normal equations of a line, `s = Sxy / Sxx`.
+
+### baseline_polynomial
+
+**In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
+
+**Call:** `conv_baseline_polynomial(x, y, degree, clips = 0)`
+
+**Inputs:**
+
+- `x`, `y`: axis and curve, same length, not empty, finite.
+- `degree`: 0 to 8 and less than `x.len()`.
+- `clips`: number of clip rounds, 0 for a plain fit.
+- `baseline`, `corrected`: outputs, at least `x.len()` long.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns `x.len()`. The unit of both outputs is the unit of `y`. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+x <- c(0, 1, 2, 3, 4, 5)
+y <- c(1, 2, 8, 4, 5, 6)
+r <- conv_baseline_polynomial(x, y, 1, 0)
+cat(signif(r$baseline, 4), "\n")
+```
+
+Printed result:
+
+```text
+2.19 3.048 3.905 4.762 5.619 6.476 
+```
+
+**Method:** Normal equations in `f64`, solved in place.
+
+### baseline_asls
+
+**In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
+
+**Call:** `conv_baseline_asls(y, lambda, p, max_iter = 100, tol = 1e-6)`
+
+**Inputs:**
+
+- `y`: curve, at least 3 points, finite.
+- `lambda`: smoothness, positive; larger gives a straighter baseline.
+- `p`: asymmetry, between 0 and 1 (not included); small values let peaks pull the baseline less.
+- `max_iter`: most solves, at least 1.
+- `tol`: stop when the largest change of the baseline is at most `tol` times the largest `|y|`; not negative.
+- `baseline`, `corrected`: outputs, at least `y.len()` long.
+- `work`: at least `baseline_asls_work_len(y.len())` `f64` values.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns the number of solves done. The unit of both outputs is the unit of `y`. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+y <- 2 + 0.1 * (0:9)
+r <- conv_baseline_asls(y, 1e3, 0.01, 100, 1e-9)
+cat(sprintf('%.3f', abs(r$corrected)), "\n")
+```
+
+Printed result:
+
+```text
+0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 
+```
+
+**Method:** `L D L^T` factorization of the symmetric five-diagonal matrix in `work`; tests agree with a dense mpmath solve.
+
+### baseline_blank
+
+**In plain words:** Subtracts a curve measured without the sample, times a scale factor.
+
+**Call:** `conv_baseline_blank(y, blank, scale)`
+
+**Inputs:**
+
+- `y`, `blank`: curves of the same length, not empty, finite, same unit.
+- `scale`: finite, no unit (for example the ratio of the measuring times).
+- `baseline`, `corrected`: outputs, at least `y.len()` long.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns `y.len()`. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+r <- conv_baseline_blank(c(3, 4, 5), c(1, 1, 1), 2)
+cat(r$corrected, "\n")
+```
+
+Printed result:
+
+```text
+1 2 3 
+```
+
+**Method:** One multiplication and one subtraction for each point.
+
+### baseline_blank_u
+
+**In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
+
+**Call:** `conv_baseline_blank(y, blank, scale, std_y = s, std_blank = t)`
+
+**Inputs:**
+
+- `y`, `blank`, `scale`, `baseline`, `corrected`: as for the function without `_u`.
+- `std_y`, `std_blank`: standard uncertainties in the unit of `y`: one value or one for each sample, finite and not negative.
+- `out_std`: output, at least `y.len()` long.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns `y.len()` with `out_std`. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+r <- conv_baseline_blank(c(3, 4, 5), c(1, 1, 1), 2, std_y = 0.3, std_blank = 0.1)
+cat(signif(r$std_dev, 4), "\n")
+```
+
+Printed result:
+
+```text
+0.3606 0.3606 0.3606 
+```
+
+**Method:** Exact first-order rule; `scale` has no error.
+
+### find_peaks_work_len
+
+**In plain words:** Tells you how many `usize` work values `find_peaks` needs.
+
+**Call:** `conv_find_peaks_work_len(n)`
+
+**Inputs:**
+
+- `n`: number of samples.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns `2 n`. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+cat(conv_find_peaks_work_len(9), "\n")
+```
+
+Printed result:
+
+```text
+18 
+```
+
+**Method:** Integer arithmetic with an overflow check.
+
+### find_peaks
+
+**In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
+
+**Call:** `conv_find_peaks(x, y, min_height = NA, min_prominence = NA, min_distance = NA, min_width = NA, width_fraction = 0.5)`
+
+**Inputs:**
+
+- `x`, `y`: axis (strictly increasing) and curve, same length, not empty, finite. A curve with NaN is an error.
+- `limits`: smallest height (any finite value), smallest prominence, distance and width (finite, not negative), and the width fraction in `(0, 1]`.
+- `peaks`: output, at least as long as the number of peaks found.
+- `work`: at least `find_peaks_work_len(x.len())` values.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns the number of peaks, written in the order of the index. A flat curve gives 0. The `x` unit is the unit of the axis and the `y` unit the unit of the curve. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+y <- c(0, 1, 0, 2, 5, 2, 0, 1, 0)
+x <- 0:8
+p <- conv_find_peaks(x, y)
+cat(nrow(p), "peaks; index", p[1, "index"], "height", p[1, "height"], "prominence", p[1, "prominence"], "\n")
+```
+
+Printed result:
+
+```text
+3 peaks; index 1 height 1 prominence 1 
+```
+
+**Method:** Local maxima, then the prominence search on each side (time `O(n m)` for `m` peaks), then the filters.
+
+### peak_area
+
+**In plain words:** Gives the area under the curve between two axis values.
+
+**Call:** `conv_peak_area(x, y, lo, hi)`
+
+**Inputs:**
+
+- `x`, `y`: axis and curve as for `find_peaks`.
+- `lo`, `hi`: limits, finite, `x[0] <= lo < hi <= last x`.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns the area. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+cat(conv_peak_area(c(0, 1, 2, 3, 4), c(0, 1, 2, 1, 0), 0, 4), "\n")
+```
+
+Printed result:
+
+```text
+4 
+```
+
+**Method:** Sum over the segments of `(t - s) (y(s) + y(t)) / 2`.
+
+### peak_area_baseline
+
+**In plain words:** Gives the area of a peak above the straight line between its two limits.
+
+**Call:** `conv_peak_area_baseline(x, y, lo, hi)`
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`: as for `peak_area`.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns the area above the line. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+cat(conv_peak_area_baseline(c(0, 1, 2, 3, 4), c(1, 2, 3, 2, 1), 0, 4), "\n")
+```
+
+Printed result:
+
+```text
+4 
+```
+
+**Method:** The area of `peak_area` minus the area of the line.
+
+### peak_area_u
+
+**In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
+
+**Call:** `conv_peak_area(x, y, lo, hi, std_y = s)`
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`: as for `peak_area`.
+- `std_y`: standard uncertainties in the unit of `y`: one value or one for each sample, finite and not negative.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns `(area, std)`. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+r <- conv_peak_area(c(0, 1, 2, 3, 4), c(0, 1, 2, 1, 0), 0, 4, std_y = 0.1)
+cat(signif(c(r$value, r$std_dev), 4), "\n")
+```
+
+Printed result:
+
+```text
+4 0.1871 
+```
+
+**Method:** Weights of the trapezoid rule, including the cut at the limits.
+
+### peak_area_baseline_u
+
+**In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
+
+**Call:** `conv_peak_area_baseline(x, y, lo, hi, std_y = s)`
+
+**Inputs:**
+
+- `x`, `y`, `lo`, `hi`, `std_y`: as for `peak_area_u`.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns `(area, std)`. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+r <- conv_peak_area_baseline(c(0, 1, 2, 3, 4), c(1, 2, 3, 2, 1), 0, 4, std_y = 0.1)
+cat(signif(c(r$value, r$std_dev), 4), "\n")
+```
+
+Printed result:
+
+```text
+4 0.2739 
+```
+
+**Method:** Weights of the trapezoid rule minus the weights of the line.
+
+### peak_resolution
+
+**In plain words:** Tells how well two neighbour peaks are separated.
+
+**Call:** `conv_peak_resolution(a, b)`
+
+**Inputs:**
+
+- `a`, `b`: peaks with a finite position and a width above 0.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns `R`, without unit. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+a <- c(0, 1, 0, 0, 0, 0, 0, 0.5, 0, 0)
+b <- c(0, 2, 0, 0, 0, 0, 0, 0.5, 0, 0)
+cat(conv_peak_resolution(a, b), "\n")
+```
+
+Printed result:
+
+```text
+2 
+```
+
+**Method:** One division.
+
+### peak_resolution_u
+
+**In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
+
+**Call:** `conv_peak_resolution(a, b, std_position = s, std_width = t)`
+
+**Inputs:**
+
+- `a`, `b`: as for `peak_resolution`.
+- `std_position`, `std_width`: standard uncertainties of the two positions and of the two widths, finite and not negative.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns `(R, std)`. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+a <- c(0, 1, 0, 0, 0, 0, 0, 0.5, 0, 0)
+b <- c(0, 2, 0, 0, 0, 0, 0, 0.5, 0, 0)
+r <- conv_peak_resolution(a, b, std_position = c(0.01, 0.01), std_width = c(0.02, 0.02))
+cat(signif(c(r$value, r$std_dev), 4), "\n")
+```
+
+Printed result:
+
+```text
+2 0.06325 
+```
+
+**Method:** First-order rule.
+
+### noise_std
+
+**In plain words:** Measures the noise of a stretch of the curve that holds no peak.
+
+**Call:** `conv_noise_std(y)`
+
+**Inputs:**
+
+- `y`: at least 2 finite samples.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns the standard deviation. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+cat(signif(conv_noise_std(c(1, 2, 1, 2, 1, 2)), 4), "\n")
+```
+
+Printed result:
+
+```text
+0.5477 
+```
+
+**Method:** Two passes: the mean, then the sum of squares.
+
+### peak_snr
+
+**In plain words:** Gives the signal-to-noise ratio of a peak.
+
+**Call:** `conv_peak_snr(peak, noise)`
+
+**Inputs:**
+
+- `peak`: a found peak.
+- `noise`: standard deviation in the unit of `y`, finite and above 0.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns the ratio. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+cat(conv_peak_snr(c(0, 0, 0, 0, 9, 0, 0, 0, 0, 0), 3), "\n")
+```
+
+Printed result:
+
+```text
+3 
+```
+
+**Method:** One division.
+
+### peak_snr_u
+
+**In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
+
+**Call:** `conv_peak_snr(peak, noise, std_prominence = s, std_noise = t)`
+
+**Inputs:**
+
+- `peak`, `noise`: as for `peak_snr`.
+- `std_prominence`, `std_noise`: standard uncertainties, finite and not negative.
+
+Add `single = TRUE` to call the 32-bit function. A peak is a numeric vector of ten values, one row of the matrix that `conv_find_peaks` returns.
+
+**Result:** Returns `(S/N, std)`. A function with a standard uncertainty argument returns a list with `value` and `std_dev`.
+
+**Errors:** An invalid input stops with a `ricemath_error` that names the argument.
+
+**Example:**
+
+```r
+r <- conv_peak_snr(c(0, 0, 0, 0, 9, 0, 0, 0, 0, 0), 3, std_prominence = 0.6, std_noise = 0.3)
+cat(signif(c(r$value, r$std_dev), 4), "\n")
+```
+
+Printed result:
+
+```text
+3 0.3606 
+```
+
+**Method:** First-order rule.
+
+
 ## Release notes
 
 - 0.1.1: first R package.
