@@ -101,7 +101,8 @@ fn upfirdn_equals_core() {
             .zip(&got)
             .all(|(a, b)| a.to_bits() == b.to_bits())
     );
-    let (x32, h32) = (x.map(|v| v as f32), h.map(|v| v as f32));
+    let x32 = [0.3_f32, -1.25, 2.5, 0.75, -0.5, 1.5, 3.0];
+    let h32 = [0.2_f32, 0.6, 0.2];
     let mut want32 = vec![0.0_f32; n];
     ricemath_conv::resample::upfirdn(&x32, &h32, 3, 2, &mut want32).unwrap();
     let mut got32 = vec![0.0_f32; n];
