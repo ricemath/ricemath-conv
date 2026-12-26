@@ -1008,7 +1008,11 @@ fn d7_6_every_test_file_named_in_a_spec_validation_field_exists() {
             let t = line.trim();
             if let Some(rest) = t.strip_prefix("test:") {
                 let name = rest.trim().trim_matches('"');
-                if name.starts_with("tests/") && name.ends_with(".rs") {
+                if name.starts_with("tests/")
+                    && std::path::Path::new(name)
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("rs"))
+                {
                     assert!(
                         std::path::Path::new(name).exists(),
                         "{} names {} which does not exist",
