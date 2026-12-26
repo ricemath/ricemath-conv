@@ -7,12 +7,14 @@ mod common;
 
 use std::fs;
 
+use ricemath_conv::auto::{convolve_auto, correlate_auto};
 use ricemath_conv::circular::{circular_convolve, circular_correlate};
 use ricemath_conv::direct::{convolve, correlate};
 use ricemath_conv::fftconv::{fftconvolve, fftcorrelate};
 use ricemath_conv::overlap_add::{oaconvolve, oacorrelate};
 use ricemath_conv::{
-    Complex, Error, Float, Mode, Sample, fft_len, fft_scratch_len, oa_scratch_len,
+    Complex, Error, Float, Method, Mode, Sample, choose_method, fft_len, fft_scratch_len,
+    method_cost, oa_scratch_len,
 };
 
 struct Point {
@@ -39,7 +41,7 @@ fn points() -> Vec<Point> {
     let text =
         fs::read_to_string(path("tests/sverif/generated/fresh_points.tsv")).unwrap_or_default();
     text.lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function") && !l.starts_with("complex_"))
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             Point {
@@ -198,7 +200,7 @@ fn fresh_points_header_and_no_fixture_row() {
     }
     for l in text
         .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function") && !l.starts_with("complex_"))
     {
         let c: Vec<&str> = l.split('\t').collect();
         let row = (c[0].to_string(), c[1].to_string(), key(c[2]), key(c[3]));
@@ -434,6 +436,233 @@ fn d2_14_exact_matches_the_integer_oracle() {
     }
 }
 
+// ---- SVERIF fix 1: the statements that SVERIF-2 skipped (core crate) ----
+
+type Cf<T> = Complex<T>;
+
+/// One call of each of the 10 explicit functions with caller-chosen lengths (out, scratch).
+fn call10(
+    f: usize,
+    x: &[f64],
+    k: &[f64],
+    out_len: usize,
+    scratch_len: usize,
+) -> Result<usize, Error> {
+    let mut out = vec![0.0f64; out_len];
+    let mut sc = vec![Cf::new(0.0f64, 0.0); scratch_len];
+    let m = Mode::Full;
+    match f {
+        0 => convolve(x, k, m, &mut out),
+        1 => correlate(x, k, m, &mut out),
+        2 => fftconvolve(x, k, m, &mut out, &mut sc),
+        3 => fftcorrelate(x, k, m, &mut out, &mut sc),
+        4 => oaconvolve(x, k, m, &mut out, &mut sc),
+        5 => oacorrelate(x, k, m, &mut out, &mut sc),
+        6 => convolve_auto(x, k, m, &mut out, &mut sc),
+        7 => correlate_auto(x, k, m, &mut out, &mut sc),
+        8 => circular_convolve(x, k, &mut out),
+        _ => circular_correlate(x, k, &mut out),
+    }
+}
+
+fn name_of(r: Result<usize, Error>) -> &'static str {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => name,
+        Ok(_) => "ok",
+        Err(_) => "other",
+    }
+}
+
+#[test]
+fn d3_5_d3_6_d3_7_all_explicit_functions_name_the_first_bad_argument() {
+    let (x, k) = ([1.0f64, 2.0, 3.0], [1.0f64, 1.0]);
+    for f in 0..10 {
+        let circ = f >= 8;
+        // enough out and scratch for nx 3, nk 2 (full mode: 4; circular: 3)
+        let (out_ok, sc_ok) = (if circ { 3 } else { 4 }, 64);
+        assert_eq!(name_of(call10(f, &x, &k, out_ok, sc_ok)), "ok", "fn {f}");
+        // D3.5: empty x, empty k
+        assert_eq!(name_of(call10(f, &[], &k, out_ok, sc_ok)), "x", "fn {f}");
+        assert_eq!(name_of(call10(f, &x, &[], out_ok, sc_ok)), "k", "fn {f}");
+        // D3.6: short out
+        assert_eq!(name_of(call10(f, &x, &k, 1, sc_ok)), "out", "fn {f}");
+        // D3.6: short scratch (FFT-using functions only; the auto pair may pick direct)
+        if (2..=5).contains(&f) {
+            assert_eq!(name_of(call10(f, &x, &k, out_ok, 0)), "scratch", "fn {f}");
+        }
+        // D3.7: signature order x, k, out, scratch
+        assert_eq!(name_of(call10(f, &[], &[], 0, 0)), "x", "fn {f}");
+        assert_eq!(name_of(call10(f, &x, &[], 0, 0)), "k", "fn {f}");
+        assert_eq!(name_of(call10(f, &x, &k, 0, 0)), "out", "fn {f}");
+    }
+}
+
+/// NaN or infinity placed at the start, middle and end of x.
+fn poisoned(bad: f64) -> Vec<Vec<f64>> {
+    [0usize, 4, 8]
+        .iter()
+        .map(|&i| {
+            let mut x = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0];
+            x[i] = bad;
+            x
+        })
+        .collect()
+}
+
+fn run_mode(f: usize, x: &[f64], k: &[f64]) -> Vec<f64> {
+    let mut out = vec![0.0f64; x.len() + k.len()];
+    let mut sc = vec![Cf::new(0.0f64, 0.0); 4096];
+    let n = match f {
+        0 => convolve(x, k, Mode::Full, &mut out),
+        1 => fftconvolve(x, k, Mode::Full, &mut out, &mut sc),
+        2 => oaconvolve(x, k, Mode::Full, &mut out, &mut sc),
+        _ => convolve_auto(x, k, Mode::Full, &mut out, &mut sc),
+    };
+    assert!(n.is_ok(), "{n:?}");
+    out[..n.unwrap_or(0)].to_vec()
+}
+
+fn bits(v: &[f64]) -> Vec<u64> {
+    v.iter().map(|a| a.to_bits()).collect()
+}
+
+#[test]
+fn d3_8_nan_at_start_middle_end() {
+    let k = [1.0f64, 1.0];
+    for x in poisoned(f64::NAN) {
+        let pos = x.iter().position(|v| v.is_nan()).unwrap_or(0);
+        let d = run_mode(0, &x, &k);
+        for (i, v) in d.iter().enumerate() {
+            assert_eq!(v.is_nan(), i == pos || i == pos + 1, "direct {i} {d:?}");
+        }
+        assert!(run_mode(1, &x, &k).iter().all(|v| v.is_nan()));
+        assert!(run_mode(2, &x, &k).iter().all(|v| v.is_nan()));
+        // convolve_auto takes the direct method for a non-finite input: same bits as convolve
+        assert_eq!(bits(&run_mode(3, &x, &k)), bits(&d));
+    }
+}
+
+#[test]
+fn d3_9_infinity_at_start_middle_end() {
+    let k = [1.0f64, 1.0];
+    for x in poisoned(f64::INFINITY) {
+        let pos = x.iter().position(|v| v.is_infinite()).unwrap_or(0);
+        let d = run_mode(0, &x, &k);
+        for (i, v) in d.iter().enumerate() {
+            assert_eq!(
+                *v == f64::INFINITY,
+                i == pos || i == pos + 1,
+                "direct {i} {d:?}"
+            );
+            assert!(*v == f64::INFINITY || v.is_finite());
+        }
+        assert!(run_mode(1, &x, &k).iter().all(|v| v.is_nan()));
+        assert!(run_mode(2, &x, &k).iter().all(|v| v.is_nan()));
+        assert_eq!(bits(&run_mode(3, &x, &k)), bits(&d));
+    }
+    // choose_method with finite = false returns Direct whatever the sizes
+    for (nx, nk) in [(1, 1), (1000, 300), (5000, 4000)] {
+        assert_eq!(choose_method(nx, nk, false, false), Ok(Method::Direct));
+    }
+}
+
+/// Complex rows of the fresh file: values are re,im pairs.
+fn cpoints() -> Vec<Point> {
+    let text =
+        fs::read_to_string(path("tests/sverif/generated/fresh_points.tsv")).unwrap_or_default();
+    text.lines()
+        .filter(|l| l.starts_with("complex_"))
+        .map(|l| {
+            let c: Vec<&str> = l.split('\t').collect();
+            Point {
+                function: c[0].trim_start_matches("complex_").to_string(),
+                mode: common::mode_of(c[1]),
+                x: list(c[2]),
+                k: list(c[3]),
+                o: list(c[4]),
+                u: None,
+            }
+        })
+        .collect()
+}
+
+fn cplx<S: Sample>(v: &[f64]) -> Vec<S> {
+    v.chunks(2)
+        .map(|c| {
+            S::from_complex(Complex::new(
+                S::Real::from_f64(c[0]),
+                S::Real::from_f64(c[1]),
+            ))
+        })
+        .collect()
+}
+
+fn check_complex<S: Sample>() {
+    let eps = S::Real::EPSILON.to_f64();
+    let tiny = S::Real::MIN_POSITIVE.to_f64();
+    let pts = cpoints();
+    assert!(pts.len() >= 50, "too few complex points: {}", pts.len());
+    for p in &pts {
+        let (x, k) = (cplx::<S>(&p.x), cplx::<S>(&p.k));
+        let (nx, nk) = (x.len(), k.len());
+        let mut out = vec![S::ZERO; nx + nk];
+        let mut sc = vec![
+            Complex::new(S::Real::from_f64(0.0), S::Real::from_f64(0.0));
+            fft_scratch_len(nx, nk)
+                .unwrap_or(0)
+                .max(oa_scratch_len(nx, nk).unwrap_or(0))
+        ];
+        let n = match p.function.as_str() {
+            "convolve" => convolve(&x, &k, p.mode, &mut out),
+            "correlate" => correlate(&x, &k, p.mode, &mut out),
+            "fftconvolve" => fftconvolve(&x, &k, p.mode, &mut out, &mut sc),
+            "fftcorrelate" => fftcorrelate(&x, &k, p.mode, &mut out, &mut sc),
+            "oaconvolve" => oaconvolve(&x, &k, p.mode, &mut out, &mut sc),
+            _ => oacorrelate(&x, &k, p.mode, &mut out, &mut sc),
+        };
+        assert!(n.is_ok(), "{} {n:?}", p.function);
+        let n = n.unwrap_or(0);
+        assert_eq!(2 * n, p.o.len(), "{} length", p.function);
+        let got: Vec<f64> = out[..n]
+            .iter()
+            .flat_map(|s| {
+                let c = s.to_complex();
+                [c.re.to_f64(), c.im.to_f64()]
+            })
+            .collect();
+        let l2 = |v: &[f64]| v.iter().map(|a| a * a).sum::<f64>().sqrt();
+        let sum_abs = |v: &[f64]| v.chunks(2).map(|c| c[0].hypot(c[1])).sum::<f64>();
+        let direct = p.function == "convolve" || p.function == "correlate";
+        let (err, bound) = if direct {
+            // elementwise: K (eps * sum|x| * sum|k| + tiny), K covers the complex product (x4)
+            let terms = cnt(nk.min(nx)) + 2.0;
+            let b = 4.0 * 2.0 * terms * (eps * sum_abs(&p.x) * sum_abs(&p.k) + tiny);
+            let e = got
+                .iter()
+                .zip(&p.o)
+                .map(|(a, c)| (a - c).abs())
+                .fold(0.0, f64::max);
+            (e, b)
+        } else {
+            let nfft = cnt(fft_len(nx, nk).unwrap_or(1));
+            let b = 8.0 * (eps * nfft.log2().max(1.0) * l2(&p.x) * l2(&p.k) + tiny);
+            let e = got
+                .iter()
+                .zip(&p.o)
+                .map(|(a, c)| (a - c) * (a - c))
+                .sum::<f64>()
+                .sqrt();
+            (e, b)
+        };
+        assert!(
+            err <= bound,
+            "{} {:?} nx {nx} nk {nk}: err {err} bound {bound}",
+            p.function,
+            p.mode
+        );
+    }
+}
+
 fn u_check<T: Float + Sample<Real = T>>() {
     use ricemath_conv::uncertainty::{StdDevs, convolve_u, correlate_u, u_work_len};
     let eps = T::EPSILON.to_f64();
@@ -481,6 +710,144 @@ fn u_check<T: Float + Sample<Real = T>>() {
 }
 
 #[test]
+fn complex_fresh_points_match_the_oracle_f64() {
+    check_complex::<Complex<f64>>();
+}
+
+#[test]
+fn complex_fresh_points_match_the_oracle_f32() {
+    check_complex::<Complex<f32>>();
+}
+
+/// Deterministic pseudo-random reals (xorshift), exact in f32 (12 bits).
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> f64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        let m = i32::try_from(self.0 % 4097).unwrap_or(0) - 2048;
+        f64::from(m) / 2048.0
+    }
+    fn vec(&mut self, n: usize) -> Vec<f64> {
+        (0..n).map(|_| self.next()).collect()
+    }
+}
+
+fn conv(x: &[f64], k: &[f64]) -> Vec<f64> {
+    let mut out = vec![0.0f64; x.len() + k.len() - 1];
+    assert!(convolve(x, k, Mode::Full, &mut out).is_ok());
+    out
+}
+
+/// Spec-style tolerance: a few eps times the sum of the absolute terms.
+fn close(a: &[f64], b: &[f64], scale: f64) -> bool {
+    a.len() == b.len()
+        && a.iter()
+            .zip(b)
+            .all(|(p, q)| (p - q).abs() <= 64.0 * f64::EPSILON * scale)
+}
+
+#[test]
+fn d4_1_d4_3_d4_4_d4_6_properties_on_random_reals() {
+    let mut r = Rng(0x9E37_79B9_7F4A_7C15);
+    for (nx, nk, nh) in [
+        (1, 1, 1),
+        (2, 3, 4),
+        (9, 5, 7),
+        (31, 17, 3),
+        (64, 33, 20),
+        (100, 7, 50),
+    ] {
+        let (x, k, h) = (r.vec(nx), r.vec(nk), r.vec(nh));
+        let ax: f64 = x.iter().map(|v| v.abs()).sum();
+        let ak: f64 = k.iter().map(|v| v.abs()).sum();
+        let ah: f64 = h.iter().map(|v| v.abs()).sum();
+        // D4.1 commutativity
+        assert!(
+            close(&conv(&x, &k), &conv(&k, &x), ax * ak),
+            "D4.1 {nx} {nk}"
+        );
+        // D4.3 associativity
+        assert!(
+            close(
+                &conv(&conv(&x, &k), &h),
+                &conv(&x, &conv(&k, &h)),
+                ax * ak * ah
+            ),
+            "D4.3"
+        );
+        // D4.4 sum conservation
+        let s: f64 = conv(&x, &k).iter().sum();
+        let t = x.iter().sum::<f64>() * k.iter().sum::<f64>();
+        assert!(
+            (s - t).abs() <= 64.0 * f64::EPSILON * ax * ak,
+            "D4.4 {s} {t}"
+        );
+        // D4.6 autocorrelation: lag 0 is sum x^2 and the largest modulus
+        let mut out = vec![0.0f64; 2 * nx - 1];
+        assert!(correlate(&x, &x, Mode::Full, &mut out).is_ok());
+        let e: f64 = x.iter().map(|v| v * v).sum();
+        assert!(
+            (out[nx - 1] - e).abs() <= 64.0 * f64::EPSILON * e,
+            "D4.6 lag 0"
+        );
+        assert!(
+            out.iter()
+                .all(|v| v.abs() <= out[nx - 1] + 64.0 * f64::EPSILON * e),
+            "D4.6 max"
+        );
+    }
+}
+
+#[test]
+fn d4_9_wiener_round_trip_with_large_snr() {
+    let mut r = Rng(0xD1B5_4A32_D192_ED03);
+    for n in [8usize, 16, 64] {
+        let x = r.vec(n);
+        let mut k = vec![0.0f64; 3];
+        k[0] = 1.0;
+        k[1] = 0.25;
+        k[2] = -0.125;
+        // circular blur, exact enough: y = circular_convolve(x, k)
+        let mut y = vec![0.0f64; n];
+        assert!(circular_convolve(&x, &k, &mut y).is_ok());
+        let mut out = vec![0.0f64; n];
+        let mut sc = vec![Cf::new(0.0f64, 0.0); ricemath_conv::wiener_scratch_len(n).unwrap_or(0)];
+        assert_eq!(
+            ricemath_conv::wiener_deconvolve(&y, &k, 1e12, &mut out, &mut sc),
+            Ok(n)
+        );
+        let err = out
+            .iter()
+            .zip(&x)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f64::max);
+        assert!(err < 1e-6, "n {n} err {err}");
+    }
+}
+
+#[test]
+fn d4_13_conjugation_symmetry_for_complex_input() {
+    let mut r = Rng(0xA5A5_1234_5678_9ABC);
+    for (nx, nk) in [(1, 1), (5, 3), (20, 9), (33, 33)] {
+        let mk = |r: &mut Rng, n: usize| -> Vec<Cf<f64>> {
+            (0..n).map(|_| Cf::new(r.next(), r.next())).collect()
+        };
+        let (x, k) = (mk(&mut r, nx), mk(&mut r, nk));
+        let cx: Vec<Cf<f64>> = x.iter().map(|c| c.conj()).collect();
+        let ck: Vec<Cf<f64>> = k.iter().map(|c| c.conj()).collect();
+        let zero = Cf::new(0.0f64, 0.0);
+        let (mut a, mut b) = (vec![zero; nx + nk - 1], vec![zero; nx + nk - 1]);
+        assert!(convolve(&x, &k, Mode::Full, &mut a).is_ok());
+        assert!(convolve(&cx, &ck, Mode::Full, &mut b).is_ok());
+        for (p, q) in a.iter().zip(&b) {
+            assert_eq!(p.conj(), *q);
+        }
+    }
+}
+
+#[test]
 fn d2_13_u_variants_equal_first_order_propagation_f64() {
     u_check::<f64>();
 }
@@ -516,4 +883,114 @@ fn d2_12_peak_area_and_peak_area_u_match_the_trapezoid_oracle() {
             }
         }
     }
+}
+
+#[test]
+fn d2_3_correlate_is_convolve_with_reversed_conjugate_kernel_bit_for_bit() {
+    let mut r = Rng(0x0123_4567_89AB_CDEF);
+    for (nx, nk) in [(1, 1), (6, 4), (17, 9), (40, 40)] {
+        let mk = |r: &mut Rng, n: usize| -> Vec<Cf<f64>> {
+            (0..n).map(|_| Cf::new(r.next(), r.next())).collect()
+        };
+        let (x, k) = (mk(&mut r, nx), mk(&mut r, nk));
+        let rk: Vec<Cf<f64>> = k.iter().rev().map(|c| c.conj()).collect();
+        let zero = Cf::new(0.0f64, 0.0);
+        for mode in [Mode::Full, Mode::Same] {
+            let (mut a, mut b) = (vec![zero; nx + nk], vec![zero; nx + nk]);
+            assert_eq!(
+                correlate(&x, &k, mode, &mut a),
+                convolve(&x, &rk, mode, &mut b)
+            );
+            assert_eq!(a, b, "{mode:?} {nx} {nk}");
+        }
+    }
+}
+
+#[test]
+fn d2_4_d3_17_fft_methods_at_sizes_1_2_3_and_around_powers_of_two() {
+    let mut r = Rng(0xFEED_FACE_CAFE_BEEF);
+    for n in [1usize, 2, 3, 31, 32, 33, 1000] {
+        let (x, k) = (r.vec(n), r.vec(n.min(5)));
+        let want = conv(&x, &k);
+        let ax: f64 = x.iter().map(|v| v.abs()).sum();
+        let ak: f64 = k.iter().map(|v| v.abs()).sum();
+        let nfft = cnt(fft_len(n, k.len()).unwrap_or(1));
+        let bound = 16.0 * nfft.log2().max(1.0) * f64::EPSILON * ax * ak;
+        let mut sc = vec![
+            Cf::new(0.0f64, 0.0);
+            fft_scratch_len(n, k.len())
+                .unwrap_or(0)
+                .max(oa_scratch_len(n, k.len()).unwrap_or(0))
+        ];
+        for f in 0..4 {
+            let mut out = vec![0.0f64; want.len()];
+            let m = match f {
+                0 => fftconvolve(&x, &k, Mode::Full, &mut out, &mut sc),
+                1 => oaconvolve(&x, &k, Mode::Full, &mut out, &mut sc),
+                2 => fftcorrelate(
+                    &x,
+                    &k.iter().rev().copied().collect::<Vec<_>>(),
+                    Mode::Full,
+                    &mut out,
+                    &mut sc,
+                ),
+                _ => oacorrelate(
+                    &x,
+                    &k.iter().rev().copied().collect::<Vec<_>>(),
+                    Mode::Full,
+                    &mut out,
+                    &mut sc,
+                ),
+            };
+            assert_eq!(m, Ok(want.len()));
+            let e = out
+                .iter()
+                .zip(&want)
+                .map(|(a, b)| (a - b).abs())
+                .fold(0.0, f64::max);
+            assert!(e <= bound, "n {n} f {f}: {e} > {bound}");
+        }
+    }
+}
+
+#[test]
+fn d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic() {
+    for complex in [false, true] {
+        let mut nx = 1usize;
+        while nx <= 3000 {
+            for nk in [
+                1usize, 2, 3, 7, 8, 15, 16, 17, 31, 32, 33, 64, 100, 255, 256, 257, 1000,
+            ] {
+                let got = choose_method(nx, nk, complex, true);
+                let mut best = (Method::Direct, method_cost(Method::Direct, nx, nk, complex));
+                for m in [Method::Fft, Method::OverlapAdd] {
+                    if let (Ok(c), Ok(b)) = (method_cost(m, nx, nk, complex), best.1) {
+                        if c < b {
+                            best = (m, Ok(c));
+                        }
+                    }
+                }
+                assert_eq!(got, Ok(best.0), "nx {nx} nk {nk} complex {complex}");
+                assert_eq!(got, choose_method(nx, nk, complex, true));
+            }
+            nx = nx * 2 + 1;
+        }
+    }
+    // closed forms of PLAN.md G8: direct 2 or 8 per product
+    assert_eq!(method_cost(Method::Direct, 7, 11, false), Ok(2 * 7 * 11));
+    assert_eq!(method_cost(Method::Direct, 7, 11, true), Ok(8 * 7 * 11));
+    // fft: 30 * (L/2) * log2 L + 6 L, L = fft_len
+    let l = fft_len(100, 20).unwrap_or(0);
+    assert_eq!(
+        method_cost(Method::Fft, 100, 20, false),
+        Ok(30 * (l / 2) * (l.trailing_zeros() as usize) + 6 * l)
+    );
+    assert!(matches!(
+        method_cost(Method::Direct, 0, 1, false),
+        Err(Error::InvalidInput { name: "nx", .. })
+    ));
+    assert!(matches!(
+        method_cost(Method::Direct, 1, 0, false),
+        Err(Error::InvalidInput { name: "nk", .. })
+    ));
 }
