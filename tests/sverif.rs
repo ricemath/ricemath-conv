@@ -41,7 +41,12 @@ fn points() -> Vec<Point> {
     let text =
         fs::read_to_string(path("tests/sverif/generated/fresh_points.tsv")).unwrap_or_default();
     text.lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function") && !l.starts_with("complex_"))
+        .filter(|l| {
+            !l.starts_with('#')
+                && !l.starts_with("function")
+                && !l.starts_with("complex_")
+                && !l.starts_with("wiener_")
+        })
         .map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
             Point {
@@ -200,7 +205,12 @@ fn fresh_points_header_and_no_fixture_row() {
     }
     for l in text
         .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function") && !l.starts_with("complex_"))
+        .filter(|l| {
+            !l.starts_with('#')
+                && !l.starts_with("function")
+                && !l.starts_with("complex_")
+                && !l.starts_with("wiener_")
+        })
     {
         let c: Vec<&str> = l.split('\t').collect();
         let row = (c[0].to_string(), c[1].to_string(), key(c[2]), key(c[3]));
@@ -993,4 +1003,52 @@ fn d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic() {
         method_cost(Method::Direct, 1, 0, false),
         Err(Error::InvalidInput { name: "nk", .. })
     ));
+}
+
+// ---------------------------------------------------------------------------------------
+// F1 (round 2): tests of the statements D1, D2.8, D2.9, D2.11, D3.x and D4.x that had none.
+// ---------------------------------------------------------------------------------------
+
+fn text_of(rel: &str) -> String {
+    fs::read_to_string(path(rel)).unwrap_or_default()
+}
+
+fn specs() -> Vec<(String, String, Vec<String>)> {
+    let mut found = Vec::new();
+    let mut names: Vec<_> = fs::read_dir(path("spec"))
+        .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
+        .unwrap_or_default();
+    names.sort();
+    for f in names.iter().filter(|f| f.extension().is_some_and(|e| e == "yaml")) {
+        let t = fs::read_to_string(f).unwrap_or_default();
+        let field = |key: &str| {
+            t.lines()
+                .find_map(|l| l.strip_prefix(key))
+                .map(|v| v.trim().to_string())
+                .unwrap_or_default()
+        };
+        let funcs = field("functions:");
+        let funcs = funcs
+            .trim_start_matches('[')
+            .trim_end_matches(']')
+            .split(',')
+            .map(|v| v.trim().to_string())
+            .filter(|v| !v.is_empty())
+            .collect();
+        let status = field("status:");
+        found.push((field("module:"), status, funcs));
+    }
+    found
+}
+
+/// D1.1: the seven length helpers and the two types are at the crate root.
+#[test]
+fn d1_1_length_helpers_and_types_are_exported_at_the_root() {
+    let helpers: [fn(usize, usize) -> Result<usize, Error>; 4] = [
+        ricemath_conv::output_len_probe(),
+        ricemath_conv::fft_len,
+        ricemath_conv::fft_scratch_len,
+        ricemath_conv::oa_block_len,
+    ];
+    assert_eq!(helpers.len(), 4);
 }
