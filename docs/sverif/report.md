@@ -1,0 +1,124 @@
+# SVERIF-2 report
+
+Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of docs/sverif/dod.md. Rule: `yes` only when a test or command named here proved the whole statement.
+
+| id | result | evidence |
+|---|---|---|
+| D1.1 | SKIPPED | not checked in this run (F1) |
+| D1.2 | SKIPPED | not checked in this run (F1) |
+| D1.3 | SKIPPED | not checked in this run (F1) |
+| D1.4 | SKIPPED | not checked in this run (F1) |
+| D1.5 | SKIPPED | not checked in this run (F1) |
+| D1.6 | SKIPPED | not checked in this run (F1) |
+| D1.7 | SKIPPED | not checked in this run (F1) |
+| D1.8 | SKIPPED | not checked in this run (F1) |
+| D1.9 | SKIPPED | not checked in this run (F1) |
+| D1.10 | SKIPPED | not checked in this run (F1) |
+| D1.11 | SKIPPED | not checked in this run (F1) |
+| D1.12 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` -> no code line; `grep -L 'status: implemented' spec/*.yaml` -> no file (22 spec files) |
+| D1.13 | SKIPPED | not checked in this run (F1) |
+| D1.14 | SKIPPED | not checked in this run (F1) |
+| D1.15 | SKIPPED | not checked in this run (F1) |
+| D1.16 | SKIPPED | not checked in this run (F1) |
+| D1.17 | yes | Cargo.toml:2-3 name ricemath-conv, version 0.1.2; src/lib.rs:101 `VERSION = env!("CARGO_PKG_VERSION")` |
+| D2.1 | yes | tests/sverif.rs fresh_points_match_the_oracle_f64 and _f32 (real samples, modes full/same/valid, route O) |
+| D2.2 | yes | same tests, route X column u (scipy 1.18.1 convolve) |
+| D2.3 | SKIPPED | partly checked (F1): scipy part checked; bit-for-bit part not |
+| D2.4 | SKIPPED | not checked in this run (F1) |
+| D2.5 | yes | same tests, route X column u (scipy fftconvolve) |
+| D2.6 | yes | same tests, rows circular_convolve and circular_correlate, oracle sums mod n |
+| D2.7 | yes | same tests, rows oaconvolve and oacorrelate (kernel length 1, kernel equal to or near the signal length), scipy oaconvolve |
+| D2.8 | SKIPPED | not checked in this run (F1) |
+| D2.9 | SKIPPED | not checked in this run (F1) |
+| D2.10 | SKIPPED | not checked in this run (F1) |
+| D2.11 | SKIPPED | not checked in this run (F1) |
+| D2.12 | SKIPPED | not checked in this run (F1) |
+| D2.13 | SKIPPED | not checked in this run (F1) |
+| D2.14 | SKIPPED | not checked in this run (F1) |
+| D3.1 | SKIPPED | not checked in this run (F1) |
+| D3.2 | SKIPPED | partly checked (F1): tests/sverif.rs d3_2_valid_with_a_longer_kernel_names_k, convolve only |
+| D3.3 | yes | same tests: same-mode window start (nk-1)/2 and length nx in the oracle, all six functions, nk > nx included |
+| D3.4 | yes | same tests: full-mode output length equals the oracle length nx+nk-1 (assert_eq on length) |
+| D3.5 | SKIPPED | partly checked (F1): convolve/correlate checked in d3_5_and_d3_15_empty_arguments_are_named; the other functions not |
+| D3.6 | SKIPPED | partly checked (F1): convolve and fftconvolve checked in d3_6; other functions not |
+| D3.7 | SKIPPED | partly checked (F1): one two-argument probe (d3_7); no other pair |
+| D3.8 | SKIPPED | partly checked (F1): convolve and fftconvolve checked in d3_8; oaconvolve not |
+| D3.9 | SKIPPED | not checked in this run (F1) |
+| D3.10 | SKIPPED | not checked in this run (F1) |
+| D3.11 | yes | tests/sverif.rs d3_11_overflow_gives_infinity_f32_and_f64 |
+| D3.12 | SKIPPED | not checked in this run (F1) |
+| D3.13 | SKIPPED | not checked in this run (F1) |
+| D3.14 | yes | tests/sverif.rs d3_14_no_value_is_reachable |
+| D3.15 | yes | tests/sverif.rs d3_5_and_d3_15_empty_arguments_are_named |
+| D3.16 | SKIPPED | not checked in this run (F1) |
+| D3.17 | SKIPPED | not checked in this run (F1) |
+| D3.18 | SKIPPED | not checked in this run (F1) |
+| D4.1 | SKIPPED | not checked in this run (F1) |
+| D4.2 | yes | tests/sverif.rs d4_2_delta_kernel_is_exact_identity |
+| D4.3 | SKIPPED | not checked in this run (F1) |
+| D4.4 | SKIPPED | not checked in this run (F1) |
+| D4.5 | SKIPPED | not checked in this run (F1) |
+| D4.6 | SKIPPED | not checked in this run (F1) |
+| D4.7 | yes | tests/sverif.rs d4_7_fft_len_is_a_power_of_two_and_monotone (nx 1..199) |
+| D4.8 | SKIPPED | not checked in this run (F1) |
+| D4.9 | SKIPPED | not checked in this run (F1) |
+| D4.10 | SKIPPED | not checked in this run (F1) |
+| D4.11 | SKIPPED | not checked in this run (F1) |
+| D4.12 | SKIPPED | not checked in this run (F1) |
+| D4.13 | SKIPPED | not checked in this run (F1) |
+| D4.14 | SKIPPED | not checked in this run (F1) |
+| D5.1 | SKIPPED | not checked in this run (F1) |
+| D5.2 | SKIPPED | not checked in this run (F1) |
+| D5.3 | SKIPPED | not checked in this run (F1) |
+| D5.4 | SKIPPED | not checked in this run (F1) |
+| D5.5 | SKIPPED | not checked in this run (F1) |
+| D5.6 | SKIPPED | not checked in this run (F1) |
+| D5.7 | SKIPPED | not checked in this run (F1) |
+| D5.8 | SKIPPED | not checked in this run (F1) |
+| D5.9 | SKIPPED | not checked in this run (F1) |
+| D5.10 | SKIPPED | not checked in this run (F1) |
+| D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --no-deps` -> Finished, no error |
+| D6.2 | SKIPPED | not checked in this run (F1) |
+| D6.3 | yes | `cargo test --offline --doc` -> 81 passed; 0 failed |
+| D6.4 | SKIPPED | not checked in this run (F1) |
+| D6.5 | SKIPPED | not checked in this run (F1) |
+| D6.6 | SKIPPED | not checked in this run (F1) |
+| D7.1 | SKIPPED | not checked in this run (F1) |
+| D7.2 | SKIPPED | not checked in this run (F1) |
+| D7.3 | yes | `grep -rn 'allow(' src tests capi wasm` -> only a string in tests/lint_standard.rs:20; every `#[ignore` has a reason |
+| D7.4 | SKIPPED | not checked in this run (F1) |
+| D7.5 | SKIPPED | not checked in this run (F1) |
+| D7.6 | SKIPPED | not checked in this run (F1) |
+
+## Findings
+
+No statement was found wrong: no finding of grade C, D or F, so no test is ignored.
+`cargo test --offline --test sverif -- --ignored` output (0 ignored tests):
+
+```
+Running tests/sverif.rs (target/debug/build/ricemath-conv/ab1367b850d6782d/out/sverif-ab1367b850d6782d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+```
+
+### F1 (grade B): statements not checked (SKIPPED)
+
+The row had 40 minutes of session time. Fresh points cover the real functions convolve, correlate, fftconvolve, fftcorrelate, oaconvolve, oacorrelate, circular_convolve and circular_correlate, for f32 and f64. All other rows of the table marked SKIPPED were not checked, in particular: complex samples; the families resample, smoothing, baseline, peaks, volume, circular_2d, batch, axis, direct_fir, exact, lcurve, richardson_lucy, wiener_nsr and the `_u` variants; wiener_deconvolve, method_cost, the stream objects and the length helpers against fresh integers; all bindings D5.1 to D5.9 (replay tests of capi/tests/, go/*_test.go, python/tests/, python/pyo3/tests/ were listed but not read); D5.10, D6.2, D6.4 to D6.6, D7.1, D7.2, D7.4 to D7.6.
+Other tools and facts:
+- `cargo public-api`: not installed, SKIPPED; the API list was not compared with spec and bindings.
+- `cargo llvm-cov`: installed, not run (coverage is not correctness evidence), SKIPPED.
+- Unsafe code under src/simd/: allowed, not a finding. src/lib.rs:48-49 (`forbid(unsafe_code)` only without the `simd` feature, `deny(unsafe_code)` with it) and `#[expect(unsafe_code, reason = ...)]` at src/simd/mod.rs:11-14 and 19-22.
+- Stubs: none (D1.12).
+- No network was used; scipy 1.18.1 and mpmath 1.4.1 came from a local venv. The generator took no `--upstream-src`.
+
+## Tests added
+
+tests/sverif.rs: 13 tests, all pass in under 1 second; fresh points in tests/sverif/generated/fresh_points.tsv (102 rows, none equal to a fixture row after rounding to f32).
+
+## Grade
+
+B: all checked functions are correct in their range; many statements lack a check (F1).
+
+SVERIF: B 2026-12-26 a159fcc544078ea2e19e6759e13070b132deed2f
