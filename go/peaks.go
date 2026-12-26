@@ -446,8 +446,8 @@ func PeakResolution[T Float](a, b *Peak[T]) (T, error) {
 
 // PeakResolutionU is PeakResolution with its standard uncertainty from the position and width errors of both peaks.
 func PeakResolutionU[T Float](a, b *Peak[T], stdPosition, stdWidth [2]T) (value, std T, err error) {
-	if err = pkCheckPair(a, b); err != nil {
-		return 0, 0, err
+	if e := pkCheckPair(a, b); e != nil {
+		return 0, 0, e
 	}
 	for k, s := range [2][2]T{stdPosition, stdWidth} {
 		for _, v := range s {

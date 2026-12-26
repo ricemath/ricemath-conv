@@ -87,19 +87,19 @@ func TikhonovGcvU[T Float](y, k []Real[T], lambda T, stdDev, work []Real[T], scr
 		return 0, 0, err
 	}
 	n := len(y)
-	if err = checkSd("std_dev", stdDev, n); err != nil {
-		return 0, 0, err
+	if e := checkSd("std_dev", stdDev, n); e != nil {
+		return 0, 0, e
 	}
-	if err = atLeast("work", len(work), 2*n); err != nil {
-		return 0, 0, err
+	if e := atLeast("work", len(work), 2*n); e != nil {
+		return 0, 0, e
 	}
 	a, b, w, err := splitScratch(scratch, n)
 	if err != nil {
 		return 0, 0, err
 	}
 	load[T](b, k, false)
-	if err = fft(b, w, false); err != nil {
-		return 0, 0, err
+	if e := fft(b, w, false); e != nil {
+		return 0, 0, e
 	}
 	var tr T
 	for i, q := range b {
@@ -108,8 +108,8 @@ func TikhonovGcvU[T Float](y, k []Real[T], lambda T, stdDev, work []Real[T], scr
 		tr += r
 		a[i] = NewComplex(T(r*r), T(0))
 	}
-	if err = fft(a, w, true); err != nil {
-		return 0, 0, err
+	if e := fft(a, w, true); e != nil {
+		return 0, 0, e
 	}
 	inv := fromF64[T](1 / indexF64(n))
 	m, g := work[:n], work[n:2*n]
