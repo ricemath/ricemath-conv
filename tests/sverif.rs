@@ -1189,7 +1189,7 @@ fn d7_6_every_test_file_named_in_a_spec_validation_field_exists() {
         for line in text.lines() {
             let t = line.trim();
             if let Some(rest) = t.strip_prefix("test:") {
-                let name = rest.trim().trim_matches('"');
+                let name = rest.trim().trim_matches('\u{22}');
                 if name.starts_with("tests/")
                     && std::path::Path::new(name)
                         .extension()
@@ -2109,4 +2109,229 @@ fn d4_12_peak_area_of_a_constant_and_resolution_symmetry() {
         assert_eq!(p, q);
         assert!(p.is_ok());
     }
+}
+
+/// Text of every spec file, with the spec name.
+fn spec_texts() -> Vec<(String, String)> {
+    let mut all = Vec::new();
+    for entry in fs::read_dir("spec").expect("spec folder") {
+        let path = entry.expect("entry").path();
+        if path.extension().and_then(|e| e.to_str()) == Some("yaml") {
+            let text = fs::read_to_string(&path).expect("spec text");
+            let name = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("")
+                .to_string();
+            all.push((name, text));
+        }
+    }
+    all.sort();
+    all
+}
+
+/// Numbers written like `1e-13` in `text`.
+fn sci_numbers(text: &str) -> Vec<f64> {
+    let mut found = Vec::new();
+    for word in text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '.')) {
+        if word.contains("e-") {
+            if let Ok(v) = word.parse::<f64>() {
+                found.push(v);
+            }
+        }
+    }
+    found
+}
+
+/// D7.2: for each spec that states a `tolerance`, the test file of that spec states no
+/// `agrees within` tolerance that is wider than the widest one of the spec.
+#[test]
+fn d7_2_no_stated_test_tolerance_is_wider_than_the_spec_tolerance() {
+    let mut compared = 0usize;
+    for (name, text) in spec_texts() {
+        let mut spec_max = 0.0f64;
+        for line in text.lines() {
+            let mut rest = line;
+            while let Some(at) = rest.find("tolerance ") {
+                rest = &rest[at + "tolerance ".len()..];
+                let head: Vec<&str> = rest
+                    .split_whitespace()
+                    .take_while(|w| w.contains("e-") || *w == "and" || *w == "to")
+                    .collect();
+                for v in sci_numbers(&head.join(" ")) {
+                    spec_max = spec_max.max(v);
+                }
+            }
+        }
+        if spec_max == 0.0 {
+            continue;
+        }
+        let test = fs::read_to_string(format!("tests/{name}.rs")).expect("test file of the spec");
+        for line in test.lines() {
+            let Some(at) = line
+                .find("agrees within ")
+                .or_else(|| line.find("agree within "))
+            else {
+                continue;
+            };
+            let word = line[at..]
+                .split_whitespace()
+                .nth(2)
+                .unwrap_or("")
+                .trim_end_matches(['.', ',']);
+            if let Ok(v) = word.parse::<f64>() {
+                assert!(
+                    v <= spec_max,
+                    "tests/{name}.rs states {v}, wider than the spec tolerance {spec_max}: {line}"
+                );
+                compared += 1;
+            }
+        }
+    }
+    assert!(compared >= 8, "only {compared} test tolerances compared");
+}
+
+/// D3.1: every spec has a `range_note` that names a valid range (a bound, a length rule or a
+/// finite or positive rule); all 22 specs are read.
+#[test]
+fn d3_1_every_range_note_names_a_valid_range() {
+    let marks = [
+        ">=",
+        "<=",
+        "at least",
+        "at most",
+        "not empty",
+        "nonempty",
+        "power of two",
+        "finite",
+        "positive",
+        "no longer",
+        "needs",
+        "valid",
+        "1..",
+        "0..",
+    ];
+    let specs = spec_texts();
+    assert_eq!(specs.len(), 22);
+    for (name, text) in &specs {
+        let note = text
+            .lines()
+            .find_map(|l| l.strip_prefix("range_note:"))
+            .unwrap_or_else(|| panic!("spec/{name}.yaml has no range_note"));
+        assert!(note.len() > 40, "spec/{name}.yaml range_note is too short");
+        assert!(
+            marks.iter().any(|m| note.contains(m)),
+            "spec/{name}.yaml range_note names no valid range: {note}"
+        );
+    }
+}
+
+/// D3.2: `valid` with a kernel longer than the signal: `InvalidInput` named `k` for every
+/// linear function, and the `range_note` of `spec/direct.yaml` says "no swap".
+#[test]
+fn d3_2_valid_with_a_longer_kernel_names_k_for_every_linear_function() {
+    let x = [1.0f64, 2.0];
+    let k = [1.0f64, 2.0, 3.0];
+    let mut out = [0.0f64; 8];
+    let mut scratch = [Complex::new(0.0f64, 0.0); 64];
+    let results = [
+        convolve(&x, &k, Mode::Valid, &mut out),
+        correlate(&x, &k, Mode::Valid, &mut out),
+        fftconvolve(&x, &k, Mode::Valid, &mut out, &mut scratch),
+        fftcorrelate(&x, &k, Mode::Valid, &mut out, &mut scratch),
+        oaconvolve(&x, &k, Mode::Valid, &mut out, &mut scratch),
+        oacorrelate(&x, &k, Mode::Valid, &mut out, &mut scratch),
+        convolve_auto(&x, &k, Mode::Valid, &mut out, &mut scratch),
+        correlate_auto(&x, &k, Mode::Valid, &mut out, &mut scratch),
+    ];
+    for (i, r) in results.iter().enumerate() {
+        assert!(
+            matches!(r, Err(Error::InvalidInput { name: "k", .. })),
+            "function {i}: {r:?}"
+        );
+    }
+    let direct = fs::read_to_string("spec/direct.yaml").expect("direct spec");
+    assert!(direct.contains("InvalidInput k, no swap"));
+}
+
+/// D6.4: each citation of each spec has `source`, `locator` and `read`; `read: none` goes with
+/// locator `missing`, and any other `read` goes with a locator that is not `missing`.
+#[test]
+fn d6_4_every_spec_citation_has_source_locator_and_read() {
+    let mut citations = 0usize;
+    for (name, text) in spec_texts() {
+        let mut in_block = false;
+        let mut cur: Vec<(String, String)> = Vec::new();
+        let mut blocks: Vec<Vec<(String, String)>> = Vec::new();
+        for line in text.lines() {
+            if line.starts_with("citations:") {
+                in_block = true;
+                continue;
+            }
+            if in_block && !line.starts_with(' ') {
+                in_block = false;
+            }
+            if !in_block {
+                continue;
+            }
+            if line.trim_start().starts_with("- source:") && !cur.is_empty() {
+                blocks.push(core::mem::take(&mut cur));
+            }
+            let t = line.trim_start().trim_start_matches("- ");
+            for key in ["source", "locator", "read"] {
+                if let Some(v) = t.strip_prefix(&format!("{key}:")) {
+                    cur.push((key.to_string(), v.trim().trim_matches('\u{22}').to_string()));
+                }
+            }
+        }
+        if !cur.is_empty() {
+            blocks.push(cur);
+        }
+        for block in blocks {
+            let get = |key: &str| {
+                block
+                    .iter()
+                    .find(|(k, _)| k == key)
+                    .map(|(_, v)| v.clone())
+                    .unwrap_or_default()
+            };
+            let (source, locator, read) = (get("source"), get("locator"), get("read"));
+            assert!(
+                !source.is_empty(),
+                "spec/{name}.yaml: citation without source"
+            );
+            assert!(
+                !locator.is_empty(),
+                "spec/{name}.yaml: citation without locator"
+            );
+            assert!(!read.is_empty(), "spec/{name}.yaml: citation without read");
+            if read == "none" {
+                assert_eq!(locator, "missing", "spec/{name}.yaml: {source}");
+            } else {
+                assert_ne!(locator, "missing", "spec/{name}.yaml: {source}");
+            }
+            citations += 1;
+        }
+    }
+    assert!(citations >= 40, "only {citations} citations found");
+}
+
+/// D6.5 (part): the Python README names every function of every spec. The root README and the
+/// Go README do not (39 and 55 names missing), so those parts stay SKIPPED in the report.
+#[test]
+fn d6_5_python_readme_names_every_spec_function() {
+    let readme = fs::read_to_string("python/README.md").expect("python README");
+    let mut count = 0usize;
+    for (name, text) in spec_texts() {
+        let line = text
+            .lines()
+            .find_map(|l| l.strip_prefix("functions:"))
+            .unwrap_or_else(|| panic!("spec/{name}.yaml has no functions"));
+        for f in line.trim().trim_matches(['[', ']']).split(',') {
+            let f = f.trim();
+            assert!(readme.contains(f), "python/README.md misses {f}");
+            count += 1;
+        }
+    }
+    assert!(count > 70, "only {count} names");
 }

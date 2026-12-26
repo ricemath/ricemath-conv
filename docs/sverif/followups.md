@@ -26,3 +26,5 @@ CRITERIA:
 1. Given spec/*.yaml, when the tolerance test runs, then each test tolerance is not looser than the spec tolerance (D7.2).
 2. Given docs and spec, when the doc test runs, then D6.2, D6.4 and D6.5 pass or are marked SKIPPED with the reason.
 3. Given the range_note of every spec, when the test runs, then each names the valid range (D3.1, D3.2).
+
+R3-3 result: D3.1, D3.2, D6.4 and D7.2 closed with tests in tests/sverif.rs. Still SKIPPED with the reason in the report: D1.13 (names in neither PLAN.md nor spec), D6.2 (prose rule), D6.5 (README.md lacks 39 and go/README.md lacks 55 names), D7.1 (regeneration), D7.4 (read of the test list per family).
