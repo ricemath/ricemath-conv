@@ -555,6 +555,71 @@ def _batch_axis_rows(rnd: random.Random) -> list:
     return rows
 
 
+def _fir_zero_pad(x: list, taps: list, sd: list) -> tuple:
+    """y[n] = sum_t taps[t] x[n + t - r] with zeros outside; value and first-order std."""
+    mp = mpmath
+    r = len(taps) // 2
+    val, std = [], []
+    for n in range(len(x)):
+        acc, var = mp.mpf(0), mp.mpf(0)
+        for t, w in enumerate(taps):
+            i = n + t - r
+            if 0 <= i < len(x):
+                acc += w * mp.mpf(x[i])
+                var += (w * mp.mpf(sd[i])) ** 2
+        val.append(acc)
+        std.append(mp.sqrt(var))
+    return val, std
+
+
+def _gauss_rows(rnd: random.Random) -> list:
+    """gaussian_filter_1d and _u rows, zero padding; sx holds [sigma, order, truncate]."""
+    mp = mpmath
+    rows = []
+    for fn in ("gaussian_filter_1d", "gaussian_filter_1d_u"):
+        for n, sigma, order, trunc in ((9, 1.0, 0, 2.0), (12, 1.5, 1, 3.0), (7, 0.5, 2, 4.0), (20, 2.0, 0, 3.0)):
+            x = _fresh(rnd, n, -2, 2)
+            sd = _fresh(rnd, n, 0.01, 0.5)
+            r = int(mp.ceil(mp.mpf(trunc) * sigma))
+            s = mp.mpf(sigma)
+            g = [mp.exp(-mp.mpf(i * i) / (2 * s * s)) for i in range(-r, r + 1)]
+            total = sum(g)
+            taps = []
+            for idx, i in enumerate(range(-r, r + 1)):
+                m = {0: mp.mpf(1), 1: -i / (s * s), 2: i * i / s**4 - 1 / (s * s)}[order]
+                taps.append(m * g[idx] / total)
+            # y[n] = sum_t taps[t] x[n - (t - r)]: reverse the taps for the helper (x[n + t' - r]).
+            val, std = _fir_zero_pad(x, taps[::-1], sd)
+            u = fn.endswith("_u")
+            rows.append((fn, x, [], [sigma, order, trunc], sd if u else [], val, std if u else []))
+    return rows
+
+
+def _savgol_taps(window: int, degree: int) -> list:
+    """Savitzky-Golay smoothing taps (deriv 0): first row of the least-squares pseudo-inverse."""
+    mp = mpmath
+    m = window // 2
+    a = mp.matrix(window, degree + 1)
+    for row, j in enumerate(range(-m, m + 1)):
+        for q in range(degree + 1):
+            a[row, q] = mp.mpf(j) ** q
+    e = (a.T * a) ** -1 * a.T
+    return [e[0, row] for row in range(window)]
+
+
+def _savgol_rows(rnd: random.Random) -> list:
+    """savgol_filter and _u rows, zero padding; sx holds [window, degree]."""
+    rows = []
+    for fn in ("savgol_filter", "savgol_filter_u"):
+        for n, window, degree in ((9, 5, 2), (12, 7, 3), (6, 3, 1), (15, 9, 4)):
+            x = _fresh(rnd, n, -2, 2)
+            sd = _fresh(rnd, n, 0.01, 0.5)
+            val, std = _fir_zero_pad(x, _savgol_taps(window, degree), sd)
+            u = fn.endswith("_u")
+            rows.append((fn, x, [], [window, degree], sd if u else [], val, std if u else []))
+    return rows
+
+
 def draw_families() -> list:
     """Rows for exact, convolve_u, correlate_u, peak_area and peak_area_u (full range).
 
@@ -596,6 +661,8 @@ def draw_families() -> list:
         )
     rows.extend(_vol_rows(rnd))
     rows.extend(_batch_axis_rows(rnd))
+    rows.extend(_gauss_rows(rnd))
+    rows.extend(_savgol_rows(rnd))
     return rows
 
 
