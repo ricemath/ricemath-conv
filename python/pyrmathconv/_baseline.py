@@ -301,18 +301,22 @@ def peak_area_baseline_impl(
     return _area("peak_area_baseline", (x, y), lo, hi, single=single)[0]
 
 
+def _area_pair(name: str, a: Args, *, single: bool) -> tuple[float, float]:
+    """Area and its standard uncertainty for the C function `name`."""
+    v = _area(name, (a.x, a.y, a.std_y), a.lo, a.hi, single=single)
+    return v[0], v[1]
+
+
 @packed("x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float")
 def peak_area_u_impl(a: Args, *, single: bool) -> tuple[float, float]:
     """Area and its standard uncertainty."""
-    v = _area("peak_area_u", (a.x, a.y, a.std_y), a.lo, a.hi, single=single)
-    return v[0], v[1]
+    return _area_pair("peak_area_u", a, single=single)
 
 
 @packed("x: Sequence[float], y: Sequence[float], std_y: Sequence[float], lo: float, hi: float")
 def peak_area_baseline_u_impl(a: Args, *, single: bool) -> tuple[float, float]:
     """Baseline area and its standard uncertainty."""
-    v = _area("peak_area_baseline_u", (a.x, a.y, a.std_y), a.lo, a.hi, single=single)
-    return v[0], v[1]
+    return _area_pair("peak_area_baseline_u", a, single=single)
 
 
 def peak_resolution_impl(a: object, b: object, *, single: bool) -> float:
