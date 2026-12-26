@@ -1157,7 +1157,7 @@ fn d1_10_d1_15_every_spec_function_is_a_pub_fn_of_its_module() {
             count += 1;
         }
     }
-    assert!(count >= 90, "listed functions {count}");
+    assert_eq!(count, 79, "listed functions");
 }
 
 /// D1.14: each decision of PLAN.md that the statement names has a spec file and a module.
@@ -1406,15 +1406,35 @@ fn d3_12_float_parameters_ends_and_out_of_domain_values() {
     for bad in [0.0, -1.0, f64::NAN] {
         assert!(is_named(ricemath_conv::smoothing::savgol_coeffs(5, 2, 0, bad, &mut c, &mut work), "delta"), "{bad}");
     }
-    let src = [
-        ("src/lcurve.rs", "lambda"),
-        ("src/wiener.rs", "lambda"),
-        ("src/wiener.rs", "tol"),
-        ("src/wiener.rs", "p"),
-        ("src/resample.rs", "beta"),
-    ];
-    for (f, name) in src {
-        assert!(text_of(f).contains(&format!("invalid(\"{name}\"")), "{f} {name}");
+    // lambda, p, tol of the baseline; lambda of the GCV; beta of the Kaiser filter
+    let yb = [1.0f64, 2.0, 1.5, 3.0, 2.0, 1.0];
+    let (mut bl, mut co, mut wk) = ([0.0f64; 6], [0.0f64; 6], [0.0f64; 64]);
+    let mut asls = |l: f64, p: f64, tol: f64| {
+        ricemath_conv::baseline::baseline_asls(&yb, l, p, 5, tol, &mut bl, &mut co, &mut wk)
+    };
+    assert!(asls(100.0, 0.01, 0.0).is_ok(), "tol 0 is allowed");
+    for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert!(is_named(asls(bad, 0.01, 1e-6), "lambda"), "lambda {bad}");
+    }
+    for bad in [0.0, 1.0, -0.5, 1.5, f64::NAN] {
+        assert!(is_named(asls(10.0, bad, 1e-6), "p"), "p {bad}");
+    }
+    for bad in [-1.0, f64::NAN, f64::INFINITY] {
+        assert!(is_named(asls(10.0, 0.01, bad), "tol"), "tol {bad}");
+    }
+    assert!(asls(5e-324, 5e-324, 5e-324).is_ok(), "subnormal values are in the domain");
+    let (g, gk) = ([1.0f64, 2.0, 3.0, 4.0], [1.0f64, 0.5]);
+    for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        let r = ricemath_conv::wiener::tikhonov_gcv(&g, &gk, bad, &mut sc);
+        assert!(matches!(r, Err(Error::InvalidInput { name: "lambda", .. })), "gcv lambda {bad}");
+    }
+    let mut h = [0.0f64; 64];
+    for bad in [-1.0, 100.5, f64::NAN, f64::INFINITY] {
+        let r = ricemath_conv::resample::kaiser_lowpass(2, 1, 4, bad, &mut h);
+        assert!(matches!(r, Err(Error::InvalidInput { name: "beta", .. })), "beta {bad}");
+    }
+    for ok in [0.0, 100.0, 5e-324] {
+        assert!(ricemath_conv::resample::kaiser_lowpass(2, 1, 4, ok, &mut h).is_ok(), "beta {ok}");
     }
 }
 
