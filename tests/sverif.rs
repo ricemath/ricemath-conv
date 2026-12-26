@@ -95,15 +95,15 @@ fn bounds<T: Float>(p: &Point) -> Vec<f64> {
         // Each output is bounded by K (eps scale_i + tiny), scale_i the sum of |terms|.
         let sx: f64 = ax.iter().sum();
         let sk: f64 = ak.iter().sum();
-        let terms = p.k.len().min(p.x.len()) as f64;
+        let terms = cnt(p.k.len().min(p.x.len()));
         let kf = (2.0 * (terms + 2.0)).log2().ceil().exp2();
         (0..n)
             .map(|_| {
-                kf * (eps * sx.max(1e-300) * sk / p.k.len().max(1) as f64 * terms.max(1.0) + tiny)
+                kf * (eps * sx.max(1e-300) * sk / cnt(p.k.len().max(1)) * terms.max(1.0) + tiny)
             })
             .collect()
     } else {
-        let nfft = fft_len(p.x.len(), p.k.len()).unwrap_or(1) as f64;
+        let nfft = cnt(fft_len(p.x.len(), p.k.len()).unwrap_or(1));
         let l2 = |v: &[f64]| v.iter().map(|a| a * a).sum::<f64>().sqrt();
         let scale = nfft.log2().max(1.0) * l2(&p.x) * l2(&p.k);
         let b = 4.0 * (eps * scale + tiny);
@@ -136,8 +136,8 @@ fn check<T: Float + Sample<Real = T>>() {
                 p.mode,
                 p.x.len(),
                 p.k.len(),
-                err.iter().cloned().fold(0.0, f64::max),
-                b.iter().cloned().fold(0.0, f64::max)
+                err.iter().copied().fold(0.0, f64::max),
+                b.iter().copied().fold(0.0, f64::max)
             ));
         }
         if let Some(u) = &p.u {
@@ -205,8 +205,10 @@ fn fresh_points_header_and_no_fixture_row() {
         assert!(!fixed.contains(&row), "fixture row repeated: {}", c[0]);
         for t in [&row.2, &row.3] {
             assert!(
-                t.iter()
-                    .all(|b| (f64::from_bits(*b) as f32) as f64 == f64::from_bits(*b)),
+                t.iter().all(|b| {
+                    let v = f64::from_bits(*b);
+                    (f32::from_f64(v).to_f64() - v).abs() < f64::MIN_POSITIVE
+                }),
                 "not exact in f32"
             );
         }
@@ -217,7 +219,11 @@ fn key(field: &str) -> Vec<u64> {
     field
         .split(',')
         .filter(|v| *v != "empty")
-        .map(|v| (v.parse::<f64>().unwrap_or(f64::NAN) as f32 as f64).to_bits())
+        .map(|v| {
+            f32::from_f64(v.parse::<f64>().unwrap_or(f64::NAN))
+                .to_f64()
+                .to_bits()
+        })
         .collect()
 }
 
@@ -351,4 +357,8 @@ fn d4_2_delta_kernel_is_exact_identity() {
     let mut out = [0.0f64; 4];
     assert_eq!(convolve(&x, &[1.0], Mode::Full, &mut out), Ok(4));
     assert_eq!(out, x);
+}
+
+fn cnt(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap_or(u32::MAX))
 }
