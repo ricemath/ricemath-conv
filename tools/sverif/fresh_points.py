@@ -284,8 +284,9 @@ def _conv_u_row(rnd: random.Random, fn: str, nx: int, nk: int) -> tuple:
     k = [exact32(rnd.uniform(-1, 1)) for _ in range(nk)]
     sx = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(nx)]
     sk = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(nk)]
-    kk = k if fn == "convolve_u" else list(reversed(k))
-    ks = sk if fn == "convolve_u" else list(reversed(sk))
+    conv = "convolve" in fn
+    kk = k if conv else list(reversed(k))
+    ks = sk if conv else list(reversed(sk))
     val = [mp.mpf(0)] * (nx + nk - 1)
     var = [mp.mpf(0)] * (nx + nk - 1)
     for i in range(nx):
@@ -295,6 +296,27 @@ def _conv_u_row(rnd: random.Random, fn: str, nx: int, nk: int) -> tuple:
                 (mp.mpf(sx[i]) * kk[j]) ** 2
                 + (mp.mpf(x[i]) * ks[j]) ** 2
                 + (mp.mpf(sx[i]) * ks[j]) ** 2
+            )
+    return (fn, x, k, sx, sk, val, [mp.sqrt(v) for v in var])
+
+
+def _circ_u_row(rnd: random.Random, fn: str, n: int, nk: int) -> tuple:
+    """One circular_convolve_u or circular_correlate_u row (kernel no longer than the signal)."""
+    mp = mpmath
+    x = [exact32(rnd.uniform(-2, 2)) for _ in range(n)]
+    k = [exact32(rnd.uniform(-1, 1)) for _ in range(nk)]
+    sx = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(n)]
+    sk = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(nk)]
+    val = [mp.mpf(0)] * n
+    var = [mp.mpf(0)] * n
+    for m in range(n):
+        for j in range(nk):
+            i = (m - j) % n if fn == "circular_convolve_u" else (m + j) % n
+            val[m] += mp.mpf(x[i]) * k[j]
+            var[m] += (
+                (mp.mpf(sx[i]) * k[j]) ** 2
+                + (mp.mpf(x[i]) * sk[j]) ** 2
+                + (mp.mpf(sx[i]) * sk[j]) ** 2
             )
     return (fn, x, k, sx, sk, val, [mp.sqrt(v) for v in var])
 
@@ -327,6 +349,12 @@ def draw_families() -> list:
     rows = _exact_rows(rnd)
     for fn in ("convolve_u", "correlate_u"):
         rows.extend(_conv_u_row(rnd, fn, nx, nk) for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6)))
+    for fn in ("fftconvolve_u", "fftcorrelate_u", "oaconvolve_u", "oacorrelate_u"):
+        rows.extend(
+            _conv_u_row(rnd, fn, nx, nk) for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6), (40, 9))
+        )
+    for fn in ("circular_convolve_u", "circular_correlate_u"):
+        rows.extend(_circ_u_row(rnd, fn, n, nk) for n, nk in ((4, 2), (7, 7), (8, 3), (13, 5)))
     for n in (3, 6, 11):
         rows.extend(_peak_rows(rnd, n))
     return rows
