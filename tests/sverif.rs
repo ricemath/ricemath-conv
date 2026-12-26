@@ -1039,6 +1039,170 @@ fn d2_13_circular_2d_direct_fir_and_baseline_blank_u_match_oracle_f32() {
     more_families_check::<f32>();
 }
 
+fn conv_vec<T: Float>(v: &[String]) -> Vec<T> {
+    v.iter()
+        .map(|a| T::from_f64(a.parse::<f64>().unwrap_or(f64::NAN)))
+        .collect()
+}
+
+fn max_abs(o: &[String]) -> f64 {
+    o.iter()
+        .map(|v| v.parse::<f64>().unwrap_or(f64::NAN).abs())
+        .fold(0.0, f64::max)
+}
+
+fn near<T: Float>(got: T, want: &str, bound: f64, what: &str) {
+    let w: f64 = want.parse().unwrap_or(f64::NAN);
+    assert!(
+        (got.to_f64() - w).abs() <= bound,
+        "{what}: {} vs {w}",
+        got.to_f64()
+    );
+}
+
+/// Fresh-point checks of `upfirdn`, `resample_poly` and their `_u` forms (D2.12, D2.13).
+fn resample_check<T: Float + Sample<Real = T>>() {
+    use ricemath_conv::resample::{resample_poly, resample_poly_u, upfirdn, upfirdn_u};
+    let eps = T::EPSILON.to_f64();
+    let z = T::from_f64(0.0);
+    let dim = |v: f64| -> usize { format!("{v:.0}").parse().unwrap_or(0) };
+    for name in ["upfirdn", "upfirdn_u", "resample_poly", "resample_poly_u"] {
+        let rows = families(name);
+        assert_eq!(rows.len(), 4, "{name} rows");
+        for f in &rows {
+            let (x, h) = (conv_vec::<T>(&f.x), conv_vec::<T>(&f.k));
+            let (up, down) = (dim(f.sx[0]), dim(f.sx[1]));
+            let sd: Vec<T> = f.sk.iter().map(|&v| T::from_f64(v)).collect();
+            let n = f.o.len();
+            let (mut out, mut std) = (vec![z; n], vec![z; n]);
+            let got = match name {
+                "upfirdn" => upfirdn(&x, &h, up, down, &mut out),
+                "upfirdn_u" => upfirdn_u(&x, &h, up, down, &sd, &mut out, &mut std),
+                "resample_poly" => resample_poly(&x, up, down, &h, &mut out),
+                _ => resample_poly_u(&x, up, down, &h, &sd, &mut out, &mut std),
+            };
+            assert_eq!(got, Ok(n), "{name}");
+            let bound = 64.0 * eps * (max_abs(&f.o) + 1.0);
+            for i in 0..n {
+                near(out[i], &f.o[i], bound, name);
+                if name.ends_with("_u") {
+                    let sb = 64.0 * eps * (f.os.iter().fold(0.0_f64, |a, b| a.max(*b)) + 1.0);
+                    assert!((std[i].to_f64() - f.os[i]).abs() <= sb, "{name} std {i}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn d2_12_resample_upfirdn_and_poly_match_oracle_f64() {
+    resample_check::<f64>();
+}
+
+#[test]
+fn d2_12_resample_upfirdn_and_poly_match_oracle_f32() {
+    resample_check::<f32>();
+}
+
+/// Fresh-point checks of `convolve_3d` and `convolve_3d_u` (D2.12, D2.13).
+fn volume_check<T: Float + Sample<Real = T>>() {
+    use ricemath_conv::uncertainty::StdDevs;
+    use ricemath_conv::volume::{convolve_3d, convolve_3d_u, u3_work_len};
+    let eps = T::EPSILON.to_f64();
+    let z = T::from_f64(0.0);
+    let dim = |v: f64| -> usize { format!("{v:.0}").parse().unwrap_or(0) };
+    for name in ["convolve_3d", "convolve_3d_u"] {
+        let rows = families(name);
+        assert_eq!(rows.len(), 3, "{name} rows");
+        for f in &rows {
+            let (x, k) = (conv_vec::<T>(&f.x), conv_vec::<T>(&f.k));
+            let sh = [dim(f.sx[0]), dim(f.sx[1]), dim(f.sx[2])];
+            let ksh = [dim(f.sk[0]), dim(f.sk[1]), dim(f.sk[2])];
+            let n = f.o.len();
+            let (mut out, mut std) = (vec![z; n], vec![z; n]);
+            let bound = 64.0 * eps * (max_abs(&f.o) + 1.0);
+            if name == "convolve_3d" {
+                assert_eq!(convolve_3d(&x, sh, &k, ksh, Mode::Full, &mut out), Ok(n));
+            } else {
+                let sx: Vec<T> = f.sx[3..].iter().map(|&v| T::from_f64(v)).collect();
+                let sk: Vec<T> = f.sk[3..].iter().map(|&v| T::from_f64(v)).collect();
+                let sd = StdDevs {
+                    std_dev: &sx,
+                    std_dev_k: &sk,
+                };
+                let mut work = vec![z; u3_work_len(sh, ksh, Mode::Full).unwrap_or(0)];
+                let got = convolve_3d_u(&x, sh, &k, ksh, sd, Mode::Full, &mut out, &mut std, &mut work);
+                assert_eq!(got, Ok(n));
+            }
+            for i in 0..n {
+                near(out[i], &f.o[i], bound, name);
+                if name == "convolve_3d_u" {
+                    assert!((std[i].to_f64() - f.os[i]).abs() <= bound, "{name} std {i}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn d2_12_volume_convolve_3d_and_u_match_oracle_f64() {
+    volume_check::<f64>();
+}
+
+#[test]
+fn d2_12_volume_convolve_3d_and_u_match_oracle_f32() {
+    volume_check::<f32>();
+}
+
+/// Fresh-point checks of `convolve_batch` and `convolve_axis` (D2.12).
+fn batch_axis_check<T: Float + Sample<Real = T>>() {
+    use ricemath_conv::auto::{convolve_axis, convolve_batch};
+    let eps = T::EPSILON.to_f64();
+    let z = T::from_f64(0.0);
+    let dim = |v: f64| -> usize { format!("{v:.0}").parse().unwrap_or(0) };
+    let rows = families("convolve_batch");
+    assert_eq!(rows.len(), 3, "batch rows");
+    for f in &rows {
+        let (x, k) = (conv_vec::<T>(&f.x), conv_vec::<T>(&f.k));
+        let lens: Vec<usize> = f.sx.iter().map(|&v| dim(v)).collect();
+        let n = f.o.len();
+        let mut out = vec![z; n];
+        let mut sc = vec![Cf::new(z, z); 4096];
+        let got = convolve_batch(&x, &lens, &k, Mode::Full, &mut out, &mut sc);
+        assert_eq!(got, Ok(n));
+        let bound = 256.0 * eps * (max_abs(&f.o) + 1.0);
+        for i in 0..n {
+            near(out[i], &f.o[i], bound, "convolve_batch");
+        }
+    }
+    let rows = families("convolve_axis");
+    assert_eq!(rows.len(), 4, "axis rows");
+    for f in &rows {
+        let (x, k) = (conv_vec::<T>(&f.x), conv_vec::<T>(&f.k));
+        let (r, c, ax) = (dim(f.sx[0]), dim(f.sx[1]), dim(f.sx[2]));
+        let n = f.o.len();
+        let mut out = vec![z; n];
+        let mut sc = vec![Cf::new(z, z); 4096];
+        let mut lane = vec![z; 64];
+        let got = convolve_axis(&x, [r, c], ax, &k, Mode::Full, &mut out, &mut sc, &mut lane);
+        assert_eq!(got, Ok(n));
+        let bound = 256.0 * eps * (max_abs(&f.o) + 1.0);
+        for i in 0..n {
+            near(out[i], &f.o[i], bound, "convolve_axis");
+        }
+    }
+}
+
+#[test]
+fn d2_12_batch_and_axis_match_oracle_f64() {
+    batch_axis_check::<f64>();
+}
+
+#[test]
+fn d2_12_batch_and_axis_match_oracle_f32() {
+    batch_axis_check::<f32>();
+}
+
 #[test]
 fn d2_12_peak_area_and_peak_area_u_match_the_trapezoid_oracle() {
     use ricemath_conv::peaks::{peak_area, peak_area_u};
