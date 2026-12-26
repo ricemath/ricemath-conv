@@ -11,7 +11,9 @@ use ricemath_conv::circular::{circular_convolve, circular_correlate};
 use ricemath_conv::direct::{convolve, correlate};
 use ricemath_conv::fftconv::{fftconvolve, fftcorrelate};
 use ricemath_conv::overlap_add::{oaconvolve, oacorrelate};
-use ricemath_conv::{Complex, Error, Float, Mode, Sample, fft_len, fft_scratch_len, oa_scratch_len};
+use ricemath_conv::{
+    fft_len, fft_scratch_len, oa_scratch_len, Complex, Error, Float, Mode, Sample,
+};
 
 struct Point {
     function: String,
@@ -23,7 +25,10 @@ struct Point {
 }
 
 fn list(field: &str) -> Vec<f64> {
-    field.split(',').map(|v| v.parse::<f64>().unwrap_or(f64::NAN)).collect()
+    field
+        .split(',')
+        .map(|v| v.parse::<f64>().unwrap_or(f64::NAN))
+        .collect()
 }
 
 fn path(rel: &str) -> std::path::PathBuf {
@@ -31,7 +36,8 @@ fn path(rel: &str) -> std::path::PathBuf {
 }
 
 fn points() -> Vec<Point> {
-    let text = fs::read_to_string(path("tests/sverif/generated/fresh_points.tsv")).unwrap_or_default();
+    let text =
+        fs::read_to_string(path("tests/sverif/generated/fresh_points.tsv")).unwrap_or_default();
     text.lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
         .map(|l| {
@@ -59,7 +65,8 @@ fn run<S: Sample>(p: &Point) -> Result<Vec<f64>, Error> {
     let mut out = vec![S::ZERO; p.x.len() + p.k.len()];
     let mut scratch = vec![
         Complex::new(S::Real::from_f64(0.0), S::Real::from_f64(0.0));
-        fft_scratch_len(p.x.len(), p.k.len())?.max(oa_scratch_len(p.x.len(), p.k.len())?)
+        fft_scratch_len(p.x.len(), p.k.len())?
+            .max(oa_scratch_len(p.x.len(), p.k.len())?)
     ];
     let n = match p.function.as_str() {
         "convolve" => convolve(&x, &k, p.mode, &mut out),
@@ -71,7 +78,10 @@ fn run<S: Sample>(p: &Point) -> Result<Vec<f64>, Error> {
         "circular_convolve" => circular_convolve(&x, &k, &mut out),
         _ => circular_correlate(&x, &k, &mut out),
     }?;
-    Ok(out[..n].iter().map(|s| s.to_complex().re.to_f64()).collect())
+    Ok(out[..n]
+        .iter()
+        .map(|s| s.to_complex().re.to_f64())
+        .collect())
 }
 
 /// The error bound of the row: `(elementwise scales)` or one norm bound.
@@ -87,7 +97,11 @@ fn bounds<T: Float>(p: &Point) -> Vec<f64> {
         let sk: f64 = ak.iter().sum();
         let terms = p.k.len().min(p.x.len()) as f64;
         let kf = (2.0 * (terms + 2.0)).log2().ceil().exp2();
-        (0..n).map(|_| kf * (eps * sx.max(1e-300) * sk / p.k.len().max(1) as f64 * terms.max(1.0) + tiny)).collect()
+        (0..n)
+            .map(|_| {
+                kf * (eps * sx.max(1e-300) * sk / p.k.len().max(1) as f64 * terms.max(1.0) + tiny)
+            })
+            .collect()
     } else {
         let nfft = fft_len(p.x.len(), p.k.len()).unwrap_or(1) as f64;
         let l2 = |v: &[f64]| v.iter().map(|a| a * a).sum::<f64>().sqrt();
@@ -106,7 +120,9 @@ fn check<T: Float + Sample<Real = T>>() {
         assert_eq!(y.len(), p.o.len(), "{} length", p.function);
         let b = bounds::<T>(p);
         let norm = b.len() == 1;
-        let d = |a: &[f64], c: &[f64]| -> Vec<f64> { a.iter().zip(c).map(|(a, c)| (a - c).abs()).collect() };
+        let d = |a: &[f64], c: &[f64]| -> Vec<f64> {
+            a.iter().zip(c).map(|(a, c)| (a - c).abs()).collect()
+        };
         let err = d(&y, &p.o);
         let bad = if norm {
             err.iter().map(|e| e * e).sum::<f64>().sqrt() > b[0]
@@ -114,18 +130,33 @@ fn check<T: Float + Sample<Real = T>>() {
             err.iter().zip(&b).any(|(e, b)| e > b)
         };
         if bad {
-            failures.push(format!("{} {:?} nx {} nk {}: err {:?} bound {:?}", p.function, p.mode, p.x.len(), p.k.len(), err.iter().cloned().fold(0.0, f64::max), b.iter().cloned().fold(0.0, f64::max)));
+            failures.push(format!(
+                "{} {:?} nx {} nk {}: err {:?} bound {:?}",
+                p.function,
+                p.mode,
+                p.x.len(),
+                p.k.len(),
+                err.iter().cloned().fold(0.0, f64::max),
+                b.iter().cloned().fold(0.0, f64::max)
+            ));
         }
         if let Some(u) = &p.u {
             let eu = d(&y, u);
             let ou = d(u, &p.o);
             let bad_u = if norm {
-                eu.iter().map(|e| e * e).sum::<f64>().sqrt() > b[0] + ou.iter().map(|e| e * e).sum::<f64>().sqrt()
+                eu.iter().map(|e| e * e).sum::<f64>().sqrt()
+                    > b[0] + ou.iter().map(|e| e * e).sum::<f64>().sqrt()
             } else {
                 eu.iter().zip(&ou).zip(&b).any(|((e, o), b)| *e > b + o)
             };
             if bad_u {
-                failures.push(format!("{} {:?} nx {} nk {}: differs from upstream", p.function, p.mode, p.x.len(), p.k.len()));
+                failures.push(format!(
+                    "{} {:?} nx {} nk {}: differs from upstream",
+                    p.function,
+                    p.mode,
+                    p.x.len(),
+                    p.k.len()
+                ));
             }
         }
     }
@@ -144,32 +175,50 @@ fn fresh_points_match_the_oracle_f32() {
 
 #[test]
 fn fresh_points_header_and_no_fixture_row() {
-    let text = fs::read_to_string(path("tests/sverif/generated/fresh_points.tsv")).unwrap_or_default();
+    let text =
+        fs::read_to_string(path("tests/sverif/generated/fresh_points.tsv")).unwrap_or_default();
     let first = text.lines().next().unwrap_or("");
-    assert!(first.starts_with("# generator: tools/sverif/fresh_points.py 20"), "{first}");
+    assert!(
+        first.starts_with("# generator: tools/sverif/fresh_points.py 20"),
+        "{first}"
+    );
     assert!(first.contains(" mpmath 1."), "{first}");
     let mut fixed = std::collections::HashSet::new();
     for name in ["values.tsv", "values_f32.tsv"] {
         let t = fs::read_to_string(path(&format!("tests/fixtures/{name}"))).unwrap_or_default();
-        for l in t.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+        for l in t
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        {
             let c: Vec<&str> = l.split('\t').collect();
             if c.len() > 6 && c[2] == "r" {
                 fixed.insert((c[0].to_string(), c[3].to_string(), key(c[5]), key(c[6])));
             }
         }
     }
-    for l in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for l in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let c: Vec<&str> = l.split('\t').collect();
         let row = (c[0].to_string(), c[1].to_string(), key(c[2]), key(c[3]));
         assert!(!fixed.contains(&row), "fixture row repeated: {}", c[0]);
         for t in [&row.2, &row.3] {
-            assert!(t.iter().all(|b| (f64::from_bits(*b) as f32) as f64 == f64::from_bits(*b)), "not exact in f32");
+            assert!(
+                t.iter()
+                    .all(|b| (f64::from_bits(*b) as f32) as f64 == f64::from_bits(*b)),
+                "not exact in f32"
+            );
         }
     }
 }
 
 fn key(field: &str) -> Vec<u64> {
-    field.split(',').filter(|v| *v != "empty").map(|v| (v.parse::<f64>().unwrap_or(f64::NAN) as f32 as f64).to_bits()).collect()
+    field
+        .split(',')
+        .filter(|v| *v != "empty")
+        .map(|v| (v.parse::<f64>().unwrap_or(f64::NAN) as f32 as f64).to_bits())
+        .collect()
 }
 
 struct Conv;
@@ -194,41 +243,74 @@ fn shared_replay_helper_still_passes_for_convolve() {
 fn d3_2_valid_with_a_longer_kernel_names_k() {
     let mut out = [0.0f64; 8];
     let r = convolve(&[1.0, 2.0], &[1.0, 2.0, 3.0], Mode::Valid, &mut out);
-    assert!(matches!(r, Err(Error::InvalidInput { name: "k", .. })), "{r:?}");
+    assert!(
+        matches!(r, Err(Error::InvalidInput { name: "k", .. })),
+        "{r:?}"
+    );
 }
 
 #[test]
 fn d3_5_and_d3_15_empty_arguments_are_named() {
     let mut out = [0.0f64; 4];
-    assert!(matches!(convolve(&[], &[1.0], Mode::Full, &mut out), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(convolve(&[1.0], &[], Mode::Full, &mut out), Err(Error::InvalidInput { name: "k", .. })));
-    assert!(matches!(correlate(&[], &[1.0], Mode::Full, &mut out), Err(Error::InvalidInput { name: "x", .. })));
+    assert!(matches!(
+        convolve(&[], &[1.0], Mode::Full, &mut out),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        convolve(&[1.0], &[], Mode::Full, &mut out),
+        Err(Error::InvalidInput { name: "k", .. })
+    ));
+    assert!(matches!(
+        correlate(&[], &[1.0], Mode::Full, &mut out),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
 }
 
 #[test]
 fn d3_6_short_out_and_short_scratch_are_named() {
     let mut out = [0.0f64; 2];
-    assert!(matches!(convolve(&[1.0, 2.0], &[1.0, 2.0], Mode::Full, &mut out), Err(Error::InvalidInput { name: "out", .. })));
+    assert!(matches!(
+        convolve(&[1.0, 2.0], &[1.0, 2.0], Mode::Full, &mut out),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
     let mut out = [0.0f64; 4];
     let mut scratch = [Complex::new(0.0f64, 0.0); 1];
     let r = fftconvolve(&[1.0, 2.0], &[1.0, 2.0], Mode::Full, &mut out, &mut scratch);
-    assert!(matches!(r, Err(Error::InvalidInput { name: "scratch", .. })), "{r:?}");
+    assert!(
+        matches!(
+            r,
+            Err(Error::InvalidInput {
+                name: "scratch",
+                ..
+            })
+        ),
+        "{r:?}"
+    );
 }
 
 #[test]
 fn d3_7_first_bad_argument_in_signature_order() {
     let mut out = [0.0f64; 0];
     let r = convolve(&[], &[], Mode::Full, &mut out);
-    assert!(matches!(r, Err(Error::InvalidInput { name: "x", .. })), "{r:?}");
+    assert!(
+        matches!(r, Err(Error::InvalidInput { name: "x", .. })),
+        "{r:?}"
+    );
 }
 
 #[test]
 fn d3_11_overflow_gives_infinity_f32_and_f64() {
     let mut o64 = [0.0f64; 1];
-    assert_eq!(convolve(&[f64::MAX], &[f64::MAX], Mode::Full, &mut o64), Ok(1));
+    assert_eq!(
+        convolve(&[f64::MAX], &[f64::MAX], Mode::Full, &mut o64),
+        Ok(1)
+    );
     assert_eq!(o64[0], f64::INFINITY);
     let mut o32 = [0.0f32; 1];
-    assert_eq!(convolve(&[f32::MAX], &[f32::MAX], Mode::Full, &mut o32), Ok(1));
+    assert_eq!(
+        convolve(&[f32::MAX], &[f32::MAX], Mode::Full, &mut o32),
+        Ok(1)
+    );
     assert_eq!(o32[0], f32::INFINITY);
 }
 
@@ -256,7 +338,10 @@ fn d3_8_nan_stays_local_in_convolve_and_spreads_in_fft() {
     assert_eq!(convolve(&x, &k, Mode::Full, &mut out), Ok(9));
     assert!(out[0].is_finite() && out[8].is_finite() && out[2].is_nan());
     let mut scratch = vec![Complex::new(0.0f64, 0.0); fft_scratch_len(8, 2).unwrap_or(0)];
-    assert_eq!(fftconvolve(&x, &k, Mode::Full, &mut out, &mut scratch), Ok(9));
+    assert_eq!(
+        fftconvolve(&x, &k, Mode::Full, &mut out, &mut scratch),
+        Ok(9)
+    );
     assert!(out.iter().all(|v| v.is_nan()), "{out:?}");
 }
 
