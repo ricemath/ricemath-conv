@@ -710,3 +710,139 @@ conv_c_gaussian_filter_3d_f32 <- function(x, shape, sigma, order, truncate, edge
   result <- .Call(rmr_resample, 43L, list(x, shape, sigma, order, truncate, edge, cval, kernel, work, out))
   if (is.list(result) && !is.null(result$code)) checked(result) else result
 }
+conv_c_baseline_asls_work_len <- function(n) {
+  result <- .Call(rmr_resample, 44L, list(n))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_asls_work_len_f32 <- function(n) {
+  result <- .Call(rmr_resample, 45L, list(n))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_two_ranges <- function(x, y, left, right, baseline, corrected) {
+  result <- .Call(rmr_resample, 46L, list(x, y, left, right, baseline, corrected))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_two_ranges_f32 <- function(x, y, left, right, baseline, corrected) {
+  result <- .Call(rmr_resample, 47L, list(x, y, left, right, baseline, corrected))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_polynomial <- function(x, y, degree, clips, baseline, corrected) {
+  result <- .Call(rmr_resample, 48L, list(x, y, degree, clips, baseline, corrected))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_polynomial_f32 <- function(x, y, degree, clips, baseline, corrected) {
+  result <- .Call(rmr_resample, 49L, list(x, y, degree, clips, baseline, corrected))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_asls <- function(y, lambda, p, max_iter, tol, baseline, corrected, work) {
+  result <- .Call(rmr_resample, 50L, list(y, lambda, p, max_iter, tol, baseline, corrected, work))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_asls_f32 <- function(y, lambda, p, max_iter, tol, baseline, corrected, work) {
+  result <- .Call(rmr_resample, 51L, list(y, lambda, p, max_iter, tol, baseline, corrected, work))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_blank <- function(y, blank, scale, baseline, corrected) {
+  result <- .Call(rmr_resample, 52L, list(y, blank, scale, baseline, corrected))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_blank_f32 <- function(y, blank, scale, baseline, corrected) {
+  result <- .Call(rmr_resample, 53L, list(y, blank, scale, baseline, corrected))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_blank_u <- function(y, blank, scale, std_y, std_blank, baseline, corrected, out_std) {
+  result <- .Call(rmr_resample, 54L, list(y, blank, scale, std_y, std_blank, baseline, corrected, out_std))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_baseline_blank_u_f32 <- function(y, blank, scale, std_y, std_blank, baseline, corrected, out_std) {
+  result <- .Call(rmr_resample, 55L, list(y, blank, scale, std_y, std_blank, baseline, corrected, out_std))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_find_peaks_work_len <- function(n) {
+  result <- .Call(rmr_resample, 56L, list(n))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_find_peaks_work_len_f32 <- function(n) {
+  result <- .Call(rmr_resample, 57L, list(n))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_find_peaks <- function(x, y, limits, peaks, work) {
+  result <- .Call(rmr_resample, 58L, list(x, y, limits, peaks, work))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_find_peaks_f32 <- function(x, y, limits, peaks, work) {
+  result <- .Call(rmr_resample, 59L, list(x, y, limits, peaks, work))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_area <- function(x, y, lo, hi) {
+  result <- .Call(rmr_resample, 60L, list(x, y, lo, hi))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_area_f32 <- function(x, y, lo, hi) {
+  result <- .Call(rmr_resample, 61L, list(x, y, lo, hi))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_area_baseline <- function(x, y, lo, hi) {
+  result <- .Call(rmr_resample, 62L, list(x, y, lo, hi))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_area_baseline_f32 <- function(x, y, lo, hi) {
+  result <- .Call(rmr_resample, 63L, list(x, y, lo, hi))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_area_u <- function(x, y, std_y, lo, hi) {
+  result <- .Call(rmr_resample, 64L, list(x, y, std_y, lo, hi))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_area_u_f32 <- function(x, y, std_y, lo, hi) {
+  result <- .Call(rmr_resample, 65L, list(x, y, std_y, lo, hi))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_area_baseline_u <- function(x, y, std_y, lo, hi) {
+  result <- .Call(rmr_resample, 66L, list(x, y, std_y, lo, hi))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_area_baseline_u_f32 <- function(x, y, std_y, lo, hi) {
+  result <- .Call(rmr_resample, 67L, list(x, y, std_y, lo, hi))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_resolution <- function(a, b) {
+  result <- .Call(rmr_resample, 68L, list(a, b))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_resolution_f32 <- function(a, b) {
+  result <- .Call(rmr_resample, 69L, list(a, b))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_resolution_u <- function(a, b, std_position, std_width) {
+  result <- .Call(rmr_resample, 70L, list(a, b, std_position, std_width))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_resolution_u_f32 <- function(a, b, std_position, std_width) {
+  result <- .Call(rmr_resample, 71L, list(a, b, std_position, std_width))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_noise_std <- function(y) {
+  result <- .Call(rmr_resample, 72L, list(y))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_noise_std_f32 <- function(y) {
+  result <- .Call(rmr_resample, 73L, list(y))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_snr <- function(peak, noise) {
+  result <- .Call(rmr_resample, 74L, list(peak, noise))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_snr_f32 <- function(peak, noise) {
+  result <- .Call(rmr_resample, 75L, list(peak, noise))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_snr_u <- function(peak, noise, std_prominence, std_noise) {
+  result <- .Call(rmr_resample, 76L, list(peak, noise, std_prominence, std_noise))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
+conv_c_peak_snr_u_f32 <- function(peak, noise, std_prominence, std_noise) {
+  result <- .Call(rmr_resample, 77L, list(peak, noise, std_prominence, std_noise))
+  if (is.list(result) && !is.null(result$code)) checked(result) else result
+}
