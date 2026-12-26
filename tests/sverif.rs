@@ -1041,14 +1041,534 @@ fn specs() -> Vec<(String, String, Vec<String>)> {
     found
 }
 
-/// D1.1: the seven length helpers and the two types are at the crate root.
+/// D1.1: the seven length helpers and the types `Mode`, `Method` are at the crate root.
 #[test]
 fn d1_1_length_helpers_and_types_are_exported_at_the_root() {
-    let helpers: [fn(usize, usize) -> Result<usize, Error>; 4] = [
-        ricemath_conv::output_len_probe(),
-        ricemath_conv::fft_len,
-        ricemath_conv::fft_scratch_len,
+    let two: [fn(usize, usize) -> Result<usize, Error>; 4] = [
+        fft_len,
+        fft_scratch_len,
         ricemath_conv::oa_block_len,
+        oa_scratch_len,
     ];
-    assert_eq!(helpers.len(), 4);
+    let one: [fn(usize) -> Result<usize, Error>; 1] = [ricemath_conv::wiener_scratch_len];
+    let out: fn(usize, usize, Mode) -> Result<usize, Error> = ricemath_conv::output_len;
+    let st: fn(usize, usize) -> Result<usize, Error> = ricemath_conv::stream_scratch_len;
+    assert_eq!(two.len() + one.len(), 5);
+    assert_eq!(out(5, 3, Mode::Full), Ok(7));
+    assert_eq!(st(3, 6), Ok(2 * 8 + 4));
+    assert_ne!(Method::Direct, Method::Fft);
+    let lib = text_of("src/lib.rs");
+    assert!(lib.contains("pub use mode::{"), "no mode re-export");
+    assert!(lib.contains("pub use mode::{\n    fft_len"), "list of helpers");
+    for name in [
+        "output_len",
+        "fft_len",
+        "fft_scratch_len",
+        "oa_block_len",
+        "oa_scratch_len",
+        "stream_scratch_len",
+        "wiener_scratch_len",
+    ] {
+        assert!(lib.contains(name), "{name}");
+    }
+}
+
+/// One call of every function of D1.2 to D1.9 for sample type `S` (compile and run probe).
+fn probe_all<S: Sample>() {
+    let x = real::<S>(&[1.0, 2.0, 3.0, 4.0]);
+    let k = real::<S>(&[0.5, 0.25]);
+    let mut out = vec![S::ZERO; 8];
+    let mut sc = vec![
+        Complex::new(S::Real::from_f64(0.0), S::Real::from_f64(0.0));
+        64
+    ];
+    assert_eq!(convolve(&x, &k, Mode::Full, &mut out), Ok(5));
+    assert_eq!(correlate(&x, &k, Mode::Full, &mut out), Ok(5));
+    assert_eq!(fftconvolve(&x, &k, Mode::Full, &mut out, &mut sc), Ok(5));
+    assert_eq!(fftcorrelate(&x, &k, Mode::Full, &mut out, &mut sc), Ok(5));
+    assert_eq!(circular_convolve(&x, &k, &mut out), Ok(4));
+    assert_eq!(circular_correlate(&x, &k, &mut out), Ok(4));
+    assert_eq!(oaconvolve(&x, &k, Mode::Full, &mut out, &mut sc), Ok(5));
+    assert_eq!(oacorrelate(&x, &k, Mode::Full, &mut out, &mut sc), Ok(5));
+    assert_eq!(convolve_auto(&x, &k, Mode::Full, &mut out, &mut sc), Ok(5));
+    assert_eq!(correlate_auto(&x, &k, Mode::Full, &mut out, &mut sc), Ok(5));
+    let mut hist = [S::ZERO; 1];
+    assert_eq!(
+        ricemath_conv::overlap_save(&x, &k, 2, &mut out, &mut sc, &mut hist),
+        Ok(5)
+    );
+    let mut hist = [S::ZERO; 1];
+    let mut s = ricemath_conv::OverlapSave::new(&k, 2, &mut sc, &mut hist).map_or(0, |_| 1);
+    assert_eq!(s, 1);
+    s = 0;
+    assert_eq!(s, 0);
+    assert!(method_cost(Method::Direct, 4, 2, false).is_ok());
+    assert!(choose_method(4, 2, false, true).is_ok());
+    let y = real::<S>(&[1.0, 2.0, 3.0, 4.0]);
+    assert_eq!(
+        ricemath_conv::wiener_deconvolve(&y, &k, S::Real::from_f64(10.0), &mut out, &mut sc),
+        Ok(4)
+    );
+}
+
+/// D1.2 to D1.5, D1.7 to D1.9, D1.11: each function exists for the 4 sample types.
+#[test]
+fn d1_2_to_d1_9_d1_11_every_function_exists_for_the_four_sample_types() {
+    probe_all::<f32>();
+    probe_all::<f64>();
+    probe_all::<Complex<f32>>();
+    probe_all::<Complex<f64>>();
+}
+
+/// D1.6: `OverlapSave` has `new`, `process`, `flush`; `overlap_save` exists.
+#[test]
+fn d1_6_overlap_save_has_new_process_flush() {
+    let src = text_of("src/stream.rs");
+    for name in ["pub fn new(", "pub fn process(", "pub fn flush(", "pub fn overlap_save<"] {
+        assert!(src.contains(name), "{name}");
+    }
+    let (k, x) = ([1.0f64, 0.5], [1.0f64, 2.0, 3.0]);
+    let mut sc = vec![Cf::new(0.0f64, 0.0); 32];
+    let mut hist = [0.0f64; 1];
+    let mut s = ricemath_conv::OverlapSave::new(&k, 3, &mut sc, &mut hist).unwrap_or_else(|_| {
+        unreachable!("valid arguments")
+    });
+    let mut out = [0.0f64; 3];
+    assert_eq!(s.process(&x, &mut out), Ok(3));
+    let mut tail = [0.0f64; 1];
+    assert_eq!(s.flush(&mut tail), Ok(1));
+    assert_eq!((out, tail), ([1.0, 2.5, 4.0], [1.5]));
+}
+
+/// D1.10 and D1.15: every function listed in a spec is a `pub fn` of the module it names, and
+/// every spec file says `status: implemented`.
+#[test]
+fn d1_10_d1_15_every_spec_function_is_a_pub_fn_of_its_module() {
+    let all = specs();
+    assert_eq!(all.len(), 22, "22 spec files");
+    let mut count = 0;
+    for (module, status, funcs) in &all {
+        assert_eq!(status, "implemented", "spec of module {module}");
+        let src = text_of(&format!("src/{module}.rs"));
+        assert!(!src.is_empty(), "module {module}");
+        for f in funcs {
+            let found = src.contains(&format!("pub fn {f}(")) || src.contains(&format!("pub fn {f}<"));
+            assert!(found, "pub fn {f} in src/{module}.rs");
+            count += 1;
+        }
+    }
+    assert!(count >= 90, "listed functions {count}");
+}
+
+/// D1.14: each decision of PLAN.md that the statement names has a spec file and a module.
+#[test]
+fn d1_14_later_items_of_the_plan_have_spec_and_module() {
+    let plan = text_of("PLAN.md");
+    assert!(plan.contains("D-1") && plan.contains("D-7"), "decisions D-1 to D-7 in PLAN.md");
+    for (spec, module) in [
+        ("axis", "auto"),
+        ("exact", "exact"),
+        ("lcurve", "lcurve"),
+        ("richardson_lucy", "wiener"),
+        ("wiener_nsr", "wiener"),
+    ] {
+        let t = text_of(&format!("spec/{spec}.yaml"));
+        assert!(t.contains("status: implemented"), "spec {spec}");
+        assert!(t.contains(&format!("module: {module}")), "spec {spec}");
+        assert!(!text_of(&format!("src/{module}.rs")).is_empty(), "module {module}");
+    }
+}
+
+/// D1.16: `Error` variants, `#[non_exhaustive]`, `Copy`, `Display`, `core::error::Error`.
+#[test]
+fn d1_16_error_shape() {
+    fn is_error<E: core::error::Error + Copy + core::fmt::Display>(_: E) {}
+    let a = Error::InvalidInput { name: "x", reason: "r" };
+    let b = Error::NoValue { reason: "r" };
+    is_error(a);
+    is_error(b);
+    assert_eq!(a.to_string(), "invalid input x: r");
+    assert_eq!(b.to_string(), "no value: r");
+    let src = text_of("src/error.rs");
+    let at = src.find("pub enum Error").unwrap_or(0);
+    assert!(src[..at].trim_end().ends_with("#[non_exhaustive]"), "non_exhaustive");
+}
+
+fn pow2_at_least(n: usize) -> usize {
+    let mut p = 1usize;
+    while p < n {
+        p *= 2;
+    }
+    p
+}
+
+/// D2.11: each helper equals the closed form of its spec on 400 sizes (route P: doubling loop).
+#[test]
+fn d2_11_length_helpers_equal_their_closed_forms() {
+    let mut r = Rng(0x9E37_79B9_7F4A_7C15);
+    let mut sizes = vec![(1usize, 1usize), (1, 2), (2, 1), (4, 4), (5, 4), (1000, 3)];
+    for _ in 0..400 {
+        let a = 1 + usize::try_from(r.0 % 3000).unwrap_or(1);
+        r.next();
+        let b = 1 + usize::try_from(r.0 % 700).unwrap_or(1);
+        r.next();
+        sizes.push((a, b));
+    }
+    let scratch = |n: usize| 2 * n + n / 2;
+    for (nx, nk) in sizes {
+        let full = nx + nk - 1;
+        let l = pow2_at_least(full);
+        assert_eq!(ricemath_conv::output_len(nx, nk, Mode::Full), Ok(full));
+        assert_eq!(ricemath_conv::output_len(nx, nk, Mode::Same), Ok(nx));
+        if nk <= nx {
+            assert_eq!(ricemath_conv::output_len(nx, nk, Mode::Valid), Ok(nx - nk + 1));
+        } else {
+            assert!(ricemath_conv::output_len(nx, nk, Mode::Valid).is_err());
+        }
+        assert_eq!(fft_len(nx, nk), Ok(l));
+        assert!(full <= l && l < 2 * full.max(2));
+        assert_eq!(fft_scratch_len(nx, nk), Ok(scratch(l)));
+        let n = l.min(pow2_at_least(8 * nk));
+        assert_eq!(ricemath_conv::oa_block_len(nx, nk), Ok(n));
+        assert!(nk <= n && n <= l);
+        assert_eq!(oa_scratch_len(nx, nk), Ok(scratch(n)));
+        let block = nx;
+        let sn = pow2_at_least(block + nk - 1);
+        assert_eq!(ricemath_conv::stream_scratch_len(nk, block), Ok(scratch(sn)));
+        let ny = pow2_at_least(nx);
+        assert_eq!(ricemath_conv::wiener_scratch_len(ny), Ok(scratch(ny)));
+    }
+}
+
+fn l2(v: &[f64]) -> f64 {
+    v.iter().map(|a| a * a).sum::<f64>().sqrt()
+}
+
+/// D2.8: `overlap_save` and `OverlapSave` in blocks of 1, 7, 64 equal the oracle of the full
+/// convolution (fresh points, rows `convolve` mode full).
+fn stream_check<T: Float + Sample<Real = T>>() {
+    let mut seen = 0;
+    for p in points().iter().filter(|p| p.function == "convolve" && p.mode == Mode::Full) {
+        let (x, k) = (real::<T>(&p.x), real::<T>(&p.k));
+        let total = p.x.len() + p.k.len() - 1;
+        let sx: f64 = p.x.iter().map(|a| a.abs()).sum();
+        let sk: f64 = p.k.iter().map(|a| a.abs()).sum();
+        let l = fft_len(p.x.len(), p.k.len()).unwrap_or(2);
+        let bound = 16.0 * (l as f64).log2().max(1.0) * T::EPSILON.to_f64() * sx * sk;
+        for block in [1usize, 7, 64] {
+            let need = ricemath_conv::stream_scratch_len(p.k.len(), block).unwrap_or(0);
+            let mut sc = vec![Cf::new(T::from_f64(0.0), T::from_f64(0.0)); need];
+            let mut hist = vec![T::from_f64(0.0); p.k.len() - 1];
+            let mut out = vec![T::from_f64(0.0); total];
+            assert_eq!(
+                ricemath_conv::overlap_save(&x, &k, block, &mut out, &mut sc, &mut hist),
+                Ok(total)
+            );
+            let got: Vec<f64> = out.iter().map(|v| v.to_f64()).collect();
+            let worst = got.iter().zip(&p.o).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
+            assert!(worst <= bound, "block {block} nx {} nk {} err {worst} bound {bound}", p.x.len(), p.k.len());
+            // the object, fed block by block, then flushed, gives the same bits
+            let mut hist2 = vec![T::from_f64(0.0); p.k.len() - 1];
+            let mut sc2 = vec![Cf::new(T::from_f64(0.0), T::from_f64(0.0)); need];
+            let mut out2 = vec![T::from_f64(0.0); total];
+            let mut at = 0;
+            if let Ok(mut s) = ricemath_conv::OverlapSave::new(&k, block, &mut sc2, &mut hist2) {
+                for c in x.chunks(block) {
+                    assert_eq!(s.process(c, &mut out2[at..at + c.len()]), Ok(c.len()));
+                    at += c.len();
+                }
+                assert_eq!(s.flush(&mut out2[at..]), Ok(total - at));
+            }
+            assert_eq!(bits(&got), bits(&out2.iter().map(|v| v.to_f64()).collect::<Vec<_>>()));
+        }
+        seen += 1;
+    }
+    assert!(seen >= 5, "rows {seen}");
+}
+
+#[test]
+fn d2_8_stream_equals_the_full_convolution_f64() {
+    stream_check::<f64>();
+}
+
+#[test]
+fn d2_8_stream_equals_the_full_convolution_f32() {
+    stream_check::<f32>();
+}
+
+/// D2.9: `wiener_deconvolve` equals the oracle formula within the norm bound of the spec
+/// (`max(1, log2 n) ||y||_2 Hmax (1 + Hmax ||k||_1)` times 16 eps).
+fn wiener_check<T: Float + Sample<Real = T>>() {
+    let text = text_of("tests/sverif/generated/fresh_points.tsv");
+    let mut seen = 0;
+    for l in text.lines().filter(|l| l.starts_with("wiener_deconvolve\t")) {
+        let c: Vec<&str> = l.split('\t').collect();
+        let snr: f64 = c[1].parse().unwrap_or(f64::NAN);
+        let (y, k, o) = (list(c[2]), list(c[3]), list(c[4]));
+        let n = y.len();
+        // Hmax by a plain DFT of the kernel (route P, f64)
+        let lam = 1.0 / snr;
+        let mut hmax = 0.0f64;
+        for f in 0..n {
+            let (mut re, mut im) = (0.0f64, 0.0f64);
+            for (t, v) in k.iter().enumerate() {
+                let a = -2.0 * core::f64::consts::PI * (f * t) as f64 / n as f64;
+                re += v * a.cos();
+                im += v * a.sin();
+            }
+            hmax = hmax.max((re * re + im * im).sqrt() / (re * re + im * im + lam));
+        }
+        let k1: f64 = k.iter().map(|a| a.abs()).sum();
+        let bound = 16.0 * (n as f64).log2().max(1.0) * l2(&y) * hmax * (1.0 + hmax * k1)
+            * T::EPSILON.to_f64();
+        let (yv, kv) = (real::<T>(&y), real::<T>(&k));
+        let mut out = vec![T::from_f64(0.0); n];
+        let mut sc = vec![
+            Cf::new(T::from_f64(0.0), T::from_f64(0.0));
+            ricemath_conv::wiener_scratch_len(n).unwrap_or(0)
+        ];
+        let r = ricemath_conv::wiener_deconvolve(&yv, &kv, T::from_f64(snr), &mut out, &mut sc);
+        assert_eq!(r, Ok(n));
+        let d: Vec<f64> = out.iter().zip(&o).map(|(a, b)| a.to_f64() - b).collect();
+        assert!(l2(&d) <= bound, "n {n} snr {snr} err {} bound {bound}", l2(&d));
+        seen += 1;
+    }
+    assert_eq!(seen, 5);
+}
+
+#[test]
+fn d2_9_wiener_matches_the_oracle_formula_f64() {
+    wiener_check::<f64>();
+}
+
+#[test]
+fn d2_9_wiener_matches_the_oracle_formula_f32() {
+    wiener_check::<f32>();
+}
+
+/// D3.10: stream and Wiener do not check non-finite input; NaN spreads or stays, with `Ok`.
+#[test]
+fn d3_10_stream_and_wiener_do_not_check_non_finite_input() {
+    let mut sc = vec![Cf::new(0.0f64, 0.0); 64];
+    let mut hist = [0.0f64; 1];
+    let mut out = [0.0f64; 5];
+    let x = [1.0, f64::NAN, 3.0, 4.0];
+    let r = ricemath_conv::overlap_save(&x, &[1.0, 0.5], 2, &mut out, &mut sc, &mut hist);
+    assert_eq!(r, Ok(5));
+    assert!(out.iter().any(|v| v.is_nan()));
+    let mut hist = [0.0f64; 1];
+    let x = [1.0, f64::INFINITY, 3.0, 4.0];
+    let r = ricemath_conv::overlap_save(&x, &[1.0, 0.5], 2, &mut out, &mut sc, &mut hist);
+    assert_eq!(r, Ok(5));
+    let mut w = [0.0f64; 4];
+    for bad in [f64::NAN, f64::INFINITY] {
+        let y = [1.0, bad, 3.0, 4.0];
+        assert_eq!(ricemath_conv::wiener_deconvolve(&y, &[1.0, 0.5], 10.0, &mut w, &mut sc), Ok(4));
+        assert!(w.iter().all(|v| v.is_nan()), "spreads to every output");
+        let k = [1.0, bad];
+        let y = [1.0, 2.0, 3.0, 4.0];
+        assert_eq!(ricemath_conv::wiener_deconvolve(&y, &k, 10.0, &mut w, &mut sc), Ok(4));
+    }
+    for (file, word) in [("src/stream.rs", "finite"), ("src/wiener.rs", "finite")] {
+        assert!(text_of(file).contains(word), "{file} documents it");
+    }
+}
+
+fn is_named(r: Result<usize, Error>, want: &str) -> bool {
+    matches!(r, Err(Error::InvalidInput { name, .. }) if name == want)
+}
+
+/// D3.12: zero, negative, non-finite and subnormal values of each float parameter.
+#[test]
+fn d3_12_float_parameters_ends_and_out_of_domain_values() {
+    let mut sc = vec![Cf::new(0.0f64, 0.0); 64];
+    let mut out = [0.0f64; 4];
+    let (y, k) = ([1.0f64, 2.0, 3.0, 4.0], [1.0f64, 0.5]);
+    for bad in [0.0, -1.0, -0.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(is_named(ricemath_conv::wiener_deconvolve(&y, &k, bad, &mut out, &mut sc), "snr"), "snr {bad}");
+    }
+    // subnormal and tiny snr: 1/snr overflows, the filter is 0, the oracle limit is 0 too
+    for snr in [5e-324, f64::MIN_POSITIVE, 1e-300] {
+        assert_eq!(ricemath_conv::wiener_deconvolve(&y, &k, snr, &mut out, &mut sc), Ok(4));
+        assert!(out.iter().all(|v| v.abs() < 1e-290), "snr {snr}: {out:?}");
+    }
+    // sigma and truncate of the Gaussian
+    for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        let mut kern = [0.0f64; 64];
+        assert!(is_named(ricemath_conv::smoothing::gaussian_kernel(bad, 0, 4.0, &mut kern), "sigma"), "{bad}");
+        assert!(is_named(ricemath_conv::smoothing::gaussian_kernel(1.0, 0, bad, &mut kern), "truncate"), "{bad}");
+    }
+    let mut kern = [0.0f64; 64];
+    assert!(ricemath_conv::smoothing::gaussian_kernel(5e-324, 0, 4.0, &mut kern).is_ok());
+    // delta of Savitzky-Golay
+    let mut c = [0.0f64; 5];
+    let mut work = [0.0f64; 64];
+    for bad in [0.0, -1.0, f64::NAN] {
+        assert!(is_named(ricemath_conv::smoothing::savgol_coeffs(5, 2, 0, bad, &mut c, &mut work), "delta"), "{bad}");
+    }
+    let src = [
+        ("src/lcurve.rs", "lambda"),
+        ("src/wiener.rs", "lambda"),
+        ("src/wiener.rs", "tol"),
+        ("src/wiener.rs", "p"),
+        ("src/resample.rs", "beta"),
+    ];
+    for (f, name) in src {
+        assert!(text_of(f).contains(&format!("invalid(\"{name}\"")), "{f} {name}");
+    }
+}
+
+/// D3.13: a value fine in f64 that overflows or underflows in f32 behaves as IEEE in the type.
+#[test]
+fn d3_13_f32_overflow_and_underflow_where_f64_is_fine() {
+    let mut o64 = [0.0f64; 1];
+    let mut o32 = [0.0f32; 1];
+    assert_eq!(convolve(&[1e30f64], &[1e30f64], Mode::Full, &mut o64), Ok(1));
+    assert_eq!(convolve(&[1e30f32], &[1e30f32], Mode::Full, &mut o32), Ok(1));
+    assert!(o64[0].is_finite() && (o64[0] / 1e60 - 1.0).abs() < 1e-15);
+    assert_eq!(o32[0], f32::INFINITY);
+    assert_eq!(convolve(&[1e-30f64], &[1e-30f64], Mode::Full, &mut o64), Ok(1));
+    assert_eq!(convolve(&[1e-30f32], &[1e-30f32], Mode::Full, &mut o32), Ok(1));
+    assert!((o64[0] / 1e-60 - 1.0).abs() < 1e-15);
+    assert_eq!(o32[0], 0.0);
+    // an f32 sum of 1e-30 terms stays finite and exact to f32 rounding
+    let ones = [1.0f32; 10];
+    let tiny = [1e-30f32; 10];
+    assert_eq!(convolve(&ones, &tiny, Mode::Valid, &mut o32), Ok(1));
+    assert!((f64::from(o32[0]) / 1e-29 - 1.0).abs() < 1e-6);
+}
+
+/// D3.18: oversize or zero `block`, wrong `history`.
+#[test]
+fn d3_18_stream_block_and_history_errors() {
+    let mut sc = vec![Cf::new(0.0f64, 0.0); 64];
+    let mut hist = [0.0f64; 1];
+    let k = [1.0f64, 0.5];
+    assert!(matches!(
+        ricemath_conv::OverlapSave::new(&k, 0, &mut sc, &mut hist),
+        Err(Error::InvalidInput { name: "block", .. })
+    ));
+    assert!(matches!(
+        ricemath_conv::OverlapSave::new(&k, 2, &mut sc, &mut [0.0f64; 3]),
+        Err(Error::InvalidInput { name: "history", .. })
+    ));
+    assert!(matches!(
+        ricemath_conv::OverlapSave::new(&k, 2, &mut sc[..2], &mut hist),
+        Err(Error::InvalidInput { name: "scratch", .. })
+    ));
+    let big = ricemath_conv::OverlapSave::new(&k, usize::MAX, &mut sc, &mut hist);
+    assert!(matches!(big, Err(Error::NoValue { .. }) | Err(Error::InvalidInput { .. })));
+    assert!(ricemath_conv::stream_scratch_len(2, usize::MAX).is_err());
+    assert!(is_named(ricemath_conv::stream_scratch_len(2, 0), "block"));
+}
+
+/// D4.5: circular convolution is the linear one folded mod n; sum of output = product of sums.
+#[test]
+fn d4_5_circular_is_the_folded_linear_convolution() {
+    let mut r = Rng(0xA5A5_1234_9876_4321);
+    for (n, nk) in [(1usize, 1usize), (6, 6), (7, 3), (16, 16), (17, 5), (33, 33)] {
+        let (x, k) = (r.vec(n), r.vec(nk));
+        let lin = conv(&x, &k);
+        let mut fold = vec![0.0f64; n];
+        for (i, v) in lin.iter().enumerate() {
+            fold[i % n] += v;
+        }
+        let mut c = vec![0.0f64; n];
+        assert_eq!(circular_convolve(&x, &k, &mut c), Ok(n));
+        let scale: f64 = x.iter().map(|a| a.abs()).sum::<f64>() * k.iter().map(|a| a.abs()).sum::<f64>();
+        assert!(close(&c, &fold, scale.max(1.0)), "n {n} nk {nk}");
+        let (sx, sk): (f64, f64) = (x.iter().sum(), k.iter().sum());
+        assert!((c.iter().sum::<f64>() - sx * sk).abs() <= 64.0 * f64::EPSILON * scale.max(1.0));
+    }
+}
+
+/// D4.8: direct, FFT and overlap-add agree pairwise on fresh random inputs.
+#[test]
+fn d4_8_direct_fft_and_overlap_add_agree_pairwise() {
+    let mut r = Rng(0x0DDB_A11_5EED_0001);
+    for (nx, nk) in [(1usize, 1usize), (5, 3), (31, 9), (64, 64), (100, 7), (257, 33), (500, 100)] {
+        let (x, k) = (r.vec(nx), r.vec(nk));
+        let full = nx + nk - 1;
+        let mut sc = vec![Cf::new(0.0f64, 0.0); fft_scratch_len(nx, nk).unwrap_or(0).max(oa_scratch_len(nx, nk).unwrap_or(0))];
+        let (mut a, mut b, mut c) = (vec![0.0f64; full], vec![0.0f64; full], vec![0.0f64; full]);
+        assert_eq!(convolve(&x, &k, Mode::Full, &mut a), Ok(full));
+        assert_eq!(fftconvolve(&x, &k, Mode::Full, &mut b, &mut sc), Ok(full));
+        assert_eq!(oaconvolve(&x, &k, Mode::Full, &mut c, &mut sc), Ok(full));
+        let scale = x.iter().map(|v| v.abs()).sum::<f64>() * k.iter().map(|v| v.abs()).sum::<f64>();
+        let lg = (full as f64).log2().max(1.0);
+        let s = scale.max(1.0) * lg / 64.0;
+        assert!(close(&a, &b, s), "direct vs fft {nx} {nk}");
+        assert!(close(&a, &c, s), "direct vs oa {nx} {nk}");
+        assert!(close(&b, &c, s), "fft vs oa {nx} {nk}");
+    }
+}
+
+/// D4.10: Savitzky-Golay is exact for a polynomial of degree <= order; Gaussian kernel sums to 1
+/// and the filter keeps the sum with periodic edges.
+#[test]
+fn d4_10_savgol_polynomial_and_gaussian_sum() {
+    use ricemath_conv::smoothing::{Edge, SavgolSpec, gaussian_filter_1d, gaussian_kernel, savgol_filter};
+    let x: Vec<f64> = (0..21)
+        .map(|i| {
+            let t = f64::from(i) / 4.0;
+            0.5 - 1.25 * t + 0.75 * t * t - 0.125 * t * t * t
+        })
+        .collect();
+    let spec = SavgolSpec { window: 7, degree: 3, deriv: 0, delta: 1.0f64 };
+    let mut out = vec![0.0f64; x.len()];
+    let mut work = vec![0.0f64; 512];
+    assert_eq!(savgol_filter(&x, &spec, Edge::Reflect, 0.0, &mut out, &mut work), Ok(x.len()));
+    for i in 3..x.len() - 3 {
+        assert!((out[i] - x[i]).abs() <= 1e-11 * (1.0 + x[i].abs()), "i {i} {} {}", out[i], x[i]);
+    }
+    let mut kern = vec![0.0f64; 64];
+    let mut r = Rng(77);
+    let sig = r.vec(40);
+    for sigma in [0.5f64, 1.0, 2.5] {
+        let n = gaussian_kernel(sigma, 0, 4.0, &mut kern).unwrap_or(0);
+        assert!(n >= 3 && n % 2 == 1);
+        assert!((kern[..n].iter().sum::<f64>() - 1.0).abs() < 1e-14, "sigma {sigma}");
+        let mut o = vec![0.0f64; sig.len()];
+        let mut kb = vec![0.0f64; 64];
+        assert_eq!(gaussian_filter_1d(&sig, sigma, 0, 4.0, Edge::Periodic, 0.0, &mut kb, &mut o), Ok(sig.len()));
+        let (a, b): (f64, f64) = (sig.iter().sum(), o.iter().sum());
+        assert!((a - b).abs() <= 1e-13 * (1.0 + a.abs()), "sigma {sigma}: {a} {b}");
+    }
+}
+
+/// D4.11: `resample_poly` with up = down = 1 is the identity; length equals `resample_poly_len`.
+#[test]
+fn d4_11_resample_poly_identity_and_length() {
+    use ricemath_conv::resample::{resample_poly, resample_poly_len};
+    let mut r = Rng(1234);
+    let x = r.vec(23);
+    let mut out = vec![0.0f64; 23];
+    assert_eq!(resample_poly(&x, 1, 1, &[1.0], &mut out), Ok(23));
+    assert_eq!(bits(&out), bits(&x));
+    for (nx, up, down) in [(1usize, 1usize, 1usize), (10, 3, 2), (10, 2, 3), (7, 5, 5), (100, 7, 4), (9, 1, 10)] {
+        let want = (nx * up).div_ceil(down);
+        assert_eq!(resample_poly_len(nx, up, down), Ok(want));
+        let (xv, mut o) = (r.vec(nx), vec![0.0f64; want]);
+        assert_eq!(resample_poly(&xv, up, down, &[0.25, 0.5, 0.25], &mut o), Ok(want));
+    }
+}
+
+/// D4.12: area of a constant is c (hi - lo); `peak_resolution` is symmetric.
+#[test]
+fn d4_12_peak_area_of_a_constant_and_resolution_symmetry() {
+    use ricemath_conv::peaks::{Peak, peak_area, peak_resolution};
+    let x: Vec<f64> = (0..9).map(|i| f64::from(i) * 0.5).collect();
+    for c in [3.0f64, -0.25, 0.0] {
+        let y = vec![c; x.len()];
+        for (lo, hi) in [(0.0, 4.0), (0.5, 3.5), (1.0, 2.0)] {
+            let a = peak_area(&x, &y, lo, hi).unwrap_or(f64::NAN);
+            assert!((a - c * (hi - lo)).abs() <= 1e-14, "c {c} lo {lo} hi {hi}: {a}");
+        }
+    }
+    let mk = |position: f64, width: f64| Peak { position, width, ..Peak::default() };
+    for (a, b) in [(mk(1.0, 0.5), mk(2.5, 0.75)), (mk(0.0, 1.0), mk(0.1, 1e-3))] {
+        let (p, q) = (peak_resolution(&a, &b), peak_resolution(&b, &a));
+        assert_eq!(p, q);
+        assert!(p.is_ok());
+    }
 }
