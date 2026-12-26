@@ -205,6 +205,32 @@ def classify(name: str, params: list[str]) -> list[tuple]:
     return items
 
 
+def c_param(kind: str, ctype: str, pname: str, extra: str | None, get: str) -> tuple:
+    """Return the C lines that read one argument and the names it adds to the call."""
+    e = ELEM.get(ctype, "f32" if ctype.endswith("_f32") else "f64")
+    pk = "f32" if ctype.endswith("_f32") else "f64"
+    if kind == "scalar":
+        reader = {"size_t": "rs_size", "int32_t": "rs_int"}.get(ctype)
+        value = f'{reader}({get}, "{pname}")' if reader else f'({ctype})rs_real({get}, "{pname}")'
+        return [f"  {ctype} {pname} = {value};"], [pname]
+    if kind in ("in", "out", "peaks"):
+        const, how = ("const ", "in") if kind == "in" else ("", "out")
+        how = f"{how}_peaks" if kind == "peaks" else how
+        suffix = pk if kind == "peaks" else e
+        line = f'  {const}{ctype} *{pname} = rs_{how}_{suffix}({get}, "{pname}", &{extra});'
+        return [f"  size_t {extra};", line], [pname, extra]
+    if kind == "peak":
+        return [f'  {ctype} *{pname} = rs_in_peak_{pk}({get}, "{pname}");'], [pname]
+    if kind == "fixed":
+        text = [
+            f"  size_t z_{pname};",
+            f'  const {ctype} *{pname} = rs_in_{e}({get}, "{pname}", &z_{pname});',
+            f'  if (z_{pname} != {extra}u) Rf_error("{pname}: use {extra} values");',
+        ]
+        return text, [pname]
+    return [f"  {ctype} {pname} = 0;"], [f"&{pname}"]
+
+
 def c_function(name: str, params: list[str]) -> tuple[str, str]:
     """Return the C dispatch function of one header function."""
     real = "float" if name.endswith("_f32") else "double"
@@ -216,67 +242,13 @@ def c_function(name: str, params: list[str]) -> tuple[str, str]:
     ]
     call, outs, arg = [], [], 0
     for kind, ctype, pname, extra in items:
-        get = f"VECTOR_ELT(args, {arg})"
-        if kind == "scalar":
-            if ctype == "size_t":
-                lines.append(f'  size_t {pname} = rs_size({get}, "{pname}");')
-            elif ctype == "int32_t":
-                lines.append(f'  int32_t {pname} = rs_int({get}, "{pname}");')
-            else:
-                lines.append(f'  {ctype} {pname} = ({ctype})rs_real({get}, "{pname}");')
-            call.append(pname)
-            arg += 1
-        elif kind == "in":
-            e = ELEM[ctype]
-            lines.extend(
-                (
-                    f"  size_t {extra};",
-                    f'  const {ctype} *{pname} = rs_in_{e}({get}, "{pname}", &{extra});',
-                )
-            )
-            call += [pname, extra]
-            arg += 1
-        elif kind == "out":
-            e = ELEM[ctype]
-            lines.extend(
-                (
-                    f"  size_t {extra};",
-                    f'  {ctype} *{pname} = rs_out_{e}({get}, "{pname}", &{extra});',
-                )
-            )
-            call += [pname, extra]
+        text, names = c_param(kind, ctype, pname, extra, f"VECTOR_ELT(args, {arg})")
+        lines.extend(text)
+        call.extend(names)
+        if kind in ("out", "peaks"):
             outs.append((pname, ctype, extra))
+        if kind != "result":
             arg += 1
-        elif kind == "peak":
-            e = "f32" if ctype.endswith("_f32") else "f64"
-            lines.append(f'  {ctype} *{pname} = rs_in_peak_{e}({get}, "{pname}");')
-            call.append(pname)
-            arg += 1
-        elif kind == "peaks":
-            e = "f32" if ctype.endswith("_f32") else "f64"
-            lines.extend(
-                (
-                    f"  size_t {extra};",
-                    f'  {ctype} *{pname} = rs_out_peaks_{e}({get}, "{pname}", &{extra});',
-                )
-            )
-            call += [pname, extra]
-            outs.append((pname, ctype, extra))
-            arg += 1
-        elif kind == "fixed":
-            e = ELEM[ctype]
-            lines.extend(
-                (
-                    f"  size_t z_{pname};",
-                    f'  const {ctype} *{pname} = rs_in_{e}({get}, "{pname}", &z_{pname});',
-                )
-            )
-            lines.append(f'  if (z_{pname} != {extra}u) Rf_error("{pname}: use {extra} values");')
-            call.append(pname)
-            arg += 1
-        else:
-            lines.append(f"  {ctype} {pname} = 0;")
-            call.append(f"&{pname}")
     lines.extend(
         (
             f"  int32_t status = {name}({', '.join(call)}, &d);",
@@ -327,37 +299,31 @@ def r_function(name: str, params: list[str], index: int) -> str:
     )
 
 
+def perl_token(name: str, item: tuple) -> str:
+    """Return the Perl table token of one parameter, or an empty string for none."""
+    kind, ctype, pname, _ = item
+    if kind == "scalar":
+        return {"size_t": "s", "int32_t": "i"}.get(ctype, "d") + ":" + pname
+    if kind in ("in", "out"):
+        if pname == "work" and ctype == "size_t":
+            return "swork:work"
+        work = pname == "work" and ("savgol" in name or "baseline_asls" in name)
+        return ("work" if work else kind) + ":" + pname
+    if kind == "fixed":
+        return ("shape" if ctype == "size_t" else "fix") + ":" + pname
+    if kind in ("peak", "peaks"):
+        return kind + ":" + pname
+    is_value = kind == "result" and pname in ("value", "out_std")
+    return "val:" + pname if is_value else ""
+
+
 def perl_table(funcs: list[tuple[str, list[str]]]) -> str:
     """Rows of the Perl table: one per double function; the f32 twin has the same tokens."""
     rows = []
     for name, params in funcs:
         if name.endswith("_f32"):
             continue
-        tokens = []
-        for kind, ctype, pname, _ in classify(name, params):
-            if kind == "scalar":
-                tokens.append({"size_t": "s", "int32_t": "i"}.get(ctype, "d") + ":" + pname)
-            elif kind in ("in", "out"):
-                if pname == "work" and ctype == "size_t":
-                    tokens.append("swork:work")
-                else:
-                    tokens.append(
-                        (
-                            "work"
-                            if pname == "work" and ("savgol" in name or "baseline_asls" in name)
-                            else kind
-                        )
-                        + ":"
-                        + pname
-                    )
-            elif kind == "fixed":
-                tokens.append(("shape" if ctype == "size_t" else "fix") + ":" + pname)
-            elif kind == "peak":
-                tokens.append("peak:" + pname)
-            elif kind == "peaks":
-                tokens.append("peaks:" + pname)
-            elif kind == "result" and pname in ("value", "out_std"):
-                tokens.append("val:" + pname)
+        tokens = [t for item in classify(name, params) if (t := perl_token(name, item))]
         rows.append(f"    [ '{name[8:]}', [qw({' '.join(tokens)})] ],")
     return "\n".join(rows) + "\n"
 
