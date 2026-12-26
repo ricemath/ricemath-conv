@@ -12,7 +12,7 @@ use ricemath_conv::direct::{convolve, correlate};
 use ricemath_conv::fftconv::{fftconvolve, fftcorrelate};
 use ricemath_conv::overlap_add::{oaconvolve, oacorrelate};
 use ricemath_conv::{
-    fft_len, fft_scratch_len, oa_scratch_len, Complex, Error, Float, Mode, Sample,
+    Complex, Error, Float, Mode, Sample, fft_len, fft_scratch_len, oa_scratch_len,
 };
 
 struct Point {
