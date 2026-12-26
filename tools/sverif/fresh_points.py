@@ -2,6 +2,7 @@
 
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH] [--out FILE]
 
+Also writes complex rows (function name prefixed complex_, values as re,im pairs).
 Covers the real functions convolve, correlate, fftconvolve, fftcorrelate, oaconvolve,
 oacorrelate (modes full, same, valid) and circular_convolve, circular_correlate. Inputs are
 drawn from a fixed seed, are exact in f32 (so one row serves f32 and f64), and a row whose
@@ -97,6 +98,43 @@ def oracle(fn: str, mode: str, x: list, k: list, mp: types.ModuleType) -> list:
             full[i + j] += mp.mpf(a) * mp.mpf(b)
     s, ln = window(len(x), len(k), mode)
     return full[s : s + ln]
+
+
+def oracle_complex(fn: str, mode: str, x: list, k: list, mp: types.ModuleType) -> list:
+    """Exact complex output at 60 digits; x and k are lists of (re, im); result is re, im pairs."""
+    cx = [mp.mpc(a, b) for a, b in x]
+    ck = [mp.mpc(a, b) for a, b in k]
+    kk = ck if fn.endswith("convolve") else [v.conjugate() for v in reversed(ck)]
+    full = [mp.mpc(0)] * (len(cx) + len(kk) - 1)
+    for i, a in enumerate(cx):
+        for j, b in enumerate(kk):
+            full[i + j] += a * b
+    s, ln = window(len(x), len(k), mode)
+    res = []
+    for v in full[s : s + ln]:
+        res.extend((v.real, v.imag))
+    return res
+
+
+def flat(v: list) -> list:
+    """Interleave (re, im) pairs."""
+    return [c for pair in v for c in pair]
+
+
+def draw_complex(rnd: random.Random) -> list:
+    """Complex rows for the six functions; function name is prefixed with complex_."""
+    lens = [(1, 1), (2, 3), (5, 5), (7, 4), (31, 9), (32, 33), (64, 3)]
+    fns = ["convolve", "correlate", "fftconvolve", "fftcorrelate", "oaconvolve", "oacorrelate"]
+    out = []
+    for fn in fns:
+        for mode in ("full", "same", "valid"):
+            picks = [p for p in lens if mode != "valid" or p[1] <= p[0]]
+            for nx, nk in rnd.sample(picks, 3):
+                x = [(exact32(rnd.uniform(-1, 1)), exact32(rnd.uniform(-1, 1))) for _ in range(nx)]
+                k = [(exact32(rnd.uniform(-1, 1)), exact32(rnd.uniform(-1, 1))) for _ in range(nk)]
+                o = oracle_complex(fn, mode, x, k, mpmath)
+                out.append((f"complex_{fn}", mode, flat(x), flat(k), o, None))
+    return out
 
 
 def upstream(fn: str, mode: str, x: list, k: list, libs: tuple) -> list | None:
@@ -196,6 +234,7 @@ def draw(np: object, sig: object) -> list:
         if u is not None and len(u) != len(o):
             u = None
         out.append((fn, mode, x, k, o, u))
+    out.extend(draw_complex(importlib.import_module("random").Random(20261227)))
     return out
 
 
