@@ -194,48 +194,74 @@ for my $row (@TABLE) {
 my @RESAMPLE = (
 
     # BEGIN GENERATED RESAMPLE TABLE
-    [ 'upfirdn_len', [qw(s:nx s:nh s:up s:down)] ],
-    [ 'resample_poly_len', [qw(s:nx s:up s:down)] ],
-    [ 'kaiser_filter_len', [qw(s:up s:down s:half_width)] ],
-    [ 'upfirdn', [qw(in:x in:h s:up s:down out:out)] ],
-    [ 'upfirdn_u', [qw(in:x in:h s:up s:down in:std_dev out:out out:out_std)] ],
-    [ 'kaiser_lowpass', [qw(s:up s:down s:half_width d:beta out:h)] ],
-    [ 'resample_poly', [qw(in:x s:up s:down in:h out:out)] ],
-    [ 'resample_poly_u', [qw(in:x s:up s:down in:h in:std_dev out:out out:out_std)] ],
-    [ 'resample_poly_kaiser', [qw(in:x s:up s:down s:half_width d:beta out:out out:filter)] ],
-    [ 'resample_fourier', [qw(in:x out:out)] ],
-    [ 'resample_fourier_u', [qw(in:x in:std_dev out:out out:out_std)] ],
+    [ 'upfirdn_len',            [qw(s:nx s:nh s:up s:down)] ],
+    [ 'resample_poly_len',      [qw(s:nx s:up s:down)] ],
+    [ 'kaiser_filter_len',      [qw(s:up s:down s:half_width)] ],
+    [ 'upfirdn',                [qw(in:x in:h s:up s:down out:out)] ],
+    [ 'upfirdn_u',              [qw(in:x in:h s:up s:down in:std_dev out:out out:out_std)] ],
+    [ 'kaiser_lowpass',         [qw(s:up s:down s:half_width d:beta out:h)] ],
+    [ 'resample_poly',          [qw(in:x s:up s:down in:h out:out)] ],
+    [ 'resample_poly_u',        [qw(in:x s:up s:down in:h in:std_dev out:out out:out_std)] ],
+    [ 'resample_poly_kaiser',   [qw(in:x s:up s:down s:half_width d:beta out:out out:filter)] ],
+    [ 'resample_fourier',       [qw(in:x out:out)] ],
+    [ 'resample_fourier_u',     [qw(in:x in:std_dev out:out out:out_std)] ],
     [ 'savgol_coeffs_work_len', [qw(s:window s:degree)] ],
     [ 'savgol_filter_work_len', [qw(s:window s:degree)] ],
-    [ 'gaussian_kernel_len', [qw(d:sigma d:truncate)] ],
-    [ 'savgol_coeffs', [qw(s:window s:degree s:deriv d:delta out:coeffs work:work)] ],
-    [ 'savgol_filter', [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval out:out work:work)] ],
-    [ 'savgol_filter_u', [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval in:std_dev out:out out:out_std work:work)] ],
+    [ 'gaussian_kernel_len',    [qw(d:sigma d:truncate)] ],
+    [ 'savgol_coeffs',          [qw(s:window s:degree s:deriv d:delta out:coeffs work:work)] ],
+    [   'savgol_filter',
+        [qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval out:out work:work)]
+    ],
+    [   'savgol_filter_u',
+        [   qw(in:x s:window s:degree s:deriv d:delta i:edge d:cval in:std_dev out:out out:out_std work:work)
+        ]
+    ],
     [ 'gaussian_kernel', [qw(d:sigma s:order d:truncate out:kernel)] ],
-    [ 'gaussian_filter_1d', [qw(in:x d:sigma s:order d:truncate i:edge d:cval out:kernel out:out)] ],
-    [ 'gaussian_filter_1d_u', [qw(in:x d:sigma s:order d:truncate i:edge d:cval in:std_dev out:kernel out:out out:out_std)] ],
-    [ 'gaussian_filter_2d', [qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)] ],
-    [ 'gaussian_filter_3d', [qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)] ],
+    [   'gaussian_filter_1d', [qw(in:x d:sigma s:order d:truncate i:edge d:cval out:kernel out:out)]
+    ],
+    [   'gaussian_filter_1d_u',
+        [   qw(in:x d:sigma s:order d:truncate i:edge d:cval in:std_dev out:kernel out:out out:out_std)
+        ]
+    ],
+    [   'gaussian_filter_2d',
+        [   qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)
+        ]
+    ],
+    [   'gaussian_filter_3d',
+        [   qw(in:x shape:shape fix:sigma shape:order d:truncate i:edge d:cval out:kernel out:work out:out)
+        ]
+    ],
     [ 'baseline_asls_work_len', [qw(s:n)] ],
-    [ 'baseline_two_ranges', [qw(in:x in:y fix:left fix:right out:baseline out:corrected)] ],
-    [ 'baseline_polynomial', [qw(in:x in:y s:degree s:clips out:baseline out:corrected)] ],
-    [ 'baseline_asls', [qw(in:y d:lambda d:p s:max_iter d:tol out:baseline out:corrected work:work)] ],
+    [ 'baseline_two_ranges',    [qw(in:x in:y fix:left fix:right out:baseline out:corrected)] ],
+    [ 'baseline_polynomial',    [qw(in:x in:y s:degree s:clips out:baseline out:corrected)] ],
+    [   'baseline_asls',
+        [qw(in:y d:lambda d:p s:max_iter d:tol out:baseline out:corrected work:work)]
+    ],
     [ 'baseline_blank', [qw(in:y in:blank d:scale out:baseline out:corrected)] ],
-    [ 'baseline_blank_u', [qw(in:y in:blank d:scale in:std_y in:std_blank out:baseline out:corrected out:out_std)] ],
-    [ 'find_peaks_work_len', [qw(s:n)] ],
-    [ 'find_peaks', [qw(in:x in:y fix:limits peaks:peaks swork:work)] ],
-    [ 'peak_area', [qw(in:x in:y d:lo d:hi val:value)] ],
-    [ 'peak_area_baseline', [qw(in:x in:y d:lo d:hi val:value)] ],
-    [ 'peak_area_u', [qw(in:x in:y in:std_y d:lo d:hi val:value val:out_std)] ],
+    [   'baseline_blank_u',
+        [qw(in:y in:blank d:scale in:std_y in:std_blank out:baseline out:corrected out:out_std)]
+    ],
+    [ 'find_peaks_work_len',  [qw(s:n)] ],
+    [ 'find_peaks',           [qw(in:x in:y fix:limits peaks:peaks swork:work)] ],
+    [ 'peak_area',            [qw(in:x in:y d:lo d:hi val:value)] ],
+    [ 'peak_area_baseline',   [qw(in:x in:y d:lo d:hi val:value)] ],
+    [ 'peak_area_u',          [qw(in:x in:y in:std_y d:lo d:hi val:value val:out_std)] ],
     [ 'peak_area_baseline_u', [qw(in:x in:y in:std_y d:lo d:hi val:value val:out_std)] ],
-    [ 'peak_resolution', [qw(peak:a peak:b val:value)] ],
-    [ 'peak_resolution_u', [qw(peak:a peak:b fix:std_position fix:std_width val:value val:out_std)] ],
-    [ 'noise_std', [qw(in:y val:value)] ],
-    [ 'peak_snr', [qw(peak:peak d:noise val:value)] ],
+    [ 'peak_resolution',      [qw(peak:a peak:b val:value)] ],
+    [   'peak_resolution_u',
+        [qw(peak:a peak:b fix:std_position fix:std_width val:value val:out_std)]
+    ],
+    [ 'noise_std',  [qw(in:y val:value)] ],
+    [ 'peak_snr',   [qw(peak:peak d:noise val:value)] ],
     [ 'peak_snr_u', [qw(peak:peak d:noise d:std_prominence d:std_noise val:value val:out_std)] ],
-# END GENERATED RESAMPLE TABLE
+
+    # END GENERATED RESAMPLE TABLE
 );
 my %TRIM = map { $_ => 1 } qw(out out_std coeffs h);
+
+# A peak is a list of ten numbers: index, position, height, fit_height, prominence, left_base,
+# right_base, width, left_x, right_x. The C record has padding after the last f32 member.
+my %PEAK_PACK = ( f64 => 'JddddJJddd', f32 => 'JffffJJfffx4' );
 
 sub _rs_types {
     my ( $tokens, $real ) = @_;
@@ -246,6 +272,10 @@ sub _rs_types {
         in    => [ 'opaque', 'size_t' ],
         out   => [ 'opaque', 'size_t' ],
         work  => [ 'opaque', 'size_t' ],
+        swork => [ 'opaque', 'size_t' ],
+        peaks => [ 'opaque', 'size_t' ],
+        peak  => ['opaque'],
+        val   => ["$real*"],
         shape => ['opaque'],
         fix   => ['opaque'],
     );
@@ -258,51 +288,70 @@ sub _rs_buffer {
     croak "$name must be an array reference" if ref $value ne 'ARRAY';
     my ( $fmt, $size ) = @{ $SIZE{$type} };
     ( $fmt, $size ) = ( 'd', 8 ) if $kind eq 'work';
-    ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $kind eq 'shape';
+    ( $fmt, $size ) = ( 'J', length pack 'J', 0 ) if $kind =~ /\A(?:shape|swork)\z/x;
     my $count = scalar @{$value};
     croak "$name must contain $dims values" if $kind =~ /\A(?:shape|fix)\z/x && $count != $dims;
-    $keep->{$name} = (
-        $kind =~ /\A(?:in|shape|fix)\z/x
-        ? pack( "${fmt}*", @{$value} )
-        : "\0" x ( $count * $size )
-    ) . ( "\0" x 16 );
+    croak "$name must contain 10 values"    if $kind eq 'peak'               && $count != 10;
+    my $raw
+        = $kind eq 'peak'                  ? pack( $PEAK_PACK{$type}, @{$value} )
+        : $kind =~ /\A(?:in|shape|fix)\z/x ? pack( "${fmt}*", @{$value} )
+        : $kind eq 'peaks'                 ? "\0" x ( $count * length pack $PEAK_PACK{$type} )
+        :                                    "\0" x ( $count * $size );
+    $keep->{$name} = $raw . ( "\0" x 16 );
     require FFI::Platypus::Buffer;
     my ($pointer) = FFI::Platypus::Buffer::scalar_to_buffer( $keep->{$name} );
-    return $kind =~ /\A(?:shape|fix)\z/x ? ($pointer) : ( $pointer, $count );
+    return $kind =~ /\A(?:shape|fix|peak)\z/x ? ($pointer) : ( $pointer, $count );
 }
 
 sub _make_resample {
     my ( $name, $tokens, $type ) = @_;
     my $c_name = "rm_conv_$name" . ( $type eq 'f32' ? '_f32' : q{} );
     my $real   = $type eq 'f32'    ? 'float' : 'double';
-    my $dims   = $name =~ /_3d\z/x ? 3       : 2;
-    my @types  = ( _rs_types( $tokens, $real ), 'size_t*', 'detail_t' );
+    my $dims   = $name =~ /_3d\z/x ? 3 : $name eq 'find_peaks' ? 5 : 2;
+    my $values = grep {/\Aval:/x} @{$tokens};
+    my @types  = ( _rs_types( $tokens, $real ), ( $values ? () : 'size_t*' ), 'detail_t' );
+    my $given  = grep { !/\Aval:/x } @{$tokens};
     my $call;
     return sub {
-        croak "$name takes " . scalar @{$tokens} . ' arguments' if @_ != @{$tokens};
+        croak "$name takes $given arguments" if @_ != $given;
         $call //= Math::RiceMath::Conv::FFI::function( $c_name, \@types );
-        my ( %keep, @call, @copy );
-        for my $i ( 0 .. $#{$tokens} ) {
-            my ( $kind, $arg ) = split /:/x, $tokens->[$i];
-            if ( $kind =~ /\A(?:s|i|d)\z/x ) { push @call, $_[$i]; next; }
+        my ( %keep, @call, @copy, @results );
+        my $next = 0;
+        for my $token ( @{$tokens} ) {
+            my ( $kind, $arg ) = split /:/x, $token;
+            if ( $kind eq 'val' ) {
+                my $slot = scalar @results;
+                $results[$slot] = 0;
+                push @call, \$results[$slot];
+                next;
+            }
+            my $value = $_[ $next++ ];
+            if ( $kind =~ /\A(?:s|i|d)\z/x ) { push @call, $value; next; }
             push @call,
-                _rs_buffer( $kind, $arg, $_[$i], { type => $type, dims => $dims, keep => \%keep } );
-            push @copy, [ $kind, $arg, $_[$i] ]
-                if $kind eq 'out' || $arg =~ /\A(?:filter|kernel)\z/x;
+                _rs_buffer( $kind, $arg, $value, { type => $type, dims => $dims, keep => \%keep } );
+            push @copy, [ $kind, $arg, $value ]
+                if $kind =~ /\A(?:out|peaks)\z/x || $arg =~ /\A(?:filter|kernel)\z/x;
         }
         my $detail = Math::RiceMath::Conv::FFI::Detail->new;
         my $written;
-        my $code = $call->call( @call, \$written, $detail );
+        my $code = $call->call( @call, ( $values ? () : \$written ), $detail );
         _throw( $detail, $code ) if $code != 0;
         for my $row (@copy) {
-            my ( undef, $arg, $list ) = @{$row};
+            my ( $kind, $arg, $list ) = @{$row};
+            if ( $kind eq 'peaks' ) {
+                my $stride = length pack $PEAK_PACK{$type}, (0) x 10;
+                @{$list} = map {
+                    [ unpack $PEAK_PACK{$type}, substr $keep{$arg}, $_ * $stride, $stride ]
+                } 0 .. $written - 1;
+                next;
+            }
             my $count
                 = $TRIM{$arg} || ( $arg eq 'kernel' && $name =~ /\Agaussian_kernel/x )
                 ? $written
                 : scalar @{$list};
             @{$list} = unpack "$SIZE{$type}[0]$count", $keep{$arg};
         }
-        return $written;
+        return $values > 1 ? [@results] : $values ? $results[0] : $written;
     };
 }
 for my $row (@RESAMPLE) {
