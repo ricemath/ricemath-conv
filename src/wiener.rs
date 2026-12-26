@@ -84,6 +84,10 @@ use crate::sample::Sample;
 /// assert_eq!(wiener_deconvolve(&[4.0], &[1.0], 1.0, &mut out, &mut scratch), Ok(1));
 /// assert!((out[0] - 2.0).abs() < 1e-14);
 /// ```
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/wiener.md#wiener_deconvolve`.
 pub fn wiener_deconvolve<S: Sample>(
     y: &[S],
     k: &[S],
@@ -145,6 +149,10 @@ pub fn wiener_deconvolve<S: Sample>(
 /// assert!((out[0] - 2.0).abs() < 1e-14);
 /// # Ok::<(), ricemath_conv::Error>(())
 /// ```
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/wiener.md#wiener_deconvolve_nsr`.
 pub fn wiener_deconvolve_nsr<S: Sample>(
     y: &[S],
     k: &[S],
@@ -200,6 +208,13 @@ pub fn wiener_deconvolve_nsr<S: Sample>(
 /// assert!((g - 16.0).abs() < 1e-14);
 /// # Ok::<(), ricemath_conv::Error>(())
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/wiener.md#tikhonov_gcv`.
+/// - `Hansen`, Textbook on discrete inverse problems (L-curve choice of the regularization strength); role: algorithm; locator: missing; no source text was read.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn tikhonov_gcv<S: Sample>(
     y: &[S],
     k: &[S],
@@ -268,6 +283,14 @@ fn check_inputs<S: Sample>(y: &[S], k: &[S]) -> Result<usize, Error> {
 /// assert_eq!(richardson_lucy(&[1.0, 2.0], &[1.0], 3, &mut out, &mut scratch), Ok(2));
 /// assert_eq!(out.map(f64::to_bits), [1.0_f64, 2.0].map(f64::to_bits));
 /// ```
+///
+/// # References
+///
+/// Kind: published. Method notes: `docs/methods/wiener.md#richardson_lucy`.
+/// - `Richardson` (1972), Bayesian-Based Iterative Method of Image Restoration; role: algorithm; locator: missing; no source text was read.
+/// - `Lucy` (1974), An iterative technique for the rectification of observed distributions; role: algorithm; locator: missing; no source text was read.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn richardson_lucy<S: Sample<Real = S>>(
     y: &[S],
     k: &[S],

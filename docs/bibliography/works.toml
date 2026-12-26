@@ -11,7 +11,11 @@ authors = ["Cooley", "Tukey"]
 title = "An algorithm for the machine calculation of complex Fourier series"
 year = 1965
 container = "Mathematics of Computation"
-checked = "no"
+volume = "19"
+issue = "90"
+pages = "297-301"
+doi = "10.1090/s0025-5718-1965-0178586-1"
+checked = "Crossref register, 2026-12-25 (publication data only)"
 
 [higham]
 kind = "book"
@@ -32,3 +36,26 @@ kind = "book"
 authors = ["Hansen"]
 title = "Textbook on discrete inverse problems (L-curve choice of the regularization strength)"
 checked = "no"
+
+[lucy1974]
+kind = "paper"
+authors = ["Lucy"]
+title = "An iterative technique for the rectification of observed distributions"
+year = 1974
+container = "The Astronomical Journal"
+volume = "79"
+pages = "745"
+doi = "10.1086/111605"
+checked = "Crossref register, 2026-12-25 (publication data only)"
+
+[richardson1972]
+kind = "paper"
+authors = ["Richardson"]
+title = "Bayesian-Based Iterative Method of Image Restoration"
+year = 1972
+container = "Journal of the Optical Society of America"
+volume = "62"
+issue = "1"
+pages = "55"
+doi = "10.1364/josa.62.000055"
+checked = "Crossref register, 2026-12-25 (publication data only)"

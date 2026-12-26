@@ -65,6 +65,10 @@ pub struct StdDevs<'a, S> {
 ///
 /// # Errors
 /// The errors of [`output_len`].
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/uncertainty.md#u_work_len`.
 pub fn u_work_len(nx: usize, nk: usize, mode: Mode) -> Result<usize, Error> {
     let nout = output_len(nx, nk, mode)?;
     Ok(2 * nx + 2 * nk + nout)
@@ -156,6 +160,10 @@ where
 ///
 /// # Errors
 /// The errors of [`convolve`]; `std_dev`, `std_dev_k`, `out_std` or `work` unusable.
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/uncertainty.md#convolve_u`.
 pub fn convolve_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
@@ -182,6 +190,10 @@ pub fn convolve_u<S: Sample<Real = S> + Float>(
 ///
 /// # Errors
 /// The errors of [`correlate`]; `std_dev`, `std_dev_k`, `out_std` or `work` unusable.
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/uncertainty.md#correlate_u`.
 pub fn correlate_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
@@ -208,6 +220,10 @@ pub fn correlate_u<S: Sample<Real = S> + Float>(
 ///
 /// # Errors
 /// The errors of [`fftconvolve`]; `std_dev`, `std_dev_k`, `out_std` or `work` unusable.
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/uncertainty.md#fftconvolve_u`.
 pub fn fftconvolve_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
@@ -235,6 +251,10 @@ pub fn fftconvolve_u<S: Sample<Real = S> + Float>(
 ///
 /// # Errors
 /// The errors of [`fftcorrelate`]; `std_dev`, `std_dev_k`, `out_std` or `work` unusable.
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/uncertainty.md#fftcorrelate_u`.
 pub fn fftcorrelate_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
@@ -262,6 +282,10 @@ pub fn fftcorrelate_u<S: Sample<Real = S> + Float>(
 ///
 /// # Errors
 /// The errors of [`oaconvolve`]; `std_dev`, `std_dev_k`, `out_std` or `work` unusable.
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/uncertainty.md#oaconvolve_u`.
 pub fn oaconvolve_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
@@ -289,6 +313,10 @@ pub fn oaconvolve_u<S: Sample<Real = S> + Float>(
 ///
 /// # Errors
 /// The errors of [`oacorrelate`]; `std_dev`, `std_dev_k`, `out_std` or `work` unusable.
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/uncertainty.md#oacorrelate_u`.
 pub fn oacorrelate_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
@@ -316,6 +344,10 @@ pub fn oacorrelate_u<S: Sample<Real = S> + Float>(
 ///
 /// # Errors
 /// The errors of [`circular_convolve`]; `std_dev`, `std_dev_k`, `out_std` or `work` unusable.
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/uncertainty.md#circular_convolve_u`.
 pub fn circular_convolve_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
@@ -341,6 +373,10 @@ pub fn circular_convolve_u<S: Sample<Real = S> + Float>(
 ///
 /// # Errors
 /// The errors of [`circular_correlate`]; `std_dev`, `std_dev_k`, `out_std` or `work` unusable.
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/uncertainty.md#circular_correlate_u`.
 pub fn circular_correlate_u<S: Sample<Real = S> + Float>(
     x: &[S],
     k: &[S],
@@ -405,6 +441,10 @@ where
 ///
 /// # Errors
 /// The errors of [`wiener_deconvolve`]; `std_dev`, `out_std` or `work` unusable.
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/uncertainty.md#wiener_deconvolve_u`.
 pub fn wiener_deconvolve_u<S: Sample<Real = S> + Float>(
     y: &[S],
     k: &[S],
@@ -442,6 +482,10 @@ pub fn wiener_deconvolve_u<S: Sample<Real = S> + Float>(
 ///
 /// # Errors
 /// The errors of [`wiener_deconvolve_nsr`]; `std_dev`, `out_std` or `work` unusable.
+///
+/// # References
+///
+/// Kind: derived. Method notes: `docs/methods/uncertainty.md#wiener_deconvolve_nsr_u`.
 pub fn wiener_deconvolve_nsr_u<S: Sample<Real = S> + Float>(
     y: &[S],
     k: &[S],
@@ -480,6 +524,13 @@ pub fn wiener_deconvolve_nsr_u<S: Sample<Real = S> + Float>(
 ///
 /// # Errors
 /// The errors of [`tikhonov_gcv`]; `std_dev` or `work` unusable.
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/uncertainty.md#tikhonov_gcv_u`.
+/// - `Hansen`, Textbook on discrete inverse problems (L-curve choice of the regularization strength); role: algorithm; locator: missing; no source text was read.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn tikhonov_gcv_u<S: Sample<Real = S> + Float>(
     y: &[S],
     k: &[S],

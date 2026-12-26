@@ -103,6 +103,15 @@ impl<'a, S: Sample> OverlapSave<'a, S> {
     /// assert_eq!(s.process(&[1.0, 2.0, 3.0], &mut out), Ok(3));
     /// assert!((out[2] - 2.5).abs() < 1e-14);
     /// ```
+    ///
+    /// # References
+    ///
+    /// Kind: algorithm. Method notes: `docs/methods/stream.md#overlapsavenew`.
+    /// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+    /// - `Cooley and Tukey` (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+    /// - `Higham`, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+    ///
+    /// Sources are incomplete: no source text was read and no full derivation is written yet.
     pub fn new(
         k: &[S],
         block: usize,
@@ -206,6 +215,15 @@ impl<'a, S: Sample> OverlapSave<'a, S> {
     /// assert_eq!(s.process(&[1.5], &mut out), Ok(1));
     /// assert!((out[0] - 3.0).abs() < 1e-14);
     /// ```
+    ///
+    /// # References
+    ///
+    /// Kind: algorithm. Method notes: `docs/methods/stream.md#overlapsaveprocess`.
+    /// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+    /// - `Cooley and Tukey` (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+    /// - `Higham`, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+    ///
+    /// Sources are incomplete: no source text was read and no full derivation is written yet.
     pub fn process(&mut self, input: &[S], output: &mut [S]) -> Result<usize, Error> {
         let m = input.len();
         not_empty("input", m)?;
@@ -246,6 +264,15 @@ impl<'a, S: Sample> OverlapSave<'a, S> {
     /// assert_eq!(s.flush(&mut out), Ok(1));
     /// assert!((out[0] - 2.0).abs() < 1e-14);
     /// ```
+    ///
+    /// # References
+    ///
+    /// Kind: algorithm. Method notes: `docs/methods/stream.md#overlapsaveflush`.
+    /// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+    /// - `Cooley and Tukey` (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+    /// - `Higham`, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+    ///
+    /// Sources are incomplete: no source text was read and no full derivation is written yet.
     pub fn flush(&mut self, output: &mut [S]) -> Result<usize, Error> {
         let total = self.nk - 1;
         at_least("output", output.len(), total)?;
@@ -296,6 +323,15 @@ impl<'a, S: Sample> OverlapSave<'a, S> {
 /// assert_eq!(n, Ok(5));
 /// assert!((out[3] - 4.0).abs() < 1e-14);
 /// ```
+///
+/// # References
+///
+/// Kind: algorithm. Method notes: `docs/methods/stream.md#overlap_save`.
+/// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: algorithm; locator: missing; no source text was read.
+/// - `Cooley and Tukey` (1965), An algorithm for the machine calculation of complex Fourier series; role: algorithm; locator: missing; no source text was read.
+/// - `Higham`, Accuracy and Stability of Numerical Algorithms; role: range; locator: missing; no source text was read.
+///
+/// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn overlap_save<S: Sample>(
     x: &[S],
     k: &[S],
@@ -354,6 +390,10 @@ impl<'a, S: Sample> DirectFir<'a, S> {
     /// fir.process(&[3.0], &mut [0.0]).unwrap();
     /// assert_eq!(fir.flush(&mut [0.0]), Ok(1));
     /// ```
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method notes: `docs/methods/stream.md#directfirnew`.
     pub fn new(k: &'a [S], history: &'a mut [S]) -> Result<Self, Error> {
         Self::check(k, history)?;
         history.fill(S::ZERO);
@@ -376,6 +416,10 @@ impl<'a, S: Sample> DirectFir<'a, S> {
     /// Returns [`Error::InvalidInput`] for empty `input`, then short `output`.
     /// # Examples
     /// See [`Self::new`] for processing and flushing a stream.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method notes: `docs/methods/stream.md#directfirprocess`.
     pub fn process(&mut self, input: &[S], output: &mut [S]) -> Result<usize, Error> {
         not_empty("input", input.len())?;
         at_least("output", output.len(), input.len())?;
@@ -408,6 +452,10 @@ impl<'a, S: Sample> DirectFir<'a, S> {
     /// Returns [`Error::InvalidInput`] for short `output`, without changing state.
     /// # Examples
     /// See [`Self::new`] for processing and flushing a stream.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method notes: `docs/methods/stream.md#directfirflush`.
     pub fn flush(&mut self, output: &mut [S]) -> Result<usize, Error> {
         let n = self.history.len();
         at_least("output", output.len(), n)?;
@@ -445,6 +493,10 @@ impl<'a, S: Sample> DirectFir<'a, S> {
 /// assert_eq!(direct_fir(&[1.0, 2.0], &[1.0, 2.0], &mut out, &mut [0.0]), Ok(3));
 /// assert_eq!(out[1].to_bits(), 4.0_f64.to_bits());
 /// ```
+///
+/// # References
+///
+/// Kind: definition. Method notes: `docs/methods/stream.md#direct_fir`.
 pub fn direct_fir<S: Sample>(
     x: &[S],
     k: &[S],
