@@ -187,6 +187,9 @@ def main() -> None:
     with mpmath.workdps(60):
         out = draw(np, sig)
     write(a.out, out, up_ver)
+    with mpmath.workdps(60):
+        fam = draw_families()
+    write_families(str(Path(a.out).with_name("fresh_families.tsv")), fam)
 
 
 def draw_rows(rnd: random.Random) -> list:
@@ -258,6 +261,103 @@ def write(path: str, out: list, up_ver: str) -> None:
             ks = ",".join(fmt(v) for v in k)
             f.write(f"{fn}\t{mode}\t{xs}\t{ks}\t{ov}\t{uv}\n")
     print(f"wrote {len(out)} rows, upstream {up_ver}")
+
+
+def _exact_rows(rnd: random.Random) -> list:
+    """Integer convolution rows."""
+    rows = []
+    for nx, nk in ((3, 2), (7, 4), (12, 5), (9, 9), (20, 3)):
+        x = [rnd.randint(-(10**9), 10**9) for _ in range(nx)]
+        k = [rnd.randint(-(10**9), 10**9) for _ in range(nk)]
+        full = [0] * (nx + nk - 1)
+        for i, a in enumerate(x):
+            for j, b in enumerate(k):
+                full[i + j] += a * b
+        rows.append(("exact", x, k, [], [], full, []))
+    return rows
+
+
+def _conv_u_row(rnd: random.Random, fn: str, nx: int, nk: int) -> tuple:
+    """One convolve_u or correlate_u row."""
+    mp = mpmath
+    x = [exact32(rnd.uniform(-2, 2)) for _ in range(nx)]
+    k = [exact32(rnd.uniform(-1, 1)) for _ in range(nk)]
+    sx = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(nx)]
+    sk = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(nk)]
+    kk = k if fn == "convolve_u" else list(reversed(k))
+    ks = sk if fn == "convolve_u" else list(reversed(sk))
+    val = [mp.mpf(0)] * (nx + nk - 1)
+    var = [mp.mpf(0)] * (nx + nk - 1)
+    for i in range(nx):
+        for j in range(nk):
+            val[i + j] += mp.mpf(x[i]) * kk[j]
+            var[i + j] += (
+                (mp.mpf(sx[i]) * kk[j]) ** 2
+                + (mp.mpf(x[i]) * ks[j]) ** 2
+                + (mp.mpf(sx[i]) * ks[j]) ** 2
+            )
+    return (fn, x, k, sx, sk, val, [mp.sqrt(v) for v in var])
+
+
+def _peak_rows(rnd: random.Random, n: int) -> list:
+    """peak_area and peak_area_u rows for n points."""
+    mp = mpmath
+    xs = [0.0]
+    for _ in range(n - 1):
+        xs.append(xs[-1] + exact32(rnd.uniform(0.1, 1.5)))
+    y = [exact32(rnd.uniform(-2, 2)) for _ in range(n)]
+    sy = [exact32(rnd.uniform(0.01, 0.5)) for _ in range(n)]
+    w = [mp.mpf(0)] * n
+    for i in range(n - 1):
+        h = (mp.mpf(xs[i + 1]) - xs[i]) / 2
+        w[i] += h
+        w[i + 1] += h
+    area = sum(w[i] * y[i] for i in range(n))
+    sd = mp.sqrt(sum((w[i] * sy[i]) ** 2 for i in range(n)))
+    return [("peak_area", xs, y, [], [], [area], []), ("peak_area_u", xs, y, sy, [], [area], [sd])]
+
+
+def draw_families() -> list:
+    """Rows for exact, convolve_u, correlate_u, peak_area and peak_area_u (full range).
+
+    Columns: function, x, k, sx, sk, o, os. `o` is the oracle value at 60 digits and `os` the
+    propagated standard deviation of docs/methods/uncertainty.md.
+    """
+    rnd = importlib.import_module("random").Random(20261227)
+    rows = _exact_rows(rnd)
+    for fn in ("convolve_u", "correlate_u"):
+        rows.extend(_conv_u_row(rnd, fn, nx, nk) for nx, nk in ((4, 2), (8, 3), (13, 5), (6, 6)))
+    for n in (3, 6, 11):
+        rows.extend(_peak_rows(rnd, n))
+    return rows
+
+
+def write_families(path: str, rows: list) -> None:
+    """Write the family rows."""
+
+    def cell(v: list) -> str:
+        if not v:
+            return "-"
+        return ",".join(
+            str(mpmath.nstr(a, 17, min_fixed=-1000, max_fixed=1000))
+            if not isinstance(a, int)
+            else str(a)
+            for a in v
+        )
+
+    with Path(path).open("w") as f:
+        f.write(
+            "# generator: tools/sverif/fresh_points.py (draw_families), mpmath "
+            + mpmath.__version__
+            + "\n"
+        )
+        f.write(
+            "# columns: function, x, k (peak_*: x grid, y), sx, sk, o (oracle),"
+            " os (first-order std)\n"
+        )
+        f.write("function\tx\tk\tsx\tsk\to\tos\n")
+        f.writelines("\t".join([r[0], *(cell(c) for c in r[1:])]) + "\n" for r in rows)
+    print(f"wrote {len(rows)} family rows")
 
 
 if __name__ == "__main__":
