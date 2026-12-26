@@ -10,9 +10,30 @@ use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 mod private {
-    pub trait Sealed {}
-    impl Sealed for f32 {}
-    impl Sealed for f64 {}
+    use crate::complex::Complex;
+
+    pub trait Sealed: Sized {
+        /// Hook for the vector kernels of one FFT stage: runs all butterflies of the stage with
+        /// blocks of `m` values and returns true, or returns false and changes nothing.
+        #[inline]
+        fn stage(_d: &mut [Complex<Self>], _w: &[Complex<Self>], _m: usize, _inv: bool) -> bool {
+            false
+        }
+    }
+    impl Sealed for f32 {
+        #[cfg(feature = "simd")]
+        #[inline]
+        fn stage(d: &mut [Complex<Self>], w: &[Complex<Self>], m: usize, inv: bool) -> bool {
+            crate::simd::stage_f32(d, w, m, inv)
+        }
+    }
+    impl Sealed for f64 {
+        #[cfg(feature = "simd")]
+        #[inline]
+        fn stage(d: &mut [Complex<Self>], w: &[Complex<Self>], m: usize, inv: bool) -> bool {
+            crate::simd::stage_f64(d, w, m, inv)
+        }
+    }
 }
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
