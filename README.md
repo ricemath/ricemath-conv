@@ -19,7 +19,7 @@ A deterministic cost model can choose the method for you.
 - No unsafe code (`#![forbid(unsafe_code)]`) unless you turn on the optional feature `simd`.
 - `simd` is optional and gives the same digits: AVX2 (x86-64) and NEON (ARM64) kernels make `convolve` and `correlate` faster for `f64` and `f32`, and the FFT stages of the FFT methods too (1.4 to 1.6 times as fast on AVX2). Other functions and complex samples are not changed.
 - Samples are `f32`, `f64`, `Complex<f32>` or `Complex<f64>`.
-- Same bits on every platform: all floating-point math beyond plain arithmetic uses `libm`.
+- Same bits on every platform for numbers, zeros and infinities: all floating-point math beyond plain arithmetic uses `libm`. Whether a result is NaN is the same on every platform too. The sign and payload bits of a NaN are not part of this claim and can differ.
 - Linear modes `full`, `same` and `valid`, and circular convolution and correlation.
 - Scope is signals in one dimension, with helpers for batches and for grids.
 

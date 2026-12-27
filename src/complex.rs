@@ -1,7 +1,8 @@
 //! The complex number type of the crate.
 //!
 //! Design point G2 (`PLAN.md`): plain IEEE arithmetic with a fixed order of operations, so a
-//! result has the same bits on every platform. The product is `(a c - b d, a d + b c)` (no fused
+//! result has the same bits on every platform (the sign and payload bits of a NaN are not part of
+//! this claim and can differ). The product is `(a c - b d, a d + b c)` (no fused
 //! multiply-add); the modulus goes through `libm::hypot`.
 
 use core::ops::{Add, Mul, Neg, Sub};
