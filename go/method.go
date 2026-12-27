@@ -5,14 +5,6 @@ import (
 	"math/bits"
 )
 
-func satMul5(a, b uint) uint {
-	hi, lo := bits.Mul(a, b)
-	if hi != 0 {
-		return ^uint(0)
-	}
-	return lo
-}
-
 func satMul64(a, b uint64) uint64 {
 	hi, lo := bits.Mul64(a, b)
 	if hi != 0 {
@@ -61,7 +53,12 @@ func costU64(method Method, nx, nk uint, complexSamples bool) (uint64, error) {
 			}
 			transforms = satAdd64(1, satMul64(2, blocks))
 		}
-		cost := satMul64(satMul64(satMul64(transforms, 10), n/2), uint64(bits.TrailingZeros64(n)))
+		// n is a power of two, so its log2 is the count of halvings down to 1.
+		var log2n uint64
+		for v := n; v > 1; v >>= 1 {
+			log2n++
+		}
+		cost := satMul64(satMul64(satMul64(transforms, 10), n/2), log2n)
 		return satAdd64(cost, satMul64(satMul64(blocks, 6), n)), nil
 	}
 	return 0, invalid("method", "unknown method")
