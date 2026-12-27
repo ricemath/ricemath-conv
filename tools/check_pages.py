@@ -17,15 +17,15 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
-        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("COBOL", "cobol/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
-        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
     )
 )
 FOOTER = (
@@ -94,6 +94,10 @@ PENDING_PORTS = [
 ]
 
 
+# Pages of the languages that get a package; the line below marks a page with no package yet.
+PACKAGE_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
+IN_PREPARATION = "<!-- package: in preparation -->"
+
 # Pages that must have every function: no name of PENDING_PORTS is skipped on them.
 STRICT_PAGES = ("java/README.md", "csharp/README.md", "docs/ada.md")
 
@@ -158,6 +162,10 @@ def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]
         faults.append("missing Release notes")
     if path.name == "under-construction.md":
         return faults
+    if IN_PREPARATION in text.splitlines():
+        return faults
+    if path.as_posix().endswith(PACKAGE_PAGES):
+        faults.append("page of a package has no function text and no in-preparation line")
     strict = path.as_posix().endswith(STRICT_PAGES)
     return faults + check_functions(text, canonical, strict=strict)
 
@@ -221,6 +229,10 @@ def check(root: Path) -> list[str]:
             "csharp/README.md",
             "fortran/README.md",
             "cobol/README.md",
+            "kotlin/README.md",
+            "php/README.md",
+            "swift/README.md",
+            "vb/README.md",
         )
     ]
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
@@ -266,6 +278,12 @@ def self_test() -> None:
     assert not check_functions("Not in this language: " + PENDING_PORTS[0], pend, strict=True)
     assert check_page(Path("java/README.md"), page, pend)
     assert not check_page(path, "Unmarked page", canonical)
+    for name in PACKAGE_PAGES:
+        prep = page.replace(section, f"{IN_PREPARATION}\n\n")
+        assert not check_page(Path(name), prep, canonical)
+        assert any("Release notes" in item for item in check_page(
+            Path(name), prep.replace("## Release notes", "## News"), canonical))
+        assert check_page(Path(name), prep.replace(IN_PREPARATION, ""), canonical)
     assert check_page(Path("functions.md"), "", canonical)
     print("page checker self-test passed")
 
