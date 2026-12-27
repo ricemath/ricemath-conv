@@ -68,6 +68,7 @@ jobs:
           cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
           mkdir -p python/pyrmathconv/_lib
           cp "target/release/lib${LIB_CAPI_FILE}.so" python/pyrmathconv/_lib/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -103,6 +104,7 @@ jobs:
           for f in "target/release/lib${LIB_CAPI_FILE}.dylib" "target/release/${LIB_CAPI_FILE}.dll"; do
             if [ -f "$f" ]; then cp "$f" python/pyrmathconv/_lib/; fi
           done
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -181,6 +183,7 @@ jobs:
           for f in "target/release/lib${LIB_CAPI_FILE}.so" "target/release/lib${LIB_CAPI_FILE}.dylib" "target/release/${LIB_CAPI_FILE}.dll"; do
             if [ -f "$f" ]; then cp "$f" python/pyrmathconv/_lib/; fi
           done
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
       - name: Test the free-threaded wheel
         shell: bash
