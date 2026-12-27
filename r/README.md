@@ -1769,7 +1769,6 @@ cat(r$value[1], "+/-", r$std_dev[1], "\n")
 
 ## Technical notes
 
-The bindings call the C library through `.Call`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

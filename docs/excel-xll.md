@@ -127,16 +127,6 @@ Bad input (for example `up` or `down` is 0, a length is 0, `sigma` is negative, 
 | `CONV.GAUSSIAN_FILTER_2D` | x, shape, sigma, order, truncate, edge, cval | One row: the row-major grid, filtered along both axes. `shape`, `sigma` and `order` have two entries. |
 | `CONV.GAUSSIAN_FILTER_3D` | x, shape, sigma, order, truncate, edge, cval | One row: the row-major grid, filtered along three axes. `shape`, `sigma` and `order` have three entries. |
 
-Example output:
-
-<!-- expected output of the XLL resample example -->
-```text
-upfirdn: 1 1 2 2
-resample_poly_len: 15
-gaussian_kernel_len: 9
-savgol_coeffs: -0.0857142857143 0.342857142857 0.485714285714 0.342857142857 -0.0857142857143
-resample_poly: #NUM!
-```
 
 ## Errors
 
@@ -294,7 +284,16 @@ Run this from the repository root, after the gate has generated
 `target/xll/fixture_results.tsv`. `docs/excel-xll.md` is resolved relative to that
 working directory. A successful full gate ends with `GATE GREEN`.
 
-The gate evaluates the resampling UDF calls through the harness and compares the printed lines with the example output.
+Example. The gate evaluates these UDF calls through the harness and compares the printed lines with the block below:
+
+<!-- expected output of the XLL resample example -->
+```text
+upfirdn: 1 1 2 2
+resample_poly_len: 15
+gaussian_kernel_len: 9
+savgol_coeffs: -0.0857142857143 0.342857142857 0.485714285714 0.342857142857 -0.0857142857143
+resample_poly: #NUM!
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

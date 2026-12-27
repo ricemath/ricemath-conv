@@ -24,18 +24,36 @@ fn given_language_pages_when_reading_instructions_then_work_details_stay_in_note
                 technical = true;
             }
             if line.starts_with('#') {
-                assert!(!line.to_lowercase().contains("(owner steps)"), "{name}: {line}");
+                assert!(
+                    !line.to_lowercase().contains("(owner steps)"),
+                    "{name}: {line}"
+                );
             }
             assert!(
-                !["## Status", "## Lint and tests", "## Lint", "## Tests", "## Test"]
-                    .contains(&line),
+                ![
+                    "## Status",
+                    "## Lint and tests",
+                    "## Lint",
+                    "## Tests",
+                    "## Test"
+                ]
+                .contains(&line),
                 "{name}: {line}"
             );
             if !technical {
                 let lower = line.to_lowercase();
                 for word in [
-                    "the gate", "gate.sh", "gate green", "owner step", "owner check",
-                    "the owner", "owner decision", "later task", "later row", "(d54)", "(d55)",
+                    "the gate",
+                    "gate.sh",
+                    "gate green",
+                    "owner step",
+                    "owner check",
+                    "the owner",
+                    "owner decision",
+                    "later task",
+                    "later row",
+                    "(d54)",
+                    "(d55)",
                 ] {
                     assert!(!lower.contains(word), "{name}: {line}");
                 }
