@@ -1,4 +1,0 @@
-- 02:55 start: read workflow, capi/tests, tests/release_ci_capi_tests.rs; plan: list all capi tests in jobs, add exceptions list, guard test.
-- 02:56 found prior commits already edit workflow (full run in native+musl, empty exception list, CHANGELOG) and tests/release_ci_capi_tests.rs. Plan: run native command in fresh target dir + focused guard test; fix anything failing.
-- 02:57 native capi run: all 10 binaries ok (EXIT=0). next: guard test tests/release_ci_capi_tests.rs
-- 02:57 guard tests/release_ci_capi_tests.rs: 4/4 pass. No source change needed; whole gate not run (budget). Committing notes. Last line: done, workflow already complete from prior commits.
