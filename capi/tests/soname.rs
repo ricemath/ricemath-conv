@@ -8,10 +8,11 @@ use std::process::Command;
 const SHORT_NAME: &str = "libricemath_conv_capi.so";
 
 /// The folder of the profile that holds this test binary (target/debug or target/release).
+/// The test binary may sit below it in a build folder, so walk up to the first `debug` or `release`.
 fn profile_dir() -> PathBuf {
     let exe = std::env::current_exe().expect("test binary path");
-    exe.parent()
-        .and_then(Path::parent)
+    exe.ancestors()
+        .find(|p| p.file_name().is_some_and(|n| n == "debug" || n == "release"))
         .expect("profile folder")
         .to_path_buf()
 }

@@ -20,6 +20,7 @@ cargo build --release -p ricemath-conv-capi
 ```
 
 - This makes `target/release/libricemath_conv_capi.a` (static) and `target/release/libricemath_conv_capi.so` (shared; `.dylib` or `.dll` on other systems).
+- A program finds the shared library through the `-rpath` of its link, or through a standard folder of the system. The library names itself `libricemath_conv_capi.so` (SONAME) on Linux and `@rpath/libricemath_conv_capi.dylib` on macOS, not a folder of the build machine.
 - The header is `capi/include/ricemath_conv.h`. It is valid C99 and C++11.
 - The import line is `#include "ricemath_conv.h"`.
 
