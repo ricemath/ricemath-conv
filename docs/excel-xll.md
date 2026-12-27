@@ -1,10 +1,29 @@
 # Excel XLL
 
-## Status
+The XLL adds native `CONV` functions to Excel.
+
+## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
-The add-in is not signed and is never code-signed (owner decision D55).
-There is no signing step or certificate placeholder in the build.
+The add-in is not signed and is never code-signed.
+
+To build the XLL, see [Build](#build).
+
+### Install and unblock
+
+Do these steps by hand on your Windows computer, after reviewing the build and source:
+
+1. Copy `ricemath_conv.xll` into a trusted folder that you control.
+2. If the file was downloaded, right-click it, choose **Properties**, tick
+   **Unblock**, then select **Apply** and **OK**. If Unblock is absent, Windows may
+   not have marked this copy as downloaded. Do this before adding the file to Excel.
+3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. At **Manage**,
+   choose **Excel Add-ins**, select **Go**, then **Browse**. Select the copied XLL
+   and enable it in the list.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is never
+   signed; there is no certificate to install or signing step to perform.
+   Follow your organization's add-in policy; Unblock does not override that policy.
+5. Load only one of the XLL and Office.js routes, since both register `CONV` names.
 
 ## Which route
 
@@ -109,16 +128,6 @@ Bad input (for example `up` or `down` is 0, a length is 0, `sigma` is negative, 
 | `CONV.GAUSSIAN_FILTER_2D` | x, shape, sigma, order, truncate, edge, cval | One row: the row-major grid, filtered along both axes. `shape`, `sigma` and `order` have two entries. |
 | `CONV.GAUSSIAN_FILTER_3D` | x, shape, sigma, order, truncate, edge, cval | One row: the row-major grid, filtered along three axes. `shape`, `sigma` and `order` have three entries. |
 
-Example. The gate evaluates these UDF calls through the harness and compares the printed lines with the block below:
-
-<!-- expected output of the XLL resample example -->
-```text
-upfirdn: 1 1 2 2
-resample_poly_len: 15
-gaussian_kernel_len: 9
-savgol_coeffs: -0.0857142857143 0.342857142857 0.485714285714 0.342857142857 -0.0857142857143
-resample_poly: #NUM!
-```
 
 ## Errors
 
@@ -128,107 +137,6 @@ Non-numeric range cells also produce `#NUM!`. Other C failures (such as an inter
 panic or unexpected error kind) return `#VALUE!`. The worksheet does not expose the
 C error-detail struct. IEEE non-finite arithmetic results can still occur; the
 underlying core rules are described in the C API and Rust function documentation.
-
-## Build
-
-Run from the repository root. The gate uses mingw-w64
-(`x86_64-w64-mingw32-gcc`) and the installed Rust `x86_64-pc-windows-gnu` target:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-Its XLL stages build the static C library with:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release \
-  --target x86_64-pc-windows-gnu -p ricemath-conv-capi
-```
-
-The gate links `excel-xll/src/xll.c` to that static library and its Rust native
-system libraries, producing **`target/xll/ricemath_conv.xll`**. It also builds
-`target/xll/harness.exe`. There is no publish or signing operation. A complete XLL check needs mingw-w64, that target, Wine and the lint tools below.
-
-## Install and unblock (owner steps)
-
-These are manual owner steps on Windows, after reviewing the build and source:
-
-1. Copy `ricemath_conv.xll` into a trusted folder that you control.
-2. If the file was downloaded, right-click it, choose **Properties**, tick
-   **Unblock**, then select **Apply** and **OK**. If Unblock is absent, Windows may
-   not have marked this copy as downloaded. Do this before adding the file to Excel.
-3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. At **Manage**,
-   choose **Excel Add-ins**, select **Go**, then **Browse**. Select the copied XLL
-   and enable it in the list.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is never
-   signed (D55); there is no certificate to install or signing step to perform.
-   Follow your organization's add-in policy; Unblock does not override that policy.
-5. Load only one of the XLL and Office.js routes, since both register `CONV` names.
-
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains our own interoperability declarations, based on
-public Excel C API interface facts as recorded in [PROVENANCE.md](https://github.com/ricemath/ricemath-conv/blob/main/PROVENANCE.md).
-No Microsoft SDK file, header or sample code is in the tree or fetched by the build.
-No Microsoft documentation text is copied. These declarations are original project
-text under the project's MIT OR Apache-2.0 licence; no Microsoft SDK licence is
-required for copied SDK code, because none is used. This is not a claim that
-Microsoft documentation itself has that licence.
-
-The compile-time size checks pin the 64-bit `XLOPER12` layout: 32 bytes total and
-the type field at byte offset 24. Harness checks also pin callback, registration
-and error numbers. This is deliberately limited to the supported 64-bit ABI.
-
-## Lint and tests
-
-The gate compiles the XLL and harness as C11 with GCC `-O2`, `-Wall -Wextra
--Wpedantic -Werror`, `-Wconversion -Wsign-conversion -Wshadow`,
-`-Wstrict-prototypes -Wmissing-prototypes`, `-Wcast-qual -Wcast-align -Wformat=2`,
-`-Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
-It runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck for the win64 platform,
-with warning, style, performance and portability checks. Exceptions use only
-`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
-
-The Wine harness provides the Excel callback, loads the actual XLL, checks all 91
-registrations and UDFs, and replays supported real-f64 fixture rows against core
-results. Complex, f32 and unsupported large-index rows are excluded by the existing
-replay routes. `docs.inc` is included in `harness.c` so the same gate build also checks
-that every registered Excel ID has one function-table row and that the example
-below matches exported UDF results. A mismatch prints the first differing line.
-The generated fixtures remain unchanged.
-
-The gate uses the Wine prefix `target/xll/wine` and disables Mono/HTML DLL loading:
-
-```sh
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
-WINEDLLOVERRIDES="mscoree,mshtml=" \
-wine target/xll/harness.exe target/xll/ricemath_conv.xll \
-  target/xll/fixture_results.tsv tests/fixtures
-```
-
-Run this from the repository root, after the gate has generated
-`target/xll/fixture_results.tsv`. `docs/excel-xll.md` is resolved relative to that
-working directory. A successful full gate ends with `GATE GREEN`.
-
-## Example
-
-These are test numbers, not physical measurements. The harness calls exported UDFs
-for three different modules: direct convolution, circular correlation and Wiener
-deconvolution. Use `x = [1, 2, 3, 4]` and `k = [0.5, 0.25]` for the first two;
-convolution uses mode 0 (full). Wiener uses `k = [1]` and `snr = 1`. The error case
-uses `x = [1]`, a two-sample kernel and mode 2 (valid). In Excel these correspond to
-`CONV.CONVOLVE(x,k,0)`, `CONV.CIRCULAR_CORRELATE(x,k)` and
-`CONV.WIENER_DECONVOLVE(x,k,1)` with the stated ranges. Each number is formatted
-with 12 significant digits (`%.12g`, without forced trailing zeroes).
-
-<!-- expected output of the XLL harness example -->
-```text
-convolve: 0.5 1.25 2 2.75 1
-circular_correlate: 1 1.75 2.5 2.25
-wiener_deconvolve: 0.5 1 1.5 2
-convolve: #NUM!
-```
-
 
 ## Standard uncertainties, volumes and exact integers
 
@@ -289,3 +197,108 @@ units divided by kernel units; lambda has squared kernel units.
 For example, put 2 in A1, 3 in B1, 0.5 in C1 and 0 in D1.
 `=CONV.CONVOLVE_U(A1,B1,C1,D1,0)` returns 6 in its first row and 1.5 in
 its second row: the value with its standard uncertainty.
+
+## Technical notes
+
+### The declarations
+
+`excel-xll/src/xll_abi.h` contains our own interoperability declarations, based on
+public Excel C API interface facts as recorded in [PROVENANCE.md](https://github.com/ricemath/ricemath-conv/blob/main/PROVENANCE.md).
+No Microsoft SDK file, header or sample code is in the tree or fetched by the build.
+No Microsoft documentation text is copied. These declarations are original project
+text under the project's MIT OR Apache-2.0 licence; no Microsoft SDK licence is
+required for copied SDK code, because none is used. This is not a claim that
+Microsoft documentation itself has that licence.
+
+The compile-time size checks pin the 64-bit `XLOPER12` layout: 32 bytes total and
+the type field at byte offset 24. Harness checks also pin callback, registration
+and error numbers. This is deliberately limited to the supported 64-bit ABI.
+
+### Example
+
+These are test numbers, not physical measurements. The harness calls exported UDFs
+for three different modules: direct convolution, circular correlation and Wiener
+deconvolution. Use `x = [1, 2, 3, 4]` and `k = [0.5, 0.25]` for the first two;
+convolution uses mode 0 (full). Wiener uses `k = [1]` and `snr = 1`. The error case
+uses `x = [1]`, a two-sample kernel and mode 2 (valid). In Excel these correspond to
+`CONV.CONVOLVE(x,k,0)`, `CONV.CIRCULAR_CORRELATE(x,k)` and
+`CONV.WIENER_DECONVOLVE(x,k,1)` with the stated ranges. Each number is formatted
+with 12 significant digits (`%.12g`, without forced trailing zeroes).
+
+<!-- expected output of the XLL harness example -->
+```text
+convolve: 0.5 1.25 2 2.75 1
+circular_correlate: 1 1.75 2.5 2.25
+wiener_deconvolve: 0.5 1 1.5 2
+convolve: #NUM!
+```
+
+
+### Build
+
+There is no signing step or certificate placeholder in the build.
+
+Run from the repository root. The gate uses mingw-w64
+(`x86_64-w64-mingw32-gcc`) and the installed Rust `x86_64-pc-windows-gnu` target:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+Its XLL stages build the static C library with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release \
+  --target x86_64-pc-windows-gnu -p ricemath-conv-capi
+```
+
+The gate links `excel-xll/src/xll.c` to that static library and its Rust native
+system libraries, producing **`target/xll/ricemath_conv.xll`**. It also builds
+`target/xll/harness.exe`. There is no publish or signing operation. A complete XLL check needs mingw-w64, that target, Wine and the lint tools below.
+
+### Lint and tests
+
+The gate compiles the XLL and harness as C11 with GCC `-O2`, `-Wall -Wextra
+-Wpedantic -Werror`, `-Wconversion -Wsign-conversion -Wshadow`,
+`-Wstrict-prototypes -Wmissing-prototypes`, `-Wcast-qual -Wcast-align -Wformat=2`,
+`-Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
+It runs clang-tidy with `excel-xll/.clang-tidy` and cppcheck for the win64 platform,
+with warning, style, performance and portability checks. Exceptions use only
+`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+
+The Wine harness provides the Excel callback, loads the actual XLL, checks all 91
+registrations and UDFs, and replays supported real-f64 fixture rows against core
+results. Complex, f32 and unsupported large-index rows are excluded by the existing
+replay routes. `docs.inc` is included in `harness.c` so the same gate build also checks
+that every registered Excel ID has one function-table row and that the example
+below matches exported UDF results. A mismatch prints the first differing line.
+The generated fixtures remain unchanged.
+
+The gate uses the Wine prefix `target/xll/wine` and disables Mono/HTML DLL loading:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
+WINEDLLOVERRIDES="mscoree,mshtml=" \
+wine target/xll/harness.exe target/xll/ricemath_conv.xll \
+  target/xll/fixture_results.tsv tests/fixtures
+```
+
+Run this from the repository root, after the gate has generated
+`target/xll/fixture_results.tsv`. `docs/excel-xll.md` is resolved relative to that
+working directory. A successful full gate ends with `GATE GREEN`.
+
+Example. The gate evaluates these UDF calls through the harness and compares the printed lines with the block below:
+
+<!-- expected output of the XLL resample example -->
+```text
+upfirdn: 1 1 2 2
+resample_poly_len: 15
+gaussian_kernel_len: 9
+savgol_coeffs: -0.0857142857143 0.342857142857 0.485714285714 0.342857142857 -0.0857142857143
+resample_poly: #NUM!
+```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE), at your option.
