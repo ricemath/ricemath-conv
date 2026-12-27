@@ -5,6 +5,22 @@ import (
 	"math/bits"
 )
 
+func satMul5(a, b uint) uint {
+	hi, lo := bits.Mul(a, b)
+	if hi != 0 {
+		return ^uint(0)
+	}
+	return lo
+}
+
+func satAdd5(a, b uint) uint {
+	v, c := bits.Add(a, b, 0)
+	if c != 0 {
+		return ^uint(0)
+	}
+	return v
+}
+
 func satMul64(a, b uint64) uint64 {
 	hi, lo := bits.Mul64(a, b)
 	if hi != 0 {
