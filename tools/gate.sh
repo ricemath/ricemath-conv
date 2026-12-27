@@ -250,6 +250,9 @@ python3 -I tools/check_specs.py
 step "bibliography: every public function has its entry and method, or is in the gap list"
 python3 -I tools/bibliography.py --check
 
+step "third-party notices: NOTICE has the licence texts of the compiled crates (fails when old)"
+python3 -I tools/third_party_notices.py --check
+
 step "user pages: shared words, public functions, and page checker self-test"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
@@ -612,11 +615,27 @@ command -v maturin >/dev/null 2>&1 || fail "the wheel step needs maturin"
 rm -rf target/wheels target/wheel-venv target/wheel-run python/pyrmathconv/_lib
 mkdir -p python/pyrmathconv/_lib
 cp target/release/libricemath_conv_capi.so python/pyrmathconv/_lib/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --quiet --release --locked --offline -i python3 --target-dir ../target/pyo3 -o ../target/wheels)
 set -- target/wheels/pyrmathconv-0.1.2-cp311-abi3-*.whl
 [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathconv-0.1.2-cp311-abi3-*.whl in target/wheels"
 WHEEL=$PWD/$1
 python3 -m zipfile -l "$WHEEL" > target/wheel-list.txt
+python3 -I - "$WHEEL" <<'PY_WHEEL_NOTICE'
+import sys
+import zipfile
+from pathlib import Path
+
+root = Path(".")
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    for name in ("NOTICE", "LICENSE-MIT", "LICENSE-APACHE"):
+        copies = [n for n in wheel.namelist() if n.split("/")[-1] == name]
+        if not copies:
+            sys.exit(f"the wheel holds no {name}")
+        for copy in copies:
+            if wheel.read(copy) != (root / name).read_bytes():
+                sys.exit(f"the wheel's {copy} differs from the root {name}")
+PY_WHEEL_NOTICE
 grep -q 'pyrmathconv/_lib/libricemath_conv_capi\.so' target/wheel-list.txt || fail "the wheel holds no pyrmathconv/_lib/ library"
 grep -q 'pyrmathconv/_native_pyo3\.abi3\.so' target/wheel-list.txt || fail "the wheel holds no pyo3 module"
 python3 -m venv --system-site-packages target/wheel-venv

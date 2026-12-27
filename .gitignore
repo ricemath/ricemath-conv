@@ -14,3 +14,7 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 python/pyrmathconv/_lib/
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE
+# copies that the wheel and sdist steps make from the root files; never commit them
