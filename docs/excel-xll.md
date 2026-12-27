@@ -6,7 +6,6 @@ The XLL adds native `CONV` functions to Excel.
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
 The add-in is not signed and is never code-signed.
-There is no signing step or certificate placeholder in the build.
 
 To build the XLL, see [Build](#build).
 
@@ -236,6 +235,8 @@ convolve: #NUM!
 
 
 ### Build
+
+There is no signing step or certificate placeholder in the build.
 
 Run from the repository root. The gate uses mingw-w64
 (`x86_64-w64-mingw32-gcc`) and the installed Rust `x86_64-pc-windows-gnu` target:
