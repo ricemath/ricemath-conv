@@ -57,13 +57,13 @@ subtest 'Given a copy of the dist, when built, then the dist checks pass' => sub
 
 subtest 'Given the dist LICENSE, when read, then it has the full Apache and MIT texts' => sub {
     my $license = File::Spec->catfile( $dist, 'LICENSE' );
-    open my $fh, '<', $license or die "cannot read $license: $!";
+    open my $fh, '<', $license;
     my @lines = <$fh>;
     close $fh;
     chomp @lines;
     ok( ( grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @lines ),
         'LICENSE has the Apache TERMS AND CONDITIONS line' );
-    ok( ( grep { m{\APermission is hereby granted, free of charge} } @lines ),
+    ok( ( grep {m{\APermission\ is\ hereby\ granted,\ free\ of\ charge}x} @lines ),
         'LICENSE has the MIT permission line' );
 };
 
