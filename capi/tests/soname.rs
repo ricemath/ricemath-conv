@@ -12,7 +12,10 @@ const SHORT_NAME: &str = "libricemath_conv_capi.so";
 fn profile_dir() -> PathBuf {
     let exe = std::env::current_exe().expect("test binary path");
     exe.ancestors()
-        .find(|p| p.file_name().is_some_and(|n| n == "debug" || n == "release"))
+        .find(|p| {
+            p.file_name()
+                .is_some_and(|n| n == "debug" || n == "release")
+        })
         .expect("profile folder")
         .to_path_buf()
 }
@@ -23,9 +26,14 @@ fn shared_library() -> PathBuf {
     let target = profile.parent().expect("target folder").to_path_buf();
     let cargo = env!("CARGO");
     let mut build = Command::new(cargo);
-    build
-        .env("CARGO_TARGET_DIR", &target)
-        .args(["build", "--offline", "--locked", "-p", "ricemath-conv-capi", "--lib"]);
+    build.env("CARGO_TARGET_DIR", &target).args([
+        "build",
+        "--offline",
+        "--locked",
+        "-p",
+        "ricemath-conv-capi",
+        "--lib",
+    ]);
     if profile.file_name().is_some_and(|n| n == "release") {
         build.arg("--release");
     }
@@ -43,7 +51,11 @@ fn dynamic_entries(file: &Path, kind: &str) -> Vec<String> {
         .arg(file)
         .output()
         .expect("readelf runs");
-    assert!(out.status.success(), "readelf -d failed on {}", file.display());
+    assert!(
+        out.status.success(),
+        "readelf -d failed on {}",
+        file.display()
+    );
     let text = String::from_utf8_lossy(&out.stdout);
     text.lines()
         .filter(|line| line.contains(&format!("({kind})")))
