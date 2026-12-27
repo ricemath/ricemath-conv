@@ -1,0 +1,3 @@
+# worker notes
+Plan: add capi/build.rs (SONAME / install_name link args), a Linux test in capi/tests/ that reads readelf -d and links a small program, and two steps in .github/workflows/c-release.yml (name check, relocated run).
+Then a CHANGELOG.d line and a docs line. Run only the focused test, not the whole gate.
