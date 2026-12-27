@@ -176,3 +176,33 @@ pub fn choose_method(nx: usize, nk: usize, complex: bool, finite: bool) -> Resul
     }
     Ok(best)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Index of the least cost; ties keep the earlier method, as `choose_method` does.
+    fn least(costs: [u64; 3]) -> usize {
+        let mut best = 0;
+        for (i, c) in costs.iter().enumerate() {
+            if *c < costs[best] {
+                best = i;
+            }
+        }
+        best
+    }
+
+    #[test]
+    fn thirty_two_bit_arithmetic_would_choose_another_method() {
+        // Lengths below 2^32 for which every 32-bit cost saturates but the 64-bit costs differ.
+        let (nx, nk) = (5_000_000_usize, 5_000_000_usize);
+        let methods = [Method::Direct, Method::Fft, Method::OverlapAdd];
+        let costs = methods.map(|m| cost_u64(m, nx, nk, false).unwrap_or(u64::MAX));
+        let limit = u64::from(u32::MAX);
+        let narrow = costs.map(|c| c.min(limit));
+        assert_eq!(narrow, [limit, limit, limit]);
+        assert_eq!(methods[least(narrow)], Method::Direct);
+        assert_ne!(least(costs), least(narrow));
+        assert_eq!(methods[least(costs)], Method::Fft);
+    }
+}
