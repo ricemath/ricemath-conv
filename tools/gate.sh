@@ -671,7 +671,7 @@ step "Python: source package (no built C library), free-threaded check and keep.
 python3 -I tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs differs from the C header: run tools/gen_keep.py"
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --no-default-features --features free-threaded
 rm -rf target/sdist-out
-(cd python && maturin sdist --out ../target/sdist-out)
+bash tools/python/build_sdist.sh target/sdist-out
 python3 -I - target/sdist-out <<'PY_SDIST'
 import sys
 import tarfile
@@ -683,9 +683,12 @@ if len(archives) != 1:
 with tarfile.open(archives[0]) as tar:
     names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
 for want in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs",
-             "python/pyo3/src/keep.rs", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
-    if want not in names:
-        sys.exit("the source package holds no " + want)
+             "python/pyo3/src/keep.rs", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if names.count(want) != 1:
+        sys.exit("the source package must hold exactly one root " + want)
+for want in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if not (Path("python") / want).is_file():
+        sys.exit("the source package script did not restore " + want)
 bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd")) or "/_lib/" in n]
 if bad:
     sys.exit("the source package holds built files: " + ", ".join(bad))
