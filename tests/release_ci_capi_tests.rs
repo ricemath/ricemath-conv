@@ -1,6 +1,11 @@
 //! Checks that each test file of `capi/tests/` runs in the native and musl jobs of
 //! `.github/workflows/release-ci.yml`, or is named with a reason in its exception list.
-const WORKFLOW: &str = include_str!("../.github/workflows/release-ci.yml");
+/// The workflow file, read when the repository has it. The unpacked package has no `.github/`
+/// and no `capi/`, so the checks are repository checks and return `None` there.
+fn workflow() -> Option<String> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(root.join(".github/workflows/release-ci.yml")).ok()
+}
 const FULL_RUN: &str = "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"";
 const BEGIN: &str = "# capi-test-exceptions-begin";
 const END: &str = "# capi-test-exceptions-end";
@@ -86,15 +91,17 @@ fn real_stems() -> Vec<String> {
 
 #[test]
 fn every_capi_test_file_runs_in_the_jobs() {
+    let Some(text) = workflow() else { return };
     let stems = real_stems();
     assert!(!stems.is_empty(), "no test files found in capi/tests");
-    assert_eq!(problem(WORKFLOW, &stems), None);
+    assert_eq!(problem(&text, &stems), None);
 }
 
 #[test]
 fn the_old_partial_list_fails() {
     // The base workflow named five files; value_equality and the others were in no job.
-    let old = WORKFLOW.replace(
+    let Some(text) = workflow() else { return };
+    let old = text.replace(
         FULL_RUN,
         "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test baseline_peaks --test mutants_1_code_of --test replay --test resample_smoothing --test uncertainty",
     );
@@ -106,8 +113,9 @@ fn a_new_test_file_in_neither_place_fails() {
     // With the full run, a new file is run by the jobs; without it, a new file is in neither place.
     let mut stems = real_stems();
     stems.push("brand_new_check".to_string());
-    assert_eq!(problem(WORKFLOW, &stems), None);
-    let partial = WORKFLOW.replace(
+    let Some(text) = workflow() else { return };
+    assert_eq!(problem(&text, &stems), None);
+    let partial = text.replace(
         FULL_RUN,
         "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test replay",
     );
@@ -116,6 +124,7 @@ fn a_new_test_file_in_neither_place_fails() {
 
 #[test]
 fn an_exception_without_reason_fails() {
-    let bad = WORKFLOW.replace(BEGIN, &format!("{BEGIN}\n# exception: value_equality |"));
+    let Some(text) = workflow() else { return };
+    let bad = text.replace(BEGIN, &format!("{BEGIN}\n# exception: value_equality |"));
     assert!(problem(&bad, &real_stems()).is_some());
 }
