@@ -170,3 +170,58 @@ fn empty_lengths_are_rejected_in_order_even_for_non_finite_inputs() {
         }
     }
 }
+
+/// The choice of the earlier rule, from the public `method_cost` values: the least cost, with
+/// ties to the earlier method, and only the direct method when `finite` is false.
+fn choice_from_public_costs(nx: usize, nk: usize, complex: bool, finite: bool) -> Method {
+    let direct = method_cost(Method::Direct, nx, nk, complex).expect("direct cost");
+    let mut best = (direct, Method::Direct);
+    if finite {
+        for method in [Method::Fft, Method::OverlapAdd] {
+            if let Ok(cost) = method_cost(method, nx, nk, complex) {
+                if cost < best.0 {
+                    best = (cost, method);
+                }
+            }
+        }
+    }
+    best.1
+}
+
+#[test]
+fn choice_matches_the_earlier_rule_on_1000_pairs_of_lengths() {
+    let mut pairs = 0_usize;
+    for nx in 1..=40_usize {
+        for nk in 1..=25_usize {
+            for complex in [false, true] {
+                assert_eq!(
+                    choose_method(nx, nk, complex, true),
+                    Ok(choice_from_public_costs(nx, nk, complex, true)),
+                    "nx {nx} nk {nk} complex {complex}"
+                );
+                pairs += 1;
+            }
+        }
+    }
+    // A wider grid: long lengths where the costs are large.
+    for nx in (1..=300_000_usize).step_by(9_973) {
+        for nk in (1..=300_000_usize).step_by(7_919) {
+            assert_eq!(
+                choose_method(nx, nk, false, true),
+                Ok(choice_from_public_costs(nx, nk, false, true)),
+                "nx {nx} nk {nk}"
+            );
+            pairs += 1;
+        }
+    }
+    assert!(pairs >= 1000, "only {pairs} pairs");
+}
+
+#[test]
+#[cfg(target_pointer_width = "64")]
+fn direct_cost_of_65537_squared_is_exact_on_64_bit_systems() {
+    assert_eq!(
+        method_cost(Method::Direct, 65537, 65537, false),
+        Ok(8_590_196_738)
+    );
+}

@@ -36,7 +36,7 @@ assert!(choose_method(0, nk, false, true).is_err());
 
 ## Errors
 
-All helpers return `Result<_, Error>`. `Error::NoValue` reports a length that does not fit in `usize`. `method_cost` saturates at `usize::MAX` instead of failing on overflow of the operation count.
+All helpers return `Result<_, Error>`. `Error::NoValue` reports a length that does not fit in `usize`. `method_cost` saturates at `usize::MAX` instead of failing on overflow of the operation count. `choose_method` compares the same costs as 64-bit values on every system, so its choice is the same on 32-bit systems such as WebAssembly. In WebAssembly the largest cost that `method_cost` can show is 4294967295.
 
 ## Accuracy
 

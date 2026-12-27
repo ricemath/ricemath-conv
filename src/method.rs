@@ -57,6 +57,8 @@ use crate::mode::{Method, fft_len, oa_block_len};
 /// Overlap-add costs `(1 + 2 * b) * 10 * (N / 2) * log2(N) + b * 6 * N`,
 /// with `N = oa_block_len(nx, nk)` and `b = ceil(nx / (N - nk + 1))`.
 /// Operations saturate at `usize::MAX`; these costs are a model, not measured timings.
+/// In WebAssembly (32-bit usize) the largest cost that `method_cost` can show is 4294967295.
+/// [`choose_method`] compares the same costs in `u64` on every system.
 ///
 /// Direct and FFT costs do not decrease as either length increases. Overlap-add has
 /// this property only while `N` stays the same; its cost can decrease when `N` changes.
@@ -83,6 +85,14 @@ use crate::mode::{Method, fft_len, oa_block_len};
 /// Kind: definition. Method notes: `docs/methods/method.md#method_cost`.
 /// - `Oppenheim and Schafer`, Discrete-Time Signal Processing; role: see-also; locator: missing; no source text was read.
 pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Result<usize, Error> {
+    let cost = cost_u64(method, nx, nk, complex)?;
+    // A usize that is 32 bits wide stops at usize::MAX (4294967295).
+    Ok(usize::try_from(cost).unwrap_or(usize::MAX))
+}
+
+/// The cost of `method` in `u64`, the same on every system. The steps saturate at `u64::MAX`.
+/// [`method_cost`] and [`choose_method`] both use it, so the choice does not depend on `usize`.
+fn cost_u64(method: Method, nx: usize, nk: usize, complex: bool) -> Result<u64, Error> {
     if nx == 0 {
         return Err(invalid("nx", "must not be 0"));
     }
@@ -91,25 +101,26 @@ pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Resul
     }
     match method {
         Method::Direct => {
-            let d: usize = if complex { 8 } else { 2 };
-            Ok(d.saturating_mul(nx).saturating_mul(nk))
+            let d: u64 = if complex { 8 } else { 2 };
+            Ok(d.saturating_mul(nx as u64).saturating_mul(nk as u64))
         }
         Method::Fft => {
-            let l = fft_len(nx, nk)?;
-            Ok(30_usize
+            let l = fft_len(nx, nk)? as u64;
+            Ok(30_u64
                 .saturating_mul(l / 2)
-                .saturating_mul(l.trailing_zeros() as usize)
-                .saturating_add(6_usize.saturating_mul(l)))
+                .saturating_mul(u64::from(l.trailing_zeros()))
+                .saturating_add(6_u64.saturating_mul(l)))
         }
         Method::OverlapAdd => {
-            let n = oa_block_len(nx, nk)?;
+            let n = oa_block_len(nx, nk)? as u64;
+            let nk = nk as u64;
             // n >= nk, so the capacity is positive; div_ceil avoids nx + capacity overflow.
-            let blocks = nx.div_ceil(n - nk + 1);
-            Ok(1_usize
-                .saturating_add(2_usize.saturating_mul(blocks))
+            let blocks = (nx as u64).div_ceil(n - nk + 1);
+            Ok(1_u64
+                .saturating_add(2_u64.saturating_mul(blocks))
                 .saturating_mul(10)
                 .saturating_mul(n / 2)
-                .saturating_mul(n.trailing_zeros() as usize)
+                .saturating_mul(u64::from(n.trailing_zeros()))
                 .saturating_add(blocks.saturating_mul(6).saturating_mul(n)))
         }
     }
@@ -129,7 +140,8 @@ pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Resul
 /// formulas are stated in [`method_cost`]. Ties prefer `Direct`, then `Fft`, then
 /// `OverlapAdd`. A method with an unavailable length is skipped. If `finite` is false,
 /// returns `Direct` after checking the lengths, keeping non-finite samples local.
-/// The choice depends only on the arguments and uses no timing measurements.
+/// The choice depends only on the arguments and uses no timing measurements. Costs are compared
+/// as `u64` on every system, so the choice does not change with the size of `usize`.
 ///
 /// # Errors
 ///
@@ -149,11 +161,11 @@ pub fn method_cost(method: Method, nx: usize, nk: usize, complex: bool) -> Resul
 ///
 /// Kind: definition. Method notes: `docs/methods/method.md#choose_method`.
 pub fn choose_method(nx: usize, nk: usize, complex: bool, finite: bool) -> Result<Method, Error> {
-    let mut best_cost = method_cost(Method::Direct, nx, nk, complex)?;
+    let mut best_cost = cost_u64(Method::Direct, nx, nk, complex)?;
     let mut best = Method::Direct;
     if finite {
         for method in [Method::Fft, Method::OverlapAdd] {
-            match method_cost(method, nx, nk, complex) {
+            match cost_u64(method, nx, nk, complex) {
                 Ok(cost) if cost < best_cost => {
                     best = method;
                     best_cost = cost;
@@ -163,4 +175,34 @@ pub fn choose_method(nx: usize, nk: usize, complex: bool, finite: bool) -> Resul
         }
     }
     Ok(best)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Index of the least cost; ties keep the earlier method, as `choose_method` does.
+    fn least(costs: [u64; 3]) -> usize {
+        let mut best = 0;
+        for (i, c) in costs.iter().enumerate() {
+            if *c < costs[best] {
+                best = i;
+            }
+        }
+        best
+    }
+
+    #[test]
+    fn thirty_two_bit_arithmetic_would_choose_another_method() {
+        // Lengths below 2^32 for which every 32-bit cost saturates but the 64-bit costs differ.
+        let (nx, nk) = (5_000_000_usize, 5_000_000_usize);
+        let methods = [Method::Direct, Method::Fft, Method::OverlapAdd];
+        let costs = methods.map(|m| cost_u64(m, nx, nk, false).unwrap_or(u64::MAX));
+        let limit = u64::from(u32::MAX);
+        let narrow = costs.map(|c| c.min(limit));
+        assert_eq!(narrow, [limit, limit, limit]);
+        assert_eq!(methods[least(narrow)], Method::Direct);
+        assert_ne!(least(costs), least(narrow));
+        assert_eq!(methods[least(costs)], Method::Fft);
+    }
 }
