@@ -56,7 +56,10 @@ fn capi_test_stems(dir: &std::path::Path) -> Vec<String> {
 
 /// Returns the first problem found in a workflow text for the given test stems, or `None`.
 fn problem(text: &str, stems: &[String]) -> Option<String> {
-    let full = JOBS.iter().all(|name| job(text, name).contains(FULL_RUN));
+    // The whole line must be the full run: a line with a `--test` list after it is not.
+    let full = JOBS
+        .iter()
+        .all(|name| job(text, name).lines().any(|l| l.trim() == FULL_RUN));
     let listed = exceptions(text);
     for (stem, reason) in &listed {
         if !stems.contains(stem) {
