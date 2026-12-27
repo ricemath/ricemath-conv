@@ -55,4 +55,16 @@ subtest 'Given a copy of the dist, when built, then the dist checks pass' => sub
     like $tarballs[0], qr{/Math-RiceMath-Conv-v0\.1\.2\.tar\.gz\z}x, 'tarball is named for v0.1.2';
 };
 
+subtest 'Given the dist LICENSE, when read, then it has the full Apache and MIT texts' => sub {
+    my $license = File::Spec->catfile( $dist, 'LICENSE' );
+    open my $fh, '<', $license;
+    my @lines = <$fh>;
+    close $fh;
+    chomp @lines;
+    ok( ( grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @lines ),
+        'LICENSE has the Apache TERMS AND CONDITIONS line' );
+    ok( ( grep {m{\APermission\ is\ hereby\ granted,\ free\ of\ charge}x} @lines ),
+        'LICENSE has the MIT permission line' );
+};
+
 done_testing;
