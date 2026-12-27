@@ -183,3 +183,42 @@ fn pyo3_manifest_has_the_abi3_default_and_free_threaded_features() {
     let lib = read("python/pyo3/src/lib.rs");
     assert!(lib.contains("pymodule(name = \"_native_pyo3\", gil_used = false)"));
 }
+
+#[test]
+fn sdist_workflow_uses_the_shared_script_and_never_calls_maturin_directly() {
+    // Given each workflow, when its job text is read, then no job builds an sdist directly.
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
+    for entry in fs::read_dir(dir).expect("cannot read workflow folder") {
+        let path = entry.expect("cannot read workflow entry").path();
+        if path.extension().is_some_and(|ext| ext == "yml") {
+            let text = fs::read_to_string(&path).expect("cannot read workflow");
+            assert!(
+                !text.contains("maturin sdist"),
+                "direct sdist call in {}",
+                path.display()
+            );
+        }
+    }
+    let wheels = read(".github/workflows/wheels.yml");
+    let sdist = wheels
+        .split_once("\n  sdist:\n")
+        .expect("no sdist job")
+        .1
+        .split_once("\n  freethreaded:\n")
+        .expect("no following job")
+        .0;
+    assert!(sdist.contains("bash tools/python/build_sdist.sh sdist-out"));
+    assert!(!sdist.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE python/"));
+}
+
+#[test]
+fn sdist_script_stages_and_restores_all_three_licence_copies() {
+    // Given the script, when its implementation is read, then it stages every copied licence
+    // and installs an EXIT trap before invoking maturin.
+    let script = read("tools/python/build_sdist.sh");
+    for name in ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"] {
+        assert!(script.contains(name), "script omits {name}");
+    }
+    assert!(script.contains("trap restore EXIT"));
+    assert!(script.contains("\"${MATURIN:-maturin}\" sdist --out "));
+}
