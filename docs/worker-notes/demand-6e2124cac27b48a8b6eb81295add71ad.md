@@ -1,0 +1,2 @@
+- 02:55 start: read workflow, capi/tests, tests/release_ci_capi_tests.rs; plan: list all capi tests in jobs, add exceptions list, guard test.
+- 02:56 found prior commits already edit workflow (full run in native+musl, empty exception list, CHANGELOG) and tests/release_ci_capi_tests.rs. Plan: run native command in fresh target dir + focused guard test; fix anything failing.
