@@ -4,8 +4,7 @@
 //! Every function that is not exact in IEEE 754 arithmetic (`sqrt`, `hypot`) goes through the
 //! crate `libm`, so a function gives the same bits on every platform;
 //! the sign and payload bits of a NaN are not part of this claim and can differ. The twiddle
-//! factors of the
-//! FFT are computed in `f64` with `libm::sin` and `libm::cos` and rounded to the type
+//! factors of the FFT are computed in `f64` with `libm::sin` and `libm::cos` and rounded to the type
 //! (`src/fft.rs`).
 
 use core::fmt::{Debug, Display};
