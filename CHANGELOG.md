@@ -23,6 +23,7 @@ Go is not released: `go get` does not work yet.
 
 ## Unreleased
 
+- The claim "same bits on every platform" (README, the Rust doc comments and `docs/methods/direct.md`) now says that the sign and payload bits of a NaN are not part of it and can differ; whether a result is NaN is the same on every platform. No function or result changed.
 - The GitHub `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; pushes of `task/...` branches no longer start it.
 - Ada: added `convolve_axis` and `correlate_axis`. Fortran, MATLAB and the Excel add-in: added the baseline, peak, noise and peak-resolution functions (`baseline_asls`, `baseline_blank`, `baseline_polynomial`, `baseline_two_ranges`, `find_peaks`, `noise_std`, `peak_area`, `peak_area_baseline`, `peak_resolution`, `peak_snr`, with their `_u` forms and length helpers). A header coverage test now fails when a header function is missing from Ada.
 - Resampling and smoothing functions (`upfirdn`, `resample_poly`, `resample_fourier`, `savgol_filter`, `gaussian_filter_1d`, 2d and 3d, with their `_u` forms and length helpers) are now in the C library, C#, Java and Python (ctypes), for `double` and `float`.

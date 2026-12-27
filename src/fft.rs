@@ -3,7 +3,8 @@
 //! Design point G6 (`PLAN.md`). It is used only by the FFT methods (`fftconv`, `overlap_add`,
 //! `stream`, `wiener`); it is not public. A row calls `crate::fft::twiddles` and
 //! `crate::fft::fft` and does not edit this file. Method, so that the results are the same bits on
-//! every platform and equal to the float mirror of the generator (`tools/oracle/mirror.py`):
+//! every platform (the sign and payload bits of a NaN are not part of this claim and can differ)
+//! and equal to the float mirror of the generator (`tools/oracle/mirror.py`):
 //!
 //! ```text
 //! twiddles(w), w.len() = n / 2: slot p holds (cos t, -sin t), t = TAU * (k / n) in f64 with

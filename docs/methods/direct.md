@@ -8,7 +8,7 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **Equation.** Linear convolution y[t] = sum over j of k[j] x[t - j], with x[i] = 0 outside 0..nx-1. The mode selects a window of the full output (length nx + nk - 1): full from 0, same from (nk - 1) / 2 with nx outputs, valid from nk - 1 with nx - nk + 1 outputs.
 
-**Steps in the code.** One direct sum per output sample; j runs upward from 0 and the products are added in that order, so the result has the same bits on every platform.
+**Steps in the code.** One direct sum per output sample; j runs upward from 0 and the products are added in that order, so the result has the same bits on every platform. The sign and payload bits of a NaN are not part of this claim and can differ.
 
 **Range and errors.** `Error::InvalidInput` naming `x`, `k` (empty, or longer than `x` for valid) or `out` (too short); checked before any write.
 

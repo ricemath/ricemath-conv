@@ -21,7 +21,9 @@
 //! `scratch`; the length helpers of [`mode`] give the lengths. The crate is `no_std` without
 //! the default feature `std` and allocates nothing. All float math that is not plain IEEE
 //! arithmetic goes through `libm`, and every sum has a fixed order, so the results are the same
-//! bits on every platform.
+//! bits on every platform. This holds for numbers, zeros and infinities, and whether a result is
+//! NaN is the same on every platform; the sign and payload bits of a NaN are not part of this
+//! claim and can differ.
 //!
 //! ```
 //! use ricemath_conv::direct::convolve;
