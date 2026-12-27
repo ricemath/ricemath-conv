@@ -1,2 +1,0 @@
-- Run start: clippy fails on capi/tests/soname.rs (expect_used denied). Fix by let-else panics; no allow attributes. Then run the soname test and clippy for capi tests.
-- Fixed clippy expect/panic in capi/tests/soname.rs (Result-returning tests). clippy -D warnings and soname tests pass. Committing.
