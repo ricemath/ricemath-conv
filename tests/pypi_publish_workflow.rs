@@ -192,12 +192,21 @@ fn sdist_workflow_uses_the_shared_script_and_never_calls_maturin_directly() {
         let path = entry.expect("cannot read workflow entry").path();
         if path.extension().is_some_and(|ext| ext == "yml") {
             let text = fs::read_to_string(&path).expect("cannot read workflow");
-            assert!(!text.contains("maturin sdist"), "direct sdist call in {}", path.display());
+            assert!(
+                !text.contains("maturin sdist"),
+                "direct sdist call in {}",
+                path.display()
+            );
         }
     }
     let wheels = read(".github/workflows/wheels.yml");
-    let sdist = wheels.split_once("\n  sdist:\n").expect("no sdist job").1
-        .split_once("\n  freethreaded:\n").expect("no following job").0;
+    let sdist = wheels
+        .split_once("\n  sdist:\n")
+        .expect("no sdist job")
+        .1
+        .split_once("\n  freethreaded:\n")
+        .expect("no following job")
+        .0;
     assert!(sdist.contains("bash tools/python/build_sdist.sh sdist-out"));
     assert!(!sdist.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE python/"));
 }
