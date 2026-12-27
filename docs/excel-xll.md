@@ -8,6 +8,8 @@ The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
 The add-in is not signed and is never code-signed.
 There is no signing step or certificate placeholder in the build.
 
+To build the XLL, see [Build](#build).
+
 ### Install and unblock
 
 Do these steps by hand on your Windows computer, after reviewing the build and source:
@@ -137,40 +139,6 @@ panic or unexpected error kind) return `#VALUE!`. The worksheet does not expose 
 C error-detail struct. IEEE non-finite arithmetic results can still occur; the
 underlying core rules are described in the C API and Rust function documentation.
 
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains our own interoperability declarations, based on
-public Excel C API interface facts as recorded in [PROVENANCE.md](https://github.com/ricemath/ricemath-conv/blob/main/PROVENANCE.md).
-No Microsoft SDK file, header or sample code is in the tree or fetched by the build.
-No Microsoft documentation text is copied. These declarations are original project
-text under the project's MIT OR Apache-2.0 licence; no Microsoft SDK licence is
-required for copied SDK code, because none is used. This is not a claim that
-Microsoft documentation itself has that licence.
-
-The compile-time size checks pin the 64-bit `XLOPER12` layout: 32 bytes total and
-the type field at byte offset 24. Harness checks also pin callback, registration
-and error numbers. This is deliberately limited to the supported 64-bit ABI.
-
-## Example
-
-These are test numbers, not physical measurements. The harness calls exported UDFs
-for three different modules: direct convolution, circular correlation and Wiener
-deconvolution. Use `x = [1, 2, 3, 4]` and `k = [0.5, 0.25]` for the first two;
-convolution uses mode 0 (full). Wiener uses `k = [1]` and `snr = 1`. The error case
-uses `x = [1]`, a two-sample kernel and mode 2 (valid). In Excel these correspond to
-`CONV.CONVOLVE(x,k,0)`, `CONV.CIRCULAR_CORRELATE(x,k)` and
-`CONV.WIENER_DECONVOLVE(x,k,1)` with the stated ranges. Each number is formatted
-with 12 significant digits (`%.12g`, without forced trailing zeroes).
-
-<!-- expected output of the XLL harness example -->
-```text
-convolve: 0.5 1.25 2 2.75 1
-circular_correlate: 1 1.75 2.5 2.25
-wiener_deconvolve: 0.5 1 1.5 2
-convolve: #NUM!
-```
-
-
 ## Standard uncertainties, volumes and exact integers
 
 The following functions extend the C library interface. Ranges contain real samples;
@@ -232,6 +200,40 @@ For example, put 2 in A1, 3 in B1, 0.5 in C1 and 0 in D1.
 its second row: the value with its standard uncertainty.
 
 ## Technical notes
+
+### The declarations
+
+`excel-xll/src/xll_abi.h` contains our own interoperability declarations, based on
+public Excel C API interface facts as recorded in [PROVENANCE.md](https://github.com/ricemath/ricemath-conv/blob/main/PROVENANCE.md).
+No Microsoft SDK file, header or sample code is in the tree or fetched by the build.
+No Microsoft documentation text is copied. These declarations are original project
+text under the project's MIT OR Apache-2.0 licence; no Microsoft SDK licence is
+required for copied SDK code, because none is used. This is not a claim that
+Microsoft documentation itself has that licence.
+
+The compile-time size checks pin the 64-bit `XLOPER12` layout: 32 bytes total and
+the type field at byte offset 24. Harness checks also pin callback, registration
+and error numbers. This is deliberately limited to the supported 64-bit ABI.
+
+### Example
+
+These are test numbers, not physical measurements. The harness calls exported UDFs
+for three different modules: direct convolution, circular correlation and Wiener
+deconvolution. Use `x = [1, 2, 3, 4]` and `k = [0.5, 0.25]` for the first two;
+convolution uses mode 0 (full). Wiener uses `k = [1]` and `snr = 1`. The error case
+uses `x = [1]`, a two-sample kernel and mode 2 (valid). In Excel these correspond to
+`CONV.CONVOLVE(x,k,0)`, `CONV.CIRCULAR_CORRELATE(x,k)` and
+`CONV.WIENER_DECONVOLVE(x,k,1)` with the stated ranges. Each number is formatted
+with 12 significant digits (`%.12g`, without forced trailing zeroes).
+
+<!-- expected output of the XLL harness example -->
+```text
+convolve: 0.5 1.25 2 2.75 1
+circular_correlate: 1 1.75 2.5 2.25
+wiener_deconvolve: 0.5 1 1.5 2
+convolve: #NUM!
+```
+
 
 ### Build
 
