@@ -1110,8 +1110,6 @@ Length helpers (`*_len`, `*_work_len`) tell you how large to make each buffer.
 | `rm_conv_gaussian_filter_3d` | `rm-conv-gaussian-filter-3d` | Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values | x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nwork, out, nout, written, detail |
 | `rm_conv_gaussian_filter_3d_f32` | `rm-conv-gaussian-filter-3d-f32` | Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values | x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nwork, out, nout, written, detail |
 
-
-
 <!-- /resampling-and-smoothing -->
 
 ## Not in this language

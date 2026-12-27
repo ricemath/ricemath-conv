@@ -1541,7 +1541,6 @@ The source folder is <https://github.com/ricemath/ricemath-conv/tree/main/r>.
 
 ## Added C functions and uncertainties
 
-The bindings call the C library and preserve its arithmetic and input checks.
 Samples have the caller's sample unit; kernels have the caller's kernel unit.
 Convolution outputs have their product unit. Standard uncertainties have the
 same unit as the associated value. Lengths, dimensions and modes are dimensionless.
@@ -1769,6 +1768,7 @@ cat(r$value[1], "+/-", r$std_dev[1], "\n")
 
 ## Technical notes
 
+The bindings call the C library and preserve its arithmetic and input checks.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
