@@ -1015,7 +1015,7 @@ Length helpers (`*_len`, `*_work_len`) tell you how large to make each buffer.
 | `rm_conv_gaussian_filter_3d` | `rm_conv_gaussian_filter_3d` | Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values | x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nwork, out, nout, written, detail |
 | `rm_conv_gaussian_filter_3d_f32` | `rm_conv_gaussian_filter_3d_f32` | Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values | x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nwork, out, nout, written, detail |
 
-Example (`fortran/examples/resample.f90`; the gate runs it and compares the output with `fortran/examples/resample.out`):
+Example (`fortran/examples/resample.f90`):
 
 ```text
 status=0 length=4
@@ -1089,6 +1089,10 @@ Version 0.1.2: the first user page for Fortran, with the high-level calls, every
 ## Help
 
 Open an issue at the project page on GitHub and name your compiler and the call that fails.
+
+## Technical notes
+
+The gate runs `fortran/examples/resample.f90` and compares the output with `fortran/examples/resample.out`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

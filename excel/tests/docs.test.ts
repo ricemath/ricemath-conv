@@ -103,7 +103,7 @@ await test("Given metadata, every function has an Excel name and Rust target", a
   }
 });
 
-await test("Given the document, owner steps and required sections are present", async (): Promise<void> => {
+await test("Given the document, install steps and required sections are present", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   for (const heading of [
     "Install",
@@ -119,7 +119,7 @@ await test("Given the document, owner steps and required sections are present", 
     assert.ok(document.includes(`## ${heading}\n`), heading);
   assert.doesNotMatch(document, /TODO/);
   assert.match(document, /Build from a checkout/);
-  assert.match(document, /not run by the gate/);
+  assert.match(document, /a check that you can run with the required tools and network access/);
   assert.match(document, /office-addin-manifest validate/);
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
   assert.equal(

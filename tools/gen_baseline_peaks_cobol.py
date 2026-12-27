@@ -77,12 +77,14 @@ Use `rm-conv-baseline-asls-work-len` and `rm-conv-find-peaks-work-len` to size `
 The paragraphs with `-u` also give a standard uncertainty in `RM-out-std`.
 An invalid input gives a status that is not 0 and fills `RM-CONV-DETAIL`; the output is not changed.
 
-Example: `cobol/tests/replay-peaks.cob` calls each paragraph for each row of
-`tests/data/baseline.tsv` and `tests/data/peaks.tsv`, and calls each function once with an
-invalid input; the gate runs it and it prints `replay-peaks OK`.
-
 | C function | Paragraph | What it does | C arguments |
 | --- | --- | --- | --- |
+"""
+
+
+NOTES = """Example: `cobol/tests/replay-peaks.cob` calls each paragraph for each row of
+`tests/data/baseline.tsv` and `tests/data/peaks.tsv`, and calls each function once with an
+invalid input; the gate runs it and it prints `replay-peaks OK`.
 """
 
 
@@ -109,7 +111,12 @@ def patch_readme() -> None:
         src = src[:first] + src[src.index(REND) + len(REND) :].lstrip("\n")
     anchor = "## Resampling and smoothing\n"
     at = src.index(anchor)
-    path.write_text(src[:at] + readme() + src[at:], encoding="utf-8")
+    src = src[:at] + readme() + src[at:]
+    if NOTES.strip() not in src:
+        if "## Technical notes\n" not in src:
+            src = src.replace("\n---\n", "\n## Technical notes\n\n---\n", 1)
+        src = src.replace("\n## Technical notes\n", "\n## Technical notes\n\n" + NOTES, 1)
+    path.write_text(src, encoding="utf-8")
 
 
 def main() -> None:

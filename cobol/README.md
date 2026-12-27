@@ -1014,10 +1014,6 @@ Use `rm-conv-baseline-asls-work-len` and `rm-conv-find-peaks-work-len` to size `
 The paragraphs with `-u` also give a standard uncertainty in `RM-out-std`.
 An invalid input gives a status that is not 0 and fills `RM-CONV-DETAIL`; the output is not changed.
 
-Example: `cobol/tests/replay-peaks.cob` calls each paragraph for each row of
-`tests/data/baseline.tsv` and `tests/data/peaks.tsv`, and calls each function once with an
-invalid input; the gate runs it and it prints `replay-peaks OK`.
-
 | C function | Paragraph | What it does | C arguments |
 | --- | --- | --- | --- |
 | `rm_conv_baseline_asls_work_len` | `rm-conv-baseline-asls-work-len` | Core `baseline_asls_work_len` length helper, in `double` words | n, out, detail |
@@ -1114,7 +1110,7 @@ Length helpers (`*_len`, `*_work_len`) tell you how large to make each buffer.
 | `rm_conv_gaussian_filter_3d` | `rm-conv-gaussian-filter-3d` | Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values | x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nwork, out, nout, written, detail |
 | `rm_conv_gaussian_filter_3d_f32` | `rm-conv-gaussian-filter-3d-f32` | Core `gaussian_filter_3d`; `shape` has three `size_t` values; `sigma` three reals; `order` three `size_t` values | x, nx, shape, sigma, order, truncate, edge, cval, kernel, nkernel, work, nwork, out, nout, written, detail |
 
-Example: `cobol/tests/replay-resample.cob` calls `rm_conv_upfirdn` and `rm_conv_resample_poly` for each row of `tests/data/resample.tsv`, and calls `rm_conv_resample_poly` with `up` = 0 to check the error; the gate runs it and it prints `replay-resample OK`.
+
 
 <!-- /resampling-and-smoothing -->
 
@@ -1132,6 +1128,14 @@ Version 0.1.2: the first user page for COBOL, with every function of the C heade
 ## Help
 
 Open an issue at the project page on GitHub and name your compiler and the call that fails.
+
+## Technical notes
+
+Example: `cobol/tests/replay-peaks.cob` calls each paragraph for each row of
+`tests/data/baseline.tsv` and `tests/data/peaks.tsv`, and calls each function once with an
+invalid input; the gate runs it and it prints `replay-peaks OK`.
+
+Example: `cobol/tests/replay-resample.cob` calls `rm_conv_upfirdn` and `rm_conv_resample_poly` for each row of `tests/data/resample.tsv`, and calls `rm_conv_resample_poly` with `up` = 0 to check the error; the gate runs it and it prints `replay-resample OK`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
