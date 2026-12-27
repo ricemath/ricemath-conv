@@ -220,5 +220,8 @@ fn choice_matches_the_earlier_rule_on_1000_pairs_of_lengths() {
 #[test]
 #[cfg(target_pointer_width = "64")]
 fn direct_cost_of_65537_squared_is_exact_on_64_bit_systems() {
-    assert_eq!(method_cost(Method::Direct, 65537, 65537, false), Ok(8_590_196_738));
+    assert_eq!(
+        method_cost(Method::Direct, 65537, 65537, false),
+        Ok(8_590_196_738)
+    );
 }

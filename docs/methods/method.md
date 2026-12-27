@@ -8,7 +8,7 @@ What each function calculates and how the code does it. The sources are in `docs
 
 **Equation.** direct d nx nk (d = 2 real, 8 complex); fft 30 (L/2) log2 L + 6 L; overlap-add (1 + 2 b) 10 (N/2) log2 N + 6 b N with b = ceil(nx / (N - nk + 1)).
 
-**Steps in the code.** Saturating usize arithmetic; a cost beyond usize is usize::MAX.
+**Steps in the code.** Saturating u64 arithmetic in one private function; `method_cost` returns that value as usize, and a cost beyond usize is usize::MAX. `choose_method` compares the u64 costs, so its choice does not depend on the width of usize. In WebAssembly (32-bit usize) the largest cost that `method_cost` can show is 4294967295.
 
 **Range and errors.** nx, nk >= 1; a method whose length is NoValue gives the error.
 
