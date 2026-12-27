@@ -15,7 +15,9 @@ fn notice_has_the_licence_section_and_libm_is_mit_only() {
     // The section is written by tools/third_party_notices.py and holds the libm text.
     assert!(NOTICE.contains(MARK));
     assert!(NOTICE.contains("---- libm 0.2.16 (MIT) ----"));
-    assert!(NOTICE.contains("libm (Rust crate), the only dependency, MIT (its Cargo.toml says MIT)"));
+    assert!(
+        NOTICE.contains("libm (Rust crate), the only dependency, MIT (its Cargo.toml says MIT)")
+    );
     assert!(!NOTICE.contains("libm (Rust crate), the only dependency, MIT OR Apache-2.0"));
     assert!(!NOTICE.contains("libm 0.2.16 (MIT OR Apache-2.0)"));
 }
@@ -42,7 +44,14 @@ fn c_archive_carries_the_notice_and_the_licences() {
 #[test]
 fn wheel_copies_are_listed_and_kept_out_of_git() {
     assert!(WHEELS.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE python/"));
-    for copy in ["/python/LICENSE-MIT", "/python/LICENSE-APACHE", "/python/NOTICE"] {
-        assert!(GITIGNORE.lines().any(|line| line == copy), "{copy} not ignored");
+    for copy in [
+        "/python/LICENSE-MIT",
+        "/python/LICENSE-APACHE",
+        "/python/NOTICE",
+    ] {
+        assert!(
+            GITIGNORE.lines().any(|line| line == copy),
+            "{copy} not ignored"
+        );
     }
 }
