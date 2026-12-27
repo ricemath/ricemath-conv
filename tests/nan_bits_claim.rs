@@ -27,8 +27,10 @@ fn docs_pages() -> Vec<(String, String)> {
 // Given a page that makes the claim, when the page is read, then it also says the NaN caveat.
 #[test]
 fn every_page_with_the_claim_says_the_nan_caveat() {
-    let mut pages: Vec<(String, String)> =
-        PAGES.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect();
+    let mut pages: Vec<(String, String)> = PAGES
+        .iter()
+        .map(|(n, t)| (n.to_string(), t.to_string()))
+        .collect();
     pages.extend(docs_pages());
     for (name, text) in pages {
         if text.contains(CLAIM) {
