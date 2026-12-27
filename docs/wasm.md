@@ -145,6 +145,8 @@ All arguments are required. One table in the wrapper creates every named member.
 | `wienerDeconvolveNsr` | y, k, nsr | `wiener_deconvolve_nsr` |
 | `tikhonovGcv` | y, k, lambda | `tikhonov_gcv` |
 | `richardsonLucy` | y, k, iterations | `richardson_lucy` |
+In WebAssembly (32-bit usize) the largest cost that `methodCost` can show is 4294967295. `chooseMethod` compares the same costs as 64-bit values, so its choice matches the other systems.
+
 
 `call(name, args)` accepts a function name and its flat ABI argument list from the
 module table above. It always returns a copied `number[]`. Named length and method
