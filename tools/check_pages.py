@@ -164,7 +164,9 @@ def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]
         return faults
     if IN_PREPARATION in text.splitlines():
         return faults
-    if path.as_posix().endswith(PACKAGE_PAGES):
+    # No marker: the same function checks as any language page. A package page that
+    # also has no function text is a fault (the self-test covers that case).
+    if path.as_posix().endswith(PACKAGE_PAGES) and not sections(text):
         faults.append("page of a package has no function text and no in-preparation line")
     strict = path.as_posix().endswith(STRICT_PAGES)
     return faults + check_functions(text, canonical, strict=strict)
@@ -283,6 +285,7 @@ def self_test() -> None:
         assert not check_page(Path(name), prep, canonical)
         assert any("Release notes" in item for item in check_page(
             Path(name), prep.replace("## Release notes", "## News"), canonical))
+        assert not check_page(Path(name), page, canonical)
         assert check_page(Path(name), prep.replace(IN_PREPARATION, ""), canonical)
     assert check_page(Path("functions.md"), "", canonical)
     print("page checker self-test passed")
