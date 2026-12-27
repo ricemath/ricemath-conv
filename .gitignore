@@ -18,3 +18,7 @@ python/pyrmathconv/_lib/
 /python/LICENSE-APACHE
 /python/NOTICE
 # copies that the wheel and sdist steps make from the root files; never commit them
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
