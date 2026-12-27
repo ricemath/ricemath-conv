@@ -23,7 +23,7 @@ An add-in adds functions to Excel. Choose one of these add-ins:
 Build from a checkout. This package has no registry release. Use an Excel host that supports custom
 functions and shared runtime, and a trusted local HTTPS certificate.
 
-1. Prepare the wasm module with the gate's wasm build step, or run
+1. Prepare the wasm module. Run
    `cargo build --offline --locked -j 2 -p ricemath-conv-wasm --release --target wasm32-unknown-unknown`
    and copy `target/wasm32-unknown-unknown/release/ricemath_conv_wasm.wasm` to
    `target/wasm/ricemath_conv_wasm.wasm` (create the destination directory first).
@@ -33,14 +33,14 @@ functions and shared runtime, and a trusted local HTTPS certificate.
    and emits JavaScript with relative imports preserved. Check that the wasm file
    is present under `target/excel/dist/excel/src/`.
 3. Serve `target/excel/dist` as the HTTPS root at `https://localhost:3000` using
-   an owner-managed server and certificate. The manifest URLs are placeholders;
+   a server and certificate that you manage. The manifest URLs are placeholders;
    they are not a hosted service. Keep the declared URLs and served paths aligned.
 4. In Excel, select **Insert > Add-ins > Upload My Add-in** and choose
    `target/excel/dist/manifest.xml`. Host-specific sideload availability can differ.
    After loading, enter the Quick start formulas below.
 5. The online `office-addin-manifest validate target/excel/dist/manifest.xml`
-   command is an owner check requiring the owner's tooling and network access.
-   The gate performs the local manifest check only. No publication is part of the build.
+   command is a check that you can run with the required tools and network access.
+   No publication is part of the build.
 
 The build needs Rust with the `wasm32-unknown-unknown` target, Node with TypeScript support, and TypeScript tools on PATH. There is no import statement in a worksheet. Load the add-in, then type a `CONV` formula.
 The repository does not specify a minimum Excel version. Your Excel host must support both custom functions and shared runtime. The runtime URL must be reachable through trusted HTTPS.
@@ -3328,6 +3328,8 @@ calls `ricemath-conv-wasm`, which passes the work to the Rust core. See
 [the wasm ABI and wrapper](https://github.com/ricemath/ricemath-conv/blob/main/docs/wasm.md) for the Rust bits and status record layout.
 The core's caller-buffer implementation allocates nothing; the wasm boundary owns
 its argument, result and working storage.
+
+The gate performs the local manifest check only.
 
 ### Lint and tests
 
