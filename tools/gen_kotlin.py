@@ -230,7 +230,7 @@ def render_block(methods: list[Method], guide: dict[str, tuple[str, str]]) -> st
     """Return the text between the two markers of the page."""
     groups: dict[str, list[Method]] = {}
     for method in methods:
-        groups.setdefault(method.name, []).append(method)
+        groups.setdefault(method.name.removesuffix("F32"), []).append(method)
     rows = ["| Function | Inputs | Result |", "| --- | --- | --- |"]
     sections = []
     for name, group in groups.items():
