@@ -104,7 +104,9 @@ def parse_header(text: str) -> list[CFunc]:
         for item in filter(None, (part.strip() for part in raw.split(","))):
             if item == "void":
                 continue
-            ctype, name = re.match(r"(.*?)(\w+)$", item).groups()  # type: ignore[union-attr]
+            ctype, name = item.rsplit(None, 1)
+            if name.startswith("*"):
+                ctype, name = ctype + " *", name.lstrip("*")
             params.append(Param(ctype.strip(), name))
         found.append(CFunc(symbol, params, doc or ""))
     return found
@@ -203,11 +205,234 @@ def build_args(func: CFunc) -> tuple[list[Arg], list[Param]]:
     return args, results
 
 
-def has_scalar_of_type(func: CFunc) -> bool:
+def has_float_param(func: CFunc) -> bool:
     """Tell whether a parameter has the float type of the function, so overloading works."""
-    word = "float" if is_single(func.symbol) else "double"
-    peak = "_f32" if is_single(func.symbol) else "RmConvPeak *"
-    return any(
-        re.search(rf"\b{word}\b", p.ctype) or (p.name != "detail" and "Peak" in p.ctype and peak in p.ctype + "*")  # noqa: E501
-        for p in func.params
+    pattern = r"\bfloat\b|_f32" if is_single(func.symbol) else r"\bdouble\b|RmConvPeak\b|Complex\b"
+    return any(re.search(pattern, p.ctype) for p in func.params if p.name != "detail")
+
+
+def swift_name(func: CFunc) -> str:
+    """Return the Swift function name; a function with no float parameter keeps an F32 ending."""
+    name = camel(base_name(func.symbol))
+    if is_single(func.symbol) and not has_float_param(func):
+        name += "F32"
+    return name
+
+
+def result_type(results: list[Param]) -> str:
+    """Return the Swift return type for the C result pointers."""
+    kinds = [SCALARS[r.ctype.strip(" *")] for r in results]
+    if not kinds:
+        return "()"
+    if len(kinds) == 1:
+        return kinds[0]
+    return f"Uncertain<{kinds[0]}>"
+
+
+def call_text(func: CFunc, args: list[Arg], results: list[Param]) -> str:
+    """Return the text of the call of the C function."""
+    out = []
+    items = [p for p in func.params if p.name != "detail"]
+    mapped = iter(args)
+    skip = False
+    for i, param in enumerate(items):
+        if skip:
+            skip = False
+            continue
+        following = items[i + 1] if i + 1 < len(items) else None
+        if param in results:
+            out.append(f"&result{results.index(param)}")
+            continue
+        arg = next(mapped)
+        out.extend(arg.call)
+        if "*" in param.ctype and following and following.ctype == "size_t":
+            skip = following.name[0] == "n"
+    out.append("&detail")
+    return f"{func.symbol}({', '.join(out)})"
+
+
+def render_function(func: CFunc) -> str:
+    """Return the Swift text of one wrapper."""
+    args, results = build_args(func)
+    name = swift_name(func)
+    decl = ", ".join(a.decl for a in args)
+    ret = result_type(results)
+    lines = [f"/// {func.doc or 'Calls `' + func.symbol + '`.'}".replace("\n", " ")]
+    lines.append("/// Throws `ConvError` when the library rejects an argument.")
+    arrow = "" if ret == "()" else f" -> {ret}"
+    lines.append(f"public func {name}({decl}) throws{arrow} {{")
+    body = [line for a in args for line in a.pre]
+    body.append("var detail = RmConvErrorDetail()")
+    for i, res in enumerate(results):
+        body.append(f"var result{i}: {SCALARS[res.ctype.strip(' *')]} = 0")
+    call = call_text(func, args, results)
+    complex_args = [a for a in args if a.call and a.call[0].endswith("Pointer")]
+    if complex_args:
+        arg = complex_args[0].call[0].removesuffix("Pointer")
+        helper = "withComplex32" if "Float" in complex_args[0].decl else "withComplex64"
+        body.append(f"let code = {helper}(&{arg}) {{ {arg}Pointer, {arg}Length in {call} }}")
+    else:
+        body.append(f"let code = {call}")
+    body.append("try check(code, detail)")
+    for arg in args:
+        peak = re.match(r"(\w+): inout \[(Peak\w*)\]", arg.decl)
+        if peak:
+            n = peak[1]
+            body.append(f"for i in 0..<min(Int(result0), {n}.count) {{ {n}[i] = {peak[2]}({n}C[i]) }}")
+    if len(results) == 1:
+        body.append("return result0")
+    elif len(results) == 2:
+        body.append("return Uncertain(value: result0, standardDeviation: result1)")
+    lines.extend(f"    {line}" for line in body)
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def render_extras() -> str:
+    """Return the three functions that have no detail argument."""
+    return (
+        "/// Gives the kind of a native error code.\n"
+        "public func errorKind(_ code: Int32) -> ConvErrorKind {\n"
+        "    ConvErrorKind(rawValue: rm_conv_error_kind(code)) ?? .unknownError\n}\n\n"
+        "/// Gives the name of the kind of a native error code.\n"
+        "public func errorKindName(_ code: Int32) -> String {\n"
+        "    String(cString: rm_conv_error_kind_name(code))\n}\n\n"
+        "/// Tells the version of the native library.\n"
+        "public func version() -> String {\n"
+        "    String(cString: rm_conv_version())\n}\n"
     )
+
+
+def render_swift(funcs: list[CFunc]) -> str:
+    """Return the text of the generated Swift source file."""
+    parts = [BANNER + "// One wrapper for each C function that has a detail argument.\n"]
+    parts.append("import CRiceMathConv\n")
+    parts.extend(render_function(f) for f in funcs if f.params and f.params[-1].name == "detail")
+    parts.append(render_extras())
+    return "\n".join(parts)
+
+
+def guide_sections(text: str) -> dict[str, tuple[str, str]]:
+    """Return the guide sections as a map from a plain name to the raw name and body."""
+    found = {}
+    pattern = r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)"
+    for match in re.finditer(pattern, text, re.MULTILINE | re.DOTALL):
+        raw = match[1].strip("` ").removesuffix("()")
+        found.setdefault(norm(raw), (raw, match[2]))
+    return found
+
+
+def labelled(body: str) -> dict[str, str]:
+    """Return the labelled paragraphs of a guide section."""
+    found = {}
+    pattern = r"^\*\*([^*]+):\*\*[ \t]*(.*?)(?=^\*\*[^*]+:\*\*|\Z)"
+    for match in re.finditer(pattern, body, re.MULTILINE | re.DOTALL):
+        found[match[1]] = match[2].strip()
+    return found
+
+
+def own_labels(key: str, func: CFunc) -> dict[str, str]:
+    """Return the labelled text of a function that the guide does not have."""
+    if key in OWN_TEXT:
+        plain, inputs, result = OWN_TEXT[key]
+    else:
+        plain, inputs, result = func.doc, "See the C header.", "See the C header."
+    return {"In plain words": plain, "Inputs": f"\n\n- {inputs}", "Result": result}
+
+
+def table_cell(text: str) -> str:
+    """Return text that is safe inside one table cell."""
+    return " ".join(text.replace(".len()", ".count").split()).replace("|", "/")
+
+
+def table_row(name: str, labels: dict[str, str]) -> str:
+    """Return the table line of one function."""
+    bullets = [line[2:] for line in labels.get("Inputs", "").splitlines() if line.startswith("- ")]
+    inputs = "; ".join(bullet.split(";")[0].rstrip(".") for bullet in bullets) or "none"
+    result = re.split(r"(?<=\.) ", labels.get("Result", ""))[0]
+    return f"| `{name}` | {table_cell(inputs)} | {table_cell(result)} |"
+
+
+def calls_of(func: CFunc) -> str:
+    """Return the Swift signature of a wrapper for the page."""
+    if not func.params or func.params[-1].name != "detail":
+        return {"error_kind": "errorKind(_ code: Int32) -> ConvErrorKind"}.get(
+            base_name(func.symbol), f"{camel(base_name(func.symbol))}() -> String"
+        )
+    args, results = build_args(func)
+    decl = ", ".join(a.decl for a in args)
+    ret = result_type(results)
+    arrow = "" if ret == "()" else f" -> {ret}"
+    return f"func {swift_name(func)}({decl}) throws{arrow}"
+
+
+def section(name: str, calls: list[str], labels: dict[str, str]) -> str:
+    """Return the page section of one function."""
+    out = [f"### {name}", ""]
+    out.append("**Call:** " + "; ".join(f"`{call}`" for call in calls))
+    for label in KEPT_LABELS:
+        if label in labels:
+            text = labels[label].replace(".len()", ".count")
+            sep = "" if text.startswith("\n") else " "
+            out.append(f"\n**{label}:**{sep}{text}")
+    return "\n".join(out) + "\n"
+
+
+def render_block(funcs: list[CFunc], guide: dict[str, tuple[str, str]]) -> str:
+    """Return the text between the two markers of the page."""
+    groups: dict[str, list[CFunc]] = {}
+    for func in funcs:
+        groups.setdefault(camel(base_name(func.symbol)), []).append(func)
+    rows = ["| Function | Inputs | Result |", "| --- | --- | --- |"]
+    sections = []
+    for name, group in groups.items():
+        key = norm(name)
+        labels = labelled(guide[key][1]) if key in guide else own_labels(key, group[0])
+        rows.append(table_row(name, labels))
+        sections.append(section(name, [calls_of(f) for f in group], labels))
+    used = {norm(name) for name in groups}
+    omitted = [raw for key, (raw, _) in guide.items() if key not in used]
+    tail = "Not in this language: " + ", ".join(omitted) + "\n"
+    return "\n".join(rows) + "\n\n" + "\n".join(sections) + "\n" + tail
+
+
+def replace_block(page: str, block: str) -> str:
+    """Return the page with the text between the markers replaced."""
+    start = page.index(BEGIN) + len(BEGIN)
+    stop = page.index(END)
+    return page[:start] + "\n" + block + page[stop:]
+
+
+def outputs(root: Path) -> dict[Path, str]:
+    """Return each file that the generator writes, with its text."""
+    funcs = parse_header((root / HEADER_FILE).read_text(encoding="utf-8"))
+    guide = guide_sections((root / GUIDE).read_text(encoding="utf-8"))
+    page = (root / PAGE).read_text(encoding="utf-8")
+    return {
+        root / OUT_FILE: render_swift(funcs),
+        root / PAGE: replace_block(page, render_block(funcs, guide)),
+    }
+
+
+def main() -> None:
+    """Write the files, or with `--check` compare them."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    root = Path(__file__).resolve().parent.parent
+    check = "--check" in sys.argv[1:]
+    bad = []
+    for path, text in outputs(root).items():
+        current = path.read_text(encoding="utf-8") if path.is_file() else None
+        if current == text:
+            continue
+        if check:
+            bad.append(path.relative_to(root).as_posix())
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    if bad:
+        message = "gen_swift: out of date, run tools/gen_swift.py: " + ", ".join(bad)
+        raise SystemExit(message)
+
+
+if __name__ == "__main__":
+    main()

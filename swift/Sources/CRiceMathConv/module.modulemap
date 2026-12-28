@@ -1,0 +1,5 @@
+module CRiceMathConv [system] {
+    header "../../../capi/include/ricemath_conv.h"
+    link "ricemath_conv_capi"
+    export *
+}
