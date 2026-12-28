@@ -129,6 +129,8 @@ Signals have unit `U`, kernels unit `V`, and convolution and correlation outputs
 | `tikhonovGcv` | `y`: observations in `U`; `k`: weights with no unit; `lambda`: smoothing strength; `scratch`: complex work elements | Returns one GCV score in squared observation units (`U²`); smaller scores indicate a better setting by this rule. |
 | `richardsonLucy` | `y`: real `f32` or `f64` samples in `U`; `k`: real weights with no unit; `iterations`: correction count; `out`: space in `U`; `scratch`: real work elements | Writes and returns `y.size` estimated samples in `U` for a circular filter model. |
 | `errorKind` | `code`: the native error code, from 0 to 5 | Returns the kind of the error. |
+| `errorKindName` | `code`: the native error code, from 0 to 5 | Returns the name as text. |
+| `version` | No input | Returns the version as text, for example `0.1.2`. |
 | `uWorkLen` | `nx`, `nk`: signal and kernel lengths; `mode`: `Full`, `Same`, or `Valid` | Returns `2 nx + 2 nk + nout` work samples. |
 | `convolveU` | `x`, `k`: signal and kernel as for the function without `_u`; `std_dev`, `std_dev_k`: standard uncertainty of `x` and `k`; `out_std`, `work`: output uncertainty and work space | Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`). |
 | `correlateU` | `x`, `k`: signal and kernel as for the function without `_u`; `std_dev`, `std_dev_k`: standard uncertainty of `x` and `k`; `out_std`, `work`: output uncertainty and work space | Returns the output length (the score and its uncertainty for `tikhonov_gcv_u`). |
@@ -675,6 +677,30 @@ Signals have unit `U`, kernels unit `V`, and convolution and correlation outputs
 - `code`: the native error code, from 0 to 5.
 
 **Result:** Returns the kind of the error.
+
+### errorKindName
+
+**Call:** `fun errorKindName(code: Int): String`
+
+**In plain words:** Gives the name of a native error code.
+
+**Inputs:**
+
+- `code`: the native error code, from 0 to 5.
+
+**Result:** Returns the name as text.
+
+### version
+
+**Call:** `fun version(): String`
+
+**In plain words:** Tells the version of the native library.
+
+**Inputs:**
+
+- No input.
+
+**Result:** Returns the version as text, for example `0.1.2`.
 
 ### uWorkLen
 

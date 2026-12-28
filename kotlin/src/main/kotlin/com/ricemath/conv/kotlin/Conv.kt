@@ -6,15 +6,7 @@ package com.ricemath.conv.kotlin
 import com.ricemath.conv.Conv as JavaConv
 
 /**
- * Allocation-scoped Java calls to the C convolution library.
- * Array lengths are inferred. Complex scratch is interleaved real/imaginary.
- * Methods copy mutable arrays back only after a successful call.
- * Separate calls may run concurrently with distinct mutable arrays.
- * /
- * public final class Conv {
- * private Conv() {}
- *
- * /** Calls `rm_conv_fft_len`.
+ * Calls `rm_conv_fft_len`.
  * @param nx count in samples
  * @param nk count in samples
  *
@@ -848,23 +840,20 @@ fun errorKind(code: Int): com.ricemath.conv.ConvException.Kind =
 /**
  * Reads a native error category name.
  * @param code encoded native code
- * @return name */
- * // The reviewed FFM boundary loads this header ABI and reads its static NUL-terminated strings.
- * @SuppressWarnings("restricted")
- * public static String errorKindName(int code) {
- * return ((MemorySegment) Native.invoke("rm_conv_error_kind_name", "i", 'p', code))
- * .reinterpret(64).getString(0);
- * }
- * /** Reads the library version.
- * @return version string */
- * // The reviewed FFM boundary loads this header ABI and reads its static NUL-terminated strings.
- * @SuppressWarnings("restricted")
- * public static String version() {
- * return ((MemorySegment) Native.invoke("rm_conv_version", "", 'p'))
- * .reinterpret(64).getString(0);
- * }
- *
- * /** Calls `rm_conv_u_work_len`.
+ * @return name
+ */
+fun errorKindName(code: Int): String =
+    JavaConv.errorKindName(code)
+
+/**
+ * Reads the library version.
+ * @return version string
+ */
+fun version(): String =
+    JavaConv.version()
+
+/**
+ * Calls `rm_conv_u_work_len`.
  * @param nx caller input or buffer in C units
  * @param nk caller input or buffer in C units
  * @param mode caller input or buffer in C units
@@ -1451,127 +1440,7 @@ fun convolveExact(x: LongArray, k: LongArray, scratch: LongArray, outLo: LongArr
     JavaConv.convolveExact(x, k, scratch, outLo, outHi)
 
 /**
- * Output array of the shared call helper: copied back after a successful call. */
- * private record Out(Object array) {}
- *
- * /** Pointer-only array of the shared call helper: no length argument follows it. */
- * private record Ptr(Object array) {}
- *
- * /** Calls one export; returns the written count or helper result. */
- * private static long call(String symbol, Object... args) {
- * long[] slots = run(symbol, true, args);
- * return slots[slots.length - 1];
- * }
- *
- * /** Result slot of the shared run helper: one 8-byte word that the export fills. */
- * private record Res() {}
- *
- * /** Peak array of the shared run helper; ten doubles per peak, in the order of the C struct. */
- * private record Peaks(double[] fields, boolean f32, boolean out) {}
- *
- * private static long peakStride(boolean f32) {
- * return f32 ? 56 : 80;
- * }
- *
- * private static void putPeak(MemorySegment m, long at, double[] f, int i, boolean f32) {
- * int o = i * 10;
- * m.set(ValueLayout.JAVA_LONG, at, (long) f[o]);
- * m.set(ValueLayout.JAVA_LONG, at + (f32 ? 24 : 40), (long) f[o + 5]);
- * m.set(ValueLayout.JAVA_LONG, at + (f32 ? 32 : 48), (long) f[o + 6]);
- * int[] reals = {1, 2, 3, 4, 7, 8, 9};
- * long[] offsets = f32 ? new long[]{8, 12, 16, 20, 40, 44, 48} : new long[]{8, 16, 24, 32, 56, 64, 72};
- * for (int k = 0; k < reals.length; k++) {
- * if (f32) m.set(ValueLayout.JAVA_FLOAT, at + offsets[k], (float) f[o + reals[k]]);
- * else m.set(ValueLayout.JAVA_DOUBLE, at + offsets[k], f[o + reals[k]]);
- * }
- * }
- *
- * private static void getPeak(MemorySegment m, long at, double[] f, int i, boolean f32) {
- * int o = i * 10;
- * f[o] = m.get(ValueLayout.JAVA_LONG, at);
- * f[o + 5] = m.get(ValueLayout.JAVA_LONG, at + (f32 ? 24 : 40));
- * f[o + 6] = m.get(ValueLayout.JAVA_LONG, at + (f32 ? 32 : 48));
- * int[] reals = {1, 2, 3, 4, 7, 8, 9};
- * long[] offsets = f32 ? new long[]{8, 12, 16, 20, 40, 44, 48} : new long[]{8, 16, 24, 32, 56, 64, 72};
- * for (int k = 0; k < reals.length; k++)
- * f[o + reals[k]] = f32 ? m.get(ValueLayout.JAVA_FLOAT, at + offsets[k])
- * : m.get(ValueLayout.JAVA_DOUBLE, at + offsets[k]);
- * }
- *
- * /** Runs one export and returns the raw words of its result slots; a written count slot comes last when asked. */
- * private static long[] run(String symbol, boolean written, Object... args) {
- * try (Arena arena = Arena.ofConfined()) {
- * MemorySegment detail = arena.allocate(208, 8);
- * StringBuilder signature = new StringBuilder();
- * java.util.List<Object> values = new java.util.ArrayList<>();
- * java.util.List<MemorySegment> segments = new java.util.ArrayList<>();
- * java.util.List<Object> targets = new java.util.ArrayList<>();
- * java.util.List<MemorySegment> slots = new java.util.ArrayList<>();
- * for (Object arg : args) {
- * if (arg instanceof Res) {
- * MemorySegment slot = arena.allocate(8, 8);
- * slots.add(slot);
- * values.add(slot);
- * signature.append('p');
- * continue;
- * }
- * if (arg instanceof Peaks pk) {
- * int n = pk.fields().length / 10;
- * long stride = peakStride(pk.f32());
- * MemorySegment memory = arena.allocate(Math.max(8, n * stride), 8);
- * for (int i = 0; i < n; i++) putPeak(memory, i * stride, pk.fields(), i, pk.f32());
- * values.add(memory);
- * signature.append('p');
- * if (pk.out()) {
- * values.add((long) n);
- * signature.append('l');
- * segments.add(memory);
- * targets.add(pk);
- * }
- * continue;
- * }
- * Object array = arg instanceof Out o ? o.array() : arg instanceof Ptr p ? p.array() : arg;
- * if (array instanceof double[] || array instanceof float[] || array instanceof long[]) {
- * MemorySegment memory = Native.array(arena, array);
- * values.add(memory);
- * signature.append('p');
- * if (!(arg instanceof Ptr)) {
- * values.add((long) java.lang.reflect.Array.getLength(array));
- * signature.append('l');
- * }
- * if (arg instanceof Out) {
- * segments.add(memory);
- * targets.add(array);
- * }
- * } else {
- * values.add(arg);
- * signature.append(arg instanceof Long ? 'l' : arg instanceof Integer ? 'i'
- * : arg instanceof Float ? 'f' : 'd');
- * }
- * }
- * if (written) {
- * MemorySegment slot = arena.allocate(8, 8);
- * slots.add(slot);
- * values.add(slot);
- * signature.append('p');
- * }
- * values.add(detail);
- * signature.append('p');
- * Native.check((int) Native.invoke(symbol, signature.toString(), 'i', values.toArray()), detail);
- * for (int i = 0; i < targets.size(); i++) {
- * if (targets.get(i) instanceof Peaks pk) {
- * long stride = peakStride(pk.f32());
- * for (int k = 0; k < pk.fields().length / 10; k++)
- * getPeak(segments.get(i), k * stride, pk.fields(), k, pk.f32());
- * } else Native.copy(segments.get(i), targets.get(i));
- * }
- * long[] words = new long[slots.size()];
- * for (int i = 0; i < words.length; i++) words[i] = slots.get(i).get(ValueLayout.JAVA_LONG, 0);
- * return words;
- * }
- * }
- *
- * /** Calls `rm_conv_upfirdn_len`.
+ * Calls `rm_conv_upfirdn_len`.
  * @param nx signal length in samples
  * @param nh filter length in samples
  * @param up upsampling factor

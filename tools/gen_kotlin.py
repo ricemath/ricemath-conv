@@ -83,7 +83,10 @@ def norm(name: str) -> str:
 def parse_methods(text: str) -> list[Method]:
     """Read the public static methods and their Javadoc from the Java text."""
     pattern = re.compile(
-        r"/\*\*(.*?)\*/\s*public static ([\w.\[\]]+) (\w+)\(([^)]*)\) \{", re.DOTALL
+        r"/\*\*((?:(?!\*/).)*)\*/"
+        r"(?:\s*//[^\n]*|\s*@[^\n]*)*"
+        r"\s*public static ([\w.\[\]]+) (\w+)\(([^)]*)\) \{",
+        re.DOTALL,
     )
     methods = []
     for match in pattern.finditer(text):
