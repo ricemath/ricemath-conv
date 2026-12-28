@@ -46,7 +46,7 @@ Module Program
     Sub Main()
         Dim x As Double() = {1, 2, 3, 4}
         Dim k As Double() = {0.5, 0.25}
-        Dim output(Conv.OutputLen(x.Length, k.Length, 0) - 1) As Double
+        Dim output(CInt(Conv.OutputLen(x.Length, k.Length, 0)) - 1) As Double
         Dim written As Long = Conv.Convolve(x, k, 0, output)
         Dim text As New List(Of String)
         For Each v As Double In output
