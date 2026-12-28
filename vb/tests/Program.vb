@@ -164,7 +164,7 @@ Module Program
                     Dim x As Single() = Array.ConvertAll(xd, Function(v As Double) CSng(v))
                     Dim k As Single() = Array.ConvertAll(kd, Function(v As Double) CSng(v))
                     Dim output(nout - 1) As Single
-                    Dim scratch(CInt(Math.Max(0L, Conv.FftScratchLenF32(x.Length, k.Length))) - 1) As ComplexF32
+                    Dim scratch(ScratchLen(x.Length, k.Length, True) - 1) As ComplexF32
                     Select Case fn
                         Case "convolve" : written = Conv.Convolve(x, k, m, output)
                         Case "correlate" : written = Conv.Correlate(x, k, m, output)
@@ -174,7 +174,7 @@ Module Program
                     actual = Array.ConvertAll(output, Function(v As Single) CDbl(v))
                 Else
                     Dim output(nout - 1) As Double
-                    Dim scratch(CInt(Math.Max(0L, Conv.FftScratchLen(xd.Length, kd.Length))) - 1) As ComplexF64
+                    Dim scratch(ScratchLen(xd.Length, kd.Length, False) - 1) As ComplexF64
                     Select Case fn
                         Case "convolve" : written = Conv.Convolve(xd, kd, m, output)
                         Case "correlate" : written = Conv.Correlate(xd, kd, m, output)
@@ -194,6 +194,15 @@ Module Program
         Require(count > 100, "too few replay rows")
         Console.WriteLine("Visual Basic " & If(isSingle, "Single", "Double") & " replay: " & count.ToString(Inv) & " rows")
     End Sub
+
+    ' The scratch size; an invalid input is rejected by the function under test, so its size is 0 here.
+    Private Function ScratchLen(nx As Integer, nk As Integer, isSingle As Boolean) As Integer
+        Try
+            Return CInt(If(isSingle, Conv.FftScratchLenF32(nx, nk), Conv.FftScratchLen(nx, nk)))
+        Catch ex As ConvException
+            Return 0
+        End Try
+    End Function
 
     ' Form 4: a structure (Peak) in an array that the library fills.
     Private Sub Peaks(root As String)
