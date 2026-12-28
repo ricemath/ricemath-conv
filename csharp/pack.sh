@@ -82,4 +82,4 @@ cat > "$out/pkgtest/PackageReplay.csproj" <<XML
 XML
 dotnet restore "$out/pkgtest" --source "$out/pkg"
 dotnet build "$out/pkgtest" --no-restore -o "$out/pkgtest/out"
-dotnet "$out/pkgtest/out/PackageReplay.dll"
+"$out/pkgtest/out/PackageReplay"
