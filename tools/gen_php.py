@@ -138,7 +138,7 @@ def outputs(func: Func) -> list[str]:
     if "kernel" in bufs and len(bufs) > 1:
         bufs.remove("kernel")
     outs = [d[1] for d in func.desc if d[0] == "out" and (d[1] != "written" or not bufs)]
-    return bufs + outs
+    return sorted(bufs + outs, key=lambda name: name.endswith("Std"))
 
 
 def returns(func: Func) -> str:
