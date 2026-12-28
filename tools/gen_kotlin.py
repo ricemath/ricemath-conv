@@ -170,7 +170,9 @@ def render_types() -> str:
         + "/** One peak found in a curve (single precision); read it by field name. */\n"
         + "typealias PeakF32 = com.ricemath.conv.PeakF32\n\n"
         + "/** The error that every call throws when the library rejects an argument. */\n"
-        + "typealias ConvException = com.ricemath.conv.ConvException\n"
+        + "typealias ConvException = com.ricemath.conv.ConvException\n\n"
+        + "/** The kind of an error: `error.kind()` gives one of these. */\n"
+        + "typealias ConvErrorKind = com.ricemath.conv.ConvException.Kind\n"
     )
 
 

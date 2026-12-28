@@ -245,7 +245,7 @@ private fun replayValues(f32: Boolean) {
             else DoubleArray(written) { (out as FloatArray)[it].toDouble() }
             bound(actual, f[9], f[10], f[11], f32, f[12])
         } catch (e: ConvException) {
-            require(f[8] == "InvalidInput:" + e.detail().field && e.kind() == ConvException.Kind.INVALID_INPUT, "unexpected error $e")
+            require(f[8] == "InvalidInput:" + e.detail().field && e.kind() == ConvErrorKind.INVALID_INPUT, "unexpected error $e")
         } catch (e: AssertionError) {
             throw AssertionError((if (f32) "f32 " else "f64 ") + f[0] + " " + f[1], e)
         }
@@ -281,7 +281,7 @@ private fun exact() {
                 require(f[2] == "-" && got == f[3], "$line got $got")
                 if (f[4] != "-") require(got == f[4], "exact route X")
             } catch (e: ConvException) {
-                val got = if (e.kind() == ConvException.Kind.NO_VALUE) "NoValue" else "InvalidInput:" + e.detail().field
+                val got = if (e.kind() == ConvErrorKind.NO_VALUE) "NoValue" else "InvalidInput:" + e.detail().field
                 require(f[2] == got, "$line got $e")
             }
             rows++
@@ -390,7 +390,7 @@ private fun errors() {
                         convolve(doubleArrayOf(1.0, 2.0), doubleArrayOf(1.0), out = untouched)
                         throw AssertionError("missing error")
                     } catch (e: ConvException) {
-                        require(e.kind() == ConvException.Kind.INVALID_INPUT && e.detail().field == "out" &&
+                        require(e.kind() == ConvErrorKind.INVALID_INPUT && e.detail().field == "out" &&
                             e.detail().reason.isNotEmpty() && e.position() > 0, "error details")
                         require(untouched[0] == 123.0, "failed call changed output")
                     }
