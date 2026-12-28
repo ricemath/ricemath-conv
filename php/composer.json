@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/conv",
+    "description": "PHP package over the ricemath-conv C library, with the FFI extension.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\Conv\\": "src/"
+        }
+    }
+}
