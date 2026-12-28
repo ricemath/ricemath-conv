@@ -34,10 +34,10 @@ int32_t rm_conv_fftcorrelate(const double *x, size_t nx, const double *k, size_t
 int32_t rm_conv_fftcorrelate_f32(const float *x, size_t nx, const float *k, size_t nk, int32_t mode, RmConvComplex_f32 *scratch, size_t nscratch, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
 int32_t rm_conv_output_len(size_t nx, size_t nk, int32_t mode, size_t *out, RmConvErrorDetail *detail);
 int32_t rm_conv_output_len_f32(size_t nx, size_t nk, int32_t mode, size_t *out, RmConvErrorDetail *detail);
-int32_t rm_conv_method_cost(int32_t method, size_t nx, size_t nk, int32_t complex, size_t *written, RmConvErrorDetail *detail);
-int32_t rm_conv_method_cost_f32(int32_t method, size_t nx, size_t nk, int32_t complex, size_t *written, RmConvErrorDetail *detail);
-int32_t rm_conv_choose_method(size_t nx, size_t nk, int32_t complex, int32_t finite, int32_t *written, RmConvErrorDetail *detail);
-int32_t rm_conv_choose_method_f32(size_t nx, size_t nk, int32_t complex, int32_t finite, int32_t *written, RmConvErrorDetail *detail);
+int32_t rm_conv_method_cost(int32_t method, size_t nx, size_t nk, int32_t complex_flag, size_t *written, RmConvErrorDetail *detail);
+int32_t rm_conv_method_cost_f32(int32_t method, size_t nx, size_t nk, int32_t complex_flag, size_t *written, RmConvErrorDetail *detail);
+int32_t rm_conv_choose_method(size_t nx, size_t nk, int32_t complex_flag, int32_t finite, int32_t *written, RmConvErrorDetail *detail);
+int32_t rm_conv_choose_method_f32(size_t nx, size_t nk, int32_t complex_flag, int32_t finite, int32_t *written, RmConvErrorDetail *detail);
 int32_t rm_conv_oaconvolve(const double *x, size_t nx, const double *k, size_t nk, int32_t mode, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
 int32_t rm_conv_oaconvolve_f32(const float *x, size_t nx, const float *k, size_t nk, int32_t mode, RmConvComplex_f32 *scratch, size_t nscratch, float *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
 int32_t rm_conv_oacorrelate(const double *x, size_t nx, const double *k, size_t nk, int32_t mode, RmConvComplex *scratch, size_t nscratch, double *out, size_t nout, size_t *written, RmConvErrorDetail *detail);
@@ -185,3 +185,5 @@ int32_t rm_conv_peak_snr_u_f32(const RmConvPeak_f32 *peak, float noise, float st
 int32_t rm_conv_exact_scratch_len(size_t nx, size_t nk, size_t *out, RmConvErrorDetail *detail);
 int32_t rm_conv_convolve_exact(const int64_t *x, size_t nx, const int64_t *k, size_t nk, uint64_t *scratch, size_t nscratch, uint64_t *out_lo, int64_t *out_hi, size_t nout, size_t *written, RmConvErrorDetail *detail);
 int32_t rm_conv_error_kind(int32_t code);
+const char *rm_conv_error_kind_name(int32_t code);
+const char *rm_conv_version(void);

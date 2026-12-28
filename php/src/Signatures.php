@@ -187,5 +187,7 @@ final class Signatures
         'exactScratchLen' => ['symbol' => 'rm_conv_exact_scratch_len', 'text' => false, 'outputs' => ['out'], 'returns' => 'int', 'params' => [['scalar', 'nx', 'size_t', ''], ['scalar', 'nk', 'size_t', ''], ['out', 'out', 'size_t', ''], ['detail', 'detail', 'RmConvErrorDetail', '']]],
         'convolveExact' => ['symbol' => 'rm_conv_convolve_exact', 'text' => false, 'outputs' => ['outLo', 'outHi'], 'returns' => 'Result', 'params' => [['array', 'x', 'int64_t', 'counted'], ['len', 'nx', 'size_t', 'x'], ['array', 'k', 'int64_t', 'counted'], ['len', 'nk', 'size_t', 'k'], ['buf', 'scratch', 'uint64_t', 'nscratch'], ['scalar', 'nscratch', 'size_t', ''], ['buf', 'outLo', 'uint64_t', 'nout'], ['buf', 'outHi', 'int64_t', 'nout'], ['scalar', 'nout', 'size_t', ''], ['out', 'written', 'size_t', ''], ['detail', 'detail', 'RmConvErrorDetail', '']]],
         'errorKind' => ['symbol' => 'rm_conv_error_kind', 'text' => false, 'outputs' => [], 'returns' => 'Result', 'params' => [['scalar', 'code', 'int32_t', '']]],
+        'errorKindName' => ['symbol' => 'rm_conv_error_kind_name', 'text' => true, 'outputs' => [], 'returns' => 'string', 'params' => [['scalar', 'code', 'int32_t', '']]],
+        'version' => ['symbol' => 'rm_conv_version', 'text' => true, 'outputs' => [], 'returns' => 'string', 'params' => []],
     ];
 }

@@ -228,7 +228,7 @@ def render_declarations(types: list[str], funcs: list[Func], header: str) -> str
     for line in header.splitlines():
         match = PROTO.match(line)
         if match:
-            lines.append(line)
+            lines.append(re.sub(r"\bcomplex\b", "complex_flag", line))
     del funcs
     return "\n".join(lines) + "\n"
 

@@ -112,7 +112,7 @@ final class Native
         }
         $code = $ffi->{$sig['symbol']}(...$cargs);
         if ($sig['text']) {
-            return \FFI::string($code);
+            return (string) $code;
         }
         if ($code !== 0) {
             throw self::failure($code, $detail);

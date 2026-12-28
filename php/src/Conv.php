@@ -910,4 +910,14 @@ final class Conv
     {
         return Native::call('errorKind', get_defined_vars());
     }
+    /** Call rm_conv_error_kind_name. */
+    public static function errorKindName(int $code): string
+    {
+        return Native::call('errorKindName', get_defined_vars());
+    }
+    /** Call rm_conv_version. */
+    public static function version(): string
+    {
+        return Native::call('version', get_defined_vars());
+    }
 }
