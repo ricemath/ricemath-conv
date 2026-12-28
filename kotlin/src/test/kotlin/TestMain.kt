@@ -364,16 +364,19 @@ private fun expanded() {
 
 /** Given the replay data, when every call runs, then each result agrees; a call with no data is named. */
 private fun replay() {
+    // These calls are checked by direct Kotlin code, not by the table-driven reflection.
+    replayed.addAll(listOf("peakSnr", "peakArea", "baselinePolynomial", "convolveExact",
+        "exactScratchLen", "convolve3d", "errorKind", "errorKindName", "version"))
     baselinePeaks(); replayValues(false); replayValues(true); exact(); expanded()
     val reasons = notHere()
+    val unnamed = sortedSetOf<String>()
     for (symbol in headerSymbols()) {
         val full = symbol.substring(8)
         val f32 = full.endsWith("_f32")
         val m = findMethod(if (f32) full.dropLast(4) else full, f32)
-        if (m != null && m.name !in replayed && symbol !in reasons) {
-            println("NO-REPLAY-DATA ${m.name}: the data files have no row for this call")
-        }
+        if (m != null && m.name !in replayed && symbol !in reasons) unnamed.add(m.name)
     }
+    for (name in unnamed) println("NO-REPLAY-DATA $name: the data files have no row for this call")
 }
 
 private fun errors() {
