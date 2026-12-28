@@ -168,14 +168,14 @@ final class ReplayTests: XCTestCase {
         return (rows, names)
     }
 
-    static func rows(_ file: String, _ function: String) throws -> [[String]] {
+    static func dataRows(_ file: String, _ function: String) throws -> [[String]] {
         try dataLines("tests/data/\(file)").map { $0.split(separator: "\t", omittingEmptySubsequences: false).map(String.init) }
             .filter { $0[0] == function }
     }
 
     static func replayBaselineAndPeaks() throws -> (rows: Int, names: Set<String>) {
         var rows = 0
-        for r in try rows("baseline.tsv", "baseline_two_ranges") {
+        for r in try dataRows("baseline.tsv", "baseline_two_ranges") {
             let x = try values(r[6]), y = try values(r[7]), want = try values(r[8])
             var b = [Double](repeating: 0, count: x.count), c = b
             let left = [try number(r[2]), try number(r[3])], right = [try number(r[4]), try number(r[5])]
@@ -184,7 +184,7 @@ final class ReplayTests: XCTestCase {
             for i in 0..<want.count { try require(abs(b[i] - want[i]) <= 1e-12, "two ranges \(r[1])") }
             rows += 1
         }
-        for r in try rows("peaks.tsv", "find_peaks") where r[1] != "gauss" {
+        for r in try dataRows("peaks.tsv", "find_peaks") where r[1] != "gauss" {
             let x = try values(r[6]), y = try values(r[7]), want = try values(r[8])
             var limits = [Double](repeating: .nan, count: 5)
             limits[0] = try number(r[5]); limits[1] = try number(r[3])
@@ -258,8 +258,8 @@ final class ReplayTests: XCTestCase {
         var scratch = [UInt64](repeating: 0, count: try exactScratchLen(nx: 2, nk: 2))
         var low = [UInt64](repeating: 0, count: 3), high = [Int64](repeating: 0, count: 3)
         try require(try convolveExact(x: a, k: b, scratch: &scratch, outLo: &low, outHi: &high) == 3, "integer count")
-        let want = Int64.min / 16 * 17
-        try require(Int64(bitPattern: low[0]) == want && high[0] == (want < 0 ? -1 : 0), "wide integer result")
+        let want = (Int64.min / 16).multipliedFullWidth(by: 17)
+        try require(low[0] == want.low && high[0] == want.high, "wide integer result")
         return ["rm_conv_convolve_u", "rm_conv_convolve_u_f32", "rm_conv_convolve_exact", "rm_conv_exact_scratch_len"]
     }
 }
