@@ -299,8 +299,29 @@ def result_text(func: Func, guide: dict[str, str]) -> str:
     shape = returns(func)
     bullets = guide.get("inputs", "")
     units = ", ".join(named_unit(n, bullets) for n in names)
-    first = guide.get("result", "").split(". ")[0].rstrip(".")
-    return f"`{shape}`: {units}. {first}.".replace("..", ".")
+    if shape in {"int", "float"}:
+        first = guide.get("result", "").split(". ")[0].rstrip(".")
+        return f"`{shape}`: {units}. {first}.".replace("..", ".")
+    return f"`{shape}`: {units}"
+
+
+def snake(name: str) -> str:
+    """Return snake_case for a lowerCamelCase name."""
+    return re.sub(r"([A-Z])", lambda m: "_" + m[1].lower(), name)
+
+
+def input_cell(func: Func, bullets: str) -> str:
+    """Describe the PHP parameters of a function with the units of the guide."""
+    known = {}
+    for line in bullets.splitlines():
+        head, _, rest = line.removeprefix("- ").partition(":")
+        for name in re.findall(r"`(\w+)`", head):
+            known[name] = rest.split(";")[0].strip()
+    parts = []
+    for kind, name in visible(func):
+        note = known.get(snake(name), "")
+        parts.append(f"`{name}` ({kind}): {note}" if note else f"`{name}` ({kind})")
+    return "; ".join(parts).replace("|", "/") or "none"
 
 
 def table_row(key: str, forms: list[Func], guide: dict[str, dict[str, str]]) -> str:
@@ -310,7 +331,7 @@ def table_row(key: str, forms: list[Func], guide: dict[str, dict[str, str]]) -> 
     if key in FALLBACK:
         inputs, result = FALLBACK[key]
     else:
-        inputs = short_inputs(entry.get("inputs", "")) or "none"
+        inputs = input_cell(forms[0], entry.get("inputs", ""))
         result = result_text(forms[0], entry)
     return f"| {names} | {inputs} | {result} |"
 
@@ -339,15 +360,18 @@ def render_page_block(funcs: list[Func]) -> str:
     """Return the generated text between the page markers."""
     guide = guide_sections()
     groups = group_forms(funcs)
+    by_base: dict[str, list[Func]] = {}
+    for func in funcs:
+        by_base.setdefault(func.base, []).append(func)
     lines = [BEGIN, ""]
-    omitted = [name for name in guide if name not in groups]
+    omitted = [name for name in guide if name not in by_base]
     lines += ["Not in this language: " + ", ".join(omitted), ""]
     lines += ["| Function | Inputs | Result |", "| --- | --- | --- |"]
     lines += [table_row(k, v, guide) for k, v in groups.items()]
     lines.append("")
-    for key, forms in groups.items():
-        if key in guide:
-            lines += section(key, forms, guide[key])
+    for key in guide:
+        if key in by_base:
+            lines += section(key, by_base[key], guide[key])
     lines.append(END)
     return "\n".join(lines)
 
