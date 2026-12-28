@@ -22,7 +22,7 @@ Module Program
         Dim failures As Integer = 0
         For Each t As KeyValuePair(Of String, Action) In tests
             Try
-                t.Value()
+                t.Value.Invoke()
                 Console.WriteLine("ok " & t.Key)
             Catch ex As Exception
                 failures += 1
