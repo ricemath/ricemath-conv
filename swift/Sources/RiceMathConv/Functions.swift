@@ -284,7 +284,6 @@ public func correlate(x: [Float], k: [Float], mode: Int32 = 0, out: inout [Float
 public func fftconvolve(x: [Double], k: [Double], mode: Int32 = 0, scratch: inout [Double], out: inout [Double]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -298,7 +297,6 @@ public func fftconvolve(x: [Double], k: [Double], mode: Int32 = 0, scratch: inou
 public func fftconvolve(x: [Float], k: [Float], mode: Int32 = 0, scratch: inout [Float], out: inout [Float]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -312,7 +310,6 @@ public func fftconvolve(x: [Float], k: [Float], mode: Int32 = 0, scratch: inout 
 public func fftcorrelate(x: [Double], k: [Double], mode: Int32 = 0, scratch: inout [Double], out: inout [Double]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -326,7 +323,6 @@ public func fftcorrelate(x: [Double], k: [Double], mode: Int32 = 0, scratch: ino
 public func fftcorrelate(x: [Float], k: [Float], mode: Int32 = 0, scratch: inout [Float], out: inout [Float]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -400,7 +396,6 @@ public func chooseMethodF32(nx: Int, nk: Int, complex: Int32, finite: Int32) thr
 public func oaconvolve(x: [Double], k: [Double], mode: Int32 = 0, scratch: inout [Double], out: inout [Double]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -414,7 +409,6 @@ public func oaconvolve(x: [Double], k: [Double], mode: Int32 = 0, scratch: inout
 public func oaconvolve(x: [Float], k: [Float], mode: Int32 = 0, scratch: inout [Float], out: inout [Float]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -428,7 +422,6 @@ public func oaconvolve(x: [Float], k: [Float], mode: Int32 = 0, scratch: inout [
 public func oacorrelate(x: [Double], k: [Double], mode: Int32 = 0, scratch: inout [Double], out: inout [Double]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -442,7 +435,6 @@ public func oacorrelate(x: [Double], k: [Double], mode: Int32 = 0, scratch: inou
 public func oacorrelate(x: [Float], k: [Float], mode: Int32 = 0, scratch: inout [Float], out: inout [Float]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -456,7 +448,6 @@ public func oacorrelate(x: [Float], k: [Float], mode: Int32 = 0, scratch: inout 
 public func convolveAuto(x: [Double], k: [Double], mode: Int32 = 0, scratch: inout [Double], out: inout [Double]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -470,7 +461,6 @@ public func convolveAuto(x: [Double], k: [Double], mode: Int32 = 0, scratch: ino
 public func convolveAuto(x: [Float], k: [Float], mode: Int32 = 0, scratch: inout [Float], out: inout [Float]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -484,7 +474,6 @@ public func convolveAuto(x: [Float], k: [Float], mode: Int32 = 0, scratch: inout
 public func correlateAuto(x: [Double], k: [Double], mode: Int32 = 0, scratch: inout [Double], out: inout [Double]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -498,7 +487,6 @@ public func correlateAuto(x: [Double], k: [Double], mode: Int32 = 0, scratch: in
 public func correlateAuto(x: [Float], k: [Float], mode: Int32 = 0, scratch: inout [Float], out: inout [Float]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -513,7 +501,6 @@ public func convolveBatch(x: [Double], lens: [Int], k: [Double], mode: Int32 = 0
     let xCount = x.count
     let lensCount = lens.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -528,7 +515,6 @@ public func convolveBatch(x: [Float], lens: [Int], k: [Float], mode: Int32 = 0, 
     let xCount = x.count
     let lensCount = lens.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -543,7 +529,6 @@ public func correlateBatch(x: [Double], lens: [Int], k: [Double], mode: Int32 = 
     let xCount = x.count
     let lensCount = lens.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -558,7 +543,6 @@ public func correlateBatch(x: [Float], lens: [Int], k: [Float], mode: Int32 = 0,
     let xCount = x.count
     let lensCount = lens.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -573,7 +557,6 @@ public func convolveAxis(x: [Double], shape: [Int], axis: Int, k: [Double], mode
     let xCount = x.count
     try requireCount(shape.count, 2, "shape")
     let kCount = k.count
-    let scratchCount = scratch.count
     let laneCount = lane.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
@@ -589,7 +572,6 @@ public func convolveAxis(x: [Float], shape: [Int], axis: Int, k: [Float], mode: 
     let xCount = x.count
     try requireCount(shape.count, 2, "shape")
     let kCount = k.count
-    let scratchCount = scratch.count
     let laneCount = lane.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
@@ -605,7 +587,6 @@ public func correlateAxis(x: [Double], shape: [Int], axis: Int, k: [Double], mod
     let xCount = x.count
     try requireCount(shape.count, 2, "shape")
     let kCount = k.count
-    let scratchCount = scratch.count
     let laneCount = lane.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
@@ -621,7 +602,6 @@ public func correlateAxis(x: [Float], shape: [Int], axis: Int, k: [Float], mode:
     let xCount = x.count
     try requireCount(shape.count, 2, "shape")
     let kCount = k.count
-    let scratchCount = scratch.count
     let laneCount = lane.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
@@ -636,7 +616,6 @@ public func correlateAxis(x: [Float], shape: [Int], axis: Int, k: [Float], mode:
 public func overlapSave(x: [Double], k: [Double], block: Int, scratch: inout [Double], history: inout [Double], out: inout [Double]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let historyCount = history.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
@@ -651,7 +630,6 @@ public func overlapSave(x: [Double], k: [Double], block: Int, scratch: inout [Do
 public func overlapSave(x: [Float], k: [Float], block: Int, scratch: inout [Float], history: inout [Float], out: inout [Float]) throws -> Int {
     let xCount = x.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let historyCount = history.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
@@ -694,7 +672,6 @@ public func directFir(x: [Float], k: [Float], history: inout [Float], out: inout
 public func wienerDeconvolve(y: [Double], k: [Double], snr: Double, scratch: inout [Double], out: inout [Double]) throws -> Int {
     let yCount = y.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -708,7 +685,6 @@ public func wienerDeconvolve(y: [Double], k: [Double], snr: Double, scratch: ino
 public func wienerDeconvolve(y: [Float], k: [Float], snr: Float, scratch: inout [Float], out: inout [Float]) throws -> Int {
     let yCount = y.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -723,7 +699,6 @@ public func wienerDeconvolveNsr(y: [Double], k: [Double], nsr: [Double], scratch
     let yCount = y.count
     let kCount = k.count
     let nsrCount = nsr.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -738,7 +713,6 @@ public func wienerDeconvolveNsr(y: [Float], k: [Float], nsr: [Float], scratch: i
     let yCount = y.count
     let kCount = k.count
     let nsrCount = nsr.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -752,7 +726,6 @@ public func wienerDeconvolveNsr(y: [Float], k: [Float], nsr: [Float], scratch: i
 public func tikhonovGcv(y: [Double], k: [Double], lambda: Double, scratch: inout [Double]) throws -> Double {
     let yCount = y.count
     let kCount = k.count
-    let scratchCount = scratch.count
     var detail = RmConvErrorDetail()
     var result0: Double = 0
     let code = withComplex64(&scratch) { scratchPointer, scratchLength in rm_conv_tikhonov_gcv(y, yCount, k, kCount, lambda, scratchPointer, scratchLength, &result0, &detail) }
@@ -765,7 +738,6 @@ public func tikhonovGcv(y: [Double], k: [Double], lambda: Double, scratch: inout
 public func tikhonovGcv(y: [Float], k: [Float], lambda: Float, scratch: inout [Float]) throws -> Float {
     let yCount = y.count
     let kCount = k.count
-    let scratchCount = scratch.count
     var detail = RmConvErrorDetail()
     var result0: Float = 0
     let code = withComplex32(&scratch) { scratchPointer, scratchLength in rm_conv_tikhonov_gcv_f32(y, yCount, k, kCount, lambda, scratchPointer, scratchLength, &result0, &detail) }
@@ -898,7 +870,6 @@ public func fftconvolveU(x: [Double], k: [Double], stdDev: [Double], stdDevK: [D
     let stdDevKCount = stdDevK.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -916,7 +887,6 @@ public func fftconvolveU(x: [Float], k: [Float], stdDev: [Float], stdDevK: [Floa
     let stdDevKCount = stdDevK.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -934,7 +904,6 @@ public func fftcorrelateU(x: [Double], k: [Double], stdDev: [Double], stdDevK: [
     let stdDevKCount = stdDevK.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -952,7 +921,6 @@ public func fftcorrelateU(x: [Float], k: [Float], stdDev: [Float], stdDevK: [Flo
     let stdDevKCount = stdDevK.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -970,7 +938,6 @@ public func oaconvolveU(x: [Double], k: [Double], stdDev: [Double], stdDevK: [Do
     let stdDevKCount = stdDevK.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -988,7 +955,6 @@ public func oaconvolveU(x: [Float], k: [Float], stdDev: [Float], stdDevK: [Float
     let stdDevKCount = stdDevK.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -1006,7 +972,6 @@ public func oacorrelateU(x: [Double], k: [Double], stdDev: [Double], stdDevK: [D
     let stdDevKCount = stdDevK.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -1024,7 +989,6 @@ public func oacorrelateU(x: [Float], k: [Float], stdDev: [Float], stdDevK: [Floa
     let stdDevKCount = stdDevK.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -1109,7 +1073,6 @@ public func wienerDeconvolveU(y: [Double], k: [Double], snr: Double, stdDev: [Do
     let stdDevCount = stdDev.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -1126,7 +1089,6 @@ public func wienerDeconvolveU(y: [Float], k: [Float], snr: Float, stdDev: [Float
     let stdDevCount = stdDev.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -1144,7 +1106,6 @@ public func wienerDeconvolveNsrU(y: [Double], k: [Double], nsr: [Double], stdDev
     let stdDevCount = stdDev.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -1162,7 +1123,6 @@ public func wienerDeconvolveNsrU(y: [Float], k: [Float], nsr: [Float], stdDev: [
     let stdDevCount = stdDev.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Int = 0
@@ -1179,7 +1139,6 @@ public func tikhonovLcurveU(y: [Double], k: [Double], stdDev: [Double], outStd: 
     let stdDevCount = stdDev.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Double = 0
@@ -1196,7 +1155,6 @@ public func tikhonovLcurveU(y: [Float], k: [Float], stdDev: [Float], outStd: ino
     let stdDevCount = stdDev.count
     let outStdCount = outStd.count
     let workCount = work.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Float = 0
@@ -1210,7 +1168,6 @@ public func tikhonovLcurveU(y: [Float], k: [Float], stdDev: [Float], outStd: ino
 public func tikhonovLcurve(y: [Double], k: [Double], scratch: inout [Double], out: inout [Double]) throws -> Double {
     let yCount = y.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Double = 0
@@ -1224,7 +1181,6 @@ public func tikhonovLcurve(y: [Double], k: [Double], scratch: inout [Double], ou
 public func tikhonovLcurve(y: [Float], k: [Float], scratch: inout [Float], out: inout [Float]) throws -> Float {
     let yCount = y.count
     let kCount = k.count
-    let scratchCount = scratch.count
     let outCount = out.count
     var detail = RmConvErrorDetail()
     var result0: Float = 0
@@ -1240,7 +1196,6 @@ public func tikhonovGcvU(y: [Double], k: [Double], lambda: Double, stdDev: [Doub
     let kCount = k.count
     let stdDevCount = stdDev.count
     let workCount = work.count
-    let scratchCount = scratch.count
     var detail = RmConvErrorDetail()
     var result0: Double = 0
     var result1: Double = 0
@@ -1256,7 +1211,6 @@ public func tikhonovGcvU(y: [Float], k: [Float], lambda: Float, stdDev: [Float],
     let kCount = k.count
     let stdDevCount = stdDev.count
     let workCount = work.count
-    let scratchCount = scratch.count
     var detail = RmConvErrorDetail()
     var result0: Float = 0
     var result1: Float = 0

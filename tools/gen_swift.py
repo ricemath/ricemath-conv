@@ -148,7 +148,7 @@ def array_arg(param: Param, shared: str | None) -> Arg:
     if scalar.startswith("RmConvComplex"):
         elem = "Float" if scalar.endswith("_f32") else "Double"
         decl = f"{name}: inout [{elem}]"
-        return Arg(decl, [f"{name}Pointer", f"{name}Length"], pre)
+        return Arg(decl, [f"{name}Pointer", f"{name}Length"], [])
     if scalar.startswith("RmConvPeak"):
         kind = peak_type(scalar)
         pre = [f"var {name}C = [{scalar}](repeating: {scalar}(), count: {name}.count)"]
