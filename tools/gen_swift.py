@@ -177,7 +177,7 @@ def pointer_arg(func: CFunc, param: Param) -> Arg:
     if scalar == "uint64_t":
         return Arg(f"{name}: inout [{swift}]", [f"&{name}"], [])
     count = fixed_count(func, param.name)
-    check = f"try requireCount({name}.count, {count}, \"{param.name}\")"
+    check = f'try requireCount({name}.count, {count}, "{param.name}")'
     return Arg(f"{name}: [{swift}]", [name], [check])
 
 
@@ -279,7 +279,8 @@ def render_function(func: CFunc) -> str:
         peak = re.match(r"(\w+): inout \[(Peak\w*)\]", arg.decl)
         if peak:
             n = peak[1]
-            body.append(f"for i in 0..<min(Int(result0), {n}.count) {{ {n}[i] = {peak[2]}({n}C[i]) }}")
+            limit = f"min(Int(result0), {n}.count)"
+            body.append(f"for i in 0..<{limit} {{ {n}[i] = {peak[2]}({n}C[i]) }}")
     if len(results) == 1:
         body.append("return result0")
     elif len(results) == 2:
@@ -334,10 +335,8 @@ def labelled(body: str) -> dict[str, str]:
 
 def own_labels(key: str, func: CFunc) -> dict[str, str]:
     """Return the labelled text of a function that the guide does not have."""
-    if key in OWN_TEXT:
-        plain, inputs, result = OWN_TEXT[key]
-    else:
-        plain, inputs, result = func.doc, "See the C header.", "See the C header."
+    fallback = (func.doc, "See the C header.", "See the C header.")
+    plain, inputs, result = OWN_TEXT.get(key, fallback)
     return {"In plain words": plain, "Inputs": f"\n\n- {inputs}", "Result": result}
 
 
