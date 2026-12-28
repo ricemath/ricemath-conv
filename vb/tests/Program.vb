@@ -95,7 +95,7 @@ Module Program
             Require(Double.IsFinite(actual(i)), "finite result")
             Dim d As Double = Math.Abs(actual(i) - expected(i))
             If isNorm Then
-                sumSquares += d * d
+                sumSquares = Double.Hypot(sumSquares, d)
             Else
                 Dim b As Double = factor * ((eps * scale(i)) + tiny)
                 Require(d <= b, "element bound: " & d.ToString(Inv) & " > " & b.ToString(Inv))
@@ -103,7 +103,7 @@ Module Program
         Next
         If isNorm Then
             Dim b As Double = factor * ((eps * scale(0)) + tiny)
-            Require(Math.Sqrt(sumSquares) <= b, "norm bound")
+            Require(sumSquares <= b, "norm bound: " & sumSquares.ToString(Inv) & " > " & b.ToString(Inv))
         End If
     End Sub
 
