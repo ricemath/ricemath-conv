@@ -74,7 +74,7 @@ The output:
 ```text
 convolve: 1 3 5 3
 value: 1 3 5 3
-standard deviation: 0.1000 0.1414 0.1414 0.1414
+standard deviation: 0.1000 0.1414 0.1414 0.1000
 error: InvalidInput in out
 ```
 
