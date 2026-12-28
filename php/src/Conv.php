@@ -296,12 +296,12 @@ final class Conv
         return Native::call('wienerDeconvolveNsrF32', get_defined_vars());
     }
     /** Call rm_conv_tikhonov_gcv. */
-    public static function tikhonovGcv(array $y, array $k, float $lambda, int $nscratch): int
+    public static function tikhonovGcv(array $y, array $k, float $lambda, int $nscratch): float
     {
         return Native::call('tikhonovGcv', get_defined_vars());
     }
     /** Call rm_conv_tikhonov_gcv_f32. */
-    public static function tikhonovGcvF32(array $y, array $k, float $lambda, int $nscratch): int
+    public static function tikhonovGcvF32(array $y, array $k, float $lambda, int $nscratch): float
     {
         return Native::call('tikhonovGcvF32', get_defined_vars());
     }
@@ -806,22 +806,22 @@ final class Conv
         return Native::call('findPeaksF32', get_defined_vars());
     }
     /** Call rm_conv_peak_area. */
-    public static function peakArea(array $x, array $y, float $lo, float $hi): array
+    public static function peakArea(array $x, array $y, float $lo, float $hi): float
     {
         return Native::call('peakArea', get_defined_vars());
     }
     /** Call rm_conv_peak_area_f32. */
-    public static function peakAreaF32(array $x, array $y, float $lo, float $hi): array
+    public static function peakAreaF32(array $x, array $y, float $lo, float $hi): float
     {
         return Native::call('peakAreaF32', get_defined_vars());
     }
     /** Call rm_conv_peak_area_baseline. */
-    public static function peakAreaBaseline(array $x, array $y, float $lo, float $hi): array
+    public static function peakAreaBaseline(array $x, array $y, float $lo, float $hi): float
     {
         return Native::call('peakAreaBaseline', get_defined_vars());
     }
     /** Call rm_conv_peak_area_baseline_f32. */
-    public static function peakAreaBaselineF32(array $x, array $y, float $lo, float $hi): array
+    public static function peakAreaBaselineF32(array $x, array $y, float $lo, float $hi): float
     {
         return Native::call('peakAreaBaselineF32', get_defined_vars());
     }
@@ -846,12 +846,12 @@ final class Conv
         return Native::call('peakAreaBaselineUF32', get_defined_vars());
     }
     /** Call rm_conv_peak_resolution. */
-    public static function peakResolution(Peak $a, Peak $b): array
+    public static function peakResolution(Peak $a, Peak $b): float
     {
         return Native::call('peakResolution', get_defined_vars());
     }
     /** Call rm_conv_peak_resolution_f32. */
-    public static function peakResolutionF32(Peak $a, Peak $b): array
+    public static function peakResolutionF32(Peak $a, Peak $b): float
     {
         return Native::call('peakResolutionF32', get_defined_vars());
     }
@@ -866,22 +866,22 @@ final class Conv
         return Native::call('peakResolutionUF32', get_defined_vars());
     }
     /** Call rm_conv_noise_std. */
-    public static function noiseStd(array $y): array
+    public static function noiseStd(array $y): float
     {
         return Native::call('noiseStd', get_defined_vars());
     }
     /** Call rm_conv_noise_std_f32. */
-    public static function noiseStdF32(array $y): array
+    public static function noiseStdF32(array $y): float
     {
         return Native::call('noiseStdF32', get_defined_vars());
     }
     /** Call rm_conv_peak_snr. */
-    public static function peakSnr(Peak $peak, float $noise): array
+    public static function peakSnr(Peak $peak, float $noise): float
     {
         return Native::call('peakSnr', get_defined_vars());
     }
     /** Call rm_conv_peak_snr_f32. */
-    public static function peakSnrF32(Peak $peak, float $noise): array
+    public static function peakSnrF32(Peak $peak, float $noise): float
     {
         return Native::call('peakSnrF32', get_defined_vars());
     }
