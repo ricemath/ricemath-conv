@@ -17,8 +17,6 @@ GUIDE = "docs/pages/functions.md"
 PAGE = "swift/README.md"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 KOTLIN = importlib.import_module("gen_kotlin")
-BEGIN = "<!-- functions:begin -->"
-END = "<!-- functions:end -->"
 BANNER = "// DO NOT EDIT: written by tools/gen_swift.py from capi/include/ricemath_conv.h.\n"
 SCALARS = {
     "size_t": "Int",
