@@ -8,7 +8,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_conv.h"
 GUIDE = ROOT / "docs/pages/functions.md"
-README = ROOT / "php/README.md"
 BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
 HIDDEN = {"scratch", "work", "lane", "history"}
@@ -254,15 +253,6 @@ def guide_sections() -> dict[str, dict[str, str]]:
             },
         )
     return found
-
-
-def short_inputs(bullets: str) -> str:
-    """Return one line from the bullets of the guide."""
-    parts = []
-    for line in bullets.splitlines():
-        clause = line.removeprefix("- ").split(";")[0].replace("|", "/")
-        parts.append(clause.strip())
-    return "; ".join(parts)
 
 
 def unit_of(bullets: str, name: str) -> str:
