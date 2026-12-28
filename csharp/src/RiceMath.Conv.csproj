@@ -12,7 +12,8 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Description>Convolution, correlation and deconvolution of real samples over the ricemath_conv_capi C library.</Description>
     <PackageId>RiceMath.Conv</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
+    <Version>0.1.2</Version>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-conv</RepositoryUrl>
@@ -20,13 +21,13 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>convolution;correlation;deconvolution;fft;signal-processing</PackageTags>
     <IncludeBuildOutput>true</IncludeBuildOutput>
-    <!-- The native files are staged by the gate or by nuget.yml: runtimes/RID/native/FILE. -->
-    <NativeStage Condition="'$(NativeStage)' == ''">$(MSBuildThisFileDirectory)../../target/nuget-native</NativeStage>
+    <!-- NativeDir holds RID/native/FILE for each platform; the files go to runtimes/RID/native/FILE. -->
+    <NativeDir Condition="'$(NativeDir)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</NativeDir>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes" />
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes" />
   </ItemGroup>
 
 </Project>
