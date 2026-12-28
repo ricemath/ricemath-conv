@@ -5,6 +5,7 @@ Swift wrapper at the next run. With `--check` it writes nothing and fails when a
 from what it would write.
 """
 
+import importlib
 import re
 import sys
 from pathlib import Path
@@ -14,6 +15,8 @@ HEADER_FILE = "capi/include/ricemath_conv.h"
 OUT_FILE = "swift/Sources/RiceMathConv/Functions.swift"
 GUIDE = "docs/pages/functions.md"
 PAGE = "swift/README.md"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+KOTLIN = importlib.import_module("gen_kotlin")
 BEGIN = "<!-- functions:begin -->"
 END = "<!-- functions:end -->"
 BANNER = "// DO NOT EDIT: written by tools/gen_swift.py from capi/include/ricemath_conv.h.\n"
@@ -314,25 +317,6 @@ def render_swift(funcs: list[CFunc]) -> str:
     return "\n".join(parts)
 
 
-def guide_sections(text: str) -> dict[str, tuple[str, str]]:
-    """Return the guide sections as a map from a plain name to the raw name and body."""
-    found = {}
-    pattern = r"^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)"
-    for match in re.finditer(pattern, text, re.MULTILINE | re.DOTALL):
-        raw = match[1].strip("` ").removesuffix("()")
-        found.setdefault(norm(raw), (raw, match[2]))
-    return found
-
-
-def labelled(body: str) -> dict[str, str]:
-    """Return the labelled paragraphs of a guide section."""
-    found = {}
-    pattern = r"^\*\*([^*]+):\*\*[ \t]*(.*?)(?=^\*\*[^*]+:\*\*|\Z)"
-    for match in re.finditer(pattern, body, re.MULTILINE | re.DOTALL):
-        found[match[1]] = match[2].strip()
-    return found
-
-
 def own_labels(key: str, func: CFunc) -> dict[str, str]:
     """Return the labelled text of a function that the guide does not have."""
     fallback = (func.doc, "See the C header.", "See the C header.")
@@ -387,7 +371,7 @@ def render_block(funcs: list[CFunc], guide: dict[str, tuple[str, str]]) -> str:
     sections = []
     for name, group in groups.items():
         key = norm(name)
-        labels = labelled(guide[key][1]) if key in guide else own_labels(key, group[0])
+        labels = KOTLIN.labelled(guide[key][1]) if key in guide else own_labels(key, group[0])
         rows.append(table_row(name, labels))
         sections.append(section(name, [calls_of(f) for f in group], labels))
     used = {norm(name) for name in groups}
@@ -396,21 +380,14 @@ def render_block(funcs: list[CFunc], guide: dict[str, tuple[str, str]]) -> str:
     return "\n".join(rows) + "\n\n" + "\n".join(sections) + "\n" + tail
 
 
-def replace_block(page: str, block: str) -> str:
-    """Return the page with the text between the markers replaced."""
-    start = page.index(BEGIN) + len(BEGIN)
-    stop = page.index(END)
-    return page[:start] + "\n" + block + page[stop:]
-
-
 def outputs(root: Path) -> dict[Path, str]:
     """Return each file that the generator writes, with its text."""
     funcs = parse_header((root / HEADER_FILE).read_text(encoding="utf-8"))
-    guide = guide_sections((root / GUIDE).read_text(encoding="utf-8"))
+    guide = KOTLIN.guide_sections((root / GUIDE).read_text(encoding="utf-8"))
     page = (root / PAGE).read_text(encoding="utf-8")
     return {
         root / OUT_FILE: render_swift(funcs),
-        root / PAGE: replace_block(page, render_block(funcs, guide)),
+        root / PAGE: KOTLIN.replace_block(page, render_block(funcs, guide)),
     }
 
 
