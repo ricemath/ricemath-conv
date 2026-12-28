@@ -23,10 +23,12 @@ final class ErrorTests: XCTestCase {
     }
 
     func testFixedCountIsChecked() {
+        var kernel = [Double](repeating: 0, count: 8)
+        var work = [Double](repeating: 0, count: 8)
         var out = [Double](repeating: 0, count: 8)
         XCTAssertThrowsError(try gaussianFilter2d(
             x: [1, 2, 3, 4], shape: [2], sigma: [1, 1], order: [0, 0], truncate: 4,
-            edge: 0, cval: 0, kernel: &out, work: &out, out: &out)) { error in
+            edge: 0, cval: 0, kernel: &kernel, work: &work, out: &out)) { error in
             XCTAssertEqual((error as? ConvError)?.field, "shape")
         }
     }
@@ -48,7 +50,7 @@ final class ErrorTests: XCTestCase {
             do {
                 var out = [Double](repeating: 0, count: 4)
                 var scratch = [Double](repeating: 0, count: 2 * (try fftScratchLen(nx: 3, nk: 2)))
-                _ = try fftconvolve(x: [1, 2, 3], k: [1, 1], mode: 0, out: &out, scratch: &scratch)
+                _ = try fftconvolve(x: [1, 2, 3], k: [1, 1], mode: 0, scratch: &scratch, out: &out)
                 if out != [1, 3, 5, 3] { return false }
                 var untouched: [Double] = [123]
                 do {
