@@ -95,7 +95,8 @@ def ident(name: str) -> str:
 def parse_header(text: str) -> list[CFunc]:
     """Read the functions of the C header with the comment before each one."""
     pattern = re.compile(
-        r"(?:/\*\s*(.*?)\s*\*/\n)?(?:const char \*|int32_t )(rm_conv_\w+)\(([^)]*)\);", re.DOTALL
+        r"(?:/\*\s*((?:(?!\*/).)*?)\s*\*/\n)?(?:const char \*|int32_t )(rm_conv_\w+)\(([^)]*)\);",
+        re.DOTALL,
     )
     found = []
     for match in pattern.finditer(text):
@@ -138,7 +139,7 @@ def fixed_count(func: CFunc, name: str) -> int:
     raise SystemExit(message)
 
 
-def array_arg(param: Param, length: str, shared: str | None) -> Arg:
+def array_arg(param: Param, shared: str | None) -> Arg:
     """Return the Swift parameter of a pointer and its length."""
     name, scalar = ident(param.name), param.ctype.replace("const ", "").strip(" *")
     const = param.ctype.startswith("const ")
@@ -196,7 +197,7 @@ def build_args(func: CFunc) -> tuple[list[Arg], list[Param]]:
             args.append(scalar_arg(param))
         elif paired and following:
             shared = SHARED_LENGTH.get(param.name)
-            args.append(array_arg(param, following.name, shared))
+            args.append(array_arg(param, shared))
             skip = True
         elif param.ctype.startswith("const ") or "Peak" in param.ctype or "uint64" in param.ctype:
             args.append(pointer_arg(func, param))
