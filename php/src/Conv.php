@@ -256,22 +256,22 @@ final class Conv
         return Native::call('correlateAxisF32', get_defined_vars());
     }
     /** Call rm_conv_overlap_save. */
-    public static function overlapSave(array $x, array $k, int $block, int $nscratch, int $nhistory, int $nout): Result
+    public static function overlapSave(array $x, array $k, int $block, int $nscratch, int $nhistory, int $nout): array
     {
         return Native::call('overlapSave', get_defined_vars());
     }
     /** Call rm_conv_overlap_save_f32. */
-    public static function overlapSaveF32(array $x, array $k, int $block, int $nscratch, int $nhistory, int $nout): Result
+    public static function overlapSaveF32(array $x, array $k, int $block, int $nscratch, int $nhistory, int $nout): array
     {
         return Native::call('overlapSaveF32', get_defined_vars());
     }
     /** Call rm_conv_direct_fir. */
-    public static function directFir(array $x, array $k, int $nhistory, int $nout): Result
+    public static function directFir(array $x, array $k, int $nhistory, int $nout): array
     {
         return Native::call('directFir', get_defined_vars());
     }
     /** Call rm_conv_direct_fir_f32. */
-    public static function directFirF32(array $x, array $k, int $nhistory, int $nout): Result
+    public static function directFirF32(array $x, array $k, int $nhistory, int $nout): array
     {
         return Native::call('directFirF32', get_defined_vars());
     }
