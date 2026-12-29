@@ -10,4 +10,4 @@ export RICEMATH_CONV_FIXTURES="$root/tests/fixtures"
 cd "$root/fortran"
 nice -n 10 fpm test
 # The documented example prints the text in examples/resample.out.
-nice -n 10 fpm run --example resample | grep -v -E '^[ *[0-9]+%]' | diff - examples/resample.out
+nice -n 10 fpm run --example resample | grep -v -E '^\[ *[0-9]+%\]' | diff - examples/resample.out

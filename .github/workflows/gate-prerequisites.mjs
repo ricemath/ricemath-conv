@@ -423,10 +423,10 @@ test('Given CI, when read, then push and pull requests run setup, tests and the 
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
   assert.match(workflow, /permissions:\n  contents: read/);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
-  assert.match(workflow, /rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay/);
+  assert.match(workflow, /image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}/);
+  assert.match(workflow, /fetch-depth: 0/);
   const commands = [
+    'git config --global --add safe.directory "$GITHUB_WORKSPACE"',
     'bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs',
     'nice -n 10 tools/gate.sh',
@@ -437,8 +437,9 @@ test('Given CI, when read, then push and pull requests run setup, tests and the 
     assert.ok(at > previous, `${command} must appear in order`);
     previous = at;
   }
+  assert.doesNotMatch(workflow, /rustup|setup-node|setup-go|Install Rust/);
   const uses = workflow.split('\n').filter((line) => line.includes('uses:'));
-  assert.equal(uses.length, 3);
+  assert.equal(uses.length, 1);
   for (const line of uses) assert.match(line, /uses: [\w./-]+@[a-f0-9]{40} # v[\d.]+$/);
   assertPass(runGate({ workflow }));
 });
@@ -455,28 +456,32 @@ test('Given a filled ORCID on a second creator, when checked, then it fails', ()
   assert.equal(runRelease({ zenodo: JSON.stringify(metadata) }).status, 1);
 });
 
-test('Given runner setup, when checked, then its shell syntax and pinned prerequisites are present', () => {
+test('Given runner setup, when it runs, then it fetches each tracked Cargo.lock', () => {
   const path = join(root, '.github/workflows/gate-setup.sh');
-  const setup = readFileSync(path, 'utf8');
   const result = spawnSync('/bin/bash', ['-n', path], { encoding: 'utf8', timeout: 5000 });
   assert.equal(result.status, 0, result.stderr);
-  for (const target of targets) assert.ok(setup.includes(target), target);
-  for (const prerequisite of [
-    'binutils', 'build-essential', 'clang-tidy', 'cppcheck', 'gcc-mingw-w64-x86-64',
-    'libffi-platypus-perl', 'octave-dev', 'libperl-critic-perl', 'libtest2-suite-perl',
-    'octave', 'cpanminus', 'Perl::Tidy@20260826', 'wine', 'wine64', 'typescript@5.9.3', 'ruff==0.17.6',
-    'miss_hit==0.9.44', 'mvdan.cc/gofumpt@v0.8.0',
-    'golang.org/x/tools/cmd/goimports@v0.31.0', 'honnef.co/go/tools/cmd/staticcheck@v0.8.2',
-    'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0',
-    'eslint@', 'prettier@', 'typescript-eslint@', '@types/node@',
-  ]) assert.ok(setup.includes(prerequisite), prerequisite);
-  assert.match(setup, /^cargo fetch --locked$/m);
-  const manifests = [...gate.matchAll(/--manifest-path ([\w/.-]+)/g)].map((match) => match[1]);
-  for (const manifest of manifests) assert.ok(setup.includes(`cargo fetch --locked --manifest-path ${manifest}`));
-});
-
-test('Given runner setup, when Perl::Tidy is set up, then one fixed version is installed and not the apt package', () => {
-  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
-  assert.match(setup, /^sudo cpanm --notest Perl::Tidy@\d{8}$/m, 'Perl::Tidy');
-  assert.doesNotMatch(setup, /\bperltidy\b/, 'perltidy');
+  const tracked = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: root, encoding: 'utf8' });
+  assert.equal(tracked.status, 0, tracked.stderr);
+  const locks = tracked.stdout.trim().split('\n').filter(Boolean);
+  assert.ok(locks.length > 0, 'tracked Cargo.lock files must exist');
+  const dir = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+  try {
+    const bin = join(dir, 'bin');
+    const capture = join(dir, 'cargo-calls');
+    mkdirSync(bin);
+    const cargo = join(bin, 'cargo');
+    writeFileSync(cargo, '#!/bin/bash\nprintf "%s\\n" "$*" >> "$CARGO_CAPTURE"\n');
+    chmodSync(cargo, 0o755);
+    const run = spawnSync('/bin/bash', [path], {
+      cwd: root,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, CARGO_CAPTURE: capture },
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    const calls = readFileSync(capture, 'utf8').trim().split('\n');
+    assert.deepEqual(calls, locks.map((lock) => `fetch --locked --manifest-path ${dirname(lock)}/Cargo.toml`));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
