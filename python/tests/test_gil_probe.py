@@ -11,14 +11,20 @@ from pathlib import Path
 
 from .gil_probe import compare
 
-PROBE = Path(__file__).resolve().parent / "gil_probe.py"
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, when the package is imported, then the GIL state is right."""
     done = subprocess.run(
-        [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=60
+        [sys.executable, "python/tests/gil_probe.py"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
     )
+    assert done.returncode == 0, done.stderr
     found = json.loads(done.stdout.splitlines()[-1])
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
     assert compare(before=found["before"], after=found["after"], free_threaded=free) is None
