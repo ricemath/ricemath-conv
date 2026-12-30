@@ -28,7 +28,7 @@ use ricemath_conv::smoothing::{
     savgol_coeffs, savgol_coeffs_work_len, savgol_filter, savgol_filter_work_len,
 };
 use ricemath_conv::uncertainty::u_work_len;
-use ricemath_conv::wiener::{richardson_lucy, tikhonov_gcv};
+use ricemath_conv::wiener::{richardson_lucy, tikhonov_gcv, wiener_deconvolve_nsr};
 use ricemath_conv::*;
 use std::collections::BTreeMap;
 
@@ -102,18 +102,34 @@ fn streams() -> (Vec<Result<usize, Error>>, Vec<f64>) {
     let mut history = [0.0; 8];
     let mut out = [0.0; 16];
     let mut results = Vec::new();
-    if let Ok(mut s) = OverlapSave::new(&K, 4, &mut scratch, &mut history) {
+    {
+        let mut s = OverlapSave::new(&K, 4, &mut scratch, &mut history).unwrap();
         results.push(s.process(&X[..5], &mut out[..8]));
         results.push(s.flush(&mut out[8..]));
     }
-    let mut history = [0.0; 8];
+    let mut history = [0.0; 2];
     let mut out2 = [0.0; 16];
-    if let Ok(mut s) = DirectFir::new(&K, &mut history) {
+    {
+        let mut s = DirectFir::new(&K, &mut history).unwrap();
         results.push(s.process(&X[..5], &mut out2[..8]));
         results.push(s.flush(&mut out2[8..]));
     }
     out.iter_mut().zip(out2).for_each(|(a, b)| *a += b);
     (results, out.to_vec())
+}
+
+/// A blurred signal with a formula noise, as in the L-curve test file: the call has a corner.
+fn lcurve_call() -> (Result<f64, Error>, Vec<f64>) {
+    let k = [0.0674, 0.1244, 0.1646, 0.1244, 0.0674];
+    let y: Vec<f64> = (0..64_u32)
+        .map(|t| {
+            let t = f64::from(t);
+            0.5 * libm::sin(0.2 * t) + 0.02 * libm::sin(2.9 * t * t) + if (20.0..30.0).contains(&t) { 0.3 } else { 0.0 }
+        })
+        .collect();
+    let mut out = vec![0.0; 64];
+    let mut scratch = vec![Complex::ZERO; wiener_scratch_len(64).unwrap()];
+    (tikhonov_lcurve(&y, &k, &mut out, &mut scratch), out)
 }
 
 fn first_calls() -> Vec<(&'static str, String)> {
@@ -179,18 +195,18 @@ fn other_calls() -> Vec<(&'static str, String)> {
             let mut scratch = [Complex::ZERO; 64];
             let mut lane = [0.0; 8];
             let mut out = [0.0; 16];
-            (correlate_axis(&X, [2, 4], 0, &[0.2718, 0.5772], Mode::Full, &mut out[..8], &mut scratch, &mut lane), out)
+            (correlate_axis(&X, [2, 4], 0, &[0.2718, 0.5772], Mode::Full, &mut out[..12], &mut scratch, &mut lane), out)
         };
         {
             let mut scratch = [Complex::ZERO; 64];
-            let mut history = [0.0; 8];
+            let mut history = [0.0; 2];
             let mut out = [0.0; 16];
             (overlap_save(&X, &K, 4, &mut out[..10], &mut scratch, &mut history), out)
         };
         {
-            let mut history = [0.0; 8];
+            let mut history = [0.0; 2];
             let mut out = [0.0; 16];
-            (direct_fir(&X, &K, &mut out[..8], &mut history), out)
+            (direct_fir(&X, &K, &mut out[..10], &mut history), out)
         };
         streams();
         with_scratch(8, |out, s| wiener_deconvolve(&X, &[0.2718, 0.5772, 0.1618, 0.0, 0.0, 0.0, 0.0, 0.0], 31.7, out, s));
@@ -199,11 +215,7 @@ fn other_calls() -> Vec<(&'static str, String)> {
             let mut scratch = [Complex::ZERO; 64];
             tikhonov_gcv(&X, &[0.2718, 0.5772, 0.1618, 0.0, 0.0, 0.0, 0.0, 0.0], 0.0137, &mut scratch)
         };
-        {
-            let mut scratch = [Complex::ZERO; 64];
-            let mut out = [0.0; 8];
-            (tikhonov_lcurve(&X, &[0.2718, 0.5772, 0.1618, 0.0, 0.0, 0.0, 0.0, 0.0], &mut out, &mut scratch), out)
-        };
+        lcurve_call();
         with(&[0.0; 8], |out| {
             let mut scratch = [0.0; 64];
             richardson_lucy(&[0.31, 1.72, 2.24, 0.58, 1.41, 0.69, 2.72, 0.12], &[0.2718, 0.5772, 0.1618, 0.0, 0.0, 0.0, 0.0, 0.0], 7, out, &mut scratch)
