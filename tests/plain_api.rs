@@ -73,7 +73,7 @@ fn changes(old: &str, new: &str) -> Vec<String> {
         .collect()
 }
 
-const X: [f64; 8] = [0.3141, 1.7182, -2.2360, 0.5772, 1.4150, -0.6931, 2.7182, 0.1234];
+const X: [f64; 8] = [0.3141, 1.7182, -2.2360, 0.5772, 1.4150, -0.6935, 2.7185, 0.1234];
 const K: [f64; 3] = [0.2718, 0.5772, 0.1618];
 const XS: [f64; 12] = [0.0, 0.4, 0.9, 1.3, 1.8, 2.2, 2.9, 3.1, 3.7, 4.2, 4.6, 5.1];
 const YS: [f64; 12] = [
@@ -250,6 +250,12 @@ fn other_calls() -> Vec<(&'static str, String)> {
         peak_resolution(&peak(1.3, 0.61), &peak(2.9, 0.47));
         noise_std(&YS);
         peak_snr(&peak(1.3, 0.61), 0.0371);
+    }
+    .to_vec()
+}
+
+fn resample_calls() -> Vec<(&'static str, String)> {
+    pins! {
         with(&[0.0; 16], |out| upfirdn(&X, &K, 3, 2, out));
         with(&[0.0; 16], |out| resample_poly(&X, 3, 2, &K, out));
         with(&[0.0; 9], |out| kaiser_lowpass(3, 2, 1, 5.3, out));
@@ -309,7 +315,7 @@ fn other_calls() -> Vec<(&'static str, String)> {
 
 fn calls() -> String {
     let mut out = String::new();
-    for (call, result) in [first_calls(), other_calls()].concat() {
+    for (call, result) in [first_calls(), other_calls(), resample_calls()].concat() {
         let call: Vec<&str> = call.split_whitespace().collect();
         out += &(call.join(" ") + "\t" + &result + "\n");
     }

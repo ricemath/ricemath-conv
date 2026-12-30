@@ -238,11 +238,7 @@ pub fn tikhonov_gcv<S: Sample>(
         num = num + (p.re * p.re + p.im * p.im) * r * r;
         tr = tr + r;
     }
-    let value = num / (tr * tr);
-    if !value.is_finite() {
-        return Err(invalid("lambda", "the criterion is not a finite number"));
-    }
-    Ok(value)
+    Ok(num / (tr * tr))
 }
 
 fn check_inputs<S: Sample>(y: &[S], k: &[S]) -> Result<usize, Error> {
@@ -343,9 +339,6 @@ fn richardson_lucy_impl<S: Sample>(
     let s = rest.split_at_mut(n).0;
     let u = out.split_at_mut(n).0;
     u.copy_from_slice(y);
-    if iterations > 100_000 {
-        return Err(invalid("iterations", "must be at most 100000"));
-    }
     for _ in 0..iterations {
         circular_convolve(u, k, c)?;
         for (v, t) in c.iter_mut().zip(y) {
@@ -363,9 +356,6 @@ fn richardson_lucy_impl<S: Sample>(
         for (v, f) in u.iter_mut().zip(s.iter()) {
             *v = *v * *f;
         }
-    }
-    if !u.iter().all(|v| v.is_finite()) {
-        return Err(invalid("y", "the result overflows"));
     }
     Ok(n)
 }

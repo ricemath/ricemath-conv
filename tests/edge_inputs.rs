@@ -1,9 +1,9 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
-//!
-//! // not here: error_kind: C-header helper that gives a code of the error, no number to test
-//! // not here: error_kind_name: C-header helper that gives a text
-//! // not here: version: C-header helper that gives a text
+
+// not here: error_kind: C-header helper that gives a code of the error, no number to test
+// not here: error_kind_name: C-header helper that gives a text
+// not here: version: C-header helper that gives a text
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
@@ -34,7 +34,7 @@ use ricemath_conv::volume::{
 };
 use ricemath_conv::wiener::{richardson_lucy, tikhonov_gcv, wiener_deconvolve_nsr};
 use ricemath_conv::*;
-use std::cell::RefCell;
+use core::cell::RefCell;
 use std::collections::BTreeMap;
 use std::panic::catch_unwind;
 
@@ -101,10 +101,12 @@ fn run_nan<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Res
 }
 
 /// Puts each special value in each argument, alone and in two arguments at the same time.
+type Check<'a, R, E> = Box<dyn FnOnce() -> Result<R, E> + 'a>;
+
 fn sweep<const N: usize, R: Debug, E: Debug>(
     name: &str,
     good: [f64; N],
-    check: fn(&str, &[f64], Box<dyn FnOnce() -> Result<R, E> + '_>),
+    check: fn(&str, &[f64], Check<'_, R, E>),
     call: impl Fn([f64; N]) -> Result<R, E>,
 ) {
     assert!(call(good).is_ok(), "{name}: the good input fails");
@@ -203,6 +205,13 @@ fn sample_functions_with_numbers_in_the_samples() {
             let mut out = [0.0; 4];
             correlate_auto(&[a, b], &[c, 0.3, a], Mode::Full, &mut out, &mut scratch()).map(|_| out)
         };
+    }
+    finish();
+}
+
+#[test]
+fn circular_volume_and_stream_functions() {
+    sweeps_nan! {
         circular_convolve(a = 1.5, b = -0.5, c = 0.7) => {
             let mut out = [0.0; 3];
             circular_convolve(&[a, b, 0.2], &[c, 0.3, a], &mut out).map(|_| out)
@@ -433,6 +442,13 @@ fn whole_number_functions() {
         resample_poly_len(nx = 8, up = 3, down = 2) => resample_poly_len(nx, up, down);
         savgol_coeffs_work_len(w = 5, d = 2) => savgol_coeffs_work_len(w, d);
         savgol_filter_work_len(w = 5, d = 2) => savgol_filter_work_len(w, d);
+    }
+    finish();
+}
+
+#[test]
+fn whole_number_arguments_of_the_resampling_and_shape_functions() {
+    whole! {
         kaiser_lowpass_sizes(up = 3, down = 2, half = 1) => {
             let mut h = [0.0; 9];
             kaiser_lowpass(up, down, half, 5.0, &mut h).map(|_| h)

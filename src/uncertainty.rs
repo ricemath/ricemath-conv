@@ -71,10 +71,7 @@ pub struct StdDevs<'a, S> {
 /// Kind: definition. Method notes: `docs/methods/uncertainty.md#u_work_len`.
 pub fn u_work_len(nx: usize, nk: usize, mode: Mode) -> Result<usize, Error> {
     let nout = output_len(nx, nk, mode)?;
-    nx.checked_mul(2)
-        .and_then(|a| a.checked_add(nk.checked_mul(2)?))
-        .and_then(|a| a.checked_add(nout))
-        .ok_or_else(crate::error::too_large)
+    Ok(2 * nx + 2 * nk + nout)
 }
 
 fn check_sd<S: Sample<Real = S> + Float>(

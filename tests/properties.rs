@@ -71,14 +71,15 @@ fn convolution_commutes_and_the_fast_methods_agree_with_the_direct_sum() {
 
 #[test]
 fn the_output_lengths_follow_the_modes() {
-    law(17, [(1.0, 60.0), (1.0, 60.0)], |[a, b]| {
-        let (nx, nk) = (a as usize, b as usize);
-        assert_eq!(output_len(nx, nk, Mode::Full), Ok(nx + nk - 1));
-        assert_eq!(output_len(nx, nk, Mode::Same), Ok(nx));
-        if nx >= nk {
-            assert_eq!(output_len(nx, nk, Mode::Valid), Ok(nx - nk + 1));
+    for nx in 1..=60 {
+        for nk in 1..=60 {
+            assert_eq!(output_len(nx, nk, Mode::Full), Ok(nx + nk - 1));
+            assert_eq!(output_len(nx, nk, Mode::Same), Ok(nx));
+            if nx >= nk {
+                assert_eq!(output_len(nx, nk, Mode::Valid), Ok(nx - nk + 1));
+            }
         }
-    });
+    }
 }
 
 #[test]
@@ -92,8 +93,14 @@ fn a_unit_impulse_is_the_identity_of_circular_convolution() {
 
 #[test]
 fn whole_number_convolution_is_exact() {
-    law(23, [(-1.0e6, 1.0e6); 6], |v| {
-        let w = v.map(|a| a as i64);
+    let mut random = Random(23);
+    for _ in 0..CASES {
+        let w: [i64; 6] = core::array::from_fn(|_| {
+            random.0 ^= random.0 << 13;
+            random.0 ^= random.0 >> 7;
+            random.0 ^= random.0 << 17;
+            i64::from(u32::try_from(random.0 >> 32).unwrap() % 2_000_001) - 1_000_000
+        });
         let (x, k) = ([w[0], w[1], w[2], w[3]], [w[4], w[5]]);
         let mut want = [0_i128; 5];
         for (i, a) in x.iter().enumerate() {
@@ -105,7 +112,7 @@ fn whole_number_convolution_is_exact() {
         let mut scratch = vec![0_u64; exact_scratch_len(4, 2).unwrap()];
         convolve_exact(&x, &k, &mut out, &mut scratch).unwrap();
         assert_eq!(out, want);
-    });
+    }
 }
 
 #[test]
