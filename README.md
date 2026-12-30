@@ -113,6 +113,7 @@ More help for each task is in these guides:
 - [Stream convolution with overlap-save](https://github.com/ricemath/ricemath-conv/blob/main/docs/guide/stream-convolution-with-overlap-save.md): caller-owned history and scratch.
 - [Recover a signal with Wiener deconvolution](https://github.com/ricemath/ricemath-conv/blob/main/docs/guide/recover-signal-with-wiener-deconvolution.md): circular blur with a constant signal-to-noise ratio.
 - [Choose a convolution method and size buffers](https://github.com/ricemath/ricemath-conv/blob/main/docs/guide/choose-convolution-method-and-size-buffers.md): deterministic costs and checked length helpers.
+- [Numbers with an uncertainty](https://github.com/ricemath/ricemath-conv/blob/main/docs/guide/numbers-with-an-uncertainty.md): the `_u` calls, `std_dev`, and a plain and an uncertain call side by side.
 
 See the [guide index](https://github.com/ricemath/ricemath-conv/blob/main/docs/guide/index.md) for a "Which function do I need?" map.
 
