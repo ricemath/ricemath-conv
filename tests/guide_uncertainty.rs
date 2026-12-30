@@ -1,10 +1,10 @@
 //! The guide `docs/guide/numbers-with-an-uncertainty.md`: its Rust example is run here and its
 //! printed text is compared with the text on the page.
 
+use core::fmt::Write as _;
 use ricemath_conv::direct::convolve;
 use ricemath_conv::mode::Mode;
 use ricemath_conv::uncertainty::{StdDevs, convolve_u, u_work_len};
-use std::fmt::Write as _;
 
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
@@ -23,8 +23,20 @@ fn example() -> String {
     let mut out_std = [0.0; 3];
     let mut work = [0.0; 16];
     let need = u_work_len(x.len(), k.len(), Mode::Valid).unwrap();
-    let sd = StdDevs { std_dev: &std_dev, std_dev_k: &std_dev_k };
-    convolve_u(&x, &k, sd, Mode::Valid, &mut out, &mut out_std, &mut work[..need]).unwrap();
+    let sd = StdDevs {
+        std_dev: &std_dev,
+        std_dev_k: &std_dev_k,
+    };
+    convolve_u(
+        &x,
+        &k,
+        sd,
+        Mode::Valid,
+        &mut out,
+        &mut out_std,
+        &mut work[..need],
+    )
+    .unwrap();
     let _ = writeln!(printed, "value: {out:?}");
     let _ = writeln!(printed, "std:   {out_std:?}");
     // EXAMPLE-END
@@ -46,7 +58,10 @@ fn the_page_example_is_this_code_and_prints_the_page_text() {
         .unwrap_or_default();
     let on_page = block("```rust\n");
     for line in on_page.lines().filter(|l| !l.is_empty()) {
-        assert!(code.contains(line.trim_start()), "line not in tested code: {line}");
+        assert!(
+            code.contains(line.trim_start()),
+            "line not in tested code: {line}"
+        );
     }
     assert_eq!(example(), block("```text\n"));
 }
@@ -65,8 +80,20 @@ fn zero_std_dev_gives_zero_uncertainty_and_the_plain_value() {
     let n = convolve(&x, &k, Mode::Full, &mut plain).unwrap();
     let (mut out, mut out_std, mut work) = ([0.0; 4], [1.0; 4], [0.0; 16]);
     let need = u_work_len(3, 2, Mode::Full).unwrap();
-    let sd = StdDevs { std_dev: &[0.0], std_dev_k: &[0.0] };
-    convolve_u(&x, &k, sd, Mode::Full, &mut out, &mut out_std, &mut work[..need]).unwrap();
+    let sd = StdDevs {
+        std_dev: &[0.0],
+        std_dev_k: &[0.0],
+    };
+    convolve_u(
+        &x,
+        &k,
+        sd,
+        Mode::Full,
+        &mut out,
+        &mut out_std,
+        &mut work[..need],
+    )
+    .unwrap();
     assert_eq!(out[..n], plain[..n]);
     assert!(out_std[..n].iter().all(|v| *v == 0.0));
 }

@@ -40,8 +40,20 @@ let mut out = [0.0; 3];
 let mut out_std = [0.0; 3];
 let mut work = [0.0; 16];
 let need = u_work_len(x.len(), k.len(), Mode::Valid).unwrap();
-let sd = StdDevs { std_dev: &std_dev, std_dev_k: &std_dev_k };
-convolve_u(&x, &k, sd, Mode::Valid, &mut out, &mut out_std, &mut work[..need]).unwrap();
+let sd = StdDevs {
+    std_dev: &std_dev,
+    std_dev_k: &std_dev_k,
+};
+convolve_u(
+    &x,
+    &k,
+    sd,
+    Mode::Valid,
+    &mut out,
+    &mut out_std,
+    &mut work[..need],
+)
+.unwrap();
 let _ = writeln!(printed, "value: {out:?}");
 let _ = writeln!(printed, "std:   {out_std:?}");
 ```
