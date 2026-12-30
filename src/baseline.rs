@@ -323,6 +323,9 @@ pub fn baseline_polynomial<T: Float>(
     if hi <= lo {
         return Err(invalid("x", "needs at least two different values"));
     }
+    if clips > 10_000 {
+        return Err(invalid("clips", "must be at most 10000"));
+    }
     for round in 0..=clips {
         let clip = if round == 0 { None } else { Some(&*baseline) };
         let mut g = normal_equations(x, y, clip, degree, (lo, hi));
