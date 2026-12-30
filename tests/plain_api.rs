@@ -99,7 +99,7 @@ fn peak(position: f64, width: f64) -> Peak<f64> {
 /// The stream objects `OverlapSave` and `DirectFir`: `new`, `process` and `flush`.
 fn streams() -> (Vec<Result<usize, Error>>, Vec<f64>) {
     let mut scratch = [Complex::ZERO; 64];
-    let mut history = [0.0; 8];
+    let mut history = [0.0; 2];
     let mut out = [0.0; 16];
     let mut results = Vec::new();
     {
