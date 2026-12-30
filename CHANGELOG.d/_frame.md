@@ -26,6 +26,7 @@ Go is not released: `go get` does not work yet.
 
 ## Unreleased
 
+<!-- parts -->
 - The GitHub check runs in the shared tool image.
 
 - The claim "same bits on every platform" (README, the Rust doc comments and `docs/methods/direct.md`) now says that the sign and payload bits of a NaN are not part of it and can differ; whether a result is NaN is the same on every platform. No function or result changed.
