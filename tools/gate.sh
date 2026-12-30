@@ -870,4 +870,22 @@ done
 step "user pages: shared words, public functions, and page checker self-test"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+step "basics: files, one version, workflows, links, words, crate file (standard-library check)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
+step "C library: parts list and pkg-config file, one C example built with pkg-config"
+basics_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-conv-capi "$basics_dir/capi.cdx.json"
+test -s "$basics_dir/capi.cdx.json"
+mkdir -p "$basics_dir/pkg/include" "$basics_dir/pkg/lib"
+cp capi/include/ricemath_conv.h "$basics_dir/pkg/include/"
+cp target/release/libricemath_conv_capi.so "$basics_dir/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$basics_dir/pkg" ricemath_conv_capi
+gcc -std=c99 -Wall -Wextra -Werror capi/examples/example.c \
+  $(PKG_CONFIG_PATH="$basics_dir/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_conv_capi) \
+  -Wl,-rpath,"$basics_dir/pkg/lib" -o "$basics_dir/example"
+"$basics_dir/example" >/dev/null
+rm -rf "$basics_dir"
+
 printf '\nGATE GREEN\n'
