@@ -345,6 +345,9 @@ pub fn baseline_polynomial<T: Float>(
         }
     }
     finish(y, baseline, corrected);
+    if !baseline.get(..n).unwrap_or(&[]).iter().all(|v| v.is_finite()) {
+        return Err(invalid("y", "the baseline overflows"));
+    }
     Ok(n)
 }
 

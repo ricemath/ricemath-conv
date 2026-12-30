@@ -1,10 +1,9 @@
 //! The plain calls and their results do not change: `tests/data/plain_api.tsv` has each call and its result.
 //! `{:?}` of a float is the shortest text that gives the same bits. The gate runs this test on x86-64 and on
 //! ARM64, so the file also proves the same bits on both. After a wanted change run it with `WRITE_PINS=1`.
-//! The names `error_kind`, `error_kind_name` and `version` are C-header helpers with no number to pin:
-//! // not here: error_kind: gives a code of the error, no calculation
-//! // not here: error_kind_name: gives a text
-//! // not here: version: gives a text
+// not here: error_kind: gives a code of the error, no calculation
+// not here: error_kind_name: gives a text
+// not here: version: gives a text
 
 use core::fmt::Debug;
 use ricemath_conv::peaks::{Peak, PeakLimits, find_peaks, find_peaks_work_len};
@@ -74,7 +73,7 @@ fn changes(old: &str, new: &str) -> Vec<String> {
         .collect()
 }
 
-const X: [f64; 8] = [0.3141, 1.7182, -2.2360, 0.5772, 1.4142, -0.6931, 2.7182, 0.1234];
+const X: [f64; 8] = [0.3141, 1.7182, -2.2360, 0.5772, 1.4150, -0.6931, 2.7182, 0.1234];
 const K: [f64; 3] = [0.2718, 0.5772, 0.1618];
 const XS: [f64; 12] = [0.0, 0.4, 0.9, 1.3, 1.8, 2.2, 2.9, 3.1, 3.7, 4.2, 4.6, 5.1];
 const YS: [f64; 12] = [

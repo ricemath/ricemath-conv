@@ -667,6 +667,9 @@ pub fn resample_fourier<T: Float>(x: &[T], out: &mut [T]) -> Result<usize, Error
         }
         *o = T::from_f64(acc / index_f64(n));
     }
+    if !out.iter().all(|v| v.is_finite()) {
+        return Err(invalid("x", "the result overflows"));
+    }
     Ok(m)
 }
 
