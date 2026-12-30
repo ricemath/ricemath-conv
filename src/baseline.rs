@@ -161,6 +161,9 @@ pub fn baseline_two_ranges<T: Float>(
         *b = T::from_f64(my + slope * (xv.to_f64() - mx));
     }
     finish(y, baseline, corrected);
+    if !baseline.get(..n).unwrap_or(&[]).iter().all(|v| v.is_finite()) {
+        return Err(invalid("y", "the baseline overflows"));
+    }
     Ok(n)
 }
 
@@ -323,6 +326,9 @@ pub fn baseline_polynomial<T: Float>(
     if hi <= lo {
         return Err(invalid("x", "needs at least two different values"));
     }
+    if clips > 10_000 {
+        return Err(invalid("clips", "must be at most 10000"));
+    }
     for round in 0..=clips {
         let clip = if round == 0 { None } else { Some(&*baseline) };
         let mut g = normal_equations(x, y, clip, degree, (lo, hi));
@@ -339,6 +345,9 @@ pub fn baseline_polynomial<T: Float>(
         }
     }
     finish(y, baseline, corrected);
+    if !baseline.get(..n).unwrap_or(&[]).iter().all(|v| v.is_finite()) {
+        return Err(invalid("y", "the baseline overflows"));
+    }
     Ok(n)
 }
 
@@ -530,6 +539,9 @@ pub fn baseline_asls<T: Float>(
         *b = T::from_f64(*v);
     }
     finish(y, baseline, corrected);
+    if !baseline.get(..y.len()).unwrap_or(&[]).iter().all(|v| v.is_finite()) {
+        return Err(invalid("y", "the baseline overflows"));
+    }
     if converged {
         Ok(done)
     } else {
