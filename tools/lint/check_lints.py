@@ -2,10 +2,10 @@
 
 import argparse
 import asyncio
-import importlib.util
 import json
 import os
 import re
+import runpy
 import shutil
 import tempfile
 import tomllib
@@ -276,13 +276,9 @@ def source_counts(root: Path, faults: list[str]) -> dict[str, int]:
 def baseline_text(root: Path) -> str:
     """Return the text of the baseline: the frame and the parts of tools/lint/baseline.d/."""
     folder = root / "tools/lint/baseline.d"
-    spec = importlib.util.spec_from_file_location("parts", root / "tools/parts.py")
-    if spec is None or spec.loader is None:
-        raise ValueError("tools/parts.py cannot be loaded")
-    parts = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(parts)
+    parts = runpy.run_path(str(root / "tools/parts.py"))
     names = sorted(p.relative_to(root).as_posix() for p in folder.iterdir())
-    return parts.join(
+    return parts["join"](
         "tools/lint/baseline.txt", [(root / n).read_text(encoding="utf-8") for n in names]
     )
 
