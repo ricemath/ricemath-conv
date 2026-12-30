@@ -117,8 +117,19 @@ fn check_sg(window: usize, degree: usize, deriv: usize) -> Result<(), Error> {
     Ok(())
 }
 
+fn check_samples<T: Float>(x: &[T], cval: T) -> Result<(), Error> {
+    if !x.iter().all(|v| v.is_finite()) {
+        return Err(invalid("x", "must be finite"));
+    }
+    if cval.is_finite() {
+        Ok(())
+    } else {
+        Err(invalid("cval", "must be finite"))
+    }
+}
+
 fn check_delta<T: Float>(delta: T) -> Result<(), Error> {
-    if delta.is_finite() && delta > T::ZERO {
+    if delta.is_finite() && delta > T::ZERO && (1.0 / delta.to_f64()).is_finite() {
         Ok(())
     } else {
         Err(invalid("delta", "must be finite and positive"))
@@ -483,6 +494,12 @@ pub fn savgol_filter<T: Float>(
     out: &mut [T],
     work: &mut [f64],
 ) -> Result<usize, Error> {
+    if !x.iter().all(|v| v.is_finite()) {
+        return Err(invalid("x", "must be finite"));
+    }
+    if !cval.is_finite() {
+        return Err(invalid("cval", "must be finite"));
+    }
     sg_core(x, spec, edge, cval, &[], out, &mut [], work)
 }
 
@@ -558,7 +575,7 @@ fn ceil_usize(v: f64) -> usize {
 }
 
 fn radius<T: Float>(sigma: T, truncate: T) -> Result<usize, Error> {
-    if !sigma.is_finite() || sigma <= T::ZERO {
+    if !sigma.is_finite() || sigma <= T::ZERO || sigma.to_f64() * sigma.to_f64() <= 0.0 {
         return Err(invalid("sigma", "must be finite and positive"));
     }
     if !truncate.is_finite() || truncate <= T::ZERO {
@@ -743,6 +760,7 @@ pub fn gaussian_filter_1d<T: Float>(
     let n = x.len();
     not_empty("x", n)?;
     check_gauss_edge(edge)?;
+    check_samples(x, cval)?;
     at_least("out", out.len(), n)?;
     let ax = Axis {
         shape: [1, 1, n],
@@ -890,6 +908,7 @@ pub fn gaussian_filter_2d<T: Float>(
 ) -> Result<usize, Error> {
     let total = check_shape("shape", &shape, x.len())?;
     check_gauss_edge(edge)?;
+    check_samples(x, cval)?;
     at_least("work", work.len(), total)?;
     at_least("out", out.len(), total)?;
     let sh = [1, shape[0], shape[1]];
@@ -944,6 +963,7 @@ pub fn gaussian_filter_3d<T: Float>(
 ) -> Result<usize, Error> {
     let total = check_shape("shape", &shape, x.len())?;
     check_gauss_edge(edge)?;
+    check_samples(x, cval)?;
     at_least("work", work.len(), total)?;
     at_least("out", out.len(), total)?;
     let [s0, s1, s2] = spec.sigma;

@@ -319,7 +319,7 @@ require_tool aarch64-linux-gnu-gcc
 require_target aarch64-unknown-linux-gnu
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
-cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test simd_direct --lib
+cargo test --offline --locked $J --features simd --target aarch64-unknown-linux-gnu --test simd_direct --test plain_api --lib
 
 step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
