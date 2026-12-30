@@ -6,6 +6,7 @@ Run it in a fresh process: `python gil_probe.py`. The compare function is used b
 
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 
@@ -16,7 +17,7 @@ def gil_state() -> bool | None:
     return None if probe is None else bool(probe())
 
 
-def compare(before: bool | None, after: bool | None, *, free_threaded: bool) -> str | None:
+def compare(*, before: bool | None, after: bool | None, free_threaded: bool) -> str | None:
     """Return the fault of a pair of values, or None when the pair is good."""
     if free_threaded:
         if before is not False or after is not False:
@@ -30,7 +31,7 @@ def compare(before: bool | None, after: bool | None, *, free_threaded: bool) -> 
 def main() -> None:
     """Read the state, import the package, read the state again and print both."""
     before = gil_state()
-    import pyrmathconv
+    importlib.import_module("pyrmathconv")
 
     print(json.dumps({"before": before, "after": gil_state()}))
 
