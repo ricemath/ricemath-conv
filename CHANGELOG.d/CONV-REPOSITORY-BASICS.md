@@ -1,0 +1,3 @@
+- Added `tools/check_basics.py` (files, one version for each package, pinned workflows, links, words, crate file) as a gate step; the first line of `.gitattributes` is `* text=auto eol=lf`, the Rust channel is `1.100.1`, and the Fortran and R packages have version 0.1.2.
+- The release workflows write a parts list (SBOM) and a build proof for the crate file and the C archives; the C archives get a pkg-config file (`tools/c_pkg_config.py`); `release.yml` checks that the version is compatible with the one on crates.io.
+- Added `python/tests/gil_probe.py` and a test that the import of the package keeps the GIL state.
