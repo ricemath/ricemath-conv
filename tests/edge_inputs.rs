@@ -5,6 +5,7 @@
 // not here: error_kind_name: C-header helper that gives a text
 // not here: version: C-header helper that gives a text
 
+use core::cell::RefCell;
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_conv::auto::{convolve_axis, correlate_axis};
@@ -29,12 +30,9 @@ use ricemath_conv::smoothing::{
 };
 use ricemath_conv::stream::{DirectFir, direct_fir};
 use ricemath_conv::uncertainty::u_work_len;
-use ricemath_conv::volume::{
-    circular_convolve_3d, convolve_3d, output_len_3d, u3_work_len,
-};
+use ricemath_conv::volume::{circular_convolve_3d, convolve_3d, output_len_3d, u3_work_len};
 use ricemath_conv::wiener::{richardson_lucy, tikhonov_gcv, wiener_deconvolve_nsr};
 use ricemath_conv::*;
-use core::cell::RefCell;
 use std::collections::BTreeMap;
 use std::panic::catch_unwind;
 
@@ -71,7 +69,15 @@ const SPECIAL: [f64; 12] = [
 ];
 
 /// Whole numbers: 0, 1, -1 (the largest), the smallest and the largest of the type, and a half of it.
-const WHOLE: [usize; 7] = [0, 1, 2, usize::MAX, usize::MAX - 1, usize::MAX / 2 + 1, usize::MAX / 2];
+const WHOLE: [usize; 7] = [
+    0,
+    1,
+    2,
+    usize::MAX,
+    usize::MAX - 1,
+    usize::MAX / 2 + 1,
+    usize::MAX / 2,
+];
 
 /// Runs the call; a panic gives the name of the function.
 fn run<R: Debug, E: Debug>(name: &str, a: &[f64], call: impl FnOnce() -> Result<R, E>) {
@@ -539,7 +545,16 @@ fn empty_lists_and_lists_of_a_wrong_length_give_an_error_or_a_value() {
                 wiener_deconvolve(x, k, 10.0, &mut out, &mut scratch()),
                 wiener_deconvolve_nsr(x, k, x, &mut out, &mut scratch()),
                 direct_fir(x, k, &mut out, &mut history),
-                convolve_axis(x, [2, 2], 0, k, Mode::Full, &mut out, &mut scratch(), &mut lane),
+                convolve_axis(
+                    x,
+                    [2, 2],
+                    0,
+                    k,
+                    Mode::Full,
+                    &mut out,
+                    &mut scratch(),
+                    &mut lane,
+                ),
             ];
             assert_eq!(calls.len(), 14);
             let mut b = [0.0; 4];

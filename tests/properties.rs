@@ -45,7 +45,10 @@ fn close(what: &str, got: f64, want: f64, tolerance: f64) {
 fn near(what: &str, got: &[f64], want: &[f64], scale: f64, tolerance: f64) {
     assert_eq!(got.len(), want.len(), "{what}: length");
     for (g, w) in got.iter().zip(want) {
-        assert!((g - w).abs() <= tolerance * scale, "{what}: {g:e}, not {w:e}");
+        assert!(
+            (g - w).abs() <= tolerance * scale,
+            "{what}: {g:e}, not {w:e}"
+        );
     }
 }
 
@@ -121,8 +124,15 @@ fn the_result_with_uncertainty_has_the_bits_of_the_plain_result() {
         let (x, k) = ([a, b, c], [d, a]);
         let mut plain = [0.0; 4];
         convolve(&x, &k, Mode::Full, &mut plain).unwrap();
-        let (mut out, mut std, mut work) = ([0.0; 4], [0.0; 4], vec![0.0; u_work_len(3, 2, Mode::Full).unwrap()]);
-        let sd = StdDevs { std_dev: &[0.1], std_dev_k: &[0.2] };
+        let (mut out, mut std, mut work) = (
+            [0.0; 4],
+            [0.0; 4],
+            vec![0.0; u_work_len(3, 2, Mode::Full).unwrap()],
+        );
+        let sd = StdDevs {
+            std_dev: &[0.1],
+            std_dev_k: &[0.2],
+        };
         convolve_u(&x, &k, sd, Mode::Full, &mut out, &mut std, &mut work).unwrap();
         assert_eq!(out, plain);
     });
@@ -164,11 +174,20 @@ fn the_area_of_a_constant_curve_is_height_times_width() {
 
 #[test]
 fn noise_scales_with_the_signal() {
-    law(43, [(0.5, 8.0), (-1.0, 1.0), (-1.0, 1.0), (-1.0, 1.0)], |[s, a, b, c]| {
-        let y = [a, b, c, a + b, b - c, c * a];
-        let scaled = y.map(|v| v * s);
-        close("noise", noise_std(&scaled).unwrap(), s * noise_std(&y).unwrap(), 1e-9);
-    });
+    law(
+        43,
+        [(0.5, 8.0), (-1.0, 1.0), (-1.0, 1.0), (-1.0, 1.0)],
+        |[s, a, b, c]| {
+            let y = [a, b, c, a + b, b - c, c * a];
+            let scaled = y.map(|v| v * s);
+            close(
+                "noise",
+                noise_std(&scaled).unwrap(),
+                s * noise_std(&y).unwrap(),
+                1e-9,
+            );
+        },
+    );
 }
 
 #[test]

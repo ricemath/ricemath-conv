@@ -6,27 +6,28 @@
 // not here: version: gives a text
 
 use core::fmt::Debug;
-use ricemath_conv::peaks::{Peak, PeakLimits, find_peaks, find_peaks_work_len};
-use ricemath_conv::smoothing::{Edge, GaussianSpec, SavgolSpec};
-use ricemath_conv::volume::{convolve_3d, output_len_3d, u3_work_len, circular_convolve_3d};
+use ricemath_conv::auto::{convolve_axis, correlate_axis};
 use ricemath_conv::baseline::{
     baseline_asls, baseline_asls_work_len, baseline_blank, baseline_polynomial, baseline_two_ranges,
 };
-use ricemath_conv::auto::{convolve_axis, correlate_axis};
 use ricemath_conv::circular::{circular_convolve_2d, circular_correlate_2d};
 use ricemath_conv::exact::exact_scratch_len;
-use ricemath_conv::stream::{DirectFir, direct_fir};
 use ricemath_conv::lcurve::tikhonov_lcurve;
+use ricemath_conv::peaks::{Peak, PeakLimits, find_peaks, find_peaks_work_len};
 use ricemath_conv::peaks::{noise_std, peak_area, peak_area_baseline, peak_resolution, peak_snr};
 use ricemath_conv::resample::{
     kaiser_filter_len, kaiser_lowpass, resample_fourier, resample_poly, resample_poly_kaiser,
     resample_poly_len, upfirdn, upfirdn_len,
 };
+use ricemath_conv::smoothing::{Edge, GaussianSpec, SavgolSpec};
 use ricemath_conv::smoothing::{
-    gaussian_filter_1d, gaussian_filter_2d, gaussian_filter_3d, gaussian_kernel, gaussian_kernel_len,
-    savgol_coeffs, savgol_coeffs_work_len, savgol_filter, savgol_filter_work_len,
+    gaussian_filter_1d, gaussian_filter_2d, gaussian_filter_3d, gaussian_kernel,
+    gaussian_kernel_len, savgol_coeffs, savgol_coeffs_work_len, savgol_filter,
+    savgol_filter_work_len,
 };
+use ricemath_conv::stream::{DirectFir, direct_fir};
 use ricemath_conv::uncertainty::u_work_len;
+use ricemath_conv::volume::{circular_convolve_3d, convolve_3d, output_len_3d, u3_work_len};
 use ricemath_conv::wiener::{richardson_lucy, tikhonov_gcv, wiener_deconvolve_nsr};
 use ricemath_conv::*;
 use std::collections::BTreeMap;
@@ -73,7 +74,9 @@ fn changes(old: &str, new: &str) -> Vec<String> {
         .collect()
 }
 
-const X: [f64; 8] = [0.3141, 1.7182, -2.2360, 0.5772, 1.4150, -0.6935, 2.7185, 0.1234];
+const X: [f64; 8] = [
+    0.3141, 1.7182, -2.2360, 0.5772, 1.4150, -0.6935, 2.7185, 0.1234,
+];
 const K: [f64; 3] = [0.2718, 0.5772, 0.1618];
 const XS: [f64; 12] = [0.0, 0.4, 0.9, 1.3, 1.8, 2.2, 2.9, 3.1, 3.7, 4.2, 4.6, 5.1];
 const YS: [f64; 12] = [
@@ -123,7 +126,9 @@ fn lcurve_call() -> (Result<f64, Error>, Vec<f64>) {
     let y: Vec<f64> = (0..64_u32)
         .map(|t| {
             let t = f64::from(t);
-            0.5 * libm::sin(0.2 * t) + 0.02 * libm::sin(2.9 * t * t) + if (20.0..30.0).contains(&t) { 0.3 } else { 0.0 }
+            0.5 * libm::sin(0.2 * t)
+                + 0.02 * libm::sin(2.9 * t * t)
+                + if (20.0..30.0).contains(&t) { 0.3 } else { 0.0 }
         })
         .collect();
     let mut out = vec![0.0; 64];
