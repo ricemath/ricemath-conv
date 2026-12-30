@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Tests that the import of the package does not turn the GIL on."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import sysconfig
+from pathlib import Path
+
+from .gil_probe import compare
+
+PROBE = Path(__file__).resolve().parent / "gil_probe.py"
+
+
+def test_import_keeps_the_gil_state() -> None:
+    """Given a fresh process, when the package is imported, then the GIL state follows the Python."""
+    done = subprocess.run(
+        [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=60
+    )
+    found = json.loads(done.stdout.splitlines()[-1])
+    free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
+    assert compare(found["before"], found["after"], free_threaded=free) is None
+    if free:
+        assert found == {"before": False, "after": False}
+
+
+def test_compare_finds_a_wrong_pair() -> None:
+    """Given a wrong pair, when it is compared, then a fault is returned."""
+    assert compare(False, True, free_threaded=False) is not None
+    assert compare(False, True, free_threaded=True) is not None
+    assert compare(True, True, free_threaded=True) is not None
+    assert compare(True, True, free_threaded=False) is None
+    assert compare(False, False, free_threaded=True) is None
