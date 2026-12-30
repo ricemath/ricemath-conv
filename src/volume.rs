@@ -244,9 +244,10 @@ pub fn convolve_3d<S: Sample>(
 ///
 /// Kind: definition. Method notes: `docs/methods/volume.md#u3_work_len`.
 pub fn u3_work_len(shape: [usize; 3], k_shape: [usize; 3], mode: Mode) -> Result<usize, Error> {
-    let nx = shape.iter().product::<usize>();
-    let nk = k_shape.iter().product::<usize>();
     let nout = output_len_3d(shape, k_shape, mode)?;
+    let volume = |s: [usize; 3]| s.iter().try_fold(1_usize, |a, v| a.checked_mul(*v));
+    let nx = volume(shape).ok_or_else(too_large)?;
+    let nk = volume(k_shape).ok_or_else(too_large)?;
     nx.checked_mul(2)
         .and_then(|v| v.checked_add(nk.checked_mul(2)?))
         .and_then(|v| v.checked_add(nout))

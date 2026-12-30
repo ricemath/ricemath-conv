@@ -415,7 +415,7 @@ pub fn find_peaks<T: Float>(
     for ((c, _), slot) in kept.zip(peaks.iter_mut()) {
         *slot = measure(x, y, *c, f);
     }
-    if !peaks[..count].iter().all(|p| p.fit_height.is_finite() && p.width.is_finite()) {
+    if !peaks.get(..count).unwrap_or(&[]).iter().all(|p| p.fit_height.is_finite() && p.width.is_finite()) {
         return Err(invalid("y", "a peak measure overflows"));
     }
     Ok(count)
