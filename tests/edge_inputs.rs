@@ -160,7 +160,7 @@ macro_rules! sweeps_nan {
 
 macro_rules! whole {
     ($($name:ident($($a:ident = $good:expr),+) => $call:expr;)+) => {
-        $(sweep_whole(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
+        $(eprintln!("whole {}", stringify!($name)); sweep_whole(stringify!($name), [$($good),+], |[$($a),+]| $call);)+
     };
 }
 
