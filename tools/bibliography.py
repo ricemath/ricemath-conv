@@ -1,7 +1,8 @@
 """Check or write the bibliography of the public functions (standard library only).
 
 `--check` fails with the name and what to write. `--write` makes works.bib, the bibliography page,
-the `# References` part of the rustdoc of each function and the counts line of README.md.
+the `# References` part of the rustdoc of each function. The bibliography files are not in git:
+`--check` writes them and does not compare them.
 """
 
 import argparse
@@ -19,8 +20,6 @@ READ_WORDS = {
     "direct": "read directly",
 }
 BIB_TYPES = {"paper": "article", "book": "book", "report": "techreport"}
-BEGIN = "<!-- bibliography:start -->"
-END = "<!-- bibliography:end -->"
 FN_RE = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 SOURCES_LINE = "/// # References"
 
@@ -288,21 +287,10 @@ def page_text(works: dict, funcs: dict) -> str:
     return "\n".join(out)
 
 
-def readme_line(public: dict, funcs: dict, gaps: dict, heads: dict) -> str:
-    """Return the counts line of README.md."""
-    done = [n for n in public if (k := find_entry(funcs, n)) and is_complete(k, funcs, heads)]
-    return (
-        f"{BEGIN}\nSources: {len(done)} of {len(public)} public functions have a complete "
-        f"source and method entry; {len(gaps)} are in the gap list. See the "
-        f"[bibliography](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/bibliography.md).\n{END}"
-    )
-
-
 def expected(root: Path) -> dict[Path, str]:
     """Every file that `--write` makes, with its text."""
     works, funcs, gaps, _ = load(root)
     public = public_functions(root)
-    heads = {m: headings(root, m) for m in set(public.values())}
     files = {
         root / "docs/bibliography/works.bib": bib_text(works),
         root / "docs/pages/bibliography.md": page_text(works, funcs),
@@ -315,11 +303,6 @@ def expected(root: Path) -> dict[Path, str]:
     for path in sorted((root / "src").rglob("*.rs")):
         if path.stem in blocks:
             files[path] = rewrite_source(path, blocks[path.stem])
-    readme = root / "README.md"
-    if readme.exists() and BEGIN in readme.read_text():
-        text = readme.read_text()
-        head, _, rest = text.partition(BEGIN)
-        files[readme] = head + readme_line(public, funcs, gaps, heads) + rest.partition(END)[2]
     return files
 
 
@@ -336,8 +319,9 @@ def main() -> int:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
+    made = {root / "docs/bibliography/works.bib", root / "docs/pages/bibliography.md"}
     for path, text in expected(root).items():
-        if args.write:
+        if args.write or path in made:
             path.write_text(text)
         elif not path.exists() or path.read_text() != text:
             name = path.relative_to(root)
