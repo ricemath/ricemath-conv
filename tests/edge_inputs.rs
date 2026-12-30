@@ -425,7 +425,7 @@ fn whole_number_functions() {
         exact_scratch_len(nx = 8, nk = 3) => exact_scratch_len(nx, nk);
         u_work_len(nx = 8, nk = 3) => u_work_len(nx, nk, Mode::Full);
         u3_work_len(a = 2, b = 3, c = 2) => u3_work_len([a, b, c], [a, 1, c], Mode::Full);
-        output_len_3d(a = 2, b = 3, c = 2) => output_len_3d([a, b, c], [c, 1, b], Mode::Valid);
+        output_len_3d(a = 2, b = 3, c = 2) => output_len_3d([a, b, c], [c, 1, b], Mode::Full);
         baseline_asls_work_len(n = 12) => baseline_asls_work_len(n);
         find_peaks_work_len(n = 12) => find_peaks_work_len(n);
         kaiser_filter_len(up = 3, down = 2, half = 4) => kaiser_filter_len(up, down, half);
