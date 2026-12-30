@@ -6,7 +6,17 @@ use ricemath_conv::direct::convolve;
 use ricemath_conv::mode::Mode;
 use ricemath_conv::uncertainty::{StdDevs, convolve_u, u_work_len};
 
-const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
+/// The page text, or `None` when the `docs/guide` folder is absent (unpacked crate file).
+fn page() -> Option<String> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let dir = root.join("docs").join("guide");
+    if !dir.is_dir() {
+        eprintln!("docs/guide is not here (unpacked crate file): guide test skipped");
+        return None;
+    }
+    let text = std::fs::read_to_string(dir.join("numbers-with-an-uncertainty.md"));
+    Some(text.expect("the guide page is in docs/guide"))
+}
 
 fn example() -> String {
     let mut printed = String::new();
@@ -43,33 +53,35 @@ fn example() -> String {
     printed
 }
 
-fn block<'a>(open: &str) -> &'a str {
-    let body = PAGE.split(open).nth(1).expect("block on the page");
-    body.split("```").next().expect("end of block")
+fn block(page: &str, open: &str) -> String {
+    let body = page.split(open).nth(1).expect("block on the page");
+    body.split("```").next().expect("end of block").to_string()
 }
 
 #[test]
 fn the_page_example_is_this_code_and_prints_the_page_text() {
+    let Some(page) = page() else { return };
     let me = include_str!("guide_uncertainty.rs");
     let code = me
         .split("// EXAMPLE-BEGIN\n")
         .nth(1)
         .and_then(|s| s.split("    // EXAMPLE-END").next())
         .unwrap_or_default();
-    let on_page = block("```rust\n");
+    let on_page = block(&page, "```rust\n");
     for line in on_page.lines().filter(|l| !l.is_empty()) {
         assert!(
             code.contains(line.trim_start()),
             "line not in tested code: {line}"
         );
     }
-    assert_eq!(example(), block("```text\n"));
+    assert_eq!(example(), block(&page, "```text\n"));
 }
 
 #[test]
 fn the_page_has_the_named_sections() {
-    assert!(PAGE.contains("\n## Without uncertainty nothing changes\n"));
-    assert!(PAGE.contains("std_dev"));
+    let Some(page) = page() else { return };
+    assert!(page.contains("\n## Without uncertainty nothing changes\n"));
+    assert!(page.contains("std_dev"));
 }
 
 #[test]
