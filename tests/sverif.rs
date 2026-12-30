@@ -2083,7 +2083,11 @@ fn d3_12_float_parameters_ends_and_out_of_domain_values() {
         );
     }
     let mut kern = [0.0f64; 64];
-    assert!(ricemath_conv::smoothing::gaussian_kernel(5e-324, 0, 4.0, &mut kern).is_ok());
+    // a sigma whose square is zero gave NaN taps: it is an error now
+    assert!(is_named(
+        ricemath_conv::smoothing::gaussian_kernel(5e-324, 0, 4.0, &mut kern),
+        "sigma"
+    ));
     // delta of Savitzky-Golay
     let mut c = [0.0f64; 5];
     let mut work = [0.0f64; 64];
