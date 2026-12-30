@@ -104,7 +104,7 @@ fn streams() -> (Vec<Result<usize, Error>>, Vec<f64>) {
     let mut results = Vec::new();
     {
         let mut s = OverlapSave::new(&K, 4, &mut scratch, &mut history).unwrap();
-        results.push(s.process(&X[..5], &mut out[..8]));
+        results.push(s.process(&X[..4], &mut out[..8]));
         results.push(s.flush(&mut out[8..]));
     }
     let mut history = [0.0; 2];
