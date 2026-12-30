@@ -17,6 +17,11 @@ jobs:
           persist-credentials: false
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-conv-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build the CPAN distribution
@@ -53,7 +58,9 @@ jobs:
           tag="${tag#perl-}"
           want="${tag#v}"
           tarball=$(find dist -maxdepth 1 -name 'Math-RiceMath-Conv-*.tar.gz' -print -quit)
-          have=$(basename "$tarball" | sed -E 's/^Math-RiceMath-Conv-(.*)\.tar\.gz$/\1/')
+          tarball=$(basename "$tarball")
+          have=$(echo "$tarball" | sed -E 's/^Math-RiceMath-Conv-(.*)\.tar\.gz$/\1/')
+          have="${have#v}"
           if [ -z "$tarball" ] || [ "$have" != "$want" ]; then
             echo "tag version '$want' does not match distribution version '$have'" >&2
             exit 1
@@ -74,6 +81,11 @@ jobs:
             exit 1
           fi
           echo "skip=false" >> "$GITHUB_OUTPUT"
+      - name: Install cpanm
+        if: steps.metacpan.outputs.skip != 'true'
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN uploader
         if: steps.metacpan.outputs.skip != 'true'
         run: cpanm --notest CPAN::Uploader

@@ -1,0 +1,1 @@
+- Release workflows: cpan.yml installs cpanm with PERL5LIB and compares the tag with the tarball with the v removed on both sides; maven.yml uses actions/setup-java (temurin 25) in the jar and publish jobs; release.yml fetches the crates of each Cargo.lock. npm.yml, wheels.yml and nuget.yml were read and had no fault of these kinds. New test tests/release_workflows.rs.
