@@ -238,7 +238,11 @@ pub fn tikhonov_gcv<S: Sample>(
         num = num + (p.re * p.re + p.im * p.im) * r * r;
         tr = tr + r;
     }
-    Ok(num / (tr * tr))
+    let value = num / (tr * tr);
+    if !value.is_finite() {
+        return Err(invalid("lambda", "the criterion is not a finite number"));
+    }
+    Ok(value)
 }
 
 fn check_inputs<S: Sample>(y: &[S], k: &[S]) -> Result<usize, Error> {
@@ -247,6 +251,9 @@ fn check_inputs<S: Sample>(y: &[S], k: &[S]) -> Result<usize, Error> {
     }
     if k.is_empty() || k.len() > y.len() {
         return Err(invalid("k", "must be nonempty and no longer than y"));
+    }
+    if !out[..y.len()].iter().all(|v| v.is_finite()) {
+        return Err(invalid("y", "the result overflows"));
     }
     Ok(y.len())
 }

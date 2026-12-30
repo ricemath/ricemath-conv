@@ -118,7 +118,7 @@ fn check_sg(window: usize, degree: usize, deriv: usize) -> Result<(), Error> {
 }
 
 fn check_delta<T: Float>(delta: T) -> Result<(), Error> {
-    if delta.is_finite() && delta > T::ZERO {
+    if delta.is_finite() && delta > T::ZERO && (1.0 / delta.to_f64()).is_finite() {
         Ok(())
     } else {
         Err(invalid("delta", "must be finite and positive"))
@@ -483,6 +483,12 @@ pub fn savgol_filter<T: Float>(
     out: &mut [T],
     work: &mut [f64],
 ) -> Result<usize, Error> {
+    if !x.iter().all(|v| v.is_finite()) {
+        return Err(invalid("x", "must be finite"));
+    }
+    if !cval.is_finite() {
+        return Err(invalid("cval", "must be finite"));
+    }
     sg_core(x, spec, edge, cval, &[], out, &mut [], work)
 }
 
@@ -558,7 +564,7 @@ fn ceil_usize(v: f64) -> usize {
 }
 
 fn radius<T: Float>(sigma: T, truncate: T) -> Result<usize, Error> {
-    if !sigma.is_finite() || sigma <= T::ZERO {
+    if !sigma.is_finite() || sigma <= T::ZERO || sigma.to_f64() * sigma.to_f64() <= 0.0 {
         return Err(invalid("sigma", "must be finite and positive"));
     }
     if !truncate.is_finite() || truncate <= T::ZERO {

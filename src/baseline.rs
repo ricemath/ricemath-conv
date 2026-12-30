@@ -161,6 +161,9 @@ pub fn baseline_two_ranges<T: Float>(
         *b = T::from_f64(my + slope * (xv.to_f64() - mx));
     }
     finish(y, baseline, corrected);
+    if !baseline[..n].iter().all(|v| v.is_finite()) {
+        return Err(invalid("y", "the baseline overflows"));
+    }
     Ok(n)
 }
 
@@ -533,6 +536,9 @@ pub fn baseline_asls<T: Float>(
         *b = T::from_f64(*v);
     }
     finish(y, baseline, corrected);
+    if !baseline[..y.len()].iter().all(|v| v.is_finite()) {
+        return Err(invalid("y", "the baseline overflows"));
+    }
     if converged {
         Ok(done)
     } else {

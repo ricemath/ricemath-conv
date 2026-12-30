@@ -195,6 +195,8 @@ pub fn upfirdn<T: Float>(
 ) -> Result<usize, Error> {
     let n = upfirdn_len(x.len(), h.len(), up, down)?;
     at_least("out", out.len(), n)?;
+    all_finite_in("x", x)?;
+    all_finite_in("h", h)?;
     upfirdn_core(x, h, up, down, 0, out, n);
     Ok(n)
 }
@@ -426,6 +428,14 @@ pub fn kaiser_lowpass<T: Float>(
     Ok(len)
 }
 
+fn all_finite_in<T: Float>(name: &'static str, s: &[T]) -> Result<(), Error> {
+    if s.iter().all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err(invalid(name, "must be finite"))
+    }
+}
+
 fn poly_check<T: Float>(
     x: &[T],
     h: &[T],
@@ -485,6 +495,8 @@ pub fn resample_poly<T: Float>(
     out: &mut [T],
 ) -> Result<usize, Error> {
     let (n, u, d, delay) = poly_check(x, h, up, down, out.len())?;
+    all_finite_in("x", x)?;
+    all_finite_in("h", h)?;
     upfirdn_core(x, h, u, d, delay, out, n);
     Ok(n)
 }
@@ -646,6 +658,7 @@ fn fourier_check<T: Float>(x: &[T], out_len: usize) -> Result<(), Error> {
 /// Sources are incomplete: no source text was read and no full derivation is written yet.
 pub fn resample_fourier<T: Float>(x: &[T], out: &mut [T]) -> Result<usize, Error> {
     fourier_check(x, out.len())?;
+    all_finite_in("x", x)?;
     let (n, m) = (x.len(), out.len());
     for (t, o) in out.iter_mut().enumerate() {
         let mut acc = 0.0_f64;

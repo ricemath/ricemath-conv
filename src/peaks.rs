@@ -415,6 +415,9 @@ pub fn find_peaks<T: Float>(
     for ((c, _), slot) in kept.zip(peaks.iter_mut()) {
         *slot = measure(x, y, *c, f);
     }
+    if !peaks[..count].iter().all(|p| p.fit_height.is_finite() && p.width.is_finite()) {
+        return Err(invalid("y", "a peak measure overflows"));
+    }
     Ok(count)
 }
 
@@ -802,6 +805,10 @@ fn check_noise<T: Float>(noise: T) -> Result<(), Error> {
 /// Kind: definition. Method notes: `docs/methods/peaks.md#peak_snr`.
 pub fn peak_snr<T: Float>(peak: &Peak<T>, noise: T) -> Result<T, Error> {
     check_noise(noise)?;
+    let fields = [peak.position, peak.height, peak.fit_height, peak.prominence, peak.width];
+    if !fields.iter().all(|v| v.is_finite()) {
+        return Err(invalid("peak", "must have finite fields"));
+    }
     Ok(peak.prominence / noise)
 }
 
