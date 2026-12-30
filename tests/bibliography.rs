@@ -165,7 +165,19 @@ fn direct_ref_without_locator_fails() {
 fn written_file_that_differs_fails() {
     fails_with(
         "differs",
-        &[("docs/pages/bibliography.md", "Read state", "Changed state")],
+        &[("src/a.rs", "Kind: definition.", "Kind: changed.")],
         "differs; run tools/bibliography.py --write",
     );
+}
+
+#[test]
+fn made_bibliography_files_are_written_not_compared() {
+    let (ok, err) = run(
+        "made",
+        &[
+            ("docs/pages/bibliography.md", "Read state", "Changed state"),
+            ("docs/bibliography/works.bib", "@", "% changed\n@"),
+        ],
+    );
+    assert!(ok, "{err}");
 }

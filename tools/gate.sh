@@ -44,6 +44,9 @@ gprls -P aunit >/dev/null 2>&1 || fail "required tool AUnit is not installed (no
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -252,10 +255,6 @@ python3 -I tools/bibliography.py --check
 
 step "third-party notices: NOTICE has the licence texts of the compiled crates (fails when old)"
 python3 -I tools/third_party_notices.py --check
-
-step "user pages: shared words, public functions, and page checker self-test"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "cargo fmt --check"
 cargo fmt --all --check
@@ -852,4 +851,12 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+step "user pages: shared words, public functions, and page checker self-test"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'
