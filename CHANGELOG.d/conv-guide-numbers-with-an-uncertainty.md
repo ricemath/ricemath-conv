@@ -1,0 +1,1 @@
+- Added the guide `docs/guide/numbers-with-an-uncertainty.md` (the `_u` calls, `std_dev`, one example in plain and uncertain form); `tests/guide_uncertainty.rs` runs the example and compares its output with the page. It is linked from the README, the guide index and `docs/pages/functions.md`.

@@ -4,6 +4,8 @@
 
 The [Fortran](https://github.com/ricemath/ricemath-conv/blob/main/fortran/README.md) and [COBOL](https://github.com/ricemath/ricemath-conv/blob/main/cobol/README.md) pages are new. Each has a complete example with its real output, the units, and the way to read an error. Each page names the functions that its language cannot offer, with the reason. The [Ada](https://github.com/ricemath/ricemath-conv/blob/main/docs/ada.md), [MATLAB](https://github.com/ricemath/ricemath-conv/blob/main/docs/matlab.md) and [Excel add-in](https://github.com/ricemath/ricemath-conv/blob/main/docs/excel-xll.md) pages now include the axis, baseline, peak and noise functions. The Excel add-in returns a peak as one range of 10 cells.
 
+For the `_u` calls that return an uncertainty, read [Numbers with an uncertainty](https://github.com/ricemath/ricemath-conv/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## In plain words
 
 This library works on lists of numbers, such as a day of temperature readings.

@@ -9,6 +9,7 @@ This index lists every how-to page of `ricemath-conv` and maps common questions 
 - [Stream convolution with overlap-save](stream-convolution-with-overlap-save.md): filter a signal block by block with caller-owned history and scratch.
 - [Recover a signal with Wiener deconvolution](recover-signal-with-wiener-deconvolution.md): undo a circular blur with a constant signal-to-noise ratio.
 - [Choose a convolution method and size buffers](choose-convolution-method-and-size-buffers.md): the cost model and the checked length helpers.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): the `_u` calls with one standard deviation for each input; `std_dev` 0 is an exact number.
 
 ## Which function do I need?
 
@@ -23,6 +24,7 @@ This index lists every how-to page of `ricemath-conv` and maps common questions 
 | Deblur; inverse filter; Wiener filter; deconvolution | [Recover a signal with Wiener deconvolution](recover-signal-with-wiener-deconvolution.md) |
 | Which method is fastest (modelled cost); direct or FFT | [Choose a convolution method and size buffers](choose-convolution-method-and-size-buffers.md) |
 | How big must my scratch or output buffer be | [Choose a convolution method and size buffers](choose-convolution-method-and-size-buffers.md) |
+| Error bars; standard deviation; propagation of uncertainty; `_u` functions | [Numbers with an uncertainty](numbers-with-an-uncertainty.md) |
 
 ## Pages still to write
 
