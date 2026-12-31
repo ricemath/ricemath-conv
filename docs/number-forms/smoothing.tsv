@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 savgol_coeffs_work_len	-	-	-	-	-			no real number
 savgol_filter_work_len	-	-	-	-	-			no real number
-savgol_coeffs	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
-savgol_filter	yes	native	yes	rounded	yes		?	
+savgol_coeffs	yes	native	-	rounded	yes		5, 2, 0, 1.0, &mut [0.0; 5], &mut [0.0; 8]	uncertain: the result is not a real number
+savgol_filter	yes	native	yes	rounded	yes		&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0], &SavgolSpec { window: 3, degree: 1, deriv: 0, delta: 1.0 }, Edge::Nearest, 0.0, &mut [0.0; 6], &mut [0.0; 8]	
 gaussian_kernel_len	yes	native	-	rounded	yes		2.0_f64, 4.0	uncertain: the result is not a real number
-gaussian_kernel	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
-gaussian_filter_1d	yes	native	yes	rounded	yes		?	
-gaussian_filter_2d	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
-gaussian_filter_3d	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+gaussian_kernel	yes	native	-	rounded	yes		1.0, 0, 2.0, &mut [0.0; 5]	uncertain: the result is not a real number
+gaussian_filter_1d	yes	native	yes	rounded	yes		&[1.0, 2.0, 3.0, 4.0, 5.0], 1.0, 0, 2.0, Edge::Nearest, 0.0, &mut [0.0; 5], &mut [0.0; 5]	
+gaussian_filter_2d	yes	native	-	rounded	yes		&[1.0; 6], [2, 3], &GaussianSpec { sigma: [1.0, 1.0], order: [0, 0], truncate: 2.0 }, Edge::Nearest, 0.0, &mut [0.0; 5], &mut [0.0; 6], &mut [0.0; 6]	uncertain: the result is not a real number
+gaussian_filter_3d	yes	native	-	rounded	yes		&[1.0; 8], [2, 2, 2], &GaussianSpec { sigma: [1.0, 1.0, 1.0], order: [0, 0, 0], truncate: 2.0 }, Edge::Nearest, 0.0, &mut [0.0; 5], &mut [0.0; 8], &mut [0.0; 8]	uncertain: the result is not a real number

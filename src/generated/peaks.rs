@@ -79,9 +79,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn find_peaks_forms() {
+        assert_eq!(find_peaks_ratio(&[0_i64, 1_i64, 2_i64, 3_i64, 4_i64, 5_i64, 6_i64], &[0_i64, 1_i64, 0_i64, 2_i64, 0_i64, 3_i64, 0_i64], &PeakLimits { min_height: None, min_prominence: None, min_distance: None, min_width: None, width_fraction: 0.5 }, &mut [Peak::default(); 4], &mut [0; 14], &mut [0.0; 64]), super::super::find_peaks(&[0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0], &[0.0, 1.0, 0.0, 2.0, 0.0, 3.0, 0.0], &PeakLimits { min_height: None, min_prominence: None, min_distance: None, min_width: None, width_fraction: 0.5 }, &mut [Peak::default(); 4], &mut [0; 14]));
+        let big = find_peaks_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64, 4_i64, 5_i64, 6_i64], &[0_i64, 1_i64, 0_i64, 2_i64, 0_i64, 3_i64, 0_i64], &PeakLimits { min_height: None, min_prominence: None, min_distance: None, min_width: None, width_fraction: 0.5 }, &mut [Peak::default(); 4], &mut [0; 14], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn peak_area_forms() {
+        assert_eq!(peak_area_ratio(&[0_i64, 1_i64, 2_i64, 3_i64], &[1_i64, 2_i64, 3_i64, 4_i64], 0_i64, 3_i64, &mut [0.0; 64]), super::super::peak_area(&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 3.0, 4.0], 0.0, 3.0));
+        let big = peak_area_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64], &[1_i64, 2_i64, 3_i64, 4_i64], 0_i64, 3_i64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn peak_area_baseline_forms() {
+        assert_eq!(peak_area_baseline_ratio(&[0_i64, 1_i64, 2_i64, 3_i64], &[1_i64, 2_i64, 3_i64, 4_i64], 0_i64, 3_i64, &mut [0.0; 64]), super::super::peak_area_baseline(&[0.0, 1.0, 2.0, 3.0], &[1.0, 2.0, 3.0, 4.0], 0.0, 3.0));
+        let big = peak_area_baseline_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64], &[1_i64, 2_i64, 3_i64, 4_i64], 0_i64, 3_i64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn noise_std_forms() {
         assert_eq!(noise_std_ratio(&[1_i64, 3_i64], &mut [0.0; 64]), super::super::noise_std(&[1.0, 3.0]));
         let big = noise_std_ratio(&[9_007_199_254_740_993_i64, 3_i64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("y")));
+    }
+
+    #[test]
+    fn peak_snr_forms() {
+        assert_eq!(peak_snr_ratio(&Peak::default(), 2_i64), super::super::peak_snr(&Peak::default(), 2.0));
+        let big = peak_snr_ratio(&Peak::default(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("noise")));
     }
 }

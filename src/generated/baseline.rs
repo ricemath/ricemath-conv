@@ -84,4 +84,40 @@ pub fn baseline_blank_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn baseline_two_ranges_forms() {
+        let (mut baseline_f64, mut baseline_f32) = ([0.0; 5], [0.0; 5]);
+        let (mut corrected_f64, mut corrected_f32) = ([0.0; 5], [0.0; 5]);
+        assert_eq!(baseline_two_ranges_ratio(&[0_i64, 1_i64, 2_i64, 3_i64, 4_i64], &[1_i64, 2_i64, 3_i64, 2_i64, 1_i64], [0.0, 1.0], [3.0, 4.0], &mut baseline_f64, &mut corrected_f64, &mut [0.0; 64]), super::super::baseline_two_ranges(&[0.0, 1.0, 2.0, 3.0, 4.0], &[1.0, 2.0, 3.0, 2.0, 1.0], [0.0, 1.0], [3.0, 4.0], &mut baseline_f64, &mut corrected_f64));
+        let big = baseline_two_ranges_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64, 4_i64], &[1_i64, 2_i64, 3_i64, 2_i64, 1_i64], [0.0, 1.0], [3.0, 4.0], &mut baseline_f64, &mut corrected_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn baseline_polynomial_forms() {
+        let (mut baseline_f64, mut baseline_f32) = ([0.0; 5], [0.0; 5]);
+        let (mut corrected_f64, mut corrected_f32) = ([0.0; 5], [0.0; 5]);
+        assert_eq!(baseline_polynomial_ratio(&[0_i64, 1_i64, 2_i64, 3_i64, 4_i64], &[1_i64, 2_i64, 3_i64, 2_i64, 1_i64], 1, 0, &mut baseline_f64, &mut corrected_f64, &mut [0.0; 64]), super::super::baseline_polynomial(&[0.0, 1.0, 2.0, 3.0, 4.0], &[1.0, 2.0, 3.0, 2.0, 1.0], 1, 0, &mut baseline_f64, &mut corrected_f64));
+        let big = baseline_polynomial_ratio(&[9_007_199_254_740_993_i64, 1_i64, 2_i64, 3_i64, 4_i64], &[1_i64, 2_i64, 3_i64, 2_i64, 1_i64], 1, 0, &mut baseline_f64, &mut corrected_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn baseline_asls_forms() {
+        let (mut baseline_f64, mut baseline_f32) = ([0.0; 5], [0.0; 5]);
+        let (mut corrected_f64, mut corrected_f32) = ([0.0; 5], [0.0; 5]);
+        let (mut work_f64, mut work_f32) = ([0.0; 30], [0.0; 30]);
+        assert_eq!(baseline_asls_ratio(&[1_i64, 2_i64, 3_i64, 2_i64, 1_i64], 100_i64, (1, 100), 10, (1, 1_000_000), &mut baseline_f64, &mut corrected_f64, &mut work_f64, &mut [0.0; 64]), super::super::baseline_asls(&[1.0, 2.0, 3.0, 2.0, 1.0], 100.0, 0.01, 10, 1.0e-6, &mut baseline_f64, &mut corrected_f64, &mut work_f64));
+        let big = baseline_asls_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 2_i64, 1_i64], 100_i64, (1, 100), 10, (1, 1_000_000), &mut baseline_f64, &mut corrected_f64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("y")));
+    }
+
+    #[test]
+    fn baseline_blank_forms() {
+        let (mut baseline_f64, mut baseline_f32) = ([0.0; 3], [0.0; 3]);
+        let (mut corrected_f64, mut corrected_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(baseline_blank_ratio(&[1_i64, 2_i64, 3_i64], &[(1, 2), (1, 2), (1, 2)], 1_i64, &mut baseline_f64, &mut corrected_f64, &mut [0.0; 64]), super::super::baseline_blank(&[1.0, 2.0, 3.0], &[0.5, 0.5, 0.5], 1.0, &mut baseline_f64, &mut corrected_f64));
+        let big = baseline_blank_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64], &[(1, 2), (1, 2), (1, 2)], 1_i64, &mut baseline_f64, &mut corrected_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("y")));
+    }
 }

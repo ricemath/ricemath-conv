@@ -129,9 +129,64 @@ mod tests {
     use super::*;
 
     #[test]
+    fn savgol_coeffs_forms() {
+        let (mut coeffs_f64, mut coeffs_f32) = ([0.0; 5], [0.0; 5]);
+        let (mut work_f64, mut work_f32) = ([0.0; 8], [0.0; 8]);
+        assert_eq!(savgol_coeffs_ratio(5, 2, 0, 1_i64, &mut coeffs_f64, &mut work_f64), super::super::savgol_coeffs(5, 2, 0, 1.0, &mut coeffs_f64, &mut work_f64));
+        let big = savgol_coeffs_ratio(5, 2, 0, 9_007_199_254_740_993_i64, &mut coeffs_f64, &mut work_f64);
+        assert_eq!(big.err(), Some(number::refused("delta")));
+    }
+
+    #[test]
+    fn savgol_filter_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 6], [0.0; 6]);
+        let (mut work_f64, mut work_f32) = ([0.0; 8], [0.0; 8]);
+        assert_eq!(savgol_filter_ratio(&[1_i64, 2_i64, 3_i64, 4_i64, 5_i64, 6_i64], &SavgolSpec { window: 3, degree: 1, deriv: 0, delta: 1.0 }, Edge::Nearest, 0_i64, &mut out_f64, &mut work_f64, &mut [0.0; 64]), super::super::savgol_filter(&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0], &SavgolSpec { window: 3, degree: 1, deriv: 0, delta: 1.0 }, Edge::Nearest, 0.0, &mut out_f64, &mut work_f64));
+        let big = savgol_filter_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64, 5_i64, 6_i64], &SavgolSpec { window: 3, degree: 1, deriv: 0, delta: 1.0 }, Edge::Nearest, 0_i64, &mut out_f64, &mut work_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
     fn gaussian_kernel_len_forms() {
         assert_eq!(gaussian_kernel_len_ratio(2_i64, 4_i64), super::super::gaussian_kernel_len(2.0, 4.0));
         let big = gaussian_kernel_len_ratio(9_007_199_254_740_993_i64, 4_i64);
         assert_eq!(big.err(), Some(number::refused("sigma")));
+    }
+
+    #[test]
+    fn gaussian_kernel_forms() {
+        let (mut kernel_f64, mut kernel_f32) = ([0.0; 5], [0.0; 5]);
+        assert_eq!(gaussian_kernel_ratio(1_i64, 0, 2_i64, &mut kernel_f64), super::super::gaussian_kernel(1.0, 0, 2.0, &mut kernel_f64));
+        let big = gaussian_kernel_ratio(9_007_199_254_740_993_i64, 0, 2_i64, &mut kernel_f64);
+        assert_eq!(big.err(), Some(number::refused("sigma")));
+    }
+
+    #[test]
+    fn gaussian_filter_1d_forms() {
+        let (mut kernel_f64, mut kernel_f32) = ([0.0; 5], [0.0; 5]);
+        let (mut out_f64, mut out_f32) = ([0.0; 5], [0.0; 5]);
+        assert_eq!(gaussian_filter_1d_ratio(&[1_i64, 2_i64, 3_i64, 4_i64, 5_i64], 1_i64, 0, 2_i64, Edge::Nearest, 0_i64, &mut kernel_f64, &mut out_f64, &mut [0.0; 64]), super::super::gaussian_filter_1d(&[1.0, 2.0, 3.0, 4.0, 5.0], 1.0, 0, 2.0, Edge::Nearest, 0.0, &mut kernel_f64, &mut out_f64));
+        let big = gaussian_filter_1d_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64, 5_i64], 1_i64, 0, 2_i64, Edge::Nearest, 0_i64, &mut kernel_f64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn gaussian_filter_2d_forms() {
+        let (mut kernel_f64, mut kernel_f32) = ([0.0; 5], [0.0; 5]);
+        let (mut work_f64, mut work_f32) = ([0.0; 6], [0.0; 6]);
+        let (mut out_f64, mut out_f32) = ([0.0; 6], [0.0; 6]);
+        assert_eq!(gaussian_filter_2d_ratio(&[1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64], [2, 3], &GaussianSpec { sigma: [1.0, 1.0], order: [0, 0], truncate: 2.0 }, Edge::Nearest, 0_i64, &mut kernel_f64, &mut work_f64, &mut out_f64, &mut [0.0; 64]), super::super::gaussian_filter_2d(&[1.0, 1.0, 1.0, 1.0, 1.0, 1.0], [2, 3], &GaussianSpec { sigma: [1.0, 1.0], order: [0, 0], truncate: 2.0 }, Edge::Nearest, 0.0, &mut kernel_f64, &mut work_f64, &mut out_f64));
+        let big = gaussian_filter_2d_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64], [2, 3], &GaussianSpec { sigma: [1.0, 1.0], order: [0, 0], truncate: 2.0 }, Edge::Nearest, 0_i64, &mut kernel_f64, &mut work_f64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn gaussian_filter_3d_forms() {
+        let (mut kernel_f64, mut kernel_f32) = ([0.0; 5], [0.0; 5]);
+        let (mut work_f64, mut work_f32) = ([0.0; 8], [0.0; 8]);
+        let (mut out_f64, mut out_f32) = ([0.0; 8], [0.0; 8]);
+        assert_eq!(gaussian_filter_3d_ratio(&[1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64], [2, 2, 2], &GaussianSpec { sigma: [1.0, 1.0, 1.0], order: [0, 0, 0], truncate: 2.0 }, Edge::Nearest, 0_i64, &mut kernel_f64, &mut work_f64, &mut out_f64, &mut [0.0; 64]), super::super::gaussian_filter_3d(&[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], [2, 2, 2], &GaussianSpec { sigma: [1.0, 1.0, 1.0], order: [0, 0, 0], truncate: 2.0 }, Edge::Nearest, 0.0, &mut kernel_f64, &mut work_f64, &mut out_f64));
+        let big = gaussian_filter_3d_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64, 1_i64], [2, 2, 2], &GaussianSpec { sigma: [1.0, 1.0, 1.0], order: [0, 0, 0], truncate: 2.0 }, Edge::Nearest, 0_i64, &mut kernel_f64, &mut work_f64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

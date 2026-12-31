@@ -90,4 +90,44 @@ pub fn resample_fourier_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn upfirdn_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 6], [0.0; 6]);
+        assert_eq!(upfirdn_ratio(&[1_i64, 2_i64, 3_i64], &[1_i64, 1_i64], 2, 1, &mut out_f64, &mut [0.0; 64]), super::super::upfirdn(&[1.0, 2.0, 3.0], &[1.0, 1.0], 2, 1, &mut out_f64));
+        let big = upfirdn_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64], &[1_i64, 1_i64], 2, 1, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn kaiser_lowpass_forms() {
+        let (mut h_f64, mut h_f32) = ([0.0; 17], [0.0; 17]);
+        assert_eq!(kaiser_lowpass_ratio(2, 1, 4, 5_i64, &mut h_f64), super::super::kaiser_lowpass(2, 1, 4, 5.0, &mut h_f64));
+        let big = kaiser_lowpass_ratio(2, 1, 4, 9_007_199_254_740_993_i64, &mut h_f64);
+        assert_eq!(big.err(), Some(number::refused("beta")));
+    }
+
+    #[test]
+    fn resample_poly_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 8], [0.0; 8]);
+        assert_eq!(resample_poly_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], 2, 1, &[(1, 2), (1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::resample_poly(&[1.0, 2.0, 3.0, 4.0], 2, 1, &[0.5, 1.0, 0.5], &mut out_f64));
+        let big = resample_poly_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64], 2, 1, &[(1, 2), (1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn resample_poly_kaiser_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 8], [0.0; 8]);
+        let (mut filter_f64, mut filter_f32) = ([0.0; 17], [0.0; 17]);
+        assert_eq!(resample_poly_kaiser_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], 2, 1, 4, 5_i64, &mut out_f64, &mut filter_f64, &mut [0.0; 64]), super::super::resample_poly_kaiser(&[1.0, 2.0, 3.0, 4.0], 2, 1, 4, 5.0, &mut out_f64, &mut filter_f64));
+        let big = resample_poly_kaiser_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64], 2, 1, 4, 5_i64, &mut out_f64, &mut filter_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
+
+    #[test]
+    fn resample_fourier_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 8], [0.0; 8]);
+        assert_eq!(resample_fourier_ratio(&[1_i64, 2_i64, 3_i64, 4_i64], &mut out_f64, &mut [0.0; 64]), super::super::resample_fourier(&[1.0, 2.0, 3.0, 4.0], &mut out_f64));
+        let big = resample_fourier_ratio(&[9_007_199_254_740_993_i64, 2_i64, 3_i64, 4_i64], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("x")));
+    }
 }
