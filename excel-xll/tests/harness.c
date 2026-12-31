@@ -173,7 +173,14 @@ static void check_version(HMODULE module) {
         if (value == NULL || !text_is(value, expected)) { ++failures; }
     }
 }
+struct Operands;
+static XLOPER12 *invoke_VERSION(FARPROC address, struct Operands *unused);
 #include "replay.inc"
+static XLOPER12 *invoke_VERSION(FARPROC address, struct Operands *unused) {
+    typedef XLOPER12 *(WINAPI *Call)(void); Call call = NULL;
+    (void)unused;
+    memcpy((void *)&call, (const void *)&address, sizeof call); return call();
+}
 #include "docs.inc"
 #include "resample.inc"
 #include "peaks.inc"

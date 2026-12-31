@@ -220,9 +220,11 @@ static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *
 #define EXT_CONVOLVE_3D(fn)
 #define EXT_CONVOLVE_3D_U(fn)
 #define EXT_CONVOLVE_EXACT(fn)
+#define VERSION(fn)
 #define UDF(fn, id, shape, help) shape(fn)
 #include "udf_list.h"
 #undef UDF
+#undef VERSION
 #undef LEN2
 #undef LEN3
 #undef LEN1
@@ -297,6 +299,8 @@ static int32_t prepare(enum Shape shape, struct Work *v, XLOPER12 *x, XLOPER12 *
 #undef EXT_CONVOLVE_EXACT
 struct Row { const char *procedure; const char *types; const char *name; const char *arguments; const char *help; int count; };
 static const struct Row rows[] = {
+#define VERSION "Q$"
+#define ARGS_VERSION ""
 #define LEN2 "QBB$"
 #define LEN3 "QBBB$"
 #define ARGS_LEN2 "nx,nk"
@@ -453,6 +457,11 @@ static void text(XLOPER12 *value, XCHAR buffer[256], const char *ascii) {
     if (n > 255) { n = 255; }
     for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (unsigned char)ascii[i]; }
     buffer[0] = (XCHAR)n; value->xltype = xltypeStr; value->val.str = buffer;
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_version(void);
+XLOPER12 *WINAPI xll_version(void) {
+    static _Thread_local XCHAR version[256];
+    text(&result, version, rm_conv_version()); return &result;
 }
 int WINAPI xlAutoClose(void) {
     while (registered > 0) {
