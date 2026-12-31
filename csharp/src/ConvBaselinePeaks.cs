@@ -75,7 +75,7 @@ public static unsafe partial class Conv
         fixed (double* f_right = right)
         fixed (double* f_baseline = baseline)
         fixed (double* f_corrected = corrected)
-        code = Native.NBaselineTwoRanges(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, f_left, f_right, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
+            code = Native.NBaselineTwoRanges(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, f_left, f_right, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -93,7 +93,7 @@ public static unsafe partial class Conv
         fixed (float* f_right = right)
         fixed (float* f_baseline = baseline)
         fixed (float* f_corrected = corrected)
-        code = Native.NBaselineTwoRangesF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, f_left, f_right, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
+            code = Native.NBaselineTwoRangesF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, f_left, f_right, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -107,7 +107,7 @@ public static unsafe partial class Conv
         fixed (double* f_y = y)
         fixed (double* f_baseline = baseline)
         fixed (double* f_corrected = corrected)
-        code = Native.NBaselinePolynomial(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, ToSize(degree), ToSize(clips), P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
+            code = Native.NBaselinePolynomial(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, ToSize(degree), ToSize(clips), P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -121,7 +121,7 @@ public static unsafe partial class Conv
         fixed (float* f_y = y)
         fixed (float* f_baseline = baseline)
         fixed (float* f_corrected = corrected)
-        code = Native.NBaselinePolynomialF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, ToSize(degree), ToSize(clips), P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
+            code = Native.NBaselinePolynomialF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, ToSize(degree), ToSize(clips), P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -135,7 +135,7 @@ public static unsafe partial class Conv
         fixed (double* f_baseline = baseline)
         fixed (double* f_corrected = corrected)
         fixed (double* f_work = work)
-        code = Native.NBaselineAsls(P(f_y, dummy), (nuint)y.Length, lambda, p, ToSize(maxIter), tol, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, P(f_work, dummy), (nuint)work.Length, &o_written, &detail);
+            code = Native.NBaselineAsls(P(f_y, dummy), (nuint)y.Length, lambda, p, ToSize(maxIter), tol, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, P(f_work, dummy), (nuint)work.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -149,7 +149,7 @@ public static unsafe partial class Conv
         fixed (float* f_baseline = baseline)
         fixed (float* f_corrected = corrected)
         fixed (double* f_work = work)
-        code = Native.NBaselineAslsF32(P(f_y, dummy), (nuint)y.Length, lambda, p, ToSize(maxIter), tol, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, P(f_work, dummy), (nuint)work.Length, &o_written, &detail);
+            code = Native.NBaselineAslsF32(P(f_y, dummy), (nuint)y.Length, lambda, p, ToSize(maxIter), tol, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, P(f_work, dummy), (nuint)work.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -163,7 +163,7 @@ public static unsafe partial class Conv
         fixed (double* f_blank = blank)
         fixed (double* f_baseline = baseline)
         fixed (double* f_corrected = corrected)
-        code = Native.NBaselineBlank(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
+            code = Native.NBaselineBlank(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -177,7 +177,7 @@ public static unsafe partial class Conv
         fixed (float* f_blank = blank)
         fixed (float* f_baseline = baseline)
         fixed (float* f_corrected = corrected)
-        code = Native.NBaselineBlankF32(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
+            code = Native.NBaselineBlankF32(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -194,7 +194,7 @@ public static unsafe partial class Conv
         fixed (double* f_baseline = baseline)
         fixed (double* f_corrected = corrected)
         fixed (double* f_out_std = outStd)
-        code = Native.NBaselineBlankU(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_std_y, dummy), (nuint)stdY.Length, P(f_std_blank, dummy), (nuint)stdBlank.Length, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, P(f_out_std, dummy), (nuint)outStd.Length, &o_written, &detail);
+            code = Native.NBaselineBlankU(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_std_y, dummy), (nuint)stdY.Length, P(f_std_blank, dummy), (nuint)stdBlank.Length, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, P(f_out_std, dummy), (nuint)outStd.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -211,7 +211,7 @@ public static unsafe partial class Conv
         fixed (float* f_baseline = baseline)
         fixed (float* f_corrected = corrected)
         fixed (float* f_out_std = outStd)
-        code = Native.NBaselineBlankUF32(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_std_y, dummy), (nuint)stdY.Length, P(f_std_blank, dummy), (nuint)stdBlank.Length, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, P(f_out_std, dummy), (nuint)outStd.Length, &o_written, &detail);
+            code = Native.NBaselineBlankUF32(P(f_y, dummy), (nuint)y.Length, P(f_blank, dummy), (nuint)blank.Length, scale, P(f_std_y, dummy), (nuint)stdY.Length, P(f_std_blank, dummy), (nuint)stdBlank.Length, P(f_baseline, dummy), (nuint)baseline.Length, P(f_corrected, dummy), (nuint)corrected.Length, P(f_out_std, dummy), (nuint)outStd.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -247,7 +247,7 @@ public static unsafe partial class Conv
         fixed (double* f_limits = limits)
         fixed (Peak* f_peaks = peaks)
         fixed (nuint* f_work = work)
-        code = Native.NFindPeaks(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, f_limits, P(f_peaks, dummy), (nuint)peaks.Length, P(f_work, dummy), (nuint)work.Length, &o_written, &detail);
+            code = Native.NFindPeaks(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, f_limits, P(f_peaks, dummy), (nuint)peaks.Length, P(f_work, dummy), (nuint)work.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -263,7 +263,7 @@ public static unsafe partial class Conv
         fixed (float* f_limits = limits)
         fixed (PeakF32* f_peaks = peaks)
         fixed (nuint* f_work = work)
-        code = Native.NFindPeaksF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, f_limits, P(f_peaks, dummy), (nuint)peaks.Length, P(f_work, dummy), (nuint)work.Length, &o_written, &detail);
+            code = Native.NFindPeaksF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, f_limits, P(f_peaks, dummy), (nuint)peaks.Length, P(f_work, dummy), (nuint)work.Length, &o_written, &detail);
         return Finish(code, in detail, o_written);
     }
 
@@ -275,7 +275,7 @@ public static unsafe partial class Conv
         double o_value = 0;
         fixed (double* f_x = x)
         fixed (double* f_y = y)
-        code = Native.NPeakArea(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, lo, hi, &o_value, &detail);
+            code = Native.NPeakArea(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, lo, hi, &o_value, &detail);
         Finish(code, in detail, 0);
         return o_value;
     }
@@ -288,7 +288,7 @@ public static unsafe partial class Conv
         float o_value = 0;
         fixed (float* f_x = x)
         fixed (float* f_y = y)
-        code = Native.NPeakAreaF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, lo, hi, &o_value, &detail);
+            code = Native.NPeakAreaF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, lo, hi, &o_value, &detail);
         Finish(code, in detail, 0);
         return o_value;
     }
@@ -301,7 +301,7 @@ public static unsafe partial class Conv
         double o_value = 0;
         fixed (double* f_x = x)
         fixed (double* f_y = y)
-        code = Native.NPeakAreaBaseline(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, lo, hi, &o_value, &detail);
+            code = Native.NPeakAreaBaseline(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, lo, hi, &o_value, &detail);
         Finish(code, in detail, 0);
         return o_value;
     }
@@ -314,7 +314,7 @@ public static unsafe partial class Conv
         float o_value = 0;
         fixed (float* f_x = x)
         fixed (float* f_y = y)
-        code = Native.NPeakAreaBaselineF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, lo, hi, &o_value, &detail);
+            code = Native.NPeakAreaBaselineF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, lo, hi, &o_value, &detail);
         Finish(code, in detail, 0);
         return o_value;
     }
@@ -329,7 +329,7 @@ public static unsafe partial class Conv
         fixed (double* f_x = x)
         fixed (double* f_y = y)
         fixed (double* f_std_y = stdY)
-        code = Native.NPeakAreaU(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, P(f_std_y, dummy), (nuint)stdY.Length, lo, hi, &o_value, &o_out_std, &detail);
+            code = Native.NPeakAreaU(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, P(f_std_y, dummy), (nuint)stdY.Length, lo, hi, &o_value, &o_out_std, &detail);
         Finish(code, in detail, 0);
         return (o_value, o_out_std);
     }
@@ -344,7 +344,7 @@ public static unsafe partial class Conv
         fixed (float* f_x = x)
         fixed (float* f_y = y)
         fixed (float* f_std_y = stdY)
-        code = Native.NPeakAreaUF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, P(f_std_y, dummy), (nuint)stdY.Length, lo, hi, &o_value, &o_out_std, &detail);
+            code = Native.NPeakAreaUF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, P(f_std_y, dummy), (nuint)stdY.Length, lo, hi, &o_value, &o_out_std, &detail);
         Finish(code, in detail, 0);
         return (o_value, o_out_std);
     }
@@ -359,7 +359,7 @@ public static unsafe partial class Conv
         fixed (double* f_x = x)
         fixed (double* f_y = y)
         fixed (double* f_std_y = stdY)
-        code = Native.NPeakAreaBaselineU(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, P(f_std_y, dummy), (nuint)stdY.Length, lo, hi, &o_value, &o_out_std, &detail);
+            code = Native.NPeakAreaBaselineU(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, P(f_std_y, dummy), (nuint)stdY.Length, lo, hi, &o_value, &o_out_std, &detail);
         Finish(code, in detail, 0);
         return (o_value, o_out_std);
     }
@@ -374,7 +374,7 @@ public static unsafe partial class Conv
         fixed (float* f_x = x)
         fixed (float* f_y = y)
         fixed (float* f_std_y = stdY)
-        code = Native.NPeakAreaBaselineUF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, P(f_std_y, dummy), (nuint)stdY.Length, lo, hi, &o_value, &o_out_std, &detail);
+            code = Native.NPeakAreaBaselineUF32(P(f_x, dummy), (nuint)x.Length, P(f_y, dummy), (nuint)y.Length, P(f_std_y, dummy), (nuint)stdY.Length, lo, hi, &o_value, &o_out_std, &detail);
         Finish(code, in detail, 0);
         return (o_value, o_out_std);
     }
@@ -412,7 +412,7 @@ public static unsafe partial class Conv
         if (stdWidth.Length != 2) throw new ArgumentException("std_width needs 2 values.", nameof(stdWidth));
         fixed (double* f_std_position = stdPosition)
         fixed (double* f_std_width = stdWidth)
-        code = Native.NPeakResolutionU(&a, &b, f_std_position, f_std_width, &o_value, &o_out_std, &detail);
+            code = Native.NPeakResolutionU(&a, &b, f_std_position, f_std_width, &o_value, &o_out_std, &detail);
         Finish(code, in detail, 0);
         return (o_value, o_out_std);
     }
@@ -428,7 +428,7 @@ public static unsafe partial class Conv
         if (stdWidth.Length != 2) throw new ArgumentException("std_width needs 2 values.", nameof(stdWidth));
         fixed (float* f_std_position = stdPosition)
         fixed (float* f_std_width = stdWidth)
-        code = Native.NPeakResolutionUF32(&a, &b, f_std_position, f_std_width, &o_value, &o_out_std, &detail);
+            code = Native.NPeakResolutionUF32(&a, &b, f_std_position, f_std_width, &o_value, &o_out_std, &detail);
         Finish(code, in detail, 0);
         return (o_value, o_out_std);
     }
@@ -440,7 +440,7 @@ public static unsafe partial class Conv
         NativeDetail detail = default; int code;
         double o_value = 0;
         fixed (double* f_y = y)
-        code = Native.NNoiseStd(P(f_y, dummy), (nuint)y.Length, &o_value, &detail);
+            code = Native.NNoiseStd(P(f_y, dummy), (nuint)y.Length, &o_value, &detail);
         Finish(code, in detail, 0);
         return o_value;
     }
@@ -452,7 +452,7 @@ public static unsafe partial class Conv
         NativeDetail detail = default; int code;
         float o_value = 0;
         fixed (float* f_y = y)
-        code = Native.NNoiseStdF32(P(f_y, dummy), (nuint)y.Length, &o_value, &detail);
+            code = Native.NNoiseStdF32(P(f_y, dummy), (nuint)y.Length, &o_value, &detail);
         Finish(code, in detail, 0);
         return o_value;
     }
