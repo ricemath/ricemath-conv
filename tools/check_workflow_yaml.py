@@ -20,6 +20,18 @@ def problem(text: str) -> tuple[int, str] | None:
     # PyYAML reads the key `on` as True; that is fine and not checked here.
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
         return 1, "no `jobs` mapping"
+    for job_name, job in doc["jobs"].items():
+        if not isinstance(job, dict) or "steps" not in job:
+            continue
+        steps = job["steps"]
+        if not isinstance(steps, list):
+            return 1, f"job {job_name!r} has no steps list"
+        for index, step in enumerate(steps):
+            if not isinstance(step, dict):
+                return 1, f"job {job_name!r} step {index} is not a mapping"
+            has_run, has_uses = "run" in step, "uses" in step
+            if has_run == has_uses:
+                return 1, f"job {job_name!r} step {index} must have exactly one of `run` and `uses`"
     return None
 
 
@@ -43,6 +55,12 @@ def self_test() -> int:
     if problem("name: x\n") is None:
         print("self-test: file without jobs accepted")
         return 1
+    if problem("jobs:\n  a:\n    steps:\n      - name: broken\n        if: true\n") is None:
+        print("self-test: step without run or uses accepted")
+        return 1
+    if problem("jobs:\n  a:\n    steps:\n      - run: echo ok\n        uses: owner/action@v1\n") is None:
+        print("self-test: step with run and uses accepted")
+        return 1
     print("self-test ok")
     return 0
 
@@ -55,6 +73,9 @@ def main(argv: list[str]) -> int:
         print("usage: check_workflow_yaml.py FOLDER | --self-test")
         return 2
     folder = Path(argv[0])
+    if not folder.is_dir():
+        print(f"{folder}: workflow folder is missing")
+        return 1
     files = sorted(p for p in folder.iterdir() if p.suffix in (".yml", ".yaml"))
     bad = 0
     for path in files:
