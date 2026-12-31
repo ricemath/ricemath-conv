@@ -1,0 +1,2 @@
+- Number forms: `name_f32` and `name_ratio` keep the list in docs/number-forms.tsv; the list is joined by tools/gen_number_forms.py --join.
+- The `--check --complete` step of tools/gate.sh now fails when a public function has no line in the list.
