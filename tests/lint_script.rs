@@ -13,7 +13,11 @@ fn git(dir: &Path, args: &[&str]) {
         .args(args)
         .output()
         .expect("run git");
-    assert!(out.status.success(), "git {args:?} failed: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "git {args:?} failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 fn write(path: &Path, text: &str) {
@@ -44,7 +48,11 @@ fn run(repo: &Path, bin: &Path, args: &[&str]) -> Output {
 }
 
 fn text(out: &Output) -> String {
-    format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr))
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    )
 }
 
 fn setup(name: &str) -> Option<(PathBuf, PathBuf)> {
@@ -62,7 +70,10 @@ fn setup(name: &str) -> Option<(PathBuf, PathBuf)> {
     let repo = std::env::temp_dir().join(format!("lint_script_{name}_{}", std::process::id()));
     let _ = fs::remove_dir_all(&repo);
     fs::create_dir_all(&repo).expect("mkdir repo");
-    write(&repo.join("tools/lint.sh"), &fs::read_to_string(&script).expect("read script"));
+    write(
+        &repo.join("tools/lint.sh"),
+        &fs::read_to_string(&script).expect("read script"),
+    );
     write(&repo.join("go/main.go"), "package main\n");
     write(&repo.join("r/R/a.R"), "a <- 1\n");
     let bin = repo.join("fakebin");
@@ -81,7 +92,9 @@ fn setup(name: &str) -> Option<(PathBuf, PathBuf)> {
 // Given a clean branch, when the script runs with no argument, then it names no language.
 #[test]
 fn clean_branch_lints_no_language() {
-    let Some((repo, bin)) = setup("clean") else { return };
+    let Some((repo, bin)) = setup("clean") else {
+        return;
+    };
     let out = run(&repo, &bin, &[]);
     assert!(out.status.success(), "{}", text(&out));
     assert!(!text(&out).contains("lint:"), "{}", text(&out));
@@ -91,7 +104,9 @@ fn clean_branch_lints_no_language() {
 // Given a new file that is not in git, when the script runs, then it lints only that language.
 #[test]
 fn new_file_lints_only_its_language() {
-    let Some((repo, bin)) = setup("new") else { return };
+    let Some((repo, bin)) = setup("new") else {
+        return;
+    };
     write(&repo.join("go/new.go"), "package main\n");
     let out = run(&repo, &bin, &[]);
     assert!(out.status.success(), "{}", text(&out));
@@ -103,21 +118,33 @@ fn new_file_lints_only_its_language() {
 // Given a finding, when the script runs, then it exits 1 and names the language.
 #[test]
 fn finding_exits_one_and_names_language() {
-    let Some((repo, bin)) = setup("finding") else { return };
+    let Some((repo, bin)) = setup("finding") else {
+        return;
+    };
     write(&repo.join("go/bad.go"), "package main\n");
     let out = run(&repo, &bin, &["--all"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out));
-    assert!(text(&out).contains("lint: go has findings"), "{}", text(&out));
+    assert!(
+        text(&out).contains("lint: go has findings"),
+        "{}",
+        text(&out)
+    );
     let _ = fs::remove_dir_all(&repo);
 }
 
 // Given a tool that is not installed, when the script needs it, then it fails.
 #[test]
 fn missing_tool_fails() {
-    let Some((repo, bin)) = setup("missing") else { return };
+    let Some((repo, bin)) = setup("missing") else {
+        return;
+    };
     fs::remove_file(bin.join("golangci-lint")).expect("remove tool");
     let out = run(&repo, &bin, &["go"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out));
-    assert!(text(&out).contains("lint: go has findings"), "{}", text(&out));
+    assert!(
+        text(&out).contains("lint: go has findings"),
+        "{}",
+        text(&out)
+    );
     let _ = fs::remove_dir_all(&repo);
 }
