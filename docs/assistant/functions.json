@@ -1972,8 +1972,9 @@
   },
   {
    "function": "gaussian_filter_2d",
-   "summary": "Image blurred with a Gaussian, or smoothed derivative along one axis",
+   "summary": "Picture or image blurred with a Gaussian bell curve, or its smoothed derivative",
    "other_names": [
+    "blur a picture",
     "image blur",
     "gaussian blur 2d",
     "smooth an image",

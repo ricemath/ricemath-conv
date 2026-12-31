@@ -1,0 +1,1 @@
+- Added `docs/assistant/` (function descriptions and test questions for assistants), `tools/check_assistant.py` and a gate step; the Python wheel holds `pyrmathconv/assistant.json`.

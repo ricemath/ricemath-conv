@@ -49,4 +49,4 @@ module-name = "pyrmathconv._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathconv"]
-include = [{ path = "pyrmathconv/_lib/*", format = "wheel" }]
+include = [{ path = "pyrmathconv/_lib/*", format = "wheel" }, { path = "pyrmathconv/assistant.json", format = "wheel" }]
