@@ -117,7 +117,8 @@ fn a_wrong_number_in_an_example_fails_the_check() {
         return;
     };
     let wrong = text.replacen("```text\n", "```text\n9 ", 1);
-    assert!(faults(&wrong, &this_source(), &RUN).into_iter().next().is_some());
+    let problems = faults(&wrong, &this_source(), &RUN);
+    assert!(problems.first().is_some());
 }
 
 /// Runs one example program and returns its printed text.
@@ -150,6 +151,7 @@ mod example_1 {
 #[rustfmt::skip] // Must stay byte-equal to the page block of the second example.
 mod example_2 {
     use super::PRINTED;
+
     use ricemath_conv::{Mode, correlate, output_len};
 
     fn main() -> Result<(), ricemath_conv::Error> {
@@ -159,15 +161,11 @@ mod example_2 {
         let mut out = [0.0_f64; 10];
         let written = correlate(&echo, &pulse, Mode::Full, &mut out)?;
         assert_eq!(written, n);
-        let (peak, value) =
-            out[..n]
-                .iter()
-                .copied()
-                .enumerate()
-                .fold(
-                    (0, f64::MIN),
-                    |best, (i, v)| if v > best.1 { (i, v) } else { best },
-                );
+        let (peak, value) = out[..n]
+            .iter()
+            .copied()
+            .enumerate()
+            .fold((0, f64::MIN), |best, (i, v)| if v > best.1 { (i, v) } else { best });
         println!("{peak} {value:?}");
         Ok(())
     }
