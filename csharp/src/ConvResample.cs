@@ -115,7 +115,7 @@ public static unsafe partial class Conv
         fixed (double* f_x = x)
         fixed (double* f_h = h)
         fixed (double* f_output = output)
-        code = Native.NUpfirdn(P(f_x, dummy), (nuint)x.Length, P(f_h, dummy), (nuint)h.Length, ToSize(up), ToSize(down), P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NUpfirdn(P(f_x, dummy), (nuint)x.Length, P(f_h, dummy), (nuint)h.Length, ToSize(up), ToSize(down), P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -127,7 +127,7 @@ public static unsafe partial class Conv
         fixed (float* f_x = x)
         fixed (float* f_h = h)
         fixed (float* f_output = output)
-        code = Native.NUpfirdnF32(P(f_x, dummy), (nuint)x.Length, P(f_h, dummy), (nuint)h.Length, ToSize(up), ToSize(down), P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NUpfirdnF32(P(f_x, dummy), (nuint)x.Length, P(f_h, dummy), (nuint)h.Length, ToSize(up), ToSize(down), P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -141,7 +141,7 @@ public static unsafe partial class Conv
         fixed (double* f_std_dev = std_dev)
         fixed (double* f_output = output)
         fixed (double* f_out_std = out_std)
-        code = Native.NUpfirdnU(P(f_x, dummy), (nuint)x.Length, P(f_h, dummy), (nuint)h.Length, ToSize(up), ToSize(down), P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
+            code = Native.NUpfirdnU(P(f_x, dummy), (nuint)x.Length, P(f_h, dummy), (nuint)h.Length, ToSize(up), ToSize(down), P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -155,7 +155,7 @@ public static unsafe partial class Conv
         fixed (float* f_std_dev = std_dev)
         fixed (float* f_output = output)
         fixed (float* f_out_std = out_std)
-        code = Native.NUpfirdnUF32(P(f_x, dummy), (nuint)x.Length, P(f_h, dummy), (nuint)h.Length, ToSize(up), ToSize(down), P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
+            code = Native.NUpfirdnUF32(P(f_x, dummy), (nuint)x.Length, P(f_h, dummy), (nuint)h.Length, ToSize(up), ToSize(down), P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -165,7 +165,7 @@ public static unsafe partial class Conv
         byte* dummy = stackalloc byte[16];
         nuint o = 0; NativeDetail detail = default; int code;
         fixed (double* f_h = h)
-        code = Native.NKaiserLowpass(ToSize(up), ToSize(down), ToSize(halfWidth), beta, P(f_h, dummy), (nuint)h.Length, &o, &detail);
+            code = Native.NKaiserLowpass(ToSize(up), ToSize(down), ToSize(halfWidth), beta, P(f_h, dummy), (nuint)h.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -175,7 +175,7 @@ public static unsafe partial class Conv
         byte* dummy = stackalloc byte[16];
         nuint o = 0; NativeDetail detail = default; int code;
         fixed (float* f_h = h)
-        code = Native.NKaiserLowpassF32(ToSize(up), ToSize(down), ToSize(halfWidth), beta, P(f_h, dummy), (nuint)h.Length, &o, &detail);
+            code = Native.NKaiserLowpassF32(ToSize(up), ToSize(down), ToSize(halfWidth), beta, P(f_h, dummy), (nuint)h.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -187,7 +187,7 @@ public static unsafe partial class Conv
         fixed (double* f_x = x)
         fixed (double* f_h = h)
         fixed (double* f_output = output)
-        code = Native.NResamplePoly(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), P(f_h, dummy), (nuint)h.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NResamplePoly(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), P(f_h, dummy), (nuint)h.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -199,7 +199,7 @@ public static unsafe partial class Conv
         fixed (float* f_x = x)
         fixed (float* f_h = h)
         fixed (float* f_output = output)
-        code = Native.NResamplePolyF32(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), P(f_h, dummy), (nuint)h.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NResamplePolyF32(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), P(f_h, dummy), (nuint)h.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -213,7 +213,7 @@ public static unsafe partial class Conv
         fixed (double* f_std_dev = std_dev)
         fixed (double* f_output = output)
         fixed (double* f_out_std = out_std)
-        code = Native.NResamplePolyU(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), P(f_h, dummy), (nuint)h.Length, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
+            code = Native.NResamplePolyU(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), P(f_h, dummy), (nuint)h.Length, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -227,7 +227,7 @@ public static unsafe partial class Conv
         fixed (float* f_std_dev = std_dev)
         fixed (float* f_output = output)
         fixed (float* f_out_std = out_std)
-        code = Native.NResamplePolyUF32(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), P(f_h, dummy), (nuint)h.Length, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
+            code = Native.NResamplePolyUF32(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), P(f_h, dummy), (nuint)h.Length, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -239,7 +239,7 @@ public static unsafe partial class Conv
         fixed (double* f_x = x)
         fixed (double* f_output = output)
         fixed (double* f_filter = filter)
-        code = Native.NResamplePolyKaiser(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), ToSize(halfWidth), beta, P(f_output, dummy), (nuint)output.Length, P(f_filter, dummy), (nuint)filter.Length, &o, &detail);
+            code = Native.NResamplePolyKaiser(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), ToSize(halfWidth), beta, P(f_output, dummy), (nuint)output.Length, P(f_filter, dummy), (nuint)filter.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -251,7 +251,7 @@ public static unsafe partial class Conv
         fixed (float* f_x = x)
         fixed (float* f_output = output)
         fixed (float* f_filter = filter)
-        code = Native.NResamplePolyKaiserF32(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), ToSize(halfWidth), beta, P(f_output, dummy), (nuint)output.Length, P(f_filter, dummy), (nuint)filter.Length, &o, &detail);
+            code = Native.NResamplePolyKaiserF32(P(f_x, dummy), (nuint)x.Length, ToSize(up), ToSize(down), ToSize(halfWidth), beta, P(f_output, dummy), (nuint)output.Length, P(f_filter, dummy), (nuint)filter.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -262,7 +262,7 @@ public static unsafe partial class Conv
         nuint o = 0; NativeDetail detail = default; int code;
         fixed (double* f_x = x)
         fixed (double* f_output = output)
-        code = Native.NResampleFourier(P(f_x, dummy), (nuint)x.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NResampleFourier(P(f_x, dummy), (nuint)x.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -273,7 +273,7 @@ public static unsafe partial class Conv
         nuint o = 0; NativeDetail detail = default; int code;
         fixed (float* f_x = x)
         fixed (float* f_output = output)
-        code = Native.NResampleFourierF32(P(f_x, dummy), (nuint)x.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NResampleFourierF32(P(f_x, dummy), (nuint)x.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -286,7 +286,7 @@ public static unsafe partial class Conv
         fixed (double* f_std_dev = std_dev)
         fixed (double* f_output = output)
         fixed (double* f_out_std = out_std)
-        code = Native.NResampleFourierU(P(f_x, dummy), (nuint)x.Length, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
+            code = Native.NResampleFourierU(P(f_x, dummy), (nuint)x.Length, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -299,7 +299,7 @@ public static unsafe partial class Conv
         fixed (float* f_std_dev = std_dev)
         fixed (float* f_output = output)
         fixed (float* f_out_std = out_std)
-        code = Native.NResampleFourierUF32(P(f_x, dummy), (nuint)x.Length, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
+            code = Native.NResampleFourierUF32(P(f_x, dummy), (nuint)x.Length, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -310,7 +310,7 @@ public static unsafe partial class Conv
         nuint o = 0; NativeDetail detail = default; int code;
         fixed (double* f_coeffs = coeffs)
         fixed (double* f_work = work)
-        code = Native.NSavgolCoeffs(ToSize(window), ToSize(degree), ToSize(deriv), delta, P(f_coeffs, dummy), (nuint)coeffs.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
+            code = Native.NSavgolCoeffs(ToSize(window), ToSize(degree), ToSize(deriv), delta, P(f_coeffs, dummy), (nuint)coeffs.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -321,7 +321,7 @@ public static unsafe partial class Conv
         nuint o = 0; NativeDetail detail = default; int code;
         fixed (float* f_coeffs = coeffs)
         fixed (double* f_work = work)
-        code = Native.NSavgolCoeffsF32(ToSize(window), ToSize(degree), ToSize(deriv), delta, P(f_coeffs, dummy), (nuint)coeffs.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
+            code = Native.NSavgolCoeffsF32(ToSize(window), ToSize(degree), ToSize(deriv), delta, P(f_coeffs, dummy), (nuint)coeffs.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -333,7 +333,7 @@ public static unsafe partial class Conv
         fixed (double* f_x = x)
         fixed (double* f_output = output)
         fixed (double* f_work = work)
-        code = Native.NSavgolFilter(P(f_x, dummy), (nuint)x.Length, ToSize(window), ToSize(degree), ToSize(deriv), delta, edge, cval, P(f_output, dummy), (nuint)output.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
+            code = Native.NSavgolFilter(P(f_x, dummy), (nuint)x.Length, ToSize(window), ToSize(degree), ToSize(deriv), delta, edge, cval, P(f_output, dummy), (nuint)output.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -345,7 +345,7 @@ public static unsafe partial class Conv
         fixed (float* f_x = x)
         fixed (float* f_output = output)
         fixed (double* f_work = work)
-        code = Native.NSavgolFilterF32(P(f_x, dummy), (nuint)x.Length, ToSize(window), ToSize(degree), ToSize(deriv), delta, edge, cval, P(f_output, dummy), (nuint)output.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
+            code = Native.NSavgolFilterF32(P(f_x, dummy), (nuint)x.Length, ToSize(window), ToSize(degree), ToSize(deriv), delta, edge, cval, P(f_output, dummy), (nuint)output.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -359,7 +359,7 @@ public static unsafe partial class Conv
         fixed (double* f_output = output)
         fixed (double* f_out_std = out_std)
         fixed (double* f_work = work)
-        code = Native.NSavgolFilterU(P(f_x, dummy), (nuint)x.Length, ToSize(window), ToSize(degree), ToSize(deriv), delta, edge, cval, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
+            code = Native.NSavgolFilterU(P(f_x, dummy), (nuint)x.Length, ToSize(window), ToSize(degree), ToSize(deriv), delta, edge, cval, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -373,7 +373,7 @@ public static unsafe partial class Conv
         fixed (float* f_output = output)
         fixed (float* f_out_std = out_std)
         fixed (double* f_work = work)
-        code = Native.NSavgolFilterUF32(P(f_x, dummy), (nuint)x.Length, ToSize(window), ToSize(degree), ToSize(deriv), delta, edge, cval, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
+            code = Native.NSavgolFilterUF32(P(f_x, dummy), (nuint)x.Length, ToSize(window), ToSize(degree), ToSize(deriv), delta, edge, cval, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, P(f_work, dummy), (nuint)work.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -383,7 +383,7 @@ public static unsafe partial class Conv
         byte* dummy = stackalloc byte[16];
         nuint o = 0; NativeDetail detail = default; int code;
         fixed (double* f_kernel = kernel)
-        code = Native.NGaussianKernel(sigma, ToSize(order), truncate, P(f_kernel, dummy), (nuint)kernel.Length, &o, &detail);
+            code = Native.NGaussianKernel(sigma, ToSize(order), truncate, P(f_kernel, dummy), (nuint)kernel.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -393,7 +393,7 @@ public static unsafe partial class Conv
         byte* dummy = stackalloc byte[16];
         nuint o = 0; NativeDetail detail = default; int code;
         fixed (float* f_kernel = kernel)
-        code = Native.NGaussianKernelF32(sigma, ToSize(order), truncate, P(f_kernel, dummy), (nuint)kernel.Length, &o, &detail);
+            code = Native.NGaussianKernelF32(sigma, ToSize(order), truncate, P(f_kernel, dummy), (nuint)kernel.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -405,7 +405,7 @@ public static unsafe partial class Conv
         fixed (double* f_x = x)
         fixed (double* f_kernel = kernel)
         fixed (double* f_output = output)
-        code = Native.NGaussianFilter1d(P(f_x, dummy), (nuint)x.Length, sigma, ToSize(order), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NGaussianFilter1d(P(f_x, dummy), (nuint)x.Length, sigma, ToSize(order), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -417,7 +417,7 @@ public static unsafe partial class Conv
         fixed (float* f_x = x)
         fixed (float* f_kernel = kernel)
         fixed (float* f_output = output)
-        code = Native.NGaussianFilter1dF32(P(f_x, dummy), (nuint)x.Length, sigma, ToSize(order), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NGaussianFilter1dF32(P(f_x, dummy), (nuint)x.Length, sigma, ToSize(order), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -431,7 +431,7 @@ public static unsafe partial class Conv
         fixed (double* f_kernel = kernel)
         fixed (double* f_output = output)
         fixed (double* f_out_std = out_std)
-        code = Native.NGaussianFilter1dU(P(f_x, dummy), (nuint)x.Length, sigma, ToSize(order), truncate, edge, cval, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_kernel, dummy), (nuint)kernel.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
+            code = Native.NGaussianFilter1dU(P(f_x, dummy), (nuint)x.Length, sigma, ToSize(order), truncate, edge, cval, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_kernel, dummy), (nuint)kernel.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -445,7 +445,7 @@ public static unsafe partial class Conv
         fixed (float* f_kernel = kernel)
         fixed (float* f_output = output)
         fixed (float* f_out_std = out_std)
-        code = Native.NGaussianFilter1dUF32(P(f_x, dummy), (nuint)x.Length, sigma, ToSize(order), truncate, edge, cval, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_kernel, dummy), (nuint)kernel.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
+            code = Native.NGaussianFilter1dUF32(P(f_x, dummy), (nuint)x.Length, sigma, ToSize(order), truncate, edge, cval, P(f_std_dev, dummy), (nuint)std_dev.Length, P(f_kernel, dummy), (nuint)kernel.Length, P(f_output, dummy), (nuint)output.Length, P(f_out_std, dummy), (nuint)out_std.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -464,7 +464,7 @@ public static unsafe partial class Conv
         fixed (double* f_kernel = kernel)
         fixed (double* f_work = work)
         fixed (double* f_output = output)
-        code = Native.NGaussianFilter2d(P(f_x, dummy), (nuint)x.Length, P(f_shape, dummy), P(f_sigma, dummy), P(f_order, dummy), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_work, dummy), (nuint)work.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NGaussianFilter2d(P(f_x, dummy), (nuint)x.Length, P(f_shape, dummy), P(f_sigma, dummy), P(f_order, dummy), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_work, dummy), (nuint)work.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -483,7 +483,7 @@ public static unsafe partial class Conv
         fixed (float* f_kernel = kernel)
         fixed (float* f_work = work)
         fixed (float* f_output = output)
-        code = Native.NGaussianFilter2dF32(P(f_x, dummy), (nuint)x.Length, P(f_shape, dummy), P(f_sigma, dummy), P(f_order, dummy), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_work, dummy), (nuint)work.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NGaussianFilter2dF32(P(f_x, dummy), (nuint)x.Length, P(f_shape, dummy), P(f_sigma, dummy), P(f_order, dummy), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_work, dummy), (nuint)work.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -502,7 +502,7 @@ public static unsafe partial class Conv
         fixed (double* f_kernel = kernel)
         fixed (double* f_work = work)
         fixed (double* f_output = output)
-        code = Native.NGaussianFilter3d(P(f_x, dummy), (nuint)x.Length, P(f_shape, dummy), P(f_sigma, dummy), P(f_order, dummy), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_work, dummy), (nuint)work.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NGaussianFilter3d(P(f_x, dummy), (nuint)x.Length, P(f_shape, dummy), P(f_sigma, dummy), P(f_order, dummy), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_work, dummy), (nuint)work.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 
@@ -521,7 +521,7 @@ public static unsafe partial class Conv
         fixed (float* f_kernel = kernel)
         fixed (float* f_work = work)
         fixed (float* f_output = output)
-        code = Native.NGaussianFilter3dF32(P(f_x, dummy), (nuint)x.Length, P(f_shape, dummy), P(f_sigma, dummy), P(f_order, dummy), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_work, dummy), (nuint)work.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
+            code = Native.NGaussianFilter3dF32(P(f_x, dummy), (nuint)x.Length, P(f_shape, dummy), P(f_sigma, dummy), P(f_order, dummy), truncate, edge, cval, P(f_kernel, dummy), (nuint)kernel.Length, P(f_work, dummy), (nuint)work.Length, P(f_output, dummy), (nuint)output.Length, &o, &detail);
         return Finish(code, in detail, o);
     }
 }
