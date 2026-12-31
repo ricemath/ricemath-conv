@@ -1,0 +1,1 @@
+- Added `tools/check_language_functions.py`, which compares the functions of each language folder with the C header and the header with the compiled C library; added `docs/language-coverage.md` and the list `tools/language_gaps.txt` of functions that a language does not have yet. The gate runs the tool with `--self-test`, with no argument, and with `--exports`.
