@@ -49,7 +49,9 @@ integers!(i32, u32, i64, u64);
 
 impl sealed::Sealed for Fraction {}
 impl ExactNumber for Fraction {
-    fn to_fraction(self) -> Option<Fraction> { Some(self) }
+    fn to_fraction(self) -> Option<Fraction> {
+        Some(self)
+    }
 }
 
 impl sealed::Sealed for (i64, i64) {}
@@ -61,7 +63,10 @@ impl ExactNumber for (i64, i64) {
 
 /// The error of an input that is not an exact number for `f64`.
 pub(crate) fn refused(input: &'static str) -> Error {
-    invalid(input, "must be an integer that `f64` holds, or a ratio with a denominator other than 0")
+    invalid(
+        input,
+        "must be an integer that `f64` holds, or a ratio with a denominator other than 0",
+    )
 }
 
 pub(crate) fn real<T: ExactNumber>(x: T, input: &'static str) -> Result<f64, Error> {
@@ -81,49 +86,77 @@ pub(crate) fn nearest(x: Fraction) -> f64 {
 }
 
 pub(crate) fn exact(x: Option<Fraction>) -> Result<Fraction, Error> {
-    x.ok_or(Error::NoValue { reason: "an integer of the calculation does not fit in 128 bits; use the plain form" })
+    x.ok_or(Error::NoValue {
+        reason: "an integer of the calculation does not fit in 128 bits; use the plain form",
+    })
 }
 
-#[expect(clippy::cast_possible_truncation, reason = "this is the one rounding of a `_f32` form")]
-pub(crate) const fn rounded(x: f64) -> f32 { x as f32 }
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "this is the one rounding of a `_f32` form"
+)]
+pub(crate) const fn rounded(x: f64) -> f32 {
+    x as f32
+}
 
 pub(crate) fn single(x: f64) -> Result<f32, Error> {
     let y = rounded(x);
-    if y.is_finite() || !x.is_finite() { Ok(y) } else {
-        Err(Error::NoValue { reason: "the result is outside the range of `f32`" })
+    if y.is_finite() || !x.is_finite() {
+        Ok(y)
+    } else {
+        Err(Error::NoValue {
+            reason: "the result is outside the range of `f32`",
+        })
     }
 }
 
 type Parts<'a> = Result<(&'a mut [f64], &'a mut [f64]), Error>;
 fn part(work: &mut [f64], len: usize) -> Parts<'_> {
-    work.split_at_mut_checked(len).ok_or_else(|| invalid("work", "must have a place for each number of the lists"))
+    work.split_at_mut_checked(len)
+        .ok_or_else(|| invalid("work", "must have a place for each number of the lists"))
 }
 
 pub(crate) fn widen<'a>(from: &[f32], work: &'a mut [f64]) -> Parts<'a> {
     let (to, rest) = part(work, from.len())?;
-    for (y, x) in to.iter_mut().zip(from) { *y = f64::from(*x); }
+    for (y, x) in to.iter_mut().zip(from) {
+        *y = f64::from(*x);
+    }
     Ok((to, rest))
 }
 
-pub(crate) fn fill<'a, T: ExactNumber>(from: &[T], work: &'a mut [f64], input: &'static str) -> Parts<'a> {
+pub(crate) fn fill<'a, T: ExactNumber>(
+    from: &[T],
+    work: &'a mut [f64],
+    input: &'static str,
+) -> Parts<'a> {
     let (to, rest) = part(work, from.len())?;
-    for (y, x) in to.iter_mut().zip(from) { *y = real(*x, input)?; }
+    for (y, x) in to.iter_mut().zip(from) {
+        *y = real(*x, input)?;
+    }
     Ok((to, rest))
 }
 
 pub(crate) fn narrow(from: &[f64], to: &mut [f32]) -> Result<(), Error> {
-    for (y, x) in to.iter_mut().zip(from) { *y = single(*x)?; }
+    for (y, x) in to.iter_mut().zip(from) {
+        *y = single(*x)?;
+    }
     Ok(())
 }
 
 #[cfg(test)]
 pub(crate) fn agrees(exact: Result<Fraction, Error>, plain: f64) {
     let value = exact.map(nearest).unwrap();
-    assert!((value - plain).abs() <= plain.abs() * 1e-12, "exact {value}, plain {plain}");
+    assert!(
+        (value - plain).abs() <= plain.abs() * 1e-12,
+        "exact {value}, plain {plain}"
+    );
 }
 
 const _: () = {
-    let _ = ((widen, narrow, fill::<i64>, single), (whole::<i64>, exact, ratio::<i64>, nearest, real::<i64>));
+    let _ = (
+        (widen, narrow, fill::<i64>, single),
+        (whole::<i64>, exact, ratio::<i64>, nearest, real::<i64>),
+    );
 };
 
 #[cfg(test)]
@@ -150,13 +183,19 @@ mod tests {
     fn a_ratio_is_rounded_one_time() {
         for n in -40_i32..40 {
             for d in [1, 3, 7, 10, 49, 1000, 999_983, 2_147_483_647] {
-                assert_eq!(real((n.into(), d.into()), "x"), Ok(f64::from(n) / f64::from(d)));
+                assert_eq!(
+                    real((n.into(), d.into()), "x"),
+                    Ok(f64::from(n) / f64::from(d))
+                );
                 assert_eq!(real((d.into(), 3), "x"), Ok(f64::from(d) / 3.0));
             }
         }
         let tiny = Fraction::new(1, i128::MAX).map(nearest);
         assert_eq!(tiny, Some(f64::from_bits((1023 - 127) << 52)));
-        assert_eq!(nearest(Fraction::from_int((1 << 53) + 1)), 9_007_199_254_740_992.0);
+        assert_eq!(
+            nearest(Fraction::from_int((1 << 53) + 1)),
+            9_007_199_254_740_992.0
+        );
         let above = Fraction::new((((1 << 53) + 1) << 60) + 1, 1 << 60).map(nearest);
         assert_eq!(above, Some(9_007_199_254_740_994.0));
     }
