@@ -3,6 +3,7 @@
 //! output modes `full`, `same` and `valid`, circular convolution, and Wiener deconvolution with a
 //! given signal-to-noise ratio. The samples are `f32`, `f64`, `Complex<f32>` or `Complex<f64>`
 //! (the sealed trait [`Sample`]).
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! All public functions and [`OverlapSave`] are available at the crate root and through
 //! their modules. The following imports cover the complete function API:
@@ -54,6 +55,7 @@
 mod error;
 mod fft;
 mod float;
+mod number;
 mod sample;
 #[cfg(feature = "simd")]
 mod simd;
@@ -82,6 +84,7 @@ pub use complex::Complex;
 pub use error::Error;
 pub use float::Float;
 pub use mode::{Method, Mode};
+pub use number::{ExactNumber, Fraction};
 pub use sample::Sample;
 
 // Root-level re-exports of the complete function API.

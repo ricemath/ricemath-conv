@@ -1,0 +1,1 @@
+- Rust: added `ExactNumber` and the shared `Fraction` type for exact integer and ratio inputs, with explicit refusal when an integer cannot be represented by `f64`.
