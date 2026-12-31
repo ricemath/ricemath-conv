@@ -8,7 +8,8 @@ doc comments of src/. It fails, with file and line, on:
 
 - "plan row" or "plan rows";
 - a task name: CONV- and at least two more words in capitals with "-" between them;
-- "Row " or "task " before a word in capitals that starts with CONV-.
+- "Row " or "task " before a word in capitals that starts with CONV-;
+- registry availability claims in prose for NuGet, Maven Central, npm, CPAN, PyPI or crates.io.
 
 It does not read cobol/, code blocks, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/
 or docs/sources/. The key "row:" of a spec file is not read either: no page shows it.
@@ -32,6 +33,7 @@ PATTERNS = [
     (re.compile(r"plan rows?"), "the words 'plan row' are internal"),
     (re.compile(r"(?<![A-Za-z0-9_-])CONV(?:-[A-Z0-9]+){2,}"), "a task name is internal"),
     (re.compile(r"\b(?:Row|task) `?CONV-[A-Z0-9-]*"), "a task name is internal"),
+    (re.compile(r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b", re.IGNORECASE), "registry availability belongs in install instructions"),
 ]
 
 SPEC_CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):")
@@ -62,7 +64,7 @@ def check_text(name: str, lines: list[str], mode: str = "text") -> list[str]:
         if mode == "markdown" and FENCE.match(line):
             in_fence = not in_fence
             continue
-        if in_fence or not _is_checked_line(line, mode):
+        if in_fence or (mode == "markdown" and line.lstrip().startswith("|")) or not _is_checked_line(line, mode):
             continue
         findings.extend(f"{name}:{number}: {reason}: {line.strip()}"
                         for pattern, reason in PATTERNS if pattern.search(line))
@@ -128,6 +130,8 @@ def self_test() -> int:
         ("doc comment fails", ["//! plan row here"], "doc", True),
         ("citation field fails", ["  - note: from CONV-SMOOTHING-FILTERS-RS"], "citations", True),
         ("row key passes", ["row: CONV-RESAMPLING-RS"], "citations", False),
+        ("NuGet availability sentence fails", ["The package is not on NuGet yet."], "markdown", True),
+        ("install fallback passes", ["If the registry does not have this version, build it from the source."], "markdown", False),
     ]
     failures: list[str] = []
     for label, lines, mode, want in cases:

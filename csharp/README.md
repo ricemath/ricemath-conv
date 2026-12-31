@@ -9,6 +9,10 @@ No third-party package is needed. Use a 64-bit runtime.
 
 ## Install
 
+```sh
+dotnet add package RiceMath.Conv
+```
+
 If the registry does not have this version, build it from the source:
 
 ```sh
