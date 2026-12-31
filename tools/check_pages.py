@@ -143,8 +143,13 @@ def sections(text: str) -> dict[str, list[tuple[str, str]]]:
 def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]]) -> list[str]:
     """Return page faults; technical notes are exempt only as a final section."""
     faults = []
+    strict = path.as_posix().endswith(STRICT_PAGES)
     marked = "<!-- user-page -->" in text.splitlines()
-    if path.name not in {"functions.md", "under-construction.md"} and not marked:
+    if strict and not marked:
+        faults.append("missing user-page marker")
+    if strict and FOOTER not in text:
+        faults.append("missing footer")
+    if path.name not in {"functions.md", "under-construction.md"} and not marked and not strict:
         return faults
     if LANGUAGES not in text.splitlines():
         faults.append("missing Languages line")
@@ -168,7 +173,6 @@ def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]
     # also has no function text is a fault (the self-test covers that case).
     if path.as_posix().endswith(PACKAGE_PAGES) and not sections(text):
         faults.append("page of a package has no function text and no in-preparation line")
-    strict = path.as_posix().endswith(STRICT_PAGES)
     return faults + check_functions(text, canonical, strict=strict)
 
 
@@ -264,6 +268,15 @@ def self_test() -> None:
         *((page + "\n" + word, "banned text") for word in BANNED),
     ):
         assert any(fault in item for item in check_page(path, broken, canonical)), fault
+    strict_path = Path("csharp/README.md")
+    assert any(
+        "missing user-page marker" in item
+        for item in check_page(strict_path, page.replace("<!-- user-page -->", ""), canonical)
+    )
+    assert any(
+        "missing footer" in item
+        for item in check_page(strict_path, page.replace("Copyright", "Copywrong"), canonical)
+    )
     assert not check_page(path, page.replace(section, "Not in this language: fft_len\n"), canonical)
     assert not check_page(path, page.replace("fft_len", "FftLen"), canonical)
     assert not check_page(path, page.replace("fft_len", "NewFftLen"), canonical)
