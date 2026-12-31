@@ -1,0 +1,1 @@
+- Retain the four required lint exceptions for float narrowing, the fixed nine-argument volume API, and AVX2/NEON intrinsics; reject empty or deferred Rust exception reasons in the lint checker.
