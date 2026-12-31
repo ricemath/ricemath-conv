@@ -1,3 +1,4 @@
 # CONV-NUMBER-FORMS-INDEX notes
 - Plan: run number-forms tool check/write/join, add tests/number_forms.rs, README/functions.md section, focused tests only.
 - Not running whole gate (refused/too slow).
+- wrote tests/number_forms.rs, gate step --complete, joined tsv
