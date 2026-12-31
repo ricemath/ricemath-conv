@@ -47,7 +47,9 @@ fn page_text() -> Option<String> {
 
 /// Reads this test file, the place where the copied example code must be found.
 fn this_source() -> String {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("worked_examples.rs");
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join("worked_examples.rs");
     fs::read_to_string(path).unwrap_or_default()
 }
 
@@ -67,10 +69,19 @@ fn faults(text: &str, source: &str, run: &[fn() -> String]) -> Vec<String> {
         let copy: String = example
             .rust
             .lines()
-            .map(|line| if line.is_empty() { "\n".to_string() } else { format!("    {line}\n") })
+            .map(|line| {
+                if line.is_empty() {
+                    "\n".to_string()
+                } else {
+                    format!("    {line}\n")
+                }
+            })
             .collect();
         if !source.contains(&copy) {
-            out.push(format!("example {} code is not in tests/worked_examples.rs", index + 1));
+            out.push(format!(
+                "example {} code is not in tests/worked_examples.rs",
+                index + 1
+            ));
         }
         let got = printed();
         if got != example.result {
@@ -84,7 +95,12 @@ fn faults(text: &str, source: &str, run: &[fn() -> String]) -> Vec<String> {
     out
 }
 
-const RUN: [fn() -> String; 4] = [example_1::run, example_2::run, example_3::run, example_4::run];
+const RUN: [fn() -> String; 4] = [
+    example_1::run,
+    example_2::run,
+    example_3::run,
+    example_4::run,
+];
 
 #[test]
 fn worked_examples_print_the_results_of_the_page() {
@@ -101,7 +117,7 @@ fn a_wrong_number_in_an_example_fails_the_check() {
         return;
     };
     let wrong = text.replacen("```text\n", "```text\n9 ", 1);
-    assert!(!faults(&wrong, &this_source(), &RUN).is_empty());
+    assert!(faults(&wrong, &this_source(), &RUN).into_iter().next().is_some());
 }
 
 /// Runs one example program and returns its printed text.
@@ -131,6 +147,7 @@ mod example_1 {
     }
 }
 
+#[rustfmt::skip] // Must stay byte-equal to the page block of the second example.
 mod example_2 {
     use super::PRINTED;
     use ricemath_conv::{Mode, correlate, output_len};
@@ -142,11 +159,15 @@ mod example_2 {
         let mut out = [0.0_f64; 10];
         let written = correlate(&echo, &pulse, Mode::Full, &mut out)?;
         assert_eq!(written, n);
-        let (peak, value) = out[..n]
-            .iter()
-            .copied()
-            .enumerate()
-            .fold((0, f64::MIN), |best, (i, v)| if v > best.1 { (i, v) } else { best });
+        let (peak, value) =
+            out[..n]
+                .iter()
+                .copied()
+                .enumerate()
+                .fold(
+                    (0, f64::MIN),
+                    |best, (i, v)| if v > best.1 { (i, v) } else { best },
+                );
         println!("{peak} {value:?}");
         Ok(())
     }
