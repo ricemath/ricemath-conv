@@ -243,7 +243,10 @@ mod tests {
     fn indices_convert_exactly() {
         assert!(same(index_f64(0), 0.0));
         assert!(same(index_f64(12_345), 12_345.0));
+        assert!(same(index_f64(u32::MAX as usize), 4_294_967_295.0));
+        #[cfg(target_pointer_width = "64")]
         assert!(same(index_f64(1 << 40), 1_099_511_627_776.0));
+        #[cfg(target_pointer_width = "64")]
         assert!(same(index_f64((1 << 52) + 3), 4_503_599_627_370_499.0));
     }
 }
