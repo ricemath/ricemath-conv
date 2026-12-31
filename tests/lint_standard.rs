@@ -59,6 +59,12 @@ source = '''#[cfg_attr(test, expect(dead_code, unused_imports, reason = "because
 faults = []
 assert checker['rust_exceptions'](source, 'src/probe.rs', faults) == 2
 assert not faults, faults
+for reason in ['"the public signature has nine arguments"', '"a literal \\\\t is data"',
+               '"the intrinsic \\"load\\" requires unsafe"']:
+    source = f'#[expect(dead_code, reason = {reason})]\nfn probe() {{}}\n'
+    faults = []
+    assert checker['rust_exceptions'](source, 'src/probe.rs', faults) == 1
+    assert not faults, faults
 "#,
         ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

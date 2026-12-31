@@ -250,7 +250,9 @@ def rust_exceptions(text: str, name: str, faults: list[str]) -> int:
                 or re.fullmatch(r"(?:\s|\\[tnr])*", reason[1])
                 or reason[1].strip().rstrip(".").casefold() == "clear later"
             ):
-                faults.append(f"check_lints: {name}: expect attribute needs a concrete reason string")
+                faults.append(
+                    f"check_lints: {name}: expect attribute needs a concrete reason string"
+                )
             lints = re.split(r"\breason\s*=", body)[0]
             count += len([lint for lint in lints.split(",") if lint.strip()])
     return count
