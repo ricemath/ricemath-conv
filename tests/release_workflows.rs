@@ -189,7 +189,10 @@ fn invalid_workflow_yaml_fails_and_names_the_file() {
     let _ = fs::remove_dir_all(&work);
     assert!(!output.status.success(), "invalid YAML must fail the check");
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("broken.yml"), "diagnostic did not name file: {stdout}");
+    assert!(
+        stdout.contains("broken.yml"),
+        "diagnostic did not name file: {stdout}"
+    );
 }
 
 #[test]
