@@ -30,7 +30,10 @@ fn shared_library() -> Result<PathBuf, String> {
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let configured = std::env::var_os("CARGO_TARGET_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|| manifest.join("target"));
+        .unwrap_or_else(|| target.clone());
+    let workspace = manifest
+        .parent()
+        .ok_or_else(|| "workspace folder not found".to_string())?;
     let profile_name = profile
         .file_name()
         .ok_or_else(|| "profile folder has no name".to_string())?;
@@ -43,13 +46,13 @@ fn shared_library() -> Result<PathBuf, String> {
             .join(target_name)
             .join(profile_name)
             .join(SHORT_NAME),
-        manifest.join("target").join(profile_name).join(SHORT_NAME),
-        manifest
+        workspace.join("target").join(profile_name).join(SHORT_NAME),
+        workspace
             .join("target")
             .join(target_name)
             .join(profile_name)
             .join(SHORT_NAME),
-        manifest.join("release").join(SHORT_NAME),
+        workspace.join("release").join(SHORT_NAME),
     ];
     if let Some(lib) = candidates.iter().find(|path| path.is_file()) {
         return Ok(lib.to_path_buf());
