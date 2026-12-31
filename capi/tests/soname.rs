@@ -4,6 +4,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::io::Write;
 
 const SHORT_NAME: &str = "libricemath_conv_capi.so";
 
@@ -21,7 +22,7 @@ fn profile_dir() -> Result<PathBuf, String> {
 }
 
 /// Finds the shared library in Cargo's target folders.
-fn shared_library() -> Result<PathBuf, String> {
+fn shared_library() -> Result<Option<PathBuf>, String> {
     let profile = profile_dir()?;
     let target = profile
         .parent()
@@ -29,8 +30,7 @@ fn shared_library() -> Result<PathBuf, String> {
         .ok_or_else(|| "target folder not found".to_string())?;
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let configured = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| target.clone());
+        .map_or_else(|| target.clone(), PathBuf::from);
     let workspace = manifest
         .parent()
         .ok_or_else(|| "workspace folder not found".to_string())?;
@@ -55,12 +55,15 @@ fn shared_library() -> Result<PathBuf, String> {
         workspace.join("release").join(SHORT_NAME),
     ];
     if let Some(lib) = candidates.iter().find(|path| path.is_file()) {
-        return Ok(lib.to_path_buf());
+        return Ok(Some(lib.clone()));
     }
     let emulated_target = target_name.to_string_lossy().contains('-');
     if cfg!(target_env = "musl") || emulated_target {
-        println!("shared library unavailable on musl or emulated target; SONAME checks skipped");
-        return Err("shared library unavailable; skip SONAME checks".to_string());
+        let _ = writeln!(
+            std::io::stderr().lock(),
+            "shared library unavailable on musl or emulated target; SONAME checks skipped"
+        );
+        return Ok(None);
     }
     Err(format!(
         "shared library missing in configured target, target/, and release/ (profile {})",
@@ -69,11 +72,7 @@ fn shared_library() -> Result<PathBuf, String> {
 }
 
 fn available_library() -> Result<Option<PathBuf>, String> {
-    match shared_library() {
-        Ok(path) => Ok(Some(path)),
-        Err(message) if message.starts_with("shared library unavailable;") => Ok(None),
-        Err(message) => Err(message),
-    }
+    shared_library()
 }
 
 /// The entries of one kind (`NEEDED` or `SONAME`) in the dynamic section of a file.
