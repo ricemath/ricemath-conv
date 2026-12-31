@@ -2,6 +2,10 @@
 
 The XLL adds native `CONV` functions to Excel.
 
+| Function | Arguments | C function |
+|---|---|---|
+| `CONV.VERSION` | None; `=CONV.VERSION()` returns the linked library version as text. | `rm_conv_version` |
+
 ## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
