@@ -1,0 +1,1 @@
+- Add the C# user page footer and require strict pages to keep their footer marker.
