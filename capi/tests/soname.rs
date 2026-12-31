@@ -41,17 +41,17 @@ fn shared_library() -> Result<PathBuf, String> {
         .file_name()
         .ok_or_else(|| "target folder has no name".to_string())?;
     let candidates = [
-        configured.join(profile_name).join(SHORT_NAME),
         configured
             .join(target_name)
             .join(profile_name)
             .join(SHORT_NAME),
-        workspace.join("target").join(profile_name).join(SHORT_NAME),
+        configured.join(profile_name).join(SHORT_NAME),
         workspace
             .join("target")
             .join(target_name)
             .join(profile_name)
             .join(SHORT_NAME),
+        workspace.join("target").join(profile_name).join(SHORT_NAME),
         workspace.join("release").join(SHORT_NAME),
     ];
     if let Some(lib) = candidates.iter().find(|path| path.is_file()) {
