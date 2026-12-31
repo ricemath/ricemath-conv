@@ -41,10 +41,7 @@ fn shared_library() -> Result<PathBuf, String> {
             .join(target_name)
             .join(profile_name)
             .join(SHORT_NAME),
-        manifest
-            .join("target")
-            .join(profile_name)
-            .join(SHORT_NAME),
+        manifest.join("target").join(profile_name).join(SHORT_NAME),
         manifest
             .join("target")
             .join(target_name)
