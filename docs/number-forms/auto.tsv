@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+convolve_auto	-	-	-	-	-			no real number
+correlate_auto	-	-	-	-	-			no real number
+convolve_batch	-	-	-	-	-			no real number
+correlate_batch	-	-	-	-	-			no real number
+convolve_axis	-	-	-	-	-			no real number
+correlate_axis	-	-	-	-	-			no real number

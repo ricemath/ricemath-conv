@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+upfirdn_len	-	-	-	-	-			no real number
+upfirdn	yes	native	yes	rounded	yes		?	
+resample_poly_len	-	-	-	-	-			no real number
+kaiser_filter_len	-	-	-	-	-			no real number
+kaiser_lowpass	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+resample_poly	yes	native	yes	rounded	yes		?	
+resample_poly_kaiser	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+resample_fourier	yes	native	yes	rounded	yes		?	

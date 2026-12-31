@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+baseline_two_ranges	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+baseline_polynomial	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+baseline_asls_work_len	-	-	-	-	-			no real number
+baseline_asls	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+baseline_blank	yes	native	yes	rounded	yes		?	

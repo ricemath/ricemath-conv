@@ -721,3 +721,8 @@ pub fn resample_fourier_u<T: Float>(
     }
     Ok(m)
 }
+
+#[rustfmt::skip]
+#[path = "generated/resample.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+savgol_coeffs_work_len	-	-	-	-	-			no real number
+savgol_filter_work_len	-	-	-	-	-			no real number
+savgol_coeffs	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+savgol_filter	yes	native	yes	rounded	yes		?	
+gaussian_kernel_len	yes	native	-	rounded	yes		2.0_f64, 4.0	uncertain: the result is not a real number
+gaussian_kernel	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+gaussian_filter_1d	yes	native	yes	rounded	yes		?	
+gaussian_filter_2d	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+gaussian_filter_3d	yes	native	-	rounded	yes		?	uncertain: the result is not a real number

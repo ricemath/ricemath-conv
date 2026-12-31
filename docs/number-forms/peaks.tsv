@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+find_peaks_work_len	-	-	-	-	-			no real number
+find_peaks	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+peak_area	yes	native	yes	rounded	yes		?	
+peak_area_baseline	yes	native	yes	rounded	yes		?	
+peak_resolution	yes	native	yes	-	-			?
+noise_std	yes	native	-	rounded	yes		&[1.0_f64, 3.0]	?
+peak_snr	yes	native	yes	rounded	yes		?	

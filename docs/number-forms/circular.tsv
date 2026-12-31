@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+circular_convolve	-	-	yes	-	-			no real number
+circular_correlate	-	-	yes	-	-			no real number
+circular_convolve_2d	-	-	-	-	-			no real number
+circular_correlate_2d	-	-	-	-	-			no real number

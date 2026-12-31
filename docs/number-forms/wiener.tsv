@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+wiener_deconvolve	-	-	yes	-	-			no real number
+wiener_deconvolve_nsr	-	-	yes	-	-			no real number
+tikhonov_gcv	-	-	yes	-	-			no real number
+richardson_lucy	-	-	-	-	-			no real number
