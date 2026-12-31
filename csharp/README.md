@@ -27,11 +27,8 @@ dotnet add <your project>.csproj reference csharp/src/RiceMath.Conv.csproj
 export RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so"
 ```
 
-`csharp/pack.sh` builds the package `RiceMath.Conv` into `target/csharp/pkg`, checks it, and replays the reference test data against it. Once the package is on NuGet, this command installs it. The package holds the native C library for each <<cut 40 chars by kit>>
+`csharp/pack.sh` builds the package `RiceMath.Conv` into `target/csharp/pkg`, checks it, and replays the reference test data against it. The package holds the native C library for each <<cut 40 chars by kit>>
 
-```sh
-dotnet add package RiceMath.Conv
-```
 
 The package has no package dependency. It carries `runtimes/<rid>/native/` for these platforms:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built
