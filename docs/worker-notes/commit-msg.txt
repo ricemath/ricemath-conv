@@ -1,7 +1,0 @@
-CONV-TESTS-RUN-ON-WINDOWS-ALPINE-AND-EMULATED-SYSTEMS: native job runs the full C package test
-
-The native job's "Test the C library package" step had its command on the
-run: line, so the full-run check in tests/release_ci_capi_tests.rs found no
-full run in that job. The command now sits in a run: | block.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
