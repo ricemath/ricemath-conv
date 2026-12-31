@@ -895,8 +895,9 @@ python3 -I tools/check_language_functions.py --exports target/release/libricemat
 
 step "assistant descriptions: an entry and a true example for each function, and a word search that finds them"
 export RICEMATH_CONV_LIB="$PWD/target/release/libricemath_conv_capi.so"
-PYTHONPATH=python python3 -I tools/check_assistant.py pyrmathconv --self-test
-PYTHONPATH=python python3 -I tools/check_assistant.py pyrmathconv
+# These checks import the checkout package through PYTHONPATH; isolated mode ignores it.
+PYTHONPATH=python python3 tools/check_assistant.py pyrmathconv --self-test
+PYTHONPATH=python python3 tools/check_assistant.py pyrmathconv
 
 step "lint of the languages other than Rust and Python (tools/lint.sh)"
 sh tools/lint.sh --all

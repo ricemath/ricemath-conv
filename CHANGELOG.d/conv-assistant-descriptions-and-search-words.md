@@ -1,1 +1,2 @@
 - Added `docs/assistant/` (function descriptions and test questions for assistants), `tools/check_assistant.py` and a gate step; the Python wheel holds `pyrmathconv/assistant.json`.
+- Fixed the assistant gate checks to honor the checkout package path, with a regression test that runs both gate commands.
