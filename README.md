@@ -117,6 +117,8 @@ More help for each task is in these guides:
 
 See the [guide index](https://github.com/ricemath/ricemath-conv/blob/main/docs/guide/index.md) for a "Which function do I need?" map.
 
+Worked examples from daily work, with units and results: [Worked examples](https://github.com/ricemath/ricemath-conv/blob/main/docs/pages/examples.md).
+
 ## Functions
 
 All functions are in [the crate](https://github.com/ricemath/ricemath-conv/blob/main/src/lib.rs). Most are also at the crate root.

@@ -1,0 +1,1 @@
+- Added the page `docs/pages/examples.md` with four worked examples (units, code, printed result and its meaning); `tests/worked_examples.rs` runs the Rust code of each example and compares its output with the page. The README links to the page.
