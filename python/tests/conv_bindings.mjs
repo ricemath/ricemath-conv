@@ -2,10 +2,35 @@
 // Node runs the Python API checks without adding a Python test dependency.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
+
+test(
+  "assistant_gate: Given the checkout package, when the gate checks run, then both modes import it",
+  { timeout: 60000 },
+  () => {
+    const gate = readFileSync(`${root}tools/gate.sh`, "utf8");
+    const section = gate.split('\nstep "assistant descriptions:')[1];
+    assert.ok(section, "the gate has an assistant descriptions step");
+    const commands = section
+      .slice(section.indexOf("\n") + 1)
+      .split("\nstep ")[0];
+    const result = spawnSync("bash", ["-euc", commands], {
+      cwd: root,
+      env: process.env,
+      encoding: "utf8",
+      timeout: 55000,
+      maxBuffer: 1024 * 1024,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal((result.stdout.match(/assistant: good,/g) || []).length, 2);
+  },
+);
+
 const prelude = String.raw`
 import array, csv, inspect, math, random, re, statistics, struct
 from pathlib import Path

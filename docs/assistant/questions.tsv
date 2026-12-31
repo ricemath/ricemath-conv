@@ -1,0 +1,35 @@
+How do I blur a picture with a bell curve?	gaussian_filter_2d
+Which peaks are in my spectrum?	find_peaks
+How do I find the area under a peak?	peak_area
+How do I remove a sloping background from a curve?	baseline_two_ranges
+How do I take away a blank measurement from my data?	baseline_blank
+How do I smooth noisy data and keep the peak heights?	savgol_filter
+How do I change the sample rate of a signal from 44100 to 48000?	resample_poly_kaiser
+How big must the output buffer be for a filter?	output_len
+How do I deblur a record when I know the blur and the noise?	wiener_deconvolve
+How do I sharpen a blurred image with only positive values?	richardson_lucy
+How do I choose the regularization strength automatically?	tikhonov_lcurve
+What is the signal to noise ratio of my peak?	peak_snr
+How well are two chromatography peaks separated?	peak_resolution
+How do I estimate the noise level of a flat stretch of data?	noise_std
+How do I filter a volume of 3d measurements?	convolve_3d
+How do I filter a long record quickly with a fast transform?	fftconvolve
+How do I slide a template over a long signal to find a match?	fftcorrelate
+How do I filter a signal whose end wraps around to its start?	circular_convolve
+How do I make Gaussian smoothing weights?	gaussian_kernel
+How do I get the weights of a savitzky golay window?	savgol_coeffs
+How do I subtract an asymmetric least squares baseline?	baseline_asls
+Which method is cheaper for my sizes, direct or fft?	choose_method
+How do I upsample then filter then downsample in one step?	upfirdn
+How do I resample a periodic signal to more points?	resample_fourier
+How do I filter each row of a grid separately?	convolve_axis
+How many operations will a filter method need?	method_cost
+How do I fit a polynomial background under peaks?	baseline_polynomial
+How do I measure a peak area above the line between its limits?	peak_area_baseline
+How do I filter a stream in blocks with a fast transform?	overlap_save
+How do I compare a pattern with every shift of a record?	correlate
+How do I let the library choose a filter method for me?	convolve_auto
+How do I score a smoothing strength for undoing a blur?	tikhonov_gcv
+How do I design an anti alias filter for resampling?	kaiser_lowpass
+How many taps does a Gaussian window have?	gaussian_kernel_len
+How long is my output after changing the sample rate?	resample_poly_len
