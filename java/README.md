@@ -9,21 +9,7 @@ No JNI or third-party Java package is needed. Use a 64-bit Java runtime and a ma
 
 ## Install
 
-The package is not on Maven Central yet.
-
-Until then, build it from the source. Build the jar for this platform from a checkout:
-
-```sh
-cargo build --release -p ricemath-conv-capi
-mkdir -p target/java/classes target/java/jar/native/linux-x86_64
-cp target/release/libricemath_conv_capi.so target/java/jar/native/linux-x86_64/
-javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/conv/*.java
-jar --create --file target/java/ricemath-conv.jar -C target/java/classes . -C target/java/jar .
-```
-
-Put `target/java/ricemath-conv.jar` on your class path. To use a library file that you built elsewhere, set the system property `ricemath.conv.lib` (for example `-Dricemath.conv.lib=$PWD/target/release/libricemath_conv_capi.so`).
-
-When the package is on Maven Central, this command installs it. The jar holds the native library for each platform. Add one dependency:
+Maven:
 
 ```xml
 <dependency>
@@ -33,9 +19,23 @@ When the package is on Maven Central, this command installs it. The jar holds th
 </dependency>
 ```
 
+Gradle:
+
 ```groovy
 implementation 'com.ricemath:ricemath-conv:0.1.2'
 ```
+
+If the registry does not have this version, build it from the source:
+
+```sh
+cargo build --release -p ricemath-conv-capi
+mkdir -p target/java/classes target/java/jar/native/linux-x86_64
+cp target/release/libricemath_conv_capi.so target/java/jar/native/linux-x86_64/
+javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/conv/*.java
+jar --create --file target/java/ricemath-conv.jar -C target/java/classes . -C target/java/jar .
+```
+
+Put `target/java/ricemath-conv.jar` on your class path. To use a library file that you built elsewhere, set the system property `ricemath.conv.lib` (for example `-Dricemath.conv.lib=$PWD/target/release/libricemath_conv_capi.so`). The jar holds the native library for each platform.
 
 Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`, `macos-x86_64`,
 `macos-aarch64`, `windows-x86_64`. Run Java with `--enable-native-access=ALL-UNNAMED`.
