@@ -5,6 +5,37 @@ use std::process::Command;
 mod tool_present;
 
 #[test]
+fn given_empty_reason_when_counting_exceptions_then_reason_is_rejected() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    let output = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r#"
+import runpy
+
+checker = runpy.run_path('tools/lint/check_lints.py')
+for reason in ['""', '"   "', '"\\t\\n"', 'r""', '"clear later"']:
+    source = f'#[expect(dead_code, reason = {reason})]\nfn probe() {{}}\n'
+    faults = []
+    assert checker['rust_exceptions'](source, 'src/probe.rs', faults) == 1
+    assert faults, reason
+"#,
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("Python standard library is required by the project gate");
+    assert!(
+        output.status.success(),
+        "empty reason was accepted: {}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn given_reason_strings_when_counting_exceptions_then_only_lint_names_count() {
     if !tool_present::tool_present("python3", "--version") {
         return;
