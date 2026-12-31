@@ -241,7 +241,11 @@ try:
     env["PATH"] = bindir
     env["CARGO_TARGET_DIR"] = os.path.join(ROOT, "target", "package-test")
     env.setdefault("HOME", os.path.expanduser("~"))
-    run = subprocess.run(["cargo", "test", "--offline"], cwd=folders[0], env=env,
+    # Offline, the packed crate cannot find its core dependency in the registry: point it at the
+    # checkout's local copy (the same path as the [patch] of Cargo.toml).
+    core = os.path.join(ROOT, "vendor", "generated", "num-core")
+    patch = 'patch.crates-io.ricemath-core.path="' + core + '"'
+    run = subprocess.run(["cargo", "test", "--offline", "--config", patch], cwd=folders[0], env=env,
                          capture_output=True, text=True, check=False)
     if run.returncode != 0:
         sys.stdout.write(run.stdout)
@@ -263,6 +267,9 @@ python3 -I tools/check_specs.py
 
 step "bibliography: every public function has its entry and method, or is in the gap list"
 python3 -I tools/bibliography.py --check
+
+step "Number forms: f64, f32, uncertain, ratio and integer"
+python3 -I tools/gen_number_forms.py --check
 
 step "third-party notices: NOTICE has the licence texts of the compiled crates (fails when old)"
 python3 -I tools/third_party_notices.py --check
