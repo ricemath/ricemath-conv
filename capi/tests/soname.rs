@@ -5,6 +5,7 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 
 const SHORT_NAME: &str = "libricemath_conv_capi.so";
 
@@ -21,7 +22,7 @@ fn profile_dir() -> Result<PathBuf, String> {
         .ok_or_else(|| "profile folder not found".to_string())
 }
 
-/// Finds the shared library in Cargo's target folders.
+/// Finds the shared library, building it when a native test run has not done so.
 fn shared_library() -> Result<Option<PathBuf>, String> {
     let profile = profile_dir()?;
     let target = profile
@@ -41,6 +42,8 @@ fn shared_library() -> Result<Option<PathBuf>, String> {
         .file_name()
         .ok_or_else(|| "target folder has no name".to_string())?;
     let candidates = [
+        profile.join(SHORT_NAME),
+        profile.join("deps").join(SHORT_NAME),
         configured.join(profile_name).join(SHORT_NAME),
         configured
             .join(target_name)
@@ -68,14 +71,41 @@ fn shared_library() -> Result<Option<PathBuf>, String> {
         );
         return Ok(None);
     }
-    Err(format!(
-        "shared library missing in configured target, target/, and release/ (profile {})",
-        target.display()
-    ))
+    // A focused cargo test need not build a cdylib. Build it only on the native
+    // target; a nested host build must never stand in for an emulated target.
+    let mut build = Command::new(env!("CARGO"));
+    build
+        .current_dir(workspace)
+        .env("CARGO_TARGET_DIR", &target)
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "-p",
+            "ricemath-conv-capi",
+            "--lib",
+        ]);
+    if profile_name == "release" {
+        build.arg("--release");
+    }
+    let status = build
+        .status()
+        .map_err(|e| format!("cargo build runs: {e}"))?;
+    if !status.success() {
+        return Err("cargo build of the shared library failed".to_string());
+    }
+    let lib = profile.join(SHORT_NAME);
+    if !lib.is_file() {
+        return Err(format!("missing {}", lib.display()));
+    }
+    Ok(Some(lib))
 }
 
 fn available_library() -> Result<Option<PathBuf>, String> {
-    shared_library()
+    static LIBRARY: OnceLock<Result<Option<PathBuf>, String>> = OnceLock::new();
+    LIBRARY.get_or_init(shared_library).clone()
 }
 
 /// The entries of one kind (`NEEDED` or `SONAME`) in the dynamic section of a file.
