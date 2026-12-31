@@ -4,7 +4,9 @@ Usage: PYTHONPATH=python check_assistant.py PACKAGE [--write | --self-test]
 PACKAGE is the Python package. --write puts the results of the examples and the copy into it.
 """
 
+import array
 import copy
+import dataclasses
 import importlib
 import inspect
 import json
@@ -60,6 +62,10 @@ def public(package: ModuleType) -> dict[str, Function]:
 
 def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
+    if isinstance(value, dict) and value.keys() == {"zeros"}:  # a buffer of that many zeros
+        return memoryview(array.array("d", [0.0] * value["zeros"]))
+    if isinstance(value, dict) and kind in (None, object):  # a peak of find_peaks
+        return importlib.import_module(sys.argv[1]).Peak(**value)
     if isinstance(value, dict) and isinstance(kind, type):
         return kind(**value)
     if isinstance(value, list) and typing.get_args(kind):
@@ -71,6 +77,8 @@ def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return {k: simple(v) for k, v in dataclasses.asdict(value).items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
