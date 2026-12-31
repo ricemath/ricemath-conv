@@ -140,15 +140,23 @@ def sections(text: str) -> dict[str, list[tuple[str, str]]]:
     return found
 
 
+def strict_page_faults(text: str) -> list[str]:
+    """Check the required ending of a strict language page."""
+    faults = []
+    if "<!-- user-page -->" not in text.splitlines():
+        faults.append("missing user-page marker")
+    if FOOTER not in text:
+        faults.append("missing footer")
+    return faults
+
+
 def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]]) -> list[str]:
     """Return page faults; technical notes are exempt only as a final section."""
     faults = []
     strict = path.as_posix().endswith(STRICT_PAGES)
+    if strict:
+        faults.extend(strict_page_faults(text))
     marked = "<!-- user-page -->" in text.splitlines()
-    if strict and not marked:
-        faults.append("missing user-page marker")
-    if strict and FOOTER not in text:
-        faults.append("missing footer")
     if path.name not in {"functions.md", "under-construction.md"} and not marked and not strict:
         return faults
     if LANGUAGES not in text.splitlines():
