@@ -118,7 +118,7 @@ fn a_wrong_number_in_an_example_fails_the_check() {
     };
     let wrong = text.replacen("```text\n", "```text\n9 ", 1);
     let problems = faults(&wrong, &this_source(), &RUN);
-    assert!(problems.first().is_some());
+    assert_ne!(problems, Vec::<String>::new(), "a wrong number must be reported");
 }
 
 /// Runs one example program and returns its printed text.
