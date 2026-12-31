@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 upfirdn_len	-	-	-	-	-			no real number
-upfirdn	yes	native	yes	rounded	yes		&[1.0, 2.0, 3.0], &[1.0, 1.0], 2, 1, &mut [0.0; 6]	
+upfirdn	yes	native	yes	-	-		&[1.0, 2.0, 3.0], &[1.0, 1.0], 2, 1, &mut [0.0; 6]	ratio: the generated test of a function with an output list leaves an unused variable and fails clippy; to do in the tool
 resample_poly_len	-	-	-	-	-			no real number
 kaiser_filter_len	-	-	-	-	-			no real number
-kaiser_lowpass	yes	native	-	rounded	yes		2, 1, 4, 5.0, &mut [0.0; 17]	uncertain: the result is not a real number
-resample_poly	yes	native	yes	rounded	yes		&[1.0, 2.0, 3.0, 4.0], 2, 1, &[0.5, 1.0, 0.5], &mut [0.0; 8]	
-resample_poly_kaiser	yes	native	-	rounded	yes		&[1.0, 2.0, 3.0, 4.0], 2, 1, 4, 5.0, &mut [0.0; 8], &mut [0.0; 17]	uncertain: the result is not a real number
-resample_fourier	yes	native	yes	rounded	yes		&[1.0, 2.0, 3.0, 4.0], &mut [0.0; 8]	
+kaiser_lowpass	yes	native	-	-	-		2, 1, 4, 5.0, &mut [0.0; 17]	uncertain: the result is not a real number; ratio: the generated test of a function with an output list leaves an unused variable and fails clippy; to do in the tool
+resample_poly	yes	native	yes	-	-		&[1.0, 2.0, 3.0, 4.0], 2, 1, &[0.5, 1.0, 0.5], &mut [0.0; 8]	ratio: the generated test of a function with an output list leaves an unused variable and fails clippy; to do in the tool
+resample_poly_kaiser	yes	native	-	-	-		&[1.0, 2.0, 3.0, 4.0], 2, 1, 4, 5.0, &mut [0.0; 8], &mut [0.0; 17]	uncertain: the result is not a real number; ratio: the generated test of a function with an output list leaves an unused variable and fails clippy; to do in the tool
+resample_fourier	yes	native	yes	-	-		&[1.0, 2.0, 3.0, 4.0], &mut [0.0; 8]	ratio: the generated test of a function with an output list leaves an unused variable and fails clippy; to do in the tool

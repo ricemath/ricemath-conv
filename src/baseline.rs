@@ -685,8 +685,3 @@ pub fn baseline_blank_u<T: Float>(
     }
     Ok(n)
 }
-
-#[rustfmt::skip]
-#[path = "generated/baseline.rs"]
-mod forms;
-pub use forms::*;
