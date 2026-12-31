@@ -71,7 +71,8 @@ def check_text(name: str, lines: list[str], mode: str = "text") -> list[str]:
         if mode == "markdown" and FENCE.match(line):
             in_fence = not in_fence
             continue
-        if in_fence or (mode == "markdown" and line.lstrip().startswith("|")) or not _is_checked_line(line, mode):
+        is_table_row = mode == "markdown" and line.lstrip().startswith("|")
+        if in_fence or is_table_row or not _is_checked_line(line, mode):
             continue
         findings.extend(f"{name}:{number}: {reason}: {line.strip()}"
                         for pattern, reason in PATTERNS if pattern.search(line))
@@ -137,7 +138,12 @@ def self_test() -> int:
         ("doc comment fails", ["//! plan row here"], "doc", True),
         ("citation field fails", ["  - note: from CONV-SMOOTHING-FILTERS-RS"], "citations", True),
         ("row key passes", ["row: CONV-RESAMPLING-RS"], "citations", False),
-        ("NuGet availability sentence fails", ["The package is not on NuGet yet."], "markdown", True),
+        (
+            "NuGet availability sentence fails",
+            ["The package is not on NuGet yet."],
+            "markdown",
+            True,
+        ),
         (
             "install fallback passes",
             ["If the registry does not have this version, build it from the source."],
