@@ -37,6 +37,7 @@ def problem(text: str) -> tuple[int, str] | None:
 
 def self_test() -> int:
     """Prove on texts in memory that a column 1 program line is refused."""
+    failures = []
     bad = (
         'jobs:\n  a:\n    steps:\n      - run: |\n          x=$(python3 -c "import os\n'
         'u=1\n          print(u)")\n'
@@ -44,22 +45,23 @@ def self_test() -> int:
     good = bad.replace("\nu=1\n", "\n          u=1\n")
     res = problem(bad)
     if res is None or res[0] < 5:
-        print(f"self-test: column 1 program line not refused at or after line 5: {res}")
-        return 1
+        failures.append(f"column 1 program line not refused at or after line 5: {res}")
     if problem(good) is not None:
-        print(f"self-test: indented form refused: {problem(good)}")
-        return 1
+        failures.append(f"indented form refused: {problem(good)}")
     if problem("on:\n  push:\njobs:\n  a:\n    runs-on: x\n") is not None:
-        print("self-test: key `on` refused")
-        return 1
+        failures.append("key `on` refused")
     if problem("name: x\n") is None:
-        print("self-test: file without jobs accepted")
-        return 1
+        failures.append("file without jobs accepted")
     if problem("jobs:\n  a:\n    steps:\n      - name: broken\n        if: true\n") is None:
-        print("self-test: step without run or uses accepted")
-        return 1
-    if problem("jobs:\n  a:\n    steps:\n      - run: echo ok\n        uses: owner/action@v1\n") is None:
-        print("self-test: step with run and uses accepted")
+        failures.append("step without run or uses accepted")
+    both = (
+        "jobs:\n  a:\n    steps:\n      - run: echo ok\n"
+        "        uses: owner/action@v1\n"
+    )
+    if problem(both) is None:
+        failures.append("step with run and uses accepted")
+    if failures:
+        print("self-test: " + "; ".join(failures))
         return 1
     print("self-test ok")
     return 0

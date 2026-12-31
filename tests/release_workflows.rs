@@ -174,6 +174,25 @@ fn an_undefined_lib_name_fails_and_is_named() {
 }
 
 #[test]
+fn invalid_workflow_yaml_fails_and_names_the_file() {
+    let Some(_dir) = workflows_dir() else { return };
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let work = std::env::temp_dir().join(format!("workflow-yaml-{}", std::process::id()));
+    fs::create_dir_all(&work).expect("make temporary workflow folder");
+    fs::write(work.join("broken.yml"), "jobs: [\n").expect("write invalid YAML");
+    let output = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/check_workflow_yaml.py"))
+        .arg(&work)
+        .output()
+        .expect("Python runs the workflow checker");
+    let _ = fs::remove_dir_all(&work);
+    assert!(!output.status.success(), "invalid YAML must fail the check");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("broken.yml"), "diagnostic did not name file: {stdout}");
+}
+
+#[test]
 fn a_job_with_cpanm_and_no_install_fails() {
     let text = "jobs:\n  t:\n    steps:\n      - run: cpanm Foo\n";
     assert_eq!(problems_of("x.yml", text).len(), 1);
