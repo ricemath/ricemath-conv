@@ -1,0 +1,1 @@
+- Rust: added `noise_std_ratio`, `peak_area_ratio`, `peak_area_baseline_ratio`, `peak_snr_ratio` and `gaussian_kernel_len_ratio` for integer and ratio inputs, written from `docs/number-forms/`.
