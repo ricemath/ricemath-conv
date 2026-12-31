@@ -25,7 +25,7 @@ Gradle:
 implementation 'com.ricemath:ricemath-conv:0.1.2'
 ```
 
-If the registry does not have this version, build it from the source. Build the jar for this platform from a checkout:
+If the registry does not have this version, build it from the source:
 
 ```sh
 cargo build --release -p ricemath-conv-capi

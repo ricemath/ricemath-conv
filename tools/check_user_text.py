@@ -33,7 +33,14 @@ PATTERNS = [
     (re.compile(r"plan rows?"), "the words 'plan row' are internal"),
     (re.compile(r"(?<![A-Za-z0-9_-])CONV(?:-[A-Z0-9]+){2,}"), "a task name is internal"),
     (re.compile(r"\b(?:Row|task) `?CONV-[A-Z0-9-]*"), "a task name is internal"),
-    (re.compile(r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b", re.IGNORECASE), "registry availability belongs in install instructions"),
+    (
+        re.compile(
+            r"\bnot\s+(?:yet\s+)?(?:on|in)\s+"
+            r"(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+            re.IGNORECASE,
+        ),
+        "registry availability belongs in install instructions",
+    ),
 ]
 
 SPEC_CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):")
@@ -131,9 +138,18 @@ def self_test() -> int:
         ("citation field fails", ["  - note: from CONV-SMOOTHING-FILTERS-RS"], "citations", True),
         ("row key passes", ["row: CONV-RESAMPLING-RS"], "citations", False),
         ("NuGet availability sentence fails", ["The package is not on NuGet yet."], "markdown", True),
-        ("install fallback passes", ["If the registry does not have this version, build it from the source."], "markdown", False),
+        (
+            "install fallback passes",
+            ["If the registry does not have this version, build it from the source."],
+            "markdown",
+            False,
+        ),
     ]
-    failures: list[str] = []
+    findings = check_text("csharp/README.md", ["The package is not on NuGet yet."], "markdown")
+    if not findings or not findings[0].startswith("csharp/README.md:1:"):
+        failures = ["NuGet finding does not name its page"]
+    else:
+        failures: list[str] = []
     for label, lines, mode, want in cases:
         got = check_text("t", lines, mode)
         if bool(got) != want:
