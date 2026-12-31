@@ -893,4 +893,7 @@ python3 -I tools/check_language_functions.py --self-test
 python3 -I tools/check_language_functions.py
 python3 -I tools/check_language_functions.py --exports target/release/libricemath_conv_capi.so
 
+step "lint of the languages other than Rust and Python (tools/lint.sh)"
+sh tools/lint.sh --all
+
 printf '\nGATE GREEN\n'
