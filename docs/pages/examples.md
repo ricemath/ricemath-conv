@@ -37,10 +37,10 @@ print(written, list(out[:written]))
 The program prints:
 
 ```text
-5 [2.75, 4.0, 5.75, 6.25, 4.5]
+5 [1.75, 4.25, 6.25, 5.5, 3.5]
 ```
 
-The spike of 9 V falls to 5.75 V, so a single bad reading has less effect on the trace.
+The spike of 9 V falls to 6.25 V, so a single bad reading has less effect on the trace.
 
 ## Find the position of a pulse in an echo
 
@@ -83,14 +83,14 @@ print(peak, out[peak])
 The program prints:
 
 ```text
-7 11.0
+4 11.0
 ```
 
-The largest value is at output position 7, so the pulse matches the record at that place.
+The largest value is at output position 4, so the pulse matches the echo best at that place.
 
 ## Filter a long record of 1000 samples
 
-A logger stores 1000 samples. A five-point average with weights of 0.2 filters the record. The overlap-add method and the direct sum give the same values. The largest difference is shown in scientific notation.
+A logger stores 1000 samples. A five-point average with weights of 0.2 filters the record. The overlap-add method and the direct sum give the same values. The largest difference is about 1e-15, so the two results agree to rounding error.
 
 ```rust
 use ricemath_conv::{Complex, Mode, convolve, oa_scratch_len, oaconvolve};
@@ -134,7 +134,7 @@ print(a, b, f"{worst:.1e}")
 The program prints:
 
 ```text
-1004 1004 0.0e+00
+1004 1004 1.3e-15
 ```
 
 Both methods give the same 1004 outputs, so the faster method can replace the direct sum for long records.

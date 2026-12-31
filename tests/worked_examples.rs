@@ -112,6 +112,7 @@ fn capture(program: fn() -> Result<(), ricemath_conv::Error>) -> String {
 }
 
 mod example_1 {
+    use super::PRINTED;
     use ricemath_conv::{Mode, convolve, output_len};
 
     fn main() -> Result<(), ricemath_conv::Error> {
@@ -125,12 +126,13 @@ mod example_1 {
         Ok(())
     }
 
-    pub fn run() -> String {
+    pub(super) fn run() -> String {
         super::capture(main)
     }
 }
 
 mod example_2 {
+    use super::PRINTED;
     use ricemath_conv::{Mode, correlate, output_len};
 
     fn main() -> Result<(), ricemath_conv::Error> {
@@ -149,12 +151,13 @@ mod example_2 {
         Ok(())
     }
 
-    pub fn run() -> String {
+    pub(super) fn run() -> String {
         super::capture(main)
     }
 }
 
 mod example_3 {
+    use super::PRINTED;
     use ricemath_conv::{Complex, Mode, convolve, oa_scratch_len, oaconvolve};
 
     fn main() -> Result<(), ricemath_conv::Error> {
@@ -175,12 +178,13 @@ mod example_3 {
         Ok(())
     }
 
-    pub fn run() -> String {
+    pub(super) fn run() -> String {
         super::capture(main)
     }
 }
 
 mod example_4 {
+    use super::PRINTED;
     use ricemath_conv::{Mode, output_len};
 
     fn main() -> Result<(), ricemath_conv::Error> {
@@ -191,7 +195,7 @@ mod example_4 {
         Ok(())
     }
 
-    pub fn run() -> String {
+    pub(super) fn run() -> String {
         super::capture(main)
     }
 }
