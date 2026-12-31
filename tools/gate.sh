@@ -241,7 +241,11 @@ try:
     env["PATH"] = bindir
     env["CARGO_TARGET_DIR"] = os.path.join(ROOT, "target", "package-test")
     env.setdefault("HOME", os.path.expanduser("~"))
-    run = subprocess.run(["cargo", "test", "--offline"], cwd=folders[0], env=env,
+    # Offline, the packed crate cannot find its core dependency in the registry: point it at the
+    # checkout's local copy (the same path as the [patch] of Cargo.toml).
+    core = os.path.join(ROOT, "vendor", "generated", "num-core")
+    patch = 'patch.crates-io.ricemath-core.path="' + core + '"'
+    run = subprocess.run(["cargo", "test", "--offline", "--config", patch], cwd=folders[0], env=env,
                          capture_output=True, text=True, check=False)
     if run.returncode != 0:
         sys.stdout.write(run.stdout)
