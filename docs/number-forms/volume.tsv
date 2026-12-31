@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+circular_convolve_3d	-	-	-	-	-			no real number
+output_len_3d	-	-	-	-	-			no real number
+convolve_3d	-	-	yes	-	-			no real number
+u3_work_len	-	-	-	-	-			no real number

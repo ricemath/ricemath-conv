@@ -11,7 +11,8 @@ import sys
 import tomllib
 from pathlib import Path
 
-PRIVATE = {"error", "fft", "float", "sample", "simd"}
+# "generated" holds the `_f32` and `_ratio` forms: each has the citation of its plain function.
+PRIVATE = {"error", "fft", "float", "sample", "simd", "generated"}
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 READ_RANK = {"none": 0, "via": 1, "direct": 2}
 READ_WORDS = {
@@ -301,6 +302,8 @@ def expected(root: Path) -> dict[Path, str]:
         if key:
             blocks.setdefault(module, {})[name] = doc_block(name, key, works, funcs, gaps)
     for path in sorted((root / "src").rglob("*.rs")):
+        if "generated" in path.parts:
+            continue
         if path.stem in blocks:
             files[path] = rewrite_source(path, blocks[path.stem])
     return files

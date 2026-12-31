@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+output_len	-	-	-	-	-			no real number
+fft_len	-	-	-	-	-			no real number
+fft_scratch_len	-	-	-	-	-			no real number
+oa_block_len	-	-	-	-	-			no real number
+oa_scratch_len	-	-	-	-	-			no real number
+stream_scratch_len	-	-	-	-	-			no real number
+wiener_scratch_len	-	-	-	-	-			no real number

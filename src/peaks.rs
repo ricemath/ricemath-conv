@@ -864,3 +864,8 @@ pub fn peak_snr_u<T: Float>(
     let (a, b) = (std_prominence / noise, r * std_noise / noise);
     Ok((r, (a * a + b * b).sqrt()))
 }
+
+#[rustfmt::skip]
+#[path = "generated/peaks.rs"]
+mod forms;
+pub use forms::*;

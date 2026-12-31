@@ -976,3 +976,8 @@ pub fn gaussian_filter_3d<T: Float>(
     run_axis(w, o, &axis_of(shape, 0, (s0, o0, spec.truncate), e), kernel)?;
     Ok(total)
 }
+
+#[rustfmt::skip]
+#[path = "generated/smoothing.rs"]
+mod forms;
+pub use forms::*;

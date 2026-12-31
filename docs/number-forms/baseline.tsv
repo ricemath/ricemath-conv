@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+baseline_two_ranges	yes	native	-	-	-		&[0.0, 1.0, 2.0, 3.0, 4.0], &[1.0, 2.0, 3.0, 2.0, 1.0], [0.0, 1.0], [3.0, 4.0], &mut [0.0; 5], &mut [0.0; 5]	uncertain: the result is not a real number; ratio: the generated test of a function with an output list leaves an unused variable and fails clippy; to do in the tool
+baseline_polynomial	yes	native	-	-	-		&[0.0, 1.0, 2.0, 3.0, 4.0], &[1.0, 2.0, 3.0, 2.0, 1.0], 1, 0, &mut [0.0; 5], &mut [0.0; 5]	uncertain: the result is not a real number; ratio: the generated test of a function with an output list leaves an unused variable and fails clippy; to do in the tool
+baseline_asls_work_len	-	-	-	-	-			no real number
+baseline_asls	yes	native	-	-	-		&[1.0, 2.0, 3.0, 2.0, 1.0], 100.0, 0.01, 10, 0.000001, &mut [0.0; 5], &mut [0.0; 5], &mut [0.0; 30]	uncertain: the result is not a real number; ratio: the generated test of a function with an output list leaves an unused variable and fails clippy; to do in the tool
+baseline_blank	yes	native	yes	-	-		&[1.0, 2.0, 3.0], &[0.5, 0.5, 0.5], 1.0, &mut [0.0; 3], &mut [0.0; 3]	ratio: the generated test of a function with an output list leaves an unused variable and fails clippy; to do in the tool
