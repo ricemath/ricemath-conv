@@ -130,10 +130,11 @@ static int text_is(const XLOPER12 *value, const char *text) {
     }
     return 1;
 }
-static void record_registration(XLOPER12 **args, XLOPER12 *result) {
+static void record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
     for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
         if (!text_is(args[3], names[i])) { continue; }
         ++seen[i];
+        if (strcmp(names[i], "CONV.VERSION") == 0 && (count != 10 || !text_is(args[4], ""))) { ++failures; }
         if (!text_is(args[2], types[i]) || !text_is(args[6], "ricemath conv") || !text_is(args[1], procedures[i])) { ++failures; }
         result->xltype = xltypeNum; result->val.num = (double)(i + 1); return;
     }
@@ -146,7 +147,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
         result->xltype = xltypeStr; result->val.str = module;
     } else if (fn == xlFree && count == 1) { return xlretSuccess; }
     else if (fn == xlCoerce && count >= 1) { *result = *args[0]; }
-    else if (fn == xlfRegister && count >= 10) { record_registration(args, result); }
+    else if (fn == xlfRegister && count >= 10) { record_registration(count, args, result); }
     else if (fn != xlfUnregister) { ++failures; return 1; }
     return xlretSuccess;
 }
