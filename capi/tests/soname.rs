@@ -34,7 +34,9 @@ fn shared_library() -> Result<PathBuf, String> {
     let profile_name = profile
         .file_name()
         .ok_or_else(|| "profile folder has no name".to_string())?;
-    let target_name = env!("TARGET");
+    let target_name = target
+        .file_name()
+        .ok_or_else(|| "target folder has no name".to_string())?;
     let candidates = [
         configured.join(profile_name).join(SHORT_NAME),
         configured
@@ -52,7 +54,8 @@ fn shared_library() -> Result<PathBuf, String> {
     if let Some(lib) = candidates.iter().find(|path| path.is_file()) {
         return Ok(lib.to_path_buf());
     }
-    if cfg!(target_env = "musl") || env!("TARGET") != env!("HOST") {
+    let emulated_target = target_name.to_string_lossy().contains('-');
+    if cfg!(target_env = "musl") || emulated_target {
         println!("shared library unavailable on musl or emulated target; SONAME checks skipped");
         return Err("shared library unavailable; skip SONAME checks".to_string());
     }
