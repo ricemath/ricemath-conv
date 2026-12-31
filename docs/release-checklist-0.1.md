@@ -123,7 +123,7 @@ Trusted publishing, owner steps after the first publish by hand:
    repository `ricemath/ricemath-conv-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub: repository settings, Environments, add `crates-io` with required reviewers.
 3. Later versions: push a tag `v<version>`; `.github/workflows/release.yml` runs the gate, checks the
-   tag against `Cargo.toml`, and publishes only a version that is not on crates.io.
+   tag against `Cargo.toml`, and publishes only a version that is not already present in the registry.
 
 Proof (run once, not a gate step), last line of each command:
 
