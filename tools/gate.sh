@@ -264,6 +264,9 @@ python3 -I tools/check_specs.py
 step "bibliography: every public function has its entry and method, or is in the gap list"
 python3 -I tools/bibliography.py --check
 
+step "Number forms: f64, f32, uncertain, ratio and integer"
+python3 -I tools/gen_number_forms.py --check
+
 step "third-party notices: NOTICE has the licence texts of the compiled crates (fails when old)"
 python3 -I tools/third_party_notices.py --check
 

@@ -1,0 +1,1 @@
+- Added `tools/gen_number_forms.py`, which writes the `f32` and ratio forms of each public function from its list, and a gate step that checks them (`--check`).
