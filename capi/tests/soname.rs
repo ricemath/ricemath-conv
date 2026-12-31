@@ -2,9 +2,9 @@
 //! records only the short name, so it does not look for the build folder when it starts.
 #![cfg(target_os = "linux")]
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::io::Write;
 
 const SHORT_NAME: &str = "libricemath_conv_capi.so";
 
@@ -29,8 +29,8 @@ fn shared_library() -> Result<Option<PathBuf>, String> {
         .map(Path::to_path_buf)
         .ok_or_else(|| "target folder not found".to_string())?;
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let configured = std::env::var_os("CARGO_TARGET_DIR")
-        .map_or_else(|| target.clone(), PathBuf::from);
+    let configured =
+        std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| target.clone(), PathBuf::from);
     let workspace = manifest
         .parent()
         .ok_or_else(|| "workspace folder not found".to_string())?;
@@ -41,24 +41,27 @@ fn shared_library() -> Result<Option<PathBuf>, String> {
         .file_name()
         .ok_or_else(|| "target folder has no name".to_string())?;
     let candidates = [
+        configured.join(profile_name).join(SHORT_NAME),
         configured
             .join(target_name)
             .join(profile_name)
             .join(SHORT_NAME),
-        configured.join(profile_name).join(SHORT_NAME),
+        workspace.join("target").join(profile_name).join(SHORT_NAME),
         workspace
             .join("target")
             .join(target_name)
             .join(profile_name)
             .join(SHORT_NAME),
-        workspace.join("target").join(profile_name).join(SHORT_NAME),
         workspace.join("release").join(SHORT_NAME),
     ];
     if let Some(lib) = candidates.iter().find(|path| path.is_file()) {
         return Ok(Some(lib.clone()));
     }
-    let emulated_target = target_name.to_string_lossy().contains('-');
-    if cfg!(target_env = "musl") || emulated_target {
+    let target_differs_from_host = match (std::env::var("TARGET"), std::env::var("HOST")) {
+        (Ok(target), Ok(host)) => target != host,
+        _ => target_name.to_string_lossy().contains('-'),
+    };
+    if cfg!(target_env = "musl") || target_differs_from_host {
         let _ = writeln!(
             std::io::stderr().lock(),
             "shared library unavailable on musl or emulated target; SONAME checks skipped"
