@@ -64,7 +64,7 @@ test("package.json is publishable and its version equals the root Cargo.toml ver
   const version = /^version\s*=\s*"([^"]+)"/m.exec(cargo);
   assert.ok(version, "no version in Cargo.toml");
   assert.equal(pkg.version, version[1]);
-  assert.deepEqual([...pkg.files].sort(), ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md", "conv.d.ts", "conv.js", "conv.wasm"]);
+  assert.deepEqual([...pkg.files].sort(), ["LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "README.md", "conv.d.ts", "conv.js", "conv.wasm", "number-forms.d.ts", "number-forms.js"]);
   assert.deepEqual(pkg.publishConfig, { access: "public" });
   assert.equal(pkg.engines.node, ">=22");
   assert.equal(pkg.repository.directory, "wasm/js");

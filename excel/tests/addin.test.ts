@@ -5,7 +5,7 @@ import { cp, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = new URL("../", import.meta.url);
 async function sandbox(): Promise<string> {
@@ -68,7 +68,7 @@ await test("Manifest accepts valid input and rejects invalid input", async (): P
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
 });
-await test("Build preserves imports and manifest resources", (): void => {
+await test("Build preserves imports and manifest resources", async (): Promise<void> => {
   const out = join(tmpdir(), `conv-build-${String(process.pid)}`);
   const result = run(fileURLToPath(root), "build", out);
   assert.equal(result.status, 0, String(result.stderr));
@@ -77,6 +77,7 @@ await test("Build preserves imports and manifest resources", (): void => {
     "excel/src/engine.js",
     "excel/src/functions.js",
     "wasm/js/conv.js",
+    "wasm/js/number-forms.js",
     "excel/src/functions.html",
     "excel/generated/functions.json",
     "manifest.xml",
@@ -85,6 +86,8 @@ await test("Build preserves imports and manifest resources", (): void => {
   }
   if (process.env.RICEMATH_CONV_WASM)
     assert.ok(existsSync(join(out, "excel/src/ricemath_conv_wasm.wasm")));
+  const wrapper: unknown = await import(pathToFileURL(join(out, "wasm/js/conv.js")).href);
+  assert.ok(wrapper && typeof wrapper === "object" && "load" in wrapper);
 });
 await test(
   "Office readiness loads wasm before associating functions",

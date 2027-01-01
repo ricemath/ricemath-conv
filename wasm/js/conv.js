@@ -1,3 +1,5 @@
+import { installNumberForms } from "./number-forms.js";
+
 /** C status kinds and wrapper call errors. */
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3,
@@ -453,7 +455,7 @@ export async function load(source) {
   const count = invoke("function_count");
   const functionNames = Object.freeze(Array.from({ length: count }, (_, i) => text(invoke("function_name", i))));
   const version = text(invoke("version"));
-  /** @param {string} entry @returns {import('./conv.d.ts').Functions} */
+  /** @param {string} entry @returns {Record<string, unknown>} */
   const precision = (entry) => {
     /** @param {string} name @param {ArrayLike<number>} args @returns {number[]} */
     const call = (name, args) => {
@@ -510,7 +512,14 @@ export async function load(source) {
     }
     extend(functions, call);
     extendPeaks(functions, call);
-    return /** @type {import('./conv.d.ts').Functions} */ (/** @type {unknown} */ (Object.freeze(functions)));
+    return functions;
   };
-  return { version, exports, functionNames, f64: precision("call"), f32: precision("call_f32") };
+  const f64 = precision("call");
+  const f32 = precision("call_f32");
+  installNumberForms(f64, f32, bad);
+  installNumberForms(f32, f32, bad);
+  return { version, exports, functionNames,
+    f64: /** @type {import('./conv.d.ts').Functions} */ (/** @type {unknown} */ (Object.freeze(f64))),
+    f32: /** @type {import('./conv.d.ts').Functions} */ (/** @type {unknown} */ (Object.freeze(f32))),
+  };
 }

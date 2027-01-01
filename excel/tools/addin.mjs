@@ -157,7 +157,9 @@ function build(out) {
     fs.copyFileSync(join(excel, source), output);
   }
   fs.mkdirSync(join(dest, "wasm/js"), { recursive: true });
-  fs.copyFileSync(join(repo, "wasm/js/conv.js"), join(dest, "wasm/js/conv.js"));
+  for (const file of ["conv.js", "number-forms.js"]) {
+    fs.copyFileSync(join(repo, "wasm/js", file), join(dest, "wasm/js", file));
+  }
   fs.writeFileSync(join(dest, "package.json"), '{"type":"module"}\n');
   const wasm = join(repo, "target/wasm/ricemath_conv_wasm.wasm");
   if (fs.existsSync(wasm)) fs.copyFileSync(wasm, join(dest, "excel/src/ricemath_conv_wasm.wasm"));
