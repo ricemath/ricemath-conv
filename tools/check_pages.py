@@ -140,11 +140,24 @@ def sections(text: str) -> dict[str, list[tuple[str, str]]]:
     return found
 
 
+def strict_page_faults(text: str) -> list[str]:
+    """Check the required ending of a strict language page."""
+    faults = []
+    if "<!-- user-page -->" not in text.splitlines():
+        faults.append("missing user-page marker")
+    if FOOTER not in text:
+        faults.append("missing footer")
+    return faults
+
+
 def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]]) -> list[str]:
     """Return page faults; technical notes are exempt only as a final section."""
     faults = []
+    strict = path.as_posix().endswith(STRICT_PAGES)
+    if strict:
+        faults.extend(strict_page_faults(text))
     marked = "<!-- user-page -->" in text.splitlines()
-    if path.name not in {"functions.md", "under-construction.md"} and not marked:
+    if path.name not in {"functions.md", "under-construction.md"} and not marked and not strict:
         return faults
     if LANGUAGES not in text.splitlines():
         faults.append("missing Languages line")
@@ -168,7 +181,6 @@ def check_page(path: Path, text: str, canonical: dict[str, list[tuple[str, str]]
     # also has no function text is a fault (the self-test covers that case).
     if path.as_posix().endswith(PACKAGE_PAGES) and not sections(text):
         faults.append("page of a package has no function text and no in-preparation line")
-    strict = path.as_posix().endswith(STRICT_PAGES)
     return faults + check_functions(text, canonical, strict=strict)
 
 
@@ -199,6 +211,13 @@ def check_functions(
             if matches[0][0] != entries[0][0] or not matches[0][0]:
                 faults.append(f"changed or missing In plain words: {name}")
     return faults
+
+
+def page_faults(
+    path: Path, text: str, canonical: dict[str, list[tuple[str, str]]]
+) -> list[str]:
+    """Attach the page path to each validation fault."""
+    return [f"{path}: {fault}" for fault in check_page(path, text, canonical)]
 
 
 def check(root: Path) -> list[str]:
@@ -240,10 +259,7 @@ def check(root: Path) -> list[str]:
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in paths:
         if path.is_file():
-            faults.extend(
-                f"{path}: {fault}"
-                for fault in check_page(path, path.read_text(encoding="utf-8"), canonical)
-            )
+            faults.extend(page_faults(path, path.read_text(encoding="utf-8"), canonical))
     return faults
 
 
@@ -264,6 +280,21 @@ def self_test() -> None:
         *((page + "\n" + word, "banned text") for word in BANNED),
     ):
         assert any(fault in item for item in check_page(path, broken, canonical)), fault
+    strict_path = Path("csharp/README.md")
+    missing_marker = check_page(
+        strict_path, page.replace("<!-- user-page -->", ""), canonical
+    )
+    assert any("missing user-page marker" in item for item in missing_marker)
+    assert any(
+        f"{strict_path}: missing user-page marker" in item
+        for item in page_faults(
+            strict_path, page.replace("<!-- user-page -->", ""), canonical
+        )
+    )
+    assert any(
+        "missing footer" in item
+        for item in check_page(strict_path, page.replace("Copyright", "Copywrong"), canonical)
+    )
     assert not check_page(path, page.replace(section, "Not in this language: fft_len\n"), canonical)
     assert not check_page(path, page.replace("fft_len", "FftLen"), canonical)
     assert not check_page(path, page.replace("fft_len", "NewFftLen"), canonical)
