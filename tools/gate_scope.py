@@ -105,9 +105,8 @@ def owner(name: str) -> str | None:
         return part_language(name)
     if name.startswith("tests/"):
         return TESTS
-    if name in TEXT_FILES or re.fullmatch(r"docs/[^/]+\.md", name):
-        return TEXT
-    return None
+    text = name in TEXT_FILES or re.fullmatch(r"docs/[^/]+\.md", name)
+    return TEXT if text else None
 
 
 def keeps_core(changed: list[str]) -> bool:
@@ -199,7 +198,7 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str], core: bool = False) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, core: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
@@ -304,7 +303,7 @@ def self_test() -> int:
         if keeps_core(files) != want
     ]
     core_titles = [t for t, _ in sections(text) if t and CORE.match(t)]
-    if core_titles and shorten(text, set(), True)[1] == shorten(text, set())[1]:
+    if core_titles and shorten(text, set(), core=True)[1] == shorten(text, set())[1]:
         errors.append("tests/: the Rust steps are left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
@@ -318,7 +317,7 @@ def main() -> int:
     langs = kept(files)
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs, keeps_core(files))
+    short, left_out = shorten(GATE.read_text(), langs, core=keeps_core(files))
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
