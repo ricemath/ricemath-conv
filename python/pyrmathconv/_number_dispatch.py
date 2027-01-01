@@ -34,8 +34,8 @@ def _is_float32(value: object) -> bool:
 
 def _checked_float(value: object) -> float:
     """Reject bool and integers whose conversion would lose a bit."""
-    if isinstance(value, bool):
-        message = "bool is not a real number input"
+    if isinstance(value, (bool, str, bytes, bytearray)):
+        message = "expected a real number, not bool or text"
         raise TypeError(message)
     if isinstance(value, int) and int(float(value)) != value:
         message = "integer is not exactly representable as float"

@@ -192,3 +192,32 @@ def test_each_listed_example_plain_and_single(row: dict[str, str]) -> None:
     expected = getattr(rc, name + "_f32")(*bound.args, **bound.kwargs)
     actual = getattr(rc, name)(*bound.args, **bound.kwargs)
     assert repr(actual) == repr(expected)
+
+
+@pytest.mark.parametrize("value", ["2", b"2", bytearray(b"2")])
+def test_text_does_not_become_a_numeric_input(value: object) -> None:
+    """Given text, when a real input is required, then legacy refusal is preserved."""
+    with pytest.raises(TypeError):
+        rc.gaussian_kernel_len(value)
+
+
+@pytest.mark.parametrize("value", [Fraction(2**63), Fraction(1, 2**63)])
+def test_ratio_fields_fit_the_c_abi(value: Fraction) -> None:
+    """Given fields beyond signed 64 bits, when converted, then no C truncation occurs."""
+    with pytest.raises(OverflowError):
+        rc.gaussian_kernel_len(value, Fraction(4))
+
+
+def test_fraction_without_a_conversion_workspace_is_explained() -> None:
+    """Given a ratio list without C workspace, when called, then the error explains why."""
+    with pytest.raises(TypeError, match="conversion workspace"):
+        rc.noise_std([Fraction(1), Fraction(3)])
+
+
+def test_generator_checks_without_the_library() -> None:
+    """Given checked source files, when generation is checked, then C is not loaded."""
+    result = subprocess.run(
+        [sys.executable, "-I", str(ROOT / "tools/gen_python_number_forms.py"), "--check"],
+        check=False, capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
