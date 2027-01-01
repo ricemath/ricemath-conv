@@ -3078,17 +3078,6 @@ An error has these attributes:
 
 How the package finds the library is in the [Python document](https://github.com/ricemath/ricemath-conv/blob/main/docs/python.md).
 
-## Number types
-
-- Input samples are sequences of numbers, such as a `list` or an `array.array`.
-- Output, scratch, history and lane buffers are writable buffers of the same sample type:
-  `array.array("d")` for float64 and `array.array("f")` for float32.
-- A function with a `_f32` name uses float32. The other functions use float64.
-- A function that writes samples returns the number of values it wrote. Other values in the buffer stay as they were.
-- A length function returns the length as an `int`.
-- A scratch length counts complex elements. A complex element is two numbers, so give a buffer of
-  twice that many floats, as the examples do.
-
 ## Accuracy
 
 The package gives the results of the Rust core. It does not change them. The

@@ -43,7 +43,7 @@ def render() -> str:
         '"""Type dispatch for the forms carried by the Python binding."""\n\n'
         'from typing import Any\n\n'
         'from pyrmathconv._number_dispatch import install_forms\n\n'
-        f'FORMS = {pprint.pformat(forms, sort_dicts=False, width=95).replace(chr(39), chr(34))}\n'
+        f'FORMS = {pprint.pformat(forms, sort_dicts=False, width=85).replace(chr(39), chr(34))}\n'
         'ORIGINALS = {}\n\n\n'
         'def install(namespace: dict[str, Any]) -> None:\n'
         '    """Bind generated forms after the active backend is selected."""\n'

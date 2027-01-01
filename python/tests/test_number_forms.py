@@ -6,12 +6,14 @@ from __future__ import annotations
 import csv
 import inspect
 import struct
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
 
 import pyrmathconv as rc
 import pytest
+from pyrmathconv._number_forms import FORMS, ORIGINALS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -34,7 +36,7 @@ def test_rounded_ratio_rejects_unrepresentable_integer(value: int | Fraction) ->
 
 
 @pytest.mark.parametrize("value", [True, False])
-def test_real_bool_is_refused(value: bool) -> None:
+def test_real_bool_is_refused(value: object) -> None:
     """Given bool real inputs, when dispatched, then they are refused."""
     with pytest.raises(TypeError):
         rc.gaussian_kernel_len(value)
@@ -50,8 +52,6 @@ def test_zero_denominator_is_refused() -> None:
 
 def test_plain_bits_and_signature_are_preserved() -> None:
     """Given plain floats, when dispatched, then the original call and signature survive."""
-    from pyrmathconv._number_forms import ORIGINALS
-
     f = rc.noise_std
     assert inspect.signature(f) == inspect.signature(ORIGINALS["noise_std"])
     expected = ORIGINALS["noise_std"]([1.0, 3.0])
@@ -61,8 +61,6 @@ def test_plain_bits_and_signature_are_preserved() -> None:
 def test_numpy_is_not_imported_by_package() -> None:
     """Given no numpy import, when loading the package, then it needs no numpy."""
     # The gate also runs these tests in an installed environment; a subprocess has fresh imports.
-    import subprocess
-
     result = subprocess.run(
         [sys.executable, "-c", "import pyrmathconv, sys; assert 'numpy' not in sys.modules"],
         check=False, capture_output=True, text=True,
@@ -82,8 +80,6 @@ def test_single_precision_selection_and_overflow() -> None:
 
 def test_inventory_coverage() -> None:
     """Given every listed form, when coverage runs, then a binding or page reason exists."""
-    from pyrmathconv._number_forms import FORMS
-
     page = (ROOT / "python/README.md").read_text()
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         rows = list(csv.DictReader(stream, delimiter="\t"))
@@ -97,4 +93,5 @@ def test_inventory_coverage() -> None:
         if r["f32"] != "-":
             assert callable(getattr(rc, name + "_f32"))
         if r["ratio"] != "-" and not FORMS[name]["ratio"]:
-            assert f"`{name}`" in page and "conversion workspace" in page
+            assert f"`{name}`" in page
+            assert "conversion workspace" in page
