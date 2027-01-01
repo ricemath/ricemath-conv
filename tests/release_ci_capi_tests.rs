@@ -76,26 +76,30 @@ fn job_runs_all(text: &str, name: &str) -> bool {
 
 fn job_runs_stem(text: &str, name: &str, stem: &str) -> bool {
     job_runs_all(text, name)
-        || job(text, name).lines().any(|line| {
-            line.contains("--test ") && line.split_whitespace().any(|arg| arg == stem)
-        })
+        || job(text, name)
+            .lines()
+            .any(|line| line.contains("--test ") && line.split_whitespace().any(|arg| arg == stem))
 }
 
 fn problem(text: &str, stems: &[String]) -> Option<String> {
     let listed = exceptions(text);
     for (stem, reason) in &listed {
         if !stems.contains(stem) {
-        return Some(format!("exception for a missing file in the workflow: {stem}"));
+            return Some(format!(
+                "exception for a missing file in the workflow: {stem}"
+            ));
         }
         if reason.is_empty() {
-        return Some(format!("exception without a reason for {stem}"));
+            return Some(format!("exception without a reason for {stem}"));
         }
     }
     for stem in stems {
         if !listed.iter().any(|(s, _)| s == stem) {
             for name in JOBS {
                 if !job_runs_stem(text, name, stem) {
-                    return Some(format!("test file in no {name} job and no exception: {stem}"));
+                    return Some(format!(
+                        "test file in no {name} job and no exception: {stem}"
+                    ));
                 }
             }
         }
@@ -112,7 +116,11 @@ fn every_capi_test_file_runs_in_the_jobs() {
     let Some(text) = workflow() else { return };
     let stems = real_stems();
     assert!(!stems.is_empty(), "no test files found in capi/tests");
-    assert_eq!(problem(&text, &stems), None, "C API test coverage in workflow jobs");
+    assert_eq!(
+        problem(&text, &stems),
+        None,
+        "C API test coverage in workflow jobs"
+    );
 }
 
 #[test]
