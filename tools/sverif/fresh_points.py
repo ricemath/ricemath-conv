@@ -670,6 +670,8 @@ def draw_families() -> list:
     rows.extend(_batch_axis_rows(rnd))
     rows.extend(_gauss_rows(rnd))
     rows.extend(_savgol_rows(rnd))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    rows.extend(importlib.import_module("remaining_points").rows(rnd))
     return rows
 
 
