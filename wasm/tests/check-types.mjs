@@ -29,10 +29,11 @@ const names = Object.keys(await import(new URL("../js/conv.js", import.meta.url)
 equal("value exports of conv.js and Object.keys of the import", declared(source), names);
 equal("value exports of conv.js and value declarations of conv.d.ts", declared(source), declared(decl));
 
-const body = /export interface Functions \{([\s\S]*?)\n\}/.exec(decl);
+const body = /export interface Functions extends NumberForms \{([\s\S]*?)\n\}/.exec(decl);
 if (body === null) errors.push("conv.d.ts has no interface Functions");
 else {
-  const members = [...body[1].matchAll(/^\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map((x) => x[1]);
+  const forms = readFileSync(js("number-forms.d.ts"), "utf8");
+  const members = [...(body[1] + forms).matchAll(/^\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map((x) => x[1]);
   const { load } = await import(new URL("../js/conv.js", import.meta.url).href);
   const m = await load(readFileSync(wasmPath));
   equal("Functions of conv.d.ts and Object.keys(m.f64)", members, Object.keys(m.f64));

@@ -6,6 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, oversized as check, fields, fixtureKeys, inputs, numbers } from "./lib/fixtures.ts";
 import { EXTENDED_MEMBERS, EXTENDED_RAW } from "./lib/extended.ts";
+import { numberFormBase } from "./lib/number_forms.ts";
 const path = process.env.RICEMATH_CONV_RESULTS;
 assert.ok(path, "RICEMATH_CONV_RESULTS must name the native fixture results");
 const wasm = process.env.RICEMATH_CONV_WASM;
@@ -39,6 +40,12 @@ await test("every named f64 member has an Excel custom function", () => {
   for (const member of Object.keys(module.f64).filter(
     (m) => m !== "call" && !EXTENDED_MEMBERS.has(m),
   )) {
+    const base = numberFormBase(member);
+    if (base !== undefined) {
+      assert.equal(typeof module.f64[base as keyof typeof module.f64], "function");
+      assert.ok(EXTENDED_MEMBERS.has(base) || members.some((m) => m[1] === base));
+      continue;
+    }
     const row = members.find((m) => m[1] === member);
     assert.ok(row, `missing signature: ${member}`);
     assert.equal(typeof bindings[String(row[2])], "function", `missing custom function: ${member}`);

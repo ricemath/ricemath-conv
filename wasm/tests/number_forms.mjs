@@ -68,5 +68,5 @@ test("Given rounded ratios, unsafe integers and invalid denominators fail", () =
 });
 test("Given f32 overflow, rounding reaches the existing input checks", () => {
   assert.throws(() => m.f64.gaussianKernelLenF32(1e40, 4), ConvError);
-  assert.deepEqual(m.f64.baselineBlankF32([1e40], [0], 1).corrected, [Infinity]);
+  assert.throws(() => m.f64.baselineBlankF32([1e40], [0], 1), ConvError);
 });
