@@ -213,6 +213,13 @@ def check_functions(
     return faults
 
 
+def page_faults(
+    path: Path, text: str, canonical: dict[str, list[tuple[str, str]]]
+) -> list[str]:
+    """Attach the page path to each validation fault."""
+    return [f"{path}: {fault}" for fault in check_page(path, text, canonical)]
+
+
 def check(root: Path) -> list[str]:
     """Check the canonical guide and all marked pages in the declared locations."""
     guide = root / "docs/pages/functions.md"
@@ -252,10 +259,7 @@ def check(root: Path) -> list[str]:
     paths += sorted((root / "docs").glob("*.md")) + sorted((root / "docs/pages").glob("*.md"))
     for path in paths:
         if path.is_file():
-            faults.extend(
-                f"{path}: {fault}"
-                for fault in check_page(path, path.read_text(encoding="utf-8"), canonical)
-            )
+            faults.extend(page_faults(path, path.read_text(encoding="utf-8"), canonical))
     return faults
 
 
@@ -277,9 +281,15 @@ def self_test() -> None:
     ):
         assert any(fault in item for item in check_page(path, broken, canonical)), fault
     strict_path = Path("csharp/README.md")
+    missing_marker = check_page(
+        strict_path, page.replace("<!-- user-page -->", ""), canonical
+    )
+    assert any("missing user-page marker" in item for item in missing_marker)
     assert any(
-        "missing user-page marker" in item
-        for item in check_page(strict_path, page.replace("<!-- user-page -->", ""), canonical)
+        f"{strict_path}: missing user-page marker" in item
+        for item in page_faults(
+            strict_path, page.replace("<!-- user-page -->", ""), canonical
+        )
     )
     assert any(
         "missing footer" in item
