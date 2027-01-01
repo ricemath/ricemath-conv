@@ -482,7 +482,13 @@ fn go_exports_cover_every_spec_function() {
         let entry = entry.unwrap();
         let name = entry.file_name();
         let name = name.to_str().unwrap();
-        if name.ends_with(".go") && !name.ends_with("_test.go") {
+        if entry
+            .path()
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("go"))
+            && !name.ends_with("_test.go")
+        {
             source.push_str(&fs::read_to_string(entry.path()).unwrap());
         }
     }
