@@ -1,0 +1,1 @@
+- Tests: tests/module_laws_1.rs has fixed-seed laws for auto, fftconv, lcurve, method, overlap_add and stream.
