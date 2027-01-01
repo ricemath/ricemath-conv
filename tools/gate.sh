@@ -627,7 +627,7 @@ mkdir -p target/wheel-run
   cd target/wheel-run
   unset RICEMATH_CONV_LIB PYTHONPATH
   "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmathconv._native as n, sys; p = str(n.library_path()); print(p); sys.exit(0 if "wheel-venv" in p and "_lib" in p else 1)'
-  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmathconv, sys; m = pyrmathconv._native_pyo3; print(m.__file__); sys.exit(0 if "wheel-venv" in m.__file__ and pyrmathconv.convolve is m.convolve else 1)'
+  "$OLDPWD/target/wheel-venv/bin/python" -I -c 'import pyrmathconv as p, struct, sysconfig; from array import array; from pathlib import Path; m = p._native_pyo3; print(m.__file__); assert m.__name__ == "pyrmathconv._native_pyo3"; assert Path(m.__file__).resolve().is_relative_to(Path(sysconfig.get_path("platlib")).resolve()); x, k = array("d", [1.0, 2.0]), array("d", [1.0]); a, b = array("d", [0.0, 0.0]), array("d", [0.0, 0.0]); assert p.convolve(x, k, p.Mode.FULL, a) == m.convolve(x, k, p.Mode.FULL, b); assert struct.pack("2d", *a) == struct.pack("2d", *b)'
   RICEMATH_CONV_RESULTS="$OLDPWD/target/perl/fixture_results.tsv" RICEMATH_CONV_WHEEL="$WHEEL" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests"
 )
 

@@ -3080,14 +3080,50 @@ How the package finds the library is in the [Python document](https://github.com
 
 ## Number types
 
-- Input samples are sequences of numbers, such as a `list` or an `array.array`.
-- Output, scratch, history and lane buffers are writable buffers of the same sample type:
-  `array.array("d")` for float64 and `array.array("f")` for float32.
-- A function with a `_f32` name uses float32. The other functions use float64.
-- A function that writes samples returns the number of values it wrote. Other values in the buffer stay as they were.
-- A length function returns the length as an `int`.
-- A scratch length counts complex elements. A complex element is two numbers, so give a buffer of
-  twice that many floats, as the examples do.
+The same Python name chooses a form from its real inputs. Python `float` values
+use the usual double precision call, with the same result bits. Integer controls
+such as a window size do not select a form. `bool` is refused as a real input.
+Existing explicit `_f32` names remain available. These rules apply to resampling,
+smoothing, baseline and peak operations that accept ordinary Python values.
+Caller-buffer convolution and transform functions keep their explicit type names:
+use `array.array("d")` for double precision and `array.array("f")` for single
+precision output, scratch and history. Scratch sizes count complex elements,
+each of which needs two real values. A function that writes samples returns the
+number written and leaves the rest of the output buffer unchanged.
+
+```pycon
+>>> from fractions import Fraction
+>>> import pyrmathconv as conv
+>>> conv.gaussian_kernel_len(2.0, 4.0)  # float
+17
+>>> conv.gaussian_kernel_len(2, 4)  # checked integer
+17
+>>> conv.gaussian_kernel_len(Fraction(3, 2), Fraction(2))  # ratio
+7
+>>> import numpy as np
+>>> conv.gaussian_kernel_len(np.float32(2), np.float32(4))  # single precision
+17
+```
+
+When all supplied real inputs are `numpy.float32`, the call uses single precision;
+omitted defaults follow that choice. Importing this package does not import numpy.
+For lists, every real element participates in this choice. A mixture with ordinary
+floats uses double precision. An integer must convert to float without losing a bit:
+`2**53 + 1` raises an error, including beside a float. Finite values outside the
+single precision range raise an error in an explicit `_f32` call.
+
+`gaussian_kernel_len` accepts integers and `fractions.Fraction` inputs through the
+C ratio form. Its ratio fields must fit signed 64-bit integers, and each field must
+convert to double without losing a bit. A zero denominator is rejected by `Fraction`
+before a call. A float beside a Fraction selects the usual double precision form.
+This form has a rounded, integer length result. The current list has no exact ratio
+result for this binding; an exact ratio result, when available, is a `Fraction`.
+
+`find_peaks`, `peak_area`, `peak_area_baseline`, `noise_std`, and `peak_snr` have
+no ratio or integer form: their list or structure arguments have no conversion workspace in the existing C ABI. Their normal float and explicit single precision
+forms remain available. Integers in their usual real arguments are checked before
+conversion. The other list and structure operations have no ratio form in the
+shared list. No extra ratio form is provided for them.
 
 ## Accuracy
 

@@ -1,0 +1,1 @@
+- Python selects existing single precision forms for numpy.float32 real inputs without importing numpy; scalar Gaussian lengths accept checked integers and fractions through the C ratio form. Generated dispatch, numeric type hints, coverage tests and number type examples accompany the binding.

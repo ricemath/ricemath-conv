@@ -31,6 +31,7 @@ from pyrmathconv._functions import Complex as Complex
 from pyrmathconv._functions import Method as Method
 from pyrmathconv._functions import Mode as Mode
 from pyrmathconv._native import LibraryNotFoundError as LibraryNotFoundError
+from pyrmathconv._number_forms import install as _install_number_forms
 from pyrmathconv._signal import SIGNAL
 
 try:
@@ -98,3 +99,5 @@ globals()["__all__"] = [
     "UnknownConvError",
     "__version__",
 ]
+
+_install_number_forms(globals())
