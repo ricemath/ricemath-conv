@@ -193,6 +193,7 @@ for my $row (@TABLE) {
 # double list, shape size_t list of fixed length, fix real list of fixed length.
 my @RESAMPLE = (
 
+#<<< generated table: not reformatted
     # BEGIN GENERATED RESAMPLE TABLE
     [ 'upfirdn_len', [qw(s:nx s:nh s:up s:down)] ],
     [ 'resample_poly_len', [qw(s:nx s:up s:down)] ],
@@ -234,6 +235,7 @@ my @RESAMPLE = (
     [ 'peak_snr', [qw(peak:peak d:noise val:value)] ],
     [ 'peak_snr_u', [qw(peak:peak d:noise d:std_prominence d:std_noise val:value val:out_std)] ],
 # END GENERATED RESAMPLE TABLE
+#>>>
 );
 my %TRIM = map { $_ => 1 } qw(out out_std coeffs h);
 
