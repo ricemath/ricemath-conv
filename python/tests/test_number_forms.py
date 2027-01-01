@@ -226,3 +226,23 @@ def test_generator_checks_without_the_library(monkeypatch: pytest.MonkeyPatch) -
     with pytest.raises(SystemExit) as result:
         runpy.run_path(str(ROOT / "tools/gen_python_number_forms.py"), run_name="__main__")
     assert result.value.code == 0
+
+
+def test_integer_and_fraction_inputs_use_the_c_ratio_export(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given exact inputs, when dispatched, then the generated C ratio export does the work."""
+    library = _native.load()
+    symbol = "rm_conv_gaussian_kernel_len_ratio"
+    native = getattr(library, symbol)
+    calls = []
+
+    def record(*args: object) -> int:
+        calls.append(args[:2])
+        return native(*args)
+
+    monkeypatch.setattr(library, symbol, record)
+    assert rc.gaussian_kernel_len(2, 4) == 17
+    assert rc.gaussian_kernel_len(Fraction(3, 2), Fraction(2)) == 7
+    assert len(calls) == 2
+    assert [(a.num, a.den, b.num, b.den) for a, b in calls] == [(2, 1, 4, 1), (3, 2, 2, 1)]
+    assert rc.gaussian_kernel_len(2.0, 4.0) == 17
+    assert len(calls) == 2
