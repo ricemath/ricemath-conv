@@ -93,3 +93,12 @@ Remaining work is the full binding parity matrix, exact signature equivalence
 and the semantic documentation audit. The earlier follow-up definitions remain
 open for those parts; this repair does not claim that their universal criteria
 are proved merely because all newly added tests pass.
+
+Post-check repairs: the remaining-point helpers now accept `random.Random`, the
+concrete type supplied by the caller, and clipped fits use `itertools.starmap`.
+`pyright tools/sverif/remaining_points.py` reports zero errors; `refurb
+ tools/sverif/remaining_points.py` and Ruff with `tools/lint/ruff.toml` pass.
+These checks reproduced the eleven attribute errors and FURB140 before repair.
+Regenerating `draw_families()` at 60 digits into a temporary file reproduces all
+160 committed family rows byte for byte. The focused sverif target still passes
+80 tests with zero ignored tests. No tolerance or generated value changed.
