@@ -14,7 +14,7 @@ using RiceMath.Conv;
 internal static partial class Program
 {
     // C functions with no C# method; each is named with its reason in csharp/README.md.
-    private static readonly string[] NotExposed = { "rm_conv_error_kind", "rm_conv_error_kind_name" };
+    private static readonly string[] NotExposed = { "rm_conv_error_kind", "rm_conv_error_kind_name", "rm_conv_gaussian_kernel_len_ratio", "rm_conv_gaussian_kernel_len_i64" };
 
     private static int Main(string[] args)
     {

@@ -1721,6 +1721,10 @@ different threads. Give concurrent calls separate output spans, and keep inputs 
 
 **Example:** `gaussian_kernel_len(2.0, 4.0)` is `17`. The doc example checks it.
 
+`rm_conv_gaussian_kernel_len_ratio`: the forms of this language come with its own task.
+
+`rm_conv_gaussian_kernel_len_i64`: the forms of this language come with its own task.
+
 ### gaussian_kernel
 
 **Call:** `long Conv.GaussianKernel(double sigma, long order, double truncate, Span<double> kernel)`

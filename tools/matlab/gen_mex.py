@@ -719,6 +719,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     files = {"miss_hit.cfg": "enable: false\n"}
     entries, adapters, skipped = [], [], []
     for name, signature in re.findall(r"int32_t rm_conv_(\w+)\(([^;]+)\);", header):
+        # the forms of this language come with its own task
+        base = "rm_conv_" + name.rsplit("_", 1)[0] + "("
+        if name.endswith(("_ratio", "_i64")) and base in header:
+            continue
         if name.endswith("_f32") or name == "error_kind":
             continue
         if name in MEASURE:

@@ -44,6 +44,41 @@ func integrationExports(t *testing.T) map[string]bool {
 	return names
 }
 
+func integrationCFunctions(header string) []string {
+	cfn := regexp.MustCompile(`(?m)^(?:int32_t|const char \*)\s*rm_conv_([a-z0-9_]+)\(`)
+	declared := make(map[string]bool)
+	for _, fn := range cfn.FindAllStringSubmatch(header, -1) {
+		declared[fn[1]] = true
+	}
+	var names []string
+	for name := range declared {
+		// The forms of this language come with its own task. Only exclude a
+		// second form when its plain C function is declared too.
+		if (strings.HasSuffix(name, "_ratio") && declared[strings.TrimSuffix(name, "_ratio")]) ||
+			(strings.HasSuffix(name, "_i64") && declared[strings.TrimSuffix(name, "_i64")]) {
+			continue
+		}
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	return names
+}
+
+// Given new C forms, coverage defers only forms with a declared plain function.
+func TestReferenceNumberFormsRequirePlainFunction(t *testing.T) {
+	header := `int32_t rm_conv_example(void);
+int32_t rm_conv_example_f32(void);
+int32_t rm_conv_example_ratio(void);
+int32_t rm_conv_example_i64(void);
+int32_t rm_conv_orphan_ratio(void);
+int32_t rm_conv_orphan_i64(void);
+int32_t rm_conv_future(void);`
+	want := []string{"example", "example_f32", "future", "orphan_i64", "orphan_ratio"}
+	if got := integrationCFunctions(header); !slices.Equal(got, want) {
+		t.Fatalf("C reference functions: %v, want %v", got, want)
+	}
+}
+
 func integrationReferenceAPI(t *testing.T) map[string]string {
 	t.Helper()
 	names := make(map[string]string)
@@ -57,18 +92,17 @@ func integrationReferenceAPI(t *testing.T) map[string]string {
 			names[integrationGoName(fn[1])] = path + ":" + fn[1]
 		}
 	}
-	// All numeric C declarations count, including new helpers and both precisions.
+	// Numeric C declarations count, including new helpers and both float precisions.
 	// error_kind/error_kind_name encode C return codes; Go exposes typed errors
 	// instead (TestErrors). version maps to Version, a Go constant (TestVersion).
 	header := string(repoFile(t, "capi/include/ricemath_conv.h"))
-	cfn := regexp.MustCompile(`(?m)^(?:int32_t|const char \*)\s*(rm_conv_([a-z0-9_]+))\(`)
 	abi := map[string]bool{"error_kind": false, "error_kind_name": false, "version": false}
-	for _, fn := range cfn.FindAllStringSubmatch(header, -1) {
-		if _, ok := abi[fn[2]]; ok {
-			abi[fn[2]] = true
+	for _, name := range integrationCFunctions(header) {
+		if _, ok := abi[name]; ok {
+			abi[name] = true
 			continue
 		}
-		names[integrationGoName(fn[2])] = "C header:" + fn[1]
+		names[integrationGoName(name)] = "C header:rm_conv_" + name
 	}
 	for name, seen := range abi {
 		if !seen {

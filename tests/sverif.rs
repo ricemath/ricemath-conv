@@ -1516,14 +1516,26 @@ fn header_symbols() -> Vec<String> {
 }
 
 #[test]
-fn d5_1_header_declares_183_symbols_and_six_error_kinds_and_each_is_defined_in_capi() {
+fn d5_1_header_declares_base_symbols_and_number_forms_and_each_is_defined_in_capi() {
     let names = header_symbols();
-    assert_eq!(names.len(), 183, "header symbol count");
-    let source = fs::read_to_string("capi/src/lib.rs").expect("capi source");
+    // Count added number forms separately only when their plain function exists.
+    let base_count = names
+        .iter()
+        .filter(|name| {
+            let plain = name
+                .strip_suffix("_ratio")
+                .or_else(|| name.strip_suffix("_i64"));
+            !plain.is_some_and(|plain| names.iter().any(|name| name == plain))
+        })
+        .count();
+    assert_eq!(base_count, 183, "base header symbol count");
+    let source = ["capi/src/lib.rs", "capi/src/number_forms.rs"]
+        .map(|path| fs::read_to_string(path).expect("capi source"))
+        .join("\n");
     for name in &names {
         assert!(
             source.contains(&format!("{name}(")) || source.contains(name.as_str()),
-            "{name} is declared in the header and not defined in capi/src/lib.rs"
+            "{name} is declared in the header and not defined in capi/src"
         );
     }
     let header = fs::read_to_string("capi/include/ricemath_conv.h").expect("C header");

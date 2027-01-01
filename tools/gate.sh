@@ -417,6 +417,7 @@ if [ -n "$(git ls-files --others --exclude-standard -- ada)" ]; then
 fi
 
 step "C library: header is generated"
+source tools/gate.d/12-number-forms.sh
 python3 -I tools/gen_capi.py --check
 
 step "C library: release build"

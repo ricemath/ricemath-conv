@@ -102,6 +102,9 @@ def parse_header(text: str) -> list[CFunc]:
     found = []
     for match in pattern.finditer(text):
         doc, symbol, raw = match.groups()
+        # the forms of this language come with its own task
+        if symbol.endswith(("_ratio", "_i64")) and symbol.rsplit("_", 1)[0] + "(" in text:
+            continue
         params = []
         for item in filter(None, (part.strip() for part in raw.split(","))):
             if item == "void":

@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// A pointer to every exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 183] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 185] = [
     AtomicPtr::new(ricemath_conv_capi::rm_conv_baseline_asls as *mut ()),
     AtomicPtr::new(ricemath_conv_capi::rm_conv_baseline_asls_f32 as *mut ()),
     AtomicPtr::new(ricemath_conv_capi::rm_conv_baseline_asls_work_len as *mut ()),
@@ -94,6 +94,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 183] = [
     AtomicPtr::new(ricemath_conv_capi::rm_conv_gaussian_kernel_f32 as *mut ()),
     AtomicPtr::new(ricemath_conv_capi::rm_conv_gaussian_kernel_len as *mut ()),
     AtomicPtr::new(ricemath_conv_capi::rm_conv_gaussian_kernel_len_f32 as *mut ()),
+    AtomicPtr::new(ricemath_conv_capi::rm_conv_gaussian_kernel_len_i64 as *mut ()),
+    AtomicPtr::new(ricemath_conv_capi::rm_conv_gaussian_kernel_len_ratio as *mut ()),
     AtomicPtr::new(ricemath_conv_capi::rm_conv_kaiser_filter_len as *mut ()),
     AtomicPtr::new(ricemath_conv_capi::rm_conv_kaiser_filter_len_f32 as *mut ()),
     AtomicPtr::new(ricemath_conv_capi::rm_conv_kaiser_lowpass as *mut ()),

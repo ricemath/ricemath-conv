@@ -79,7 +79,11 @@ def functions() -> list[tuple[str, list[Param]]]:
     return [
         (m.group(1), [Param(p.strip()) for p in m.group(2).split(",")])
         for m in matches
-        if LATER.match(m.group(1))
+        # the forms of this language come with its own task
+        if LATER.match(m.group(1)) and not (
+            m.group(1).endswith(("_ratio", "_i64"))
+            and m.group(1).rsplit("_", 1)[0] + "(" in text
+        )
     ]
 
 
