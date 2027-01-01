@@ -168,4 +168,4 @@ jobs:
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           (cd "$pkg_dir"/"$LIB_CRATE"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cross test --release --target ${{ matrix.target }})
       - name: Test the C package
-        run: CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --locked -p "$LIB_CAPI_PACKAGE" --lib --test baseline_peaks --test mutants_1_code_of --test resample_smoothing --test replay --test c_release_workflow --test value_equality --test release_ci_package --test uncertainty --target ${{ matrix.target }}
+        run: CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --locked -p "$LIB_CAPI_PACKAGE" --lib --test baseline_peaks --test mutants_1_code_of --test resample_smoothing --test replay --test c_release_workflow --test value_equality --test release_ci_package --test uncertainty --test open_findings --target ${{ matrix.target }}
