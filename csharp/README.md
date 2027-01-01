@@ -2253,6 +2253,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## C# API omissions
 
+The C# API does not expose `rm_conv_error_kind` or `rm_conv_error_kind_name`: they decode a native status code, and `ConvException.Kind` gives callers the category without returning a status code.
+
 Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite. These are Rust generic trait methods or incremental object members; the C# wrapper exposes static span-based operations and has no corresponding public entry point.
 
 ## Release notes
