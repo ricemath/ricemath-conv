@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import array
 import importlib
 import inspect
 import os
@@ -50,9 +51,10 @@ def test_installed_wheel_uses_compiled_module() -> None:
         assert inspect.unwrap(getattr(rc, name)) is inspect.unwrap(
             getattr(_native_pyo3, name),
         ), name
-    public_out, compiled_out = [0.0, 0.0], [0.0, 0.0]
-    assert rc.convolve([1.0, 2.0], [1.0], rc.Mode.FULL, public_out) == (
-        _native_pyo3.convolve([1.0, 2.0], [1.0], rc.Mode.FULL, compiled_out)
+    x, k = array.array("d", [1.0, 2.0]), array.array("d", [1.0])
+    public_out, compiled_out = array.array("d", [0.0, 0.0]), array.array("d", [0.0, 0.0])
+    assert rc.convolve(x, k, rc.Mode.FULL, public_out) == (
+        _native_pyo3.convolve(x, k, rc.Mode.FULL, compiled_out)
     )
     assert struct.pack("2d", *public_out) == struct.pack("2d", *compiled_out)
     assert rc.ConvError is _native_pyo3.ConvError
