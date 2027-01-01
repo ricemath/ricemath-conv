@@ -2,3 +2,4 @@ Continue the existing C number-form implementation and resolve retained review f
 Read PLAN.md and AGENTS.md, then inspect C symbol coverage and Go exclusions.
 Keep public behavior and fixtures unchanged; run focused tests and relevant lint checks.
 The factory will run the whole gate; this session will not invoke it.
+The C-header base-count fix is already present; Go still includes the C ratio/i64 forms despite documented deferral. Initial mw-test calls used unsupported command syntax; corrected to Rust test paths, and Go uses its native focused command because mw-test config invokes Cargo.
