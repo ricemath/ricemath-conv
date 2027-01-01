@@ -53,8 +53,8 @@ def test_installed_wheel_uses_compiled_module() -> None:
         ), name
     x, k = array.array("d", [1.0, 2.0]), array.array("d", [1.0])
     public_out, compiled_out = array.array("d", [0.0, 0.0]), array.array("d", [0.0, 0.0])
-    assert rc.convolve(x, k, rc.Mode.FULL, public_out) == (
-        _native_pyo3.convolve(x, k, rc.Mode.FULL, compiled_out)
+    assert rc.convolve(x, k, rc.Mode.FULL, memoryview(public_out)) == (
+        _native_pyo3.convolve(x, k, rc.Mode.FULL, memoryview(compiled_out))
     )
     assert struct.pack("2d", *public_out) == struct.pack("2d", *compiled_out)
     assert rc.ConvError is _native_pyo3.ConvError
