@@ -112,7 +112,7 @@ def _wrapper(
         values = _values(bound.arguments, form["real"])
         for value in values:
             _checked_float(value)
-        single = force_single or (bool(values) and all(_is_float32(v) for v in values))
+        single = force_single or (form["f32"] and bool(values) and all(_is_float32(v) for v in values))
         exact = any(isinstance(v, (int, Fraction)) for v in values)
         mixed = any(isinstance(v, float) and not _is_float32(v) for v in values)
         if exact and not mixed and form["ratio"] and not single:

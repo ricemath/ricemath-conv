@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pyrmathconv as rc
 import pytest
+from pyrmathconv import _native
 from pyrmathconv._number_forms import FORMS, ORIGINALS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -220,7 +221,7 @@ def test_generator_checks_without_the_library(monkeypatch: pytest.MonkeyPatch) -
     def unavailable() -> None:
         pytest.fail("generation must not load the C library")
 
-    monkeypatch.setattr(rc._native, "load", unavailable)
+    monkeypatch.setattr(_native, "load", unavailable)
     monkeypatch.setattr(sys, "argv", ["gen_python_number_forms.py", "--check"])
     with pytest.raises(SystemExit) as result:
         runpy.run_path(str(ROOT / "tools/gen_python_number_forms.py"), run_name="__main__")
