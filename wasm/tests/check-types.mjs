@@ -41,7 +41,7 @@ else {
 }
 
 const pkg = JSON.parse(readFileSync(js("package.json"), "utf8"));
-if (pkg.private !== true) errors.push("package.json is not private");
+if ("private" in pkg) errors.push("package.json has a private field");
 for (const key of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
   if (key in pkg) errors.push(`package.json has ${key}`);
 }

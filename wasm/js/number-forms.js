@@ -13,16 +13,18 @@ function rounded(value) {
 
 /**
  * @param {unknown} value @param {string} kind
- * @param {(reason: string) => never} fail @returns {unknown}
+ * @param {(reason: string) => never} fail @param {boolean} integerOnly @returns {unknown}
  */
-function rational(value, kind, fail) {
+function rational(value, kind, fail, integerOnly) {
   if (kind === "samples") {
     if (!value || typeof value !== "object" || !("length" in value)) {
       return fail("expected ratio array");
     }
-    return Array.from(/** @type {ArrayLike<unknown>} */ (value), v => rational(v, "real", fail));
+    return Array.from(/** @type {ArrayLike<unknown>} */ (value),
+      v => rational(v, "real", fail, integerOnly));
   }
   if (kind === "integer") return value;
+  if (integerOnly && typeof value !== "bigint") return fail("expected bigint integer");
   const pair = typeof value === "bigint" ? { num: value, den: 1n } : value;
   if (!pair || typeof pair !== "object" || !("num" in pair) || !("den" in pair)) {
     return fail("expected bigint or ratio");
@@ -46,23 +48,17 @@ function rational(value, kind, fail) {
  * @param {(reason: string) => never} fail
  */
 export function installNumberForms(functions, single, fail) {
-  for (const [name, kinds, forms] of FORMS) {
+  for (const [name, kinds, forms, required] of FORMS) {
     for (const suffix of forms) {
       const table = suffix === "F32" ? single : functions;
       const target = /** @type {(...args: unknown[]) => unknown} */ (table[name]);
       functions[name + suffix] = (/** @type {unknown[]} */ ...args) => {
-        if (args.length !== kinds.length) return fail(`wrong argument count: ${name + suffix}`);
-        if (suffix === "I64") {
-          args.forEach((value, i) => {
-            const values = kinds[i] === "samples"
-              ? Array.from(/** @type {ArrayLike<unknown>} */ (value)) : [value];
-            if (kinds[i] !== "integer" && values.some(v => typeof v !== "bigint")) {
-              fail("expected bigint integer");
-            }
-          });
+        if (args.length < required || args.length > kinds.length) {
+          return fail(`wrong argument count: ${name + suffix}`);
         }
         const converted = args.map((v, i) => suffix === "F32"
-          ? (kinds[i] === "integer" ? v : rounded(v)) : rational(v, kinds[i], fail));
+          ? (kinds[i] === "integer" ? v : rounded(v))
+          : rational(v, kinds[i], fail, suffix === "I64"));
         const result = target(...converted);
         return suffix === "F32" ? rounded(result) : result;
       };
@@ -70,28 +66,28 @@ export function installNumberForms(functions, single, fail) {
   }
 }
 
-/** @type {ReadonlyArray<readonly [string, readonly string[], readonly string[]]>} */
+/** @type {ReadonlyArray<readonly [string, readonly string[], readonly string[], number]>} */
 const FORMS = [
-  ['baselineTwoRanges', ['samples', 'samples', 'samples', 'samples'], ['F32']],
-  ['baselinePolynomial', ['samples', 'samples', 'integer', 'integer'], ['F32']],
-  ['baselineAsls', ['samples', 'real', 'real', 'integer', 'real'], ['F32']],
-  ['baselineBlank', ['samples', 'samples', 'real'], ['F32']],
-  ['findPeaks', ['samples', 'samples', 'object'], ['F32']],
-  ['peakArea', ['samples', 'samples', 'real', 'real'], ['F32', 'Ratio', 'I64']],
-  ['peakAreaBaseline', ['samples', 'samples', 'real', 'real'], ['F32', 'Ratio', 'I64']],
-  ['peakResolution', ['object', 'object'], ['F32']],
-  ['noiseStd', ['samples'], ['F32', 'Ratio', 'I64']],
-  ['peakSnr', ['object', 'real'], ['F32']],
-  ['upfirdn', ['samples', 'samples', 'integer', 'integer'], ['F32']],
-  ['kaiserLowpass', ['integer', 'integer', 'integer', 'real'], ['F32']],
-  ['resamplePoly', ['samples', 'samples', 'integer', 'integer'], ['F32']],
-  ['resamplePolyKaiser', ['samples', 'integer', 'integer', 'integer', 'real'], ['F32']],
-  ['resampleFourier', ['samples', 'integer'], ['F32']],
-  ['savgolCoeffs', ['integer', 'integer', 'integer', 'real'], ['F32']],
-  ['savgolFilter', ['samples', 'integer', 'integer', 'integer', 'real', 'integer', 'real'], ['F32']],
-  ['gaussianKernelLen', ['real', 'real'], ['F32', 'Ratio', 'I64']],
-  ['gaussianKernel', ['real', 'integer', 'real'], ['F32']],
-  ['gaussianFilter1d', ['samples', 'real', 'integer', 'real', 'integer', 'real'], ['F32']],
-  ['gaussianFilter2d', ['samples', 'integer', 'integer', 'real', 'real', 'integer', 'integer', 'real', 'integer', 'real'], ['F32']],
-  ['gaussianFilter3d', ['samples', 'integer', 'integer', 'integer', 'real', 'real', 'real', 'integer', 'integer', 'integer', 'real', 'integer', 'real'], ['F32']],
+  ['baselineTwoRanges', ['samples', 'samples', 'samples', 'samples'], ['F32'], 4],
+  ['baselinePolynomial', ['samples', 'samples', 'integer', 'integer'], ['F32'], 4],
+  ['baselineAsls', ['samples', 'real', 'real', 'integer', 'real'], ['F32'], 5],
+  ['baselineBlank', ['samples', 'samples', 'real'], ['F32'], 3],
+  ['findPeaks', ['samples', 'samples', 'object'], ['F32'], 2],
+  ['peakArea', ['samples', 'samples', 'real', 'real'], ['F32', 'Ratio', 'I64'], 4],
+  ['peakAreaBaseline', ['samples', 'samples', 'real', 'real'], ['F32', 'Ratio', 'I64'], 4],
+  ['peakResolution', ['object', 'object'], ['F32'], 2],
+  ['noiseStd', ['samples'], ['F32', 'Ratio', 'I64'], 1],
+  ['peakSnr', ['object', 'real'], ['F32'], 2],
+  ['upfirdn', ['samples', 'samples', 'integer', 'integer'], ['F32'], 4],
+  ['kaiserLowpass', ['integer', 'integer', 'integer', 'real'], ['F32'], 4],
+  ['resamplePoly', ['samples', 'samples', 'integer', 'integer'], ['F32'], 4],
+  ['resamplePolyKaiser', ['samples', 'integer', 'integer', 'integer', 'real'], ['F32'], 5],
+  ['resampleFourier', ['samples', 'integer'], ['F32'], 2],
+  ['savgolCoeffs', ['integer', 'integer', 'integer', 'real'], ['F32'], 4],
+  ['savgolFilter', ['samples', 'integer', 'integer', 'integer', 'real', 'integer', 'real'], ['F32'], 7],
+  ['gaussianKernelLen', ['real', 'real'], ['F32', 'Ratio', 'I64'], 2],
+  ['gaussianKernel', ['real', 'integer', 'real'], ['F32'], 3],
+  ['gaussianFilter1d', ['samples', 'real', 'integer', 'real', 'integer', 'real'], ['F32'], 6],
+  ['gaussianFilter2d', ['samples', 'integer', 'integer', 'real', 'real', 'integer', 'integer', 'real', 'integer', 'real'], ['F32'], 10],
+  ['gaussianFilter3d', ['samples', 'integer', 'integer', 'integer', 'real', 'real', 'real', 'integer', 'integer', 'integer', 'real', 'integer', 'real'], ['F32'], 13],
 ];

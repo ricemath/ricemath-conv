@@ -70,3 +70,24 @@ test("Given f32 overflow, rounding reaches the existing input checks", () => {
   assert.throws(() => m.f64.gaussianKernelLenF32(1e40, 4), ConvError);
   assert.throws(() => m.f64.baselineBlankF32([1e40], [0], 1), ConvError);
 });
+test("Given optional peak limits, F32 keeps the existing optional call", () => {
+  assert.deepEqual(m.f64.findPeaksF32([0,1,2], [0,1,0]), m.f32.findPeaks([0,1,2], [0,1,0]));
+});
+test("Given fractional real inputs, F32 rounds both inputs and results", () => {
+  const x = new Float64Array([0.1, 0.2, 0.3]);
+  const y = new Float64Array([0.3, 0.7, 0.9]);
+  assert.deepEqual(m.f64.baselineBlankF32(y, x, 0.1), round(m.f32.baselineBlank(round(y), round(x), Math.fround(0.1))));
+  assert.deepEqual([...x], [0.1,0.2,0.3]);
+});
+test("Given mixed ratio arrays, rounded results agree and invalid samples fail", () => {
+  assert.equal(m.f64.peakAreaRatio([0n, {num:2n,den:2n}], [{num:1n,den:2n}, 1n], 0n, 1n), m.f64.peakArea([0,1], [0.5,1], 0,1));
+  for (const name of ["noiseStdRatio", "noiseStdI64"]) {
+    for (const bad of [2n**53n+1n, 2n**63n, -(2n**63n)-1n]) {
+      assert.throws(() => m.f64[name]([1n, bad]), ConvError);
+    }
+    assert.throws(() => m.f64[name](null), ConvError);
+  }
+  assert.throws(() => m.f64.noiseStdRatio([1n, {num:1n,den:0n}]), ConvError);
+  assert.throws(() => m.f64.gaussianKernelLenI64({num:2n,den:1n}, 4n), ConvError);
+  assert.throws(() => m.f64.gaussianKernelLenRatio(2, 4n), ConvError);
+});

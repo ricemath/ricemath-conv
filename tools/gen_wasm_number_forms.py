@@ -26,16 +26,18 @@ function rounded(value) {
 
 /**
  * @param {unknown} value @param {string} kind
- * @param {(reason: string) => never} fail @returns {unknown}
+ * @param {(reason: string) => never} fail @param {boolean} integerOnly @returns {unknown}
  */
-function rational(value, kind, fail) {
+function rational(value, kind, fail, integerOnly) {
   if (kind === "samples") {
     if (!value || typeof value !== "object" || !("length" in value)) {
       return fail("expected ratio array");
     }
-    return Array.from(/** @type {ArrayLike<unknown>} */ (value), v => rational(v, "real", fail));
+    return Array.from(/** @type {ArrayLike<unknown>} */ (value),
+      v => rational(v, "real", fail, integerOnly));
   }
   if (kind === "integer") return value;
+  if (integerOnly && typeof value !== "bigint") return fail("expected bigint integer");
   const pair = typeof value === "bigint" ? { num: value, den: 1n } : value;
   if (!pair || typeof pair !== "object" || !("num" in pair) || !("den" in pair)) {
     return fail("expected bigint or ratio");
@@ -59,23 +61,17 @@ function rational(value, kind, fail) {
  * @param {(reason: string) => never} fail
  */
 export function installNumberForms(functions, single, fail) {
-  for (const [name, kinds, forms] of FORMS) {
+  for (const [name, kinds, forms, required] of FORMS) {
     for (const suffix of forms) {
       const table = suffix === "F32" ? single : functions;
       const target = /** @type {(...args: unknown[]) => unknown} */ (table[name]);
       functions[name + suffix] = (/** @type {unknown[]} */ ...args) => {
-        if (args.length !== kinds.length) return fail(`wrong argument count: ${name + suffix}`);
-        if (suffix === "I64") {
-          args.forEach((value, i) => {
-            const values = kinds[i] === "samples"
-              ? Array.from(/** @type {ArrayLike<unknown>} */ (value)) : [value];
-            if (kinds[i] !== "integer" && values.some(v => typeof v !== "bigint")) {
-              fail("expected bigint integer");
-            }
-          });
+        if (args.length < required || args.length > kinds.length) {
+          return fail(`wrong argument count: ${name + suffix}`);
         }
         const converted = args.map((v, i) => suffix === "F32"
-          ? (kinds[i] === "integer" ? v : rounded(v)) : rational(v, kinds[i], fail));
+          ? (kinds[i] === "integer" ? v : rounded(v))
+          : rational(v, kinds[i], fail, suffix === "I64"));
         const result = target(...converted);
         return suffix === "F32" ? rounded(result) : result;
       };
@@ -83,7 +79,7 @@ export function installNumberForms(functions, single, fail) {
   }
 }
 
-/** @type {ReadonlyArray<readonly [string, readonly string[], readonly string[]]>} */
+/** @type {ReadonlyArray<readonly [string, readonly string[], readonly string[], number]>} */
 const FORMS = [
 """
 
@@ -129,7 +125,8 @@ def generate() -> dict[Path, str]:
             if suffix == "I64":
                 args = args.replace("RatioSamples", "ArrayLike<bigint>")
             types.append(f"  {name}{suffix}({args}): {signature[2]};")
-        runtime.append(f"  [{name!r}, {kinds!r}, {forms!r}],")
+        required = sum(not p.endswith("?") for p, _ in params)
+        runtime.append(f"  [{name!r}, {kinds!r}, {forms!r}, {required}],")
     return {
         ROOT / "wasm/js/number-forms.js": JS + "\n".join(runtime) + "\n];\n",
         ROOT / "wasm/js/number-forms.d.ts":
