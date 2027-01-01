@@ -4,7 +4,7 @@ import ast
 import csv
 import pprint
 import re
-import sys
+import runpy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,14 +53,6 @@ def render() -> str:
     )
 
 
-def main() -> int:
-    """Write generated bindings, or compare them without loading the C library."""
-    text = render()
-    if "--check" in sys.argv[1:]:
-        return int(not TARGET.is_file() or TARGET.read_text(encoding="utf-8") != text)
-    TARGET.write_text(text, encoding="utf-8")
-    return 0
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main = runpy.run_path(str(ROOT / "tools/gen_capi_number_forms.py"))["main"]
+    raise SystemExit(main(target=TARGET, render_source=render))

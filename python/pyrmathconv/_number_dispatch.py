@@ -10,7 +10,7 @@ import inspect
 import struct
 import sys
 from fractions import Fraction
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, SupportsFloat, SupportsIndex
 
 from pyrmathconv import _native
 from pyrmathconv._errors import check
@@ -43,6 +43,9 @@ def _checked_float(value: object) -> float:
     if isinstance(value, Fraction):
         _checked_float(value.numerator)
         _checked_float(value.denominator)
+    if not isinstance(value, (SupportsFloat, SupportsIndex)):
+        message = "expected a real number"
+        raise TypeError(message)
     return float(value)
 
 

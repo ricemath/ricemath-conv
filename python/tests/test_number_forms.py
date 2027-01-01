@@ -39,7 +39,7 @@ def test_rounded_ratio_rejects_unrepresentable_integer(value: int | Fraction) ->
 
 
 @pytest.mark.parametrize("value", [True, False])
-def test_real_bool_is_refused(value: object) -> None:
+def test_real_bool_is_refused(value: bool) -> None:
     """Given bool real inputs, when dispatched, then they are refused."""
     with pytest.raises(TypeError):
         rc.gaussian_kernel_len(value)
@@ -197,7 +197,7 @@ def test_each_listed_example_plain_and_single(row: dict[str, str]) -> None:
 
 
 @pytest.mark.parametrize("value", ["2", b"2", bytearray(b"2")])
-def test_text_does_not_become_a_numeric_input(value: object) -> None:
+def test_text_does_not_become_a_numeric_input(value: str | bytes | bytearray) -> None:
     """Given text, when a real input is required, then legacy refusal is preserved."""
     with pytest.raises(TypeError):
         rc.gaussian_kernel_len(value)

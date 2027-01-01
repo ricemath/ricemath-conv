@@ -3,6 +3,7 @@
 import csv
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,12 +89,12 @@ def render() -> str:
     return "\n".join(output).rstrip() + "\n"
 
 
-def main() -> int:
+def main(*, target: Path = TARGET, render_source: Callable[[], str] = render) -> int:
     """Write the generated source or check it without mutation."""
-    text = render()
+    text = render_source()
     if "--check" in sys.argv[1:]:
-        return int(not TARGET.is_file() or TARGET.read_text(encoding="utf-8") != text)
-    TARGET.write_text(text, encoding="utf-8")
+        return int(not target.is_file() or target.read_text(encoding="utf-8") != text)
+    target.write_text(text, encoding="utf-8")
     return 0
 
 
