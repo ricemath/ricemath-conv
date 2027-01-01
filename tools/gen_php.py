@@ -332,5 +332,83 @@ def section(key: str, forms: list[Func], entry: dict[str, str]) -> list[str]:
     return [
         f"### {key}",
         "",
-        f"*
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2542 bytes)
+        f"**In plain words:** {entry['plain']}",
+        "",
+        f"**Call:** {calls}. The other forms: "
+        + ", ".join(f"`{php_name(f)}`" for f in forms[1:])
+        + ".",
+        "",
+    ]
+
+
+def sig(func: Func) -> str:
+    """Return the PHP parameter list as text."""
+    return ", ".join(f"{kind} ${name}" for kind, name in visible(func))
+
+
+def render_page_block(funcs: list[Func]) -> str:
+    """Return the generated text between the page markers."""
+    guide = guide_sections()
+    groups = group_forms(funcs)
+    by_base: dict[str, list[Func]] = {}
+    for func in funcs:
+        by_base.setdefault(func.base, []).append(func)
+    lines = [BEGIN, ""]
+    omitted = [name for name in guide if name not in by_base]
+    lines += ["Not in this language: " + ", ".join(omitted), ""]
+    lines += ["| Function | Inputs | Result |", "| --- | --- | --- |"]
+    lines += [table_row(k, v, guide) for k, v in groups.items()]
+    lines.append("")
+    for key in guide:
+        if key in by_base:
+            lines += section(key, by_base[key], guide[key])
+    lines.append(END)
+    return "\n".join(lines)
+
+
+def render_readme(text: str, block: str) -> str:
+    """Return the page text with the generated block replaced."""
+    start, end = text.find(BEGIN), text.find(END)
+    if start < 0 or end < 0:
+        return text
+    return text[:start] + block + text[end + len(END) :]
+
+
+def outputs_of(root: Path) -> dict[Path, str]:
+    """Return every generated file with its text."""
+    header = HEADER.read_text(encoding="utf-8")
+    types, funcs = parse_header(header)
+    declarations = render_declarations(types, funcs, header)
+    # the forms of this language come with its own task
+    symbols = {f.symbol for f in funcs}
+    funcs = [f for f in funcs if not (
+        f.symbol.endswith(("_ratio", "_i64")) and f.symbol.rsplit("_", 1)[0] in symbols
+    )]
+    for func in funcs:
+        func.desc = describe_params(func)
+    files = {
+        root / "php/src/declarations.h": declarations,
+        root / "php/src/Signatures.php": render_signatures(funcs),
+        root / "php/src/Conv.php": render_conv(funcs),
+    }
+    page = root / "php/README.md"
+    if page.is_file():
+        files[page] = render_readme(page.read_text(encoding="utf-8"), render_page_block(funcs))
+    return files
+
+
+def main(argv: list[str]) -> int:
+    """Write the generated files, or compare them with --check."""
+    files = outputs_of(ROOT)
+    if "--check" in argv:
+        stale = [str(p) for p, t in files.items() if p.read_text(encoding="utf-8") != t]
+        for name in stale:
+            print(f"stale generated file: {name}")
+        return 1 if stale else 0
+    for path, text in files.items():
+        path.write_text(text, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

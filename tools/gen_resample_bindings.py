@@ -290,5 +290,76 @@ def c_function(name: str, params: list[str]) -> tuple[str, str]:
 
 def r_function(name: str, params: list[str], index: int) -> str:
     """Return the R wrapper of one header function."""
-    items = cl
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2988 bytes)
+    items = classify(name, params)
+    args = [p[2] for p in items if p[0] in ("scalar", "in", "out", "fixed", "peak", "peaks")]
+    short = name[8:]
+    return "\n".join(
+        [
+            f"conv_c_{short} <- function({', '.join(args)}) {{",
+            f"  result <- .Call(rmr_resample, {index}L, list({', '.join(args)}))",
+            "  if (is.list(result) && !is.null(result$code)) checked(result) else result",
+            "}",
+        ]
+    )
+
+
+def perl_token(name: str, item: tuple) -> str:
+    """Return the Perl table token of one parameter, or an empty string for none."""
+    kind, ctype, pname, _ = item
+    if kind == "scalar":
+        return {"size_t": "s", "int32_t": "i"}.get(ctype, "d") + ":" + pname
+    if kind in ("in", "out"):
+        if pname == "work" and ctype == "size_t":
+            return "swork:work"
+        work = pname == "work" and ("savgol" in name or "baseline_asls" in name)
+        return ("work" if work else kind) + ":" + pname
+    if kind == "fixed":
+        return ("shape" if ctype == "size_t" else "fix") + ":" + pname
+    if kind in ("peak", "peaks"):
+        return kind + ":" + pname
+    is_value = kind == "result" and pname in ("value", "out_std")
+    return "val:" + pname if is_value else ""
+
+
+def perl_table(funcs: list[tuple[str, list[str]]]) -> str:
+    """Rows of the Perl table: one per double function; the f32 twin has the same tokens."""
+    rows = []
+    for name, params in funcs:
+        if name.endswith("_f32"):
+            continue
+        tokens = [t for item in classify(name, params) if (t := perl_token(name, item))]
+        rows.append(f"    [ '{name[8:]}', [qw({' '.join(tokens)})] ],")
+    return "\n".join(rows) + "\n"
+
+
+def main() -> None:
+    """Write the generated C, R and Perl parts."""
+    funcs = parse()
+    if not funcs:
+        message = "no resampling or smoothing function in the header"
+        raise SystemExit(message)
+    body, cases, rfun = [HELPERS], [], []
+    for index, (name, params) in enumerate(funcs):
+        code, _ = c_function(name, params)
+        body.append(code)
+        cases.append(f"  case {index}: return rs_{name[8:]}(args);")
+        rfun.append(r_function(name, params, index))
+    body.append(
+        "static SEXP rmr_resample(SEXP op_, SEXP args) {\n  switch (Rf_asInteger(op_)) {\n"
+        + "\n".join(cases)
+        + '\n  default: Rf_error("unknown C operation");\n  }\n  return R_NilValue;\n}\n'
+    )
+    (ROOT / "r/src/resample_bindings.h").write_text("\n".join(body))
+    native = ROOT / "r/R/native.R"
+    text = native.read_text().split(MARK)[0]
+    native.write_text(text + MARK + "\n".join(rfun) + "\n")
+    pm = ROOT / "perl/lib/Math/RiceMath/Conv.pm"
+    text = pm.read_text()
+    begin, end = "# BEGIN GENERATED RESAMPLE TABLE\n", "# END GENERATED RESAMPLE TABLE\n"
+    head, rest = text.split(begin)
+    pm.write_text(head + begin + perl_table(funcs) + end + rest.split(end)[1])
+    print(f"{len(funcs)} functions")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
