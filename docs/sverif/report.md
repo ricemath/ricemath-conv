@@ -187,3 +187,33 @@ Base: a1111809a7b7b65542c33955d1ff55f331dca032, with the heads of CONV-SVERIF-FI
 Grade: B (open: F1, F1-2; nothing found wrong). Follow-ups: docs/sverif/followups.md.
 
 SVERIF: B 2026-12-26 a1111809a7b7b65542c33955d1ff55f331dca032
+
+## Repair evidence (2026-12-31; no reassessment)
+
+The earlier checks and grades above are historical. The current repair record
+for every open or SKIPPED finding is in `docs/sverif/followups.md`, section
+"Repair record (2026-12-31)". This section assigns no grade.
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes 78 tests,
+  zero ignored, including five new tests in `tests/sverif/open_findings.rs`.
+- `tools/sverif/fresh_points.py` now also calls `remaining_points.py` and writes
+  160 family rows, adding 61 independent rows. The new f32/f64 tests exercise
+  16 previously missing value/uncertainty groups. Only the family file was
+  regenerated; the earlier `fresh_points.tsv` was preserved.
+- `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-conv-capi
+  --test open_findings --test value_equality --test baseline_peaks
+  --test uncertainty --test resample_smoothing` passes 37 tests, including
+  twelve new bit-equality tests. This evidence is for C only, not all bindings.
+- D7.4 now has a checked independent route for every spec family, including the
+  three fixture-free families. The route-presence test has rejecting cases.
+- D7.1 now has a regeneration attempt in temporary storage: all exact data rows
+  match, float rows do not all match, and the environment versions differ from
+  the headers. Hash integrity of the original fixtures still passes. This is
+  a reproducibility limit, not permission to replace the fixtures.
+- D1.13, the full signature/prose audits, literal README parity, optional tools,
+  and universal binding parity retain the precise limitations in the repair
+  record. Source-name presence and C tests do not certify those claims.
+- No numerical implementation was changed, no tolerance was widened, no new
+  lint exception was added, and no ignored verification test was left behind.
+
+The full gate and coverage remain factory checks under the session rules.
