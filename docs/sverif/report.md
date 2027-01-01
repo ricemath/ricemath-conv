@@ -202,3 +202,51 @@ with tempfile.TemporaryDirectory() as temporary:
         print(name, old == new, len(a)-1, len(b)-1, a == b, first)
 PY
 ```
+
+Regeneration result (byte equality, old/new data-row counts, data equality,
+first differing index including the column header):
+
+| File | Byte equal | Data rows old/new | Data equal | First difference |
+|---|---|---|---|---|
+| exact.tsv | false | 1991 / 1991 | true | none |
+| values.tsv | false | 702 / 702 | false | 237 |
+| values_f32.tsv | false | 702 / 702 | false | 237 |
+
+The recorded header versions are mpmath 1.4.1, NumPy 2.5.5, SciPy 1.18.1;
+this run used 1.3.0, 2.3.5, 1.16.3 respectively. Header and float differences
+prevent a byte-reproduction claim. The generator completed its own independent
+route agreement checks. A version mismatch is not proof of the cause of a
+particular numerical difference.
+
+README counts and scope names were rechecked directly, not taken from the word
+"repaired": parse the inline `functions: [...]` field of each of the 22 specs
+(79 names), then test each word with `\bNAME\b` in the three READMEs. Root/Go/
+Python missing counts are 38/55/0. Search PLAN.md and all specs for the exact
+words correlation_lags, convolve2d, correlate2d: no matches. Go name mapping is
+now a reproducible Rust test rather than a literal uppercase-FIR search.
+
+The focused ctypes command, after `cargo build --offline --locked -j 2
+-p ricemath-conv-capi`, was:
+
+```sh
+RICEMATH_CONV_LIB="$PWD/target/debug/libricemath_conv_capi.so" \
+  node --test \
+  --test-name-pattern='python_header_coverage|python_fixture_parity|python_invalid_uncertainty|python_baseline_peaks:' \
+  python/tests/conv_bindings.mjs
+```
+
+Result: four passed, zero failed, zero skipped. These run Python checks through
+the repository's Node harness and require no new Python test framework.
+
+## Final verification
+
+The grade-consistency test was run before the report rewrite and failed with
+`expected an explicit open-finding register`. The changed report test no longer
+requires a fixed count of 16 skipped rows or the word "repaired"; it checks the
+current follow-up list for every unproved statement instead.
+
+Full gate and coverage are factory checks: the session explicitly prohibits
+running them here. Acceptance criterion 3 remains a factory validation item;
+it is not satisfied by these focused runs or by a historical GATE GREEN line.
+
+SVERIF: B 2027-01-01 9533914502e9c044a44db42175f76209e4a4a0cb

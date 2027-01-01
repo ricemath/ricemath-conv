@@ -437,7 +437,10 @@ fn every_skipped_statement_has_a_repair_disposition() {
     let report = text_of("docs/sverif/report.md");
     let followups = text_of("docs/sverif/followups.md");
     let mut count = 0;
-    for line in report.lines().filter(|l| l.contains(" | SKIPPED | ") || l.contains(" | no | ")) {
+    for line in report
+        .lines()
+        .filter(|l| l.contains(" | SKIPPED | ") || l.contains(" | no | "))
+    {
         let id = line.split('|').nth(1).unwrap().trim();
         assert!(followups.contains(id), "missing follow-up: {id}");
         count += 1;
@@ -487,8 +490,16 @@ fn go_exports_cover_every_spec_function() {
     for entry in fs::read_dir(path("spec")).unwrap() {
         let entry = entry.unwrap();
         let spec = fs::read_to_string(entry.path()).unwrap();
-        let names = spec.lines().find_map(|l| l.strip_prefix("functions:")).unwrap();
-        for name in names.trim().trim_start_matches('[').trim_end_matches(']').split(',') {
+        let names = spec
+            .lines()
+            .find_map(|l| l.strip_prefix("functions:"))
+            .unwrap();
+        for name in names
+            .trim()
+            .trim_start_matches('[')
+            .trim_end_matches(']')
+            .split(',')
+        {
             let name = name.trim();
             let mut go = String::new();
             if name == "direct_fir" || name == "overlap_save" {
@@ -499,8 +510,11 @@ fn go_exports_cover_every_spec_function() {
                 go.extend(chars.next().unwrap().to_uppercase());
                 go.push_str(chars.as_str());
             }
-            assert!(source.lines().any(|l| l.starts_with(&format!("func {go}["))
-                || l.starts_with(&format!("func {go}("))), "missing Go mapping: {name} -> {go}");
+            assert!(
+                source.lines().any(|l| l.starts_with(&format!("func {go}["))
+                    || l.starts_with(&format!("func {go}("))),
+                "missing Go mapping: {name} -> {go}"
+            );
             count += 1;
         }
     }
