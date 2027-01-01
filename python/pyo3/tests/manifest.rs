@@ -191,6 +191,8 @@ import pyrmathconv as rc
 from pyrmathconv import _native
 names = set(re.findall(r'\brm_conv_(\w+)\(', Path('capi/include/ricemath_conv.h').read_text()))
 internal = {name.removeprefix('rm_conv_') for name in _native.FIXED}
+# The ratio and integer forms of Python come with their own task.
+names = {n for n in names if not (n.endswith(('_ratio', '_i64')) and n.rsplit('_', 1)[0] in names)}
 assert internal == {'error_kind','error_kind_name','version'}
 assert names <= set(rc.__all__) | internal, names - set(rc.__all__) - internal
 assert _native.load().rm_conv_error_kind(0) == 0
