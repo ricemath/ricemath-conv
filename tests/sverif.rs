@@ -2630,3 +2630,6 @@ fn d6_5_python_readme_names_every_spec_function() {
     }
     assert!(count > 70, "only {count} names");
 }
+
+#[path = "sverif/open_findings.rs"]
+mod open_findings;
