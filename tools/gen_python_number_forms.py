@@ -27,6 +27,8 @@ def render() -> str:
         real = {}
         for p in (*f.args.args, *f.args.kwonlyargs):
             annotation = ast.unparse(p.annotation) if p.annotation else ""
+            if annotation == "Peak":
+                real[p.arg] = "peak"
             if re.search(r"\b(float|RealNumber)\b", annotation):
                 real[p.arg] = "list" if "Sequence" in annotation else "scalar"
         single = row["f32"] != "-"

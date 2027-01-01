@@ -173,7 +173,7 @@ def test_each_listed_example_plain_and_single(row: dict[str, str]) -> None:
     assert repr(actual) == repr(expected)
     bound = inspect.signature(plain).bind(*args, **kwargs)
     for param, kind in FORMS[name]["real"].items():
-        if param not in bound.arguments or bound.arguments[param] is None:
+        if kind == "peak" or param not in bound.arguments or bound.arguments[param] is None:
             continue
         value = bound.arguments[param]
         bound.arguments[param] = (

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ctypes
+import dataclasses
 import functools
 import inspect
 import struct
@@ -70,7 +71,11 @@ def _values(arguments: dict[str, Any], real: dict[str, str]) -> list[Any]:
     for name, kind in real.items():
         if name in arguments and arguments[name] is not None:
             value = arguments[name]
-            values.extend(value if kind == "list" else [value])
+            if kind == "peak":
+                values.extend(getattr(value, f.name) for f in dataclasses.fields(value)
+                              if f.name not in {"index", "left_base", "right_base"})
+            else:
+                values.extend(value if kind == "list" else [value])
     return values
 
 
@@ -85,7 +90,13 @@ def _convert(arguments: dict[str, Any], real: dict[str, str], *, single: bool) -
     for name, kind in real.items():
         if name in arguments and arguments[name] is not None:
             value = arguments[name]
-            arguments[name] = [number(v) for v in value] if kind == "list" else number(value)
+            if kind == "peak":
+                arguments[name] = dataclasses.replace(value, **{
+                    f.name: number(getattr(value, f.name)) for f in dataclasses.fields(value)
+                    if f.name not in {"index", "left_base", "right_base"}
+                })
+            else:
+                arguments[name] = [number(v) for v in value] if kind == "list" else number(value)
 
 
 def _wrapper(

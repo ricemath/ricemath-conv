@@ -3158,8 +3158,7 @@ This form has a rounded, integer length result. The current list has no exact ra
 result for this binding; an exact ratio result, when available, is a `Fraction`.
 
 `find_peaks`, `peak_area`, `peak_area_baseline`, `noise_std`, and `peak_snr` have
-no ratio or integer form: their list or structure arguments have no conversion
-workspace in the existing C ABI. Their normal float and explicit single precision
+no ratio or integer form: their list or structure arguments have no conversion workspace in the existing C ABI. Their normal float and explicit single precision
 forms remain available. Integers in their usual real arguments are checked before
 conversion. The other list and structure operations have no ratio form in the
 shared list. No extra ratio form is provided for them.
