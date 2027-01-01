@@ -423,3 +423,32 @@ fn family_audit_rejects_missing_and_unreviewed_routes() {
         "unknown"
     ));
 }
+
+// Given a corrupt expected value, when the fresh comparison runs, then the mismatch is rejected.
+#[test]
+#[should_panic(expected = "corrupt oracle")]
+fn fresh_comparison_rejects_corrupt_reference() {
+    assert_values(&[0.0_f64], &["1.0".to_string()], 0.0, "corrupt oracle");
+}
+
+// Given each historically skipped statement, when the repair record is read, then none is omitted.
+#[test]
+fn every_skipped_statement_has_a_repair_disposition() {
+    let report = text_of("docs/sverif/report.md");
+    let repairs = text_of("docs/sverif/followups.md");
+    let repairs = repairs
+        .split("## Repair record (2026-12-31)")
+        .nth(1)
+        .unwrap();
+    let mut count = 0;
+    for line in report.lines().filter(|l| l.contains(" | SKIPPED | ")) {
+        let id = line.split('|').nth(1).unwrap().trim();
+        let entry = repairs
+            .lines()
+            .find(|l| l.contains(&format!("/ {id} |")))
+            .unwrap_or_else(|| panic!("missing disposition: {id}"));
+        assert!(entry.contains("repaired"), "{id}: no disposition");
+        count += 1;
+    }
+    assert!(count >= 17);
+}

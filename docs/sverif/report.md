@@ -194,10 +194,10 @@ The earlier checks and grades above are historical. The current repair record
 for every open or SKIPPED finding is in `docs/sverif/followups.md`, section
 "Repair record (2026-12-31)". This section assigns no grade.
 
-- `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes 78 tests,
-  zero ignored, including five new tests in `tests/sverif/open_findings.rs`.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes 80 tests,
+  zero ignored, including seven new tests in `tests/sverif/open_findings.rs`.
 - `tools/sverif/fresh_points.py` now also calls `remaining_points.py` and writes
-  160 family rows, adding 61 independent rows. The new f32/f64 tests exercise
+  160 family rows, adding 56 independent rows. The new f32/f64 tests exercise
   16 previously missing value/uncertainty groups. Only the family file was
   regenerated; the earlier `fresh_points.tsv` was preserved.
 - `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-conv-capi

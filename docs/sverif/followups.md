@@ -66,7 +66,7 @@ from a limit; it does not assign a grade. The command prefix for Rust evidence i
 | F1 / D7.4 | repaired: `open_findings::every_family_has_an_independent_value_test` checks all 22 specs, their validation test files and generated data routes. The fixture-free `exact`, `volume` and `lcurve` families have independently written integer sums, coordinate sums and dense DFT/curvature definitions, respectively. `family_audit_rejects_missing_and_unreviewed_routes` rejects absent routes. This is a family-level route audit, not a claim that source-token checks prove numerical correctness of every test. |
 | F1 / cargo public-api | repaired reporting: the original optional tool was unavailable. Existing root-export/spec presence tests and the new compiling calls provide narrower evidence; they are not a public-api compatibility diff. No installation or network access was attempted. |
 | F1 / cargo llvm-cov | repaired reporting: coverage was not run. Coverage does not establish mathematical equality and cannot substitute for an independent oracle. The factory owns coverage runs in this session. |
-| Ignored tests | repaired audit: the sverif target runs 78 tests, zero ignored. There is no verification ignore to remove. The separately ignored live-HTTPS documentation test retains its explicit network reason; an offline pass cannot be claimed for it. |
+| Ignored tests | repaired audit: the sverif target runs 80 tests, zero ignored. There is no verification ignore to remove. The separately ignored live-HTTPS documentation test retains its explicit network reason; an offline pass cannot be claimed for it. |
 
 Regression sensitivity: before generation, the new coverage test failed with
 `missing fresh rows for baseline_two_ranges`. After generation and replay it
@@ -75,7 +75,7 @@ passes. The independent-route audit has negative cases, and the original
 next to each new comparison; none of the committed spec or fixture tolerances
 was widened. Dyadic circular and batch/axis points are checked exactly.
 
-Focused verification: the sverif target passes 78 tests, with no ignored tests;
+Focused verification: the sverif target passes 80 tests, with no ignored tests;
 the five named C targets pass 37 tests. The `mw-test tests/sverif.rs` wrapper
 failed before executing tests because it supplied `--collect-only` to Cargo;
 the direct offline, locked Cargo commands above ran the tests successfully.
