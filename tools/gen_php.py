@@ -15,7 +15,10 @@ PROTO = re.compile(r"^(?:int32_t |const char \*)(rm_conv_\w+)\((.*)\);$")
 PARAM = re.compile(r"^(const )?([A-Za-z0-9_]+) (\*?)(\w+)$")
 UNCERTAIN_KEYS = ({"out", "outStd"}, {"value", "outStd"}, {"score", "scoreStd"})
 FALLBACK = {
-    "error_kind_name": ("code: error code, no unit", "string: the name of the error kind"),
+    "error_kind_name": (
+        "code: error code, no unit",
+        "string: the name of the error kind",
+    ),
     "version": ("none", "string: the version of the C library"),
 }
 
@@ -87,7 +90,10 @@ def parse_header(text: str) -> tuple[list[str], list[Func]]:
 
 def count_name(param: Param, sizes: set[str]) -> str | None:
     """Return the name of the size parameter that counts a pointer, or None."""
-    for candidate in ("n" + param.name, "nout" if param.name.startswith("out_") else ""):
+    for candidate in (
+        "n" + param.name,
+        "nout" if param.name.startswith("out_") else "",
+    ):
         if candidate in sizes:
             return candidate
     return None
@@ -96,11 +102,15 @@ def count_name(param: Param, sizes: set[str]) -> str | None:
 def describe_params(func: Func) -> list[list[str]]:
     """Build the descriptor list: role, PHP name, C type, link."""
     sizes = {p.name for p in func.params if not p.pointer and p.ctype == "size_t"}
-    counted = {count_name(p, sizes): p.name for p in func.params if p.pointer and p.const}
+    counted = {
+        count_name(p, sizes): p.name for p in func.params if p.pointer and p.const
+    }
     return [describe_one(param, sizes, counted) for param in func.params]
 
 
-def describe_one(param: Param, sizes: set[str], counted: dict[str | None, str]) -> list[str]:
+def describe_one(
+    param: Param, sizes: set[str], counted: dict[str | None, str]
+) -> list[str]:
     """Build the descriptor of one parameter."""
     name = camel(param.name)
     if param.ctype == "RmConvErrorDetail":
@@ -136,7 +146,9 @@ def outputs(func: Func) -> list[str]:
     bufs = [d[1] for d in func.desc if d[0] == "buf" and d[1] not in HIDDEN]
     if "kernel" in bufs and len(bufs) > 1:
         bufs.remove("kernel")
-    outs = [d[1] for d in func.desc if d[0] == "out" and (d[1] != "written" or not bufs)]
+    outs = [
+        d[1] for d in func.desc if d[0] == "out" and (d[1] != "written" or not bufs)
+    ]
     return sorted(bufs + outs, key=lambda name: name.endswith("Std"))
 
 
@@ -240,7 +252,8 @@ def guide_sections() -> dict[str, dict[str, str]]:
     for match in re.finditer(pattern, text, re.MULTILINE | re.DOTALL):
         name, body = match.groups()
         plain = re.search(
-            r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body
+            r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)",
+            body,
         )
         inputs = re.search(r"\*\*Inputs:\*\*\n\n((?:- [^\n]*\n?)+)", body)
         result = re.search(r"\*\*Result:\*\* ([^\n]+)", body)
@@ -390,7 +403,9 @@ def outputs_of(root: Path) -> dict[Path, str]:
     }
     page = root / "php/README.md"
     if page.is_file():
-        files[page] = render_readme(page.read_text(encoding="utf-8"), render_page_block(funcs))
+        files[page] = render_readme(
+            page.read_text(encoding="utf-8"), render_page_block(funcs)
+        )
     return files
 
 

@@ -17,7 +17,9 @@ GUIDE = "docs/pages/functions.md"
 PAGE = "swift/README.md"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 KOTLIN = importlib.import_module("gen_kotlin")
-BANNER = "// DO NOT EDIT: written by tools/gen_swift.py from capi/include/ricemath_conv.h.\n"
+BANNER = (
+    "// DO NOT EDIT: written by tools/gen_swift.py from capi/include/ricemath_conv.h.\n"
+)
 SCALARS = {
     "size_t": "Int",
     "int32_t": "Int32",
@@ -176,7 +178,9 @@ def pointer_arg(func: CFunc, param: Param) -> Arg:
     """Return the Swift parameter of a pointer with no length."""
     name, scalar = ident(param.name), param.ctype.replace("const ", "").strip(" *")
     if scalar.startswith("RmConvPeak"):
-        return Arg(f"{name}: {peak_type(scalar)}", [f"&{name}C"], [f"var {name}C = {name}.c"])
+        return Arg(
+            f"{name}: {peak_type(scalar)}", [f"&{name}C"], [f"var {name}C = {name}.c"]
+        )
     swift = SCALARS[scalar]
     if scalar == "uint64_t":
         return Arg(f"{name}: inout [{swift}]", [f"&{name}"], [])
@@ -196,14 +200,20 @@ def build_args(func: CFunc) -> tuple[list[Arg], list[Param]]:
             skip = False
             continue
         following = items[i + 1] if i + 1 < len(items) else None
-        paired = bool(following and following.ctype == "size_t" and following.name[0] == "n")
+        paired = bool(
+            following and following.ctype == "size_t" and following.name[0] == "n"
+        )
         if "*" not in param.ctype:
             args.append(scalar_arg(param))
         elif paired and following:
             shared = SHARED_LENGTH.get(param.name)
             args.append(array_arg(param, shared))
             skip = True
-        elif param.ctype.startswith("const ") or "Peak" in param.ctype or "uint64" in param.ctype:
+        elif (
+            param.ctype.startswith("const ")
+            or "Peak" in param.ctype
+            or "uint64" in param.ctype
+        ):
             args.append(pointer_arg(func, param))
         else:
             results.append(param)
@@ -212,7 +222,11 @@ def build_args(func: CFunc) -> tuple[list[Arg], list[Param]]:
 
 def has_float_param(func: CFunc) -> bool:
     """Tell whether a parameter has the float type of the function, so overloading works."""
-    pattern = r"\bfloat\b|_f32" if is_single(func.symbol) else r"\bdouble\b|RmConvPeak\b|Complex\b"
+    pattern = (
+        r"\bfloat\b|_f32"
+        if is_single(func.symbol)
+        else r"\bdouble\b|RmConvPeak\b|Complex\b"
+    )
     return any(re.search(pattern, p.ctype) for p in func.params if p.name != "detail")
 
 
@@ -275,7 +289,9 @@ def render_function(func: CFunc) -> str:
     if complex_args:
         arg = complex_args[0].call[0].removesuffix("Pointer")
         helper = "withComplex32" if "Float" in complex_args[0].decl else "withComplex64"
-        body.append(f"let code = {helper}(&{arg}) {{ {arg}Pointer, {arg}Length in {call} }}")
+        body.append(
+            f"let code = {helper}(&{arg}) {{ {arg}Pointer, {arg}Length in {call} }}"
+        )
     else:
         body.append(f"let code = {call}")
     body.append("try check(code, detail)")
@@ -311,9 +327,13 @@ def render_extras() -> str:
 
 def render_swift(funcs: list[CFunc]) -> str:
     """Return the text of the generated Swift source file."""
-    parts = [BANNER + "// One wrapper for each C function that has a detail argument.\n"]
+    parts = [
+        BANNER + "// One wrapper for each C function that has a detail argument.\n"
+    ]
     parts.append("import CRiceMathConv\n")
-    parts.extend(render_function(f) for f in funcs if f.params and f.params[-1].name == "detail")
+    parts.extend(
+        render_function(f) for f in funcs if f.params and f.params[-1].name == "detail"
+    )
     parts.append(render_extras())
     return "\n".join(parts)
 
@@ -332,7 +352,11 @@ def table_cell(text: str) -> str:
 
 def table_row(name: str, labels: dict[str, str]) -> str:
     """Return the table line of one function."""
-    bullets = [line[2:] for line in labels.get("Inputs", "").splitlines() if line.startswith("- ")]
+    bullets = [
+        line[2:]
+        for line in labels.get("Inputs", "").splitlines()
+        if line.startswith("- ")
+    ]
     inputs = "; ".join(bullet.split(";")[0].rstrip(".") for bullet in bullets) or "none"
     result = re.split(r"(?<=\.) ", labels.get("Result", ""))[0]
     return f"| `{name}` | {table_cell(inputs)} | {table_cell(result)} |"
@@ -372,7 +396,11 @@ def render_block(funcs: list[CFunc], guide: dict[str, tuple[str, str]]) -> str:
     sections = []
     for name, group in groups.items():
         key = norm(name)
-        labels = KOTLIN.labelled(guide[key][1]) if key in guide else own_labels(key, group[0])
+        labels = (
+            KOTLIN.labelled(guide[key][1])
+            if key in guide
+            else own_labels(key, group[0])
+        )
         rows.append(table_row(name, labels))
         sections.append(section(name, [calls_of(f) for f in group], labels))
     used = {norm(name) for name in groups}

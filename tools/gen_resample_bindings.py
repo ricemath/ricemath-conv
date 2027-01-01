@@ -188,7 +188,9 @@ def classify(name: str, params: list[str]) -> list[tuple]:
                 i += 1
             i += 1
             continue
-        m = re.match(r"(const )?(double|float|size_t|int32_t)\s*(\*?)\s*(\w+)$", params[i])
+        m = re.match(
+            r"(const )?(double|float|size_t|int32_t)\s*(\*?)\s*(\w+)$", params[i]
+        )
         if not m:
             message = f"cannot read parameter: {params[i]}"
             raise SystemExit(message)
@@ -212,7 +214,11 @@ def c_param(kind: str, ctype: str, pname: str, extra: str | None, get: str) -> t
     pk = "f32" if ctype.endswith("_f32") else "f64"
     if kind == "scalar":
         reader = {"size_t": "rs_size", "int32_t": "rs_int"}.get(ctype)
-        value = f'{reader}({get}, "{pname}")' if reader else f'({ctype})rs_real({get}, "{pname}")'
+        value = (
+            f'{reader}({get}, "{pname}")'
+            if reader
+            else f'({ctype})rs_real({get}, "{pname}")'
+        )
         return [f"  {ctype} {pname} = {value};"], [pname]
     if kind in ("in", "out", "peaks"):
         const, how = ("const ", "in") if kind == "in" else ("", "out")
@@ -272,7 +278,9 @@ def c_function(name: str, params: list[str]) -> tuple[str, str]:
     for pname, ctype, extra in outs:
         if ctype.startswith("RmConvPeak"):
             e = "f32" if ctype.endswith("_f32") else "f64"
-            lines.append(f"  SET_VECTOR_ELT(result, {pos}, rs_ret_peaks_{e}({pname}, written));")
+            lines.append(
+                f"  SET_VECTOR_ELT(result, {pos}, rs_ret_peaks_{e}({pname}, written));"
+            )
         else:
             lines.append(
                 f"  SET_VECTOR_ELT(result, {pos}, rs_ret_{ELEM[ctype]}({pname}, {extra}));"
@@ -288,7 +296,9 @@ def c_function(name: str, params: list[str]) -> tuple[str, str]:
 def r_function(name: str, params: list[str], index: int) -> str:
     """Return the R wrapper of one header function."""
     items = classify(name, params)
-    args = [p[2] for p in items if p[0] in ("scalar", "in", "out", "fixed", "peak", "peaks")]
+    args = [
+        p[2] for p in items if p[0] in ("scalar", "in", "out", "fixed", "peak", "peaks")
+    ]
     short = name[8:]
     return "\n".join(
         [
@@ -352,7 +362,10 @@ def main() -> None:
     native.write_text(text + MARK + "\n".join(rfun) + "\n")
     pm = ROOT / "perl/lib/Math/RiceMath/Conv.pm"
     text = pm.read_text()
-    begin, end = "# BEGIN GENERATED RESAMPLE TABLE\n", "# END GENERATED RESAMPLE TABLE\n"
+    begin, end = (
+        "# BEGIN GENERATED RESAMPLE TABLE\n",
+        "# END GENERATED RESAMPLE TABLE\n",
+    )
     head, rest = text.split(begin)
     pm.write_text(head + begin + perl_table(funcs) + end + rest.split(end)[1])
     print(f"{len(funcs)} functions")

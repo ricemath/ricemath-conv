@@ -106,15 +106,19 @@ def fortran(funcs: list[tuple[str, list[Param]]]) -> str:
             subsequent_indent="        ",
             break_long_words=False,
         ).replace("\n", " &\n")
-        out.extend((
-            f"    function {name}({names}) &\n",
-            f'        bind(C, name="{name}") result(status)\n      import\n',
-        ))
+        out.extend(
+            (
+                f"    function {name}({names}) &\n",
+                f'        bind(C, name="{name}") result(status)\n      import\n',
+            )
+        )
         groups: dict[str, list[str]] = {}
         for p in params:
             kind, text = fortran_decl(p)
             groups.setdefault(kind, []).append(text)
-        out.extend(f"      {kind} :: {', '.join(texts)}\n" for kind, texts in groups.items())
+        out.extend(
+            f"      {kind} :: {', '.join(texts)}\n" for kind, texts in groups.items()
+        )
         out.append("      integer(c_int32_t) :: status\n    end function\n")
     return "".join(out)
 
@@ -147,7 +151,8 @@ def cobol(funcs: list[tuple[str, list[Param]]]) -> str:
         label = name.replace("_", "-")
         out.append(f'       {label}.\n           CALL STATIC "{cname}" USING\n')
         out.extend(
-            f"               BY VALUE {cob_var(p, narrow=name.endswith('_f32'))}\n" for p in params
+            f"               BY VALUE {cob_var(p, narrow=name.endswith('_f32'))}\n"
+            for p in params
         )
         out.append("               RETURNING RM-STATUS.\n")
     return "".join(out)
@@ -172,12 +177,15 @@ def wrappers(funcs: list[tuple[str, list[Param]]]) -> str:
         cname = name[: -len("_f32")] + "_f32_cob"
         decl = ", ".join(c_param(p) for p in params)
         call = ", ".join(
-            f"(float){p.name}" if p.ctype == "float" and not p.ptr else p.name for p in params
+            f"(float){p.name}" if p.ctype == "float" and not p.ptr else p.name
+            for p in params
         )
-        out.extend((
-            f"int32_t {cname}({decl});\nint32_t {cname}({decl}) {{\n",
-            f"    return {name}({call});\n}}\n",
-        ))
+        out.extend(
+            (
+                f"int32_t {cname}({decl});\nint32_t {cname}({decl}) {{\n",
+                f"    return {name}({call});\n}}\n",
+            )
+        )
     return "".join(out)
 
 
@@ -195,7 +203,12 @@ def patch(path: Path, mark: str, text: str, anchor: str = "") -> None:
 def main() -> None:
     """Write the four files."""
     funcs = functions()
-    patch(ROOT / "fortran/src/ricemath_conv_c.f90", FMARK, fortran(funcs), "  end interface")
+    patch(
+        ROOT / "fortran/src/ricemath_conv_c.f90",
+        FMARK,
+        fortran(funcs),
+        "  end interface",
+    )
     patch(ROOT / "cobol/copy/RMCONV-CALLS.cpy", CMARK, cobol(funcs))
     lines = [CMARK]
     pairs = [arg.split() for arg in ARGS]
