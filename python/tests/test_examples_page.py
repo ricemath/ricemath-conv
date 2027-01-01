@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""docs/pages/examples.md (the worked examples page): each Python block runs and prints the page's result."""
+"""docs/pages/examples.md: each Python block runs and prints the result that the page gives."""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def run_python(code: str) -> str:
 
 
 def test_examples_page_python_blocks_print_the_page_result() -> None:
-    """Given docs/pages/examples.md, when the blocks run, then each printed text equals the page result."""
+    """Given the worked examples page, when the blocks run, then each printed text is the page result."""
     if not DOCS.is_dir():
         print("docs/ is not in this package: the worked examples page is not checked here")
         return
@@ -77,9 +77,9 @@ def test_examples_page_python_blocks_print_the_page_result() -> None:
         if python is None:
             continue
         expected = result_of(section)
-        assert expected is not None, f"example '{heading}' has no result block after '{RESULT_LEAD}'"
+        assert expected is not None, f"example '{heading}' has no result block after the lead"
         actual = run_python(python)
-        assert actual == expected, f"example '{heading}': printed {actual!r}, page gives {expected!r}"
+        assert actual == expected, f"example '{heading}': printed {actual!r}, page {expected!r}"
 
 
 def test_examples_page_each_example_has_python_and_result() -> None:
