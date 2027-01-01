@@ -121,16 +121,17 @@ def _example_value(text: str) -> object:
         inner = text[1:-1]
         if ";" in inner:
             value, count = inner.split(";")
-            return [_example_value(value.strip())] * int(count)
-        return [_example_value(p) for p in _split(inner)]
+            values = [_example_value(value.strip())] * int(count)
+        else:
+            values = [_example_value(p) for p in _split(inner)]
+        return values
     if "{" in text:
         fields = _split(text.split("{", 1)[1].rsplit("}", 1)[0])
         return {key.strip(): _example_value(value.strip())
                 for key, value in (field.split(":", 1) for field in fields)}
-    result = None if text == "None" else (
-        float(text) if any(char in text for char in ".eE") else int(text)
-    )
-    return result
+    if text == "None":
+        return None
+    return float(text) if any(char in text for char in ".eE") else int(text)
 
 
 def _example(row: dict[str, str]) -> tuple[list[object], dict[str, object]]:

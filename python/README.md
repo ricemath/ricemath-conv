@@ -3127,7 +3127,13 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 The same Python name chooses a form from its real inputs. Python `float` values
 use the usual double precision call, with the same result bits. Integer controls
 such as a window size do not select a form. `bool` is refused as a real input.
-Existing explicit `_f32` names remain available.
+Existing explicit `_f32` names remain available. These rules apply to resampling,
+smoothing, baseline and peak operations that accept ordinary Python values.
+Caller-buffer convolution and transform functions keep their explicit type names:
+use `array.array("d")` for double precision and `array.array("f")` for single
+precision output, scratch and history. Scratch sizes count complex elements,
+each of which needs two real values. A function that writes samples returns the
+number written and leaves the rest of the output buffer unchanged.
 
 ```python
 >>> from fractions import Fraction
