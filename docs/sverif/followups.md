@@ -55,7 +55,7 @@ from a limit; it does not assign a grade. The command prefix for Rust evidence i
 | F1 / D2.13 | repaired for `resample_fourier_u`, `wiener_deconvolve_u`, `wiener_deconvolve_nsr_u`, `tikhonov_gcv_u`, `peak_area_baseline_u`, `peak_resolution_u`, `peak_snr_u`, in both precisions, by the same two tests. The NSR cases include nonconstant symmetric spectra. Standard deviations use dense map columns or analytic derivatives at 60 digits. Limit: this does not independently verify differentiation through selection of the L-curve corner. `spec/lcurve.yaml` defines uncertainty for the selected *fixed* strength; it does not promise uncertainty of strength selection. That stronger interpretation cannot be closed by asserting the fixed-strength result. |
 | F1-2 / D5.3 | repaired reporting: this is a WebAssembly exposure/error claim, not a C symbol-count claim. The new C tests are not proof of JavaScript exports or JS exception mapping. A Rust ABI test cannot establish JS behavior; retain SKIPPED for the full wasm statement rather than substitute C evidence. |
 | F1-2 / D5.4 | repaired reporting: Go has its own API spellings and a stream object; an absent literal C name is not a missing Go export. A dedicated `DirectFIR` type is still absent. Adding a new Go API is a feature addition without a demonstrated wrong existing output, so this statement cannot be closed by the C equality tests. |
-| F1-2 / D5.5 | repaired reporting: Go error mapping is a separate `errors.Is` contract. C error-code tests do not prove it. No new claim of Go runtime evidence is made by this repair; the full statement retains its SKIPPED status. |
+| F1-2 / D5.5 | repaired reporting: Go error mapping is a separate `errors.Is` contract. C error-code tests do not prove it. `nice -n 10 go test ./... -run 'Test.*(Error|Invalid|NoValue)' -count=1 -v` in `go/` passes `TestErrors` and six invalid-input tests. This is focused Go runtime evidence; the universal mapping claim for every exported operation is not established by those seven tests. |
 | F1-2 / D5.6 | repaired reporting: Python ctypes exposure and exception classes require Python runtime checks; C value equality alone does not establish wrapper argument conversion or Python exception identity. The repair adds no unsupported Python exposure claim. |
 | F1-2 / D5.7 | repaired reporting: pyo3 name/exception parity requires the compiled extension and its Python runtime. A Rust core or C ABI test cannot prove that extension surface. Keep this full claim SKIPPED instead of deriving it from C symbol names. |
 | F1-2 / D5.8 | repaired in part: `-p ricemath-conv-capi --test open_findings` passes 12 tests (six groups in each precision): Fourier uncertainty, circular volume, blank uncertainty, baseline area uncertainty, resolution uncertainty, SNR uncertainty. The Fourier, volume and area calls use the independent fresh input rows. The core separately checks the same numerical families against independent values. This does not close the universal all-binding replay claim: the wrappers have distinct type/surface contracts and cannot be represented by one C replay. |
@@ -81,3 +81,15 @@ failed before executing tests because it supplied `--collect-only` to Cargo;
 the direct offline, locked Cargo commands above ran the tests successfully.
 The full project gate was not run here, as required by the session rules; its
 `GATE GREEN` result remains a factory check, not a local claim.
+
+Additional focused family checks passed 73 tests across `axis`, `baseline`,
+`batch`, `circular_2d`, `direct_fir`, `exact`, `lcurve`, `peaks`, `resample`,
+`smoothing` and `volume`. The final sverif run passes 80 tests in 0.14 seconds.
+Clippy for the changed Rust targets, rustfmt, ruff, fixture integrity, joined
+parts, user-text and lint-standard checks pass. The added corruption rejection
+and repair-disposition tests both pass.
+
+Remaining work is the full binding parity matrix, exact signature equivalence
+and the semantic documentation audit. The earlier follow-up definitions remain
+open for those parts; this repair does not claim that their universal criteria
+are proved merely because all newly added tests pass.
