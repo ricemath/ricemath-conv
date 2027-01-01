@@ -30,22 +30,8 @@ pub unsafe extern "C" fn rm_conv_gaussian_kernel_len_ratio(
                 &[&["sigma"][..], &["truncate"][..], &["out"][..]],
             )
         })?;
-        let mut value = 0;
-        // SAFETY: local output is valid; run checked the caller output first.
-        let code = unsafe {
-            super::rm_conv_gaussian_kernel_len(
-                sigma,
-                truncate,
-                &raw mut value,
-                core::ptr::null_mut(),
-            )
-        };
-        if code != 0 {
-            let error = ricemath_conv::smoothing::gaussian_kernel_len(sigma, truncate);
-            return error
-                .map(|_| ())
-                .map_err(|e| fault_of(&e, &[&["sigma"][..], &["truncate"][..], &["out"][..]]));
-        }
+        let value = ricemath_conv::smoothing::gaussian_kernel_len(sigma, truncate)
+            .map_err(|e| fault_of(&e, &[&["sigma"][..], &["truncate"][..], &["out"][..]]))?;
         // SAFETY: run checked out; the caller supplies writable storage.
         unsafe {
             put(out, value);
@@ -86,22 +72,8 @@ pub unsafe extern "C" fn rm_conv_gaussian_kernel_len_i64(
                 &[&["sigma"][..], &["truncate"][..], &["out"][..]],
             )
         })?;
-        let mut value = 0;
-        // SAFETY: local output is valid; run checked the caller output first.
-        let code = unsafe {
-            super::rm_conv_gaussian_kernel_len(
-                sigma,
-                truncate,
-                &raw mut value,
-                core::ptr::null_mut(),
-            )
-        };
-        if code != 0 {
-            let error = ricemath_conv::smoothing::gaussian_kernel_len(sigma, truncate);
-            return error
-                .map(|_| ())
-                .map_err(|e| fault_of(&e, &[&["sigma"][..], &["truncate"][..], &["out"][..]]));
-        }
+        let value = ricemath_conv::smoothing::gaussian_kernel_len(sigma, truncate)
+            .map_err(|e| fault_of(&e, &[&["sigma"][..], &["truncate"][..], &["out"][..]]))?;
         // SAFETY: run checked out; the caller supplies writable storage.
         unsafe {
             put(out, value);
