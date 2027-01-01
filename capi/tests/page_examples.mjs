@@ -25,8 +25,10 @@ function wrap(body) {
 test("each function of the header has its own section with the parts of the page form", () => {
   const header = readFileSync(join(root, "capi", "include", "ricemath_conv.h"), "utf8");
   const names = [...header.matchAll(/^int32_t rm_conv_(\w+?)\(/gm)].map((m) => m[1]).filter((n) => !n.endsWith("_f32") && n !== "error_kind");
+  // Number forms share the plain section and the Number types section.
+  const plainNames = names.filter((n) => !/_(ratio|i64)$/.test(n) || !names.includes(n.replace(/_(ratio|i64)$/, "")));
   assert.ok(names.length >= 30, `${names.length} names`);
-  for (const name of [...names, "rm_conv_error_kind", "rm_conv_error_kind_name", "rm_conv_version"]) {
+  for (const name of [...plainNames, "rm_conv_error_kind", "rm_conv_error_kind_name", "rm_conv_version"]) {
     const start = page.indexOf(`\n### \`${name}\`\n`);
     assert.ok(start >= 0, `no section for ${name}`);
     const end = page.indexOf("\n### ", start + 5);

@@ -6,8 +6,6 @@ Each language folder of this library should have the same functions as the C hea
 | --- | --- | --- |
 | wasm | gaussian_kernel_len_ratio | the forms of this language come with its own task |
 | wasm | gaussian_kernel_len_i64 | the forms of this language come with its own task |
-| python | gaussian_kernel_len_ratio | the forms of this language come with its own task |
-| python | gaussian_kernel_len_i64 | the forms of this language come with its own task |
 | go | gaussian_kernel_len_ratio | the forms of this language come with its own task |
 | go | gaussian_kernel_len_i64 | the forms of this language come with its own task |
 | ada | gaussian_kernel_len_ratio | the forms of this language come with its own task |

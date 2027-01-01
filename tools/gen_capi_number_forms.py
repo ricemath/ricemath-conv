@@ -59,8 +59,10 @@ def render() -> str:
                     "            fault_of(",
                     "                &Error::InvalidInput {",
                     f'                    name: "{p}",',
-                    '                    reason: "invalid ratio or integer not exactly '
-                    'representable as double",',
+                    (
+                        '                    reason: "invalid ratio or integer not exactly '
+                        'representable as double",'
+                    ),
                     "                },",
                     f"                &[{names}],",
                     "            )",

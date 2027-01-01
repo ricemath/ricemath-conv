@@ -111,7 +111,7 @@ fn required_output_precedes_input_validation_and_detail_is_cleared() {
 }
 
 #[test]
-fn index_forms_have_exports_or_documented_exceptions() -> Result<(), Box<dyn std::error::Error>> {
+fn index_forms_have_exports_or_documented_exceptions() -> Result<(), Box<dyn core::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .ok_or("missing root")?;

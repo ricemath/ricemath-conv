@@ -1,0 +1,1 @@
+- Add generated checked C ratio and int64 forms for the Gaussian kernel length, document array and structure exceptions, and retain the existing float ABI.
