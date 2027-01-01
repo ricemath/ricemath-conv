@@ -132,3 +132,29 @@ fn index_forms_have_exports_or_documented_exceptions() -> Result<(), Box<dyn cor
     }
     Ok(())
 }
+
+#[test]
+fn nonintegral_ratios_round_once_and_accept_negative_denominators() {
+    let mut out = 0;
+    let mut plain = 0;
+    let detail = core::ptr::null_mut();
+    assert_eq!(
+        call!(rm_conv_gaussian_kernel_len_ratio(
+            RmRatio { num: -1, den: -2 },
+            RmRatio { num: 8, den: 2 },
+            &raw mut out,
+            detail
+        )),
+        0
+    );
+    assert_eq!(
+        call!(rm_conv_gaussian_kernel_len(
+            0.5,
+            4.0,
+            &raw mut plain,
+            detail
+        )),
+        0
+    );
+    assert_eq!(out, plain);
+}

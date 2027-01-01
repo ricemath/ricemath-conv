@@ -38,6 +38,8 @@ def render() -> str:
             raise ValueError(message)
         inputs = [p.removeprefix("double ") for p in params[:-1]]
         for suffix, type_ in [("ratio", "RmRatio"), ("i64", "i64")]:
+            if suffix == "i64" and row["integer"] == "-":
+                continue
             arguments = [f"{p}: {type_}" for p in inputs]
             arguments += ["out: *mut usize", "detail: *mut RmConvErrorDetail"]
             output += [
