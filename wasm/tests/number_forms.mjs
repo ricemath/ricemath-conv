@@ -39,11 +39,17 @@ function sameCall(actual, expected) {
   catch (e) { assert.throws(actual, err => err instanceof ConvError && err.status === e.status && err.input === e.input); return; }
   assert.deepEqual(actual(), want);
 }
-const round = v => typeof v === "number" ? Math.fround(v) : Array.isArray(v) ? v.map(round) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k,x]) => [k, round(x)])) : v;
+const round = v => typeof v === "number" ? Math.fround(v) : Array.isArray(v) || ArrayBuffer.isView(v) ? Array.from(v, round) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k,x]) => [k, round(x)])) : v;
 for (const row of rows) {
   const name = camel(row[1]);
   for (const [column, suffix] of [[3,"F32"], [5,"Ratio"], [6,"I64"]]) {
-    if (row[column] === "-") continue;
+    if (row[column] === "-") {
+      test(`Given ${row[1]} has no ${suffix} entry, the named form is absent`, () => {
+        assert.equal(m.f64[name + suffix], undefined);
+        assert.equal(m.f32[name + suffix], undefined);
+      });
+      continue;
+    }
     test(`Given ${row[1]} ${suffix}, inventory coverage and example`, () => {
       const fn = m.f64[name + suffix];
       if (!fn) { assert.ok(page.includes(`\`${row[1]}_${suffix.toLowerCase()}\``), `missing ${name + suffix} or page reason`); return; }
