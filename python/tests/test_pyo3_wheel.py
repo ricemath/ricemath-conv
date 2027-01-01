@@ -4,8 +4,11 @@
 from __future__ import annotations
 
 import importlib
+import inspect
 import os
 import re
+import struct
+import sysconfig
 import tomllib
 import zipfile
 from pathlib import Path
@@ -41,8 +44,15 @@ def test_installed_wheel_uses_compiled_module() -> None:
     assert path.suffix == ".pyd" or ".abi3." in path.name, path
     assert path.suffix in {".so", ".pyd"}, path
     assert REPO / "python" not in path.parents, f"{path} is the source tree, not the wheel"
+    assert _native_pyo3.__name__ == "pyrmathconv._native_pyo3"
+    assert path.resolve().is_relative_to(Path(sysconfig.get_path("platlib")).resolve())
     for name in _functions.PUBLIC:
-        assert getattr(rc, name) is getattr(_native_pyo3, name), name
+        assert inspect.unwrap(getattr(rc, name)) is inspect.unwrap(
+            getattr(_native_pyo3, name),
+        ), name
+    assert struct.pack("2d", *rc.convolve([1.0, 2.0], [1.0])) == struct.pack(
+        "2d", *_native_pyo3.convolve([1.0, 2.0], [1.0]),
+    )
     assert rc.ConvError is _native_pyo3.ConvError
 
 

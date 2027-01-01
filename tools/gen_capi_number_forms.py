@@ -1,5 +1,7 @@
 """Generate scalar C number forms from the shared index and existing C declarations."""
 
+from __future__ import annotations
+
 import csv
 import re
 import sys

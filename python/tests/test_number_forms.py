@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import dataclasses
 import inspect
+import operator
 import runpy
 import struct
 import subprocess
@@ -43,7 +44,7 @@ def test_rounded_ratio_rejects_unrepresentable_integer(value: int | Fraction) ->
 
 
 @pytest.mark.parametrize("value", [True, False])
-def test_real_bool_is_refused(value: bool) -> None:
+def test_real_bool_is_refused(value: int) -> None:
     """Given bool real inputs, when dispatched, then they are refused."""
     with pytest.raises(TypeError):
         rc.gaussian_kernel_len(value)
@@ -165,7 +166,7 @@ def _inventory() -> list[dict[str, str]]:
         return [r for r in csv.DictReader(stream, delimiter="\t") if r["f64"] != "-"]
 
 
-@pytest.mark.parametrize("row", _inventory(), ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", _inventory(), ids=operator.itemgetter("function"))
 def test_each_listed_example_plain_and_single(row: dict[str, str]) -> None:
     """Given each shared example, then plain bits and the selected f32 call agree."""
     np = pytest.importorskip("numpy")
