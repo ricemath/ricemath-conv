@@ -1,0 +1,1 @@
+- The worked examples page (docs/pages/examples.md) has its Python blocks checked by python/tests/test_examples_page.py, so each Python example prints the page result.
