@@ -228,7 +228,9 @@ def test_generator_checks_without_the_library(monkeypatch: pytest.MonkeyPatch) -
     assert result.value.code == 0
 
 
-def test_integer_and_fraction_inputs_use_the_c_ratio_export(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_integer_and_fraction_inputs_use_the_c_ratio_export(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Given exact inputs, when dispatched, then the generated C ratio export does the work."""
     library = _native.load()
     symbol = "rm_conv_gaussian_kernel_len_ratio"
