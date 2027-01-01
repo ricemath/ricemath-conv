@@ -12,11 +12,15 @@ import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import pyrmathconv as rc
 import pytest
 from pyrmathconv import _native
 from pyrmathconv._number_forms import FORMS, ORIGINALS
+
+if TYPE_CHECKING:
+    from typing import SupportsFloat
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -200,7 +204,8 @@ def test_each_listed_example_plain_and_single(row: dict[str, str]) -> None:
 def test_text_does_not_become_a_numeric_input(value: str | bytes | bytearray) -> None:
     """Given text, when a real input is required, then legacy refusal is preserved."""
     with pytest.raises(TypeError):
-        rc.gaussian_kernel_len(value)
+        # Deliberately bypass the input hint to verify runtime rejection of text.
+        rc.gaussian_kernel_len(cast("SupportsFloat", value))
 
 
 @pytest.mark.parametrize("value", [Fraction(2**63), Fraction(1, 2**63)])

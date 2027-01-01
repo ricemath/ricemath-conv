@@ -3,8 +3,11 @@
 import csv
 import re
 import sys
-from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "capi/src/number_forms.rs"
