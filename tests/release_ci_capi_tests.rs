@@ -1,4 +1,4 @@
-//! Checks that each test file of `capi/tests/` runs in the native and musl jobs of
+//! Checks that each test file of `capi/tests/` runs in the native, musl, and emulated jobs of
 //! `.github/workflows/release-ci.yml`, or is named with a reason in its exception list.
 /// The workflow file, read when the repository has it. The unpacked package has no `.github/`
 /// and no `capi/`, so the checks are repository checks and return `None` there.
@@ -9,7 +9,7 @@ fn workflow() -> Option<String> {
 const FULL_RUN: &str = "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"";
 const BEGIN: &str = "# capi-test-exceptions-begin";
 const END: &str = "# capi-test-exceptions-end";
-const JOBS: [&str; 2] = ["native", "musl"];
+const JOBS: [&str; 3] = ["native", "musl", "emulated"];
 
 /// Returns the text of one job: from its header to the next job header.
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
@@ -60,26 +60,44 @@ fn capi_test_stems(dir: &std::path::Path) -> Vec<String> {
 }
 
 /// Returns the first problem found in a workflow text for the given test stems, or `None`.
+fn job_runs_all(text: &str, name: &str) -> bool {
+    job(text, name).lines().any(|line| {
+        let line = line.trim();
+        if line.contains("--test ") {
+            return false;
+        }
+        if name == "emulated" {
+            line.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\" --target ${{ matrix.target }}")
+        } else {
+            line == FULL_RUN
+        }
+    })
+}
+
+fn job_runs_stem(text: &str, name: &str, stem: &str) -> bool {
+    job_runs_all(text, name)
+        || job(text, name).lines().any(|line| {
+            line.contains("--test ") && line.split_whitespace().any(|arg| arg == stem)
+        })
+}
+
 fn problem(text: &str, stems: &[String]) -> Option<String> {
-    // The whole line must be the full run: a line with a `--test` list after it is not.
-    let full = JOBS
-        .iter()
-        .all(|name| job(text, name).lines().any(|l| l.trim() == FULL_RUN));
     let listed = exceptions(text);
     for (stem, reason) in &listed {
         if !stems.contains(stem) {
-            return Some(format!("exception for a missing file: {stem}"));
+        return Some(format!("exception for a missing file in the workflow: {stem}"));
         }
         if reason.is_empty() {
-            return Some(format!("exception without a reason: {stem}"));
+        return Some(format!("exception without a reason for {stem}"));
         }
-    }
-    if full {
-        return None;
     }
     for stem in stems {
         if !listed.iter().any(|(s, _)| s == stem) {
-            return Some(format!("test file in no job and no exception: {stem}"));
+            for name in JOBS {
+                if !job_runs_stem(text, name, stem) {
+                    return Some(format!("test file in no {name} job and no exception: {stem}"));
+                }
+            }
         }
     }
     None
@@ -94,7 +112,7 @@ fn every_capi_test_file_runs_in_the_jobs() {
     let Some(text) = workflow() else { return };
     let stems = real_stems();
     assert!(!stems.is_empty(), "no test files found in capi/tests");
-    assert_eq!(problem(&text, &stems), None);
+    assert_eq!(problem(&text, &stems), None, "C API test coverage in workflow jobs");
 }
 
 #[test]
@@ -127,4 +145,19 @@ fn an_exception_without_reason_fails() {
     let Some(text) = workflow() else { return };
     let bad = text.replace(BEGIN, &format!("{BEGIN}\n# exception: value_equality |"));
     assert!(problem(&bad, &real_stems()).is_some());
+}
+
+#[test]
+fn an_emulated_test_file_in_neither_place_fails_with_job_name() {
+    let Some(text) = workflow() else { return };
+    let partial = text.replace(
+        "CROSS_CONFIG=\"$GITHUB_WORKSPACE/.github/cross.toml\" cross test --release --locked -p \"$LIB_CAPI_PACKAGE\" --target ${{ matrix.target }} --test baseline_peaks",
+        "CROSS_CONFIG=\"$GITHUB_WORKSPACE/.github/cross.toml\" cross test --release --locked -p \"$LIB_CAPI_PACKAGE\" --target ${{ matrix.target }} --test replay",
+    );
+    let stems = real_stems();
+    let result = problem(&partial, &stems);
+    assert!(result.is_some(), "the emulated job must cover every C test");
+    let message = result.unwrap_or_default();
+    assert!(message.contains("emulated"), "{message}");
+    assert!(message.contains("baseline_peaks"), "{message}");
 }
