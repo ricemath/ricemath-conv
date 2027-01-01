@@ -1,0 +1,1 @@
+- Give the remaining fresh-point generators the concrete random generator type and simplify clipped-fit construction; preserve generated reference values while passing static analysis.
