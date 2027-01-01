@@ -1,0 +1,1 @@
+- Add `CONV.VERSION()` to the Excel XLL, with text-result and registration checks against the C library version.

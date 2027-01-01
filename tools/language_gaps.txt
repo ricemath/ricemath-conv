@@ -83,7 +83,6 @@ u_work_len_f32: ada excel excel-xll go matlab wasm
 upfirdn_f32: ada excel excel-xll go matlab wasm
 upfirdn_len_f32: ada excel excel-xll go matlab wasm
 upfirdn_u_f32: ada excel excel-xll go matlab wasm
-version: excel-xll
 wiener_deconvolve_f32: ada cobol excel excel-xll go matlab wasm
 wiener_deconvolve_nsr_f32: ada excel excel-xll go matlab wasm
 wiener_deconvolve_nsr_u_f32: ada excel excel-xll go matlab wasm

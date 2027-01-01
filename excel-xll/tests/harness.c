@@ -27,6 +27,7 @@ static const char *const procedures[] = {
 #undef UDF
 };
 static const char *const types[] = {
+#define VERSION "Q$"
 #define LEN2 "QBB$"
 #define LEN3 "QBBB$"
 #define LEN1 "QB$"
@@ -102,6 +103,7 @@ static const char *const types[] = {
 #define UDF(fn, id, shape, help) shape,
 #include "udf_list.h"
 #undef UDF
+#undef VERSION
 #undef LEN2
 #undef LEN3
 #undef LEN1
@@ -128,10 +130,11 @@ static int text_is(const XLOPER12 *value, const char *text) {
     }
     return 1;
 }
-static void record_registration(XLOPER12 **args, XLOPER12 *result) {
+static void record_registration(int count, XLOPER12 **args, XLOPER12 *result) {
     for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
         if (!text_is(args[3], names[i])) { continue; }
         ++seen[i];
+        if (strcmp(names[i], "CONV.VERSION") == 0 && (count != 10 || !text_is(args[4], ""))) { ++failures; }
         if (!text_is(args[2], types[i]) || !text_is(args[6], "ricemath conv") || !text_is(args[1], procedures[i])) { ++failures; }
         result->xltype = xltypeNum; result->val.num = (double)(i + 1); return;
     }
@@ -144,7 +147,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
         result->xltype = xltypeStr; result->val.str = module;
     } else if (fn == xlFree && count == 1) { return xlretSuccess; }
     else if (fn == xlCoerce && count >= 1) { *result = *args[0]; }
-    else if (fn == xlfRegister && count >= 10) { record_registration(args, result); }
+    else if (fn == xlfRegister && count >= 10) { record_registration(count, args, result); }
     else if (fn != xlfUnregister) { ++failures; return 1; }
     return xlretSuccess;
 }
@@ -158,10 +161,31 @@ static void check_result(const XLOPER12 *result, int32_t code, size_t expected) 
         if (result->xltype != xltypeNum || actual_bits != expected_bits) { ++failures; }
     } else if (result->xltype != xltypeErr || result->val.err != xlerrNum) { ++failures; }
 }
+/* Given the loaded XLL, when VERSION is called repeatedly, then it returns the C version as text. */
+static void check_version(HMODULE module) {
+    typedef XLOPER12 *(WINAPI *Call)(void);
+    FARPROC address = GetProcAddress(module, "xll_version"); Call call = NULL;
+    memcpy((void *)&call, (const void *)&address, sizeof call);
+    if (call == NULL) { (void)fprintf(stderr, "XLL missing xll_version\n"); ++failures; return; }
+    const char *expected = rm_conv_version();
+    if (expected == NULL || *expected == '\0') { ++failures; return; }
+    for (size_t i = 0; i < 2; ++i) {
+        const XLOPER12 *value = call();
+        if (value == NULL || !text_is(value, expected)) { ++failures; }
+    }
+}
+struct Operands;
+static XLOPER12 *invoke_VERSION(FARPROC address, struct Operands *unused);
 #include "replay.inc"
+static XLOPER12 *invoke_VERSION(FARPROC address, struct Operands *unused) {
+    typedef XLOPER12 *(WINAPI *Call)(void); Call call = NULL;
+    (void)unused;
+    memcpy((void *)&call, (const void *)&address, sizeof call); return call();
+}
 #include "docs.inc"
 #include "resample.inc"
 #include "peaks.inc"
+#define CHECK_VERSION(fn)
 #define CHECK_LEN2(fn) static void check_##fn(HMODULE module) { \
     typedef XLOPER12 *(WINAPI *Call)(double, double); \
     FARPROC udf_address = GetProcAddress(module, "xll_" #fn); Call call = NULL; \
@@ -286,7 +310,7 @@ static int named_on_page(const char *name) {
 static int export_coverage(void) {
     FILE *file=fopen("capi/include/ricemath_conv.h","r");
     if (file==NULL) { return 1; }
-    char line[2048]; int missing=0;
+    char line[2048]; int missing=shape_of("version")==NULL ? 1 : 0;
     while (fgets(line,sizeof line,file)!=NULL) {
         char name[128]={0};
         if (sscanf(line,"int32_t rm_conv_%127[a-zA-Z0-9_]",name)!=1 || strstr(name,"_f32")!=NULL || strcmp(name,"error_kind")==0) { continue; }
@@ -309,6 +333,7 @@ int main(int argc, char **argv) {
 #define UDF(fn, id, shape, help) check_##fn(module);
 #include "udf_list.h"
 #undef UDF
+    check_version(module);
     failures += check_docs(module);
     failures += check_resample_rows(module);
     failures += check_resample_doc(module);
