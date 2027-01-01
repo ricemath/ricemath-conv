@@ -1,6 +1,17 @@
-# SVERIF-2 report
+# Independent SVERIF recheck
 
-Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of docs/sverif/dod.md. Rule: `yes` only when a test or command named here proved the whole statement.
+Reviewed base: `9533914502e9c044a44db42175f76209e4a4a0cb`, 2027-01-01.
+Statements are the unchanged definitions in `docs/sverif/dod.md`.
+This report supersedes the earlier repair summaries and grades. A successful
+subset does not close a statement with a broader quantifier. Numerical code,
+fixtures, tolerances, the task plan and APIs were not changed.
+
+## Statement table
+
+The unchanged `yes` rows below retain their named evidence; the complete sverif
+target was replayed. Rows previously marked SKIPPED were rechecked individually.
+`SKIPPED` means that the full statement remains unproved; its tested subset and
+remaining reason are stated explicitly.
 
 | id | result | evidence |
 |---|---|---|
@@ -14,11 +25,11 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 | D1.8 | yes | same test as D1.2 (wiener_deconvolve called for 4 types) |
 | D1.9 | yes | same test as D1.2 (convolve_auto, correlate_auto for 4 types) |
 | D1.10 | yes | tests/sverif.rs d1_10_d1_15_every_spec_function_is_a_pub_fn_of_its_module (22 spec files, 79 listed functions, each a `pub fn` in the module named by `module:`, every spec `status: implemented`) |
-| D1.11 | SKIPPED | partly checked (F1 round 2): tests/sverif.rs d1_2_to_d1_9_d1_11_every_function_exists_for_the_four_sample_types calls the core functions with f32 and f64; the float-only families (resample, smoothing, baseline, peaks, volume, `_u`) are called with f64 only in their tests, no compile probe for f32 of each |
+| D1.11 | SKIPPED | Core four-sample calls and open_findings::remaining_fresh_points_f64/_f32 pass. This is additional type coverage, not an exhaustive compile matrix of every float signature; F1 remains open. |
 | D1.12 | yes | `grep -rnE 'todo!|unimplemented!|panic!' src/` -> no code line; `grep -L 'status: implemented' spec/*.yaml` -> no file (22 spec files) |
-| D1.13 | SKIPPED | checked with grep of PLAN.md and spec/*.yaml (F1 round 2): correlation_lags, convolve2d and correlate2d appear in neither PLAN.md nor any spec, so the statement is not proved; `deconvolve` appears only as a word of the Wiener text. The other 9 names are in a spec or PLAN.md. Whether the pinned scipy `dir()` has more public names was not compared (no source of scipy is read here) |
+| D1.13 | SKIPPED | Literal-name audit of PLAN.md and all 22 specs finds no correlation_lags, convolve2d or correlate2d. The original scope/omission statement is unproved; adding APIs is outside this review. Limit F2. |
 | D1.14 | yes | tests/sverif.rs d1_14_later_items_of_the_plan_have_spec_and_module (PLAN.md has D-1 and D-7; axis, exact, lcurve, richardson_lucy, wiener_nsr each have an implemented spec and a module) |
-| D1.15 | SKIPPED | partly checked (F1 round 2): tests/sverif.rs d1_10_d1_15_every_spec_function_is_a_pub_fn_of_its_module proves each listed function of the added families is a `pub fn` of its module; the signature text of the spec was not compared with the code |
+| D1.15 | SKIPPED | d1_10_d1_15_every_spec_function_is_a_pub_fn_of_its_module and the remaining-point calls pass. Presence and compiling calls do not compare every spec signature, associated method and alias. F1. |
 | D1.16 | yes | tests/sverif.rs d1_16_error_shape (both variants, Copy, Display text, core::error::Error bound, `#[non_exhaustive]` line before `pub enum Error`) |
 | D1.17 | yes | Cargo.toml:2-3 name ricemath-conv, version 0.1.2; src/lib.rs:101 `VERSION = env!("CARGO_PKG_VERSION")` |
 | D2.1 | yes | tests/sverif.rs fresh_points_match_the_oracle_f64 and _f32 (real samples, modes full/same/valid, route O) |
@@ -32,8 +43,8 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 | D2.9 | yes | tests/sverif.rs d2_9_wiener_matches_the_oracle_formula_f64 and _f32 (5 fresh rows `wiener_deconvolve` of tests/sverif/generated/fresh_points.tsv, route O DFT sums at 60 digits, spec norm bound with factor 16) |
 | D2.10 | yes | tests/sverif.rs d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic (closed forms for Direct and Fft, error names nx and nk) |
 | D2.11 | yes | tests/sverif.rs d2_11_length_helpers_equal_their_closed_forms (406 size pairs, closed forms by a doubling loop; all 7 helpers) |
-| D2.12 | SKIPPED | partly checked (F1-2): peak_area, peak_area_u (trapezoid, oracle at 60 digits) in tests/sverif.rs d2_12_peak_area_and_peak_area_u_match_the_trapezoid_oracle; circular_2d, direct_fir, baseline_blank_u (tests/sverif.rs d2_13_circular_2d_direct_fir_and_baseline_blank_u_match_oracle_f64/_f32); R3-1: upfirdn, resample_poly (d2_12_resample_upfirdn_and_poly_match_oracle_f64/_f32), convolve_3d (d2_12_volume_convolve_3d_and_u_match_oracle_f64/_f32), convolve_batch, convolve_axis (d2_12_batch_and_axis_match_oracle_f64/_f32), gaussian_filter_1d, savgol_filter with zero padding (d2_12_smoothing_gaussian_and_savgol_match_oracle_f64/_f32); still not proved with fresh points: baseline_polynomial, baseline_asls, baseline_two_ranges, resample_fourier, resample_poly_kaiser, gaussian_filter_2d/3d, circular_convolve_3d, correlate_batch/axis, savgol derivatives and other edge modes |
-| D2.13 | SKIPPED | partly checked (F1-2): convolve_u and correlate_u, f32 and f64, std equals the propagation of docs/methods/uncertainty.md (tests/sverif.rs d2_13_u_variants_equal_first_order_propagation_f64/_f32), peak_area_u; fftconvolve_u, fftcorrelate_u, oaconvolve_u, oacorrelate_u, circular_convolve_u, circular_correlate_u (tests/sverif.rs d2_13_fft_oa_and_circular_u_variants_equal_first_order_propagation_f64/_f32); R3-1: upfirdn_u, resample_poly_u, convolve_3d_u, gaussian_filter_1d_u, savgol_filter_u (same tests as above, the std column is the first-order propagation); not yet: resample_fourier_u, wiener, tikhonov_lcurve_u, peak_area_baseline_u, peak_resolution_u, peak_snr_u |
+| D2.12 | SKIPPED | The previous missing-value subset is closed: open_findings::remaining_fresh_points_f64/_f32 pass against regenerated independent rows for baseline, Fourier/Kaiser resampling, spatial Gaussian, circular 3D and batch/axis correlation. All 11 focused family targets pass 73 tests. The entire stated fresh SciPy comparison matrix is not proved by those route-O checks. F1. |
+| D2.13 | SKIPPED | Remaining-point f32/f64 tests pass for Fourier, Wiener, nonconstant NSR, GCV, baseline area, resolution and SNR uncertainties. Existing uncertainty tests also pass. No independent exhaustive audit of every _u form is claimed; in particular selection of an L-curve corner is distinct from propagation at its fixed selected strength. F1. |
 | D2.14 | yes | tests/sverif.rs d2_14_exact_matches_the_integer_oracle (5 rows, Python integers, products near 1e18, sums above 2^64) |
 | D3.1 | yes | `cargo test --offline --test sverif d3_1` -> d3_1_every_range_note_names_a_valid_range ok: all 22 spec/*.yaml have a range_note that names a valid range (bound, length, finite or positive rule). Earlier step-inside and step-outside probes: see the tests named in the earlier round (d2_11, d3_2, d3_12, d3_18, d3_10, d4_12, d2_4_d3_17) |
 | D3.2 | yes | `cargo test --offline --test sverif d3_2` -> d3_2_valid_with_a_longer_kernel_names_k_for_every_linear_function ok: convolve, correlate, fftconvolve, fftcorrelate, oaconvolve, oacorrelate, convolve_auto and correlate_auto return InvalidInput named k |
@@ -69,151 +80,189 @@ Base commit: a159fcc544078ea2e19e6759e13070b132deed2f. Statements are those of d
 | D4.14 | yes | tests/sverif.rs d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic (two calls, same value); convolve_auto bits in d3_8_nan_at_start_middle_end |
 | D5.1 | yes | `cargo test --offline --locked -j 2 -p ricemath-conv --test sverif` -> `73 passed; 0 failed`: d5_1_header_declares_base_symbols_and_number_forms_and_each_is_defined_in_capi checks the 183 base symbols, added forms with a plain function, all declarations against both C source files, and six error kinds; d5_1_every_f64_symbol_has_an_f32_twin_or_is_type_free checks the float twins. |
 | D5.2 | yes | `cargo test --offline --test sverif -- d5_ d7_ d6_` -> `test result: ok. 8 passed; 0 failed` (d5_2_capi_maps_each_error_variant_to_its_code): source level; values of the NULL and bad-length calls are in capi/tests |
-| D5.3 | SKIPPED | remaining value equality is not proved: the other C symbols of the 117 (the `_u` variants, peak_*, resample_fourier, baseline_blank, 3D circular and others) have no capi/tests row yet, and the wasm, Go, ctypes and pyo3 results need a built binding, not run here; proved so far: `cargo test --offline -p ricemath-conv-capi --test value_equality` (7 tests, bit-for-bit equality to the Rust core for 14 base names of the 117 C symbols: upfirdn, upfirdn_len, resample_poly_len, kaiser_filter_len, kaiser_lowpass, savgol_coeffs, savgol_coeffs_work_len, savgol_filter_work_len, find_peaks_work_len, gaussian_kernel_len, gaussian_kernel, gaussian_filter_1d, output_len_3d, noise_std, in f64 and where stated f32) |
-| D5.4 | SKIPPED | remaining value equality is not proved: the other C symbols of the 117 (the `_u` variants, peak_*, resample_fourier, baseline_blank, 3D circular and others) have no capi/tests row yet, and the wasm, Go, ctypes and pyo3 results need a built binding, not run here; proved so far: `cargo test --offline -p ricemath-conv-capi --test value_equality` (7 tests, bit-for-bit equality to the Rust core for 14 base names of the 117 C symbols: upfirdn, upfirdn_len, resample_poly_len, kaiser_filter_len, kaiser_lowpass, savgol_coeffs, savgol_coeffs_work_len, savgol_filter_work_len, find_peaks_work_len, gaussian_kernel_len, gaussian_kernel, gaussian_filter_1d, output_len_3d, noise_std, in f64 and where stated f32) |
-| D5.5 | SKIPPED | remaining value equality is not proved: the other C symbols of the 117 (the `_u` variants, peak_*, resample_fourier, baseline_blank, 3D circular and others) have no capi/tests row yet, and the wasm, Go, ctypes and pyo3 results need a built binding, not run here; proved so far: `cargo test --offline -p ricemath-conv-capi --test value_equality` (7 tests, bit-for-bit equality to the Rust core for 14 base names of the 117 C symbols: upfirdn, upfirdn_len, resample_poly_len, kaiser_filter_len, kaiser_lowpass, savgol_coeffs, savgol_coeffs_work_len, savgol_filter_work_len, find_peaks_work_len, gaussian_kernel_len, gaussian_kernel, gaussian_filter_1d, output_len_3d, noise_std, in f64 and where stated f32) |
-| D5.6 | SKIPPED | remaining value equality is not proved: the other C symbols of the 117 (the `_u` variants, peak_*, resample_fourier, baseline_blank, 3D circular and others) have no capi/tests row yet, and the wasm, Go, ctypes and pyo3 results need a built binding, not run here; proved so far: `cargo test --offline -p ricemath-conv-capi --test value_equality` (7 tests, bit-for-bit equality to the Rust core for 14 base names of the 117 C symbols: upfirdn, upfirdn_len, resample_poly_len, kaiser_filter_len, kaiser_lowpass, savgol_coeffs, savgol_coeffs_work_len, savgol_filter_work_len, find_peaks_work_len, gaussian_kernel_len, gaussian_kernel, gaussian_filter_1d, output_len_3d, noise_std, in f64 and where stated f32) |
-| D5.7 | SKIPPED | remaining value equality is not proved: the other C symbols of the 117 (the `_u` variants, peak_*, resample_fourier, baseline_blank, 3D circular and others) have no capi/tests row yet, and the wasm, Go, ctypes and pyo3 results need a built binding, not run here; proved so far: `cargo test --offline -p ricemath-conv-capi --test value_equality` (7 tests, bit-for-bit equality to the Rust core for 14 base names of the 117 C symbols: upfirdn, upfirdn_len, resample_poly_len, kaiser_filter_len, kaiser_lowpass, savgol_coeffs, savgol_coeffs_work_len, savgol_filter_work_len, find_peaks_work_len, gaussian_kernel_len, gaussian_kernel, gaussian_filter_1d, output_len_3d, noise_std, in f64 and where stated f32) |
-| D5.8 | SKIPPED | remaining value equality is not proved: the other C symbols of the 117 (the `_u` variants, peak_*, resample_fourier, baseline_blank, 3D circular and others) have no capi/tests row yet, and the wasm, Go, ctypes and pyo3 results need a built binding, not run here; proved so far: `cargo test --offline -p ricemath-conv-capi --test value_equality` (7 tests, bit-for-bit equality to the Rust core for 14 base names of the 117 C symbols: upfirdn, upfirdn_len, resample_poly_len, kaiser_filter_len, kaiser_lowpass, savgol_coeffs, savgol_coeffs_work_len, savgol_filter_work_len, find_peaks_work_len, gaussian_kernel_len, gaussian_kernel, gaussian_filter_1d, output_len_3d, noise_std, in f64 and where stated f32) |
-| D5.9 | SKIPPED | remaining value equality is not proved: the other C symbols of the 117 (the `_u` variants, peak_*, resample_fourier, baseline_blank, 3D circular and others) have no capi/tests row yet, and the wasm, Go, ctypes and pyo3 results need a built binding, not run here; proved so far: `cargo test --offline -p ricemath-conv-capi --test value_equality` (7 tests, bit-for-bit equality to the Rust core for 14 base names of the 117 C symbols: upfirdn, upfirdn_len, resample_poly_len, kaiser_filter_len, kaiser_lowpass, savgol_coeffs, savgol_coeffs_work_len, savgol_filter_work_len, find_peaks_work_len, gaussian_kernel_len, gaussian_kernel, gaussian_filter_1d, output_len_3d, noise_std, in f64 and where stated f32) |
+| D5.3 | SKIPPED | Inspected wasm/js/conv.js: status/code fields distinguish errors in one ConvError class; extended.mjs has a header-coverage probe. `node --test wasm/tests/extended.mjs` stopped at setup: no compiled module was supplied. No wasm replay passed in this recheck. C equality cannot prove JavaScript exposure or exception behavior. F3. |
+| D5.4 | yes | open_findings::go_exports_cover_every_spec_function maps all 79 spec names to public Go functions, with ComputeOverlapSave and ComputeDirectFir name mappings. Go TestCompleteReferenceAPI and TestComputeOverlapSaveComputeDirectFirReplays pass. DirectFir and NewDirectFir exist; both precisions replay. The historical grade-C absent-FIR claim is closed. |
+| D5.5 | yes | In go/: nice -n 10 go test ./... -run 'Test.*(Error\|Invalid\|NoValue)' -count=1 -v passes seven tests. TestErrors checks errors.Is and errors.As for both typed errors, wrapping, fields and rejection of the other sentinel. This proves the stated error-type mapping, not every possible invalid call. |
+| D5.6 | SKIPPED | Focused Node python_header_coverage, python_fixture_parity, python_invalid_uncertainty and python_baseline_peaks checks exercise ctypes against the freshly built C library. Header coverage is scoped to the required set in that test; a complete public-name/exception-class matrix remains unproved. F3. |
+| D5.7 | SKIPPED | Read pyo3 parity and error test definitions; they require the compiled extension. `PYTHONPATH=python python3 -c 'import pyrmathconv._native_pyo3'` fails with ModuleNotFoundError for the extension. Runtime parity cannot run without that artifact. Neither C equality nor ctypes checks prove this statement. F3. |
+| D5.8 | SKIPPED | Five focused C targets pass 37 tests, including 12 new open_findings cases; Python focused fixture replay also passes. This is partial binding replay, not every binding and every row. F3. |
+| D5.9 | SKIPPED | The same 37 C tests include exact Rust/C value and standard-deviation bit comparisons. No complete C/wasm/Go/ctypes/pyo3 fresh-point cross-binding matrix was executed. F3. |
 | D5.10 | yes | `cargo test --offline --test sverif -- d5_ d7_ d6_` -> `test result: ok. 8 passed; 0 failed` (d5_10_plan_md_line_about_later_bindings_is_a_doc_finding_not_a_code_finding): doc finding only |
-| D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --no-deps` -> Finished, no error |
-| D6.2 | SKIPPED | no check of the doc text of each public function for units, range, citation and the f32 rule was written: the rule is prose, and a grep for `f32` cannot tell a correct statement from a wrong one. Not run in this row |
-| D6.3 | yes | `cargo test --offline --doc` -> 81 passed; 0 failed |
+| D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' nice -n 10 cargo doc --offline --locked -j 2 --no-deps` -> Finished, no error |
+| D6.2 | SKIPPED | Semantic audit of units, range, citation and rounding for every public function is still absent. Read spec/direct.yaml and bibliography rules: read:none and locator:missing disclose unread sources. Compilation cannot supply the missing semantic/source audit. F4; no paid-standard dependency was established. |
+| D6.3 | yes | `nice -n 10 cargo test --offline --locked -j 2 --doc` -> 82 passed; 0 failed; 0 ignored |
 | D6.4 | yes | `cargo test --offline --test sverif d6_4` -> d6_4_every_spec_citation_has_source_locator_and_read ok: every citation of the 22 specs has source, locator and read; `read: none` always goes with locator `missing` |
-| D6.5 | SKIPPED | partly: d6_5_python_readme_names_every_spec_function ok (python/README.md names all 79 spec function names). README.md lacks 39 and go/README.md lacks 55 of the spec function names (for example Go may use other case); the diff was not reconciled in this row (tests only), so the statement is not proved |
+| D6.5 | SKIPPED | Literal audit of all 79 spec names: root README lacks 38, Go README lacks 55, Python README lacks zero. Python name test passes. Go exported spellings differ and all 79 API mappings exist, so literal absence is not an API defect. README parity/documentation completeness remains open as F4. |
 | D6.6 | yes | `cargo test --offline --test sverif -- d6_6 d7_6` -> `test d6_6_docs_state_the_non_finite_rules ... ok` (README.md and docs/methods/fftconv.md) |
-| D7.1 | SKIPPED | partly: `sha256sum tests/fixtures/{values,values_f32,exact}.tsv` -> each hash equals its line in tests/fixtures/MANIFEST (test d7_1_fixture_files_match_the_manifest_hashes lists the files); regenerating with tools/oracle/gen_fixtures.py into a temporary folder and diffing was not run (needs mpmath and time) |
+| D7.1 | SKIPPED | Hash check passes all six MANIFEST entries. Actual temporary regeneration was replayed with --date 2026-12-01; see command and comparison below. The current oracle versions differ from the committed header; full byte reproduction remains a limit (F5). No fixture was replaced. |
 | D7.2 | yes | `cargo test --offline --test sverif d7_2` -> d7_2_no_stated_test_tolerance_is_wider_than_the_spec_tolerance ok: for baseline, peaks, resample and smoothing (the specs that state a `tolerance`) each `agrees within` tolerance in tests/<spec>.rs is not wider than the widest one in the spec. Other specs state no tolerance field; their bounds come from the fixture rows |
 | D7.3 | yes | `grep -rn 'allow(' src tests capi wasm` -> only a string in tests/lint_standard.rs:20; every `#[ignore` has a reason |
-| D7.4 | SKIPPED | needs a read of the test list per family; not done |
+| D7.4 | yes | open_findings::every_family_has_an_independent_value_test passes for all 22 families; family_audit_rejects_missing_and_unreviewed_routes passes its negative cases. Independently inspected the fixture-free exact/volume/lcurve routes and ran their numerical targets. Family-level independent routes are present; token presence alone is not a numerical proof. |
 | D7.5 | yes | `cargo test --offline --test replay_guard` -> `test result: ok. 9 passed; 0 failed` (should_panic tests reject a scaled fixture value); d7_5_replay_guard_test_file_has_rejecting_tests |
 | D7.6 | yes | same command -> `test d7_6_every_test_file_named_in_a_spec_validation_field_exists ... ok` |
 
-## Fix 1 (F1, core crate)
+## Findings and grade
 
-Tests added to tests/sverif.rs for the statements above; complex fresh points (rows `complex_*`, 54 rows, values as re,im pairs) from tools/sverif/fresh_points.py, tests complex_fresh_points_match_the_oracle_f64 and _f32. Statements D1.1 to D1.10, D1.14, D1.16, D2.8, D2.9, D2.11, D3.10, D3.12, D3.13, D3.18, D4.5, D4.8, D4.10 to D4.12 were closed in round 2 of F1 (tests named in the table; wiener fresh rows `wiener_deconvolve` added to the same file). D1.13 and D3.1 stay SKIPPED with the reason in their rows. The scipy/mpmath versions of the regenerated file are in its first line (mpmath 1.3.0, scipy 1.16.3).
+Grades here retain the existing scale: B is a verification or documentation gap;
+C is an established missing or incorrect API; A has no open finding. The grade
+is the lowest grade of the open findings, including limits. The old grade-C
+Go finding was rechecked rather than inherited from a repair claim.
 
-## Findings
+| Finding | Grade | State | Evidence and remaining scope |
+|---|---|---|---|
+| F1 | B | open | D1.11, D1.15, D2.12, D2.13: remaining-point numerical repairs pass independently regenerated references in both precisions. Exhaustive signature, fresh upstream and uncertainty matrices remain unproved. |
+| F2 | B | limit | D1.13: correlation_lags, convolve2d and correlate2d occur in neither PLAN.md nor the 22 specs. No unsupported API addition is made to satisfy the historical scope statement. This is a scope-traceability limit, not an observed wrong result. |
+| F3 | B | open | D5.3, D5.6 to D5.9: C and partial ctypes evidence pass, but complete binding exposure, error, fixture and fresh-point parity remain unproved. |
+| F4 | B | open | D6.2, D6.5: semantic function-doc audit and README completeness remain open; literal counts alone cannot reconcile Go spellings. Unread citations must remain disclosed. No claim here requires a forbidden paid source; no such source was consulted. |
+| F5 | B | limit | D7.1: original hashes pass; oracle versions differ from the committed versions, so byte reproduction is not established. The numerical cause of any differing float rows must not be guessed from version differences alone. |
+| F6 | B | limit | Optional cargo public-api is absent; cargo llvm-cov is listed but coverage is reserved for the factory. Neither was silently counted as executed. These limits retain B and do not establish a numerical fault. |
+| F7 | A | closed | Historical C claim that Go lacks direct FIR: DirectFir, NewDirectFir and ComputeDirectFir exist; go_exports_cover_every_spec_function covers all 79 spec functions, and Go TestComputeOverlapSaveComputeDirectFirReplays passes for both precisions. The spelling DirectFIR was an erroneous absence test. |
+| F8 | A | closed | D7.4 family-level independent-route gap: every_family_has_an_independent_value_test and family_audit_rejects_missing_and_unreviewed_routes pass; exact, volume and lcurve numerical targets also pass. |
+| F9 | A | closed | D5.5 error-type mapping: Go TestErrors verifies wrapped errors.Is/errors.As, fields and both sentinels. Six additional invalid-input tests pass. |
+| F10 | A | closed | Previously missing fresh numerical subset: remaining_fresh_points_f64/_f32 and remaining_fresh_families_are_present pass against 160 byte-reproduced family rows. This closes the named repair subset, not the universal statements retained in F1. |
 
-No statement was found wrong: no finding of grade C, D or F, so no test is ignored.
-`cargo test --offline --test sverif -- --ignored` output (0 ignored tests):
+Overall grade: **B**. No numerical implementation defect was reproduced. The
+historical overall B grade had overlooked its own grade-C Go claim; that claim
+is now explicitly closed with independent source and runtime evidence, so B
+follows from the current finding register rather than that earlier inconsistency.
 
+## Replayed evidence
+
+Commands run from the repository root unless a directory is named. All Cargo
+commands use `nice -n 10 cargo`, `--offline --locked -j 2`. No network was used.
+
+- `cargo test --offline --locked -j 2 --test sverif`: the unmodified base passed
+  80 tests, zero ignored. The updated verification target adds grade and Go
+  mapping checks. The final run passed 82 tests, zero failed or ignored, in 0.16 seconds.
+- `cargo test --offline --locked -j 2 -p ricemath-conv-capi --test open_findings
+  --test value_equality --test baseline_peaks --test uncertainty
+  --test resample_smoothing`: 37 passed, zero failed or ignored. Twelve tests
+  exercise the last C equality repairs in both precisions. This is C evidence.
+- `cargo test --offline --locked -j 2 --test axis --test baseline --test batch
+  --test circular_2d --test direct_fir --test exact --test lcurve --test peaks
+  --test resample --test smoothing --test volume --test replay_guard`:
+  82 passed (73 family tests and nine replay guards). The corruption guards
+  actually rejected their deliberately wrong values.
+- In `go/`, `nice -n 10 go test ./... -run
+  'Test.*(Error|Invalid|NoValue)' -count=1 -v`: seven passed.
+- In `go/`, `nice -n 10 go test ./... -run
+  'TestCompleteReferenceAPI|TestErrors|TestComputeOverlapSaveComputeDirectFirReplays'
+  -count=1 -v`: three passed. The existing reference-API test explicitly
+  excludes some pending families and reports 52 mappings; the new Rust
+  spec-name check separately covers all 79 spec declarations, without those
+  exclusions. Name presence alone is not proof of numerical equality.
+- `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: 1.3.0, success;
+  no alternative interpreter was needed. NumPy is 2.3.5 and SciPy is 1.16.3.
+- `python3 -I tools/check_fixtures.py`: six files match the MANIFEST.
+- `cargo --list`: lists llvm-cov, does not list public-api. Coverage and the
+  full project gate were not run under the session instructions.
+- `mw-test tests/sverif.rs` failed before executing tests: the wrapper supplied
+  `--collect-only` to Cargo, which rejected it. Focused Cargo commands above
+  are the executed evidence, not the wrapper's result.
+
+Fresh-family references were independently regenerated with this command:
+
+```sh
+nice -n 10 python3 -I - <<'PY'
+import runpy, tempfile
+from pathlib import Path
+import mpmath
+module = runpy.run_path('tools/sverif/fresh_points.py')
+with mpmath.workdps(60):
+    rows = module['draw_families']()
+with tempfile.TemporaryDirectory() as temporary:
+    output = Path(temporary, 'fresh_families.tsv')
+    module['write_families'](str(output), rows)
+    print(len(rows), output.read_bytes() ==
+          Path('tests/sverif/generated/fresh_families.tsv').read_bytes())
+PY
 ```
-Running tests/sverif.rs (target/debug/build/ricemath-conv/ab1367b850d6782d/out/sverif-ab1367b850d6782d)
 
-running 0 tests
+Result: 160 rows, byte equality true. This operation invokes the independent
+Python definitions, never the crate, and does not replace committed fixtures.
+The negative fresh-reference comparison test still rejects corruption.
 
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+The original fixture regeneration was also run in temporary storage:
+
+```sh
+nice -n 10 python3 -I - <<'PY'
+import runpy, sys, tempfile
+from pathlib import Path
+module = runpy.run_path('tools/oracle/gen_fixtures.py')
+with tempfile.TemporaryDirectory() as temporary:
+    module['main'].__globals__['FIX'] = Path(temporary)
+    sys.argv = ['gen_fixtures.py', '--date', '2026-12-01']
+    module['main']()
+    for name in ('exact.tsv', 'values.tsv', 'values_f32.tsv'):
+        old = Path('tests/fixtures', name).read_bytes()
+        new = Path(temporary, name).read_bytes()
+        a = [line for line in old.splitlines() if not line.startswith(b'#')]
+        b = [line for line in new.splitlines() if not line.startswith(b'#')]
+        first = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), None)
+        print(name, old == new, len(a)-1, len(b)-1, a == b, first)
+PY
 ```
 
-### F1 (grade B): statements not checked (SKIPPED)
+Regeneration result (byte equality, old/new data-row counts, data equality,
+first differing index including the column header):
 
-The row had 40 minutes of session time. Fresh points cover the real functions convolve, correlate, fftconvolve, fftcorrelate, oaconvolve, oacorrelate, circular_convolve and circular_correlate, for f32 and f64. All other rows of the table marked SKIPPED were not checked, in particular: complex samples; the families resample, smoothing, baseline, peaks, volume, circular_2d, batch, axis, direct_fir, exact, lcurve, richardson_lucy, wiener_nsr and the `_u` variants; wiener_deconvolve, method_cost, the stream objects and the length helpers against fresh integers; all bindings D5.1 to D5.9 (replay tests of capi/tests/, go/*_test.go, python/tests/, python/pyo3/tests/ were listed but not read); D5.10, D6.2, D6.4 to D6.6, D7.1, D7.2, D7.4 to D7.6.
-Other tools and facts:
-- `cargo public-api`: not installed, SKIPPED; the API list was not compared with spec and bindings.
-- `cargo llvm-cov`: installed, not run (coverage is not correctness evidence), SKIPPED.
-- Unsafe code under src/simd/: allowed, not a finding. src/lib.rs:48-49 (`forbid(unsafe_code)` only without the `simd` feature, `deny(unsafe_code)` with it) and `#[expect(unsafe_code, reason = ...)]` at src/simd/mod.rs:11-14 and 19-22.
-- Stubs: none (D1.12).
-- No network was used; scipy 1.18.1 and mpmath 1.4.1 came from a local venv. The generator took no `--upstream-src`.
+| File | Byte equal | Data rows old/new | Data equal | First difference |
+|---|---|---|---|---|
+| exact.tsv | false | 1991 / 1991 | true | none |
+| values.tsv | false | 702 / 702 | false | 237 |
+| values_f32.tsv | false | 702 / 702 | false | 237 |
 
-## Tests added
+The recorded header versions are mpmath 1.4.1, NumPy 2.5.5, SciPy 1.18.1;
+this run used 1.3.0, 2.3.5, 1.16.3 respectively. Header and float differences
+prevent a byte-reproduction claim. The generator completed its own independent
+route agreement checks. A version mismatch is not proof of the cause of a
+particular numerical difference.
 
-tests/sverif.rs: 13 tests, all pass in under 1 second; fresh points in tests/sverif/generated/fresh_points.tsv (102 rows, none equal to a fixture row after rounding to f32).
+README counts and scope names were rechecked directly, not taken from the word
+"repaired": parse the inline `functions: [...]` field of each of the 22 specs
+(79 names), then test each word with `\bNAME\b` in the three READMEs. Root/Go/
+Python missing counts are 38/55/0. Search PLAN.md and all specs for the exact
+words correlation_lags, convolve2d, correlate2d: no matches. Go name mapping is
+now a reproducible Rust test rather than a literal uppercase-FIR search.
 
-## Grade
+The focused ctypes command, after `cargo build --offline --locked -j 2
+-p ricemath-conv-capi`, was:
 
-B: all checked functions are correct in their range; many statements lack a check (F1).
+```sh
+RICEMATH_CONV_LIB="$PWD/target/debug/libricemath_conv_capi.so" \
+  node --test \
+  --test-name-pattern='python_header_coverage|python_fixture_parity|python_invalid_uncertainty|python_baseline_peaks:' \
+  python/tests/conv_bindings.mjs
+```
 
+Result: four passed, zero failed, zero skipped. These run Python checks through
+the repository's Node harness and require no new Python test framework.
 
-### F1-2: binding replay coverage and extra families (CONV-SVERIF-FIX-2)
+## Final verification
 
-Method: a function counts as covered when its name occurs in a test file of the binding (`grep -w`). The names come from capi/include/ricemath_conv.h (183 symbols, 94 base names without `_f32`). This is a name check, not a proof that the test compares values.
+Binding setup probes were also executed, and are not passing runtime evidence:
+`PYTHONPATH=python python3 -c 'import pyrmathconv._native_pyo3'` gives
+`ModuleNotFoundError` for the extension; `node --test wasm/tests/extended.mjs`
+stops with `set RICEMATH_CONV_WASM to the module`. These are setup failures,
+not measured numerical mismatches; D5.3 and D5.7 remain SKIPPED. Their full
+compiled-runtime checks remain follow-up work.
 
-- **C API (capi/tests/):** 117 of 183 symbols never occur in any test file (D5.1 to D5.9 not proved for them): rm_conv_baseline_asls_f32 rm_conv_baseline_asls_work_len_f32 rm_conv_baseline_blank rm_conv_baseline_blank_f32 rm_conv_baseline_blank_u rm_conv_baseline_blank_u_f32 rm_conv_baseline_polynomial_f32 rm_conv_baseline_two_ranges_f32 rm_conv_circular_convolve_2d_f32 rm_conv_circular_convolve_3d rm_conv_circular_convolve_3d_f32 rm_conv_circular_convolve_u rm_conv_circular_convolve_u_f32 rm_conv_circular_correlate_2d_f32 rm_conv_circular_correlate_u rm_conv_circular_correlate_u_f32 rm_conv_convolve_3d_f32 rm_conv_convolve_3d_u rm_conv_convolve_auto_f32 rm_conv_convolve_axis_f32 rm_conv_convolve_batch_f32 rm_conv_convolve_u_f32 rm_conv_correlate_auto_f32 rm_conv_correlate_axis_f32 rm_conv_correlate_batch_f32 rm_conv_correlate_u rm_conv_correlate_u_f32 rm_conv_direct_fir_f32 rm_conv_fftconvolve_u rm_conv_fftconvolve_u_f32 rm_conv_fftcorrelate_u rm_conv_fftcorrelate_u_f32 rm_conv_find_peaks_f32 rm_conv_find_peaks_work_len rm_conv_find_peaks_work_len_f32 rm_conv_gaussian_filter_1d rm_conv_gaussian_filter_1d_f32 rm_conv_gaussian_filter_1d_u rm_conv_gaussian_filter_1d_u_f32 rm_conv_gaussian_filter_2d_f32 rm_conv_gaussian_filter_3d rm_conv_gaussian_filter_3d_f32 rm_conv_gaussian_kernel rm_conv_gaussian_kernel_f32 rm_conv_gaussian_kernel_len rm_conv_gaussian_kernel_len_f32 rm_conv_kaiser_filter_len rm_conv_kaiser_filter_len_f32 rm_conv_kaiser_lowpass rm_conv_kaiser_lowpass_f32 rm_conv_noise_std rm_conv_noise_std_f32 rm_conv_oaconvolve_f32 rm_conv_oaconvolve_u rm_conv_oaconvolve_u_f32 rm_conv_oacorrelate_f32 rm_conv_oacorrelate_u rm_conv_oacorrelate_u_f32 rm_conv_output_len_3d rm_conv_output_len_3d_f32 rm_conv_overlap_save_f32 rm_conv_peak_area_baseline rm_conv_peak_area_baseline_f32 rm_conv_peak_area_baseline_u rm_conv_peak_area_baseline_u_f32 rm_conv_peak_area_f32 rm_conv_peak_area_u rm_conv_peak_area_u_f32 rm_conv_peak_resolution rm_conv_peak_resolution_f32 rm_conv_peak_resolution_u rm_conv_peak_resolution_u_f32 rm_conv_peak_snr rm_conv_peak_snr_f32 rm_conv_peak_snr_u rm_conv_peak_snr_u_f32 rm_conv_resample_fourier rm_conv_resample_fourier_f32 rm_conv_resample_fourier_u rm_conv_resample_fourier_u_f32 rm_conv_resample_poly_kaiser rm_conv_resample_poly_kaiser_f32 rm_conv_resample_poly_len rm_conv_resample_poly_len_f32 rm_conv_resample_poly_u rm_conv_resample_poly_u_f32 rm_conv_richardson_lucy_f32 rm_conv_savgol_coeffs rm_conv_savgol_coeffs_f32 rm_conv_savgol_coeffs_work_len rm_conv_savgol_coeffs_work_len_f32 rm_conv_savgol_filter_f32 rm_conv_savgol_filter_u rm_conv_savgol_filter_u_f32 rm_conv_savgol_filter_work_len rm_conv_savgol_filter_work_len_f32 rm_conv_tikhonov_gcv_f32 rm_conv_tikhonov_gcv_u_f32 rm_conv_tikhonov_lcurve rm_conv_tikhonov_lcurve_f32 rm_conv_tikhonov_lcurve_u_f32 rm_conv_u3_work_len rm_conv_u3_work_len_f32 rm_conv_upfirdn rm_conv_upfirdn_f32 rm_conv_upfirdn_len rm_conv_upfirdn_len_f32 rm_conv_upfirdn_u rm_conv_upfirdn_u_f32 rm_conv_u_work_len rm_conv_u_work_len_f32 rm_conv_wiener_deconvolve_f32 rm_conv_wiener_deconvolve_nsr_f32 rm_conv_wiener_deconvolve_nsr_u rm_conv_wiener_deconvolve_nsr_u_f32 rm_conv_wiener_deconvolve_u rm_conv_wiener_deconvolve_u_f32.
-- **Go (go/*_test.go):** every exported function of go/*.go occurs in a test file. No finding.
-- **Go, functions that the C API has and Go lacks (grade C):** the Go package has no `DirectFIR` and no free function `overlap_save` (it has the type `OverlapSave` in go/stream.go; this is a form difference, not a missing feature). `error_kind`, `error_kind_name` and `version` are C codes: Go uses typed errors (go/integration_test.go:61). Grade C finding: `direct_fir` is not exposed in Go.
-- **Python package (python/tests/, python/pyo3/tests/):** public wrappers exist for every base name except `error_kind`, `error_kind_name`, `version` (C codes). Public names not in any test file: baseline_asls, baseline_asls_work_len, baseline_blank, baseline_blank_u, find_peaks_work_len, gaussian_filter_1d_u, kaiser_filter_len, kaiser_lowpass, peak_area, peak_area_baseline, peak_area_baseline_u, peak_area_u, peak_resolution, peak_resolution_u, peak_snr, resample_fourier_u, resample_poly_len, resample_poly_u, savgol_coeffs_work_len, savgol_filter_work_len, upfirdn_len, upfirdn_u.
-- **pyo3 source (python/pyo3/src/):** the base names listed here do not occur literally in python/pyo3/src/*.rs (the module is generated by macros or by a name table, so this is not proof of absence; not checked further): all `_u`, 2d/3d, peaks, baseline, resample, smoothing and exact functions.
-- **Error variants:** `Error` has `InvalidInput` and `NoValue` (src/error.rs:16,23). The C API also has null_pointer, panic and unknown_error (capi/src/lib.rs, rm_conv_error_kind_name). NoValue occurs in no file of python/tests/ (0 files); in capi/tests 2 files, in go 22 files, in python/pyo3/tests 1 file. The C codes null_pointer, panic and unknown_error were not searched in the tests.
+Final `nice -n 10 cargo test --offline --locked -j 2 --test sverif`:
+82 passed, zero failed or ignored, in 0.16 seconds. The two new tests are
+`open_findings::final_grade_is_the_lowest_open_finding` and
+`open_findings::go_exports_cover_every_spec_function`.
+Documentation examples: 82 passed, zero failed or ignored. Missing-docs rustdoc
+also passed. Joined parts, fixture integrity, user text and lint-standard
+checks passed; formatting and focused Clippy were checked without adding any
+lint exception.
 
-Fresh-point tests added in this row (tests/sverif.rs, rows in tests/sverif/generated/fresh_families.tsv, made by `draw_families` in tools/sverif/fresh_points.py, mpmath 60 digits): `exact` (D2.14), `convolve_u`, `correlate_u` (D2.13), `peak_area`, `peak_area_u` (D2.12). Also added: the six FFT, overlap-add and circular `_u` functions (D2.13). R3-1 added upfirdn, resample_poly, convolve_3d, convolve_batch, convolve_axis, gaussian_filter_1d, savgol_filter and their `_u` forms (see D2.12, D2.13). Still not done: baseline_polynomial/asls/two_ranges, resample_fourier(_u), resample_poly_kaiser, gaussian 2d/3d, circular_convolve_3d, wiener and tikhonov `_u`, peak_*_u (see followups.md); D2.12 and D2.13 stay SKIPPED until they are done. No test of this row is ignored; no function was found wrong.
+The grade-consistency test was run before the report rewrite and failed with
+`expected an explicit open-finding register`. The changed report test no longer
+requires a fixed count of 16 skipped rows or the word "repaired"; it checks the
+current follow-up list for every unproved statement instead.
 
-## Recheck 1 (CONV-SVERIF-4-RECHECK-1)
+Full gate and coverage are factory checks: the session explicitly prohibits
+running them here. Acceptance criterion 3 remains a factory validation item;
+it is not satisfied by these focused runs or by a historical GATE GREEN line.
 
-Base: 9cdb023a28b5f0dee16e19a823aa31c0ec516381, with both fix rows merged (conflicts of tests/sverif.rs resolved by keeping both sides).
-
-- `cargo test --offline --test sverif` -> `test result: ok. 28 passed; 0 failed; 0 ignored`. No test is ignored, so no `#[ignore]` was left to remove; no statement was found wrong.
-- mpmath imports with `python3 -I -c 'import mpmath'`; the oracle modules ran again for the fresh rows (tests/sverif/generated/fresh_points.tsv, fresh_families.tsv).
-- Closed with evidence (tests above): F1 for D2.3, D2.4, D3.5 to D3.9, D3.16, D3.17, D4.1, D4.3, D4.4, D4.6, D4.9, D4.13, D2.10, D2.14 and the complex fresh points (complex_fresh_points_match_the_oracle_f64/_f32). Table rows for these read `yes`.
-- F1 round 2 closed D1.1 to D1.10, D1.14, D1.16, D2.8, D2.9, D2.11, D3.10, D3.12, D3.13, D3.18, D4.5, D4.8, D4.10 to D4.12 (`cargo test --offline --test sverif` -> 48 passed; 0 failed; 0 ignored). F1 still open (grade B): D1.11 and D1.15 (partly), D1.13 (3 names in neither PLAN.md nor spec), D3.1 (partly), D6.2, D6.4 to D6.6, D7.1, D7.2, D7.4 to D7.6, and the parts of D2.12 and D2.13 for resample, smoothing, baseline, volume, circular_2d, batch, axis, direct_fir and the other `_u` functions.
-- F1-2 still open (grade B; Go `direct_fir` is grade C, form difference noted above): D5.1 to D5.10 not proved for the 117 C symbols and the Python names listed above. No ignored test exists for these: no code was found wrong, the checks are missing.
-- Not checkable in this run: `cargo public-api` is not installed (SKIPPED).
-
-Grade: B (open: F1, F1-2; nothing found wrong). Follow-ups: docs/sverif/followups.md.
-
-SVERIF: B 2026-12-26 9cdb023a28b5f0dee16e19a823aa31c0ec516381
-
-
-## Fix R2-3 (CONV-SVERIF-FIX-R2-3-BINDING-REPLAY-GAPS)
-
-Tests added to tests/sverif.rs: d5_1 (2), d5_2, d5_10, d7_1, d7_5. D5.3 to D5.9 stay SKIPPED (reason in the rows): the value equality of the C symbols and Python names to the Rust result needs capi/tests rows. D6.2, D6.4, D6.5, D7.1 (regeneration), D7.2 and D7.4 stay SKIPPED with the reason in each row. No code was found wrong.
-
-## Recheck 2 (CONV-SVERIF-4-RECHECK-2)
-
-Base: 79ebd4f358791d17ad5b04785eae86cad03efcb2, with CONV-SVERIF-FIX-R2-1 merged and the work of R2-2 and R2-3 present as far as it reached the branch.
-
-- `cargo test --offline --test sverif` -> `test result: ok. 60 passed; 0 failed; 0 ignored`. No test is ignored, so no `#[ignore]` was left to remove; no statement was found wrong.
-- `python3 -I -c 'import mpmath'` works; the oracle modules were usable. The statements still SKIPPED lack a test or a script, not a tool.
-- Closed (evidence: the tests above, and tests d5_1, d5_2, d5_10, d7_1, d7_5, d7_6, d6_6): D5.1, D5.2, D5.10, D7.5, D7.6 and the file-hash part of D7.1.
-- Still open (grade B, rows marked SKIPPED with the reason): D1.11, D1.13, D1.15, D2.12 and D2.13 (resample, smoothing, baseline, volume, circular_2d, batch, axis, direct_fir and the other `_u` functions; the R2-2 row was not merged), D3.1, D3.2, D5.3 to D5.9 (need capi/tests rows), D6.2, D6.4, D6.5, D7.1 (regeneration), D7.2, D7.4.
-- `cargo public-api` is not installed (SKIPPED).
-
-Grade: B (open: F1, F1-2; nothing found wrong). Follow-ups: docs/sverif/followups.md.
-
-SVERIF: B 2026-12-26 79ebd4f358791d17ad5b04785eae86cad03efcb2
-
-## Recheck 3 (CONV-SVERIF-4-RECHECK-3)
-
-Base: a1111809a7b7b65542c33955d1ff55f331dca032, with the heads of CONV-SVERIF-FIX-R3-1, R3-2 and R3-3 merged.
-
-- `cargo test --offline --test sverif` -> `test result: ok. 73 passed; 0 failed; 0 ignored`. No test is ignored, so no `#[ignore]` was left to remove. No statement was found wrong; no code was changed.
-- `cargo test --offline -p ricemath-conv-capi --test value_equality` -> `test result: ok. 7 passed; 0 failed; 0 ignored`.
-- `python3 -I -c 'import mpmath'` works; the oracle modules were usable. The statements still SKIPPED lack a test or a script, not a tool.
-- Closed (evidence: rows in the table): D3.1, D3.2, D6.4 and D7.2 (tests d3_1, d3_2, d6_4, d7_2 in tests/sverif.rs).
-- Still open (grade B, rows marked SKIPPED with the reason): D1.11, D1.13, D1.15, D2.12 and D2.13 (baseline, resample_fourier, gaussian 2d/3d, circular_3d, the last `_u` functions), D5.3 to D5.9 (7 base names of capi/tests/value_equality.rs proved; the rest of the C symbols and the Python names are not), D6.2, D6.5, D7.1 (regeneration), D7.4.
-- `cargo public-api` is not installed (SKIPPED).
-
-Grade: B (open: F1, F1-2; nothing found wrong). Follow-ups: docs/sverif/followups.md.
-
-SVERIF: B 2026-12-26 a1111809a7b7b65542c33955d1ff55f331dca032
-
-## Repair evidence (2026-12-31; no reassessment)
-
-The earlier checks and grades above are historical. The current repair record
-for every open or SKIPPED finding is in `docs/sverif/followups.md`, section
-"Repair record (2026-12-31)". This section assigns no grade.
-
-- `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes 80 tests,
-  zero ignored, including seven new tests in `tests/sverif/open_findings.rs`.
-- `tools/sverif/fresh_points.py` now also calls `remaining_points.py` and writes
-  160 family rows, adding 56 independent rows. The new f32/f64 tests exercise
-  16 previously missing value/uncertainty groups. Only the family file was
-  regenerated; the earlier `fresh_points.tsv` was preserved.
-- `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-conv-capi
-  --test open_findings --test value_equality --test baseline_peaks
-  --test uncertainty --test resample_smoothing` passes 37 tests, including
-  twelve new bit-equality tests. This evidence is for C only, not all bindings.
-- D7.4 now has a checked independent route for every spec family, including the
-  three fixture-free families. The route-presence test has rejecting cases.
-- D7.1 now has a regeneration attempt in temporary storage: all exact data rows
-  match, float rows do not all match, and the environment versions differ from
-  the headers. Hash integrity of the original fixtures still passes. This is
-  a reproducibility limit, not permission to replace the fixtures.
-- D1.13, the full signature/prose audits, literal README parity, optional tools,
-  and universal binding parity retain the precise limitations in the repair
-  record. Source-name presence and C tests do not certify those claims.
-- No numerical implementation was changed, no tolerance was widened, no new
-  lint exception was added, and no ignored verification test was left behind.
-
-The full gate and coverage remain factory checks under the session rules.
+SVERIF: B 2027-01-01 9533914502e9c044a44db42175f76209e4a4a0cb
