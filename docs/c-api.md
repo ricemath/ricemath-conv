@@ -3171,6 +3171,19 @@ also gives `17`. With `rm_ratio sigma = {2, 1}, truncate = {4, 1}`,
 `rm_conv_gaussian_kernel_len_i64(2, 4, &out, NULL)` gives `17`.
 All four calls return `RM_CONV_OK`.
 
+```c
+size_t single = 0, ratio = 0, integer = 0;
+rm_ratio sigma = {2, 1}, truncate = {4, 1};
+int32_t code = rm_conv_gaussian_kernel_len_f32(2.0f, 4.0f, &single, NULL);
+code |= rm_conv_gaussian_kernel_len_ratio(sigma, truncate, &ratio, NULL);
+code |= rm_conv_gaussian_kernel_len_i64(2, 4, &integer, NULL);
+printf("%d %zu %zu %zu\n", (int)code, single, ratio, integer);
+```
+
+```text
+0 17 17 17
+```
+
 Rounded ratio forms round a nonintegral ratio once to `double`.
 Integral inputs, including reduced integral ratios, must be exactly
 representable in `double`: 9007199254740993 is an error. Invalid inputs
