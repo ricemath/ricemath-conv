@@ -1,0 +1,1 @@
+| `tools/gate_scope.py` of ricemath/ricemath-psychro, branch dev-001 (merge 0f24005d3) | dev-001 | owner's own repository | rules read as text, owner-approved 2027-01-01 | the rules that choose the gate steps of a review (language folders, NEEDS, tests/, gate parts, pages); ported with the language list and step titles of this library |

@@ -282,6 +282,11 @@ def self_test() -> int:
             (["docs/unknown.tsv"], None),
             (["AGENTS.md", "perl/a.pm"], {"perl"}),
             (["unknown.bin", "AGENTS.md"], None),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
+            (["excel-xll/a.c"], {"xll", "excel", "wasm"}),
+            (["tests/a.rs", "php/a.php"], {"php"}),
+            (["docs/perl.md", "capi/x.h"], None),
+            (["tools/gate.d/40-go.sh", "README.md"], {"go"}),
         )
         if kept(files) != want
     ]

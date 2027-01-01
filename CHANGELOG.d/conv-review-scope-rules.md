@@ -1,0 +1,1 @@
+- A review runs only the gate steps that a change can affect: a change in tests/ runs the Rust steps and no language step, gate parts and lint files of one language count for that language, and pages that no language step reads do not force the whole gate (`tools/gate_scope.py`). The merge gate does not change.
