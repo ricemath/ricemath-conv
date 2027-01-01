@@ -1,4 +1,4 @@
-//! Laws with a fixed seed for the modules auto, fftconv, lcurve, method, overlap_add and stream.
+//! Laws with a fixed seed for the modules `auto`, `fftconv`, `lcurve`, `method`, `overlap_add` and `stream`.
 #![cfg(test)]
 
 use ricemath_conv::Complex;
@@ -68,6 +68,11 @@ impl Random {
     }
 }
 
+/// A small whole number as a float.
+fn float(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
 fn norm(v: &[f64]) -> f64 {
     v.iter().map(|a| a * a).sum::<f64>().sqrt()
 }
@@ -76,7 +81,7 @@ fn norm(v: &[f64]) -> f64 {
 /// Returns the allowed 2-norm of the error of an FFT based result.
 fn bound(x: &[f64], k: &[f64]) -> f64 {
     let l = (x.len() + k.len()).next_power_of_two();
-    16.0 * f64::EPSILON * (l as f64).log2().max(1.0) * norm(x) * norm(k)
+    16.0 * f64::EPSILON * float(l).log2().max(1.0) * norm(x) * norm(k)
 }
 
 fn error_norm(got: &[f64], want: &[f64]) -> f64 {
@@ -153,7 +158,7 @@ fn fftconv_agrees_with_the_direct_sum_and_the_sum_of_the_output_is_the_product_o
         let sum: f64 = full.iter().sum();
         let want = x.iter().sum::<f64>() * k.iter().sum::<f64>();
         assert!(
-            (sum - want).abs() <= bound(&x, &k) * (full.len() as f64).sqrt(),
+            (sum - want).abs() <= bound(&x, &k) * float(full.len()).sqrt(),
             "sum {tag}"
         );
     }
@@ -302,11 +307,13 @@ fn lcurve_scaling_the_signal_keeps_the_strength_and_scales_the_estimate() {
         let y: Vec<f64> = r.vector(n);
         let mut k = vec![0.0; 5];
         for (i, v) in k.iter_mut().enumerate() {
-            let d = i as f64 - 2.0;
+            let d = float(i) - 2.0;
             *v = (-d * d / (2.0 * r.number(0.5, 2.0))).exp();
         }
         let s: f64 = k.iter().sum();
-        k.iter_mut().for_each(|v| *v /= s);
+        for v in &mut k {
+            *v /= s;
+        }
         let c = r.number(0.25, 8.0);
         let yc: Vec<f64> = y.iter().map(|v| v * c).collect();
         let mut scratch = vec![Complex::ZERO; wiener_scratch_len(n).unwrap()];
