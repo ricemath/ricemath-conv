@@ -15,10 +15,7 @@ PROTO = re.compile(r"^(?:int32_t |const char \*)(rm_conv_\w+)\((.*)\);$")
 PARAM = re.compile(r"^(const )?([A-Za-z0-9_]+) (\*?)(\w+)$")
 UNCERTAIN_KEYS = ({"out", "outStd"}, {"value", "outStd"}, {"score", "scoreStd"})
 FALLBACK = {
-    "error_kind_name": (
-        "code: error code, no unit",
-        "string: the name of the error kind",
-    ),
+    "error_kind_name": ("code: error code, no unit", "string: the name of the error kind"),
     "version": ("none", "string: the version of the C library"),
 }
 
@@ -90,10 +87,7 @@ def parse_header(text: str) -> tuple[list[str], list[Func]]:
 
 def count_name(param: Param, sizes: set[str]) -> str | None:
     """Return the name of the size parameter that counts a pointer, or None."""
-    for candidate in (
-        "n" + param.name,
-        "nout" if param.name.startswith("out_") else "",
-    ):
+    for candidate in ("n" + param.name, "nout" if param.name.startswith("out_") else ""):
         if candidate in sizes:
             return candidate
     return None
@@ -102,15 +96,11 @@ def count_name(param: Param, sizes: set[str]) -> str | None:
 def describe_params(func: Func) -> list[list[str]]:
     """Build the descriptor list: role, PHP name, C type, link."""
     sizes = {p.name for p in func.params if not p.pointer and p.ctype == "size_t"}
-    counted = {
-        count_name(p, sizes): p.name for p in func.params if p.pointer and p.const
-    }
+    counted = {count_name(p, sizes): p.name for p in func.params if p.pointer and p.const}
     return [describe_one(param, sizes, counted) for param in func.params]
 
 
-def describe_one(
-    param: Param, sizes: set[str], counted: dict[str | None, str]
-) -> list[str]:
+def describe_one(param: Param, sizes: set[str], counted: dict[str | None, str]) -> list[str]:
     """Build the descriptor of one parameter."""
     name = camel(param.name)
     if param.ctype == "RmConvErrorDetail":
@@ -146,9 +136,7 @@ def outputs(func: Func) -> list[str]:
     bufs = [d[1] for d in func.desc if d[0] == "buf" and d[1] not in HIDDEN]
     if "kernel" in bufs and len(bufs) > 1:
         bufs.remove("kernel")
-    outs = [
-        d[1] for d in func.desc if d[0] == "out" and (d[1] != "written" or not bufs)
-    ]
+    outs = [d[1] for d in func.desc if d[0] == "out" and (d[1] != "written" or not bufs)]
     return sorted(bufs + outs, key=lambda name: name.endswith("Std"))
 
 
@@ -252,8 +240,7 @@ def guide_sections() -> dict[str, dict[str, str]]:
     for match in re.finditer(pattern, text, re.MULTILINE | re.DOTALL):
         name, body = match.groups()
         plain = re.search(
-            r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)",
-            body,
+            r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n]+(?:\n(?!\n|\*\*|#)[^\n]+)*)", body
         )
         inputs = re.search(r"\*\*Inputs:\*\*\n\n((?:- [^\n]*\n?)+)", body)
         result = re.search(r"\*\*Result:\*\* ([^\n]+)", body)
@@ -345,82 +332,5 @@ def section(key: str, forms: list[Func], entry: dict[str, str]) -> list[str]:
     return [
         f"### {key}",
         "",
-        f"**In plain words:** {entry['plain']}",
-        "",
-        f"**Call:** {calls}. The other forms: "
-        + ", ".join(f"`{php_name(f)}`" for f in forms[1:])
-        + ".",
-        "",
-    ]
-
-
-def sig(func: Func) -> str:
-    """Return the PHP parameter list as text."""
-    return ", ".join(f"{kind} ${name}" for kind, name in visible(func))
-
-
-def render_page_block(funcs: list[Func]) -> str:
-    """Return the generated text between the page markers."""
-    guide = guide_sections()
-    groups = group_forms(funcs)
-    by_base: dict[str, list[Func]] = {}
-    for func in funcs:
-        by_base.setdefault(func.base, []).append(func)
-    lines = [BEGIN, ""]
-    omitted = [name for name in guide if name not in by_base]
-    lines += ["Not in this language: " + ", ".join(omitted), ""]
-    lines += ["| Function | Inputs | Result |", "| --- | --- | --- |"]
-    lines += [table_row(k, v, guide) for k, v in groups.items()]
-    lines.append("")
-    for key in guide:
-        if key in by_base:
-            lines += section(key, by_base[key], guide[key])
-    lines.append(END)
-    return "\n".join(lines)
-
-
-def render_readme(text: str, block: str) -> str:
-    """Return the page text with the generated block replaced."""
-    start, end = text.find(BEGIN), text.find(END)
-    if start < 0 or end < 0:
-        return text
-    return text[:start] + block + text[end + len(END) :]
-
-
-def outputs_of(root: Path) -> dict[Path, str]:
-    """Return every generated file with its text."""
-    header = HEADER.read_text(encoding="utf-8")
-    types, funcs = parse_header(header)
-    declarations = render_declarations(types, funcs, header)
-    # the forms of this language come with its own task
-    funcs = [f for f in funcs if not f.symbol.endswith(("_ratio", "_i64"))]
-    for func in funcs:
-        func.desc = describe_params(func)
-    files = {
-        root / "php/src/declarations.h": declarations,
-        root / "php/src/Signatures.php": render_signatures(funcs),
-        root / "php/src/Conv.php": render_conv(funcs),
-    }
-    page = root / "php/README.md"
-    if page.is_file():
-        files[page] = render_readme(
-            page.read_text(encoding="utf-8"), render_page_block(funcs)
-        )
-    return files
-
-
-def main(argv: list[str]) -> int:
-    """Write the generated files, or compare them with --check."""
-    files = outputs_of(ROOT)
-    if "--check" in argv:
-        stale = [str(p) for p, t in files.items() if p.read_text(encoding="utf-8") != t]
-        for name in stale:
-            print(f"stale generated file: {name}")
-        return 1 if stale else 0
-    for path, text in files.items():
-        path.write_text(text, encoding="utf-8")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+        f"*
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2542 bytes)
