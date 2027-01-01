@@ -80,17 +80,17 @@ remaining reason are stated explicitly.
 | D4.14 | yes | tests/sverif.rs d2_10_d3_16_choose_method_is_the_first_cheapest_and_deterministic (two calls, same value); convolve_auto bits in d3_8_nan_at_start_middle_end |
 | D5.1 | yes | `cargo test --offline --test sverif -- d5_ d7_ d6_` -> `test result: ok. 8 passed; 0 failed` (d5_1_header_declares_183_symbols_and_six_error_kinds_and_each_is_defined_in_capi, d5_1_every_f64_symbol_has_an_f32_twin_or_is_type_free): name level only, 183 header symbols each in capi/src/lib.rs |
 | D5.2 | yes | `cargo test --offline --test sverif -- d5_ d7_ d6_` -> `test result: ok. 8 passed; 0 failed` (d5_2_capi_maps_each_error_variant_to_its_code): source level; values of the NULL and bad-length calls are in capi/tests |
-| D5.3 | SKIPPED | Inspected wasm/js/conv.js: status/code fields distinguish errors in one ConvError class; extended.mjs has a header-coverage probe. No compiled wasm runtime replay was run in this recheck. C equality cannot prove JavaScript exposure or exception behavior. F3. |
+| D5.3 | SKIPPED | Inspected wasm/js/conv.js: status/code fields distinguish errors in one ConvError class; extended.mjs has a header-coverage probe. `node --test wasm/tests/extended.mjs` stopped at setup: no compiled module was supplied. No wasm replay passed in this recheck. C equality cannot prove JavaScript exposure or exception behavior. F3. |
 | D5.4 | yes | open_findings::go_exports_cover_every_spec_function maps all 79 spec names to public Go functions, with ComputeOverlapSave and ComputeDirectFir name mappings. Go TestCompleteReferenceAPI and TestComputeOverlapSaveComputeDirectFirReplays pass. DirectFir and NewDirectFir exist; both precisions replay. The historical grade-C absent-FIR claim is closed. |
 | D5.5 | yes | In go/: nice -n 10 go test ./... -run 'Test.*(Error\|Invalid\|NoValue)' -count=1 -v passes seven tests. TestErrors checks errors.Is and errors.As for both typed errors, wrapping, fields and rejection of the other sentinel. This proves the stated error-type mapping, not every possible invalid call. |
 | D5.6 | SKIPPED | Focused Node python_header_coverage, python_fixture_parity, python_invalid_uncertainty and python_baseline_peaks checks exercise ctypes against the freshly built C library. Header coverage is scoped to the required set in that test; a complete public-name/exception-class matrix remains unproved. F3. |
-| D5.7 | SKIPPED | Read pyo3 parity and error test definitions; they require the compiled extension. No pyo3 runtime/ctypes full-name and exception parity run here. Neither C equality nor ctypes checks prove this statement. F3. |
+| D5.7 | SKIPPED | Read pyo3 parity and error test definitions; they require the compiled extension. `PYTHONPATH=python python3 -c 'import pyrmathconv._native_pyo3'` fails with ModuleNotFoundError for the extension. Runtime parity cannot run without that artifact. Neither C equality nor ctypes checks prove this statement. F3. |
 | D5.8 | SKIPPED | Five focused C targets pass 37 tests, including 12 new open_findings cases; Python focused fixture replay also passes. This is partial binding replay, not every binding and every row. F3. |
 | D5.9 | SKIPPED | The same 37 C tests include exact Rust/C value and standard-deviation bit comparisons. No complete C/wasm/Go/ctypes/pyo3 fresh-point cross-binding matrix was executed. F3. |
 | D5.10 | yes | `cargo test --offline --test sverif -- d5_ d7_ d6_` -> `test result: ok. 8 passed; 0 failed` (d5_10_plan_md_line_about_later_bindings_is_a_doc_finding_not_a_code_finding): doc finding only |
-| D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --no-deps` -> Finished, no error |
+| D6.1 | yes | `RUSTDOCFLAGS='-D missing_docs' nice -n 10 cargo doc --offline --locked -j 2 --no-deps` -> Finished, no error |
 | D6.2 | SKIPPED | Semantic audit of units, range, citation and rounding for every public function is still absent. Read spec/direct.yaml and bibliography rules: read:none and locator:missing disclose unread sources. Compilation cannot supply the missing semantic/source audit. F4; no paid-standard dependency was established. |
-| D6.3 | yes | `cargo test --offline --doc` -> 81 passed; 0 failed |
+| D6.3 | yes | `nice -n 10 cargo test --offline --locked -j 2 --doc` -> 82 passed; 0 failed; 0 ignored |
 | D6.4 | yes | `cargo test --offline --test sverif d6_4` -> d6_4_every_spec_citation_has_source_locator_and_read ok: every citation of the 22 specs has source, locator and read; `read: none` always goes with locator `missing` |
 | D6.5 | SKIPPED | Literal audit of all 79 spec names: root README lacks 38, Go README lacks 55, Python README lacks zero. Python name test passes. Go exported spellings differ and all 79 API mappings exist, so literal absence is not an API defect. README parity/documentation completeness remains open as F4. |
 | D6.6 | yes | `cargo test --offline --test sverif -- d6_6 d7_6` -> `test d6_6_docs_state_the_non_finite_rules ... ok` (README.md and docs/methods/fftconv.md) |
@@ -239,6 +239,22 @@ Result: four passed, zero failed, zero skipped. These run Python checks through
 the repository's Node harness and require no new Python test framework.
 
 ## Final verification
+
+Binding setup probes were also executed, and are not passing runtime evidence:
+`PYTHONPATH=python python3 -c 'import pyrmathconv._native_pyo3'` gives
+`ModuleNotFoundError` for the extension; `node --test wasm/tests/extended.mjs`
+stops with `set RICEMATH_CONV_WASM to the module`. These are setup failures,
+not measured numerical mismatches; D5.3 and D5.7 remain SKIPPED. Their full
+compiled-runtime checks remain follow-up work.
+
+Final `nice -n 10 cargo test --offline --locked -j 2 --test sverif`:
+82 passed, zero failed or ignored, in 0.20 seconds. The two new tests are
+`open_findings::final_grade_is_the_lowest_open_finding` and
+`open_findings::go_exports_cover_every_spec_function`.
+Documentation examples: 82 passed, zero failed or ignored. Missing-docs rustdoc
+also passed. Joined parts, fixture integrity, user text and lint-standard
+checks passed; formatting and focused Clippy were checked without adding any
+lint exception.
 
 The grade-consistency test was run before the report rewrite and failed with
 `expected an explicit open-finding register`. The changed report test no longer
