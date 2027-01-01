@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import csv
+import dataclasses
 import inspect
 import struct
 import subprocess
@@ -95,3 +96,96 @@ def test_inventory_coverage() -> None:
         if r["ratio"] != "-" and not FORMS[name]["ratio"]:
             assert f"`{name}`" in page
             assert "conversion workspace" in page
+
+
+def _split(text: str) -> list[str]:
+    """Split Rust example arguments outside nested lists and structures."""
+    parts, depth = [""], 0
+    for char in text:
+        depth += (char in "[({") - (char in "])}")
+        if char == "," and depth == 0:
+            parts.append("")
+        else:
+            parts[-1] += char
+    return [p.strip() for p in parts if p.strip()]
+
+
+def _example_value(text: str) -> object:
+    """Translate the input notation of the shared examples, without evaluating code."""
+    text = text.removeprefix("&").replace("_f64", "")
+    if text == "Peak::default()":
+        return rc.Peak(0, 0.0, 0.0, 0.0, 0.0, 0, 0, 0.0, 0.0, 0.0)
+    if text.startswith("Edge::"):
+        return text.removeprefix("Edge::").lower()
+    if text.startswith("["):
+        inner = text[1:-1]
+        if ";" in inner:
+            value, count = inner.split(";")
+            return [_example_value(value.strip())] * int(count)
+        return [_example_value(p) for p in _split(inner)]
+    if "{" in text:
+        fields = _split(text.split("{", 1)[1].rsplit("}", 1)[0])
+        return {key.strip(): _example_value(value.strip())
+                for key, value in (field.split(":", 1) for field in fields)}
+    if text == "None":
+        return None
+    return float(text) if any(char in text for char in ".eE") else int(text)
+
+
+def _example(row: dict[str, str]) -> tuple[list[object], dict[str, object]]:
+    """Adapt caller-buffer Rust examples to the existing allocating Python interface."""
+    args, kwargs = [], {}
+    for part in _split(row["example"]):
+        if part.startswith("&mut"):
+            if row["function"] == "resample_fourier":
+                args.append(int(part.split(";")[1].strip(" ]")))
+            continue
+        value = _example_value(part)
+        if isinstance(value, dict):
+            if part.startswith("&PeakLimits"):
+                kwargs.update(value)
+            else:
+                args.extend(value.values())
+        else:
+            args.append(value)
+    return args, kwargs
+
+
+def _inventory() -> list[dict[str, str]]:
+    """Read real-valued rows directly so an untested new form fails coverage."""
+    with (ROOT / "docs/number-forms.tsv").open() as stream:
+        return [r for r in csv.DictReader(stream, delimiter="\t") if r["f64"] != "-"]
+
+
+@pytest.mark.parametrize("row", _inventory(), ids=lambda r: r["function"])
+def test_each_listed_example_plain_and_single(row: dict[str, str]) -> None:
+    """Given each shared example, then plain bits and the selected f32 call agree."""
+    np = pytest.importorskip("numpy")
+    name = row["function"]
+    args, kwargs = _example(row)
+    if name == "peak_resolution":
+        peaks = rc.find_peaks([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+                              [0.0, 1.0, 0.0, 2.0, 0.0, 3.0, 0.0])
+        args = peaks[:2]
+    plain = ORIGINALS[name]
+    expected = plain(*args, **kwargs)
+    actual = getattr(rc, name)(*args, **kwargs)
+    assert repr(actual) == repr(expected)
+    bound = inspect.signature(plain).bind(*args, **kwargs)
+    for param, kind in FORMS[name]["real"].items():
+        if param not in bound.arguments or bound.arguments[param] is None:
+            continue
+        value = bound.arguments[param]
+        bound.arguments[param] = (
+            [np.float32(v) for v in value] if kind == "list" else np.float32(value)
+        )
+    # A Peak's real fields, rather than its integer indices, select its sample type.
+    for param, value in list(bound.arguments.items()):
+        if isinstance(value, rc.Peak):
+            bound.arguments[param] = dataclasses.replace(value, **{
+                f.name: np.float32(getattr(value, f.name))
+                for f in dataclasses.fields(value) if f.name not in {"index", "left_base", "right_base"}
+            })
+    expected = getattr(rc, name + "_f32")(*bound.args, **bound.kwargs)
+    actual = getattr(rc, name)(*bound.args, **bound.kwargs)
+    assert repr(actual) == repr(expected)
