@@ -109,7 +109,7 @@ test("each js example with a text block after it runs on the built package and p
   try {
     const pkgDir = join(dir, "node_modules", "@ricemath", "conv");
     mkdirSync(pkgDir, { recursive: true });
-    for (const f of ["package.json", "conv.js", "conv.d.ts"]) copyFileSync(join(jsDir, f), join(pkgDir, f));
+    for (const f of ["package.json", "conv.js", "conv.d.ts", "number-forms.js", "number-forms.d.ts"]) copyFileSync(join(jsDir, f), join(pkgDir, f));
     copyFileSync(wasmSource, join(pkgDir, "conv.wasm"));
     writeFileSync(join(dir, "package.json"), '{"type":"module"}\n');
     const prelude = 'import { load } from "@ricemath/conv";\n\nconst m = await load();\n';
