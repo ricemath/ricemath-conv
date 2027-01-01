@@ -470,3 +470,41 @@ fn final_grade_is_the_lowest_open_finding() {
     assert_eq!(fields[2], "2027-01-01");
     assert_eq!(fields[3], "9533914502e9c044a44db42175f76209e4a4a0cb");
 }
+
+// Given spec functions, when Go spellings are mapped, then all 79 have public declarations.
+#[test]
+fn go_exports_cover_every_spec_function() {
+    let mut source = String::new();
+    for entry in fs::read_dir(path("go")).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name();
+        let name = name.to_str().unwrap();
+        if name.ends_with(".go") && !name.ends_with("_test.go") {
+            source.push_str(&fs::read_to_string(entry.path()).unwrap());
+        }
+    }
+    let mut count = 0;
+    for entry in fs::read_dir(path("spec")).unwrap() {
+        let entry = entry.unwrap();
+        let spec = fs::read_to_string(entry.path()).unwrap();
+        let names = spec.lines().find_map(|l| l.strip_prefix("functions:")).unwrap();
+        for name in names.trim().trim_start_matches('[').trim_end_matches(']').split(',') {
+            let name = name.trim();
+            let mut go = String::new();
+            if name == "direct_fir" || name == "overlap_save" {
+                go.push_str("Compute");
+            }
+            for word in name.split('_') {
+                let mut chars = word.chars();
+                go.extend(chars.next().unwrap().to_uppercase());
+                go.push_str(chars.as_str());
+            }
+            assert!(source.lines().any(|l| l.starts_with(&format!("func {go}["))
+                || l.starts_with(&format!("func {go}("))), "missing Go mapping: {name} -> {go}");
+            count += 1;
+        }
+    }
+    assert_eq!(count, 79);
+    assert!(source.contains("type DirectFir["));
+    assert!(source.contains("func NewDirectFir["));
+}
