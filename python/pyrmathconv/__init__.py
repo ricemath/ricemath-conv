@@ -98,3 +98,7 @@ globals()["__all__"] = [
     "UnknownConvError",
     "__version__",
 ]
+
+from pyrmathconv._number_forms import install as _install_number_forms
+
+_install_number_forms(globals())
