@@ -129,6 +129,10 @@ There is no sample-spacing factor; multiply by the spacing yourself when approxi
 Lengths count samples, scratch lengths count `Complex` elements (not bytes), and operation costs are dimensionless counts.
 Every function works with `f32` and `f64` (and with `Complex<f32>` and `Complex<f64>` where a sample type is a parameter `S`).
 
+**Number types.** Each function `name` takes `f64` numbers. `name_f32` takes `f32` numbers and rounds its result one time to `f32`. `name_u` takes measured numbers, each with its uncertainty, and returns the uncertainty with the result. `name_ratio` takes integers and exact ratios, and rounds each ratio one time to `f64` before it gives the result of the plain form. The ratio result is exact when every input is an integer that `f64` holds and the plain result is a value that `f64` holds. An integer that `f64` cannot hold, such as `9007199254740993_i64`, is an error in `name_ratio`; it is not rounded. A denominator of 0 is also an error. The file `docs/number-forms.tsv` has the list of the forms of each function.
+
+One example of each form, with its output: `noise_std(&[1.0, 3.0])` gives `1.4142135623730951`; `noise_std(&[1.0_f32, 3.0])` gives `1.4142135`; `noise_std_ratio(&[1_i64, 3], work)` gives `1.4142135623730951`, where `work` is a list of `f64` with a place for each input.
+
 For repeated blocks, use the type `OverlapSave`: `new` borrows scratch and history,
 `process` writes one output per input sample, and `flush` writes the `nk - 1` tail samples and resets history.
 
