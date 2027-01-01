@@ -6,6 +6,7 @@ use dense mpmath sums, and uncertainties use the independent map's derivatives.
 
 import importlib
 import itertools
+import random
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -13,7 +14,7 @@ from pathlib import Path
 import mpmath as mp
 
 
-def baseline_rows(rnd: object) -> list:
+def baseline_rows(rnd: random.Random) -> list:
     """Fresh clipped fits and dense penalized solves, not the stored reference cases."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "oracle"))
     oracle = importlib.import_module("gen_baseline")
@@ -24,7 +25,7 @@ def baseline_rows(rnd: object) -> list:
         for degree, clips in ((1, 0), (2, 2)):
             b = oracle.fit(x, y, degree)
             for _ in range(clips):
-                b = oracle.fit(x, [min(a, v) for a, v in zip(y, b, strict=True)], degree)
+                b = oracle.fit(x, list(itertools.starmap(min, zip(y, b, strict=True))), degree)
             out.append(("baseline_polynomial", list(map(float, x)), list(map(float, y)),
                         [degree, clips], [], list(map(float, b)), []))
         pick = [0, 1, n - 2, n - 1]
@@ -40,7 +41,7 @@ def baseline_rows(rnd: object) -> list:
     return out
 
 
-def resample_rows(rnd: object) -> list:
+def resample_rows(rnd: random.Random) -> list:
     """Dense Fourier maps and Kaiser windows, including odd/even length changes."""
     oracle = importlib.import_module("gen_resample")
     out = []
@@ -59,7 +60,7 @@ def resample_rows(rnd: object) -> list:
     return out
 
 
-def spatial_rows(rnd: object) -> list:
+def spatial_rows(rnd: random.Random) -> list:
     """Periodic multidimensional Gaussian and circular sums, full Cartesian products."""
     out = []
     for shape in ((2, 3, 4), (3, 2, 3), (2, 4, 2)):
@@ -86,7 +87,7 @@ def spatial_rows(rnd: object) -> list:
     return out
 
 
-def correlation_rows(rnd: object) -> list:
+def correlation_rows(rnd: random.Random) -> list:
     """Full gather sums for jagged batches and both axes, with a nonsymmetric kernel."""
     out = []
     for rows, cols in ((2, 3), (3, 4), (4, 2)):
@@ -109,7 +110,7 @@ def correlation_rows(rnd: object) -> list:
     return out
 
 
-def deconvolution_rows(rnd: object) -> list:
+def deconvolution_rows(rnd: random.Random) -> list:
     """Dense DFT maps and analytic GCV gradient, with fixed regularization."""
     out = []
     for n in (4, 8, 16):
@@ -140,7 +141,7 @@ def deconvolution_rows(rnd: object) -> list:
     return out
 
 
-def peak_rows(rnd: object) -> list:
+def peak_rows(rnd: random.Random) -> list:
     """Trapezoid baseline weights and derivatives of resolution and SNR."""
     out = []
     for n in (5, 8, 13):
@@ -167,7 +168,7 @@ def peak_rows(rnd: object) -> list:
     return out
 
 
-def rows(rnd: object) -> list:
+def rows(rnd: random.Random) -> list:
     """Return additional rows in the existing fresh-family layout."""
     return (baseline_rows(rnd) + resample_rows(rnd) + spatial_rows(rnd)
             + correlation_rows(rnd) + deconvolution_rows(rnd) + peak_rows(rnd))
