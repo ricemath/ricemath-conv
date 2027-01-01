@@ -82,7 +82,7 @@ remaining reason are stated explicitly.
 | D5.2 | yes | `cargo test --offline --test sverif -- d5_ d7_ d6_` -> `test result: ok. 8 passed; 0 failed` (d5_2_capi_maps_each_error_variant_to_its_code): source level; values of the NULL and bad-length calls are in capi/tests |
 | D5.3 | SKIPPED | Inspected wasm/js/conv.js: status/code fields distinguish errors in one ConvError class; extended.mjs has a header-coverage probe. No compiled wasm runtime replay was run in this recheck. C equality cannot prove JavaScript exposure or exception behavior. F3. |
 | D5.4 | yes | open_findings::go_exports_cover_every_spec_function maps all 79 spec names to public Go functions, with ComputeOverlapSave and ComputeDirectFir name mappings. Go TestCompleteReferenceAPI and TestComputeOverlapSaveComputeDirectFirReplays pass. DirectFir and NewDirectFir exist; both precisions replay. The historical grade-C absent-FIR claim is closed. |
-| D5.5 | yes | In go/: nice -n 10 go test ./... -run 'Test.*(Error|Invalid|NoValue)' -count=1 -v passes seven tests. TestErrors checks errors.Is and errors.As for both typed errors, wrapping, fields and rejection of the other sentinel. This proves the stated error-type mapping, not every possible invalid call. |
+| D5.5 | yes | In go/: nice -n 10 go test ./... -run 'Test.*(Error\|Invalid\|NoValue)' -count=1 -v passes seven tests. TestErrors checks errors.Is and errors.As for both typed errors, wrapping, fields and rejection of the other sentinel. This proves the stated error-type mapping, not every possible invalid call. |
 | D5.6 | SKIPPED | Focused Node python_header_coverage, python_fixture_parity, python_invalid_uncertainty and python_baseline_peaks checks exercise ctypes against the freshly built C library. Header coverage is scoped to the required set in that test; a complete public-name/exception-class matrix remains unproved. F3. |
 | D5.7 | SKIPPED | Read pyo3 parity and error test definitions; they require the compiled extension. No pyo3 runtime/ctypes full-name and exception parity run here. Neither C equality nor ctypes checks prove this statement. F3. |
 | D5.8 | SKIPPED | Five focused C targets pass 37 tests, including 12 new open_findings cases; Python focused fixture replay also passes. This is partial binding replay, not every binding and every row. F3. |
@@ -133,7 +133,7 @@ commands use `nice -n 10 cargo`, `--offline --locked -j 2`. No network was used.
 
 - `cargo test --offline --locked -j 2 --test sverif`: the unmodified base passed
   80 tests, zero ignored. The updated verification target adds grade and Go
-  mapping checks. The final result is recorded below.
+  mapping checks. The final run passed 82 tests, zero failed or ignored, in 0.20 seconds.
 - `cargo test --offline --locked -j 2 -p ricemath-conv-capi --test open_findings
   --test value_equality --test baseline_peaks --test uncertainty
   --test resample_smoothing`: 37 passed, zero failed or ignored. Twelve tests
