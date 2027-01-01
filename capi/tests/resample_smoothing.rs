@@ -1,4 +1,8 @@
 //! C exports of resampling and smoothing: the results equal the Rust core bit for bit.
+// Keep number-form checks in this target, which all release jobs execute.
+#[path = "resample_smoothing/number_forms.rs"]
+mod number_forms;
+
 use ricemath_conv::smoothing::{Edge, SavgolSpec};
 use ricemath_conv_capi::*;
 
