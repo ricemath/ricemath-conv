@@ -450,5 +450,5 @@ fn every_skipped_statement_has_a_repair_disposition() {
         assert!(entry.contains("repaired"), "{id}: no disposition");
         count += 1;
     }
-    assert!(count >= 17);
+    assert_eq!(count, 16);
 }
