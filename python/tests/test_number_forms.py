@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import dataclasses
 import inspect
+import runpy
 import struct
 import subprocess
 import sys
@@ -214,10 +215,13 @@ def test_fraction_without_a_conversion_workspace_is_explained() -> None:
         rc.noise_std([Fraction(1), Fraction(3)])
 
 
-def test_generator_checks_without_the_library() -> None:
+def test_generator_checks_without_the_library(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given checked source files, when generation is checked, then C is not loaded."""
-    result = subprocess.run(
-        [sys.executable, "-I", str(ROOT / "tools/gen_python_number_forms.py"), "--check"],
-        check=False, capture_output=True, text=True,
-    )
-    assert result.returncode == 0, result.stderr
+    def unavailable() -> None:
+        pytest.fail("generation must not load the C library")
+
+    monkeypatch.setattr(rc._native, "load", unavailable)
+    monkeypatch.setattr(sys, "argv", ["gen_python_number_forms.py", "--check"])
+    with pytest.raises(SystemExit) as result:
+        runpy.run_path(str(ROOT / "tools/gen_python_number_forms.py"), run_name="__main__")
+    assert result.value.code == 0
