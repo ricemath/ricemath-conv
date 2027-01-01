@@ -20,7 +20,9 @@ test("javascript_header_coverage: every header function has a member or is inter
   const camel = (s) => s.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()).replace(/(\d)d$/, "$1d");
   // Internal: the C helpers that only size C buffers or are C-only entry points.
   const internal = new Set(["error_kind", "error_kind_name", "version"]);
-  const missing = names.filter((n) => !internal.has(n) && typeof m.f64[camel(n)] !== "function" && !m.functionNames.includes(n));
+  // the forms of this language come with its own task
+  const secondForm = (n) => /_(ratio|i64)$/.test(n) && names.includes(n.replace(/_(ratio|i64)$/, ""));
+  const missing = names.filter((n) => !secondForm(n) && !internal.has(n) && typeof m.f64[camel(n)] !== "function" && !m.functionNames.includes(n));
   assert.deepEqual(missing, []);
   for (const name of ["exact_scratch_len", "output_len_3d", "u_work_len", "u3_work_len"]) {
     assert.ok(typeof m.f64[camel(name)] === "function", name);

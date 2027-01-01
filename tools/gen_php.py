@@ -378,10 +378,13 @@ def outputs_of(root: Path) -> dict[Path, str]:
     """Return every generated file with its text."""
     header = HEADER.read_text(encoding="utf-8")
     types, funcs = parse_header(header)
+    declarations = render_declarations(types, funcs, header)
+    # the forms of this language come with its own task
+    funcs = [f for f in funcs if not f.symbol.endswith(("_ratio", "_i64"))]
     for func in funcs:
         func.desc = describe_params(func)
     files = {
-        root / "php/src/declarations.h": render_declarations(types, funcs, header),
+        root / "php/src/declarations.h": declarations,
         root / "php/src/Signatures.php": render_signatures(funcs),
         root / "php/src/Conv.php": render_conv(funcs),
     }

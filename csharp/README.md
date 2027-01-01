@@ -262,3 +262,7 @@ Every function of the C header has a method, except these two. Each has a reason
 
 **Call:** `long ConvolveAuto(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<double> scratch, Span<double> ou
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 75357 bytes)
+
+`rm_conv_gaussian_kernel_len_ratio`: the forms of this language come with its own task.
+
+`rm_conv_gaussian_kernel_len_i64`: the forms of this language come with its own task.

@@ -417,6 +417,7 @@ if [ -n "$(git ls-files --others --exclude-standard -- ada)" ]; then
 fi
 
 step "C library: header is generated"
+python3 -I tools/gen_capi_number_forms.py --check
 python3 -I tools/gen_capi.py --check
 
 step "C library: release build"
