@@ -100,3 +100,105 @@ remaining reason are stated explicitly.
 | D7.4 | yes | open_findings::every_family_has_an_independent_value_test passes for all 22 families; family_audit_rejects_missing_and_unreviewed_routes passes its negative cases. Independently inspected the fixture-free exact/volume/lcurve routes and ran their numerical targets. Family-level independent routes are present; token presence alone is not a numerical proof. |
 | D7.5 | yes | `cargo test --offline --test replay_guard` -> `test result: ok. 9 passed; 0 failed` (should_panic tests reject a scaled fixture value); d7_5_replay_guard_test_file_has_rejecting_tests |
 | D7.6 | yes | same command -> `test d7_6_every_test_file_named_in_a_spec_validation_field_exists ... ok` |
+
+## Findings and grade
+
+Grades here retain the existing scale: B is a verification or documentation gap;
+C is an established missing or incorrect API; A has no open finding. The grade
+is the lowest grade of the open findings, including limits. The old grade-C
+Go finding was rechecked rather than inherited from a repair claim.
+
+| Finding | Grade | State | Evidence and remaining scope |
+|---|---|---|---|
+| F1 | B | open | D1.11, D1.15, D2.12, D2.13: remaining-point numerical repairs pass independently regenerated references in both precisions. Exhaustive signature, fresh upstream and uncertainty matrices remain unproved. |
+| F2 | B | limit | D1.13: correlation_lags, convolve2d and correlate2d occur in neither PLAN.md nor the 22 specs. No unsupported API addition is made to satisfy the historical scope statement. This is a scope-traceability limit, not an observed wrong result. |
+| F3 | B | open | D5.3, D5.6 to D5.9: C and partial ctypes evidence pass, but complete binding exposure, error, fixture and fresh-point parity remain unproved. |
+| F4 | B | open | D6.2, D6.5: semantic function-doc audit and README completeness remain open; literal counts alone cannot reconcile Go spellings. Unread citations must remain disclosed. No claim here requires a forbidden paid source; no such source was consulted. |
+| F5 | B | limit | D7.1: original hashes pass; oracle versions differ from the committed versions, so byte reproduction is not established. The numerical cause of any differing float rows must not be guessed from version differences alone. |
+| F6 | B | limit | Optional cargo public-api is absent; cargo llvm-cov is listed but coverage is reserved for the factory. Neither was silently counted as executed. These limits retain B and do not establish a numerical fault. |
+| F7 | A | closed | Historical C claim that Go lacks direct FIR: DirectFir, NewDirectFir and ComputeDirectFir exist; go_exports_cover_every_spec_function covers all 79 spec functions, and Go TestComputeOverlapSaveComputeDirectFirReplays passes for both precisions. The spelling DirectFIR was an erroneous absence test. |
+| F8 | A | closed | D7.4 family-level independent-route gap: every_family_has_an_independent_value_test and family_audit_rejects_missing_and_unreviewed_routes pass; exact, volume and lcurve numerical targets also pass. |
+| F9 | A | closed | D5.5 error-type mapping: Go TestErrors verifies wrapped errors.Is/errors.As, fields and both sentinels. Six additional invalid-input tests pass. |
+| F10 | A | closed | Previously missing fresh numerical subset: remaining_fresh_points_f64/_f32 and remaining_fresh_families_are_present pass against 160 byte-reproduced family rows. This closes the named repair subset, not the universal statements retained in F1. |
+
+Overall grade: **B**. No numerical implementation defect was reproduced. The
+historical overall B grade had overlooked its own grade-C Go claim; that claim
+is now explicitly closed with independent source and runtime evidence, so B
+follows from the current finding register rather than that earlier inconsistency.
+
+## Replayed evidence
+
+Commands run from the repository root unless a directory is named. All Cargo
+commands use `nice -n 10 cargo`, `--offline --locked -j 2`. No network was used.
+
+- `cargo test --offline --locked -j 2 --test sverif`: the unmodified base passed
+  80 tests, zero ignored. The updated verification target adds grade and Go
+  mapping checks. The final result is recorded below.
+- `cargo test --offline --locked -j 2 -p ricemath-conv-capi --test open_findings
+  --test value_equality --test baseline_peaks --test uncertainty
+  --test resample_smoothing`: 37 passed, zero failed or ignored. Twelve tests
+  exercise the last C equality repairs in both precisions. This is C evidence.
+- `cargo test --offline --locked -j 2 --test axis --test baseline --test batch
+  --test circular_2d --test direct_fir --test exact --test lcurve --test peaks
+  --test resample --test smoothing --test volume --test replay_guard`:
+  82 passed (73 family tests and nine replay guards). The corruption guards
+  actually rejected their deliberately wrong values.
+- In `go/`, `nice -n 10 go test ./... -run
+  'Test.*(Error|Invalid|NoValue)' -count=1 -v`: seven passed.
+- In `go/`, `nice -n 10 go test ./... -run
+  'TestCompleteReferenceAPI|TestErrors|TestComputeOverlapSaveComputeDirectFirReplays'
+  -count=1 -v`: three passed. The existing reference-API test explicitly
+  excludes some pending families and reports 52 mappings; the new Rust
+  spec-name check separately covers all 79 spec declarations, without those
+  exclusions. Name presence alone is not proof of numerical equality.
+- `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: 1.3.0, success;
+  no alternative interpreter was needed. NumPy is 2.3.5 and SciPy is 1.16.3.
+- `python3 -I tools/check_fixtures.py`: six files match the MANIFEST.
+- `cargo --list`: lists llvm-cov, does not list public-api. Coverage and the
+  full project gate were not run under the session instructions.
+- `mw-test tests/sverif.rs` failed before executing tests: the wrapper supplied
+  `--collect-only` to Cargo, which rejected it. Focused Cargo commands above
+  are the executed evidence, not the wrapper's result.
+
+Fresh-family references were independently regenerated with this command:
+
+```sh
+nice -n 10 python3 -I - <<'PY'
+import runpy, tempfile
+from pathlib import Path
+import mpmath
+module = runpy.run_path('tools/sverif/fresh_points.py')
+with mpmath.workdps(60):
+    rows = module['draw_families']()
+with tempfile.TemporaryDirectory() as temporary:
+    output = Path(temporary, 'fresh_families.tsv')
+    module['write_families'](str(output), rows)
+    print(len(rows), output.read_bytes() ==
+          Path('tests/sverif/generated/fresh_families.tsv').read_bytes())
+PY
+```
+
+Result: 160 rows, byte equality true. This operation invokes the independent
+Python definitions, never the crate, and does not replace committed fixtures.
+The negative fresh-reference comparison test still rejects corruption.
+
+The original fixture regeneration was also run in temporary storage:
+
+```sh
+nice -n 10 python3 -I - <<'PY'
+import runpy, sys, tempfile
+from pathlib import Path
+module = runpy.run_path('tools/oracle/gen_fixtures.py')
+with tempfile.TemporaryDirectory() as temporary:
+    module['main'].__globals__['FIX'] = Path(temporary)
+    sys.argv = ['gen_fixtures.py', '--date', '2026-12-01']
+    module['main']()
+    for name in ('exact.tsv', 'values.tsv', 'values_f32.tsv'):
+        old = Path('tests/fixtures', name).read_bytes()
+        new = Path(temporary, name).read_bytes()
+        a = [line for line in old.splitlines() if not line.startswith(b'#')]
+        b = [line for line in new.splitlines() if not line.startswith(b'#')]
+        first = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), None)
+        print(name, old == new, len(a)-1, len(b)-1, a == b, first)
+PY
+```
