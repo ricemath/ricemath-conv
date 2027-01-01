@@ -103,6 +103,12 @@ they do not keep state between worksheet calls.
 ## Resampling and smoothing
 
 These functions take and give doubles only. Excel cells hold doubles, so the `_f32` forms of the C library have no UDF.
+
+Not in this language: gaussian_kernel_len_ratio, gaussian_kernel_len_i64
+
+The ratio and integer forms of this language come with its own task. Use
+`CONV.GAUSSIAN_KERNEL_LEN` with double values for now.
+
 Whole-number arguments (`up`, `down`, `half_width`, `window`, `degree`, `deriv`, `order`, `nout`, `edge`) must be whole numbers; samples keep your units; `sigma` is in samples; `delta` is the sample spacing.
 Range arguments are flattened in row order. A result is one row of values; the `_u` forms add a second row of standard uncertainties. Length helpers return one number.
 Bad input (for example `up` or `down` is 0, a length is 0, `sigma` is negative, or a range holds text) returns `#NUM!`; a length that cannot be represented returns `#NUM!` too.
