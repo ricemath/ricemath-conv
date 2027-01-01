@@ -1,0 +1,1 @@
+- The emulated release job runs the C package tests, with the host-tool-dependent soname test listed as an exception.

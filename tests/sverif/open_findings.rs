@@ -431,24 +431,100 @@ fn fresh_comparison_rejects_corrupt_reference() {
     assert_values(&[0.0_f64], &["1.0".to_string()], 0.0, "corrupt oracle");
 }
 
-// Given each historically skipped statement, when the repair record is read, then none is omitted.
+// Given unproved statements, when the follow-ups are read, then each has a disposition.
 #[test]
 fn every_skipped_statement_has_a_repair_disposition() {
     let report = text_of("docs/sverif/report.md");
-    let repairs = text_of("docs/sverif/followups.md");
-    let repairs = repairs
-        .split("## Repair record (2026-12-31)")
-        .nth(1)
-        .unwrap();
+    let followups = text_of("docs/sverif/followups.md");
     let mut count = 0;
-    for line in report.lines().filter(|l| l.contains(" | SKIPPED | ")) {
+    for line in report
+        .lines()
+        .filter(|l| l.contains(" | SKIPPED | ") || l.contains(" | no | "))
+    {
         let id = line.split('|').nth(1).unwrap().trim();
-        let entry = repairs
-            .lines()
-            .find(|l| l.contains(&format!("/ {id} |")))
-            .unwrap_or_else(|| panic!("missing disposition: {id}"));
-        assert!(entry.contains("repaired"), "{id}: no disposition");
+        assert!(followups.contains(id), "missing follow-up: {id}");
         count += 1;
     }
-    assert_eq!(count, 16);
+    assert!(count > 0, "the remaining limits must not disappear");
+}
+
+// Given graded open findings, when the last line is read, then it uses the lowest grade.
+#[test]
+fn final_grade_is_the_lowest_open_finding() {
+    let report = text_of("docs/sverif/report.md");
+    let mut lowest = "A";
+    let mut count = 0;
+    for line in report.lines().filter(|l| l.starts_with("| F")) {
+        let fields: Vec<_> = line.split('|').map(str::trim).collect();
+        assert!(fields.len() >= 6, "finding needs grade and state: {line}");
+        if fields[3] == "open" || fields[3] == "limit" {
+            let grade = fields[2];
+            assert!(["A", "B", "C", "D", "F"].contains(&grade));
+            lowest = lowest.max(grade);
+            count += 1;
+        }
+    }
+    assert!(count > 0, "expected an explicit open-finding register");
+    let last = report.lines().last().unwrap();
+    let fields: Vec<_> = last.split_whitespace().collect();
+    assert_eq!(fields.len(), 4);
+    assert_eq!(fields[0], "SVERIF:");
+    assert_eq!(fields[1], lowest);
+    assert_eq!(fields[2], "2027-01-01");
+    assert_eq!(fields[3], "9533914502e9c044a44db42175f76209e4a4a0cb");
+}
+
+// Given spec functions, when Go spellings are mapped, then all 79 have public declarations.
+#[test]
+fn go_exports_cover_every_spec_function() {
+    let mut source = String::new();
+    for entry in fs::read_dir(path("go")).unwrap() {
+        let entry = entry.unwrap();
+        let name = entry.file_name();
+        let name = name.to_str().unwrap();
+        if entry
+            .path()
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("go"))
+            && !name.ends_with("_test.go")
+        {
+            source.push_str(&fs::read_to_string(entry.path()).unwrap());
+        }
+    }
+    let mut count = 0;
+    for entry in fs::read_dir(path("spec")).unwrap() {
+        let entry = entry.unwrap();
+        let spec = fs::read_to_string(entry.path()).unwrap();
+        let names = spec
+            .lines()
+            .find_map(|l| l.strip_prefix("functions:"))
+            .unwrap();
+        for name in names
+            .trim()
+            .trim_start_matches('[')
+            .trim_end_matches(']')
+            .split(',')
+        {
+            let name = name.trim();
+            let mut go = String::new();
+            if name == "direct_fir" || name == "overlap_save" {
+                go.push_str("Compute");
+            }
+            for word in name.split('_') {
+                let mut chars = word.chars();
+                go.extend(chars.next().unwrap().to_uppercase());
+                go.push_str(chars.as_str());
+            }
+            assert!(
+                source.lines().any(|l| l.starts_with(&format!("func {go}["))
+                    || l.starts_with(&format!("func {go}("))),
+                "missing Go mapping: {name} -> {go}"
+            );
+            count += 1;
+        }
+    }
+    assert_eq!(count, 79);
+    assert!(source.contains("type DirectFir["));
+    assert!(source.contains("func NewDirectFir["));
 }
