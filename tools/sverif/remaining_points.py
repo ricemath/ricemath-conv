@@ -121,7 +121,8 @@ def deconvolution_rows(rnd: object) -> list:
         yf = [sum(a * mp.expjpi(-2 * mp.mpf(i * f) / n) for i, a in enumerate(y))
               for f in range(n)]
         for name in ("wiener_deconvolve_u", "wiener_deconvolve_nsr_u"):
-            nsr = [mp.mpf(0.25)] * n
+            nsr = [mp.mpf(0.25) + (mp.mpf(min(f, n - f)) / 16 if "nsr" in name else 0)
+                   for f in range(n)]
             gains = [mp.conj(h) / (abs(h) ** 2 + v) for h, v in zip(big, nsr, strict=True)]
             impulse = [sum(g * mp.expjpi(2 * mp.mpf(i * f) / n)
                            for f, g in enumerate(gains)).real / n for i in range(n)]

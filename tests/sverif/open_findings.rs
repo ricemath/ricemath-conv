@@ -180,10 +180,8 @@ fn spatial<T: Float + Sample<Real = T>>() {
             assert_eq!(n, out.len());
             // Gaussian spec absolute f64 bound; f32 rounds each separable pass.
             let bound = if name == "circular_convolve_3d" {
-                // Eight products per output: nextpow2(2*(8+2)) = 32.
-                32.0 * T::EPSILON.to_f64()
-                    * x.iter().map(|v| v.to_f64().abs()).sum::<f64>()
-                    * k.iter().map(|v| v.to_f64().abs()).sum::<f64>()
+                // Eight products of multiples of 1/16: each product and sum fits f32 exactly.
+                0.0
             } else if T::EPSILON.to_f64() > 1e-10 {
                 32.0 * T::EPSILON.to_f64()
             } else {

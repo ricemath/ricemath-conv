@@ -1,4 +1,5 @@
 //! Additional binding equality evidence, paired with independent fresh oracle values.
+#![cfg(test)]
 use ricemath_conv::Float;
 use ricemath_conv_capi::*;
 
