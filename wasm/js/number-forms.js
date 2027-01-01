@@ -2,24 +2,39 @@
 /** @param {unknown} value @returns {unknown} */
 function rounded(value) {
   if (typeof value === "number") return Math.fround(value);
-  if (Array.isArray(value) || ArrayBuffer.isView(value)) return Array.from(/** @type {ArrayLike<number>} */ (value), Math.fround);
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, rounded(v)]));
+  if (Array.isArray(value) || ArrayBuffer.isView(value)) {
+    return Array.from(/** @type {ArrayLike<unknown>} */ (value), rounded);
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, rounded(v)]));
+  }
   return value;
 }
 
-/** @param {unknown} value @param {string} kind @param {(reason: string) => never} fail @returns {unknown} */
+/**
+ * @param {unknown} value @param {string} kind
+ * @param {(reason: string) => never} fail @returns {unknown}
+ */
 function rational(value, kind, fail) {
   if (kind === "samples") {
-    if (!value || typeof value !== "object" || !("length" in value)) return fail("expected ratio array");
+    if (!value || typeof value !== "object" || !("length" in value)) {
+      return fail("expected ratio array");
+    }
     return Array.from(/** @type {ArrayLike<unknown>} */ (value), v => rational(v, "real", fail));
   }
   if (kind === "integer") return value;
   const pair = typeof value === "bigint" ? { num: value, den: 1n } : value;
-  if (!pair || typeof pair !== "object" || !("num" in pair) || !("den" in pair)) return fail("expected bigint or ratio");
+  if (!pair || typeof pair !== "object" || !("num" in pair) || !("den" in pair)) {
+    return fail("expected bigint or ratio");
+  }
   const { num, den } = pair;
   for (const part of [num, den]) {
-    if (typeof part !== "bigint" || part < -(1n << 63n) || part >= (1n << 63n)) return fail("ratio part outside signed 64-bit range");
-    if (part < -9007199254740992n || part > 9007199254740992n) return fail("ratio part exceeds exact number range");
+    if (typeof part !== "bigint" || part < -(1n << 63n) || part >= (1n << 63n)) {
+      return fail("ratio part outside signed 64-bit range");
+    }
+    if (part < -9007199254740992n || part > 9007199254740992n) {
+      return fail("ratio part exceeds exact number range");
+    }
   }
   if (den === 0n) return fail("zero denominator");
   return Number(num) / Number(den);
@@ -33,16 +48,21 @@ function rational(value, kind, fail) {
 export function installNumberForms(functions, single, fail) {
   for (const [name, kinds, forms] of FORMS) {
     for (const suffix of forms) {
-      const target = /** @type {(...args: unknown[]) => unknown} */ ((suffix === "F32" ? single : functions)[name]);
+      const table = suffix === "F32" ? single : functions;
+      const target = /** @type {(...args: unknown[]) => unknown} */ (table[name]);
       functions[name + suffix] = (/** @type {unknown[]} */ ...args) => {
         if (args.length !== kinds.length) return fail(`wrong argument count: ${name + suffix}`);
         if (suffix === "I64") {
           args.forEach((value, i) => {
-            const values = kinds[i] === "samples" ? Array.from(/** @type {ArrayLike<unknown>} */ (value)) : [value];
-            if (kinds[i] !== "integer" && values.some(v => typeof v !== "bigint")) fail("expected bigint integer");
+            const values = kinds[i] === "samples"
+              ? Array.from(/** @type {ArrayLike<unknown>} */ (value)) : [value];
+            if (kinds[i] !== "integer" && values.some(v => typeof v !== "bigint")) {
+              fail("expected bigint integer");
+            }
           });
         }
-        const converted = args.map((v, i) => suffix === "F32" ? (kinds[i] === "integer" ? v : rounded(v)) : rational(v, kinds[i], fail));
+        const converted = args.map((v, i) => suffix === "F32"
+          ? (kinds[i] === "integer" ? v : rounded(v)) : rational(v, kinds[i], fail));
         const result = target(...converted);
         return suffix === "F32" ? rounded(result) : result;
       };
