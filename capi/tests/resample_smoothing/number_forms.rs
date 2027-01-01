@@ -158,3 +158,38 @@ fn nonintegral_ratios_round_once_and_accept_negative_denominators() {
     );
     assert_eq!(out, plain);
 }
+
+#[test]
+fn exported_number_forms_have_explicit_xll_exceptions() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .ok_or("missing root")?;
+    let header = std::fs::read_to_string(root.join("capi/include/ricemath_conv.h"))?;
+    let page = std::fs::read_to_string(root.join("docs/excel-xll.md"))?;
+    let report = std::fs::read_to_string(root.join("docs/language-coverage.md"))?;
+    let exclusions: Vec<_> = page
+        .lines()
+        .filter_map(|line| line.strip_prefix("Not in this language: "))
+        .flat_map(|line| line.split(", "))
+        .collect();
+    for line in header.lines() {
+        let Some(declaration) = line.strip_prefix("int32_t rm_conv_") else {
+            continue;
+        };
+        let Some((name, _)) = declaration.split_once('(') else {
+            continue;
+        };
+        let Some(plain) = name
+            .strip_suffix("_ratio")
+            .or_else(|| name.strip_suffix("_i64"))
+        else {
+            continue;
+        };
+        assert!(header.contains(&format!("int32_t rm_conv_{plain}(")));
+        assert!(exclusions.contains(&name), "XLL page omits {name}");
+        assert!(report.contains(&format!(
+            "| excel-xll | {name} | the forms of this language come with its own task |"
+        )));
+    }
+    Ok(())
+}
