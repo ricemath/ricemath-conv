@@ -63,7 +63,7 @@ def run_python(code: str) -> str:
 
 
 def test_examples_page_python_blocks_print_the_page_result() -> None:
-    """Given the worked examples page, when the blocks run, then each printed text is the page result."""
+    """Given the worked examples page, when the blocks run, then each printed text is its result."""
     if not DOCS.is_dir():
         print("docs/ is not in this package: the worked examples page is not checked here")
         return
