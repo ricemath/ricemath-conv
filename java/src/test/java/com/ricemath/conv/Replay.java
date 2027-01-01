@@ -44,6 +44,9 @@ public final class Replay {
         Set<String> seen = new HashSet<>();
         while (matcher.find()) {
             String symbol = matcher.group(1);
+            // the forms of this language come with its own task
+            if ((symbol.endsWith("_ratio") || symbol.endsWith("_i64"))
+                    && header.contains(symbol.replaceFirst("_(ratio|i64)$", "") + "(")) continue;
             String name = symbol.substring(8);
             boolean f32 = name.endsWith("_f32");
             if (f32) name = name.substring(0, name.length() - 4);
