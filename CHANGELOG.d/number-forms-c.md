@@ -1,1 +1,2 @@
 - Add generated checked C ratio and int64 forms for the Gaussian kernel length, document array and structure exceptions, and retain the existing float ABI.
+- Keep Go and shared binding coverage aligned with documented C number-form deferrals while retaining checks for unknown APIs.

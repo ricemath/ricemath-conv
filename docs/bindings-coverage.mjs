@@ -6,15 +6,34 @@ import assert from 'node:assert/strict';
 const header = readFileSync('capi/include/ricemath_conv.h', 'utf8');
 const allNames = [...header.matchAll(/\b(rm_conv_\w+)\(/g)].map(m => m[1]);
 const pages = { Fortran: 'docs/fortran.md', COBOL: 'docs/cobol.md', Perl: 'docs/perl.md', R: 'r/README.md', MATLAB: 'docs/matlab.md', Ada: 'docs/ada.md', XLL: 'docs/excel-xll.md' };
+const languageCoverage = readFileSync('docs/language-coverage.md', 'utf8');
+/** Read documented exceptions for one language from the shared coverage page. */
+function sharedExceptions(text, language) {
+  const key = language === 'XLL' ? 'excel-xll' : language.toLowerCase();
+  return text.split('\n').flatMap(line => {
+    const [, lang, name, reason] = line.split('|').map(cell => cell.trim());
+    return lang === key && /^[a-z][a-z0-9_]*$/.test(name ?? '') && reason
+      ? [`rm_conv_${name}`] : [];
+  });
+}
 /** Names that a page lists on a "Not in this language:" line, each with a reason on the page. */
 function namedOnPage(language) {
-  const out = new Set();
+  const out = new Set(sharedExceptions(languageCoverage, language));
   for (const line of readFileSync(pages[language], 'utf8').split('\n')) {
     const m = /^(?:Also n|N)ot in this language: (.*)$/.exec(line);
     if (m) for (const n of m[1].split(',')) out.add(`rm_conv_${n.trim().replace(/`/g, '')}`);
   }
   return out;
 }
+test('Shared coverage exceptions require the matching language and a reason', () => {
+  const text = '| fortran | example_ratio | deferred form |\n'
+    + '| r | other_i64 | deferred form |\n'
+    + '| fortran | no_reason | |\n'
+    + '| excel-xll | example_i64 | deferred form |';
+  assert.deepEqual(sharedExceptions(text, 'Fortran'), ['rm_conv_example_ratio']);
+  assert.deepEqual(sharedExceptions(text, 'XLL'), ['rm_conv_example_i64']);
+  assert.deepEqual(sharedExceptions(text, 'Ada'), []);
+});
 for (const [language, path, pattern] of [
   ['Perl', 'perl/lib/Math/RiceMath/Conv.pm', /'([a-z][a-z0-9_]*)'/g],
   ['R', 'r/src/new_bindings.h', /\b(rm_conv_\w+)\(/g],
