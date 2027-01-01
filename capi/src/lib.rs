@@ -9,6 +9,31 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
+mod number_forms;
+pub use number_forms::*;
+use ricemath_conv::ExactNumber;
+/// A C ratio with a nonzero denominator. Integral values must fit exactly in double.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct RmRatio {
+    /// Numerator.
+    pub num: i64,
+    /// Denominator.
+    pub den: i64,
+}
+impl RmRatio {
+    fn real(self) -> Option<f64> {
+        let num = i128::from(self.num);
+        let den = i128::from(self.den);
+        if den == 0 {
+            return None;
+        }
+        if num % den == 0 {
+            return i64::try_from(num / den).ok()?.to_f64();
+        }
+        (self.num, self.den).to_f64()
+    }
+}
 /// Success.
 pub const RM_CONV_OK: i32 = 0;
 /// Core `Error::InvalidInput`.
