@@ -133,7 +133,7 @@ commands use `nice -n 10 cargo`, `--offline --locked -j 2`. No network was used.
 
 - `cargo test --offline --locked -j 2 --test sverif`: the unmodified base passed
   80 tests, zero ignored. The updated verification target adds grade and Go
-  mapping checks. The final run passed 82 tests, zero failed or ignored, in 0.20 seconds.
+  mapping checks. The final run passed 82 tests, zero failed or ignored, in 0.16 seconds.
 - `cargo test --offline --locked -j 2 -p ricemath-conv-capi --test open_findings
   --test value_equality --test baseline_peaks --test uncertainty
   --test resample_smoothing`: 37 passed, zero failed or ignored. Twelve tests
@@ -248,7 +248,7 @@ not measured numerical mismatches; D5.3 and D5.7 remain SKIPPED. Their full
 compiled-runtime checks remain follow-up work.
 
 Final `nice -n 10 cargo test --offline --locked -j 2 --test sverif`:
-82 passed, zero failed or ignored, in 0.20 seconds. The two new tests are
+82 passed, zero failed or ignored, in 0.16 seconds. The two new tests are
 `open_findings::final_grade_is_the_lowest_open_finding` and
 `open_findings::go_exports_cover_every_spec_function`.
 Documentation examples: 82 passed, zero failed or ignored. Missing-docs rustdoc
