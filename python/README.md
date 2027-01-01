@@ -3133,4 +3133,46 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-conv/blob/main/LICENSE-APACHE), at your option.
 
+## Number types
+
+The same Python name chooses a form from its real inputs. Python `float` values
+use the usual double precision call, with the same result bits. Integer controls
+such as a window size do not select a form. `bool` is refused as a real input.
+Existing explicit `_f32` names remain available.
+
+```python
+>>> from fractions import Fraction
+>>> import pyrmathconv as conv
+>>> conv.gaussian_kernel_len(2.0, 4.0)  # float
+17
+>>> conv.gaussian_kernel_len(2, 4)  # checked integer
+17
+>>> conv.gaussian_kernel_len(Fraction(3, 2), Fraction(2))  # ratio
+7
+>>> import numpy as np
+>>> conv.gaussian_kernel_len(np.float32(2), np.float32(4))  # single precision
+17
+```
+
+When all supplied real inputs are `numpy.float32`, the call uses single precision;
+omitted defaults follow that choice. Importing this package does not import numpy.
+For lists, every real element participates in this choice. A mixture with ordinary
+floats uses double precision. An integer must convert to float without losing a bit:
+`2**53 + 1` raises an error, including beside a float. Finite values outside the
+single precision range raise an error in an explicit `_f32` call.
+
+`gaussian_kernel_len` accepts integers and `fractions.Fraction` inputs through the
+C ratio form. Its ratio fields must fit signed 64-bit integers, and each field must
+convert to double without losing a bit. A zero denominator is rejected by `Fraction`
+before a call. A float beside a Fraction selects the usual double precision form.
+This form has a rounded, integer length result. The current list has no exact ratio
+result for this binding; an exact ratio result, when available, is a `Fraction`.
+
+`find_peaks`, `peak_area`, `peak_area_baseline`, `noise_std`, and `peak_snr` have
+no ratio or integer form: their list or structure arguments have no conversion
+workspace in the existing C ABI. Their normal float and explicit single precision
+forms remain available. Integers in their usual real arguments are checked before
+conversion. The other list and structure operations have no ratio form in the
+shared list. No extra ratio form is provided for them.
+
 <!-- user-page -->

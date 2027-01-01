@@ -31,7 +31,7 @@ def _is_float32(value: object) -> bool:
     return isinstance(value, scalar)
 
 
-def _checked_float(value: Any) -> float:
+def _checked_float(value: object) -> float:
     """Reject bool and integers whose conversion would lose a bit."""
     if isinstance(value, bool):
         message = "bool is not a real number input"
@@ -39,6 +39,9 @@ def _checked_float(value: Any) -> float:
     if isinstance(value, int) and int(float(value)) != value:
         message = "integer is not exactly representable as float"
         raise ValueError(message)
+    if isinstance(value, Fraction):
+        _checked_float(value.numerator)
+        _checked_float(value.denominator)
     return float(value)
 
 
@@ -73,7 +76,7 @@ def _values(arguments: dict[str, Any], real: dict[str, str]) -> list[Any]:
 
 def _convert(arguments: dict[str, Any], real: dict[str, str], *, single: bool) -> None:
     """Check and convert real inputs without changing plain float bits."""
-    def number(value: Any) -> float:
+    def number(value: object) -> float:
         result = _checked_float(value)
         if single:
             struct.pack("f", result)  # Raises OverflowError for finite values outside f32.
@@ -93,12 +96,12 @@ def _wrapper(
     signature = inspect.signature(single_fn if force_single else plain)
 
     @functools.wraps(single_fn if force_single else plain)
-    def call(*args: Any, **kwargs: Any) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         values = _values(bound.arguments, form["real"])
         for value in values:
             _checked_float(value)
-        single = force_single or bool(values) and all(_is_float32(v) for v in values)
+        single = force_single or (bool(values) and all(_is_float32(v) for v in values))
         exact = any(isinstance(v, (int, Fraction)) for v in values)
         mixed = any(isinstance(v, float) and not _is_float32(v) for v in values)
         if exact and not mixed and form["ratio"] and not single:
