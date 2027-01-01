@@ -50,9 +50,11 @@ def test_installed_wheel_uses_compiled_module() -> None:
         assert inspect.unwrap(getattr(rc, name)) is inspect.unwrap(
             getattr(_native_pyo3, name),
         ), name
-    assert struct.pack("2d", *rc.convolve([1.0, 2.0], [1.0])) == struct.pack(
-        "2d", *_native_pyo3.convolve([1.0, 2.0], [1.0]),
+    public_out, compiled_out = [0.0, 0.0], [0.0, 0.0]
+    assert rc.convolve([1.0, 2.0], [1.0], rc.Mode.FULL, public_out) == (
+        _native_pyo3.convolve([1.0, 2.0], [1.0], rc.Mode.FULL, compiled_out)
     )
+    assert struct.pack("2d", *public_out) == struct.pack("2d", *compiled_out)
     assert rc.ConvError is _native_pyo3.ConvError
 
 
