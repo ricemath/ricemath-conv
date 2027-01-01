@@ -1,0 +1,1 @@
+- Generate JavaScript F32, Ratio and I64 forms from the shared inventory, with TypeScript declarations, bigint validation, numeric examples and coverage tests.

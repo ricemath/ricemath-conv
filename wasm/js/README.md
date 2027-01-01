@@ -2621,6 +2621,46 @@ A panic inside the module is a `WebAssembly.RuntimeError`. Do not use the instan
 - An index or a length is an exact whole number up to 2^53.
 - Use one module instance for each thread.
 
+The named ending `F32` selects single precision even on `m.f64`. Real inputs
+round with `Math.fround`; calculations use the existing single precision binding,
+and real results round to single precision. Integer sizes and mode codes keep
+their meaning. Arrays and peak objects keep their existing shape.
+
+The ending `Ratio` accepts a `bigint` or `{ num, den }` with bigint parts for each
+real input, including samples. You can mix both forms. The ending `I64` accepts
+bigint integers for those inputs. Sizes and mode codes still use numbers.
+Parts must fit signed 64-bit integers. Rounded forms reject parts above 2^53 in
+magnitude before conversion; a denominator of zero is an error. Current ratio
+forms return numbers because the inventory marks their results as rounded.
+An exact ratio result, when listed, uses `{ num, den }`.
+
+```js
+import { load } from "@ricemath/conv";
+const m = await load();
+console.log(m.f64.gaussianKernelLen(2, 4));
+console.log(m.f64.gaussianKernelLenF32(2, 4));
+console.log(m.f64.gaussianKernelLenRatio({ num: 4n, den: 2n }, 4n));
+console.log(m.f64.gaussianKernelLenI64(2n, 4n));
+```
+
+```text
+17
+17
+17
+17
+```
+
+Only forms present in the shared number-form inventory are generated. Functions
+whose inventory entry is `-` have no corresponding named form. The following
+listed forms cannot use the present structured binding:
+
+<!-- number-form exceptions -->
+- `find_peaks_ratio`: the present binding takes a peak or limits object whose real fields have no ratio representation.
+- `find_peaks_i64`: the present binding takes a peak or limits object whose real fields have no ratio representation.
+- `peak_snr_ratio`: the present binding takes a peak or limits object whose real fields have no ratio representation.
+- `peak_snr_i64`: the present binding takes a peak or limits object whose real fields have no ratio representation.
+<!-- end number-form exceptions -->
+
 ## Accuracy
 
 The tests compare each function with a reference calculation that uses 50 digits. The tests also compare some results with SciPy and NumPy. The table gives the largest error found in the tests. The unit is `eps` times the size of the sum (`eps` is the rounding size of the number type). A limit in the tests is a small multiple of this unit.

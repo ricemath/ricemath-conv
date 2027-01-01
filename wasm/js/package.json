@@ -6,7 +6,7 @@
   "main": "./conv.js",
   "types": "./conv.d.ts",
   "exports": { ".": { "types": "./conv.d.ts", "import": "./conv.js" } },
-  "files": ["conv.js", "conv.d.ts", "conv.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "files": ["conv.js", "conv.d.ts", "number-forms.js", "number-forms.d.ts", "conv.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",

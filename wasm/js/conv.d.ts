@@ -1,3 +1,6 @@
+import type { NumberForms } from "./number-forms.js";
+export type { Ratio, RatioInput, RatioSamples } from "./number-forms.js";
+
 /** Caller-owned input samples; f32 calls round samples inside the module. */
 export type Samples = ArrayLike<number>;
 /** A copied sample array, independent of WebAssembly memory. */
@@ -28,7 +31,7 @@ export interface Amplitude { amplitude: number; phase: number; amplitudeStdDev: 
 /** Amplitude and phase from re, im, their standard uncertainties and covariance; throws for an amplitude indistinguishable from zero. */
 export function amplitudePhase(re: number, im: number, sdRe: number, sdIm: number, cov?: number): Amplitude;
 /** Modes and methods use the numeric codes in docs/wasm.md; flags are 0 or 1. */
-export interface Functions {
+export interface Functions extends NumberForms {
   call(name: string, args: Samples): CallResult;
   fftLen(nx: number, nk: number): number;
   fftScratchLen(nx: number, nk: number): number;
