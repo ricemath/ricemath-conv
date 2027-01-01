@@ -356,3 +356,47 @@ fn remaining_fresh_points_f32() {
     deconvolution::<f32>();
     peaks::<f32>();
 }
+
+fn independent_family_evidence(spec: &str, family: &str) -> bool {
+    let fixture = spec.lines().find_map(|l| l.strip_prefix("fixture:"))
+        .and_then(|s| s.split_whitespace().next()).unwrap_or("none");
+    let tests: Vec<_> = spec.lines().filter_map(|l| l.trim().strip_prefix("test: ")).collect();
+    if tests.is_empty() { return false; }
+    tests.iter().any(|test| {
+        let source = text_of(test);
+        if !source.contains("#[test]") { return false; }
+        if fixture == "none" {
+            // These independent definitions were read: integer scatter, dense DFT curvature,
+            // and explicit 3D coordinate sums. Other fixture-free families require an audit.
+            return match family {
+                "exact" => source.contains("fn definition(") && source.contains("i128::from"),
+                "lcurve" => source.contains("fn power(") && source.contains("fn reference_corner("),
+                "volume" => source.contains("fn definition(") && source.contains("circular_matches_the_definition"),
+                _ => false,
+            };
+        }
+        let file = std::path::Path::new(fixture).file_name().unwrap().to_str().unwrap();
+        let fixture_path = path("tests/fixtures").join(fixture);
+        let values = fs::read_to_string(fixture_path).unwrap();
+        let has_data = values.lines().any(|l| !l.starts_with('#') && !l.starts_with("function"));
+        // common::replay reads the shared fixtures; other modules embed their own generated data.
+        has_data && (source.contains(&format!("/{file}")) || source.contains("common::replay"))
+    })
+}
+
+// Given every spec family, when its named tests are audited, then it has an independent value route.
+#[test]
+fn every_family_has_an_independent_value_test() {
+    let all = spec_texts();
+    assert_eq!(all.len(), 22);
+    for (family, text) in all {
+        assert!(independent_family_evidence(&text, &family), "{family}: no independent evidence");
+    }
+}
+
+// Given a source with no independent data route, when the audit runs, then a crate-only check is rejected.
+#[test]
+fn family_audit_rejects_missing_and_unreviewed_routes() {
+    assert!(!independent_family_evidence("fixture: none\n", "missing"));
+    assert!(!independent_family_evidence("fixture: none\n  test: tests/auto.rs\n", "unknown"));
+}
