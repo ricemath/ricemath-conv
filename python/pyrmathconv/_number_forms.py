@@ -3,7 +3,7 @@
 
 from typing import Any
 
-from pyrmathconv._number_dispatch import install_forms
+from pyrmathconv._number_dispatch import _install_forms
 
 FORMS = {"baseline_two_ranges": {"real": {"x": "list",
                                   "y": "list",
@@ -121,4 +121,4 @@ ORIGINALS = {}
 
 def install(namespace: dict[str, Any]) -> None:
     """Bind generated forms after the active backend is selected."""
-    install_forms(namespace, FORMS, ORIGINALS)
+    _install_forms(namespace, FORMS, ORIGINALS)

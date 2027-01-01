@@ -127,9 +127,10 @@ def _example_value(text: str) -> object:
         fields = _split(text.split("{", 1)[1].rsplit("}", 1)[0])
         return {key.strip(): _example_value(value.strip())
                 for key, value in (field.split(":", 1) for field in fields)}
-    if text == "None":
-        return None
-    return float(text) if any(char in text for char in ".eE") else int(text)
+    result = None if text == "None" else (
+        float(text) if any(char in text for char in ".eE") else int(text)
+    )
+    return result
 
 
 def _example(row: dict[str, str]) -> tuple[list[object], dict[str, object]]:
@@ -184,7 +185,8 @@ def test_each_listed_example_plain_and_single(row: dict[str, str]) -> None:
         if isinstance(value, rc.Peak):
             bound.arguments[param] = dataclasses.replace(value, **{
                 f.name: np.float32(getattr(value, f.name))
-                for f in dataclasses.fields(value) if f.name not in {"index", "left_base", "right_base"}
+                for f in dataclasses.fields(value)
+                if f.name not in {"index", "left_base", "right_base"}
             })
     expected = getattr(rc, name + "_f32")(*bound.args, **bound.kwargs)
     actual = getattr(rc, name)(*bound.args, **bound.kwargs)

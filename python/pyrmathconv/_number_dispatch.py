@@ -128,7 +128,7 @@ def _wrapper(
     return call
 
 
-def install_forms(
+def _install_forms(
     namespace: dict[str, Any], forms: dict[str, Any], originals: dict[str, Any],
 ) -> None:
     """Wrap the active implementations once, preserving existing explicit f32 names."""
@@ -136,7 +136,9 @@ def install_forms(
         plain = namespace[name]
         originals[name] = plain
         single_fn = namespace.get(name + "_f32", plain)
-        namespace[name] = _wrapper(name, plain, single_fn, form)
+        wrapper = _wrapper(name, plain, single_fn, form)
+        backend = namespace.get("_native_pyo3")
+        namespace[name] = namespace["_translate"](wrapper, backend) if backend else wrapper
         if form["f32"]:
             namespace[name + "_f32"] = _wrapper(
                 name, plain, single_fn, form, force_single=True,
