@@ -121,151 +121,179 @@ different threads. Give concurrent calls separate output spans, and keep inputs 
 
 ## Functions
 
-Methods are static on `Conv`. `ReadOnlySpan<double>` holds f64 input samples; overloads with
-`ReadOnlySpan<float>` hold f32 samples. Output, history, and scratch buffers are `Span<T>`.
-Lengths and written counts use `long` and count samples, not bytes.
-Use mode 0 for full, 1 for same, and 2 for valid.
-Use method 0 for direct, 1 for FFT, and 2 for overlap-add. Flags are `bool`.
-If a helper has only integer arguments, its f32 entry is named with `F32`, such as `FftLenF32`.
-Complex scratch spans hold `ComplexF64` or `ComplexF32` elements; allocate the number the scratch
-helper returns. Richardson-Lucy scratch holds real elements instead.
-Signals have unit `U`, kernels unit `V`, and convolution and correlation outputs unit `U·V`.
-No sample spacing factor is applied. Recovery uses a kernel without units and observations in `U`.
-`ConvolveExact` and `TikhonovGcvU` return a `readonly record struct`.
-
-Every function of the C header has a method, except these two. Each has a reason:
-
-- `rm_conv_error_kind` and `rm_conv_error_kind_name` decode a status code into a category.
-  They are not exposed because a status code never goes back to the caller as a number:
-  a failed call throws `ConvException`, and its `Kind` is the category.
-- Callbacks: the header has no function that takes a callback, so no method takes a delegate.
-
 ### convolve
 
-**Call:** `long Convolve(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<double> output)`
+**Call:** `long Conv.Convolve(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<double> output)`
 
 **In plain words:** Combines nearby measurements with your chosen weights. Use it to smooth a record or apply a known filter.
 
+**More detail:** Each result adds the products of the weights and the input samples under them. This is direct [discrete convolution](https://en.wikipedia.org/wiki/Convolution#Discrete_convolution), with the weights visited in their stored order. Rounding affects each sum separately, so a very small output does not inherit the rounding of a nearby large output. Arithmetic can still overflow.
+
+**How it fits:** Use [output_len](#output_len) first to reserve the result. For long inputs, compare [fftconvolve](#fftconvolve) or let [convolve_auto](#convolve_auto) choose.
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
 - `k`: weights in `V`; at least one weight; sample values are not restricted.
-- `mode`: `0` (full), `1` (same), or `2` (valid); `2` (valid) needs `k.Length <= x.Length`.
-- `output`: output space in `U·V`; at least `OutputLen(x.Length, k.Length, mode)` samples.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
 
-**Result:** Returns the number of samples written to `output`, for the chosen mode.
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
 
-**It fails when:** An input is empty, the kernel is too long for `2` (valid), or output space is too short. A required length can exceed `64-bit size_t`.
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`.
 
-**Method:** It sums weighted input samples in increasing kernel order.
+**Example:** `convolve([1, 2, 3], [1, 1], Full)` writes `[1, 3, 5, 3]`. These numbers have no unit. The `direct_filtering_example` test checks the output.
+
+**Method:** It sums weighted input samples in increasing kernel order. It computes groups of 16 results together where the whole kernel fits, with the same rounding order for each result. Non-finite inputs use scalar sums to preserve NaN bits. See [direct filtering timings](../benchmarks.md).
 
 ### correlate
 
-**Call:** `long Correlate(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<double> output)`
+**Call:** `long Conv.Correlate(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<double> output)`
 
 **In plain words:** Shows where a known pattern matches your measurements. Use it to compare the pattern at each possible shift.
 
+**More detail:** Each result scores a different shift of the pattern against the record. Direct [cross-correlation](https://en.wikipedia.org/wiki/Cross-correlation) reverses the kernel and changes the sign of each imaginary part before forming convolution sums. Rounding affects each output separately. A NaN affects only sums that use it.
+
+**How it fits:** Use [output_len](#output_len) to size the result. [fftcorrelate](#fftcorrelate) computes the same mathematical scores with different rounding.
+
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
 - `k`: weights in `V`; at least one weight; sample values are not restricted.
-- `mode`: `0` (full), `1` (same), or `2` (valid); `2` (valid) needs `k.Length <= x.Length`.
-- `output`: output space in `U·V`; at least `OutputLen(x.Length, k.Length, mode)` samples.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
 
-**Result:** Returns the number of samples written to `output`, for the chosen mode.
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
 
-**It fails when:** An input is empty, the kernel is too long for `2` (valid), or output space is too short. A required length can exceed `64-bit size_t`.
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. A required length can exceed `usize`.
 
-**Method:** It uses direct sums with the reversed conjugate kernel.
+**Example:** `correlate([1, 2, 3], [1, 1], Full)` writes `[1, 3, 5, 3]`. These numbers have no unit. The `direct_filtering_example` test checks the output.
+
+**Method:** It uses direct sums with the reversed conjugate kernel. It computes groups of 16 results together where the whole kernel fits. Each result keeps its term order. Non-finite inputs use scalar sums to preserve NaN bits.
 
 ### fftconvolve
 
-**Call:** `long Fftconvolve(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<double> scratch, Span<double> output)`
+**Call:** `long Conv.Fftconvolve(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Applies your filter to a whole signal with a fast transform. Use it when direct filtering would need too many sums.
+
+**More detail:** The output describes the same linear filter as direct convolution. A [fast Fourier transform](https://en.wikipedia.org/wiki/Fast_Fourier_transform) separates both zero-padded inputs into frequency parts. The method multiplies matching parts and transforms back. Padding prevents the end from wrapping into the start. Accuracy is bounded for the output as a whole, so very small outputs beside large ones can have large relative errors.
+
+**How it fits:** Reserve work space with [fft_scratch_len](#fft_scratch_len). Use [convolve](#convolve) when accuracy of small individual outputs matters.
 
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
 - `k`: weights in `V`; at least one weight; sample values are not restricted.
-- `mode`: `0` (full), `1` (same), or `2` (valid); `2` (valid) needs `k.Length <= x.Length`.
-- `output`: output space in `U·V`; at least `OutputLen(x.Length, k.Length, mode)` samples.
-- `scratch`: temporary complex elements; at least `FftScratchLen(x.Length, k.Length)`.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `fft_scratch_len(x.len(), k.len())`.
 
-**Result:** Returns the number of samples written to `output`, for the chosen mode.
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
 
-**It fails when:** An input is empty, the kernel is too long for `2` (valid), or output space is too short. Scratch space can also be too short. A required length can exceed `64-bit size_t`.
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
 
 **Method:** It pads both inputs with zeros and uses FFT multiplication.
 
 ### fftcorrelate
 
-**Call:** `long Fftcorrelate(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<double> scratch, Span<double> output)`
+**Call:** `long Conv.Fftcorrelate(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Compares a pattern with a whole signal with a fast transform. Use it to search a long record for a match.
+
+**More detail:** The result gives pattern-match scores in the same order as direct correlation. The [FFT](https://en.wikipedia.org/wiki/Fast_Fourier_transform) method reverses and conjugates the kernel before multiplying the transformed inputs. Zero padding prevents circular wrapping. Its rounding bound covers the output as a whole rather than each small score separately.
+
+**How it fits:** Use [correlate](#correlate) for direct sums or [oacorrelate](#oacorrelate) for a long record and short pattern. Reserve work space with [fft_scratch_len](#fft_scratch_len).
 
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
 - `k`: weights in `V`; at least one weight; sample values are not restricted.
-- `mode`: `0` (full), `1` (same), or `2` (valid); `2` (valid) needs `k.Length <= x.Length`.
-- `output`: output space in `U·V`; at least `OutputLen(x.Length, k.Length, mode)` samples.
-- `scratch`: temporary complex elements; at least `FftScratchLen(x.Length, k.Length)`.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `fft_scratch_len(x.len(), k.len())`.
 
-**Result:** Returns the number of samples written to `output`, for the chosen mode.
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
 
-**It fails when:** An input is empty, the kernel is too long for `2` (valid), or output space is too short. Scratch space can also be too short. A required length can exceed `64-bit size_t`.
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
 
 **Method:** It uses FFT multiplication with the reversed conjugate kernel.
 
 ### oaconvolve
 
-**Call:** `long Oaconvolve(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<double> scratch, Span<double> output)`
+**Call:** `long Conv.Oaconvolve(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Filters a long record in smaller pieces. Use it when the filter is short compared with the record.
+
+**More detail:** The result joins the filtered pieces into one linear convolution. The [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) transforms each piece and adds the output portions that share positions. The kernel transform is reused across pieces. Rounding is bounded for the output as a whole, and any non-finite input makes every selected output NaN.
+
+**How it fits:** Use [oa_block_len](#oa_block_len) and [oa_scratch_len](#oa_scratch_len) to plan work space. [fftconvolve](#fftconvolve) instead transforms the whole record at once.
 
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
 - `k`: weights in `V`; at least one weight; sample values are not restricted.
-- `mode`: `0` (full), `1` (same), or `2` (valid); `2` (valid) needs `k.Length <= x.Length`.
-- `output`: output space in `U·V`; at least `OutputLen(x.Length, k.Length, mode)` samples.
-- `scratch`: temporary complex elements; at least `OaScratchLen(x.Length, k.Length)`.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `oa_scratch_len(x.len(), k.len())`.
 
-**Result:** Returns the number of samples written to `output`, for the chosen mode.
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
 
-**It fails when:** An input is empty, the kernel is too long for `2` (valid), or output space is too short. Scratch space can also be too short. A required length can exceed `64-bit size_t`.
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
 
 **Method:** It transforms blocks and adds their shared output parts.
 
 ### oacorrelate
 
-**Call:** `long Oacorrelate(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<double> scratch, Span<double> output)`
+**Call:** `long Conv.Oacorrelate(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Searches a long record for a short pattern in smaller pieces. Use it to avoid one transform of the whole record.
+
+**More detail:** The output scores every selected pattern shift across the whole record. The [overlap-add method](https://en.wikipedia.org/wiki/Overlap%E2%80%93add_method) filters pieces with a reversed conjugate kernel and adds their shared output parts. Its rounding bound covers the output as a whole. Any non-finite input makes every selected output NaN.
+
+**How it fits:** Reserve work space with [oa_scratch_len](#oa_scratch_len). [correlate](#correlate) provides direct sums when small scores need individual accuracy.
 
 **Inputs:**
 
 - `x`: signal samples in `U`; at least one sample; sample values are not restricted.
 - `k`: weights in `V`; at least one weight; sample values are not restricted.
-- `mode`: `0` (full), `1` (same), or `2` (valid); `2` (valid) needs `k.Length <= x.Length`.
-- `output`: output space in `U·V`; at least `OutputLen(x.Length, k.Length, mode)` samples.
-- `scratch`: temporary complex elements; at least `OaScratchLen(x.Length, k.Length)`.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `oa_scratch_len(x.len(), k.len())`.
 
-**Result:** Returns the number of samples written to `output`, for the chosen mode.
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
 
-**It fails when:** An input is empty, the kernel is too long for `2` (valid), or output space is too short. Scratch space can also be too short. A required length can exceed `64-bit size_t`.
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
 
 **Method:** It uses overlap-add with the reversed conjugate kernel.
 
-### convolveAuto
+### convolve_auto
 
-**Call:** `long ConvolveAuto(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<double> scratch, Span<double> ou
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 75357 bytes)
+**Call:** `long Conv.ConvolveAuto(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
+
+**In plain words:** Applies your filter and chooses how to do the work. Use it when you want the library to choose a method from the input sizes.
+
+**More detail:** The result is the convolution from the selected implementation. A fixed [cost model](https://en.wikipedia.org/wiki/Analysis_of_algorithms) compares direct sums, a whole-record FFT, and overlap-add without timing them. Non-finite input forces direct sums. Accuracy follows the chosen method, and the cost estimate does not guarantee the fastest measured run.
+
+**How it fits:** Use [choose_method](#choose_method) to inspect the choice. Reserve [fft_scratch_len](#fft_scratch_len) elements even when the choice is [convolve](#convolve).
+
+**Inputs:**
+
+- `x`: signal samples in `U`; at least one sample; sample values are not restricted.
+- `k`: weights in `V`; at least one weight; sample values are not restricted.
+- `mode`: `Full`, `Same`, or `Valid`; `Valid` needs `k.len() <= x.len()`.
+- `out`: output space in `U·V`; at least `output_len(x.len(), k.len(), mode)` samples.
+- `scratch`: temporary complex elements; at least `fft_scratch_len(x.len(), k.len())`; required even for a direct choice.
+
+**Result:** Returns the number of samples written to `out`, for the chosen mode.
+
+**It fails when:** An input is empty, the kernel is too long for `Valid`, or output space is too short. Scratch space can also be too short. A required length can exceed `usize`.
+
+**Method:** It chooses direct sums, FFT, or overlap-add from estimated operation counts.
 
 ### correlate_auto
 
-**Call:** `Conv.long CorrelateAuto(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.CorrelateAuto(ReadOnlySpan<double> x, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Finds pattern matches and chooses how to do the work. Use it when you do not want to choose a comparison method.
 
@@ -289,7 +317,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### circular_convolve
 
-**Call:** `Conv.long CircularConvolve(ReadOnlySpan<double> x, ReadOnlySpan<double> k, Span<double> output)`
+**Call:** `long Conv.CircularConvolve(ReadOnlySpan<double> x, ReadOnlySpan<double> k, Span<double> output)`
 
 **In plain words:** Filters a repeating record. Use it when the end of the record must join its start.
 
@@ -311,7 +339,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### circular_correlate
 
-**Call:** `Conv.long CircularCorrelate(ReadOnlySpan<double> x, ReadOnlySpan<double> k, Span<double> output)`
+**Call:** `long Conv.CircularCorrelate(ReadOnlySpan<double> x, ReadOnlySpan<double> k, Span<double> output)`
 
 **In plain words:** Finds pattern matches in a repeating record. It also compares positions that cross the end of the record.
 
@@ -333,7 +361,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### circular_convolve_2d
 
-**Call:** `Conv.long CircularConvolve2d(ReadOnlySpan<double> x, long rows, ReadOnlySpan<double> k, long k_rows, Span<double> output)`
+**Call:** `long Conv.CircularConvolve2d(ReadOnlySpan<double> x, long rows, ReadOnlySpan<double> k, long k_rows, Span<double> output)`
 
 **In plain words:** Filters a grid whose opposite edges join. Use it for a repeating surface or image.
 
@@ -357,7 +385,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### circular_correlate_2d
 
-**Call:** `Conv.long CircularCorrelate2d(ReadOnlySpan<double> x, long rows, ReadOnlySpan<double> k, long k_rows, Span<double> output)`
+**Call:** `long Conv.CircularCorrelate2d(ReadOnlySpan<double> x, long rows, ReadOnlySpan<double> k, long k_rows, Span<double> output)`
 
 **In plain words:** Finds where a small pattern matches a repeating grid. Matches can cross either pair of opposite edges.
 
@@ -381,7 +409,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### convolve_batch
 
-**Call:** `Conv.long ConvolveBatch(ReadOnlySpan<double> x, ReadOnlySpan<long> lens, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.ConvolveBatch(ReadOnlySpan<double> x, ReadOnlySpan<long> lens, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Filters several separate records with one set of weights. Use it when the records have different lengths.
 
@@ -406,7 +434,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### correlate_batch
 
-**Call:** `Conv.long CorrelateBatch(ReadOnlySpan<double> x, ReadOnlySpan<long> lens, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.CorrelateBatch(ReadOnlySpan<double> x, ReadOnlySpan<long> lens, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Finds pattern matches in several separate records with one set of weights. Use it when the records have different lengths.
 
@@ -431,7 +459,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### convolve_axis
 
-**Call:** `Conv.long ConvolveAxis(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, long axis, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> lane, Span<double> output)`
+**Call:** `long Conv.ConvolveAxis(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, long axis, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> lane, Span<double> output)`
 
 **In plain words:** Filters each row or column of a grid separately. Use it when you want to work in only one direction.
 
@@ -458,7 +486,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### correlate_axis
 
-**Call:** `Conv.long CorrelateAxis(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, long axis, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> lane, Span<double> output)`
+**Call:** `long Conv.CorrelateAxis(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, long axis, ReadOnlySpan<double> k, int mode, Span<ComplexF64> scratch, Span<double> lane, Span<double> output)`
 
 **In plain words:** Finds pattern matches in each row or column of a grid separately. Use it when you want to work in only one direction.
 
@@ -485,7 +513,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### overlap_save
 
-**Call:** `Conv.long OverlapSave(ReadOnlySpan<double> x, ReadOnlySpan<double> k, long block, Span<ComplexF64> scratch, Span<double> history, Span<double> output)`
+**Call:** `long Conv.OverlapSave(ReadOnlySpan<double> x, ReadOnlySpan<double> k, long block, Span<ComplexF64> scratch, Span<double> history, Span<double> output)`
 
 **In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
 
@@ -510,7 +538,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### direct_fir
 
-**Call:** `Conv.long DirectFir(ReadOnlySpan<double> x, ReadOnlySpan<double> k, Span<double> history, Span<double> output)`
+**Call:** `long Conv.DirectFir(ReadOnlySpan<double> x, ReadOnlySpan<double> k, Span<double> history, Span<double> output)`
 
 **In plain words:** Filters a complete record with the stream filter. Use it when you need the full result in one call.
 
@@ -533,7 +561,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### wiener_deconvolve
 
-**Call:** `Conv.long WienerDeconvolve(ReadOnlySpan<double> y, ReadOnlySpan<double> k, double snr, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.WienerDeconvolve(ReadOnlySpan<double> y, ReadOnlySpan<double> k, double snr, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Estimates a record before a known filter changed it. Use it when you know one noise level for the whole repeating record.
 
@@ -557,7 +585,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### wiener_deconvolve_nsr
 
-**Call:** `Conv.long WienerDeconvolveNsr(ReadOnlySpan<double> y, ReadOnlySpan<double> k, ReadOnlySpan<double> nsr, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.WienerDeconvolveNsr(ReadOnlySpan<double> y, ReadOnlySpan<double> k, ReadOnlySpan<double> nsr, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Estimates a record before filtering with a different noise level for each frequency. Use it when some frequency ranges are noisier than others.
 
@@ -581,7 +609,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### tikhonov_gcv
 
-**Call:** `Conv.double TikhonovGcv(ReadOnlySpan<double> y, ReadOnlySpan<double> k, double lambda, Span<ComplexF64> scratch)`
+**Call:** `double Conv.TikhonovGcv(ReadOnlySpan<double> y, ReadOnlySpan<double> k, double lambda, Span<ComplexF64> scratch)`
 
 **In plain words:** Scores a smoothing setting for a blurred record. Compare scores for several settings when you need help choosing a strength.
 
@@ -604,7 +632,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### tikhonov_lcurve
 
-**Call:** `Conv.double TikhonovLcurve(ReadOnlySpan<double> y, ReadOnlySpan<double> k, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `double Conv.TikhonovLcurve(ReadOnlySpan<double> y, ReadOnlySpan<double> k, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Estimates a record before a known filter blurred it, and picks the smoothing strength itself. Use it when you have no good value for the strength.
 
@@ -627,7 +655,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### tikhonov_lcurve_u
 
-**Call:** `Conv.double TikhonovLcurveU(ReadOnlySpan<double> y, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `double Conv.TikhonovLcurveU(ReadOnlySpan<double> y, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Does the same as `tikhonov_lcurve` and also tells you how uncertain each estimated sample is. Use it when each observation has a known uncertainty.
 
@@ -651,7 +679,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### richardson_lucy
 
-**Call:** `Conv.long RichardsonLucy(ReadOnlySpan<double> y, ReadOnlySpan<double> k, long iterations, Span<double> scratch, Span<double> output)`
+**Call:** `long Conv.RichardsonLucy(ReadOnlySpan<double> y, ReadOnlySpan<double> k, long iterations, Span<double> scratch, Span<double> output)`
 
 **In plain words:** Estimates a nonnegative record before a known filter spread it out. Use it when negative measurements have no meaning and you want repeated corrections.
 
@@ -675,7 +703,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### method_cost
 
-**Call:** `Conv.long MethodCost(int method, long nx, long nk, bool complex)`
+**Call:** `long Conv.MethodCost(int method, long nx, long nk, bool complex)`
 
 **In plain words:** Estimates how much arithmetic a filter method will need. Use it to compare methods before you reserve work space.
 
@@ -698,7 +726,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### choose_method
 
-**Call:** `Conv.int ChooseMethod(long nx, long nk, bool complex, bool finite)`
+**Call:** `int Conv.ChooseMethod(long nx, long nk, bool complex, bool finite)`
 
 **In plain words:** Suggests a filter method from the record and filter sizes. Use it when you want a repeatable choice without timing runs.
 
@@ -721,7 +749,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### output_len
 
-**Call:** `Conv.long OutputLen(long nx, long nk, int mode)`
+**Call:** `long Conv.OutputLen(long nx, long nk, int mode)`
 
 **In plain words:** Tells you how much output space your chosen part of the result needs. Call it before you make the output buffer.
 
@@ -743,7 +771,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### fft_len
 
-**Call:** `Conv.long FftLen(long nx, long nk)`
+**Call:** `long Conv.FftLen(long nx, long nk)`
 
 **In plain words:** Tells you how long a transform must be to filter the whole record. Use it to understand the transform size before processing.
 
@@ -764,7 +792,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### fft_scratch_len
 
-**Call:** `Conv.long FftScratchLen(long nx, long nk)`
+**Call:** `long Conv.FftScratchLen(long nx, long nk)`
 
 **In plain words:** Tells you how much work space a whole-record transform needs. Use it before FFT or automatic filtering.
 
@@ -785,7 +813,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### oa_block_len
 
-**Call:** `Conv.long OaBlockLen(long nx, long nk)`
+**Call:** `long Conv.OaBlockLen(long nx, long nk)`
 
 **In plain words:** Tells you the transform size for filtering in smaller pieces. Use it when you need to plan overlap-add work.
 
@@ -806,7 +834,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### oa_scratch_len
 
-**Call:** `Conv.long OaScratchLen(long nx, long nk)`
+**Call:** `long Conv.OaScratchLen(long nx, long nk)`
 
 **In plain words:** Tells you how much work space piece-by-piece filtering needs. Call it before overlap-add filtering.
 
@@ -827,7 +855,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### stream_scratch_len
 
-**Call:** `Conv.long StreamScratchLen(long nk, long block)`
+**Call:** `long Conv.StreamScratchLen(long nk, long block)`
 
 **In plain words:** Tells you how much work space a stream filter needs. Use it when you choose the largest input group you will send.
 
@@ -848,7 +876,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### wiener_scratch_len
 
-**Call:** `Conv.long WienerScratchLen(long ny)`
+**Call:** `long Conv.WienerScratchLen(long ny)`
 
 **In plain words:** Tells you how much work space transform-based signal recovery needs. Call it before you reserve the recovery buffer.
 
@@ -868,7 +896,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### convolve_exact
 
-**Call:** `Conv.ConvolveExactResult ConvolveExact(ReadOnlySpan<long> x, ReadOnlySpan<long> k, Span<ulong> scratch, long nout)`
+**Call:** `ConvolveExactResult Conv.ConvolveExact(ReadOnlySpan<long> x, ReadOnlySpan<long> k, Span<ulong> scratch, long nout)`
 
 **In plain words:** Filters whole numbers with no rounding at all. Use it when every digit of the result matters.
 
@@ -891,7 +919,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### exact_scratch_len
 
-**Call:** `Conv.long ExactScratchLen(long nx, long nk)`
+**Call:** `long Conv.ExactScratchLen(long nx, long nk)`
 
 **In plain words:** Tells you how much work space `convolve_exact` needs. Call it before you make the work buffer.
 
@@ -912,7 +940,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### circular_convolve_3d
 
-**Call:** `Conv.long CircularConvolve3d(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> k, ReadOnlySpan<long> k_shape, Span<double> output)`
+**Call:** `long Conv.CircularConvolve3d(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> k, ReadOnlySpan<long> k_shape, Span<double> output)`
 
 **In plain words:** Filters a block of values whose opposite faces join. Use it for a repeating volume.
 
@@ -935,7 +963,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### convolve_3d
 
-**Call:** `Conv.long Convolve3d(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> k, ReadOnlySpan<long> k_shape, int mode, Span<double> output)`
+**Call:** `long Conv.Convolve3d(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> k, ReadOnlySpan<long> k_shape, int mode, Span<double> output)`
 
 **In plain words:** Filters a block of values in three directions. Use it for a volume of measurements.
 
@@ -957,7 +985,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### convolve_3d_u
 
-**Call:** `Conv.long Convolve3dU(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> k, ReadOnlySpan<long> k_shape, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<double> output)`
+**Call:** `long Conv.Convolve3dU(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> k, ReadOnlySpan<long> k_shape, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<double> output)`
 
 **In plain words:** Does the same as `convolve_3d` and also tells you how uncertain each output is. Use it when each sample has a known uncertainty.
 
@@ -980,7 +1008,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### output_len_3d
 
-**Call:** `Conv.long OutputLen3d(ReadOnlySpan<long> shape, ReadOnlySpan<long> k_shape, int mode)`
+**Call:** `long Conv.OutputLen3d(ReadOnlySpan<long> shape, ReadOnlySpan<long> k_shape, int mode)`
 
 **In plain words:** Tells you how many values `convolve_3d` writes. Call it before you make the output buffer.
 
@@ -1000,7 +1028,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### u3_work_len
 
-**Call:** `Conv.long U3WorkLen(ReadOnlySpan<long> shape, ReadOnlySpan<long> k_shape, int mode)`
+**Call:** `long Conv.U3WorkLen(ReadOnlySpan<long> shape, ReadOnlySpan<long> k_shape, int mode)`
 
 **In plain words:** Tells you how much work space `convolve_3d_u` needs. Call it before you make the work buffer.
 
@@ -1020,7 +1048,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### convolve_u
 
-**Call:** `Conv.long ConvolveU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<double> output)`
+**Call:** `long Conv.ConvolveU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<double> output)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1042,7 +1070,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### correlate_u
 
-**Call:** `Conv.long CorrelateU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<double> output)`
+**Call:** `long Conv.CorrelateU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<double> output)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1064,7 +1092,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### fftconvolve_u
 
-**Call:** `Conv.long FftconvolveU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.FftconvolveU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1086,7 +1114,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### fftcorrelate_u
 
-**Call:** `Conv.long FftcorrelateU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.FftcorrelateU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1108,7 +1136,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### oaconvolve_u
 
-**Call:** `Conv.long OaconvolveU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.OaconvolveU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1130,7 +1158,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### oacorrelate_u
 
-**Call:** `Conv.long OacorrelateU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.OacorrelateU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, int mode, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1152,7 +1180,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### circular_convolve_u
 
-**Call:** `Conv.long CircularConvolveU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, Span<double> out_std, Span<double> work, Span<double> output)`
+**Call:** `long Conv.CircularConvolveU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, Span<double> out_std, Span<double> work, Span<double> output)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1174,7 +1202,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### circular_correlate_u
 
-**Call:** `Conv.long CircularCorrelateU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, Span<double> out_std, Span<double> work, Span<double> output)`
+**Call:** `long Conv.CircularCorrelateU(ReadOnlySpan<double> x, ReadOnlySpan<double> k, ReadOnlySpan<double> std_dev, ReadOnlySpan<double> std_dev_k, Span<double> out_std, Span<double> work, Span<double> output)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1196,7 +1224,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### u_work_len
 
-**Call:** `Conv.long UWorkLen(long nx, long nk, int mode)`
+**Call:** `long Conv.UWorkLen(long nx, long nk, int mode)`
 
 **In plain words:** Gives the size of the work space that the `_u` functions need.
 
@@ -1217,7 +1245,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### wiener_deconvolve_u
 
-**Call:** `Conv.long WienerDeconvolveU(ReadOnlySpan<double> y, ReadOnlySpan<double> k, double snr, ReadOnlySpan<double> std_dev, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.WienerDeconvolveU(ReadOnlySpan<double> y, ReadOnlySpan<double> k, double snr, ReadOnlySpan<double> std_dev, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1240,7 +1268,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### wiener_deconvolve_nsr_u
 
-**Call:** `Conv.long WienerDeconvolveNsrU(ReadOnlySpan<double> y, ReadOnlySpan<double> k, ReadOnlySpan<double> nsr, ReadOnlySpan<double> std_dev, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
+**Call:** `long Conv.WienerDeconvolveNsrU(ReadOnlySpan<double> y, ReadOnlySpan<double> k, ReadOnlySpan<double> nsr, ReadOnlySpan<double> std_dev, Span<double> out_std, Span<double> work, Span<ComplexF64> scratch, Span<double> output)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1263,7 +1291,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### tikhonov_gcv_u
 
-**Call:** `Conv.TikhonovGcvUResult TikhonovGcvU(ReadOnlySpan<double> y, ReadOnlySpan<double> k, double lambda, ReadOnlySpan<double> std_dev, Span<double> work, Span<ComplexF64> scratch)`
+**Call:** `TikhonovGcvUResult Conv.TikhonovGcvU(ReadOnlySpan<double> y, ReadOnlySpan<double> k, double lambda, ReadOnlySpan<double> std_dev, Span<double> work, Span<ComplexF64> scratch)`
 
 **In plain words:** Does the same as the function without `_u` and also gives the uncertainty of each output.
 
@@ -1286,7 +1314,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### upfirdn_len
 
-**Call:** `Conv.long UpfirdnLen(long nx, long nh, long up, long down)`
+**Call:** `long Conv.UpfirdnLen(long nx, long nh, long up, long down)`
 
 **In plain words:** Tells you how many samples `upfirdn` writes.
 
@@ -1309,7 +1337,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### upfirdn
 
-**Call:** `Conv.long Upfirdn(ReadOnlySpan<double> x, ReadOnlySpan<double> h, long up, long down, Span<double> output)`
+**Call:** `long Conv.Upfirdn(ReadOnlySpan<double> x, ReadOnlySpan<double> h, long up, long down, Span<double> output)`
 
 **In plain words:** Inserts zeros, filters, and keeps one sample in each group. Use it with a filter of your own.
 
@@ -1334,7 +1362,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### upfirdn_u
 
-**Call:** `Conv.long UpfirdnU(ReadOnlySpan<double> x, ReadOnlySpan<double> h, long up, long down, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std)`
+**Call:** `long Conv.UpfirdnU(ReadOnlySpan<double> x, ReadOnlySpan<double> h, long up, long down, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std)`
 
 **In plain words:** Does the same as `upfirdn` and also gives the uncertainty of each output.
 
@@ -1358,7 +1386,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### resample_poly_len
 
-**Call:** `Conv.long ResamplePolyLen(long nx, long up, long down)`
+**Call:** `long Conv.ResamplePolyLen(long nx, long up, long down)`
 
 **In plain words:** Tells you how many samples the polyphase resampler writes.
 
@@ -1381,7 +1409,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### kaiser_filter_len
 
-**Call:** `Conv.long KaiserFilterLen(long up, long down, long halfWidth)`
+**Call:** `long Conv.KaiserFilterLen(long up, long down, long halfWidth)`
 
 **In plain words:** Tells you how many taps the designed low-pass filter has.
 
@@ -1404,7 +1432,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### kaiser_lowpass
 
-**Call:** `Conv.long KaiserLowpass(long up, long down, long halfWidth, double beta, Span<double> h)`
+**Call:** `long Conv.KaiserLowpass(long up, long down, long halfWidth, double beta, Span<double> h)`
 
 **In plain words:** Designs the low-pass filter that `resample_poly_kaiser` uses.
 
@@ -1428,7 +1456,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### resample_poly
 
-**Call:** `Conv.long ResamplePoly(ReadOnlySpan<double> x, long up, long down, ReadOnlySpan<double> h, Span<double> output)`
+**Call:** `long Conv.ResamplePoly(ReadOnlySpan<double> x, long up, long down, ReadOnlySpan<double> h, Span<double> output)`
 
 **In plain words:** Changes the sample rate by `up / down` with a filter of your own and keeps sample 0 at time 0.
 
@@ -1453,7 +1481,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### resample_poly_u
 
-**Call:** `Conv.long ResamplePolyU(ReadOnlySpan<double> x, long up, long down, ReadOnlySpan<double> h, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std)`
+**Call:** `long Conv.ResamplePolyU(ReadOnlySpan<double> x, long up, long down, ReadOnlySpan<double> h, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std)`
 
 **In plain words:** Does the same as `resample_poly` and also gives the uncertainty of each output.
 
@@ -1477,7 +1505,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### resample_poly_kaiser
 
-**Call:** `Conv.long ResamplePolyKaiser(ReadOnlySpan<double> x, long up, long down, long halfWidth, double beta, Span<double> output, Span<double> filter)`
+**Call:** `long Conv.ResamplePolyKaiser(ReadOnlySpan<double> x, long up, long down, long halfWidth, double beta, Span<double> output, Span<double> filter)`
 
 **In plain words:** Changes the sample rate by `up / down` with a Kaiser low-pass filter that the library designs. This is the plain call.
 
@@ -1501,7 +1529,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### resample_fourier
 
-**Call:** `Conv.long ResampleFourier(ReadOnlySpan<double> x, Span<double> output)`
+**Call:** `long Conv.ResampleFourier(ReadOnlySpan<double> x, Span<double> output)`
 
 **In plain words:** Resamples a periodic signal to a new length.
 
@@ -1524,7 +1552,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### resample_fourier_u
 
-**Call:** `Conv.long ResampleFourierU(ReadOnlySpan<double> x, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std)`
+**Call:** `long Conv.ResampleFourierU(ReadOnlySpan<double> x, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std)`
 
 **In plain words:** Does the same as `resample_fourier` and also gives the uncertainty of each output.
 
@@ -1548,7 +1576,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### savgol_coeffs_work_len
 
-**Call:** `Conv.long SavgolCoeffsWorkLen(long window, long degree)`
+**Call:** `long Conv.SavgolCoeffsWorkLen(long window, long degree)`
 
 **In plain words:** Tells you how many `f64` work values `savgol_coeffs` needs.
 
@@ -1571,7 +1599,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### savgol_filter_work_len
 
-**Call:** `Conv.long SavgolFilterWorkLen(long window, long degree)`
+**Call:** `long Conv.SavgolFilterWorkLen(long window, long degree)`
 
 **In plain words:** Tells you how many `f64` work values `savgol_filter` and `savgol_filter_u` need.
 
@@ -1594,7 +1622,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### savgol_coeffs
 
-**Call:** `Conv.long SavgolCoeffs(long window, long degree, long deriv, double delta, Span<double> coeffs, Span<double> work)`
+**Call:** `long Conv.SavgolCoeffs(long window, long degree, long deriv, double delta, Span<double> coeffs, Span<double> work)`
 
 **In plain words:** Gives the weights of a Savitzky-Golay window, for smoothing or for a derivative.
 
@@ -1621,7 +1649,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### savgol_filter
 
-**Call:** `Conv.long SavgolFilter(ReadOnlySpan<double> x, long window, long degree, long deriv, double delta, int edge, double cval, Span<double> output, Span<double> work)`
+**Call:** `long Conv.SavgolFilter(ReadOnlySpan<double> x, long window, long degree, long deriv, double delta, int edge, double cval, Span<double> output, Span<double> work)`
 
 **In plain words:** Smooths a signal, or takes its derivative, and keeps the height and width of peaks.
 
@@ -1648,7 +1676,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### savgol_filter_u
 
-**Call:** `Conv.long SavgolFilterU(ReadOnlySpan<double> x, long window, long degree, long deriv, double delta, int edge, double cval, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std, Span<double> work)`
+**Call:** `long Conv.SavgolFilterU(ReadOnlySpan<double> x, long window, long degree, long deriv, double delta, int edge, double cval, ReadOnlySpan<double> std_dev, Span<double> output, Span<double> out_std, Span<double> work)`
 
 **In plain words:** Does the same as `savgol_filter` and also gives the uncertainty of each output.
 
@@ -1672,7 +1700,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### gaussian_kernel_len
 
-**Call:** `Conv.long GaussianKernelLen(double sigma, double truncate)`
+**Call:** `long Conv.GaussianKernelLen(double sigma, double truncate)`
 
 **In plain words:** Tells you how many taps a Gaussian kernel has.
 
@@ -1695,7 +1723,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### gaussian_kernel
 
-**Call:** `Conv.long GaussianKernel(double sigma, long order, double truncate, Span<double> kernel)`
+**Call:** `long Conv.GaussianKernel(double sigma, long order, double truncate, Span<double> kernel)`
 
 **In plain words:** Gives the sampled Gaussian kernel or its first or second derivative.
 
@@ -1719,7 +1747,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### gaussian_filter_1d
 
-**Call:** `Conv.long GaussianFilter1d(ReadOnlySpan<double> x, double sigma, long order, double truncate, int edge, double cval, Span<double> kernel, Span<double> output)`
+**Call:** `long Conv.GaussianFilter1d(ReadOnlySpan<double> x, double sigma, long order, double truncate, int edge, double cval, Span<double> kernel, Span<double> output)`
 
 **In plain words:** Blurs a signal with a Gaussian, or takes its smoothed derivative.
 
@@ -1745,7 +1773,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### gaussian_filter_1d_u
 
-**Call:** `Conv.long GaussianFilter1dU(ReadOnlySpan<double> x, double sigma, long order, double truncate, int edge, double cval, ReadOnlySpan<double> std_dev, Span<double> kernel, Span<double> output, Span<double> out_std)`
+**Call:** `long Conv.GaussianFilter1dU(ReadOnlySpan<double> x, double sigma, long order, double truncate, int edge, double cval, ReadOnlySpan<double> std_dev, Span<double> kernel, Span<double> output, Span<double> out_std)`
 
 **In plain words:** Does the same as `gaussian_filter_1d` and also gives the uncertainty of each output.
 
@@ -1770,7 +1798,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### gaussian_filter_2d
 
-**Call:** `Conv.long GaussianFilter2d(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> sigma, ReadOnlySpan<long> order, double truncate, int edge, double cval, Span<double> kernel, Span<double> work, Span<double> output)`
+**Call:** `long Conv.GaussianFilter2d(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> sigma, ReadOnlySpan<long> order, double truncate, int edge, double cval, Span<double> kernel, Span<double> work, Span<double> output)`
 
 **In plain words:** Blurs an image with a Gaussian, or takes a smoothed derivative along one axis.
 
@@ -1796,7 +1824,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### gaussian_filter_3d
 
-**Call:** `Conv.long GaussianFilter3d(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> sigma, ReadOnlySpan<long> order, double truncate, int edge, double cval, Span<double> kernel, Span<double> work, Span<double> output)`
+**Call:** `long Conv.GaussianFilter3d(ReadOnlySpan<double> x, ReadOnlySpan<long> shape, ReadOnlySpan<double> sigma, ReadOnlySpan<long> order, double truncate, int edge, double cval, Span<double> kernel, Span<double> work, Span<double> output)`
 
 **In plain words:** Blurs a volume with a Gaussian, or takes a smoothed derivative along one axis.
 
@@ -1821,7 +1849,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### baseline_two_ranges
 
-**Call:** `Conv.long BaselineTwoRanges(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> left, ReadOnlySpan<double> right, Span<double> baseline, Span<double> corrected)`
+**Call:** `long Conv.BaselineTwoRanges(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> left, ReadOnlySpan<double> right, Span<double> baseline, Span<double> corrected)`
 
 **In plain words:** Draws the best straight line through two stretches of the curve that hold no peak, and subtracts it.
 
@@ -1845,7 +1873,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### baseline_polynomial
 
-**Call:** `Conv.long BaselinePolynomial(ReadOnlySpan<double> x, ReadOnlySpan<double> y, long degree, long clips, Span<double> baseline, Span<double> corrected)`
+**Call:** `long Conv.BaselinePolynomial(ReadOnlySpan<double> x, ReadOnlySpan<double> y, long degree, long clips, Span<double> baseline, Span<double> corrected)`
 
 **In plain words:** Fits a low-degree polynomial under the curve, ignoring points that stick up into peaks, and subtracts it.
 
@@ -1870,7 +1898,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### baseline_asls_work_len
 
-**Call:** `Conv.long BaselineAslsWorkLen(long n)`
+**Call:** `long Conv.BaselineAslsWorkLen(long n)`
 
 **In plain words:** Tells you how many `f64` work values `baseline_asls` needs.
 
@@ -1892,7 +1920,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### baseline_asls
 
-**Call:** `Conv.long BaselineAsls(ReadOnlySpan<double> y, double lambda, double p, long maxIter, double tol, Span<double> baseline, Span<double> corrected, Span<double> work)`
+**Call:** `long Conv.BaselineAsls(ReadOnlySpan<double> y, double lambda, double p, long maxIter, double tol, Span<double> baseline, Span<double> corrected, Span<double> work)`
 
 **In plain words:** Finds a smooth baseline that stays under the peaks, and subtracts it.
 
@@ -1920,7 +1948,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### baseline_blank
 
-**Call:** `Conv.long BaselineBlank(ReadOnlySpan<double> y, ReadOnlySpan<double> blank, double scale, Span<double> baseline, Span<double> corrected)`
+**Call:** `long Conv.BaselineBlank(ReadOnlySpan<double> y, ReadOnlySpan<double> blank, double scale, Span<double> baseline, Span<double> corrected)`
 
 **In plain words:** Subtracts a curve measured without the sample, times a scale factor.
 
@@ -1944,7 +1972,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### baseline_blank_u
 
-**Call:** `Conv.long BaselineBlankU(ReadOnlySpan<double> y, ReadOnlySpan<double> blank, double scale, ReadOnlySpan<double> stdY, ReadOnlySpan<double> stdBlank, Span<double> baseline, Span<double> corrected, Span<double> outStd)`
+**Call:** `long Conv.BaselineBlankU(ReadOnlySpan<double> y, ReadOnlySpan<double> blank, double scale, ReadOnlySpan<double> stdY, ReadOnlySpan<double> stdBlank, Span<double> baseline, Span<double> corrected, Span<double> outStd)`
 
 **In plain words:** Does the same as `baseline_blank` and also gives the uncertainty of each corrected value.
 
@@ -1968,7 +1996,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### find_peaks_work_len
 
-**Call:** `Conv.long FindPeaksWorkLen(long n)`
+**Call:** `long Conv.FindPeaksWorkLen(long n)`
 
 **In plain words:** Tells you how many `usize` work values `find_peaks` needs.
 
@@ -1990,7 +2018,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### find_peaks
 
-**Call:** `Conv.long FindPeaks(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> limits, Span<Peak> peaks, Span<nuint> work)`
+**Call:** `long Conv.FindPeaks(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> limits, Span<Peak> peaks, Span<nuint> work)`
 
 **In plain words:** Finds the peaks of a curve and measures position, height, prominence, bases and width.
 
@@ -2015,7 +2043,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### peak_area
 
-**Call:** `Conv.double PeakArea(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double lo, double hi)`
+**Call:** `double Conv.PeakArea(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double lo, double hi)`
 
 **In plain words:** Gives the area under the curve between two axis values.
 
@@ -2038,7 +2066,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### peak_area_baseline
 
-**Call:** `Conv.double PeakAreaBaseline(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double lo, double hi)`
+**Call:** `double Conv.PeakAreaBaseline(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double lo, double hi)`
 
 **In plain words:** Gives the area of a peak above the straight line between its two limits.
 
@@ -2060,7 +2088,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### peak_area_u
 
-**Call:** `Conv.(double Value, double StdDev) PeakAreaU(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> stdY, double lo, double hi)`
+**Call:** `(double Value, double StdDev) Conv.PeakAreaU(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> stdY, double lo, double hi)`
 
 **In plain words:** Does the same as `peak_area` and also gives the uncertainty of the area.
 
@@ -2083,7 +2111,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### peak_area_baseline_u
 
-**Call:** `Conv.(double Value, double StdDev) PeakAreaBaselineU(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> stdY, double lo, double hi)`
+**Call:** `(double Value, double StdDev) Conv.PeakAreaBaselineU(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> stdY, double lo, double hi)`
 
 **In plain words:** Does the same as `peak_area_baseline` and also gives the uncertainty of the area.
 
@@ -2105,7 +2133,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### peak_resolution
 
-**Call:** `Conv.double PeakResolution(Peak a, Peak b)`
+**Call:** `double Conv.PeakResolution(Peak a, Peak b)`
 
 **In plain words:** Tells how well two neighbour peaks are separated.
 
@@ -2127,7 +2155,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### peak_resolution_u
 
-**Call:** `Conv.(double Value, double StdDev) PeakResolutionU(Peak a, Peak b, ReadOnlySpan<double> stdPosition, ReadOnlySpan<double> stdWidth)`
+**Call:** `(double Value, double StdDev) Conv.PeakResolutionU(Peak a, Peak b, ReadOnlySpan<double> stdPosition, ReadOnlySpan<double> stdWidth)`
 
 **In plain words:** Does the same as `peak_resolution` and also gives the uncertainty of `R`.
 
@@ -2150,7 +2178,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### noise_std
 
-**Call:** `Conv.double NoiseStd(ReadOnlySpan<double> y)`
+**Call:** `double Conv.NoiseStd(ReadOnlySpan<double> y)`
 
 **In plain words:** Measures the noise of a stretch of the curve that holds no peak.
 
@@ -2172,7 +2200,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### peak_snr
 
-**Call:** `Conv.double PeakSnr(Peak peak, double noise)`
+**Call:** `double Conv.PeakSnr(Peak peak, double noise)`
 
 **In plain words:** Gives the signal-to-noise ratio of a peak.
 
@@ -2195,7 +2223,7 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 
 ### peak_snr_u
 
-**Call:** `Conv.(double Value, double StdDev) PeakSnrU(Peak peak, double noise, double stdProminence, double stdNoise)`
+**Call:** `(double Value, double StdDev) Conv.PeakSnrU(Peak peak, double noise, double stdProminence, double stdNoise)`
 
 **In plain words:** Does the same as `peak_snr` and also gives the uncertainty of the ratio.
 
@@ -2225,7 +2253,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## C# API omissions
 
-Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite. The C# wrapper exposes static span-based calls; the Rust generic trait members and incremental object methods have no matching C# entry point.
+Not in this language: OverlapSave::new, OverlapSave::process, OverlapSave::flush, DirectFir::new, DirectFir::process, DirectFir::flush, Complex::new, Complex::conj, Complex::scale, Complex::norm_sqr, Complex::abs, Complex::is_finite, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::hypot, Float::is_finite, Sample::conj, Sample::to_complex, Sample::from_complex, Sample::scale, Sample::modulus, Sample::is_finite. These are Rust generic trait methods or incremental object members; the C# wrapper exposes static span-based operations and has no corresponding public entry point.
 
 ## Release notes
 
