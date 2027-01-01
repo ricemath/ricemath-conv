@@ -37,7 +37,7 @@ def render() -> str:
             message = f"unsupported scalar result: {name}"
             raise ValueError(message)
         inputs = [p.removeprefix("double ") for p in params[:-1]]
-        for suffix, type_ in [("ratio", "RmRatio"), ("i64", "i64")]:
+        for suffix, type_ in (("ratio", "RmRatio"), ("i64", "i64")):
             if suffix == "i64" and row["integer"] == "-":
                 continue
             arguments = [f"{p}: {type_}" for p in inputs]
@@ -53,7 +53,7 @@ def render() -> str:
                 ") -> i32 {",
                 f'    let result = run([(out.is_null(), "out", {len(inputs)})], || {{',
             ]
-            names = ", ".join(f'&["{p}"][..]' for p in [*inputs, "out"])
+            names = ", ".join(f'&["{p}"][..]' for p in (*inputs, "out"))
             for p in inputs:
                 convert = f"{p}.real()" if suffix == "ratio" else f"{p}.to_f64()"
                 output += [
