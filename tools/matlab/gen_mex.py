@@ -722,7 +722,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         # the forms of this language come with its own task
         base = "rm_conv_" + name.rsplit("_", 1)[0] + "("
         if name.endswith(("_ratio", "_i64")) and base in header:
-            skipped.append(name)
             continue
         if name.endswith("_f32") or name == "error_kind":
             continue
