@@ -132,7 +132,9 @@ fn a_new_test_file_in_neither_place_fails() {
     let mut stems = real_stems();
     stems.push("brand_new_check".to_string());
     let Some(text) = workflow() else { return };
-    assert_eq!(problem(&text, &stems), None);
+    let new_file = problem(&text, &stems).unwrap_or_default();
+    assert!(new_file.contains("emulated"), "{new_file}");
+    assert!(new_file.contains("brand_new_check"), "{new_file}");
     let partial = text.replace(
         FULL_RUN,
         "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test replay",
@@ -150,10 +152,7 @@ fn an_exception_without_reason_fails() {
 #[test]
 fn an_emulated_test_file_in_neither_place_fails_with_job_name() {
     let Some(text) = workflow() else { return };
-    let partial = text.replace(
-        "CROSS_CONFIG=\"$GITHUB_WORKSPACE/.github/cross.toml\" cross test --release --locked -p \"$LIB_CAPI_PACKAGE\" --target ${{ matrix.target }} --test baseline_peaks",
-        "CROSS_CONFIG=\"$GITHUB_WORKSPACE/.github/cross.toml\" cross test --release --locked -p \"$LIB_CAPI_PACKAGE\" --target ${{ matrix.target }} --test replay",
-    );
+    let partial = text.replacen("--test baseline_peaks", "--test unknown_test", 1);
     let stems = real_stems();
     let result = problem(&partial, &stems);
     assert!(result.is_some(), "the emulated job must cover every C test");
